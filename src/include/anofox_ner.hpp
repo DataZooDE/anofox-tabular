@@ -844,6 +844,9 @@ public:
 
 private:
     NERModelManager();
+    // Benchmark-only replay links the production BIO/PII path without replacing
+    // inference or exposing a SQL hook. Defined in bench/ner/reference_replay.cpp.
+    friend class NERReferenceReplay;
     ~NERModelManager() = default;
     NERModelManager(const NERModelManager&) = delete;
     NERModelManager& operator=(const NERModelManager&) = delete;

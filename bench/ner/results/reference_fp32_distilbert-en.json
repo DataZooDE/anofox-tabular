@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "model": "distilbert-en",
+  "backend_label": "pytorch-fp32",
+  "created_at": "20261206T141726.156668Z",
+  "protocol": {
+    "version": 1,
+    "quick": false,
+    "corpus_sha256": "5e03d9763425c6b91e5fd94f7198219d6bf2a2098ef98534710fba652729d411",
+    "ner_cache_size": {
+      "cold": 10000,
+      "throughput": 10000,
+      "latency": 0,
+      "pii": 10000
+    },
+    "corpus_types": "NAME,ORGANIZATION,LOCATION,MISC",
+    "pii_types": "default",
+    "min_confidence": 0.5,
+    "latency_samples": 200,
+    "pii_rows": 10000,
+    "pii_seed": 20261206,
+    "offsets": "unicode_characters"
+  },
+  "corpus": [
+    {
+      "dataset": "wikiann",
+      "language": "en",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/en/test-00000-of-00001.parquet",
+      "sha256": "e64d864f75ba40b4265d352fad243fa9bf91716284699103a0f8e4c3610725c0",
+      "sentences": 500
+    },
+    {
+      "dataset": "conll2003",
+      "language": "en",
+      "url": "https://huggingface.co/datasets/tomaarsen/conll2003/resolve/3a0c0677d3177b6122fceed3239dda7a5de6a514/data/test-00000-of-00001.parquet",
+      "sha256": "9242163e112f99b43c32b663c6d6f7d5df64de73e19e02fcac789935f72565b8",
+      "sentences": 3453
+    }
+  ],
+  "accuracy": {
+    "overall": {
+      "true_positive": 5460,
+      "predicted": 6417,
+      "gold": 6409,
+      "precision": 0.8508648901355774,
+      "recall": 0.8519269776876268,
+      "f1": 0.851395602682052,
+      "overlap_f1": 0.8833619210977701
+    },
+    "per_language": {
+      "en": {
+        "true_positive": 5460,
+        "predicted": 6417,
+        "gold": 6409,
+        "precision": 0.8508648901355774,
+        "recall": 0.8519269776876268,
+        "f1": 0.851395602682052,
+        "overlap_f1": 0.8833619210977701
+      }
+    },
+    "per_type": {
+      "NAME": {
+        "true_positive": 1761,
+        "predicted": 1979,
+        "gold": 1920,
+        "precision": 0.8898433552299141,
+        "recall": 0.9171875,
+        "f1": 0.903308540651449,
+        "overlap_f1": 0.932033854834573
+      },
+      "ORGANIZATION": {
+        "true_positive": 1510,
+        "predicted": 1774,
+        "gold": 1908,
+        "precision": 0.8511837655016911,
+        "recall": 0.7914046121593291,
+        "f1": 0.8202064095600218,
+        "overlap_f1": 0.8544269418794134
+      },
+      "LOCATION": {
+        "true_positive": 1623,
+        "predicted": 1885,
+        "gold": 1879,
+        "precision": 0.8610079575596817,
+        "recall": 0.8637573177221927,
+        "f1": 0.8623804463336876,
+        "overlap_f1": 0.8926673751328374
+      },
+      "MISC": {
+        "true_positive": 566,
+        "predicted": 779,
+        "gold": 702,
+        "precision": 0.7265725288831836,
+        "recall": 0.8062678062678063,
+        "f1": 0.7643484132343011,
+        "overlap_f1": 0.8035111411208643
+      }
+    },
+    "per_dataset": {
+      "wikiann": {
+        "true_positive": 405,
+        "predicted": 811,
+        "gold": 761,
+        "precision": 0.499383477188656,
+        "recall": 0.5321944809461235,
+        "f1": 0.5152671755725191,
+        "overlap_f1": 0.6679389312977099
+      },
+      "conll2003": {
+        "true_positive": 5055,
+        "predicted": 5606,
+        "gold": 5648,
+        "precision": 0.9017124509454156,
+        "recall": 0.8950070821529745,
+        "f1": 0.8983472543095788,
+        "overlap_f1": 0.9134529944908477
+      }
+    }
+  },
+  "raw_predictions": {
+    "sha256": "1edf144ca5ec33a3a7fd8e1f26a3fb1a53a3866471a2701a63a5edbbf3509fb6",
+    "format": "jsonl.gz",
+    "cache_relative_path": "runs/20261206T141726.156668Z-reference-fp32-distilbert-en/predictions.jsonl.gz"
+  },
+  "source": {
+    "repository": "elastic/distilbert-base-cased-finetuned-conll03-english",
+    "revision": "ac68e05b23b29ba32563ab18b633bb1423d859f8",
+    "files": {
+      "config.json": "1fc994fb40ed4cb75f4281f77c02499b9bb8da909d822372e87abfef04b0d08e",
+      "model.safetensors": "859299d02da7c0ba2ff8869ed47f262b902e3afccce7f2dd4335102fdf6501c0",
+      "pytorch_model.bin": "448297be01602ee7542a5c2ae05b578415acd5770854170d5e53fb282ed54dcf",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer_config.json": "98d9e853fd48a2ff06bf75d7824dcbbc3e68084b8377017a55943107ad36a958",
+      "vocab.txt": "eeaa9875b23b04b4c54ef759d03db9d1ba1554838f8fb26c5d96fa551df93d02"
+    }
+  },
+  "replay": {
+    "helper_sha256": "ca69bab21280e2d4c39de8b2973982051587e6275e81abba3a972d754e0ad06f",
+    "files": {
+      "src/anofox_ner.cpp": "19ab585c0de37f998cc48f2d99281cd86a33b8607cb810657a4073ebfd9b4330",
+      "src/include/anofox_ner.hpp": "b9f70a24e6e27b3ac5e7225bb009bcebf5825c30587c02b096235a1b4d8a90ab",
+      "src/anofox_pii.cpp": "9e2fd57003eca1caea12492beee49bf7f22175738a97b20508ef287803ba7950",
+      "src/anofox_pii_names.cpp": "2fa21e2b8d1f3c60d6b656a3b251768f8e178d7173403988d0bede4227bd351b",
+      "src/anofox_pii_recognizers_extra.cpp": "fed99292c08e2727fd5d00ae2429783c1cb52a6bb5a38ad32dc0e502678be3fc",
+      "src/include/anofox_pii.hpp": "0dfc0164405efa9c1f3128abcabc1f58dc0cd6ffbac301c8bffc065f37c1a284",
+      "bench/ner/reference_fp32.py": "dd638d3e315fd7b78c2a6ac43d19f68a25a5cc11aa80cfb7a7d715a71e3b3028",
+      "bench/ner/reference_replay.cpp": "4e0a125eeb3e27a9d88f333460f31e97b6fd51491a9c5ad8025db932b4c0b831",
+      "tools/export_ner/common.py": "d59186286dadc16498c2d32df5d5ca7975156c17f5e2dbb2ee9a7683541af0c3"
+    },
+    "ggml_control_sentences": 3953,
+    "ggml_control_sha256": "6511111ab4b1d68b76682650c72d22ef65f211f5a3b540617093d10e19f77d63",
+    "original_tokenizer_checks": 3952,
+    "original_tokenizer_differences": [
+      "wikiann/en/132",
+      "wikiann/en/159"
+    ]
+  },
+  "execution": {
+    "torch_version": "2.15.0+cpu",
+    "transformers_version": "4.57.6",
+    "device": "cpu",
+    "dtype": "float32",
+    "attention": "eager",
+    "threads": 1,
+    "deterministic": true,
+    "seconds": 313.43561930092983
+  },
+  "agreements": {
+    "9a167ea4d5ee66eb15d0fd38b6c353203c7d9388909fc6073e1b642af94dbf28": {
+      "reference_sha256": "1edf144ca5ec33a3a7fd8e1f26a3fb1a53a3866471a2701a63a5edbbf3509fb6",
+      "backend_label": "openvino",
+      "overall": {
+        "true_positive": 6267,
+        "predicted": 6377,
+        "gold": 6417,
+        "precision": 0.9827505096440332,
+        "recall": 0.9766245909303413,
+        "f1": 0.9796779740503361,
+        "overlap_f1": 0.9851492887290918
+      },
+      "per_language": {
+        "en": {
+          "true_positive": 6267,
+          "predicted": 6377,
+          "gold": 6417,
+          "precision": 0.9827505096440332,
+          "recall": 0.9766245909303413,
+          "f1": 0.9796779740503361,
+          "overlap_f1": 0.9851492887290918
+        }
+      },
+      "per_type": {
+        "NAME": {
+          "true_positive": 1944,
+          "predicted": 1965,
+          "gold": 1979,
+          "precision": 0.9893129770992366,
+          "recall": 0.9823143001515917,
+          "f1": 0.9858012170385395,
+          "overlap_f1": 0.9893509127789046
+        },
+        "ORGANIZATION": {
+          "true_positive": 1709,
+          "predicted": 1751,
+          "gold": 1774,
+          "precision": 0.9760137064534552,
+          "recall": 0.9633596392333709,
+          "f1": 0.969645390070922,
+          "overlap_f1": 0.9804255319148936
+        },
+        "LOCATION": {
+          "true_positive": 1865,
+          "predicted": 1893,
+          "gold": 1885,
+          "precision": 0.9852086634970946,
+          "recall": 0.9893899204244032,
+          "f1": 0.9872948650079407,
+          "overlap_f1": 0.9894123875066173
+        },
+        "MISC": {
+          "true_positive": 749,
+          "predicted": 768,
+          "gold": 779,
+          "precision": 0.9752604166666666,
+          "recall": 0.9614890885750963,
+          "f1": 0.9683257918552036,
+          "overlap_f1": 0.9747899159663865
+        }
+      },
+      "per_dataset": {
+        "wikiann": {
+          "true_positive": 759,
+          "predicted": 791,
+          "gold": 811,
+          "precision": 0.9595448798988622,
+          "recall": 0.935881627620222,
+          "f1": 0.947565543071161,
+          "overlap_f1": 0.9650436953807741
+        },
+        "conll2003": {
+          "true_positive": 5508,
+          "predicted": 5586,
+          "gold": 5606,
+          "precision": 0.9860365198711063,
+          "recall": 0.9825187299322155,
+          "f1": 0.9842744817726948,
+          "overlap_f1": 0.9880271622587563
+        }
+      }
+    },
+    "6511111ab4b1d68b76682650c72d22ef65f211f5a3b540617093d10e19f77d63": {
+      "reference_sha256": "1edf144ca5ec33a3a7fd8e1f26a3fb1a53a3866471a2701a63a5edbbf3509fb6",
+      "backend_label": "ggml",
+      "overall": {
+        "true_positive": 6399,
+        "predicted": 6414,
+        "gold": 6417,
+        "precision": 0.9976613657623947,
+        "recall": 0.9971949509116409,
+        "f1": 0.9974281038110825,
+        "overlap_f1": 0.9983633387888707
+      },
+      "per_language": {
+        "en": {
+          "true_positive": 6399,
+          "predicted": 6414,
+          "gold": 6417,
+          "precision": 0.9976613657623947,
+          "recall": 0.9971949509116409,
+          "f1": 0.9974281038110825,
+          "overlap_f1": 0.9983633387888707
+        }
+      },
+      "per_type": {
+        "NAME": {
+          "true_positive": 1975,
+          "predicted": 1979,
+          "gold": 1979,
+          "precision": 0.9979787771601819,
+          "recall": 0.9979787771601819,
+          "f1": 0.9979787771601819,
+          "overlap_f1": 0.998989388580091
+        },
+        "ORGANIZATION": {
+          "true_positive": 1768,
+          "predicted": 1772,
+          "gold": 1774,
+          "precision": 0.9977426636568849,
+          "recall": 0.9966178128523112,
+          "f1": 0.9971799210377891,
+          "overlap_f1": 0.9983079526226735
+        },
+        "LOCATION": {
+          "true_positive": 1883,
+          "predicted": 1887,
+          "gold": 1885,
+          "precision": 0.9978802331743508,
+          "recall": 0.9989389920424403,
+          "f1": 0.9984093319194062,
+          "overlap_f1": 0.9984093319194062
+        },
+        "MISC": {
+          "true_positive": 773,
+          "predicted": 776,
+          "gold": 779,
+          "precision": 0.9961340206185567,
+          "recall": 0.9922978177150192,
+          "f1": 0.9942122186495177,
+          "overlap_f1": 0.9967845659163987
+        }
+      },
+      "per_dataset": {
+        "wikiann": {
+          "true_positive": 805,
+          "predicted": 806,
+          "gold": 811,
+          "precision": 0.9987593052109182,
+          "recall": 0.9926017262638718,
+          "f1": 0.9956709956709957,
+          "overlap_f1": 0.9969078540507111
+        },
+        "conll2003": {
+          "true_positive": 5594,
+          "predicted": 5608,
+          "gold": 5606,
+          "precision": 0.9975035663338089,
+          "recall": 0.9978594363182305,
+          "f1": 0.997681469591582,
+          "overlap_f1": 0.9985732120563581
+        }
+      }
+    }
+  }
+}

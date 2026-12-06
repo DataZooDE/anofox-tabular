@@ -392,6 +392,14 @@ endif()
 
 # --- Installation ---
 
+# Explicit developer target: replay original fp32 logits through the production
+# tokenizer, BIO merge and public PII span rules. Not shipped with the extension.
+if(NOT EMSCRIPTEN)
+    add_executable(anofox_ner_reference EXCLUDE_FROM_ALL bench/ner/reference_replay.cpp)
+    target_compile_features(anofox_ner_reference PRIVATE cxx_std_17)
+    target_link_libraries(anofox_ner_reference PRIVATE anofox_tabular_extension duckdb_static)
+endif()
+
 install(
   TARGETS ${EXTENSION_NAME}
   EXPORT "${DUCKDB_EXPORT_SET}"

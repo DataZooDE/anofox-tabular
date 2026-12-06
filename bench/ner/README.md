@@ -113,19 +113,30 @@ a general estimate of real-world PII detection quality.
 
 ## Gates
 
+Correctness is measured against the original fp32 model as well as annotated gold.
+The user accepted the current q8_0/q6_K distilbert-en model: OpenVINO int8's lucky
+noise on a particular corpus is not the target. Overall exact F1 has a 0.1 pp
+tolerance against the stronger of fp32 and OpenVINO; per-language tolerance stays
+at 1 pp. A separate, zero-tolerance fidelity gate requires the candidate to agree
+with the original model at least as well as OpenVINO does. See
+[`results/distilbert-en-f1-analysis.md`](results/distilbert-en-f1-analysis.md).
+
 ```bash
 uv run --project bench/ner bench/ner/gates.py \
-  --baseline bench/ner/results/baseline_openvino_bert-multi.json --candidate candidate.json
+  --baseline bench/ner/results/baseline_openvino_bert-multi.json --candidate candidate.json \
+  --reference bench/ner/results/reference_fp32_bert-multi.json
 # Other OS without its own OpenVINO baseline:
 uv run --project bench/ner bench/ner/gates.py \
   --baseline bench/ner/results/baseline_openvino_bert-multi.json --candidate candidate.json \
+  --reference bench/ner/results/reference_fp32_bert-multi.json \
   --platform-mode cross
 ```
 
 | Gate | Same platform | Cross platform |
 | --- | --- | --- |
-| Exact overall F1 | ≥ baseline | ≥ baseline |
-| Exact F1 per language | ≥ baseline − 0.01 (1 pp) | Not gated |
+| Exact overall F1 | ≥ max(fp32, baseline) − 0.001 (0.1 pp) | Same |
+| Exact F1 per language | ≥ max(fp32, baseline) for that language − 0.01 (1 pp) | Not gated |
+| Fidelity: entity micro F1 against fp32 predictions | ≥ baseline's agreement with fp32, no tolerance | Same |
 | Throughput, 1/all threads | ≥ baseline for each | Reported only |
 | p50 latency, 1/all threads | ≤ baseline for each | Not gated |
 | PII scan time, cold load | ≤ baseline each | Not gated |
@@ -134,11 +145,70 @@ uv run --project bench/ner bench/ner/gates.py \
 | Binary + non-system libraries | ≤ baseline | Not gated |
 
 Exit 0 means every gate passed, 1 means a regression, 2 means invalid/incomparable data.
+`--reference` is required in both modes; a missing reference exits 2 with a clear
+error. Fidelity compares exact span **and type** sets per sentence, pools entity
+counts over the corpus, and computes `2 × shared / (candidate + fp32)`; it is not
+token accuracy or a fraction of identical sentences. Confidence is ignored when
+matching entities, but influences the public spans before scoring. Duplicate
+entities are deduplicated and an empty total denominator scores zero, as for the
+other micro scores.
+
 Missing, negative and nonfinite gated metrics fail validation. Same-platform runs require
 matching thread counts and language sets. Neither backend labels nor model asset hashes
 must match: replacement backends should have a different implementation and artifacts.
-Synthetic tests cover every gate, boundary values, cross mode, and a deliberately worse
-CLI candidate that must exit 1. The initial test run was red before `gates.py` existed.
+All three inputs must match model, schema and protocol. The reference JSON stores
+`agreements[<raw prediction SHA-256>]`, each bound to its own fp32 prediction hash;
+missing or stale fidelity evidence is an invalid comparison. Baseline/candidate
+JSONs remain unchanged. The gate reader needs only these committed summaries;
+computing new agreements requires the hashed raw predictions in the cache.
+Synthetic tests cover every gate, boundary values, cross mode, invalid evidence,
+and CLI exit codes. Stage C0 tests were red before implementation.
+
+### Produce original fp32 references
+
+The standalone helper links the production tokenizer, BIO post-processing, window
+combiner and `PIIEngine::Detect`. Python supplies original-model logits; the helper
+injects their NER spans into the ordinary cache before calling the public PII path.
+This retains word widening, confidence filtering, overlap selection and NAME
+dictionary fallback. It does not duplicate that span logic in Python or add a SQL
+inference hook. The helper is an explicit build target, excluded from normal builds.
+
+```bash
+GEN=ninja make release
+cmake --build build/release --target anofox_ner_reference -j 4
+uv run --project tools/export_ner bench/ner/reference_fp32.py \
+  --baseline bench/ner/results/baseline_openvino_bert-multi.json \
+  --candidate bench/ner/results/candidate_ggml_bert-multi.json \
+  --out bench/ner/results/reference_fp32_bert-multi.json
+```
+
+Repeat for `distilbert-en` and `distilbert-multi`. This uses the exporter's locked
+CPU PyTorch environment and `common.load_source` with the same pinned HF revisions,
+float32, eager attention, one thread and deterministic inference. Model loading is
+offline; provision the original source snapshots through `tools/export_ner` first.
+The corpus is recovered from the baseline's checksum-verified raw predictions;
+the runner does not download corpora or quantized models. `--cache-dir` relocates
+the run cache, `--helper` selects another compiled replay executable, and
+`--weights` selects the local ggml safetensors used for the replay control.
+
+When a ggml candidate is supplied, every sentence is additionally run through the
+native ggml helper and must reproduce the saved candidate's public entity set;
+the weights must match the candidate's recorded asset hash. Reference publication
+fails on a control mismatch. This is a correctness control, not a timed benchmark.
+Source vocabulary/configuration come from the original pinned snapshot; full
+window planning comes from the extension. Source/tokenizer and helper checks are
+recorded alongside source file hashes and library versions. Differences between
+the original HF tokenizer and the extension's existing splitting are recorded by
+sentence id; fp32 deliberately receives the extension's token IDs, preserving the
+public input contract instead of conflating tokenizer changes with model fidelity.
+
+The output includes `accuracy.overall`, `per_language`, `per_type`, `per_dataset`,
+counts, raw prediction checksum/cache path, and agreements for every supplied
+baseline/candidate. Raw deterministic gzip JSONL stays in the cache. `--candidate`
+can be repeated. To score a later candidate without repeating fp32 inference, use
+the same command with `--reuse`; it verifies and reuses `--out` and its cached
+predictions, then adds agreements keyed by the new prediction hashes. The ordinary
+benchmark and gate runner do not require PyTorch.
 
 ## Results and goldens
 
