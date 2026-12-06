@@ -8,13 +8,14 @@
 - Define many checks in a table and run them with `run_checks`
 - Evaluate the time-aware checks over a date range and get their failing dates as events
 
-The module has 17 checks, a table-driven suite runner (`run_checks`) and three `_events`
+The module has 18 checks, a table-driven suite runner (`run_checks`) and three `_events`
 companions for the time-aware checks. Every check is a table function that takes the table
 name as a string. Each call returns one summary row with a `status` (`'pass'` or `'fail'`) and a
 `message`, also for an empty table. The three time-aware checks return one row per date when
 you pass a date range.
 
-All checks run locally. The thresholds you pass come back in the output with a fixed type,
+The checks run inside DuckDB. `semantic_check` delegates scoring to anofox-decide: local
+models keep values on this machine; hosted models send them to their provider. The thresholds you pass come back in the output with a fixed type,
 whatever literal you passed: `DOUBLE` for rates, multipliers and value bounds, `BIGINT` for
 count bounds (`min_rows`, `max_distinct`, `max_duplicates`, the `occurrence` bounds). So
 `null_rate(..., 0.015)` returns `threshold` as `DOUBLE` `0.015`, not as `DECIMAL(4,3)`, and the
@@ -25,7 +26,7 @@ The arguments are checked when the query is bound:
 - A `NULL` required argument is an error such as `null_rate: max_null_rate must not be NULL`,
   also for a prepared statement executed with a `NULL` parameter. Required are the table,
   column and key names, the lists (`allowed_values`, `required_columns`, `column_names`), the
-  `pattern`, `expression`, `agg` and `mode` and the thresholds without a `NULL` meaning
+  `pattern`, `expression`, `question`, `agg` and `mode` and the thresholds without a `NULL` meaning
   (`max_null_rate`, the `zscore` `threshold`, `iqr_multiplier`, `max_age`). Where a parameter
   table below gives `NULL` a meaning (`NULL` = unbounded, or a default such as `min_rate` `1.0`),
   `NULL` is accepted.
@@ -88,6 +89,7 @@ instant it names; text without an offset is taken as UTC.
 | [`occurrence`](#occurrence) | `anofox_tab_occurrence` | frequency of the most or least common value within bounds |
 | [`match_rate`](#match_rate) | `anofox_tab_match_rate` | share of rows with a partner in another table (foreign key) |
 | [`compliance`](#compliance) | `anofox_tab_compliance` | share of rows satisfying a SQL expression |
+| [`semantic_check`](#semantic_check) | `anofox_tab_semantic_check` | share of non-NULL values satisfying a natural-language question via anofox-decide |
 | [`rel_count_change`](#rel_count_change) | `anofox_tab_rel_count_change` | daily count against a rolling baseline |
 | [`metric_anomaly_iqr`](#metric_anomaly_iqr) | `anofox_tab_metric_anomaly_iqr` | daily metric inside the IQR band of a trailing window |
 | [`rolling_values_in_set`](#rolling_values_in_set) | `anofox_tab_rolling_values_in_set` | value-set membership over a trailing window of days |
@@ -774,6 +776,93 @@ LINE 1: SELECT * FROM compliance('orders', 'amount > 0; DROP TABLE orders');
 
 ---
 
+## `semantic_check`
+
+Canonical name: `anofox_tab_semantic_check`. Table function. Requires the separate
+`anofox_decide` community extension to be installed and loaded in the same connection.
+
+```text
+semantic_check(table_name VARCHAR, column_name VARCHAR, question VARCHAR
+               [, min_rate := DOUBLE = 1.0, threshold := DOUBLE = 0.5, model := VARCHAR = NULL])
+  -> TABLE(status VARCHAR, compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT,
+           threshold DOUBLE, message VARCHAR)
+```
+
+| Parameter | Meaning |
+|-----------|---------|
+| `table_name`, `column_name` | Existing table/view/file and column; names are safely quoted |
+| `question` | Non-empty natural-language question or statement, passed as a literal to decide |
+| `min_rate` | Minimum share of compliant non-NULL inputs, 0..1; omitted or NULL means 1.0 |
+| `threshold` | Minimum `decide_probability` for one input to count as compliant, inclusive, 0..1; omitted or NULL means 0.5 |
+| `model` | Model registered in decide; omitted or NULL uses decide's session default |
+
+The three options are named arguments. Each non-NULL value is cast to `VARCHAR` and scored
+with `decide_probability(value, question [, model := model])`. NULL input is never sent to
+decide and is excluded from both counts; use `null_rate` to check missingness. A NULL answer
+(model refusal) counts as non-compliant. Model/runtime errors propagate.
+
+The output has the same columns and order as `compliance`: `compliance_rate` is
+`compliant_count / total_count`, and the output `threshold` is **min_rate**, not the per-input
+probability threshold. The message names the question (first 120 characters plus `...` when
+longer), rate and counts. Empty tables and all-NULL columns return rate 0.0, counts 0/0 and
+`pass`, with `No non-NULL values to evaluate; semantic check passed trivially` in the message.
+The dependency is required even for empty input. Without it, binding raises:
+
+```text
+semantic_check needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide;
+```
+
+The built-in `stub` needs no model download or network inference and always scores 0.5.
+This example therefore passes with rate 1.0 and counts 2/2; changing `threshold` to 0.6
+fails with rate 0.0 and counts 0/2. These snippets need the optional extension, so the docs
+checker does not execute them.
+
+```sql no-run
+INSTALL anofox_decide FROM community;
+LOAD anofox_decide;
+CREATE TABLE semantic_tickets (body VARCHAR);
+INSERT INTO semantic_tickets VALUES ('I want my money back.'), ('Thank you!'), (NULL);
+SELECT * FROM semantic_check('semantic_tickets', 'body', 'A refund is requested.',
+                             min_rate := 1.0, threshold := 0.5, model := 'stub');
+```
+
+For actual multilingual text inference, download the local model once, then score on this
+machine. The result depends on the text and model, so choose the probability and rate
+thresholds against labeled examples for your use case.
+
+```sql no-run
+-- After loading anofox_decide and creating semantic_tickets above:
+CALL decide_download('laya-multilingual');
+SELECT * FROM semantic_check('semantic_tickets', 'body', 'A refund is requested.',
+                             min_rate := 0.5, threshold := 0.5, model := 'laya-multilingual');
+```
+
+The download fetches model weights; local inference does not send the column values.
+Hosted decide models send the non-NULL values and question to their provider. Tabular's
+telemetry switch does not turn off those requests. See [Network and privacy](../reference/network-and-privacy.md).
+
+In `run_checks`, use `column_name` (or `params.column`) and required `params.question`, with
+optional `params.threshold` and `params.model`. If both column spellings are set, they must
+name the same column. Set `lower_threshold` to the desired minimum rate; `upper_threshold`
+also works. Without either bound this is a monitor row, as for suite `compliance`.
+Empty/all-NULL input has `value = NULL` and passes trivially; `fail_on_empty` retains the
+suite convention of failing when the table/filter has no rows. Filtering, identifier
+partitioning and `monitor_only` are supported. Missing decide produces an `error` row with
+the installation hint.
+
+```sql no-run
+-- After the stub example above:
+CREATE TABLE semantic_gates (
+    check_name VARCHAR, check_type VARCHAR, table_name VARCHAR, column_name VARCHAR,
+    params VARCHAR, lower_threshold DOUBLE
+);
+INSERT INTO semantic_gates VALUES
+    ('refund_text', 'semantic_check', 'semantic_tickets', 'body',
+     '{"question":"A refund is requested.","threshold":0.5,"model":"stub"}', 1.0);
+SELECT check_name, check_type, value, status, message FROM run_checks('semantic_gates');
+-- refund_text | semantic_check | 1.0 | pass | ...
+```
+
 ## Time-aware checks
 
 `rel_count_change`, `metric_anomaly_iqr` and `rolling_values_in_set` evaluate one reference
@@ -1154,7 +1243,7 @@ ignored. A checks table without a required column is an error that names it, for
 
 ### Check types
 
-`run_checks` runs 15 check types. `zscore`, `iqr` and the `_events` functions
+`run_checks` runs 16 check types. `zscore`, `iqr` and the `_events` functions
 are not available in a suite; such a row is an `error` row with the message
 `check type 'zscore' is not supported in run_checks (use the zscore() function)`. The direct
 `agg_check` is the type `agg` here (`check type 'agg_check' is called 'agg' in run_checks ...`).
@@ -1170,6 +1259,7 @@ The `value` column holds the measure of each type:
 | `agg` | the aggregate (`min`, `max`, `sum` of an integer or `DECIMAL` column and `median` of a `DECIMAL` column are compared exactly, as in [`agg_check`](#agg_check); a `sum` or `avg` whose exact sum leaves its range is an `error` row) | `agg` (required): `avg`, `min`, `max`, `sum`, `median`, `stddev`; case and surrounding spaces do not matter (`"SUM "` is `sum`) | yes |
 | `duplicate_count` | duplicates | none (the key is `column_name`: a comma-separated list or a JSON array) | yes |
 | `compliance` | compliance rate | `expression` (required) | yes |
+| `semantic_check` | compliance rate over non-NULL inputs | `question` (required), `column` (alternative to `column_name`), `threshold` (0.5), `model` (decide default); needs anofox_decide | yes |
 | `freshness` | age in seconds (the thresholds are seconds too); `column_name` must be a date, timestamp or text column | `reference_time` (default: the current UTC time, no ICU needed) | yes |
 | `occurrence` | frequency of the extreme value | `mode`: `max` (default) or `min`; case and surrounding spaces do not matter | no |
 | `match_rate` | match rate over the rows with a non-NULL key | `right_table`, `right_keys` (required), `left_keys` (default `column_name`); the keys as a comma-separated string or a JSON array (`["customer_id", "region"]`) | no |
@@ -1350,7 +1440,7 @@ are, for example:
 - a `match_rate` `right_table` that does not exist
 - a `NaN` threshold, a `+inf` lower or a `-inf` upper threshold (see above)
 - `lower_threshold` greater than `upper_threshold`, or a rate threshold outside 0 to 1 for
-  `null_rate`, `regex_match`, `values_in_set`, `compliance`, `match_rate` and
+  `null_rate`, `regex_match`, `values_in_set`, `compliance`, `semantic_check`, `match_rate` and
   `rolling_values_in_set`
 - `identifier_column` set for a type that does not support it
 

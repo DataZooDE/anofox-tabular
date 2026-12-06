@@ -81,7 +81,7 @@ ORDER BY function_name;
 
 ### Positional parameters
 
-Arguments are positional. Optional parameters come last and are marked with `[ ]` in the
+Arguments are generally positional. Optional parameters come last and are marked with `[ ]` in the
 signatures. To set a later optional parameter you must also pass the ones before it.
 
 `NULL` keeps the default for every optional parameter of the anomaly functions
@@ -95,6 +95,7 @@ A few parameters also accept the named form `name := value`:
 
 | Functions | Named parameters |
 |-----------|------------------|
+| [`semantic_check`](07-data-quality.md#semantic_check) | `min_rate`, `threshold`, `model` (only by name) |
 | [`diff_joindiff`](09-diffing.md#diff_joindiff) | every parameter: `source_table`, `target_table`, `primary_key`, `primary_keys`, `compare_columns`, `include_all`, and `float_tolerance` (only by name) |
 | [`diff_hashdiff`](09-diffing.md#diff_hashdiff) | `source_table`, `target_table`, `primary_key`, `primary_keys`, and `float_precision` (only by name); `bisection_threshold` and `bisection_factor` are declared but raise a "not implemented" error |
 | [`diff_schema`](09-diffing.md#diff_schema) | `source_table`, `target_table` |
