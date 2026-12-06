@@ -65,7 +65,7 @@ Original model authors: {'Elastic; fine-tuned from the DistilBERT model by Huggi
 Source revision: `{revision}`. The original model license applies; see LICENSE.
 
 This model is converted for anofox-tabular. The weight-free opset-17 ONNX graph uses
-external weights. Linear matrices and word embeddings use ggml block_q8_0;
+external weights. Linear matrices use ggml block_q8_0 and word embeddings use block_q6_K;
 biases, LayerNorm and position/type embeddings remain float32. This lossy conversion
 is intended for the anofox-ggml-adapter CPU backend. See the export tool's results
 for measured agreement; this is not an accuracy or performance guarantee.

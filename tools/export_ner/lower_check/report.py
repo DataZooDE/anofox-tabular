@@ -21,8 +21,14 @@ def report(name):
             raise ValueError("Missing or reordered golden cases")
         logits = [np.array(r["logits"], np.float32).reshape(r["shape"]) for r in raw]
         labels = {int(k): v for k, v in refs["id2label"].items()}
-        for field in ("q8_logits", "fp32_logits"):
-            result["vs_" + field] = agreement([np.array(r[field], np.float32) for r in records], logits, records, labels)
+        for field in ("quantized_logits", "fp32_logits"):
+            references = [np.array(r[field], np.float32) for r in records]
+            result["vs_" + field] = agreement(references, logits, records, labels)
+            for subset, selection in [("goldens", slice(0, refs["golden_sentences"])),
+                                      ("wikiann", slice(refs["golden_sentences"], None))]:
+                result.setdefault(subset, {})["vs_" + field] = agreement(
+                    references[selection], logits[selection], records[selection], labels)
+        result["label_gate_pass"] = result["vs_fp32_logits"]["label_agreement"] >= .995
     write_json(directory / "lower_summary.json", result)
     print(json.dumps(result, indent=2))
 

@@ -55,7 +55,7 @@ def agreement(reference, candidate, records, id2label):
                 entity_sentence_agreement=counts["exact_entity_sentences"] / len(records), **counts)
 
 
-def session(full=None, target=None, embedding_override=None):
+def session(full=None, target=None):
     import onnxruntime as ort
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 1
@@ -64,20 +64,30 @@ def session(full=None, target=None, embedding_override=None):
     if full:
         return ort.InferenceSession(str(full), opts, providers=["CPUExecutionProvider"])
     from safetensors import safe_open
-    from quantize import dequantize_q8_0
-    mapping = json.loads((target / "tensor_map.json").read_text())["initializers"]
+    from quantize import dequantize_q8_0, dequantize_q6_k
+    tensor_map = json.loads((target / "tensor_map.json").read_text())
+    if tensor_map["format_version"] != 2:
+        raise ValueError("Expected mixed-format tensor map version 2")
+    mapping = tensor_map["initializers"]
     names, values = [], []
     with safe_open(target / "model.q8_0.safetensors", framework="numpy") as weights:
+        if weights.metadata()["format"] != "anofox-ner-weights-v2":
+            raise ValueError("Expected mixed-format safetensors version 2")
         for name, entry in mapping.items():
             metadata = json.loads(weights.metadata()["tensor:" + entry["key"]])
             for k in ("logical_shape", "ggml_type", "transposed"):
                 if metadata[k] != entry[k]:
                     raise ValueError(f"{name}: metadata mismatch: {k}")
             a = weights.get_tensor(entry["key"])
-            if embedding_override is not None and entry["source_key"].endswith("word_embeddings.weight"):
-                a = embedding_override
-            elif entry["ggml_type"] == "q8_0":
+            expected = np.float32 if entry["ggml_type"] == "f32" else np.uint8
+            if a.dtype != expected:
+                raise ValueError(f"{name}: unexpected safetensors dtype")
+            if entry["ggml_type"] == "q8_0":
                 a = dequantize_q8_0(a, entry["logical_shape"], entry["transposed"])
+            elif entry["ggml_type"] == "q6_K":
+                a = dequantize_q6_k(a, entry["logical_shape"], entry["transposed"])
+            elif entry["ggml_type"] != "f32":
+                raise ValueError(f"{name}: unsupported ggml_type")
             if list(a.shape) != entry["logical_shape"]:
                 raise ValueError(f"{name}: logical shape mismatch")
             names.append(name)
@@ -140,27 +150,27 @@ def run(name, out):
     if q_batch.shape != batch_ref.shape or not np.isfinite(q_batch).all():
         raise ValueError("Invalid dynamic-batch quantized output")
     del quantized
-    result = dict(model=name, versions=dict(torch=torch.__version__, transformers=transformers.__version__,
+    result = dict(model=name, weight_format="q6_K word embeddings + q8_0 projections + f32 rest", versions=dict(torch=torch.__version__, transformers=transformers.__version__,
         onnxruntime=ort.__version__, numpy=np.__version__), corpus=provenance,
         golden_sha256=sha256(ROOT / f"test/data/ner_goldens/{name}.jsonl"), sentences=len(records),
-        dynamic_batch_fp32_max_abs_diff=dynamic_diff, dynamic_batch_q8_max_abs_diff=float(np.max(np.abs(batch_ref-q_batch))),
+        dynamic_batch_fp32_max_abs_diff=dynamic_diff, dynamic_batch_quantized_max_abs_diff=float(np.max(np.abs(batch_ref-q_batch))),
         files={f: sha256(out / name / f) for f in ("graph.onnx", "model.q8_0.safetensors", "tensor_map.json")})
     for subset, selection in [("all", slice(None)), ("goldens", slice(0, 30)), ("wikiann", slice(30, None))]:
         result[subset] = dict(fp32=agreement(pytorch_logits[selection], fp32_logits[selection], records[selection], id2label),
-                             q8=agreement(pytorch_logits[selection], q_logits[selection], records[selection], id2label))
+                             quantized=agreement(pytorch_logits[selection], q_logits[selection], records[selection], id2label))
     baseline = json.loads((ROOT / f"bench/ner/results/baseline_openvino_{name}.json").read_text())["resources"]
     manifest = json.loads((out / "manifest.json").read_text())
     total = manifest["models"][name]["total_bytes"]
     result["size"] = dict(total_bytes=total, baseline_bytes=baseline["download_bytes"],
                            ratio=total/baseline["download_bytes"], gate_pass=total <= 1.05 * baseline["download_bytes"])
     result["gates"] = dict(fp32=result["all"]["fp32"]["max_abs_logit_diff"] <= 1e-4 and dynamic_diff <= 1e-4,
-                           labels=result["all"]["q8"]["label_agreement"] >= .995, size=result["size"]["gate_pass"])
+                           labels=result["all"]["quantized"]["label_agreement"] >= .995, size=result["size"]["gate_pass"])
     write_json(CACHE / name / "check.json", result)
-    # All records for conditional embedding experiments, and the 30 goldens for C++.
+    # Use the same 30 goldens + 200 WikiANN cases for both Python and C++ paths.
     for r, a, c in zip(records, pytorch_logits, q_logits):
-        r.update(fp32_logits=a.tolist(), q8_logits=c.tolist())
+        r.update(fp32_logits=a.tolist(), quantized_logits=c.tolist())
     write_json(CACHE / name / "references.json", dict(id2label=id2label, records=records))
-    write_json(CACHE / name / "lower_inputs.json", dict(id2label=id2label, records=records[:30]))
+    write_json(CACHE / name / "lower_inputs.json", dict(id2label=id2label, records=records, golden_sentences=30))
     print(json.dumps({k: result[k] for k in ("model", "all", "gates", "size")}, indent=2), flush=True)
     return result
 

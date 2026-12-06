@@ -36,7 +36,7 @@ public:
             if (headerSize > _size - 8 || headerSize > 100 * 1024 * 1024) throw std::runtime_error("Invalid safetensors header");
             _offset = 8 + headerSize;
             _header = Json::parse(_data + 8, _data + _offset);
-            if (_header.at("__metadata__").at("format") != "anofox-ner-weights-v1")
+            if (_header.at("__metadata__").at("format") != "anofox-ner-weights-v2")
                 throw std::runtime_error("Unsupported safetensors format");
         } catch (...) { munmap(const_cast<uint8_t *>(_data), _size); throw; }
     }
@@ -66,7 +66,16 @@ public:
         const size_t length = offsets[1] - offsets[0];
         ExternalWeight weight;
         weight.count = count;
-        if (meta.at("ggml_type") == "q8_0") {
+        if (meta.at("ggml_type") == "q6_K") {
+            if (dims.size() != 2 || dims[1] % 256 || count / 256 > SIZE_MAX / 210 ||
+                meta.at("transposed") != false || tensor.at("dtype") != "U8" || length != count / 256 * 210 ||
+                tensor.at("shape").get<std::vector<size_t>>() != std::vector<size_t>{length})
+                throw std::runtime_error(name + ": invalid q6_K tensor");
+            weight.weight_type = WeightType::Q6_K;
+            weight.bytes = bytes;
+            weight.byte_size = length;
+            weight.transposed = false;
+        } else if (meta.at("ggml_type") == "q8_0") {
             if (dims.size() != 2 || count % 32 || tensor.at("dtype") != "U8" || length != count / 32 * 34 ||
                 tensor.at("shape").get<std::vector<size_t>>() != std::vector<size_t>{length})
                 throw std::runtime_error(name + ": invalid q8_0 tensor");
@@ -107,7 +116,7 @@ int main(int argc, char **argv) {
         const std::string dir = argv[1];
         auto graph = anofox::onnxread::ParseModelFile(dir + "/graph.onnx");
         const auto mapping = ReadJson(dir + "/tensor_map.json");
-        if (mapping.at("format_version") != 1 || mapping.at("initializers").size() != graph.initializers.size())
+        if (mapping.at("format_version") != 2 || mapping.at("initializers").size() != graph.initializers.size())
             throw std::runtime_error("Invalid tensor map format/count");
         MappedWeights weights(dir + "/model.q8_0.safetensors");
         std::vector<std::string> ops;
@@ -117,6 +126,15 @@ int main(int argc, char **argv) {
         GgmlExecutorConfig config;
         config.threads = 1;
         config.weight_type = WeightType::Q8_0;
+        // Packed Q6_K tags override this setting. Preserve f32 position/type tables.
+        config.gather_weight_type = WeightType::F32;
+        result["weight_type"] = "Q8_0";
+        result["gather_weight_type"] = "F32";
+        result["injected_formats"] = Json::object();
+        for (const auto &entry : mapping.at("initializers")) {
+            const auto type = entry.at("ggml_type").get<std::string>();
+            result["injected_formats"][type] = result["injected_formats"].value(type, 0) + 1;
+        }
         config.weights = [&](const std::string &name, const std::vector<int64_t> &dims) {
             return weights.Lookup(name, dims, mapping);
         };
@@ -142,7 +160,7 @@ int main(int argc, char **argv) {
                 const auto outputs = executor.Run({}, options);
                 const auto &logits = outputs.at("logits");
                 for (float v : logits.data) if (!std::isfinite(v)) throw std::runtime_error("Nonfinite ggml logits");
-                const auto reference = record.at("q8_logits").get<std::vector<std::vector<std::vector<float>>>>();
+                const auto reference = record.at("quantized_logits").get<std::vector<std::vector<std::vector<float>>>>();
                 if (reference.size() != 1 || logits.shape.size() != 3 || logits.shape[0] != 1 ||
                     static_cast<size_t>(logits.shape[1]) != reference[0].size())
                     throw std::runtime_error("Reference shape mismatch");
