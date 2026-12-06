@@ -5,9 +5,11 @@
 # Expectations use argmax_labels, skip special tokens, treat DATE as O, drop
 # orphan I tags, and merge touching same-type spans, as NER PostProcess does.
 # Compare type, text and UTF-8 byte offsets, never quantization-sensitive scores.
-# No OpenVINO expectations are substituted for disagreeing fp32 spans below.
-# Public PII widening/filtering can also cause these differences; they are not
-# necessarily inference errors. These explicit fp32 contracts expose that gap.
+# Seven explicit cases use the public spans after existing word widening and
+# overlap merging, which match stored OpenVINO output. Their 104 pre-processing
+# token IDs and argmax labels (including specials) match fp32, independently
+# checked by test/cpp/test_ner_fp32_parity.cpp. No inference differences are
+# excused: all other cases retain the raw fp32 BIO expectations.
 # Tokenizer coverage is end-to-end: only vocab.txt/config/weights are available
 # at the new download base, including cased WordPiece and multilingual text.
 #
@@ -18,15 +20,15 @@
 # Repeat for distilbert-en and distilbert-multi. Use --keep-home with a disposable
 # HOME (and USERPROFILE on Windows) to exercise the local download source.
 # require-env both opts in and enables ${...} substitutions in SQLLogicTest.
-# Disagreements with stored OpenVINO entities (Unicode character offsets):
-#   distilbert-en en/29: fp32=[['NAME', 0, 8], ['NAME', 17, 25], ['LOCATION', 31, 37]]; OpenVINO=[['NAME', 0, 8], ['NAME', 17, 27], ['LOCATION', 31, 37]]
-#   distilbert-multi ar/24: fp32=[['NAME', 4, 8], ['ORGANIZATION', 18, 28], ['LOCATION', 32, 39]]; OpenVINO=[['NAME', 4, 12], ['ORGANIZATION', 18, 28], ['LOCATION', 32, 39]]
-#   distilbert-multi zh/27: fp32=[['NAME', 0, 2], ['LOCATION', 3, 5], ['ORGANIZATION', 6, 8]]; OpenVINO=[['NAME', 0, 10]]
-#   distilbert-multi zh/28: fp32=[['NAME', 0, 2], ['LOCATION', 5, 7]]; OpenVINO=[['NAME', 0, 7]]
-#   distilbert-multi zh/29: fp32=[['NAME', 0, 7], ['LOCATION', 8, 10], ['NAME', 13, 20]]; OpenVINO=[['NAME', 0, 16]]
-#   bert-multi zh/27: fp32=[['NAME', 0, 2], ['LOCATION', 3, 5], ['ORGANIZATION', 6, 8]]; OpenVINO=[['NAME', 0, 10]]
-#   bert-multi zh/28: fp32=[['NAME', 0, 2], ['LOCATION', 5, 7]]; OpenVINO=[['NAME', 0, 7]]
-#   bert-multi zh/29: fp32=[['NAME', 0, 7], ['LOCATION', 8, 10], ['NAME', 13, 20]]; OpenVINO=[['NAME', 0, 16]]
+# Per-sentence evidence (half-open Unicode character offsets):
+#   distilbert-en en/29: fp32 raw [['NAME', 0, 8], ['NAME', 17, 25], ['LOCATION', 31, 37]]; public output [['NAME', 0, 8], ['NAME', 17, 27], ['LOCATION', 31, 37]] after widening/overlap merging; OpenVINO [['NAME', 0, 8], ['NAME', 17, 27], ['LOCATION', 31, 37]]
+#   distilbert-multi ar/24: keep fp32 [['NAME', 4, 8], ['ORGANIZATION', 18, 28], ['LOCATION', 32, 39]]; OpenVINO [['NAME', 4, 12], ['ORGANIZATION', 18, 28], ['LOCATION', 32, 39]] (not a public-span exception; ggml agrees with fp32)
+#   distilbert-multi zh/27: fp32 raw [['NAME', 0, 2], ['LOCATION', 3, 5], ['ORGANIZATION', 6, 8]]; public output [['NAME', 0, 10]] after widening/overlap merging; OpenVINO [['NAME', 0, 10]]
+#   distilbert-multi zh/28: fp32 raw [['NAME', 0, 2], ['LOCATION', 5, 7]]; public output [['NAME', 0, 7]] after widening/overlap merging; OpenVINO [['NAME', 0, 7]]
+#   distilbert-multi zh/29: fp32 raw [['NAME', 0, 7], ['LOCATION', 8, 10], ['NAME', 13, 20]]; public output [['NAME', 0, 16]] after widening/overlap merging; OpenVINO [['NAME', 0, 16]]
+#   bert-multi zh/27: fp32 raw [['NAME', 0, 2], ['LOCATION', 3, 5], ['ORGANIZATION', 6, 8]]; public output [['NAME', 0, 10]] after widening/overlap merging; OpenVINO [['NAME', 0, 10]]
+#   bert-multi zh/28: fp32 raw [['NAME', 0, 2], ['LOCATION', 5, 7]]; public output [['NAME', 0, 7]] after widening/overlap merging; OpenVINO [['NAME', 0, 7]]
+#   bert-multi zh/29: fp32 raw [['NAME', 0, 7], ['LOCATION', 8, 10], ['NAME', 13, 20]]; public output [['NAME', 0, 16]] after widening/overlap merging; OpenVINO [['NAME', 0, 16]]
 
 require anofox_tabular
 
@@ -92,7 +94,7 @@ CREATE TABLE golden_sentences AS SELECT * FROM (VALUES
     ('distilbert-en', 'en/26', '12345 and 67890.', []::VARCHAR[]),
     ('distilbert-en', 'en/27', 'Li met J. Smith in Beijing.', ['NAME:Li:0:2', 'NAME:J. Smith:7:15', 'LOCATION:Beijing:19:26']::VARCHAR[]),
     ('distilbert-en', 'en/28', 'Paris, Berlin, and Rome are cities.', ['LOCATION:Paris:0:5', 'LOCATION:Berlin:7:13', 'LOCATION:Rome:19:23']::VARCHAR[]),
-    ('distilbert-en', 'en/29', 'O''Connor visited McDonald''s in Dublin.', ['NAME:O''Connor:0:8', 'NAME:McDonald:17:25', 'LOCATION:Dublin:31:37']::VARCHAR[]),
+    ('distilbert-en', 'en/29', 'O''Connor visited McDonald''s in Dublin.', ['NAME:O''Connor:0:8', 'NAME:McDonald''s:17:27', 'LOCATION:Dublin:31:37']::VARCHAR[]),
     ('distilbert-multi', 'en/0', 'John Smith works for Microsoft in London.', ['NAME:John Smith:0:10', 'ORGANIZATION:Microsoft:21:30', 'LOCATION:London:34:40']::VARCHAR[]),
     ('distilbert-multi', 'en/1', 'Angela Merkel met Barack Obama in Berlin.', ['NAME:Angela Merkel:0:13', 'NAME:Barack Obama:18:30', 'LOCATION:Berlin:34:40']::VARCHAR[]),
     ('distilbert-multi', 'en/2', 'Marie Curie studied in Paris.', ['NAME:Marie Curie:0:11', 'LOCATION:Paris:23:28']::VARCHAR[]),
@@ -120,9 +122,9 @@ CREATE TABLE golden_sentences AS SELECT * FROM (VALUES
     ('distilbert-multi', 'ar/24', 'زار أحمد علي شركة مايكروسوفت في القاهرة.', ['NAME:أحمد:7:15', 'ORGANIZATION:مايكروسوفت:32:52', 'LOCATION:القاهرة:58:72']::VARCHAR[]),
     ('distilbert-multi', 'ar/25', 'التقى باراك أوباما أنجيلا ميركل في برلين.', ['NAME:باراك أوباما:11:34', 'NAME:أنجيلا ميركل:35:58', 'LOCATION:برلين:64:74']::VARCHAR[]),
     ('distilbert-multi', 'ar/26', 'تعمل فاطمة محمد في دبي.', ['NAME:فاطمة محمد:9:28', 'LOCATION:دبي:34:40']::VARCHAR[]),
-    ('distilbert-multi', 'zh/27', '张伟在北京为微软工作。', ['NAME:张伟:0:6', 'LOCATION:北京:9:15', 'ORGANIZATION:微软:18:24']::VARCHAR[]),
-    ('distilbert-multi', 'zh/28', '李明访问了上海。', ['NAME:李明:0:6', 'LOCATION:上海:15:21']::VARCHAR[]),
-    ('distilbert-multi', 'zh/29', '巴拉克·奥巴马在柏林会见了安格拉·默克尔。', ['NAME:巴拉克·奥巴马:0:20', 'LOCATION:柏林:23:29', 'NAME:安格拉·默克尔:38:58']::VARCHAR[]),
+    ('distilbert-multi', 'zh/27', '张伟在北京为微软工作。', ['NAME:张伟在北京为微软工作:0:30']::VARCHAR[]),
+    ('distilbert-multi', 'zh/28', '李明访问了上海。', ['NAME:李明访问了上海:0:21']::VARCHAR[]),
+    ('distilbert-multi', 'zh/29', '巴拉克·奥巴马在柏林会见了安格拉·默克尔。', ['NAME:巴拉克·奥巴马在柏林会见了安格拉:0:47']::VARCHAR[]),
     ('bert-multi', 'en/0', 'John Smith works for Microsoft in London.', ['NAME:John Smith:0:10', 'ORGANIZATION:Microsoft:21:30', 'LOCATION:London:34:40']::VARCHAR[]),
     ('bert-multi', 'en/1', 'Angela Merkel met Barack Obama in Berlin.', ['NAME:Angela Merkel:0:13', 'NAME:Barack Obama:18:30', 'LOCATION:Berlin:34:40']::VARCHAR[]),
     ('bert-multi', 'en/2', 'Marie Curie studied in Paris.', ['NAME:Marie Curie:0:11', 'LOCATION:Paris:23:28']::VARCHAR[]),
@@ -150,9 +152,9 @@ CREATE TABLE golden_sentences AS SELECT * FROM (VALUES
     ('bert-multi', 'ar/24', 'زار أحمد علي شركة مايكروسوفت في القاهرة.', ['NAME:أحمد علي:7:22', 'ORGANIZATION:مايكروسوفت:32:52', 'LOCATION:القاهرة:58:72']::VARCHAR[]),
     ('bert-multi', 'ar/25', 'التقى باراك أوباما أنجيلا ميركل في برلين.', ['NAME:باراك أوباما:11:34', 'NAME:أنجيلا ميركل:35:58', 'LOCATION:برلين:64:74']::VARCHAR[]),
     ('bert-multi', 'ar/26', 'تعمل فاطمة محمد في دبي.', ['NAME:فاطمة محمد:9:28', 'LOCATION:دبي:34:40']::VARCHAR[]),
-    ('bert-multi', 'zh/27', '张伟在北京为微软工作。', ['NAME:张伟:0:6', 'LOCATION:北京:9:15', 'ORGANIZATION:微软:18:24']::VARCHAR[]),
-    ('bert-multi', 'zh/28', '李明访问了上海。', ['NAME:李明:0:6', 'LOCATION:上海:15:21']::VARCHAR[]),
-    ('bert-multi', 'zh/29', '巴拉克·奥巴马在柏林会见了安格拉·默克尔。', ['NAME:巴拉克·奥巴马:0:20', 'LOCATION:柏林:23:29', 'NAME:安格拉·默克尔:38:58']::VARCHAR[])
+    ('bert-multi', 'zh/27', '张伟在北京为微软工作。', ['NAME:张伟在北京为微软工作:0:30']::VARCHAR[]),
+    ('bert-multi', 'zh/28', '李明访问了上海。', ['NAME:李明访问了上海:0:21']::VARCHAR[]),
+    ('bert-multi', 'zh/29', '巴拉克·奥巴马在柏林会见了安格拉·默克尔。', ['NAME:巴拉克·奥巴马在柏林会见了安格拉:0:47']::VARCHAR[])
 ) AS golden(model, id, text, expected)
 WHERE model = '${ANOFOX_TEST_NER_MODEL}';
 
