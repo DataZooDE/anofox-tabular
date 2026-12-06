@@ -1,0 +1,29 @@
+{
+  "model": "bert-multi",
+  "hf_repository": "Davlan/bert-base-multilingual-cased-ner-hrl",
+  "hf_revision": "e756de7f7b8f64fea0c3d7c3872f1322fab747b1",
+  "dtype": "float32",
+  "device": "cpu",
+  "torch_version": "2.15.0+cpu",
+  "transformers_version": "4.57.6",
+  "sentences": 30,
+  "tokenizer_class": "BertTokenizerFast",
+  "slow_tokenizer_ids_verified": true,
+  "entity_offsets": "unicode_characters",
+  "reference_offsets": "unicode_characters; special tokens [0,0]",
+  "git_sha": "d687494c5545d3c3a2e56b5a3416e641496d4ee7",
+  "extension_sha256": "4f16f9c893dd431435dc7bd501e4dcc6ff49761d29aefb8973982f2f57850ca0",
+  "output_sha256": "e6a37a14d509055d4cbcb5f762068d89eac87e0b38cc69a9bfedcdc896fabc0a",
+  "generator_sha256": "1a4146828bcdd17e4efbfdda8e75570a8e9c2601d57660a7b545bd637ffe9f0a",
+  "sentences_sha256": "0e2b097169ab31ced63ac1443552a34b8062e1843e05fb2d578a444cc8bb0355",
+  "sql_loader_sha256": "a71e1a657d759b80352c60d8f3c912cb2af1c3bf18bc1272b5bbfbe4dd91a5a8",
+  "source_files": {
+    "config.json": "ef78f60dc875b5e0f753fa3e2af22149fd2507c7b189d48a72b467e343e6ce07",
+    "model.safetensors": "5cff81bec8c8efca8549b3d843f9b94a404e2a747c71c7343261dcfe9b2ba86c",
+    "pytorch_model.bin": "8c707863b713df859962ba50dcd834ab1b5bd459e7cc184e3aab62f2d34fc764",
+    "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+    "tokenizer_config.json": "91ac1b72b75113bf4d6ea69cf70932484fc4bc28394a6be4069f10f123293398",
+    "vocab.txt": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+  },
+  "onnx_sha256": "5b65139844be260b624a2a13782b01d122e613d64ce16ed0ba4d82e0b816f1a9"
+}
