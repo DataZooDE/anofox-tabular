@@ -45,6 +45,15 @@ they need the ~500 MB libpostal data.
 
 ## NER model benchmark
 
+[`bench/ner/`](../../bench/ner/README.md) contains the reproducible OpenVINO baseline and
+backend replacement gates: pinned WikiANN/CoNLL test corpora, exact and overlap entity F1,
+one/all-thread throughput and latency, cold load, a 10,000-row PII scan, RSS and deployment
+sizes. It is an independent uv project; full results for each model live in
+`bench/ner/results/`. Run its synthetic gate tests with
+`uv run --project bench/ner pytest bench/ner`. The README also documents the independent
+PyTorch fp32 golden generator in `tools/ner_goldens/` and `test/data/ner_goldens/` outputs.
+These measurements are manual; they do not run as part of the SQL test suite.
+
 `test/ner_eval/` holds a manual benchmark of the NER models (precision and recall for person,
 organization and location names on 42 hand-annotated German, English, French, Spanish, Italian
 and Dutch texts, and the time per row). It is not run by any test target; see
