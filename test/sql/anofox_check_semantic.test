@@ -1,0 +1,128 @@
+# name: test/sql/anofox_check_semantic.test
+# description: Semantic check validation without the optional anofox_decide extension
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_enabled = false
+
+statement ok
+CREATE TABLE semantic_texts (body VARCHAR)
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', 'body', 'A refund is requested.')
+----
+semantic_check needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide;
+
+statement error
+SELECT * FROM anofox_tab_semantic_check('semantic_texts', 'body', 'A refund is requested.', model := 'stub')
+----
+semantic_check needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide;
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', 'body', NULL)
+----
+semantic_check: question must not be NULL
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', 'body', '   ')
+----
+semantic_check: question must not be empty
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', 'body', '')
+----
+semantic_check: question must not be empty
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', 'body', 'Question', threshold := -0.1)
+----
+semantic_check: threshold must be between 0 and 1
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', 'body', 'Question', threshold := 1.1)
+----
+semantic_check: threshold must be between 0 and 1
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', 'body', 'Question', threshold := 'nan'::DOUBLE)
+----
+semantic_check: threshold must be a finite number
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', 'body', 'Question', min_rate := 1.1)
+----
+semantic_check: min_rate must be between 0 and 1
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', 'missing', 'Question')
+----
+column 'missing' not found in table 'semantic_texts'
+
+statement error
+SELECT * FROM semantic_check('semantic_missing_table', 'body', 'Question')
+----
+does not exist
+
+statement error
+SELECT * FROM semantic_check(NULL, 'body', 'Question')
+----
+semantic_check: table_name must not be NULL
+
+statement error
+SELECT * FROM semantic_check('semantic_texts', '', 'Question')
+----
+semantic_check: column_name must not be empty
+
+statement ok
+CREATE TABLE semantic_checks (
+    check_name VARCHAR, check_type VARCHAR, table_name VARCHAR,
+    column_name VARCHAR, params VARCHAR, lower_threshold DOUBLE
+)
+
+statement ok
+INSERT INTO semantic_checks VALUES
+    ('dependency', 'semantic_check', 'semantic_texts', 'body', '{"question":"Question", "model":"stub"}', 1.0),
+    ('params_column', 'semantic_check', 'semantic_texts', NULL, '{"column":"body", "question":"Question"}', 1.0),
+    ('conflict', 'semantic_check', 'semantic_texts', 'body', '{"column":"other", "question":"Question"}', 1.0),
+    ('question', 'semantic_check', 'semantic_texts', 'body', '{}', 1.0),
+    ('null_question', 'semantic_check', 'semantic_texts', 'body', '{"question":null}', 1.0),
+    ('empty_question', 'semantic_check', 'semantic_texts', 'body', '{"question":"   "}', 1.0),
+    ('threshold', 'semantic_check', 'semantic_texts', 'body', '{"question":"Question", "threshold":1.1}', 1.0),
+    ('bad_threshold', 'semantic_check', 'semantic_texts', 'body', '{"question":"Question", "threshold":"oops"}', 1.0),
+    ('params', 'semantic_check', 'semantic_texts', 'body', '{"question":"Question", "typo":1}', 1.0),
+    ('rate', 'semantic_check', 'semantic_texts', 'body', '{"question":"Question"}', 1.1),
+    ('column', 'semantic_check', 'semantic_texts', NULL, '{"question":"Question"}', 1.0)
+
+query TTI rowsort
+SELECT check_name, status,
+    CASE check_name
+        WHEN 'dependency' THEN contains(message, 'semantic_check needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide;')
+        WHEN 'params_column' THEN contains(message, 'semantic_check needs the anofox_decide extension:')
+        WHEN 'conflict' THEN contains(message, 'params.column conflicts with column_name')
+        WHEN 'question' THEN contains(message, 'requires params.question')
+        WHEN 'null_question' THEN contains(message, 'requires params.question')
+        WHEN 'empty_question' THEN contains(message, 'question must not be empty')
+        WHEN 'threshold' THEN contains(message, 'threshold must be between 0 and 1')
+        WHEN 'bad_threshold' THEN contains(message, 'params.threshold must be a finite number')
+        WHEN 'params' THEN contains(message, 'unknown params key')
+        WHEN 'rate' THEN contains(message, 'lower_threshold must be between 0 and 1')
+        WHEN 'column' THEN contains(message, 'requires a column_name')
+    END::INTEGER
+FROM run_checks('semantic_checks')
+----
+bad_threshold	error	1
+column	error	1
+conflict	error	1
+dependency	error	1
+empty_question	error	1
+null_question	error	1
+params	error	1
+params_column	error	1
+question	error	1
+rate	error	1
+threshold	error	1
