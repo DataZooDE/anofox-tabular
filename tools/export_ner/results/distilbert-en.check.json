@@ -1,0 +1,134 @@
+{
+  "all": {
+    "fp32": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 3398,
+      "candidate_entities": 778,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 230,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 3398,
+      "matching_entities": 778,
+      "matching_tokens": 2938,
+      "max_abs_logit_diff": 2.1457672119140625e-05,
+      "reference_entities": 778,
+      "tokens": 2938
+    },
+    "q8": {
+      "all_token_agreement": 0.9985285462036492,
+      "all_tokens": 3398,
+      "candidate_entities": 776,
+      "entity_f1": 0.990990990990991,
+      "entity_sentence_agreement": 0.9782608695652174,
+      "exact_entity_sentences": 225,
+      "label_agreement": 0.9982981620149761,
+      "matching_all_tokens": 3393,
+      "matching_entities": 770,
+      "matching_tokens": 2933,
+      "max_abs_logit_diff": 0.13519954681396484,
+      "reference_entities": 778,
+      "tokens": 2938
+    }
+  },
+  "corpus": [
+    {
+      "dataset": "wikiann",
+      "language": "en",
+      "sentences": 500,
+      "sha256": "e64d864f75ba40b4265d352fad243fa9bf91716284699103a0f8e4c3610725c0",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/en/test-00000-of-00001.parquet"
+    }
+  ],
+  "dynamic_batch_fp32_max_abs_diff": 6.9141387939453125e-06,
+  "dynamic_batch_q8_max_abs_diff": 0.03218001127243042,
+  "files": {
+    "graph.onnx": "6ab56fc99dd7d5474ed1d7d2246e81fa7f6b30f2416ffc79d55ab9b89c76471a",
+    "model.q8_0.safetensors": "fe1df64280838adc6ed4f955da55601f8bd4a70c519832bbb8f1bfbc8ee72a49",
+    "tensor_map.json": "c2796d738001873a454b304505c5cd8e138728c09fc0928c4d80df1735108454"
+  },
+  "gates": {
+    "fp32": true,
+    "labels": true,
+    "size": false
+  },
+  "golden_sha256": "de493ae8cdbfe24db5c022d31922484e5bd33d3734304b0a61ac194686e543e3",
+  "goldens": {
+    "fp32": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 310,
+      "candidate_entities": 69,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 30,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 310,
+      "matching_entities": 69,
+      "matching_tokens": 250,
+      "max_abs_logit_diff": 6.9141387939453125e-06,
+      "reference_entities": 69,
+      "tokens": 250
+    },
+    "q8": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 310,
+      "candidate_entities": 69,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 30,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 310,
+      "matching_entities": 69,
+      "matching_tokens": 250,
+      "max_abs_logit_diff": 0.13375210762023926,
+      "reference_entities": 69,
+      "tokens": 250
+    }
+  },
+  "model": "distilbert-en",
+  "sentences": 230,
+  "size": {
+    "baseline_bytes": 66441657,
+    "gate_pass": false,
+    "ratio": 1.0689024206605804,
+    "total_bytes": 71019648
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6"
+  },
+  "wikiann": {
+    "fp32": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 3088,
+      "candidate_entities": 709,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 200,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 3088,
+      "matching_entities": 709,
+      "matching_tokens": 2688,
+      "max_abs_logit_diff": 2.1457672119140625e-05,
+      "reference_entities": 709,
+      "tokens": 2688
+    },
+    "q8": {
+      "all_token_agreement": 0.998380829015544,
+      "all_tokens": 3088,
+      "candidate_entities": 707,
+      "entity_f1": 0.9901129943502824,
+      "entity_sentence_agreement": 0.975,
+      "exact_entity_sentences": 195,
+      "label_agreement": 0.9981398809523809,
+      "matching_all_tokens": 3083,
+      "matching_entities": 701,
+      "matching_tokens": 2683,
+      "max_abs_logit_diff": 0.13519954681396484,
+      "reference_entities": 709,
+      "tokens": 2688
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "all": {
+    "fp32": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 3621,
+      "candidate_entities": 368,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 230,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 3621,
+      "matching_entities": 368,
+      "matching_tokens": 3161,
+      "max_abs_logit_diff": 2.7418136596679688e-05,
+      "reference_entities": 368,
+      "tokens": 3161
+    },
+    "q8": {
+      "all_token_agreement": 0.9997238331952499,
+      "all_tokens": 3621,
+      "candidate_entities": 367,
+      "entity_f1": 0.998639455782313,
+      "entity_sentence_agreement": 0.9956521739130435,
+      "exact_entity_sentences": 229,
+      "label_agreement": 0.999683644416324,
+      "matching_all_tokens": 3620,
+      "matching_entities": 367,
+      "matching_tokens": 3160,
+      "max_abs_logit_diff": 0.34988415241241455,
+      "reference_entities": 368,
+      "tokens": 3161
+    }
+  },
+  "corpus": [
+    {
+      "dataset": "wikiann",
+      "language": "ar",
+      "sentences": 500,
+      "sha256": "3e92ab4ac4b8d51d0abf4013883828e5101b20657174d461e6114ed71e10b3f0",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/ar/test-00000-of-00001.parquet"
+    },
+    {
+      "dataset": "wikiann",
+      "language": "de",
+      "sentences": 500,
+      "sha256": "207da58d15dc56d708dba45ad1bd960c0a32ba8cfa65bc16075495d2a5998d98",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/de/test-00000-of-00001.parquet"
+    },
+    {
+      "dataset": "wikiann",
+      "language": "en",
+      "sentences": 500,
+      "sha256": "e64d864f75ba40b4265d352fad243fa9bf91716284699103a0f8e4c3610725c0",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/en/test-00000-of-00001.parquet"
+    },
+    {
+      "dataset": "wikiann",
+      "language": "es",
+      "sentences": 500,
+      "sha256": "049ed67f3a4261eea489b032791bc6b59fb89da35879c287bf59cf2695ee2d7f",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/es/test-00000-of-00001.parquet"
+    },
+    {
+      "dataset": "wikiann",
+      "language": "fr",
+      "sentences": 500,
+      "sha256": "8be48b8640559139714edb27769fd9bbf4ae20c91e21d5dc91dd8863d7b3b484",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/fr/test-00000-of-00001.parquet"
+    },
+    {
+      "dataset": "wikiann",
+      "language": "it",
+      "sentences": 500,
+      "sha256": "36b9b99d41b0219204f7421778b5364f3b75abfc6193f504ffa8662e6ac66b53",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/it/test-00000-of-00001.parquet"
+    },
+    {
+      "dataset": "wikiann",
+      "language": "lv",
+      "sentences": 500,
+      "sha256": "bef43e6f2c0b7fc76e174fff5df0fdb80916be0b6b0b4638f8fbf9aab070d9cb",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/lv/test-00000-of-00001.parquet"
+    },
+    {
+      "dataset": "wikiann",
+      "language": "nl",
+      "sentences": 500,
+      "sha256": "07e7bdaef2ee6ff4728933d39b952a43867c17b834f1570e2f8badb906327536",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/nl/test-00000-of-00001.parquet"
+    },
+    {
+      "dataset": "wikiann",
+      "language": "pt",
+      "sentences": 500,
+      "sha256": "39873e3f524c54cccdc49a79771901b01bff96b4e30057aebd724a1097edbcd3",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/pt/test-00000-of-00001.parquet"
+    },
+    {
+      "dataset": "wikiann",
+      "language": "zh",
+      "sentences": 500,
+      "sha256": "8a7fcb7964e739760fe07069a76945b1d87432c2ef8744cfea65d04b8a8e026e",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/zh/test-00000-of-00001.parquet"
+    }
+  ],
+  "dynamic_batch_fp32_max_abs_diff": 7.152557373046875e-06,
+  "dynamic_batch_q8_max_abs_diff": 0.07673085480928421,
+  "files": {
+    "graph.onnx": "e060ad30bc28815e654b0a3dec09a36ecac3dabdaccb623a9990830a06d7583c",
+    "model.q8_0.safetensors": "4070ffa01f49ee7f125142938b9c7dc1b3fd0b7455b28249c4579e4e81759733",
+    "tensor_map.json": "23beec2de2a7c80a5dcc64c10ada8877ba765cabda967680288474284bfec800"
+  },
+  "gates": {
+    "fp32": true,
+    "labels": true,
+    "size": false
+  },
+  "golden_sha256": "e6a37a14d509055d4cbcb5f762068d89eac87e0b38cc69a9bfedcdc896fabc0a",
+  "goldens": {
+    "fp32": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 337,
+      "candidate_entities": 77,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 30,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 337,
+      "matching_entities": 77,
+      "matching_tokens": 277,
+      "max_abs_logit_diff": 1.1444091796875e-05,
+      "reference_entities": 77,
+      "tokens": 277
+    },
+    "q8": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 337,
+      "candidate_entities": 77,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 30,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 337,
+      "matching_entities": 77,
+      "matching_tokens": 277,
+      "max_abs_logit_diff": 0.11560678482055664,
+      "reference_entities": 77,
+      "tokens": 277
+    }
+  },
+  "model": "bert-multi",
+  "sentences": 230,
+  "size": {
+    "baseline_bytes": 181414785,
+    "gate_pass": false,
+    "ratio": 1.0539379742395307,
+    "total_bytes": 191199931
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6"
+  },
+  "wikiann": {
+    "fp32": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 3284,
+      "candidate_entities": 291,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 200,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 3284,
+      "matching_entities": 291,
+      "matching_tokens": 2884,
+      "max_abs_logit_diff": 2.7418136596679688e-05,
+      "reference_entities": 291,
+      "tokens": 2884
+    },
+    "q8": {
+      "all_token_agreement": 0.9996954933008526,
+      "all_tokens": 3284,
+      "candidate_entities": 290,
+      "entity_f1": 0.9982788296041308,
+      "entity_sentence_agreement": 0.995,
+      "exact_entity_sentences": 199,
+      "label_agreement": 0.9996532593619972,
+      "matching_all_tokens": 3283,
+      "matching_entities": 290,
+      "matching_tokens": 2883,
+      "max_abs_logit_diff": 0.34988415241241455,
+      "reference_entities": 291,
+      "tokens": 2884
+    }
+  }
+}

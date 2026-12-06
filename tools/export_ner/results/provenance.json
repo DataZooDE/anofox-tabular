@@ -1,0 +1,24 @@
+{
+  "adapter_commit": "80827c600a715c0d55d3d32cac2b9df13ccbc4e5",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "cpp_executable_sha256": "94902d8cf4b346e1ac7477838991ddc8d197d5221af28b9777e9a276f425fbce",
+  "ggml_commit": "d9fe7bff3d2bf4d077e25c654486d02c321734aa",
+  "platform": "Linux-7.3.5-arch1-1-x86_64-with-glibc2.44",
+  "python": "3.12.13",
+  "quant_reference_library_sha256": "a3c7e69c136de7cb9582a5b58438fa650e7680d6f8394bfbaa13428b6d9f60d6",
+  "tools": {
+    "check.py": "461e70591b0dda7a21aa02dfa8decaa28261ed1bbf7db272710182279142f82e",
+    "check_embedding.py": "577fb0ada8c00c519900b627220598c7cab4a74ebc41ecc671fd2a5201eb1a73",
+    "collect_results.py": "2aae9040d807df43613b5b7023cf10cb88777a0ac7bbf9e2aeb20e47e7d7e61b",
+    "common.py": "d59186286dadc16498c2d32df5d5ca7975156c17f5e2dbb2ee9a7683541af0c3",
+    "export.py": "4d417c9f0bc9e6a6f99ab2ac9afc29ed1ef1393eeff0009e613979018b377fcb",
+    "lower_check/CMakeLists.txt": "6b6fdfbefee7a7c3d998aca8e65344e3ce1e701ecbc167e461b1f47b68c7e30e",
+    "lower_check/main.cpp": "b1b479ece2c65a7670a2e097d1bef555c3414c6a62697dc745cce7a79afd79d7",
+    "lower_check/quant_reference.cpp": "0369857b9cd21e3008d30c243f5287e98ccd045af771011911e7a52323d7d0ba",
+    "lower_check/report.py": "b940935c210186043cf535f6db7f672bdef6ea2a61a805d1bb74c75da9850e2f",
+    "q8_0.py": "80b29735c366436eeaff2309e63a80b74844afadb3becf1d266ab79a5359cae0",
+    "quantize.py": "f059cfa3927a313aa83cdda93f38021cb495c175f36318738f9850bdd37607b7",
+    "weight_free.py": "b863b5251dbfcdf424c049899c6e0fb7cbe9d169790d1ff74f988a1361cb459d"
+  },
+  "uv_lock_sha256": "d67b01c29cdfa0e804bf360a759f9592740f57cd616cb06843cfffd946078684"
+}

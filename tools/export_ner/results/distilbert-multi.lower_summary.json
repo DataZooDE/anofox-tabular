@@ -1,0 +1,40 @@
+{
+  "activation_bytes": 423936,
+  "completed_sentences": 30,
+  "label_agreement_vs_dequantized_ort": 1.0,
+  "matching_tokens": 277,
+  "max_abs_logit_diff_vs_dequantized_ort": 0.2734906002879143,
+  "resident_weight_bytes": 144497892,
+  "status": "ok",
+  "tokens": 277,
+  "vs_fp32_logits": {
+    "all_token_agreement": 1.0,
+    "all_tokens": 337,
+    "candidate_entities": 76,
+    "entity_f1": 1.0,
+    "entity_sentence_agreement": 1.0,
+    "exact_entity_sentences": 30,
+    "label_agreement": 1.0,
+    "matching_all_tokens": 337,
+    "matching_entities": 76,
+    "matching_tokens": 277,
+    "max_abs_logit_diff": 0.2527802884578705,
+    "reference_entities": 76,
+    "tokens": 277
+  },
+  "vs_q8_logits": {
+    "all_token_agreement": 1.0,
+    "all_tokens": 337,
+    "candidate_entities": 76,
+    "entity_f1": 1.0,
+    "entity_sentence_agreement": 1.0,
+    "exact_entity_sentences": 30,
+    "label_agreement": 1.0,
+    "matching_all_tokens": 337,
+    "matching_entities": 76,
+    "matching_tokens": 277,
+    "max_abs_logit_diff": 0.2734906077384949,
+    "reference_entities": 76,
+    "tokens": 277
+  }
+}
