@@ -3,19 +3,7 @@
                 "openssl",
                 "c-ares",
                 "spdlog",
-                "curl",
-                {
-                        "name": "openvino",
-                        "default-features": false,
-                        "features": ["auto", "cpu", "gpu", "onnx"],
-                        "platform": "x64 & linux"
-                },
-                {
-                        "name": "openvino",
-                        "default-features": false,
-                        "features": ["auto", "cpu", "onnx"],
-                        "platform": "x64 & osx"
-                }
+                "curl"
         ],
         "vcpkg-configuration": {
                 "overlay-ports": [

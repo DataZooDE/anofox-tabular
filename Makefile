@@ -65,22 +65,20 @@ POSTAL_TEST_ENV := $(if $(POSTAL_AVAILABLE),POSTAL_AVAILABLE=1,)
 
 # Override test targets to disable telemetry during test runs
 # This prevents local tests and CI/CD from polluting PostHog telemetry data
-# DNNL_MAX_CPU_ISA=AVX2: limits OneDNN (used by OpenVINO) to AVX2 at most,
-# preventing SIGILL in manylinux Docker containers that restrict AVX-512 CPUID
 # Tests that need a process in which libpostal was not initialised yet run on their own.
 POSTAL_FRESH_TESTS := test/sql/anofox_postal_data_path.test test/sql/anofox_postal_auto_download.test
 
 test_release_internal:
-	DATAZOO_DISABLE_TELEMETRY=1 DNNL_MAX_CPU_ISA=AVX2 $(POSTAL_TEST_ENV) ./build/release/test/unittest "test/*"
+	DATAZOO_DISABLE_TELEMETRY=1 $(POSTAL_TEST_ENV) ./build/release/test/unittest "test/*"
 	@for t in $(POSTAL_FRESH_TESTS); do \
 		DATAZOO_DISABLE_TELEMETRY=1 $(POSTAL_TEST_ENV) ANOFOX_TEST_POSTAL_FRESH_PROCESS=1 ./build/release/test/unittest "$$t" || exit 1; \
 	done
 
 test_debug_internal:
-	DATAZOO_DISABLE_TELEMETRY=1 DNNL_MAX_CPU_ISA=AVX2 $(POSTAL_TEST_ENV) ./build/debug/test/unittest "test/*"
+	DATAZOO_DISABLE_TELEMETRY=1 $(POSTAL_TEST_ENV) ./build/debug/test/unittest "test/*"
 
 test_reldebug_internal:
-	DATAZOO_DISABLE_TELEMETRY=1 DNNL_MAX_CPU_ISA=AVX2 $(POSTAL_TEST_ENV) ./build/reldebug/test/unittest "test/*"
+	DATAZOO_DISABLE_TELEMETRY=1 $(POSTAL_TEST_ENV) ./build/reldebug/test/unittest "test/*"
 
 # extension-ci-tools v1.5-variegata runs test_release through test_release_internal,
 # v2.0-cyanoptera has its own recipe (run_tests.py over test/*) that skips the targets
@@ -98,31 +96,26 @@ test_reldebug: test_reldebug_internal
 	@:
 endif
 
-# The NER sqllogictests guard on OPENVINO_AVAILABLE because they need an
-# OpenVINO build and download the NER model from Hugging Face on first use
-# (bert-multi, ~178 MB, cached in ~/.duckdb/extensions/anofox/ner). The regular test
-# targets skip them; this target runs them, and fails if the extension was
-# built without OpenVINO rather than letting every NER assertion degrade.
-# The tests of the non-default models (test_ner_models) also guard on
-# ANOFOX_TEST_NER_MODELS: the model is chosen once per process, so each of them
-# runs in a process of its own (distilbert-en downloads 66 MB, distilbert-multi
-# 135 MB). test_ner also runs each file in a process of its own and sets
-# ANOFOX_TEST_NER_FRESH_PROCESS for the tests that need a process in which no
-# detection has loaded the model yet (anofox_ner_device_retry.test).
+# NER tests use a fresh process for each immutable model. OPENVINO_AVAILABLE
+# stays unset: the old OpenVINO device-retry test is retained but skipped.
+# ANOFOX_TEST_NER_MODEL_BASE_URL may point at an offline file:// model mirror.
 NER_MODEL_TESTS := test/sql/anofox_ner_model_distilbert_en.test test/sql/anofox_ner_model_distilbert_multi.test
-NER_TESTS := $(filter-out $(NER_MODEL_TESTS),$(shell command grep -l 'require-env OPENVINO_AVAILABLE' test/sql/*.test))
-NER_CHECK_OPENVINO := $(PROJ_DIR)scripts/duckdb-dev.sh -noheader -list -c "SELECT onnx_available FROM anofox_ner_status()" 2>/dev/null | grep -qx true \
-		|| { echo "the extension was built without OpenVINO"; exit 1; }
+NER_TESTS := $(filter-out $(NER_MODEL_TESTS),$(shell command grep -l 'require-env NER_AVAILABLE' test/sql/*.test))
+NER_CHECK_GGML := $(PROJ_DIR)scripts/duckdb-dev.sh -noheader -list -c "SELECT backend = 'ggml' AND onnx_available FROM anofox_ner_status()" 2>/dev/null | grep -qx true \
+        || { echo "the extension was built without ggml NER"; exit 1; }
 test_ner: release
-	@$(NER_CHECK_OPENVINO)
+	@$(NER_CHECK_GGML)
 	@for t in $(NER_TESTS); do \
-		DATAZOO_DISABLE_TELEMETRY=1 DNNL_MAX_CPU_ISA=AVX2 OPENVINO_AVAILABLE=1 ANOFOX_TEST_NER_FRESH_PROCESS=1 ./build/release/test/unittest "$$t" || exit 1; \
+		env -u OPENVINO_AVAILABLE DATAZOO_DISABLE_TELEMETRY=1 NER_AVAILABLE=1 ANOFOX_TEST_NER_FRESH_PROCESS=1 uv run --no-project python scripts/run_ner_sql_test.py "$$t" || exit 1; \
 	done
 
 test_ner_models: release
-	@$(NER_CHECK_OPENVINO)
+	@$(NER_CHECK_GGML)
 	@for t in $(NER_MODEL_TESTS); do \
-		DATAZOO_DISABLE_TELEMETRY=1 DNNL_MAX_CPU_ISA=AVX2 OPENVINO_AVAILABLE=1 ANOFOX_TEST_NER_MODELS=1 ./build/release/test/unittest "$$t" || exit 1; \
+		env -u OPENVINO_AVAILABLE DATAZOO_DISABLE_TELEMETRY=1 NER_AVAILABLE=1 ANOFOX_TEST_NER_MODELS=1 uv run --no-project python scripts/run_ner_sql_test.py "$$t" || exit 1; \
+	done
+	@for m in distilbert-en distilbert-multi bert-multi; do \
+		env -u OPENVINO_AVAILABLE DATAZOO_DISABLE_TELEMETRY=1 NER_AVAILABLE=1 ANOFOX_TEST_NER_MODEL=$$m uv run --no-project python scripts/run_ner_sql_test.py test/sql/anofox_ner_ggml_parity.test || exit 1; \
 	done
 
 .PHONY: test_ner test_ner_models

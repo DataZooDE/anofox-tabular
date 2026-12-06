@@ -1,4 +1,9 @@
 #include "anofox_ner.hpp"
+#include "anofox_ner_ggml.hpp"
+#include "anofox_ggml_adapter/cpu_support.hpp"
+#include <openssl/evp.h>
+#include <iomanip>
+#include <random>
 #include "anofox_raii.hpp"
 #include "anofox_curl_ca.hpp"
 #include "anofox_trace.hpp"
@@ -27,7 +32,7 @@ using namespace duckdb_yyjson;
 
 // Callback function for curl to write downloaded data to file
 static size_t WriteDataToFile(void *ptr, size_t size, size_t nmemb, FILE *stream) {
-    return fwrite(ptr, size, nmemb, stream);
+    return fwrite(ptr, 1, size * nmemb, stream);
 }
 
 namespace duckdb {
@@ -47,81 +52,28 @@ namespace anofox {
  * (HTTP 401, the repository has no ONNX export) and SentencePiece support is
  * disabled in the build, so selecting it silently ran DistilBERT instead.
  */
-struct ModelMetadata {
-    std::string name;            // Short identifier (e.g., "distilbert-en")
-    std::string display_name;    // Human-readable name
-    std::string licence;         // Licence of the model weights (SPDX-like)
-    std::string model_url;       // URL to download ONNX model
-    std::string tokenizer_url;   // URL to download tokenizer config
-    std::string model_file;      // On-disk model file name inside the model directory
-    std::string tokenizer_file;  // On-disk tokenizer file name inside the model directory
-    std::string tokenizer_type;  // "wordpiece" or "sentencepiece"
-    std::vector<std::string> languages;  // Supported languages
-    size_t model_size_mb;        // Approximate model size in MB
-    size_t max_seq_length;       // Maximum input sequence length (incl. special tokens)
-    // Output labels in model order (id2label of the model's config.json).
-    // B-/I- labels of the types PER, ORG, LOC and MISC become entities; other
-    // types (DATE of the multilingual models) are read as O, see
-    // IsReportedNEREntityType
-    std::vector<std::string> labels;
+struct NERArtifact {
+    std::string name;
+    std::string sha256;
+    uint64_t size;
 };
-
-/**
- * Get list of all supported NER models
- */
-static const std::vector<ModelMetadata>& GetSupportedModels() {
-    // CoNLL-2003 (dslim/distilbert-NER, elastic/distilbert-base-cased-finetuned-conll03-english)
-    static const std::vector<std::string> conll03_labels = {"O",     "B-PER", "I-PER", "B-ORG", "I-ORG",
-                                                     "B-LOC", "I-LOC", "B-MISC", "I-MISC"};
-    // Davlan *-multilingual-cased-ner-hrl (10 high-resource languages)
-    static const std::vector<std::string> hrl_labels = {"O",     "B-DATE", "I-DATE", "B-PER", "I-PER",
-                                                 "B-ORG", "I-ORG",  "B-LOC",  "I-LOC"};
-    static std::vector<ModelMetadata> models = {
-        {
-            "distilbert-en",
-            "DistilBERT English, CoNLL-2003",
-            "Apache-2.0",
-            "https://huggingface.co/onnx-community/distilbert-base-cased-finetuned-conll03-english-ONNX/resolve/main/onnx/model_quantized.onnx",
-            "https://huggingface.co/onnx-community/distilbert-base-cased-finetuned-conll03-english-ONNX/resolve/main/tokenizer.json",
-            "model_quantized.onnx",
-            "tokenizer.json",
-            "wordpiece",
-            {"en"},
-            66,
-            NER_MAX_SEQ_LENGTH,
-            conll03_labels
-        },
-        {
-            "distilbert-multi",
-            "DistilBERT multilingual, Davlan NER-HRL",
-            "AFL-3.0",
-            "https://huggingface.co/Xenova/distilbert-base-multilingual-cased-ner-hrl/resolve/main/onnx/model_quantized.onnx",
-            "https://huggingface.co/Xenova/distilbert-base-multilingual-cased-ner-hrl/resolve/main/tokenizer.json",
-            "model_quantized.onnx",
-            "tokenizer.json",
-            "wordpiece",
-            {"ar", "de", "en", "es", "fr", "it", "lv", "nl", "pt", "zh"},
-            135,
-            NER_MAX_SEQ_LENGTH,
-            hrl_labels
-        },
-        {
-            "bert-multi",
-            "BERT-base multilingual, Davlan NER-HRL",
-            "AFL-3.0",
-            "https://huggingface.co/Xenova/bert-base-multilingual-cased-ner-hrl/resolve/main/onnx/model_quantized.onnx",
-            "https://huggingface.co/Xenova/bert-base-multilingual-cased-ner-hrl/resolve/main/tokenizer.json",
-            "model_quantized.onnx",
-            "tokenizer.json",
-            "wordpiece",
-            {"ar", "de", "en", "es", "fr", "it", "lv", "nl", "pt", "zh"},
-            178,
-            NER_MAX_SEQ_LENGTH,
-            hrl_labels
-        }
-    };
-    return models;
-}
+struct ModelMetadata {
+    std::string name;
+    std::string licence;
+    std::vector<std::string> languages;
+    // Retain the published approximate download budgets in the setting
+    // description; exact v2 payload sizes live in files below.
+    size_t model_size_mb;
+    std::vector<std::string> labels;
+    bool uses_token_type_ids;
+    std::vector<NERArtifact> files;
+};
+#include "anofox_ner_registry.inc"
+static constexpr const char *NER_FORMAT_VERSION = "2";
+// TODO: pin the published Hugging Face revision after the initial upload.
+static constexpr const char *NER_MODEL_BASE_URL =
+    "https://huggingface.co/DataZooDE/anofox-ner-models/resolve/main/";
+static const std::vector<ModelMetadata> &GetSupportedModels() { return NER_MODELS; }
 
 /**
  * Get metadata for a specific model by name
@@ -188,84 +140,40 @@ static void SetCurrentModelName(const std::string& name) {
 // WordPieceTokenizer Implementation
 // ============================================================================
 
-// Special token IDs for BERT/DistilBERT
-static constexpr int CLS_TOKEN_ID = 101;
-static constexpr int SEP_TOKEN_ID = 102;
-static constexpr int UNK_TOKEN_ID = 100;
-
 WordPieceTokenizer::WordPieceTokenizer() = default;
 WordPieceTokenizer::~WordPieceTokenizer() = default;
 
 bool WordPieceTokenizer::Load(const std::string &vocab_path) {
-    AnofoxTrace(AnofoxLogLevel::Debug, "ner: Loading tokenizer vocabulary from: " + vocab_path);
-
-    // Read the tokenizer.json file
+    AnofoxTrace(AnofoxLogLevel::Debug, "ner: Loading WordPiece vocabulary: " + vocab_path);
     std::ifstream file(vocab_path);
-    if (!file.is_open()) {
-        AnofoxTrace(AnofoxLogLevel::Warn, "ner: Cannot open tokenizer file: " + vocab_path);
-        return false;
-    }
-
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    std::string json_str = buffer.str();
-    file.close();
-
-    // Parse JSON using yyjson; the RAII guard frees the document on every
-    // exit path (issue #60).
-    struct YyjsonDocFree {
-        void operator()(yyjson_doc *doc_handle) const {
-            yyjson_doc_free(doc_handle);
-        }
-    };
-    UniqueHandle<yyjson_doc *, YyjsonDocFree, nullptr> doc(yyjson_read(json_str.c_str(), json_str.size(), 0));
-    if (!doc) {
-        AnofoxTrace(AnofoxLogLevel::Error, "ner: Failed to parse tokenizer JSON");
-        return false;
-    }
-
-    yyjson_val *root = yyjson_doc_get_root(doc.Get());
-    if (!root) {
-        AnofoxTrace(AnofoxLogLevel::Error, "ner: Empty tokenizer JSON");
-        return false;
-    }
-
-    // Navigate to model.vocab
-    yyjson_val *model = yyjson_obj_get(root, "model");
-    if (!model) {
-        AnofoxTrace(AnofoxLogLevel::Error, "ner: No 'model' key in tokenizer JSON");
-        return false;
-    }
-
-    yyjson_val *vocab = yyjson_obj_get(model, "vocab");
-    if (!vocab) {
-        AnofoxTrace(AnofoxLogLevel::Error, "ner: No 'model.vocab' key in tokenizer JSON");
-        return false;
-    }
-
-    yyjson_val *max_chars = yyjson_obj_get(model, "max_input_chars_per_word");
-    if (max_chars && yyjson_is_int(max_chars) && yyjson_get_int(max_chars) > 0) {
-        max_input_chars_per_word_ = static_cast<size_t>(yyjson_get_int(max_chars));
-    }
-
-    // Iterate over vocabulary entries
-    vocab_.clear();
-    size_t idx, max;
-    yyjson_val *key, *value;
-    yyjson_obj_foreach(vocab, idx, max, key, value) {
-        const char *token_str = yyjson_get_str(key);
-        if (token_str && yyjson_is_int(value)) {
-            int token_id = static_cast<int>(yyjson_get_int(value));
-            vocab_[std::string(token_str)] = token_id;
+    if (!file) return false;
+    std::unordered_map<std::string, int> vocab;
+    std::string token;
+    int id = 0;
+    while (std::getline(file, token)) {
+        if (!token.empty() && token.back() == '\r') token.pop_back();
+        if (token.empty() || !vocab.emplace(token, id++).second) {
+            AnofoxTrace(AnofoxLogLevel::Error, "ner: empty or duplicate vocabulary token");
+            return false;
         }
     }
-
-    AnofoxTrace(AnofoxLogLevel::Info, "ner: Loaded vocabulary with " + std::to_string(vocab_.size()) + " tokens");
-    return !vocab_.empty();
+    if (file.bad()) return false;
+    for (const auto *special : {"[CLS]", "[SEP]", "[UNK]", "[PAD]"}) {
+        if (!vocab.count(special)) {
+            AnofoxTrace(AnofoxLogLevel::Error, std::string("ner: vocabulary missing ") + special);
+            return false;
+        }
+    }
+    cls_token_id_ = vocab.at("[CLS]");
+    sep_token_id_ = vocab.at("[SEP]");
+    unk_token_id_ = vocab.at("[UNK]");
+    vocab_ = std::move(vocab);
+    AnofoxTrace(AnofoxLogLevel::Info, "ner: Loaded " + std::to_string(vocab_.size()) + " WordPiece tokens");
+    return true;
 }
 
 int64_t WordPieceTokenizer::SequenceEndTokenId() const {
-    return SEP_TOKEN_ID;
+    return sep_token_id_;
 }
 
 int WordPieceTokenizer::TokenToId(const std::string &token) const {
@@ -273,7 +181,7 @@ int WordPieceTokenizer::TokenToId(const std::string &token) const {
     if (it != vocab_.end()) {
         return it->second;
     }
-    return UNK_TOKEN_ID;
+    return unk_token_id_;
 }
 
 TokenizedInput WordPieceTokenizer::Encode(const std::string &text) const {
@@ -287,7 +195,7 @@ TokenizedInput WordPieceTokenizer::Encode(const std::string &text) const {
     }
 
     // Add [CLS] token
-    result.ids.push_back(CLS_TOKEN_ID);
+    result.ids.push_back(cls_token_id_);
     result.offsets.push_back({0, 0});  // CLS has no text position
 
     // Tokenize text into words (ASCII-focused splitting, see BasicWordSplit)
@@ -313,7 +221,7 @@ TokenizedInput WordPieceTokenizer::Encode(const std::string &text) const {
             char_count += (c & 0xC0) != 0x80 ? 1 : 0;
         }
         if (char_count > max_input_chars_per_word_) {
-            result.ids.push_back(UNK_TOKEN_ID);
+            result.ids.push_back(unk_token_id_);
             result.offsets.push_back({word_start, word_start + word.size()});
             continue;
         }
@@ -346,7 +254,7 @@ TokenizedInput WordPieceTokenizer::Encode(const std::string &text) const {
 
             if (!found) {
                 // No matching subword found, use [UNK]
-                result.ids.push_back(UNK_TOKEN_ID);
+                result.ids.push_back(unk_token_id_);
                 result.offsets.push_back({word_start + start, word_start + start + 1});
                 ++start;
             }
@@ -356,7 +264,7 @@ TokenizedInput WordPieceTokenizer::Encode(const std::string &text) const {
     }
 
     // Add [SEP] token
-    result.ids.push_back(SEP_TOKEN_ID);
+    result.ids.push_back(sep_token_id_);
     result.offsets.push_back({text.size(), text.size()});  // SEP has no text position
 
     return result;
@@ -455,14 +363,10 @@ TokenizedInput SentencePieceTokenizer::Encode(const std::string &text) const {
 
 NERModelManager::NERModelManager()
     : result_cache_(std::make_unique<LRUCache<std::string, std::vector<NEREntity>>>(DEFAULT_CACHE_SIZE)) {
-#if HAVE_OPENVINO
-    status_.store(NERStatus::NOT_LOADED);
-    status_message_ = "OpenVINO available, model not loaded";
-    core_ = std::make_shared<ov::Core>();
-#else
-    status_.store(NERStatus::NOT_LOADED);
-    status_message_ = "NER not available: OpenVINO not installed";
-#endif
+    model_base_url_ = NER_MODEL_BASE_URL;
+    const auto refusal = ::anofox::ggml_adapter::UnsupportedCpuReason();
+    status_.store(refusal.empty() ? NERStatus::NOT_LOADED : NERStatus::NOT_AVAILABLE);
+    status_message_ = refusal.empty() ? "ggml available, model not loaded" : refusal;
 }
 
 NERModelManager& NERModelManager::Instance() {
@@ -471,7 +375,7 @@ NERModelManager& NERModelManager::Instance() {
 }
 
 bool NERModelManager::IsAvailable() const {
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     return status_.load() == NERStatus::LOADED;
 #else
     return false;
@@ -519,62 +423,21 @@ static std::filesystem::path NERModelDir(const ModelMetadata &metadata) {
     if (base.empty()) {
         return {};
     }
-    return base / metadata.name;
+    return base / metadata.name / NER_FORMAT_VERSION;
 }
 
-/**
- * Versions before issue #56 stored the DistilBERT assets directly in the
- * base directory. Move them into the per-model directory so existing
- * installations do not re-download ~66 MB.
- */
-static void MigrateLegacyAssets(const ModelMetadata &metadata,
-                                const std::filesystem::path &model_dir) {
-    if (metadata.name != "distilbert-en" || model_dir.empty()) {
-        return;
-    }
-    namespace fs = std::filesystem;
-    try {
-        const auto base = model_dir.parent_path();
-        const auto legacy_model = base / metadata.model_file;
-        const auto legacy_tokenizer = base / metadata.tokenizer_file;
-        const auto new_model = model_dir / metadata.model_file;
-        const auto new_tokenizer = model_dir / metadata.tokenizer_file;
-        if (fs::exists(legacy_model) && fs::exists(legacy_tokenizer) &&
-            !fs::exists(new_model) && !fs::exists(new_tokenizer)) {
-            fs::create_directories(model_dir);
-            fs::rename(legacy_model, new_model);
-            fs::rename(legacy_tokenizer, new_tokenizer);
-            AnofoxTrace(AnofoxLogLevel::Info,
-                        "ner: Migrated legacy model assets to " + model_dir.string());
-        }
-    } catch (const std::exception &e) {
-        AnofoxTrace(AnofoxLogLevel::Warn,
-                    std::string("ner: Legacy asset migration failed: ") + e.what());
-    }
-}
-
-/**
- * True when the model and tokenizer of a model are on disk, either in the
- * per-model directory or (DistilBERT only) in the legacy flat layout that
- * MigrateLegacyAssets moves on load.
- */
+// Legacy ONNX/tokenizer.json directories are deliberately ignored, never migrated.
 static bool ModelAssetsOnDisk(const ModelMetadata &metadata, const std::filesystem::path &model_dir) {
-    namespace fs = std::filesystem;
-    std::error_code ec;
-    if (fs::exists(model_dir / metadata.model_file, ec) && fs::exists(model_dir / metadata.tokenizer_file, ec)) {
-        return true;
+    for (const auto &file : metadata.files) {
+        if (!std::filesystem::is_regular_file(model_dir / file.name)) return false;
     }
-    if (metadata.name == "distilbert-en") {
-        const auto base = model_dir.parent_path();
-        return fs::exists(base / metadata.model_file, ec) && fs::exists(base / metadata.tokenizer_file, ec);
-    }
-    return false;
+    return true;
 }
 
 static std::string NotDownloadedMessage(const ModelMetadata &metadata, const std::filesystem::path &model_dir) {
     return "NER model not downloaded: anofox_ner_auto_download is false. "
            "SET anofox_ner_auto_download = true to download it from Hugging Face, "
-           "or place " + metadata.model_file + " and " + metadata.tokenizer_file + " in " + model_dir.string();
+           "or place " + std::string("model.q8_0.safetensors, vocab.txt and config.json") + " in " + model_dir.string();
 }
 
 NERStatusSnapshot NERModelManager::GetStatusSnapshot() const {
@@ -590,7 +453,7 @@ NERStatusSnapshot NERModelManager::GetStatusSnapshot() const {
     if (snapshot.model_path.empty()) {
         snapshot.model_path = DefaultModelPath();
     }
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     // Before the first detection the model is NOT_LOADED. When auto download
     // is off and the assets are not on disk, the first detection will not
     // load it either: report NOT_DOWNLOADED right away instead of after the
@@ -619,7 +482,7 @@ std::string NERModelManager::DefaultModelPath() {
     if (model_dir.empty()) {
         return "";
     }
-    return (model_dir / metadata->model_file).string();
+    return (model_dir / metadata->files[0].name).string();
 }
 
 std::string NERModelManager::GetModelPath() const {
@@ -648,7 +511,7 @@ double NERModelManager::GetModelSizeMB() const {
 }
 
 void NERModelManager::EnsureInitialized() {
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     // Check if already initialized
     if (status_.load() == NERStatus::LOADED) {
         return;
@@ -665,218 +528,57 @@ void NERModelManager::EnsureInitialized() {
     LoadModel();
 #else
     status_.store(NERStatus::NOT_AVAILABLE);
-    SetStatusMessage("OpenVINO not compiled in");
+    SetStatusMessage("ggml not compiled in");
 #endif
 }
 
 void NERModelManager::LoadModel() {
-#if HAVE_OPENVINO
-    AnofoxTrace(AnofoxLogLevel::Info, "ner: Loading NER model...");
-
-    // Resolve the configured model in the metadata registry; all asset paths
-    // and download URLs are derived from the metadata (issue #56)
-    const std::string model_name = GetCurrentModelName();
-    const ModelMetadata *metadata = GetModelMetadata(model_name);
-    if (!metadata) {
-        status_.store(NERStatus::FAILED);
-        SetStatusMessage("Unknown NER model '" + model_name + "'. Valid models: " + GetValidModelNames());
-        AnofoxTrace(AnofoxLogLevel::Error, "ner: Unknown model: " + model_name);
-        return;
-    }
-
-    const std::filesystem::path model_dir = NERModelDir(*metadata);
-    if (model_dir.empty()) {
-        status_.store(NERStatus::FAILED);
-        SetStatusMessage("Cannot determine NER model directory (HOME/USERPROFILE not set)");
-        AnofoxTrace(AnofoxLogLevel::Error, "ner: Cannot determine model directory");
-        return;
-    }
-    const std::string model_path = (model_dir / metadata->model_file).string();
-    const std::string tokenizer_path = (model_dir / metadata->tokenizer_file).string();
-    const std::string device_name = GetDevice();
+    const auto model_name = GetCurrentModelName();
+    const auto *metadata = GetModelMetadata(model_name);
+    const auto model_dir = NERModelDir(*metadata);
+    const auto device = GetDevice();
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        model_path_ = model_path;
         current_model_name_ = model_name;
+        model_path_ = (model_dir / metadata->files[0].name).string();
     }
-
-    // Reuse assets downloaded by older versions into the flat base directory
-    MigrateLegacyAssets(*metadata, model_dir);
-
-    // Model and tokenizer must be present as a matched pair; if either is
-    // missing, (re-)download both from the metadata URLs
-    if (!std::filesystem::exists(model_path) || !std::filesystem::exists(tokenizer_path)) {
-        if (!auto_download_.load()) {
-            status_.store(NERStatus::NOT_DOWNLOADED);
-            SetStatusMessage(NotDownloadedMessage(*metadata, model_dir));
-            AnofoxTrace(AnofoxLogLevel::Info,
-                        "ner: Model assets not found and auto download is off; NER detection is skipped");
-            return;
-        }
-        AnofoxTrace(AnofoxLogLevel::Info, "ner: Model assets not found, attempting download...");
-        status_.store(NERStatus::DOWNLOADING);
-        SetStatusMessage("Downloading model from HuggingFace...");
-
-        // Create directory if it doesn't exist
-        std::filesystem::create_directories(model_dir);
-
-        if (!DownloadModel(*metadata, model_path, tokenizer_path)) {
-            status_.store(NERStatus::FAILED);
-            SetStatusMessage("Failed to download model");
-            AnofoxTrace(AnofoxLogLevel::Error, "ner: Model download failed");
-            return;
-        }
-    }
-
     try {
-        // Read model (supports .onnx directly via ONNX frontend)
-        AnofoxTrace(AnofoxLogLevel::Info, "ner: Reading ONNX model with OpenVINO...");
-        std::shared_ptr<ov::Model> model = core_->read_model(model_path);
-
-        // Reshape model to accept dynamic batch and sequence length
-        // The ONNX model has dynamic shapes, but OpenVINO needs explicit configuration
-        AnofoxTrace(AnofoxLogLevel::Info, "ner: Configuring dynamic input shapes...");
-        // BERT exports also take token_type_ids, DistilBERT exports do not;
-        // the inputs are read from the model instead of the registry
-        ov::PartialShape dynamic_shape = {1, ov::Dimension::dynamic()};  // batch=1, seq=dynamic
-        std::map<std::string, ov::PartialShape> input_shapes;
-        bool has_input_ids = false;
-        bool has_token_type_ids = false;
-        for (const auto &input : model->inputs()) {
-            const auto &names = input.get_names();
-            const std::string input_name = names.empty() ? std::string() : *names.begin();
-            if (names.count("input_ids")) {
-                has_input_ids = true;
-                input_shapes["input_ids"] = dynamic_shape;
-            } else if (names.count("attention_mask")) {
-                input_shapes["attention_mask"] = dynamic_shape;
-            } else if (names.count("token_type_ids")) {
-                has_token_type_ids = true;
-                input_shapes["token_type_ids"] = dynamic_shape;
-            } else {
-                throw std::runtime_error("NER model input '" + input_name +
-                                         "' is not supported (expected input_ids, attention_mask, token_type_ids)");
-            }
+        if (device != "AUTO" && device != "CPU") {
+            throw std::runtime_error("ggml backend: device '" + device + "' is not supported; use AUTO or CPU");
         }
-        if (!has_input_ids || !input_shapes.count("attention_mask")) {
-            throw std::runtime_error("NER model must take input_ids and attention_mask");
-        }
-        AnofoxTrace(AnofoxLogLevel::Debug, std::string("ner: Model inputs: input_ids, attention_mask") +
-                                               (has_token_type_ids ? ", token_type_ids" : ""));
-        model->reshape(input_shapes);
-
-        // Log available devices for diagnostics
-        auto available = core_->get_available_devices();
-        std::string dev_list;
-        for (const auto &d : available) dev_list += d + " ";
-        AnofoxTrace(AnofoxLogLevel::Info, "ner: Available OpenVINO devices: " + dev_list);
-
-        // Create and load the tokenizer matching the model's metadata. A
-        // model without a working tokenizer must not report LOADED, otherwise
-        // inference silently returns no entities (issue #56)
-        if (metadata->tokenizer_type == "wordpiece") {
-            // BERT and DistilBERT use a WordPiece tokenizer (tokenizer.json)
-            tokenizer_ = std::make_unique<WordPieceTokenizer>();
-        }
-#if HAVE_SENTENCEPIECE
-        else if (metadata->tokenizer_type == "sentencepiece") {
-            // XLM-RoBERTa class models use SentencePiece tokenizers
-            tokenizer_ = std::make_unique<SentencePieceTokenizer>();
-        }
-#endif
-        else {
-            status_.store(NERStatus::FAILED);
-            SetStatusMessage("Tokenizer type '" + metadata->tokenizer_type +
-                             "' is not supported in this build");
-            AnofoxTrace(AnofoxLogLevel::Error,
-                        "ner: Unsupported tokenizer type: " + metadata->tokenizer_type);
+        const auto refusal = ::anofox::ggml_adapter::UnsupportedCpuReason();
+        if (!refusal.empty()) throw std::runtime_error(refusal);
+        if (model_dir.empty()) throw std::runtime_error("Cannot determine NER model directory (HOME/USERPROFILE not set)");
+        if (!ModelAssetsOnDisk(*metadata, model_dir) && !auto_download_.load()) {
+            SetStatusMessage(NotDownloadedMessage(*metadata, model_dir));
+            status_.store(NERStatus::NOT_DOWNLOADED);
             return;
         }
-
-        if (!tokenizer_->Load(tokenizer_path)) {
+        status_.store(NERStatus::DOWNLOADING);
+        if (!DownloadModel(*metadata, model_dir.string())) {
             status_.store(NERStatus::FAILED);
-            SetStatusMessage("Failed to load tokenizer from " + tokenizer_path);
-            AnofoxTrace(AnofoxLogLevel::Error,
-                        "ner: Failed to load tokenizer: " + tokenizer_path);
             return;
         }
-
-        // Bound inputs at the model's maximum sequence length (issue #56);
-        // these are written before LOADED is published, immutable afterwards
-        max_seq_length_ = metadata->max_seq_length;
-        labels_ = metadata->labels;
-        use_token_type_ids_ = has_token_type_ids;
-        fixed_seq_length_ = 0;
-
-        // Compile model for configured device (default AUTO: selects GPU if available, falls back to CPU)
-        AnofoxTrace(AnofoxLogLevel::Info, "ner: Compiling model for device: " + device_name);
-        compiled_model_ = std::make_shared<ov::CompiledModel>(
-            core_->compile_model(model, device_name)
-        );
-
-        // Some exports fail at inference time with a dynamic sequence
-        // length (the OpenVINO CPU plugin rejects the Xenova DistilBERT
-        // multilingual export with "bad mem size" in the first attention
-        // MatMul), while the same graph runs with a fixed length. Probe once
-        // and fall back to a fixed length instead of reporting LOADED for a
-        // model whose every inference fails.
-        std::string probe_error = ProbeInference();
-        if (!probe_error.empty()) {
-            const size_t fixed_length = std::min(NER_WINDOW_TOKENS, max_seq_length_);
-            AnofoxTrace(AnofoxLogLevel::Warn,
-                        "ner: inference with a dynamic sequence length failed for " + model_name + " (" +
-                            probe_error + "); compiling the model for a fixed length of " +
-                            std::to_string(fixed_length) + " tokens, which is slower for short texts");
-            for (auto &entry : input_shapes) {
-                entry.second = ov::PartialShape {1, static_cast<int64_t>(fixed_length)};
-            }
-            model->reshape(input_shapes);
-            compiled_model_ = std::make_shared<ov::CompiledModel>(core_->compile_model(model, device_name));
-            fixed_seq_length_ = fixed_length;
-            probe_error = ProbeInference();
-            if (!probe_error.empty()) {
-                throw std::runtime_error("NER model inference failed: " + probe_error);
-            }
-        }
-
-        // Log the actual execution device(s) chosen by AUTO or by explicit selection
-        auto exec_devices = compiled_model_->get_property(ov::execution_devices);
-        std::string exec_dev_str;
-        for (size_t di = 0; di < exec_devices.size(); ++di) {
-            if (di > 0) exec_dev_str += ",";
-            exec_dev_str += exec_devices[di];
-        }
-        AnofoxTrace(AnofoxLogLevel::Info, "ner: Executing on: " + exec_dev_str);
-        if (fixed_seq_length_ > 0) {
-            exec_dev_str += ", fixed length " + std::to_string(fixed_seq_length_);
-        }
-
-        // Note: inference requests are created per ExtractEntities call;
-        // a single ov::InferRequest is stateful and must not be shared
-        // across DuckDB worker threads (issue #50)
-
-        {
-            std::lock_guard<std::mutex> lock(state_mutex_);
-            status_message_ = "Model loaded successfully (" + model_name + ", device: " + exec_dev_str + ")";
-        }
-        // Publish LOADED last: readers that observe LOADED are guaranteed to
-        // see the fully constructed compiled_model_ and tokenizer_
+        tokenizer_ = std::make_unique<WordPieceTokenizer>();
+        if (!tokenizer_->Load((model_dir / "vocab.txt").string())) throw std::runtime_error("Cannot load NER vocab.txt");
+        labels_ = metadata->labels; // generated from the hash-verified config.json
+        use_token_type_ids_ = metadata->uses_token_type_ids;
+        model_ = std::make_shared<NERGgmlModel>(model_name, (model_dir / metadata->files[0].name).string());
+        auto error = ProbeInference();
+        if (!error.empty()) throw std::runtime_error(error);
+        SetStatusMessage("Model loaded successfully (" + model_name + ", device: CPU)");
         status_.store(NERStatus::LOADED);
-        AnofoxTrace(AnofoxLogLevel::Info, "ner: NER model loaded from: " + model_path);
-
-    } catch (const ov::Exception &e) {
-        status_.store(NERStatus::FAILED);
-        SetStatusMessage(std::string("OpenVINO error: ") + e.what());
-        AnofoxTrace(AnofoxLogLevel::Error, "ner: Failed to load model: " + std::string(e.what()));
+        AnofoxTrace(AnofoxLogLevel::Info, "ner: Loaded ggml model " + model_name);
+    } catch (const InterruptException &) {
+        model_.reset();
+        status_.store(NERStatus::NOT_LOADED);
+        throw;
     } catch (const std::exception &e) {
+        model_.reset();
+        SetStatusMessage(e.what());
         status_.store(NERStatus::FAILED);
-        SetStatusMessage(std::string("Error: ") + e.what());
         AnofoxTrace(AnofoxLogLevel::Error, "ner: Failed to load model: " + std::string(e.what()));
     }
-#else
-    status_.store(NERStatus::NOT_AVAILABLE);
-    SetStatusMessage("OpenVINO not compiled in");
-#endif
 }
 
 namespace {
@@ -900,134 +602,91 @@ struct CurlDeleter {
 };
 using CurlHandle = std::unique_ptr<CURL, CurlDeleter>;
 
-/**
- * Download `url` into a `<dest>.tmp` file and atomically rename it to `dest`
- * on success, so a partially written file can never be mistaken for a valid
- * asset. Returns an empty string on success, an error description otherwise.
- */
-std::string DownloadToFileAtomic(const std::string &url, const std::string &dest) {
-    const std::string tmp_path = dest + ".tmp";
+// Hash in bounded chunks: verifying a model never allocates another weight buffer.
+std::string VerifyArtifact(const std::string &path, const NERArtifact &artifact) {
+    if (std::filesystem::file_size(path) != artifact.size) return "Size mismatch for " + artifact.name;
+    std::ifstream file(path, std::ios::binary);
+    std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> hash(EVP_MD_CTX_new(), EVP_MD_CTX_free);
+    if (!file || !hash || EVP_DigestInit_ex(hash.get(), EVP_sha256(), nullptr) != 1) {
+        return "Cannot verify " + artifact.name;
+    }
+    char buffer[65536];
+    while (file.read(buffer, sizeof(buffer)) || file.gcount()) {
+        NERInterruptScope::Check();
+        if (EVP_DigestUpdate(hash.get(), buffer, static_cast<size_t>(file.gcount())) != 1) return "Cannot hash " + artifact.name;
+    }
+    if (file.bad()) return "Cannot read " + artifact.name;
+    unsigned char digest[EVP_MAX_MD_SIZE];
+    unsigned int length = 0;
+    if (EVP_DigestFinal_ex(hash.get(), digest, &length) != 1) return "Cannot hash " + artifact.name;
+    std::ostringstream hex;
+    for (unsigned int i = 0; i < length; ++i) hex << std::hex << std::setw(2) << std::setfill('0') << unsigned(digest[i]);
+    return hex.str() == artifact.sha256 ? "" : "SHA256 mismatch for " + artifact.name;
+}
 
+std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const NERArtifact &artifact) {
+    const std::string tmp = dest + ".tmp." + std::to_string(std::random_device{}()) + "." +
+                            std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+    struct Cleanup {
+        std::string path;
+        ~Cleanup() { std::error_code ec; std::filesystem::remove(path, ec); }
+    } cleanup{tmp};
     {
-        FileHandle file(fopen(tmp_path.c_str(), "wb"));
-        if (!file) {
-            return "failed to open file for writing: " + tmp_path;
-        }
-
+        FileHandle file(fopen(tmp.c_str(), "wb"));
         CurlHandle curl(curl_easy_init());
-        if (!curl) {
-            return "failed to initialize curl";
-        }
-
+        if (!file || !curl) return "Cannot start download of " + artifact.name;
         curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
         curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, WriteDataToFile);
         curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, file.get());
         curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
         curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, 30L);
-        curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 600L);  // 10 minute timeout for large model
+        curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 600L);
         curl_easy_setopt(curl.get(), CURLOPT_FAILONERROR, 1L);
         curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYPEER, 1L);
         curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYHOST, 2L);
-        curl_easy_setopt(curl.get(), CURLOPT_USERAGENT, "anofox-tabular/1.0");
         ConfigureCurlCaBundle(curl.get(), "ner");
-
-        CURLcode res = curl_easy_perform(curl.get());
-        long http_code = 0;
-        curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &http_code);
-
-        if (res != CURLE_OK) {
-            std::error_code ignored;
-            std::filesystem::remove(tmp_path, ignored);
-            return std::string(curl_easy_strerror(res)) + " (HTTP " + std::to_string(http_code) + ")" +
-                   CurlCaErrorHint(res);
-        }
-        // FileHandle goes out of scope here, flushing and closing the file
-        // before the rename below
+        const auto result = curl_easy_perform(curl.get());
+        if (result != CURLE_OK) return artifact.name + ": " + curl_easy_strerror(result) + CurlCaErrorHint(result);
+        if (fflush(file.get()) != 0 || ferror(file.get())) return "Cannot flush " + artifact.name;
     }
-
-    try {
-        std::filesystem::rename(tmp_path, dest);
-    } catch (const std::exception &e) {
-        std::error_code ignored;
-        std::filesystem::remove(tmp_path, ignored);
-        return std::string("failed to rename downloaded file: ") + e.what();
-    }
+    auto error = VerifyArtifact(tmp, artifact);
+    if (!error.empty()) return error;
+    std::filesystem::rename(tmp, dest);
     return "";
 }
-
 } // anonymous namespace
 
-bool NERModelManager::DownloadModel(const ModelMetadata &metadata, const std::string &model_dest,
-                                    const std::string &tokenizer_dest) {
-    // Download both assets of the model described by the metadata registry;
-    // URLs are never hard-coded here (issue #56)
-    struct FileToDownload {
-        std::string url;
-        std::string dest;
-        std::string name;
-    };
-
-    const std::vector<FileToDownload> files = {
-        {metadata.tokenizer_url, tokenizer_dest, metadata.tokenizer_file},
-        {metadata.model_url, model_dest, metadata.model_file}
-    };
-
-    const int max_retries = 3;
-
-    for (const auto &file : files) {
-        bool download_success = false;
-
-        for (int attempt = 1; attempt <= max_retries && !download_success; attempt++) {
-            if (attempt > 1) {
-                AnofoxTrace(AnofoxLogLevel::Info,
-                    "ner: Retrying download attempt " + std::to_string(attempt) + "/" + std::to_string(max_retries));
-            } else {
-                AnofoxTrace(AnofoxLogLevel::Info, "ner: Downloading " + file.name + " from HuggingFace...");
-            }
-
-            SetStatusMessage("Downloading " + file.name + "...");
-
-            std::string error = DownloadToFileAtomic(file.url, file.dest);
-            if (error.empty()) {
-                download_success = true;
-                AnofoxTrace(AnofoxLogLevel::Info, "ner: Download complete: " + file.name);
-            } else {
-                AnofoxTrace(AnofoxLogLevel::Warn,
-                    "ner: Download attempt " + std::to_string(attempt) + " failed: " + error);
-
-                if (attempt < max_retries) {
-                    int wait_time = 1 << attempt;
-                    AnofoxTrace(AnofoxLogLevel::Info,
-                        "ner: Waiting " + std::to_string(wait_time) + "s before retry");
-                    std::this_thread::sleep_for(std::chrono::seconds(wait_time));
-                }
-            }
+bool NERModelManager::DownloadModel(const ModelMetadata &metadata, const std::string &directory) {
+    std::string base;
+    { std::lock_guard<std::mutex> lock(state_mutex_); base = model_base_url_; }
+    if (base.empty() || base.back() != '/') base += '/';
+    for (const auto &artifact : metadata.files) {
+        const auto path = (std::filesystem::path(directory) / artifact.name).string();
+        if (std::filesystem::exists(path)) {
+            const auto error = VerifyArtifact(path, artifact);
+            if (error.empty()) continue;
+            std::filesystem::remove(path);
+            SetStatusMessage(error);
+            AnofoxTrace(AnofoxLogLevel::Error, "ner: " + error);
+            return false;
         }
-
-        if (!download_success) {
-            AnofoxTrace(AnofoxLogLevel::Error,
-                "ner: Failed to download " + file.name + " after " + std::to_string(max_retries) + " attempts");
-            SetStatusMessage("Failed to download " + file.name);
+        std::filesystem::create_directories(directory);
+        status_.store(NERStatus::DOWNLOADING);
+        SetStatusMessage("Downloading " + artifact.name);
+        AnofoxTrace(AnofoxLogLevel::Info, "ner: Downloading verified artifact " + metadata.name + "/" + artifact.name);
+        const auto error = DownloadToFileAtomic(base + metadata.name + "/" + artifact.name, path, artifact);
+        if (!error.empty()) {
+            SetStatusMessage(error);
+            AnofoxTrace(AnofoxLogLevel::Error, "ner: " + error);
             return false;
         }
     }
-
-    // Both assets must exist as a matched pair before declaring success
-    if (!std::filesystem::exists(model_dest) || !std::filesystem::exists(tokenizer_dest)) {
-        AnofoxTrace(AnofoxLogLevel::Error,
-            "ner: Download finished but assets are incomplete (model/tokenizer pair mismatch)");
-        SetStatusMessage("Download incomplete: model/tokenizer asset pair mismatch");
-        return false;
-    }
-
-    SetStatusMessage("Download complete");
     return true;
 }
 
 std::string NERModelManager::ProbeInference() {
-#if HAVE_OPENVINO
-    // A short input (padded to the minimum length) and a longer one, so both
-    // the padded and the unpadded path run once before LOADED is published
+#if HAVE_NER_GGML
+    // Probe two dynamic sequence lengths before publishing LOADED.
     static const std::vector<std::string> probes = {
         "Sabine Weiß lives in Berlin.",
         "Sabine Weiß from Allianz called about the claim of Jürgen Schäfer in München; please call her back "
@@ -1036,9 +695,11 @@ std::string NERModelManager::ProbeInference() {
         for (const auto &probe : probes) {
             InferSequence(tokenizer_->Encode(probe), probe);
         }
+    } catch (const InterruptException &) {
+        throw;
     } catch (const std::exception &e) {
         std::string message = e.what();
-        // OpenVINO messages span several lines; keep the trace line on one
+        // Backend messages can span several lines; keep the trace line on one
         std::replace(message.begin(), message.end(), '\n', ' ');
         return message;
     }
@@ -1067,7 +728,7 @@ void NERInterruptScope::Check() {
 }
 
 std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &text) {
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     // Check cache first. Get/Put are fully synchronized internally and Put is
     // a safe no-op when the capacity is 0, so no unsynchronized
     // Capacity() pre-check is needed (issue #50)
@@ -1083,7 +744,7 @@ std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &te
     NERInterruptScope::Check();
 
     try {
-        // tokenizer_ and compiled_model_ are immutable once status_ is
+        // tokenizer_ and model_ are immutable once status_ is
         // LOADED (checked by the callers), so reading them here is safe
         if (!tokenizer_ || !tokenizer_->IsLoaded()) {
             AnofoxTrace(AnofoxLogLevel::Error, "ner: Tokenizer not loaded");
@@ -1136,9 +797,8 @@ std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &te
 
         return entities;
 
-    } catch (const ov::Exception &e) {
-        AnofoxTrace(AnofoxLogLevel::Error, "ner: OpenVINO inference error: " + std::string(e.what()));
-        return {};
+    } catch (const InterruptException &) {
+        throw;
     } catch (const std::exception &e) {
         AnofoxTrace(AnofoxLogLevel::Error, "ner: Inference error: " + std::string(e.what()));
         return {};
@@ -1149,80 +809,15 @@ std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &te
 }
 
 std::vector<NEREntity> NERModelManager::InferSequence(TokenizedInput tokenized, const std::string &text) {
-#if HAVE_OPENVINO
-    size_t actual_length = tokenized.ids.size();
-
-    // Pad to minimum length to avoid OpenVINO shape inference issues
-    // with very short sequences in the quantized model
-    static const size_t MIN_SEQ_LENGTH = 16;
-    size_t seq_length = std::max(actual_length, MIN_SEQ_LENGTH);
-    if (fixed_seq_length_ > 0) {
-        // The model was compiled for one sequence length (see LoadModel);
-        // windows never exceed it
-        if (actual_length > fixed_seq_length_) {
-            throw std::runtime_error("NER input of " + std::to_string(actual_length) +
-                                     " tokens exceeds the fixed model length " + std::to_string(fixed_seq_length_));
-        }
-        seq_length = fixed_seq_length_;
+    if (!model_ || tokenized.ids.size() < 2 || tokenized.ids.size() > NER_WINDOW_TOKENS) {
+        throw std::runtime_error("Invalid NER inference sequence");
     }
-
-    // Create attention mask (1 for real tokens, 0 for padding)
-    std::vector<int64_t> attention_mask(seq_length, 0);
-    for (size_t i = 0; i < actual_length; ++i) {
-        attention_mask[i] = 1;
-    }
-
-    // Pad input_ids with 0 (PAD token)
-    tokenized.ids.resize(seq_length, 0);
-
-    // Create input tensors
-    ov::Shape input_shape = {1, seq_length};
-
-    ov::Tensor input_ids_tensor(ov::element::i64, input_shape);
-    ov::Tensor attention_mask_tensor(ov::element::i64, input_shape);
-    const size_t num_labels = labels_.size();
-
-    // Copy data to tensors
-    int64_t* input_ids_data = input_ids_tensor.data<int64_t>();
-    int64_t* attention_data = attention_mask_tensor.data<int64_t>();
-    std::memcpy(input_ids_data, tokenized.ids.data(), tokenized.ids.size() * sizeof(int64_t));
-    std::memcpy(attention_data, attention_mask.data(), attention_mask.size() * sizeof(int64_t));
-
-    // Create a per-call inference request: ov::CompiledModel is
-    // thread-safe for creating requests, while a single ov::InferRequest
-    // is stateful and must not be shared across threads (issue #50)
-    ov::InferRequest infer_request = compiled_model_->create_infer_request();
-
-    // Set input tensors
-    infer_request.set_tensor("input_ids", input_ids_tensor);
-    infer_request.set_tensor("attention_mask", attention_mask_tensor);
-    if (use_token_type_ids_) {
-        // A single segment: every token belongs to sentence A (type 0)
-        ov::Tensor token_type_ids_tensor(ov::element::i64, input_shape);
-        std::fill_n(token_type_ids_tensor.data<int64_t>(), seq_length, int64_t(0));
-        infer_request.set_tensor("token_type_ids", token_type_ids_tensor);
-    }
-
-    // Run inference
-    infer_request.infer();
-
-    // Get output tensor and validate its shape before reading any logits;
-    // a mismatch would mean an out-of-bounds read (issue #56)
-    ov::Tensor output_tensor = infer_request.get_output_tensor(0);
-    const ov::Shape &output_shape = output_tensor.get_shape();
-    ValidateLogitsShape(output_shape, seq_length, num_labels);
-    const float* logits_data = output_tensor.data<float>();
-
-    std::vector<float> logits(logits_data, logits_data + seq_length * num_labels);
-
-    return PostProcess(logits, seq_length, text, tokenized.offsets);
-#else
-    return {};
-#endif
+    auto logits = model_->Run(tokenized.ids, use_token_type_ids_, labels_.size());
+    return PostProcess(logits, tokenized.ids.size(), text, tokenized.offsets);
 }
 
 std::vector<NEREntity> NERModelManager::ExtractEntities(const std::string &text) {
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     // A value without any word (hex digests, ids, numbers) holds nothing the
     // model could tag; skipping it saves a full inference per value
     if (!IsAvailable() || !HasNaturalLanguageWord(text)) {
@@ -1406,7 +1001,7 @@ void NERModelManager::SetDevice(const std::string &device_name) {
 
 namespace {
 
-// An OpenVINO device without a virtual-device prefix: CPU, or GPU / NPU with
+// A legacy device setting without a virtual-device prefix: CPU, or GPU / NPU with
 // an optional ".<index>" (GPU.0, NPU.1)
 bool IsPhysicalDeviceName(const std::string &name) {
     if (name == "CPU" || name == "GPU" || name == "NPU") {
@@ -1432,8 +1027,8 @@ const char *NERStatusName(NERStatus status) {
 
 } // anonymous namespace
 
-std::string NERModelManager::NormalizeDeviceName(const std::string &device_name) {
-    // OpenVINO spells devices in upper case; spaces around list items are dropped
+std::string NERModelManager::ValidateDeviceSetting(const std::string &device_name) {
+    // The public device API spells devices in upper case; spaces around list items are dropped
     std::string normalized;
     for (unsigned char c : device_name) {
         if (!std::isspace(c)) {
@@ -1499,7 +1094,7 @@ void NERModelManager::RequireModel() {
                    "next detection load the model again (e.g. SET anofox_ner_device = 'CPU').";
             break;
         case NERStatus::NOT_AVAILABLE:
-            hint = " This build has no NER support (OpenVINO is not included).";
+            hint = " This build has no NER support (ggml is not included).";
             break;
         default:
             return;  // LOADED
@@ -1533,12 +1128,9 @@ std::string NERModelManager::GetDevice() const {
     return device_name_;
 }
 
-std::vector<std::string> NERModelManager::GetAvailableDevices() const {
-#if HAVE_OPENVINO
-    return core_->get_available_devices();
-#else
-    return {};
-#endif
+void NERModelManager::SetModelBaseUrl(const std::string &base) {
+    { std::lock_guard<std::mutex> lock(state_mutex_); model_base_url_ = base; }
+    RequestReload("anofox_ner_model_base_url changed");
 }
 
 // ============================================================================
@@ -1550,7 +1142,7 @@ std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
 ) {
     std::vector<std::vector<NEREntity>> all_results(texts.size());
 
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     if (!IsAvailable() || texts.empty()) {
         return all_results;
     }
@@ -1647,9 +1239,16 @@ void SetNERDeviceOption(ClientContext &context, SetScope scope, Value &parameter
     if (parameter.IsNull()) {
         throw InvalidInputException("anofox_ner_device cannot be NULL");
     }
-    auto device_name = NERModelManager::NormalizeDeviceName(StringValue::Get(parameter));
+    auto device_name = NERModelManager::ValidateDeviceSetting(StringValue::Get(parameter));
     NERModelManager::Instance().SetDevice(device_name);
     parameter = Value(device_name);
+}
+
+void SetNERModelBaseUrlOption(ClientContext &, SetScope, Value &parameter) {
+    if (parameter.IsNull()) throw InvalidInputException("anofox_ner_model_base_url cannot be NULL");
+    const auto url = StringValue::Get(parameter);
+    if (url.empty()) throw InvalidInputException("anofox_ner_model_base_url cannot be empty");
+    NERModelManager::Instance().SetModelBaseUrl(url);
 }
 
 void SetNERRequiredOption(ClientContext &context, SetScope scope, Value &parameter) {
@@ -1666,6 +1265,10 @@ void SetNERRequiredOption(ClientContext &context, SetScope scope, Value &paramet
 
 void RegisterNEROptions(ExtensionLoader &loader) {
     auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
+
+    config.AddExtensionOption("anofox_ner_model_base_url",
+                              "Base URL for verified NER artifacts (https:// or file://)",
+                              LogicalTypeId::VARCHAR, Value(NER_MODEL_BASE_URL), SetNERModelBaseUrlOption);
 
     config.AddExtensionOption("anofox_ner_cache_size",
                               "LRU cache size for NER results (0 to disable)",
@@ -1689,8 +1292,8 @@ void RegisterNEROptions(ExtensionLoader &loader) {
                               SetNERAutoDownloadOption);
 
     config.AddExtensionOption("anofox_ner_device",
-                              "OpenVINO device for NER inference: AUTO (default), CPU, GPU, NPU, an indexed device "
-                              "(GPU.0) or AUTO:/HETERO:/MULTI: with a device list (HETERO:GPU,CPU); takes effect at "
+                              "NER device setting: AUTO (default) and CPU run on ggml CPU; GPU, NPU, an indexed device "
+                              "(GPU.0) or AUTO:/HETERO:/MULTI: lists remain accepted but fail at model load; takes effect at "
                               "the next model load, and setting it retries a load that failed",
                               LogicalTypeId::VARCHAR,
                               Value("AUTO"),

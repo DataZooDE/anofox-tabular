@@ -23,8 +23,8 @@ NOT_DOWNLOADED
 
 # The message and the path name the directory of the default model bert-multi
 query TT
-SELECT regexp_matches(status_message, 'or place model_quantized\.onnx and tokenizer\.json in .*/\.duckdb/extensions/anofox/ner/bert-multi$'),
-       ends_with(model_path, '/.duckdb/extensions/anofox/ner/bert-multi/model_quantized.onnx')
+SELECT regexp_matches(status_message, 'or place model\.q8_0\.safetensors, vocab\.txt and config\.json in .*/\.duckdb/extensions/anofox/ner/bert-multi/2$'),
+       ends_with(model_path, '/.duckdb/extensions/anofox/ner/bert-multi/2/model.q8_0.safetensors')
 FROM anofox_ner_status();
 ----
 true	true

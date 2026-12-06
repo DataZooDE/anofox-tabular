@@ -2,7 +2,7 @@
 # description: NER covers texts longer than the model's 512 tokens with overlapping windows: names at the start, in the middle and in the signature of a long support ticket are all found and masked, in the scalar functions and in the batch path of pii_scan_table and pii_audit_table
 # group: [anofox_tabular]
 
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

@@ -5,7 +5,7 @@
 # This test file requires OpenVINO to be available.
 # NER-based detection (NAME, ORGANIZATION, LOCATION) uses OpenVINO and the default NER model (bert-multi).
 # On platforms without OpenVINO (musl/Alpine), these tests are skipped.
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

@@ -3,7 +3,7 @@
 #              column, and leaves it NULL when only pattern types were applied (F2)
 # group: [sql]
 
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

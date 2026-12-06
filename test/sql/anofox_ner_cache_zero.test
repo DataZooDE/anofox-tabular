@@ -4,7 +4,7 @@
 
 # This test file requires OpenVINO to be available (NER model download needed).
 # On platforms without OpenVINO (musl/Alpine), these tests are skipped.
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

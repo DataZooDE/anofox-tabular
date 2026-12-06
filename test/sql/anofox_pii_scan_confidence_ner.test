@@ -2,7 +2,7 @@
 # description: pii_scan_table confidence is the mean NER confidence of the matches, not 1.0
 # group: [sql]
 
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

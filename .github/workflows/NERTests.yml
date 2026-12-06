@@ -1,8 +1,8 @@
 #
 # Runs the NER sqllogictests (`make test_ner`, `make test_ner_models`). The distribution jobs skip
-# them: they guard on OPENVINO_AVAILABLE, and they download the NER model from
+# them: they guard on NER_AVAILABLE, and they download the NER model from
 # Hugging Face on first use, which the release pipeline must not depend on.
-# Here the extension is built with OpenVINO on linux_amd64 against the
+# Here the extension is built with ggml on linux_amd64 against the
 # submodule's DuckDB (v2.0.1), and the model directory is cached between runs.
 #
 name: NER tests (linux_amd64)
@@ -32,11 +32,12 @@ concurrency:
 
 env:
   # the vcpkg commit extension-ci-tools v2.0-cyanoptera builds with
+  ANOFOX_TEST_NER_MODEL_BASE_URL: ${{ vars.ANOFOX_TEST_NER_MODEL_BASE_URL }}
   VCPKG_COMMIT: cd61e1e26a038e82d6550a3ebbe0fbbfe7da78e3
 
 jobs:
   test:
-    name: linux_amd64, DuckDB v2.0.1, OpenVINO
+    name: linux_amd64, DuckDB v2.0.1, ggml
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -44,6 +45,8 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v6
 
       - name: Install build tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build ccache
@@ -77,7 +80,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.duckdb/extensions/anofox/ner
-          key: ner-model-${{ hashFiles('src/anofox_ner.cpp', 'src/include/anofox_ner.hpp') }}
+          key: ner-model-${{ hashFiles('tools/export_ner/manifest.json') }}
           restore-keys: ner-model-
 
       - name: Build
@@ -89,6 +92,11 @@ jobs:
           # would download ~2 GB of model data
           ANOFOX_TABULAR_NO_LIBPOSTAL: 1
         run: make release
+
+      # Until the Hugging Face repository is published, configure a reachable
+      # artifact mirror. file:// sources require provisioning on the runner.
+      - name: Require model mirror
+        run: test -n "$ANOFOX_TEST_NER_MODEL_BASE_URL"
 
       - name: Test
         run: make test_ner

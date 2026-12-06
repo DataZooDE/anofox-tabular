@@ -357,8 +357,8 @@ SET anofox_ner_required = false;
 # Global option count
 # ============================================================================
 
-# 27. Exactly 5 anofox_ner% options registered in duckdb_settings()
+# 27. Exactly 6 anofox_ner% options registered in duckdb_settings()
 query I
 SELECT COUNT(*) FROM duckdb_settings() WHERE name LIKE 'anofox_ner%';
 ----
-5
+6

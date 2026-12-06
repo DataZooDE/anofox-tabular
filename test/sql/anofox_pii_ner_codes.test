@@ -3,7 +3,7 @@
 #              partial masks of short NER entities reveal nothing (F23, F7)
 # group: [sql]
 
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 
@@ -63,6 +63,6 @@ Order 4471 shipped to [LOCATION], ref 903-17
 query TT
 SELECT pii_type, pattern_info FROM pii_status() WHERE pii_type IN ('LOCATION', 'MISC', 'ORGANIZATION') ORDER BY pii_type;
 ----
-LOCATION	OpenVINO NER model (anofox_ner_model), LOC entities (cities, countries, regions)
-MISC	OpenVINO NER model distilbert-en only, MISC entities (events, nationalities, products)
-ORGANIZATION	OpenVINO NER model (anofox_ner_model), ORG entities (companies, institutions)
+LOCATION	ggml NER model (anofox_ner_model), LOC entities (cities, countries, regions)
+MISC	ggml NER model distilbert-en only, MISC entities (events, nationalities, products)
+ORGANIZATION	ggml NER model (anofox_ner_model), ORG entities (companies, institutions)

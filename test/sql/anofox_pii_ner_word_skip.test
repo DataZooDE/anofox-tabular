@@ -2,7 +2,7 @@
 # description: NER skips values without any word of two or more letters (hex digests, UUIDs, numbers), so a column of 1000 md5 checksums scans in moments with the NER types enabled; values with words still go through NER
 # group: [anofox_tabular]
 
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

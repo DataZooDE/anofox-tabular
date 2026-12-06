@@ -5,7 +5,7 @@
 
 # Non-ASCII PII text comes from the NER recognizers (NAME, ORGANIZATION, LOCATION, MISC);
 # the regex recognizers match ASCII only.
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

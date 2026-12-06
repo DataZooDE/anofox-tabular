@@ -62,10 +62,10 @@ bool WantsNERTypes(const std::vector<PIIType> &effective_types) {
 }
 
 // Whether the NER model cannot run: not downloaded (offline), failed to
-// download or load, or a build without OpenVINO. NAME then falls back to the
+// download or load, or a build without ggml. NAME then falls back to the
 // name dictionary and ORGANIZATION, LOCATION and MISC are not detected.
 bool NERUnavailable() {
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     const auto status = NERModelManager::Instance().GetStatusSnapshot().status;
     return status == NERStatus::NOT_DOWNLOADED || status == NERStatus::FAILED || status == NERStatus::NOT_AVAILABLE;
 #else
@@ -2892,8 +2892,8 @@ std::string NameRecognizer::GetName() const {
 std::vector<PIIMatch> NameRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
 
-#if HAVE_OPENVINO
-    // Try NER-based detection first if OpenVINO is available
+#if HAVE_NER_GGML
+    // Try NER-based detection first if ggml is available
     auto &ner = NERModelManager::Instance();
     if (ner.GetStatus() == NERStatus::NOT_LOADED) {
         // Lazy initialize the NER model
@@ -3028,7 +3028,7 @@ std::string OrganizationRecognizer::GetName() const {
 std::vector<PIIMatch> OrganizationRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
 
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     auto &ner = NERModelManager::Instance();
     if (ner.GetStatus() == NERStatus::NOT_LOADED) {
         ner.EnsureInitialized();
@@ -3101,7 +3101,7 @@ std::string LocationRecognizer::GetName() const {
 std::vector<PIIMatch> LocationRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
 
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     auto &ner = NERModelManager::Instance();
     if (ner.GetStatus() == NERStatus::NOT_LOADED) {
         ner.EnsureInitialized();
@@ -3179,7 +3179,7 @@ std::string MiscRecognizer::GetName() const {
 std::vector<PIIMatch> MiscRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
 
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     auto &ner = NERModelManager::Instance();
     if (ner.GetStatus() == NERStatus::NOT_LOADED) {
         ner.EnsureInitialized();
@@ -4364,11 +4364,11 @@ void PIIStatusFunction(ClientContext &context, TableFunctionInput &input, DataCh
         {PIIType::IBAN, "ISO 13616: registered country, its length and MOD-97 checksum"},
         {PIIType::DE_TAX_ID, "11-digit Steueridentifikationsnummer"},
         {PIIType::URL, "HTTP, HTTPS, FTP and FTPS URLs"},
-#if HAVE_OPENVINO
-        {PIIType::NAME, "OpenVINO NER model (anofox_ner_model), PER entities; name dictionary fallback"},
-        {PIIType::ORGANIZATION, "OpenVINO NER model (anofox_ner_model), ORG entities (companies, institutions)"},
-        {PIIType::LOCATION, "OpenVINO NER model (anofox_ner_model), LOC entities (cities, countries, regions)"},
-        {PIIType::MISC, "OpenVINO NER model distilbert-en only, MISC entities (events, nationalities, products)"},
+#if HAVE_NER_GGML
+        {PIIType::NAME, "ggml NER model (anofox_ner_model), PER entities; name dictionary fallback"},
+        {PIIType::ORGANIZATION, "ggml NER model (anofox_ner_model), ORG entities (companies, institutions)"},
+        {PIIType::LOCATION, "ggml NER model (anofox_ner_model), LOC entities (cities, countries, regions)"},
+        {PIIType::MISC, "ggml NER model distilbert-en only, MISC entities (events, nationalities, products)"},
 #else
         {PIIType::NAME, "Dictionary-based name detection (200+ first names)"},
         {PIIType::ORGANIZATION, "Needs the NER model, which this build does not include"},
@@ -4454,6 +4454,9 @@ unique_ptr<FunctionData> NERStatusBind(ClientContext &, TableFunctionBindInput &
     names.emplace_back("status_message");
     return_types.emplace_back(LogicalTypeId::VARCHAR);
 
+    names.emplace_back("backend");
+    return_types.emplace_back(LogicalTypeId::VARCHAR);
+
     return nullptr;
 }
 
@@ -4467,11 +4470,13 @@ void NERStatusFunction(ClientContext &, TableFunctionInput &input, DataChunk &ou
 
     duckdb_compat::SetChildCardinality(output, 1);
 
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     auto &ner = NERModelManager::Instance();
     // Single consistent snapshot: status, message and paths are read under
     // one lock so a concurrently loading model cannot produce torn strings
     auto snapshot = ner.GetStatusSnapshot();
+
+    output.data[5].SetValue(0, Value("ggml"));
 
     // onnx_available (keep column name for backward compatibility)
     output.data[0].SetValue(0, Value::BOOLEAN(true));
@@ -4498,12 +4503,12 @@ void NERStatusFunction(ClientContext &, TableFunctionInput &input, DataChunk &ou
     // status_message
     output.data[4].SetValue(0, Value(snapshot.message));
 #else
-    // OpenVINO not compiled in
+    // ggml not compiled in
     output.data[0].SetValue(0, Value::BOOLEAN(false));
     output.data[1].SetValue(0, Value("NOT_AVAILABLE"));
     output.data[2].SetValue(0, Value("N/A"));
     output.data[3].SetValue(0, Value::DOUBLE(0.0));
-    output.data[4].SetValue(0, Value("OpenVINO not compiled in - using dictionary fallback for NAME detection"));
+    output.data[4].SetValue(0, Value("ggml not compiled in - using dictionary fallback for NAME detection"));
 #endif
 
     state.returned = true;
@@ -5044,7 +5049,7 @@ static std::string ActiveNERModelName() {
     if (NERUnavailable()) {
         return std::string();
     }
-#if HAVE_OPENVINO
+#if HAVE_NER_GGML
     return NERModelManager::Instance().GetStatusSnapshot().model_name;
 #else
     return std::string();

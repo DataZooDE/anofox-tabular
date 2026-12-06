@@ -2,7 +2,7 @@
 # description: NER detection on texts with very long tokens (inline base64, 100k-character words) finishes quickly; a word over 100 characters is one unknown token
 # group: [anofox_tabular]
 
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

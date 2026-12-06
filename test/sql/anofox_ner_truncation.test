@@ -6,7 +6,7 @@
 # the BERT-class models) must not fail inside OpenVINO (issue #56). They used to be
 # truncated at 512 tokens; now overlapping windows of 256 tokens cover the
 # whole text, so entities after the first 512 tokens are found as well.
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 
