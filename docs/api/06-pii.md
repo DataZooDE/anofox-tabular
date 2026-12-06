@@ -1055,11 +1055,11 @@ SELECT pii_type, recognizer_name, pattern_info FROM pii_status() ORDER BY pii_ty
 │ EMAIL          │ Email                          │ RFC 5322 email pattern                                                                                         │
 │ IBAN           │ IBAN                           │ ISO 13616: registered country, its length and MOD-97 checksum                                                  │
 │ IP_ADDRESS     │ IP Address                     │ IPv4 and IPv6 formats                                                                                          │
-│ LOCATION       │ Location                       │ OpenVINO NER model (anofox_ner_model), LOC entities (cities, countries, regions)                               │
+│ LOCATION       │ Location                       │ ggml NER model (anofox_ner_model), LOC entities (cities, countries, regions)                               │
 │ MAC_ADDRESS    │ MAC Address                    │ Colon/hyphen/dot formats; bare hex needs letter+digit                                                          │
-│ MISC           │ Miscellaneous Entity           │ OpenVINO NER model distilbert-en only, MISC entities (events, nationalities, products)                         │
-│ NAME           │ Person Name                    │ OpenVINO NER model (anofox_ner_model), PER entities; name dictionary fallback                                  │
-│ ORGANIZATION   │ Organization Name              │ OpenVINO NER model (anofox_ner_model), ORG entities (companies, institutions)                                  │
+│ MISC           │ Miscellaneous Entity           │ ggml NER model distilbert-en only, MISC entities (events, nationalities, products)                         │
+│ NAME           │ Person Name                    │ ggml NER model (anofox_ner_model), PER entities; name dictionary fallback                                  │
+│ ORGANIZATION   │ Organization Name              │ ggml NER model (anofox_ner_model), ORG entities (companies, institutions)                                  │
 │ PHONE          │ Phone                          │ International (+XX, 00XX) and national (0XX) formats; compact numbers after a phone keyword                    │
 │ POSTAL_CODE    │ Postal Code                    │ DE/AT/CH, NL and UK postcodes next to an address (off by default)                                              │
 │ UK_NINO        │ UK NINO                        │ UK National Insurance Number format                                                                            │
@@ -1117,17 +1117,19 @@ anofox_ner_status() -> TABLE(
     model_status   VARCHAR,
     model_path     VARCHAR,
     model_size_mb  DOUBLE,
-    status_message VARCHAR
+    status_message VARCHAR,
+    backend VARCHAR
 )
 ```
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `onnx_available` | `BOOLEAN` | `true` when the build includes OpenVINO (the name is kept for compatibility) |
+| `onnx_available` | `BOOLEAN` | `true` when the build includes ggml NER (the name is kept for compatibility) |
 | `model_status` | `VARCHAR` | See the status table below |
 | `model_path` | `VARCHAR` | Path of the model file |
 | `model_size_mb` | `DOUBLE` | Size of the model file |
-| `status_message` | `VARCHAR` | A readable description of the state |
+| `status_message` | `VARCHAR` | A readable description of the state, including unsupported CPU reasons |
+| `backend` | `VARCHAR` | `ggml` |
 
 | `model_status` | Meaning |
 |----------------|---------|
@@ -1136,26 +1138,26 @@ anofox_ner_status() -> TABLE(
 | `LOADED` | The model is loaded and NER detection runs |
 | `FAILED` | Download or loading failed; `status_message` says why |
 | `NOT_DOWNLOADED` | The model is not on disk and `anofox_ner_auto_download` is false, so NER detection is skipped. Reported right away, before any detection runs |
-| `NOT_AVAILABLE` | The build has no OpenVINO |
+| `NOT_AVAILABLE` | The CPU cannot run this ggml build, or NER was not compiled in |
 
 ```sql no-run
 -- The result depends on the build and on whether the model was downloaded.
 SELECT onnx_available, model_status, status_message FROM anofox_ner_status();
 ```
 
-On a build with OpenVINO, after the model has been loaded, it reports `true`, `LOADED` and
+On a build with ggml, after the model has been loaded, it reports `true`, `LOADED` and
 `Model loaded successfully (bert-multi, device: CPU)`.
 
 ## NER model
 
-`NAME`, `ORGANIZATION`, `LOCATION` and `MISC` are found by a NER model that runs on OpenVINO.
+`NAME`, `ORGANIZATION`, `LOCATION` and `MISC` are found by a NER model that runs on the ggml CPU backend.
 `anofox_ner_model` selects it:
 
 | Model | Languages | Entity types | Download | Licence | Hugging Face repository |
 |-------|-----------|--------------|----------|---------|-------------------------|
-| `bert-multi` (default) | German, English, French, Spanish, Italian, Dutch, Portuguese, Latvian, Arabic, Chinese | PER, ORG, LOC | 178 MB | AFL-3.0 | `Xenova/bert-base-multilingual-cased-ner-hrl` |
-| `distilbert-en` | English | PER, ORG, LOC, MISC | 66 MB | Apache-2.0 | `onnx-community/distilbert-base-cased-finetuned-conll03-english-ONNX` |
-| `distilbert-multi` | as `bert-multi` | PER, ORG, LOC | 135 MB | AFL-3.0 | `Xenova/distilbert-base-multilingual-cased-ner-hrl` |
+| `bert-multi` (default) | German, English, French, Spanish, Italian, Dutch, Portuguese, Latvian, Arabic, Chinese | PER, ORG, LOC | 169 MB | AFL-3.0 | `Davlan/bert-base-multilingual-cased-ner-hrl` |
+| `distilbert-en` | English | PER, ORG, LOC, MISC | 66 MB | Apache-2.0 | `elastic/distilbert-base-cased-finetuned-conll03-english` |
+| `distilbert-multi` | as `bert-multi` | PER, ORG, LOC | 124 MB | AFL-3.0 | `Davlan/distilbert-base-multilingual-cased-ner-hrl` |
 
 The multilingual models are the ONNX exports of Davlan's `*-multilingual-cased-ner-hrl` models.
 They tag no `MISC` entities, so `MISC` is found only with `distilbert-en`; they also tag dates,
@@ -1167,7 +1169,7 @@ and organizations in lower case are found less reliably. A `no_match` on such a 
 mean it holds no names.
 
 ```sql no-run
--- needs a build with OpenVINO; the default model bert-multi is downloaded on first use
+-- uses the ggml CPU backend; the default model bert-multi is downloaded on first use
 SELECT pii_mask('Mit freundlichen Grüßen Jürgen Schäfer, Allianz Versicherungs-AG, München');
 -- Mit freundlichen Grüßen [NAME], [ORGANIZATION], [LOCATION]
 
@@ -1184,28 +1186,34 @@ SET anofox_ner_model = 'distilbert-en';
 - **Choosing the model.** Set `anofox_ner_model` before the first detection that needs the
   model. Once the model is loaded, switching to another one is an error (`anofox_ner_model
   cannot be changed after the NER model has been loaded`) until the process restarts.
-- **Speed.** On a 16-core desktop CPU, `bert-multi` takes about 40 ms per row of the
-  benchmark, `distilbert-en` about 20 ms. `distilbert-multi` needs a fixed input length of 256
-  tokens with the OpenVINO version the extension is built with (the extension detects this when
-  it loads the model and logs a warning), which makes it slower than `bert-multi`: about 50 ms.
-- **Download.** The first detection that needs the model downloads it (178 MB for the default
-  `bert-multi`, see above) from Hugging Face into `~/.duckdb/extensions/anofox/ner/<model>/`. This applies to `pii_detect`,
-  `pii_mask`, `pii_scan_table`, `pii_audit_table` and the other detection functions, unless
-  `anofox_pii_enabled_types` lists only pattern-based types.
+- **Runtime.** One shared ggml executor runs one text/window at a time, using physical-core
+  threads. Packed q8_0 projections and q6_K word embeddings are loaded from mapped safetensors;
+  graphs and tensor maps are embedded in the binary. The executor serializes concurrent calls.
+  Benchmark results for the previous OpenVINO backend remain in `bench/ner/results/` and are
+  not measurements of this backend.
+- **Download.** The first detection that needs a model downloads `model.q8_0.safetensors`,
+  `vocab.txt` and `config.json` into `~/.duckdb/extensions/anofox/ner/<model>/2/`. Every file is
+  checked against the registry size and SHA-256 before atomic rename; corrupt files are removed.
+  `anofox_ner_model_base_url` defaults to
+  `https://huggingface.co/DataZooDE/anofox-ner-models/resolve/main/`. Publication is pending,
+  so use `file:///absolute/path/to/anofox-ner-models/` pointing at the exported model folders.
+  The revision will be pinned after upload. Legacy ONNX folders are ignored and left untouched.
 - **Offline use.** `SET anofox_ner_auto_download = false` turns the download off. NER detection
   is then skipped, the status becomes `NOT_DOWNLOADED`, `NAME` falls back to the name dictionary,
   and the pattern-based types keep working. `pii_scan_table` then reports
   `scanned (NER unavailable)` or `no_match (NER unavailable)` (see [`pii_scan_table`](#pii_scan_table)). To install the model by hand, place
-  `model_quantized.onnx` and `tokenizer.json` in the model directory.
+  `model.q8_0.safetensors`, `vocab.txt` and `config.json` in the version-2 model directory;
+  the registry hashes must match.
 - **Required model.** Without the model, detection goes on silently: `NAME` uses the name
   dictionary, and `ORGANIZATION`, `LOCATION` and `MISC` are not found. Where that is not
   acceptable (a masking job before an export, say), `SET anofox_ner_required = true`: a detection
   that needs the model then raises an error such as `anofox_ner_required is true but the NER
   model is not available (status NOT_DOWNLOADED: ...)`, which names the status and the fix.
   Detections of pattern-based types only are not affected.
-- **Device and retries.** `anofox_ner_device` selects the OpenVINO device (`AUTO` by default; see
+- **Device and retries.** `anofox_ner_device` retains its existing SET-time validation (`AUTO` by default; see
   [Configuration: NER](../reference/configuration.md#ner)). A load that fails, for example
-  `SET anofox_ner_device = 'GPU'` on a machine without a GPU, leaves the status `FAILED` and
+  `SET anofox_ner_device = 'GPU'` on ggml, leaves the status `FAILED` with
+  `ggml backend: device 'GPU' is not supported; use AUTO or CPU`, and
   detection falls back as above. `SET anofox_ner_device` or `SET anofox_ner_model` afterwards
   clears the failure, so the next detection loads the model again:
 
@@ -1217,9 +1225,10 @@ SET anofox_ner_model = 'distilbert-en';
   ```
 
   Once the model is loaded it stays loaded: a new device takes effect only in a new process.
-- **Platforms.** Per `vcpkg.json`, OpenVINO is built only for x64 Linux and x64 macOS, and
-  `CMakeLists.txt` disables it on musl. On other builds `onnx_available` is `false` and the status
-  is `NOT_AVAILABLE`. Check with `anofox_ner_status()`.
+- **Platforms.** ggml NER is compiled wherever this extension builds (WebAssembly is excluded),
+  including Linux x64, macOS arm64 and Windows x64. `onnx_available` stays true; `backend` is
+  `ggml`. CPUs unsupported by the compiled kernels report `NOT_AVAILABLE` with the adapter's
+  reason in `status_message`. Both `AUTO` and `CPU` use the CPU.
 - **Whole words and priority.** A NER match always covers whole words: a span that the model ends
   inside a word is widened to the word, so masking never leaves part of a word in clear text.
   Where a NER match overlaps a pattern-based match (an IBAN, a card number, an email address, ...),
@@ -1280,8 +1289,9 @@ need it, or on a sample first.
 | `anofox_pii_min_confidence` | Minimum confidence of a match; dictionary name matches have 0.5, pattern matches 1.0 |
 | `anofox_pii_deep_validation` | Validate detected phone numbers with the built-in phone module. A match is dropped only when the module can judge the number and finds its length impossible: a number with `+CC` (or the default region's international prefix) for that country, a national number for `anofox_tab_phonenumber_default_region`. A national number in another country's format, such as `0171 1234567` with the default region `US`, cannot be judged and stays a match. A US number without `+` (`212-555-0123`, `1 (212) 555-0123`) is judged as the `+1` number it is, whatever the default region. |
 | `anofox_ner_auto_download` | Download the NER model on first use |
+| `anofox_ner_model_base_url` | Verified artifact source, including `file://` mirrors; see [NER configuration](../reference/configuration.md#ner) |
 | `anofox_ner_model` | The NER model: `distilbert-en`, `distilbert-multi` or `bert-multi` (see [NER model](#ner-model)); set it before the model is loaded |
-| `anofox_ner_device` | OpenVINO device (`AUTO`, `CPU`, `GPU`, `GPU.0`, `HETERO:GPU,CPU`, ...); setting it retries a load that failed |
+| `anofox_ner_device` | `AUTO`/`CPU` run on CPU; legacy device values remain accepted at SET but fail at load; setting it retries a failed load |
 | `anofox_ner_cache_size` | LRU cache size for NER results; 0 disables it |
 | `anofox_ner_required` | `true`: a detection that needs the NER model raises an error when the model is not available, instead of falling back to the name dictionary (see [NER model](#ner-model)) |
 

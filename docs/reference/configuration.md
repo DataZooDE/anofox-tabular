@@ -78,9 +78,10 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_pii_default_mask_strategy` | `VARCHAR` | `redact` | [PII](#pii) |
 | `anofox_pii_deep_validation` | `BOOLEAN` | `false` | [PII](#pii) |
 | `anofox_pii_require_checksum` | `BOOLEAN` | `true` | [PII](#pii) |
+| `anofox_ner_model_base_url` | Base for `<model>/model.q8_0.safetensors`, `vocab.txt` and `config.json`. Default: `https://huggingface.co/DataZooDE/anofox-ner-models/resolve/main/` (publication pending; `main` will be replaced by a pinned revision). Supports `file:///absolute/path/to/anofox-ner-models/`. Files must match the registry SHA-256 and sizes; corrupt files are removed. Cache: `~/.duckdb/extensions/anofox/ner/<model>/2/`. Old ONNX caches are ignored and left untouched. |
 | `anofox_ner_auto_download` | `BOOLEAN` | `true` | [NER](#ner) |
 | `anofox_ner_model` | `VARCHAR` | `bert-multi` | [NER](#ner) |
-| `anofox_ner_device` | `VARCHAR` | `AUTO` | [NER](#ner) |
+| `anofox_ner_device` | `AUTO` (default) and `CPU` run on the ggml CPU backend. Legacy values (`GPU`, `NPU`, indexed devices, `AUTO:`, `HETERO:` and `MULTI:` lists) still pass the same SET-time validation and normalization, but fail at model load with `ggml backend: device '<value>' is not supported; use AUTO or CPU`. Setting a device or model after a failed load permits another attempt. Once loaded, a changed device takes effect only in a new process. |
 | `anofox_ner_cache_size` | `BIGINT` | `10000` | [NER](#ner) |
 | `anofox_ner_required` | `BOOLEAN` | `false` | [NER](#ner) |
 | `anofox_telemetry_enabled` | `BOOLEAN` | `true` (`false` when `DATAZOO_DISABLE_TELEMETRY` is set) | [Telemetry](#telemetry) |
@@ -253,14 +254,15 @@ residual-risk note in [`pii_audit_table`](../api/06-pii.md#pii_audit_table).
 ## NER
 
 Named-entity recognition finds person names, organizations, locations and other entities. It
-uses an OpenVINO model that is downloaded on first use. See
+uses the ggml CPU backend with verified quantized weights downloaded on first use. See
 [PII detection](../api/06-pii.md#anofox_ner_status).
 
 | Setting | Effect |
 |---------|--------|
-| `anofox_ner_auto_download` | `true` downloads the model (178 MB for the default `bert-multi`, see `anofox_ner_model`) from Hugging Face when it is not on disk. `false` never downloads: NER detection is skipped, the pattern recognizers keep working, `NAME` falls back to a name dictionary, `anofox_ner_status()` reports `NOT_DOWNLOADED` while the model is not on disk, and `pii_scan_table` marks its status with `(NER unavailable)`. |
+| `anofox_ner_model_base_url` | Base for `<model>/model.q8_0.safetensors`, `vocab.txt` and `config.json`. Default: `https://huggingface.co/DataZooDE/anofox-ner-models/resolve/main/` (publication pending; `main` will be replaced by a pinned revision). Supports `file:///absolute/path/to/anofox-ner-models/`. Files must match the registry SHA-256 and sizes; corrupt files are removed. Cache: `~/.duckdb/extensions/anofox/ner/<model>/2/`. Old ONNX caches are ignored and left untouched. |
+| `anofox_ner_auto_download` | `true` downloads the model (about 169 MB for the default `bert-multi`, see `anofox_ner_model`) from Hugging Face when it is not on disk. `false` never downloads: NER detection is skipped, the pattern recognizers keep working, `NAME` falls back to a name dictionary, `anofox_ner_status()` reports `NOT_DOWNLOADED` while the model is not on disk, and `pii_scan_table` marks its status with `(NER unavailable)`. |
 | `anofox_ner_model` | Model name: `bert-multi` (default) or `distilbert-multi` (German, English, French, Spanish, Italian, Dutch, Portuguese, Latvian, Arabic, Chinese), or `distilbert-en` (English only, 66 MB, the only model that tags `MISC`). Set it before the model is first loaded; switching afterwards is an error until the process restarts. Setting it after a load that failed (`FAILED`) or found no model (`NOT_DOWNLOADED`) makes the next detection load again. See [NER model](../api/06-pii.md#ner-model). |
-| `anofox_ner_device` | OpenVINO device: `AUTO` (picks a GPU if there is one, else the CPU), `CPU`, `GPU`, `NPU`, an indexed device such as `GPU.0` or `NPU.1`, or `AUTO:`, `HETERO:` or `MULTI:` followed by a comma-separated list of these devices (`HETERO:GPU,CPU`). Other names are an error at `SET`; names are stored in upper case. The device takes effect at the next model load: setting it after a load that failed (for example on `GPU` without a GPU) makes the next detection load the model again. Once the model is loaded, a new device takes effect only in a new process. |
+| `anofox_ner_device` | `AUTO` (default) and `CPU` run on the ggml CPU backend. Legacy values (`GPU`, `NPU`, indexed devices, `AUTO:`, `HETERO:` and `MULTI:` lists) still pass the same SET-time validation and normalization, but fail at model load with `ggml backend: device '<value>' is not supported; use AUTO or CPU`. Setting a device or model after a failed load permits another attempt. Once loaded, a changed device takes effect only in a new process. |
 | `anofox_ner_cache_size` | Number of NER results kept in an LRU cache; `0` disables the cache |
 | `anofox_ner_required` | `false` (default): when the model is not available (`NOT_DOWNLOADED`, `FAILED`, `NOT_AVAILABLE`), detection goes on without it: `NAME` falls back to the name dictionary, and `ORGANIZATION`, `LOCATION` and `MISC` are not detected. `true`: a detection that needs the model (the default types, or a type list with `NAME`, `ORGANIZATION`, `LOCATION` or `MISC`) raises an error that names the status and how to fix it. Detections of pattern-based types only are not affected. |
 

@@ -82,9 +82,12 @@ does a build made from a checkout without the release tags. To map a hash to its
 (GitHub lists the release tags that contain the commit), or run `git tag --contains <hash>` in
 a clone of the repository.
 
-Some parts depend on the platform: the NER-based PII types (names, organizations, locations)
-need OpenVINO, which the Linux x64 and macOS x64 builds include, and the postal module is not
-available on Windows.
+NER-based PII types (names, organizations, locations) run on the bundled ggml CPU backend,
+including Linux x64, macOS arm64 and Windows x64. The postal module is unavailable on Windows.
+NER artifacts are verified against pinned SHA-256 checksums. Set `anofox_ner_model_base_url`
+to a `file://` mirror for offline provisioning; see [NER configuration](docs/reference/configuration.md#ner).
+The default Hugging Face model repository is pending publication; use the local exported artifacts
+until it is available. `anofox_ner_status()` reports `backend = 'ggml'`.
 
 ### Python
 
@@ -368,7 +371,7 @@ Built on:
 
 - [DuckDB](https://duckdb.org) and its extension framework
 - [libpostal](https://github.com/openvenues/libpostal) for address parsing
-- [OpenVINO](https://github.com/openvinotoolkit/openvino) and NER models from Hugging Face
+- [anofox-ggml-adapter](https://github.com/DataZooDE/anofox-ggml-adapter), ggml and NER models from Hugging Face
   (Davlan's multilingual NER-HRL BERT and DistilBERT, an English CoNLL-2003 DistilBERT) for
   name, organization and location detection
 - [c-ares](https://github.com/c-ares/c-ares) for DNS lookups, [spdlog](https://github.com/gabime/spdlog)
