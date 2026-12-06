@@ -1,114 +1,223 @@
-#
-# Runs the NER sqllogictests (`make test_ner`, `make test_ner_models`). The distribution jobs skip
-# them: they guard on NER_AVAILABLE, and they download the NER model from
-# Hugging Face on first use, which the release pipeline must not depend on.
-# Here the extension is built with ggml on linux_amd64 against the
-# submodule's DuckDB (v2.0.1), and the model directory is cached between runs.
-#
-name: NER tests (linux_amd64)
+# Model-dependent tests are isolated from distribution, which must work without HF.
+name: NER tests (shipped platforms)
 on:
   push:
     branches: [main]
   pull_request:
     paths:
-      - 'src/anofox_ner*.cpp'
-      - 'src/anofox_pii*.cpp'
-      - 'src/include/anofox_ner*.hpp'
-      - 'src/include/anofox_pii*.hpp'
+      - 'src/anofox_ner*'
+      - 'src/anofox_pii*'
+      - 'src/include/anofox_ner*'
+      - 'src/include/anofox_pii*'
+      - 'vendor/anofox-ggml-adapter'
+      - 'duckdb'
+      - 'duckdb-compat'
+      - 'extension-ci-tools'
       - 'test/sql/*ner*.test'
       - 'test/sql/*pii*.test'
+      - 'test/data/ner_goldens/**'
+      - 'tools/ner_goldens/**'
+      - 'tools/export_ner/manifest.json'
+      - 'scripts/run_ner_sql_test.py'
+      - 'scripts/duckdb-dev.sh'
+      - 'bench/ner/**'
       - 'CMakeLists.txt'
+      - 'extension_config.cmake'
       - 'vcpkg.json'
       - 'Makefile'
       - '.github/workflows/NERTests.yml'
   schedule:
-    # weekly: catches a moved or changed model on Hugging Face
     - cron: '17 4 * * 1'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # the vcpkg commit extension-ci-tools v2.0-cyanoptera builds with
+  # Empty means the extension's default HF base, currently resolve/main/ until
+  # the separate upload pins a revision. Downloads verify manifest SHA-256s.
   ANOFOX_TEST_NER_MODEL_BASE_URL: ${{ vars.ANOFOX_TEST_NER_MODEL_BASE_URL }}
   VCPKG_COMMIT: cd61e1e26a038e82d6550a3ebbe0fbbfe7da78e3
+  DATAZOO_DISABLE_TELEMETRY: '1'
+  PYTHONUTF8: '1'
+  GEN: ninja
+  ANOFOX_TABULAR_NO_LIBPOSTAL: '1'
 
 jobs:
   test:
-    name: linux_amd64, DuckDB v2.0.1, ggml
-    runs-on: ubuntu-24.04
+    name: ${{ matrix.platform.arch }}, DuckDB ${{ matrix.line.version }}, ggml
+    runs-on: ${{ matrix.platform.runner }}
     timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        # Same line/ref pairs as MainDistributionPipeline and updating-duckdb.md.
+        line:
+          - version: v2.0.1
+            ref: 8d78114e90a53823803660bf821f6073ac87da8c
+            ci_tools: v2.0-cyanoptera
+          - version: v1.5.6
+            ref: v1.5.6
+            ci_tools: v1.5-variegata
+        platform:
+          - arch: linux_amd64
+            runner: ubuntu-24.04
+            triplet: x64-linux-release
+            osx_arch: ''
+          - arch: osx_arm64
+            runner: macos-15
+            triplet: arm64-osx-release
+            osx_arch: arm64
+          - arch: windows_amd64
+            runner: windows-2022
+            triplet: x64-windows-static-release
+            osx_arch: ''
+    env:
+      DUCKDB_REF: ${{ matrix.line.ref }}
+      DUCKDB_VERSION: ${{ matrix.line.version }}
+      CI_TOOLS_REF: ${{ matrix.line.ci_tools }}
+      OVERRIDE_GIT_DESCRIBE: ${{ matrix.line.version }}
+      DUCKDB_PLATFORM: ${{ matrix.platform.arch }}
+      VCPKG_TARGET_TRIPLET: ${{ matrix.platform.triplet }}
+      VCPKG_HOST_TRIPLET: ${{ matrix.platform.triplet }}
+      OSX_BUILD_ARCH: ${{ matrix.platform.osx_arch }}
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 0
 
-      - uses: astral-sh/setup-uv@v6
+      - name: Select DuckDB and extension-ci-tools line
+        run: |
+          git -C duckdb fetch --quiet origin "$DUCKDB_REF"
+          git -C duckdb checkout --quiet "$DUCKDB_REF"
+          git -C extension-ci-tools fetch --quiet origin "$CI_TOOLS_REF"
+          git -C extension-ci-tools checkout --quiet FETCH_HEAD
+          git -C duckdb log --oneline -1
 
-      - name: Install build tools
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+
+      - name: Linux build tools
+        if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build ccache
 
-      - name: Set up vcpkg
+      - name: macOS build tools
+        if: runner.os == 'macOS'
+        # Distribution's native arm64/Homebrew setup, using the runner's selected SDK.
         run: |
-          git clone --quiet https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
-          git -C "$RUNNER_TEMP/vcpkg" checkout --quiet "$VCPKG_COMMIT"
-          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
-          echo "VCPKG_TOOLCHAIN_PATH=$RUNNER_TEMP/vcpkg/scripts/buildsystems/vcpkg.cmake" >> "$GITHUB_ENV"
-          echo "VCPKG_DEFAULT_BINARY_CACHE=$HOME/.cache/vcpkg-bin" >> "$GITHUB_ENV"
-          echo "CCACHE_DIR=$HOME/.cache/ccache" >> "$GITHUB_ENV"
-          mkdir -p "$HOME/.cache/vcpkg-bin"
+          test "$(uname -m)" = arm64
+          brew install ninja ccache autoconf make libtool automake autoconf-archive
+          echo "SDKROOT=$(xcrun --sdk macosx --show-sdk-path)" >> "$GITHUB_ENV"
 
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/vcpkg-bin
-          key: vcpkg-ner-linux-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
-          restore-keys: vcpkg-ner-linux-${{ env.VCPKG_COMMIT }}-
-
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ccache
-          key: ccache-ner-linux-${{ github.sha }}
-          restore-keys: ccache-ner-linux-
-
-      # The model files are immutable per model name; the key changes when
-      # the model registry in anofox_ner.cpp or the default model in
-      # anofox_ner.hpp does. Holds bert-multi (default, 178 MB), distilbert-en
-      # (66 MB) and distilbert-multi (135 MB).
-      - uses: actions/cache@v4
-        with:
-          path: ~/.duckdb/extensions/anofox/ner
-          key: ner-model-${{ hashFiles('tools/export_ner/manifest.json') }}
-          restore-keys: ner-model-
-
-      - name: Build
-        env:
-          GEN: ninja
-          CMAKE_C_COMPILER_LAUNCHER: ccache
-          CMAKE_CXX_COMPILER_LAUNCHER: ccache
-          # postal is covered by the distribution jobs; a libpostal build here
-          # would download ~2 GB of model data
-          ANOFOX_TABULAR_NO_LIBPOSTAL: 1
-        run: make release
-
-      # Until the Hugging Face repository is published, configure a reachable
-      # artifact mirror. file:// sources require provisioning on the runner.
-      - name: Require model mirror
-        run: test -n "$ANOFOX_TEST_NER_MODEL_BASE_URL"
-
-      - name: Test
-        run: make test_ner
-
-      # The non-default models distilbert-en and distilbert-multi, one
-      # process per model; cached with the model directory above
-      - name: Test non-default models
-        run: make test_ner_models
-
-      # No model on disk and auto download off: status NOT_DOWNLOADED naming
-      # the default model's directory, dictionary fallback for NAME
-      - name: Test without the model
+      - name: Windows build tools
+        if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          HOME="$(mktemp -d)" DATAZOO_DISABLE_TELEMETRY=1 ANOFOX_TEST_NER_OFFLINE=1 \
-            ./build/release/test/unittest test/sql/anofox_pii_ner_offline.test
+          choco install make ninja --no-progress -y
+          # As in distribution: prevent Git's link.exe shadowing the MSVC linker.
+          $gitLink = 'C:\Program Files\Git\usr\bin\link.exe'
+          if (Test-Path $gitLink) { Move-Item $gitLink "$gitLink.disabled" }
+          'CC=cl' >> $env:GITHUB_ENV
+          'CXX=cl' >> $env:GITHUB_ENV
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
+
+      - name: Set up vcpkg and cache paths
+        run: |
+          # A short native path avoids Windows MAX_PATH during vcpkg builds.
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            vcpkg_dir="$(cygpath -m "$RUNNER_TEMP/../vcpkg-ner")"
+          else
+            vcpkg_dir="$RUNNER_TEMP/vcpkg-ner"
+          fi
+          git clone --quiet https://github.com/microsoft/vcpkg.git "$vcpkg_dir"
+          git -C "$vcpkg_dir" checkout --quiet "$VCPKG_COMMIT"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            "$vcpkg_dir/bootstrap-vcpkg.bat" -disableMetrics
+          else
+            "$vcpkg_dir/bootstrap-vcpkg.sh" -disableMetrics
+            echo 'CMAKE_C_COMPILER_LAUNCHER=ccache' >> "$GITHUB_ENV"
+            echo 'CMAKE_CXX_COMPILER_LAUNCHER=ccache' >> "$GITHUB_ENV"
+          fi
+          echo "VCPKG_TOOLCHAIN_PATH=$vcpkg_dir/scripts/buildsystems/vcpkg.cmake" >> "$GITHUB_ENV"
+          uv run --no-project python - <<'PY'
+          import os
+          from pathlib import Path
+          home = Path.home()
+          binary_cache = home / '.cache/vcpkg-bin'
+          binary_cache.mkdir(parents=True, exist_ok=True)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              for name, path in [('VCPKG_DEFAULT_BINARY_CACHE', binary_cache),
+                                 ('CCACHE_DIR', home / '.cache/ccache'),
+                                 ('NER_MODEL_CACHE', home / '.duckdb/extensions/anofox/ner')]:
+                  env.write(f'{name}={path.as_posix()}\n')
+          PY
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-ner-${{ matrix.platform.triplet }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
+
+      - uses: actions/cache@v4
+        if: runner.os != 'Windows'
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-ner-${{ matrix.platform.arch }}-${{ matrix.line.version }}-${{ github.sha }}
+          restore-keys: ccache-ner-${{ matrix.platform.arch }}-${{ matrix.line.version }}-
+
+      # No prefix restore: format-2 payloads must match this exact manifest.
+      # Separate OS keys avoid cross-OS archive support differences; both DB lines reuse it.
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NER_MODEL_CACHE }}
+          key: ner-model-v2-${{ runner.os }}-${{ hashFiles('tools/export_ner/manifest.json') }}
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/anofox-ner-bench/corpora
+          key: ner-corpus-${{ runner.os }}-${{ hashFiles('bench/ner/corpus.py') }}
+
+      - name: Build release with Ninja
+        run: make SHELL=bash release
+
+      - name: Test default model
+        run: make SHELL=bash test_ner
+
+      - name: Test non-default models and fp32 goldens
+        run: make SHELL=bash test_ner_models
+
+      - name: Test without any model
+        # The helper isolates both HOME and USERPROFILE in the child process,
+        # keeping uv's installation/cache accessible on Windows and Unix.
+        run: uv run --no-project python scripts/run_ner_sql_test.py --offline test/sql/anofox_pii_ner_offline.test
+
+      - name: Cross-platform correctness against Linux fp32
+        run: |
+          for model in bert-multi distilbert-en distilbert-multi; do
+            uv run --no-project --python 3.11 --with "duckdb==${DUCKDB_VERSION#v}" --with 'pyarrow>=18' \
+              python bench/ner/ci_correctness.py --model "$model" --out "build/ner-ci/$model.json"
+            uv run --no-project python bench/ner/gates.py \
+              --baseline "bench/ner/results/reference_fp32_$model.json" \
+              --reference "bench/ner/results/reference_fp32_$model.json" \
+              --candidate "build/ner-ci/$model.json" --platform-mode cross --correctness-only \
+              | tee "build/ner-ci/$model-gates.txt"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ner-correctness-${{ matrix.platform.arch }}-${{ matrix.line.version }}
+          path: build/ner-ci/
+          if-no-files-found: warn

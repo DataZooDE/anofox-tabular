@@ -101,7 +101,7 @@ endif
 # ANOFOX_TEST_NER_MODEL_BASE_URL may point at an offline file:// model mirror.
 NER_MODEL_TESTS := test/sql/anofox_ner_model_distilbert_en.test test/sql/anofox_ner_model_distilbert_multi.test
 NER_TESTS := $(filter-out $(NER_MODEL_TESTS),$(shell command grep -l 'require-env NER_AVAILABLE' test/sql/*.test))
-NER_CHECK_GGML := $(PROJ_DIR)scripts/duckdb-dev.sh -noheader -list -c "SELECT backend = 'ggml' AND onnx_available FROM anofox_ner_status()" 2>/dev/null | grep -qx true \
+NER_CHECK_GGML := $(PROJ_DIR)scripts/duckdb-dev.sh -noheader -list -c "SELECT backend = 'ggml' AND onnx_available FROM anofox_ner_status()" 2>/dev/null | tr -d '\r' | grep -qx true \
         || { echo "the extension was built without ggml NER"; exit 1; }
 test_ner: release
 	@$(NER_CHECK_GGML)

@@ -119,7 +119,9 @@ def main():
     setup = """
 require anofox_tabular
 
-require-env ANOFOX_TEST_NER_MODEL distilbert-en distilbert-multi bert-multi
+# A single variable is compatible with both DuckDB 1.5 and 2.0. The SET and
+# 30-row assertion below reject unknown model names.
+require-env ANOFOX_TEST_NER_MODEL
 
 require-env ANOFOX_TEST_NER_MODEL_BASE_URL
 

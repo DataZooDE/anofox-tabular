@@ -13,6 +13,11 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 build="${ANOFOX_BUILD:-release}"
 shell="$root/build/$build/duckdb"
 ext="$root/build/$build/extension/anofox_tabular/anofox_tabular.duckdb_extension"
+# LOAD contains a SQL string, so Git Bash cannot convert its POSIX path for
+# the native Windows CLI. Use a forward-slashed native path explicitly.
+if command -v cygpath >/dev/null 2>&1; then
+	ext="$(cygpath -m "$ext")"
+fi
 args=(-unsigned -cmd "LOAD '$ext'")
 # 2.0 switches to a terse "agent mode" when AI_AGENT is set and stdout is not a
 # terminal; keep the normal output (v1.5 has no such flag)

@@ -192,3 +192,38 @@ def test_fidelity_is_entity_micro_f1_not_sentence_or_token_agreement():
     candidate[0]["id"] = "other"
     with pytest.raises(ValueError, match="[Cc]orpus"):
         agreement(ref, candidate)
+
+
+def correctness_result():
+    data = result()
+    data["protocol"].update(version=1, corpus_types="NAME,ORGANIZATION,LOCATION,MISC",
+                            min_confidence=.5, offsets="unicode_characters")
+    return data
+
+
+def test_cross_correctness_only_needs_no_performance_or_fidelity():
+    ref = correctness_result()
+    ref["backend_label"] = "pytorch-fp32"
+    candidate = correctness_result()
+    for key in ("performance", "resources", "raw_predictions", "cold", "pii"):
+        del candidate[key]
+    candidate["accuracy"]["overall"]["f1"] = .799
+    rows = compare(ref, candidate, "cross", reference=ref, correctness_only=True)
+    assert len(rows) == 1 and rows[0]["pass"]
+    candidate["accuracy"]["overall"]["f1"] = .79899
+    assert not compare(ref, candidate, "cross", reference=ref, correctness_only=True)[0]["pass"]
+    with pytest.raises(ValueError, match="cross"):
+        compare(ref, candidate, reference=ref, correctness_only=True)
+
+
+@pytest.mark.parametrize("key", ["corpus_sha256", "quick", "min_confidence", "offsets", "corpus_types", "version"])
+def test_cross_correctness_rejects_changed_or_missing_protocol(key):
+    ref = correctness_result()
+    ref["backend_label"] = "pytorch-fp32"
+    candidate = correctness_result()
+    candidate["protocol"][key] = "changed"
+    with pytest.raises(ValueError, match="protocol"):
+        compare(ref, candidate, "cross", reference=ref, correctness_only=True)
+    del candidate["protocol"][key]
+    with pytest.raises(ValueError, match="protocol"):
+        compare(ref, candidate, "cross", reference=ref, correctness_only=True)
