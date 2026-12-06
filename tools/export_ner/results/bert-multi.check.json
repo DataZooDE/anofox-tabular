@@ -15,18 +15,18 @@
       "reference_entities": 368,
       "tokens": 3161
     },
-    "q8": {
+    "quantized": {
       "all_token_agreement": 0.9997238331952499,
       "all_tokens": 3621,
-      "candidate_entities": 367,
-      "entity_f1": 0.998639455782313,
+      "candidate_entities": 368,
+      "entity_f1": 0.9945652173913043,
       "entity_sentence_agreement": 0.9956521739130435,
       "exact_entity_sentences": 229,
       "label_agreement": 0.999683644416324,
       "matching_all_tokens": 3620,
-      "matching_entities": 367,
+      "matching_entities": 366,
       "matching_tokens": 3160,
-      "max_abs_logit_diff": 0.34988415241241455,
+      "max_abs_logit_diff": 0.44408321380615234,
       "reference_entities": 368,
       "tokens": 3161
     }
@@ -104,16 +104,16 @@
     }
   ],
   "dynamic_batch_fp32_max_abs_diff": 7.152557373046875e-06,
-  "dynamic_batch_q8_max_abs_diff": 0.07673085480928421,
+  "dynamic_batch_quantized_max_abs_diff": 0.11403833329677582,
   "files": {
     "graph.onnx": "e060ad30bc28815e654b0a3dec09a36ecac3dabdaccb623a9990830a06d7583c",
-    "model.q8_0.safetensors": "4070ffa01f49ee7f125142938b9c7dc1b3fd0b7455b28249c4579e4e81759733",
-    "tensor_map.json": "23beec2de2a7c80a5dcc64c10ada8877ba765cabda967680288474284bfec800"
+    "model.q8_0.safetensors": "bd0b6551efdc47077989c7d4c266c92c30d78c896c7f8a238a0027cbdb467d23",
+    "tensor_map.json": "e9375906013c1c39c1ea1928e7f00464640510fe89f92b76980f9160be715073"
   },
   "gates": {
     "fp32": true,
     "labels": true,
-    "size": false
+    "size": true
   },
   "golden_sha256": "e6a37a14d509055d4cbcb5f762068d89eac87e0b38cc69a9bfedcdc896fabc0a",
   "goldens": {
@@ -132,7 +132,7 @@
       "reference_entities": 77,
       "tokens": 277
     },
-    "q8": {
+    "quantized": {
       "all_token_agreement": 1.0,
       "all_tokens": 337,
       "candidate_entities": 77,
@@ -143,7 +143,7 @@
       "matching_all_tokens": 337,
       "matching_entities": 77,
       "matching_tokens": 277,
-      "max_abs_logit_diff": 0.11560678482055664,
+      "max_abs_logit_diff": 0.1166306734085083,
       "reference_entities": 77,
       "tokens": 277
     }
@@ -152,9 +152,9 @@
   "sentences": 230,
   "size": {
     "baseline_bytes": 181414785,
-    "gate_pass": false,
-    "ratio": 1.0539379742395307,
-    "total_bytes": 191199931
+    "gate_pass": true,
+    "ratio": 0.9313693147997832,
+    "total_bytes": 168964164
   },
   "versions": {
     "numpy": "2.5.5",
@@ -162,6 +162,7 @@
     "torch": "2.15.0+cpu",
     "transformers": "4.57.6"
   },
+  "weight_format": "q6_K word embeddings + q8_0 projections + f32 rest",
   "wikiann": {
     "fp32": {
       "all_token_agreement": 1.0,
@@ -178,18 +179,18 @@
       "reference_entities": 291,
       "tokens": 2884
     },
-    "q8": {
+    "quantized": {
       "all_token_agreement": 0.9996954933008526,
       "all_tokens": 3284,
-      "candidate_entities": 290,
-      "entity_f1": 0.9982788296041308,
+      "candidate_entities": 291,
+      "entity_f1": 0.993127147766323,
       "entity_sentence_agreement": 0.995,
       "exact_entity_sentences": 199,
       "label_agreement": 0.9996532593619972,
       "matching_all_tokens": 3283,
-      "matching_entities": 290,
+      "matching_entities": 289,
       "matching_tokens": 2883,
-      "max_abs_logit_diff": 0.34988415241241455,
+      "max_abs_logit_diff": 0.44408321380615234,
       "reference_entities": 291,
       "tokens": 2884
     }
