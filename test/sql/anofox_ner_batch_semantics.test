@@ -1,0 +1,105 @@
+# name: test/sql/anofox_ner_batch_semantics.test
+# description: Batched mixed/windowed inputs equal separate single-row queries, with/without LRU
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+require-env NER_AVAILABLE
+
+require-env ANOFOX_TEST_NER_MODEL_BASE_URL
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+SET anofox_ner_model = 'bert-multi';
+
+statement ok
+SET anofox_ner_model_base_url = '${ANOFOX_TEST_NER_MODEL_BASE_URL}';
+
+statement ok
+SET anofox_ner_required = true;
+
+statement ok
+SET anofox_ner_cache_size = 0;
+
+statement ok
+SET anofox_pii_enabled_types = 'NAME,ORGANIZATION,LOCATION,MISC';
+
+# Entity identity is type, text and byte span. Floating-point confidence is
+# not entity identity; masked padding can change rounding without changing spans.
+statement ok
+CREATE MACRO entity_set(matches) AS list_sort(list_transform(matches, lambda e:
+    struct_pack(type := e.type, text := e.text, start_pos := e.start_pos, end_pos := e.end_pos)));
+
+statement ok
+CREATE TABLE batch_texts AS SELECT i::INTEGER id, CASE i % 12
+    WHEN 0 THEN '' WHEN 1 THEN NULL WHEN 2 THEN '0123456789'
+    WHEN 3 THEN 'Angela Merkel works in Berlin.'
+    WHEN 4 THEN 'John Smith works for Microsoft in Seattle.'
+    WHEN 5 THEN 'Marie Dupont travaille chez Airbus à Paris.'
+    WHEN 6 THEN '张伟 在 北京 工作。'
+    WHEN 7 THEN 'أحمد علي يعمل في القاهرة.'
+    WHEN 8 THEN 'Jürgen Müller besucht München.'
+    WHEN 9 THEN repeat('the ', 290) || 'Angela Merkel works in Berlin.'
+    WHEN 10 THEN 'Angela Merkel met John Smith. ' || repeat('the ', 260) || 'Microsoft is in Seattle.'
+    ELSE 'María García trabaja en Madrid.' END AS text FROM range(48) t(i);
+
+foreach cache 0 10000
+
+statement ok
+SET anofox_ner_cache_size = ${cache};
+
+statement ok
+CREATE TABLE single_results(id INTEGER, matches STRUCT(type VARCHAR, text VARCHAR, start_pos BIGINT, end_pos BIGINT)[]);
+
+# Each INSERT is a separate query with exactly one input row.
+loop i 0 48
+
+statement ok
+INSERT INTO single_results SELECT id, entity_set(pii_detect(text)) FROM batch_texts WHERE id = ${i};
+
+endloop
+
+# Clear the LRU before the vector call, retaining the requested capacity.
+statement ok
+SET anofox_ner_cache_size = 0;
+
+statement ok
+SET anofox_ner_cache_size = ${cache};
+
+statement ok
+CREATE TABLE vector_results AS SELECT id, entity_set(pii_detect(text)) matches FROM batch_texts;
+
+query I
+SELECT count(*) FROM single_results s JOIN vector_results b USING(id) WHERE s.matches IS DISTINCT FROM b.matches;
+----
+0
+
+# The explicit list batch API follows the same contract (including NULL elements).
+statement ok
+SET anofox_ner_cache_size = 0;
+
+statement ok
+CREATE TABLE list_results AS SELECT unnest(list(id ORDER BY id)) id,
+    unnest(list_transform(pii_detect_batch(list(text ORDER BY id)), lambda m: entity_set(m))) matches
+FROM batch_texts;
+
+query I
+SELECT count(*) FROM single_results s JOIN list_results b USING(id) WHERE s.matches IS DISTINCT FROM b.matches;
+----
+0
+
+statement ok
+DROP TABLE single_results;
+
+statement ok
+DROP TABLE vector_results;
+
+statement ok
+DROP TABLE list_results;
+
+endloop

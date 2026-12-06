@@ -1,0 +1,94 @@
+# name: test/sql/anofox_ner_batch_concurrency.test
+# description: 2k rows produce the same entities with one and eight DuckDB workers
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+require-env NER_AVAILABLE
+
+require-env ANOFOX_TEST_NER_MODEL_BASE_URL
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+SET anofox_ner_model = 'bert-multi';
+
+statement ok
+SET anofox_ner_model_base_url = '${ANOFOX_TEST_NER_MODEL_BASE_URL}';
+
+statement ok
+SET anofox_ner_required = true;
+
+statement ok
+SET anofox_ner_cache_size = 0;
+
+statement ok
+SET anofox_pii_enabled_types = 'NAME,ORGANIZATION,LOCATION,MISC';
+
+# Entity identity is type, text and byte span. Floating-point confidence is
+# not entity identity; masked padding can change rounding without changing spans.
+statement ok
+CREATE MACRO entity_set(matches) AS list_sort(list_transform(matches, lambda e:
+    struct_pack(type := e.type, text := e.text, start_pos := e.start_pos, end_pos := e.end_pos)));
+
+statement ok
+CREATE TABLE concurrent_texts AS SELECT i::INTEGER id,
+    (CASE i % 12
+    WHEN 0 THEN '' WHEN 1 THEN NULL WHEN 2 THEN '0123456789'
+    WHEN 3 THEN 'Angela Merkel works in Berlin.'
+    WHEN 4 THEN 'John Smith works for Microsoft in Seattle.'
+    WHEN 5 THEN 'Marie Dupont travaille chez Airbus à Paris.'
+    WHEN 6 THEN '张伟 在 北京 工作。'
+    WHEN 7 THEN 'أحمد علي يعمل في القاهرة.'
+    WHEN 8 THEN 'Jürgen Müller besucht München.'
+    WHEN 9 THEN repeat('the ', 12) || 'Angela Merkel works in Berlin.'
+    WHEN 10 THEN 'Angela Merkel met John Smith. ' || repeat('the ', 24) || 'Microsoft is in Seattle.'
+    ELSE 'María García trabaja en Madrid.' END) || CASE WHEN i % 12 = 0 THEN '' ELSE ' record ' || i END AS text
+FROM range(2000) t(i);
+
+statement ok
+SET threads = 1;
+
+statement ok
+CREATE TABLE serial_results AS SELECT id, entity_set(pii_detect(text)) matches FROM concurrent_texts;
+
+statement ok
+SET threads = 8;
+
+statement ok
+PRAGMA verify_parallelism;
+
+# A 2k table alone fits one scan chunk. Eight UNION branches provide independent
+# scan tasks, so this also exercises concurrent callers of the shared executor.
+statement ok
+CREATE TABLE parallel_results AS
+SELECT id, entity_set(pii_detect(text)) matches FROM concurrent_texts WHERE id % 8 = 0
+UNION ALL
+SELECT id, entity_set(pii_detect(text)) matches FROM concurrent_texts WHERE id % 8 = 1
+UNION ALL
+SELECT id, entity_set(pii_detect(text)) matches FROM concurrent_texts WHERE id % 8 = 2
+UNION ALL
+SELECT id, entity_set(pii_detect(text)) matches FROM concurrent_texts WHERE id % 8 = 3
+UNION ALL
+SELECT id, entity_set(pii_detect(text)) matches FROM concurrent_texts WHERE id % 8 = 4
+UNION ALL
+SELECT id, entity_set(pii_detect(text)) matches FROM concurrent_texts WHERE id % 8 = 5
+UNION ALL
+SELECT id, entity_set(pii_detect(text)) matches FROM concurrent_texts WHERE id % 8 = 6
+UNION ALL
+SELECT id, entity_set(pii_detect(text)) matches FROM concurrent_texts WHERE id % 8 = 7;
+
+query I
+SELECT count(*) FROM serial_results s FULL JOIN parallel_results p USING(id)
+WHERE s.id IS NULL OR p.id IS NULL OR s.matches IS DISTINCT FROM p.matches;
+----
+0
+
+query I
+SELECT count(*) FROM parallel_results;
+----
+2000
