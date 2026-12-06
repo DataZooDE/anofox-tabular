@@ -2,13 +2,12 @@
 # Reusable workflow: post-build smoke test.
 #
 # Downloads the official DuckDB CLI for the target version, installs the built
-# artifact into it, loads it, and calls a real function. This is what a user
+# artifact into it, loads it, calls a real function and checks the ggml NER
+# backend without downloading models. This is what a user
 # does when installing the extension.
 #
-# Why it exists: every other job in this pipeline exercises build/release/duckdb
-# -- a shell with the extension statically linked in -- which never loads the
-# .duckdb_extension file we actually ship. An artifact can build green and still
-# fail to instantiate.
+# Why it exists: source-build tests alone cannot prove that the shipped artifact
+# loads in a stock client. An artifact can build green and fail to instantiate.
 #
 # Call it AFTER build and BEFORE deploy, so a broken artifact on any platform
 # blocks distribution.
