@@ -61,7 +61,7 @@ def test_empty_and_all_null(semantic_conn, predicate):
 
 
 def test_quoting_cast_and_question_truncation(semantic_conn):
-    semantic_conn.execute('CREATE TABLE "semantic odd" ("body\"s" INTEGER)').fetchall()
+    semantic_conn.execute('CREATE TABLE "semantic odd" ("body""s" INTEGER)').fetchall()
     semantic_conn.execute('INSERT INTO "semantic odd" VALUES (42), (NULL)').fetchall()
     question = "Isn't this text? '); DROP TABLE semantic_texts; -- " + "x" * 200
     row = semantic_conn.execute(

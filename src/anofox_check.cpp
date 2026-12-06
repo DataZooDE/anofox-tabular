@@ -4,6 +4,8 @@
 #include "anofox_trace.hpp"
 #include "telemetry.hpp"
 #include "duckdb/function/table_function.hpp"
+#include "duckdb/catalog/catalog.hpp"
+#include "duckdb/catalog/catalog_entry/scalar_function_catalog_entry.hpp"
 #include "duckdb/parser/parser.hpp"
 #include "duckdb/parser/query_node/select_node.hpp"
 #include "duckdb/parser/statement/select_statement.hpp"
@@ -840,6 +842,57 @@ static string GenerateComplianceSQL(const string &table_ref, const string &expre
 		"FROM " + table_ref + ")";
 }
 
+// Shared by the direct check and run_checks. Look up the function without binding a call:
+// binding could resolve a model (and report its configuration) before the dependency hint.
+void RequireDecideProbability(ClientContext &context) {
+	const auto name = QualifiedName::Parse("decide_probability");
+	if (!Catalog::GetEntry<ScalarFunctionCatalogEntry>(context, name, OnEntryNotFound::RETURN_NULL)) {
+		throw BinderException("semantic_check needs the anofox_decide extension: "
+		                      "INSTALL anofox_decide FROM community; LOAD anofox_decide;");
+	}
+}
+
+string BuildSemanticOutcomeSQL(const string &column_name, const string &question, const Value &threshold,
+                               const Value &model) {
+	if (question.find_first_not_of(" \t\n\r") == string::npos) {
+		throw BinderException("semantic_check: question must not be empty");
+	}
+	ValidateRate(threshold, "semantic_check", "threshold");
+	const string col = QuoteSqlIdentifier(column_name);
+	string call = "decide_probability(CAST(" + col + " AS VARCHAR), '" + EscapeSqlStringLiteral(question) + "'";
+	if (!model.IsNull()) {
+		call += ", model := '" + EscapeSqlStringLiteral(model.ToString()) + "'";
+	}
+	call += ")";
+	// CASE is a guard even for a function with special NULL handling. A refused answer
+	// (NULL probability) is non-compliant, while NULL input is outside the denominator.
+	return "CASE WHEN " + col + " IS NOT NULL THEN CASE WHEN " + call + " >= " +
+	       DoubleThresholdSQL(threshold, "0.5") + " THEN 1 ELSE 0 END ELSE NULL END";
+}
+
+string SemanticQuestionLabelSQL(const string &question) {
+	// Truncate in SQL by characters, preserving UTF-8 at the boundary.
+	return "'Semantic question: ' || CASE WHEN length('" + EscapeSqlStringLiteral(question) +
+	       "') > 120 THEN left('" + EscapeSqlStringLiteral(question) + "', 120) || '...' ELSE '" +
+	       EscapeSqlStringLiteral(question) + "' END";
+}
+
+static string GenerateSemanticCheckSQL(const string &table_ref, const string &outcome, const string &question,
+                                       const Value &min_rate) {
+	const string min_val = DoubleThresholdSQL(min_rate, "1.0");
+	return "SELECT CASE WHEN total_count = 0 OR compliance_rate >= " + min_val +
+	       " THEN 'pass' ELSE 'fail' END AS status, compliance_rate, compliant_count, total_count, " +
+	       min_val + " AS threshold, " + SemanticQuestionLabelSQL(question) +
+	       " || '; rate ' || " + RoundedNumberSQL("compliance_rate") +
+	       " || ' (' || CAST(compliant_count AS VARCHAR) || '/' || CAST(total_count AS VARCHAR) || '); ' || "
+	       "CASE WHEN total_count = 0 THEN 'No non-NULL values to evaluate; semantic check passed trivially' "
+	       "WHEN compliance_rate >= " + min_val + " THEN 'is acceptable' ELSE 'is below minimum ' || CAST(" +
+	       min_val + " AS VARCHAR) END AS message "
+	       "FROM (SELECT *, COALESCE(CAST(compliant_count AS DOUBLE) / NULLIF(total_count, 0), 0.0) AS compliance_rate "
+	       "FROM (SELECT COALESCE(CAST(SUM(__outcome) AS BIGINT), 0) AS compliant_count, COUNT(__outcome) AS total_count "
+	       "FROM (SELECT " + outcome + " AS __outcome FROM " + table_ref + ") __scored) __counts) __rates";
+}
+
 // Helper: format an optional DATE parameter as a SQL literal (NULL keeps the
 // documented default of "latest date present in the data").
 static string BuildDateLiteral(const Value &date_value) {
@@ -1402,6 +1455,26 @@ static unique_ptr<TableRef> CheckComplianceBindReplace(ClientContext &context, T
 	return ParseSubquery(sql, context, "Failed to parse compliance check query");
 }
 
+static unique_ptr<TableRef> CheckSemanticBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	PostHogTelemetry::Instance().RecordFunctionCall("check_semantic_check");
+	const string table_name = RequireNameArgument(input, 0, "semantic_check", "table_name");
+	const string column_name = RequireNameArgument(input, 1, "semantic_check", "column_name");
+	const string question = RequireNameArgument(input, 2, "semantic_check", "question");
+	auto param = [&](const char *name) {
+		auto value = duckdb_compat::FindNamedParameter(input.named_parameters, name);
+		return value ? *value : Value();
+	};
+	const Value min_rate = param("min_rate");
+	ValidateRate(min_rate, "semantic_check", "min_rate");
+	const string outcome = BuildSemanticOutcomeSQL(column_name, question, param("threshold"), param("model"));
+	RequireRelationColumns(context, "semantic_check", table_name, {column_name});
+	RequireDecideProbability(context);
+	AnofoxTrace(AnofoxLogLevel::Debug,
+	            "check: semantic_check table='" + table_name + "', column='" + column_name + "'");
+	return ParseSubquery(GenerateSemanticCheckSQL(BuildQueryTableRef(table_name), outcome, question, min_rate),
+	                     context, "Failed to parse semantic check query");
+}
+
 // Builds the rel_count_change SQL from the bind input; fills the events mapping when asked
 static string BuildRelCountChangeSQL(ClientContext &context, TableFunctionBindInput &input, EventsMapping *events) {
 	if (input.inputs.size() < 2) {
@@ -1713,6 +1786,26 @@ void RegisterCheckFunctions(ExtensionLoader &loader) {
 		desc.examples = {"SELECT * FROM compliance('orders', 'amount > 0 AND status IS NOT NULL', 0.95);"};
 		desc.categories = {"metric", "data-quality"};
 		RegisterTableFunctionSetWithAlias(loader, compliance_set, "compliance", {std::move(desc)});
+	}
+
+	// Named options keep the model independent of the two rate thresholds.
+	TableFunction semantic_func("anofox_tab_semantic_check",
+	                            {LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR),
+	                             LogicalType(LogicalTypeId::VARCHAR)}, nullptr, nullptr);
+	semantic_func.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, CheckSemanticBindReplace);
+	duckdb_compat::AddNamedParameter(semantic_func, "min_rate", LogicalType(LogicalTypeId::DOUBLE));
+	duckdb_compat::AddNamedParameter(semantic_func, "threshold", LogicalType(LogicalTypeId::DOUBLE));
+	duckdb_compat::AddNamedParameter(semantic_func, "model", LogicalType(LogicalTypeId::VARCHAR));
+	{
+		FunctionDescription desc;
+		desc.description = "Checks the share of non-NULL column values whose decide_probability reaches threshold "
+		                   "(default 0.5) against min_rate (default 1.0). Requires anofox_decide. Hosted models "
+		                   "send values to their provider; local models keep values on this machine.";
+		desc.parameter_names = {"table_name", "column_name", "question"};
+		desc.examples = {"SELECT * FROM semantic_check('tickets', 'body', 'A refund is requested.', model := 'stub');"};
+		desc.categories = {"metric", "data-quality"};
+		TableFunctionSet semantic_set(semantic_func);
+		RegisterTableFunctionSetWithAlias(loader, semantic_set, "semantic_check", {std::move(desc)});
 	}
 
 	// anofox_tab_rel_count_change(table_name, date_column [, count_column, window_days=7,
