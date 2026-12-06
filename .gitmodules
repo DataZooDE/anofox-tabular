@@ -15,3 +15,6 @@
 [submodule "duckdb-compat"]
 	path = duckdb-compat
 	url = https://github.com/DataZooDE/duckdb-compat.git
+[submodule "vendor/anofox-ggml-adapter"]
+	path = vendor/anofox-ggml-adapter
+	url = https://github.com/DataZooDE/anofox-ggml-adapter.git
