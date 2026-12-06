@@ -1118,7 +1118,8 @@ anofox_ner_status() -> TABLE(
     model_path     VARCHAR,
     model_size_mb  DOUBLE,
     status_message VARCHAR,
-    backend VARCHAR
+    backend VARCHAR,
+    max_batch_size UBIGINT
 )
 ```
 
@@ -1130,6 +1131,7 @@ anofox_ner_status() -> TABLE(
 | `model_size_mb` | `DOUBLE` | Size of the model file |
 | `status_message` | `VARCHAR` | A readable description of the state, including unsupported CPU reasons |
 | `backend` | `VARCHAR` | `ggml` |
+| `max_batch_size` | `UBIGINT` | Largest successfully executed native ggml batch in this process, in windows (0 before inference, at most 32). Cache hits do not increase it. |
 
 | `model_status` | Meaning |
 |----------------|---------|
@@ -1186,8 +1188,9 @@ SET anofox_ner_model = 'distilbert-en';
 - **Choosing the model.** Set `anofox_ner_model` before the first detection that needs the
   model. Once the model is loaded, switching to another one is an error (`anofox_ner_model
   cannot be changed after the NER model has been loaded`) until the process restarts.
-- **Runtime.** One shared ggml executor runs one text/window at a time, using physical-core
-  threads. Packed q8_0 projections and q6_K word embeddings are loaded from mapped safetensors;
+- **Runtime.** One shared ggml executor runs length-bucketed batches of up to 32 windows
+  (at most 256 tokens each and 1024 padded token slots per call), using physical-core
+  threads. Table detection and PII scans use batching; single-text queries stay scalar. Packed q8_0 projections and q6_K word embeddings are loaded from mapped safetensors;
   graphs and tensor maps are embedded in the binary. The executor serializes concurrent calls.
   Benchmark results for the previous OpenVINO backend remain in `bench/ner/results/` and are
   not measurements of this backend.

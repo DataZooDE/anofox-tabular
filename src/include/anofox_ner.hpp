@@ -13,6 +13,7 @@
 #include <optional>
 #include <stdexcept>
 #include <utility>
+#include <string_view>
 
 #include "duckdb/main/extension/extension_loader.hpp"
 
@@ -201,6 +202,21 @@ enum class NERStatus {
 struct TokenizedInput {
     std::vector<int64_t> ids;
     std::vector<std::pair<size_t, size_t>> offsets;
+};
+
+// Shares a computed result with the existing per-type PII recognizers on this
+// thread, even when the LRU is disabled or evicted. References outlive the scope.
+class NERResultScope {
+public:
+    NERResultScope(const std::string &text, const std::vector<NEREntity> &entities);
+    ~NERResultScope();
+    NERResultScope(const NERResultScope &) = delete;
+    NERResultScope &operator=(const NERResultScope &) = delete;
+    static const std::vector<NEREntity> *Lookup(const std::string &text);
+private:
+    const std::string &text_;
+    const std::vector<NEREntity> &entities_;
+    const NERResultScope *previous_;
 };
 
 // ============================================================================
@@ -602,6 +618,7 @@ public:
      * Id of the special token that terminates a sequence ([SEP] / </s>).
      */
     virtual int64_t SequenceEndTokenId() const = 0;
+    virtual int64_t PaddingTokenId() const = 0;
 };
 
 /**
@@ -632,6 +649,7 @@ public:
      * BERT/DistilBERT [SEP] token id
      */
     int64_t SequenceEndTokenId() const override;
+    int64_t PaddingTokenId() const override { return TokenToId("[PAD]"); }
 
 private:
     std::unordered_map<std::string, int> vocab_;
@@ -673,6 +691,7 @@ public:
      * XLM-RoBERTa </s> (EOS) token id
      */
     int64_t SequenceEndTokenId() const override { return EOS_TOKEN_ID; }
+    int64_t PaddingTokenId() const override { return PAD_TOKEN_ID; }
 
 private:
     std::unique_ptr<::sentencepiece::SentencePieceProcessor> processor_;
@@ -702,6 +721,7 @@ struct NERStatusSnapshot {
     std::string model_path;
     std::string model_name;
     std::string device;
+    uint64_t max_batch_size = 0;
 };
 
 /**
@@ -737,7 +757,8 @@ public:
     /**
      * Extract entities from multiple texts.
      * Deduplicates the inputs and shares the result cache with
-     * ExtractEntities; inference itself runs one text at a time.
+     * ExtractEntities. Uncached windows are padded in length buckets and run
+     * with at most 32 windows and 1024 token slots per native call.
      * @param texts Vector of input texts
      * @return Vector of entity vectors (one per input text)
      */
@@ -881,6 +902,7 @@ private:
      * tokens and return its entities with byte offsets into `text`.
      */
     std::vector<NEREntity> InferSequence(TokenizedInput tokenized, const std::string &text);
+    void RecordBatchSize(size_t batch);
 
     /**
      * Run two sample texts through the freshly compiled model; returns the
@@ -902,6 +924,7 @@ private:
     std::atomic<NERStatus> status_{NERStatus::NOT_LOADED};
     std::atomic<bool> auto_download_{true};
     std::atomic<bool> required_{false};
+    std::atomic<uint64_t> max_batch_size_{0};
     std::mutex init_lock_;
 
     // Guards status_message_, model_path_, current_model_name_ and

@@ -87,7 +87,8 @@ including Linux x64, macOS arm64 and Windows x64. The postal module is unavailab
 NER artifacts are verified against pinned SHA-256 checksums. Set `anofox_ner_model_base_url`
 to a `file://` mirror for offline provisioning; see [NER configuration](docs/reference/configuration.md#ner).
 The default Hugging Face model repository is pending publication; use the local exported artifacts
-until it is available. `anofox_ner_status()` reports `backend = 'ggml'`.
+until it is available. `anofox_ner_status()` reports `backend = 'ggml'` and
+`max_batch_size`, the largest successfully executed native batch in windows (at most 32).
 
 ### Python
 

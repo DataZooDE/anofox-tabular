@@ -3603,18 +3603,24 @@ std::vector<std::vector<PIIMatch>> PIIEngine::DetectBatch(
         }
     }
 
-    // Pre-warm the NER cache with one batch inference over the texts that
-    // need the model, so the per-text NER recognizers below hit the cache
     auto &ner = NERModelManager::Instance();
-    if (!ner_texts.empty() && ner.IsAvailable()) {
-        AnofoxTrace(AnofoxLogLevel::Debug, "pii: Pre-warming NER cache for " + std::to_string(ner_texts.size()) +
-                                               " of " + std::to_string(texts.size()) + " texts");
-        ner.ExtractEntitiesBatch(ner_texts);
-    }
-
+    if (!ner_texts.empty() && ner.GetStatus() == NERStatus::NOT_LOADED) ner.EnsureInitialized();
+    const bool batch_ready = !ner_texts.empty() && ner.IsAvailable();
+    const auto batch_entities = batch_ready ? ner.ExtractEntitiesBatch(ner_texts)
+                                           : std::vector<std::vector<NEREntity>>{};
+    size_t ner_index = 0;
     for (size_t i = 0; i < texts.size(); ++i) {
+        NERInterruptScope::Check();
         if (run_ner[i]) {
-            all_results[i] = AddNERMatches(texts[i], effective_types, config, std::move(all_results[i]));
+            if (batch_ready) {
+                // The recognizers keep their existing filtering, widening and
+                // dictionary fallback. Scope is thread-local and independent of
+                // LRU capacity/evictions; no second model call is needed.
+                NERResultScope result_scope(texts[i], batch_entities[ner_index++]);
+                all_results[i] = AddNERMatches(texts[i], effective_types, config, std::move(all_results[i]));
+            } else {
+                all_results[i] = AddNERMatches(texts[i], effective_types, config, std::move(all_results[i]));
+            }
         }
     }
 
@@ -3763,6 +3769,19 @@ void ExecutePIIDetectToList(DataChunk &args, ExpressionState &state, Vector &res
     args.data[0].ToUnifiedFormat(args.size(), input_data);
     auto input_values = UnifiedVectorFormat::GetData<string_t>(input_data);
 
+    std::vector<std::string> texts;
+    texts.reserve(args.size());
+    for (idx_t row = 0; row < args.size(); ++row) {
+        const auto input_idx = input_data.sel->get_index(row);
+        if (input_data.validity.RowIsValid(input_idx)) texts.push_back(input_values[input_idx].GetString());
+    }
+    // Keep a genuine one-row query on the scalar path. All-NULL chunks do not
+    // initialize NER, preserving the scalar NULL contract.
+    std::vector<std::vector<PIIMatch>> batch_matches;
+    if (texts.size() == 1) batch_matches.push_back(engine.Detect(texts[0], filter, config));
+    else if (!texts.empty()) batch_matches = engine.DetectBatch(texts, filter, config);
+    size_t valid_row = 0;
+
     for (idx_t row = 0; row < args.size(); row++) {
         auto input_idx = input_data.sel->get_index(row);
         if (!input_data.validity.RowIsValid(input_idx)) {
@@ -3771,8 +3790,7 @@ void ExecutePIIDetectToList(DataChunk &args, ExpressionState &state, Vector &res
         }
         FlatVector::SetNull(result, row, false);
 
-        std::string text = input_values[input_idx].GetString();
-        auto matches = engine.Detect(text, filter, config);
+        const auto &matches = batch_matches[valid_row++];
 
         // Set list entry for this row and reserve space in the child vector
         auto offset = ListVector::GetListSize(result);
@@ -4457,6 +4475,9 @@ unique_ptr<FunctionData> NERStatusBind(ClientContext &, TableFunctionBindInput &
     names.emplace_back("backend");
     return_types.emplace_back(LogicalTypeId::VARCHAR);
 
+    names.emplace_back("max_batch_size");
+    return_types.emplace_back(LogicalTypeId::UBIGINT);
+
     return nullptr;
 }
 
@@ -4477,6 +4498,7 @@ void NERStatusFunction(ClientContext &, TableFunctionInput &input, DataChunk &ou
     auto snapshot = ner.GetStatusSnapshot();
 
     output.data[5].SetValue(0, Value("ggml"));
+    output.data[6].SetValue(0, Value::UBIGINT(snapshot.max_batch_size));
 
     // onnx_available (keep column name for backward compatibility)
     output.data[0].SetValue(0, Value::BOOLEAN(true));
@@ -4504,6 +4526,8 @@ void NERStatusFunction(ClientContext &, TableFunctionInput &input, DataChunk &ou
     output.data[4].SetValue(0, Value(snapshot.message));
 #else
     // ggml not compiled in
+    output.data[5].SetValue(0, Value("ggml"));
+    output.data[6].SetValue(0, Value::UBIGINT(0));
     output.data[0].SetValue(0, Value::BOOLEAN(false));
     output.data[1].SetValue(0, Value("NOT_AVAILABLE"));
     output.data[2].SetValue(0, Value("N/A"));

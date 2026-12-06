@@ -23,6 +23,7 @@ TEST_CASE("test/cpp/anofox_ner_vocab_special_ids", "[ner][tokenizer]") {
     REQUIRE(tokens.offsets[1] == std::make_pair(size_t(0), size_t(5)));
     REQUIRE(tokens.offsets[2] == std::make_pair(size_t(5), size_t(8)));
     REQUIRE(tokenizer.SequenceEndTokenId() == 3);
+    REQUIRE(tokenizer.PaddingTokenId() == 4);
     // Preserve the existing splitter's per-character unknown-token behavior.
     REQUIRE(tokenizer.Encode("alice").ids == std::vector<int64_t>{5, 0, 0, 0, 0, 0, 3});
 }

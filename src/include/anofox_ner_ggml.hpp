@@ -17,6 +17,9 @@ public:
     NERGgmlModel(const NERGgmlModel &) = delete;
     NERGgmlModel &operator=(const NERGgmlModel &) = delete;
     std::vector<float> Run(const std::vector<int64_t> &ids, bool tokenTypes, size_t labels);
+    // Row-major [B,T], including right padding; lengths include CLS/SEP.
+    std::vector<float> RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
+                               size_t tokens, bool tokenTypes, size_t labels);
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;

@@ -266,6 +266,10 @@ uses the ggml CPU backend with verified quantized weights downloaded on first us
 | `anofox_ner_cache_size` | Number of NER results kept in an LRU cache; `0` disables the cache |
 | `anofox_ner_required` | `false` (default): when the model is not available (`NOT_DOWNLOADED`, `FAILED`, `NOT_AVAILABLE`), detection goes on without it: `NAME` falls back to the name dictionary, and `ORGANIZATION`, `LOCATION` and `MISC` are not detected. `true`: a detection that needs the model (the default types, or a type list with `NAME`, `ORGANIZATION`, `LOCATION` or `MISC`) raises an error that names the status and how to fix it. Detections of pattern-based types only are not affected. |
 
+The NER diagnostic `anofox_ner_status().max_batch_size` is the largest successfully
+executed ggml batch in this process, measured in windows (0 before inference,
+at most 32). It is observational, not a setting; cache hits do not increase it.
+
 ## Telemetry
 
 | Setting | Effect |

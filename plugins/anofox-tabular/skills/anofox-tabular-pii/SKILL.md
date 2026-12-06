@@ -349,7 +349,7 @@ SELECT option_name, option_value FROM pii_config();
 
 ```text
 anofox_ner_status() -> TABLE(onnx_available BOOLEAN, model_status VARCHAR, model_path VARCHAR,
-                             model_size_mb DOUBLE, status_message VARCHAR, backend VARCHAR)
+                             model_size_mb DOUBLE, status_message VARCHAR, backend VARCHAR, max_batch_size UBIGINT)
 ```
 
 `onnx_available` = build has ggml NER (name kept for compatibility). `model_status`:
@@ -373,6 +373,8 @@ SELECT onnx_available, model_status, status_message FROM anofox_ner_status();
 - `backend` is `ggml`; `AUTO` and `CPU` run on CPU with physical-core threads.
   Legacy GPU/NPU/indexed/list device settings remain accepted at SET but fail on load with
   `ggml backend: device '<value>' is not supported; use AUTO or CPU`.
+- `max_batch_size` is the largest successful native batch in this process (windows,
+  0 before inference, at most 32); cache hits do not increase it.
 - Source: `anofox_ner_model_base_url` defaults to
   `https://huggingface.co/DataZooDE/anofox-ner-models/resolve/main/` (publication pending).
   Use `file:///absolute/path/to/anofox-ner-models/` until upload; `main` will then be pinned.

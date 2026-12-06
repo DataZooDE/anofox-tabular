@@ -98,6 +98,16 @@ so its time includes both initial model calls and cached lookups. The uncached l
 gate separately measures inference cost, including repeated calls by the public recognizers.
 Only DuckDB's thread setting changes; OpenVINO's own scheduling remains its default,
 and ggml uses the extension's physical-core thread count with serialized executor calls.
+Table detection and the PII scan path batch uncached windows into `[B,T]`, with
+`B <= 32`, `T <= 256`, and at most 1024 token slots per call. Length buckets
+(8, 16, 32, 64, 128, 256) limit padding; attention masks exclude right padding.
+One executor and activation arena are shared per loaded model and its calls are
+serialized, so DuckDB workers do not multiply model memory. Per-thread scoped
+results feed the unchanged PII recognizers even with a disabled or undersized
+LRU. One-text queries keep the scalar inference path. Cancellation is checked
+between native batches. `anofox_ner_status().max_batch_size` records the largest
+successful native batch (windows, not input texts).
+
 A small corpus may occupy one DuckDB row group and use fewer query workers than requested.
 The all-thread number therefore does not imply linear parallel scaling.
 

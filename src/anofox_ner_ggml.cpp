@@ -179,6 +179,7 @@ struct NERGgmlModel::Impl {
         }
         ::anofox::ggml_adapter::GgmlExecutorConfig config;
         config.threads = ::anofox::ggml_adapter::PhysicalCpuCores();
+        config.batch_invariant = true;
         config.weight_type = ::anofox::ggml_adapter::WeightType::Q8_0;
         config.gather_weight_type = ::anofox::ggml_adapter::WeightType::F32;
         config.weights = [this](const std::string &name, const std::vector<int64_t> &dims) { return Lookup(name, dims); };
@@ -247,20 +248,40 @@ NERGgmlModel::NERGgmlModel(const std::string &model, const std::string &weights)
 NERGgmlModel::~NERGgmlModel() = default;
 
 std::vector<float> NERGgmlModel::Run(const std::vector<int64_t> &ids, bool tokenTypes, size_t labels) {
+    return RunBatch(ids, {ids.size()}, ids.size(), tokenTypes, labels);
+}
+
+std::vector<float> NERGgmlModel::RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
+                                        size_t tokens, bool tokenTypes, size_t labels) {
     using namespace ::anofox::ggml_adapter;
     NERInterruptScope::Check();
+    const size_t batch = lengths.size();
+    if (batch == 0 || batch > 32 || tokens < 2 || tokens > NER_WINDOW_TOKENS || labels == 0 ||
+        ids.size() != batch * tokens) {
+        throw std::runtime_error("Invalid ggml NER batch dimensions");
+    }
     GgmlRunOptions options;
-    const std::vector<int64_t> shape = {1, static_cast<int64_t>(ids.size())};
+    const std::vector<int64_t> shape = {static_cast<int64_t>(batch), static_cast<int64_t>(tokens)};
     options.int_inputs["input_ids"] = {shape, ids};
-    options.int_inputs["attention_mask"] = {shape, std::vector<int64_t>(ids.size(), 1)};
+    std::vector<int64_t> mask(ids.size(), 0);
+    for (size_t row = 0; row < batch; ++row) {
+        if (lengths[row] < 2 || lengths[row] > tokens) {
+            throw std::runtime_error("Invalid ggml NER sequence length");
+        }
+        std::fill_n(mask.begin() + row * tokens, lengths[row], 1);
+    }
+    options.int_inputs["attention_mask"] = {shape, std::move(mask)};
     if (tokenTypes) options.int_inputs["token_type_ids"] = {shape, std::vector<int64_t>(ids.size(), 0)};
-    // GgmlExecutor serializes calls internally, including its shape cache and
-    // activation arena. Returned HostTensors own their buffers (no shared view).
+    // One shared executor serializes compilation, the shape cache, activation
+    // arena and execution. Callers own inputs and returned buffers; no worker
+    // gets its own weight copy or activation arena. Physical-core threads are
+    // used inside the executor, without nested parallel model sessions.
     auto outputs = impl_->executor->Run({}, options);
     NERInterruptScope::Check();
     auto &logits = outputs.at("logits");
-    ValidateLogitsShape(std::vector<size_t>(logits.shape.begin(), logits.shape.end()), ids.size(), labels);
-    if (logits.data.size() != ids.size() * labels ||
+    if (logits.shape != std::vector<int64_t>{static_cast<int64_t>(batch), static_cast<int64_t>(tokens),
+                                           static_cast<int64_t>(labels)} ||
+        logits.data.size() != batch * tokens * labels ||
         !std::all_of(logits.data.begin(), logits.data.end(), [](float v) { return std::isfinite(v); })) {
         throw std::runtime_error("Invalid ggml NER logits");
     }

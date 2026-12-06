@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cstring>
 #include <system_error>
+#include <array>
 #include <curl/curl.h>
 
 #if HAVE_SENTENCEPIECE
@@ -442,6 +443,7 @@ static std::string NotDownloadedMessage(const ModelMetadata &metadata, const std
 
 NERStatusSnapshot NERModelManager::GetStatusSnapshot() const {
     NERStatusSnapshot snapshot;
+    snapshot.max_batch_size = max_batch_size_.load(std::memory_order_relaxed);
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
         snapshot.status = status_.load();
@@ -727,6 +729,32 @@ void NERInterruptScope::Check() {
     }
 }
 
+namespace {
+thread_local const NERResultScope *ner_result_scope = nullptr;
+}
+
+NERResultScope::NERResultScope(const std::string &text, const std::vector<NEREntity> &entities)
+    : text_(text), entities_(entities), previous_(ner_result_scope) {
+    ner_result_scope = this;
+}
+
+NERResultScope::~NERResultScope() {
+    ner_result_scope = previous_;
+}
+
+const std::vector<NEREntity> *NERResultScope::Lookup(const std::string &text) {
+    for (auto scope = ner_result_scope; scope; scope = scope->previous_) {
+        if (scope->text_ == text) return &scope->entities_;
+    }
+    return nullptr;
+}
+
+void NERModelManager::RecordBatchSize(size_t batch) {
+    auto previous = max_batch_size_.load(std::memory_order_relaxed);
+    while (previous < batch && !max_batch_size_.compare_exchange_weak(previous, batch, std::memory_order_relaxed)) {
+    }
+}
+
 std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &text) {
 #if HAVE_NER_GGML
     // Check cache first. Get/Put are fully synchronized internally and Put is
@@ -813,11 +841,13 @@ std::vector<NEREntity> NERModelManager::InferSequence(TokenizedInput tokenized, 
         throw std::runtime_error("Invalid NER inference sequence");
     }
     auto logits = model_->Run(tokenized.ids, use_token_type_ids_, labels_.size());
+    RecordBatchSize(1);
     return PostProcess(logits, tokenized.ids.size(), text, tokenized.offsets);
 }
 
 std::vector<NEREntity> NERModelManager::ExtractEntities(const std::string &text) {
 #if HAVE_NER_GGML
+    if (const auto result = NERResultScope::Lookup(text)) return *result;
     // A value without any word (hex digests, ids, numbers) holds nothing the
     // model could tag; skipping it saves a full inference per value
     if (!IsAvailable() || !HasNaturalLanguageWord(text)) {
@@ -1147,28 +1177,102 @@ std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
         return all_results;
     }
 
-    // Deduplicate inputs; RunSingleInference consults the result cache
-    // itself, so duplicate texts (and previously cached texts) only run
-    // inference once
-    std::unordered_map<std::string, std::vector<size_t>> text_to_indices;
+    // Keep only bounded window queues, not all tokenized documents. The keys
+    // reference the caller-owned input strings, which remain stable for this call.
+    std::unordered_map<std::string_view, size_t> unique;
+    std::vector<size_t> owners(texts.size());
+    std::vector<bool> windowed(texts.size(), false), failed(texts.size(), false), cached(texts.size(), false);
+    struct WindowJob {
+        size_t owner;
+        TokenizedInput input;
+        size_t ownBegin;
+        size_t ownEnd;
+    };
+    constexpr std::array<size_t, 6> BUCKET_TOKENS = {8, 16, 32, 64, 128, 256};
+    constexpr size_t MAX_BATCH = 32;
+    constexpr size_t MAX_TOKEN_SLOTS = 1024;
+    std::array<std::vector<WindowJob>, BUCKET_TOKENS.size()> pending;
+
+    auto flush = [&](size_t bucket) {
+        auto &jobs = pending[bucket];
+        if (jobs.empty()) return;
+        NERInterruptScope::Check();
+        const size_t tokens = BUCKET_TOKENS[bucket];
+        std::vector<int64_t> ids(jobs.size() * tokens, tokenizer_->PaddingTokenId());
+        std::vector<size_t> lengths;
+        for (size_t row = 0; row < jobs.size(); ++row) {
+            lengths.push_back(jobs[row].input.ids.size());
+            std::copy(jobs[row].input.ids.begin(), jobs[row].input.ids.end(), ids.begin() + row * tokens);
+        }
+        try {
+            const auto logits = model_->RunBatch(ids, lengths, tokens, use_token_type_ids_, labels_.size());
+            RecordBatchSize(jobs.size());
+            AnofoxTrace(AnofoxLogLevel::Debug, "ner: ggml batch B=" + std::to_string(jobs.size()) +
+                                               " T=" + std::to_string(tokens));
+            for (size_t row = 0; row < jobs.size(); ++row) {
+                const auto &job = jobs[row];
+                const auto begin = logits.begin() + row * tokens * labels_.size();
+                const std::vector<float> unpadded(begin, begin + lengths[row] * labels_.size());
+                for (auto &entity : PostProcess(unpadded, lengths[row], texts[job.owner], job.input.offsets)) {
+                    if (!windowed[job.owner] || (entity.start_pos >= job.ownBegin && entity.start_pos < job.ownEnd)) {
+                        all_results[job.owner].push_back(std::move(entity));
+                    }
+                }
+            }
+        } catch (const InterruptException &) {
+            throw;
+        } catch (const std::exception &error) {
+            // Preserve the existing per-text failure/fallback behavior without
+            // losing healthy neighbours if a batch cannot execute. Retry each
+            // affected text once through the original scalar path below.
+            AnofoxTrace(AnofoxLogLevel::Warn, "ner: batch inference failed; retrying texts: " + std::string(error.what()));
+            for (const auto &job : jobs) failed[job.owner] = true;
+        }
+        jobs.clear();
+    };
+
     for (size_t i = 0; i < texts.size(); ++i) {
-        // Texts without any word (empty values, hex digests, ids, numbers)
-        // keep their default empty result, as in ExtractEntities
-        if (HasNaturalLanguageWord(texts[i])) {
-            text_to_indices[texts[i]].push_back(i);
+        NERInterruptScope::Check();
+        auto inserted = unique.emplace(texts[i], i);
+        owners[i] = inserted.first->second;
+        if (!inserted.second || !HasNaturalLanguageWord(texts[i])) continue;
+        if (result_cache_) {
+            auto hit = result_cache_->Get(texts[i]);
+            if (hit) {
+                all_results[i] = std::move(*hit);
+                cached[i] = true;
+                continue;
+            }
+        }
+        const auto full = tokenizer_->Encode(texts[i]);
+        if (full.ids.size() < 2) continue;
+        const auto windows = PlanNERWindows(full.ids.size() - 2, NER_WINDOW_TOKENS - 2, NER_WINDOW_OVERLAP);
+        windowed[i] = windows.size() > 1;
+        for (const auto &window : windows) {
+            auto input = windowed[i] ? SliceTokenizedWindow(full, window) : full;
+            const size_t bucket = std::lower_bound(BUCKET_TOKENS.begin(), BUCKET_TOKENS.end(), input.ids.size()) -
+                                  BUCKET_TOKENS.begin();
+            const auto ownBegin = full.offsets[window.own_begin + 1].first;
+            const auto ownEnd = window.own_end >= full.ids.size() - 2 ? std::string::npos
+                                                                   : full.offsets[window.own_end + 1].first;
+            pending[bucket].push_back({i, std::move(input), ownBegin, ownEnd});
+            if (pending[bucket].size() == std::min(MAX_BATCH, MAX_TOKEN_SLOTS / BUCKET_TOKENS[bucket])) flush(bucket);
         }
     }
-
-    AnofoxTrace(AnofoxLogLevel::Debug,
-                "ner: Batch processing " + std::to_string(text_to_indices.size()) +
-                " unique texts (" + std::to_string(texts.size()) + " total)");
-
-    for (const auto &entry : text_to_indices) {
-        auto entities = RunSingleInference(entry.first);
-        for (size_t i : entry.second) {
-            all_results[i] = entities;
+    for (size_t bucket = 0; bucket < pending.size(); ++bucket) flush(bucket);
+    for (size_t i = 0; i < texts.size(); ++i) {
+        if (owners[i] != i || cached[i]) continue;
+        if (failed[i]) {
+            all_results[i] = RunSingleInference(texts[i]);
+        } else {
+            if (windowed[i]) all_results[i] = CombineWindowEntities(std::move(all_results[i]), texts[i]);
+            if (result_cache_) result_cache_->Put(texts[i], all_results[i]);
         }
     }
+    for (size_t i = 0; i < texts.size(); ++i) {
+        if (owners[i] != i) all_results[i] = all_results[owners[i]];
+    }
+
 #endif
 
     return all_results;
