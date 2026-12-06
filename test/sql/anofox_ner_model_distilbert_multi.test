@@ -5,7 +5,7 @@
 #              another model afterwards is rejected.
 # group: [anofox_tabular]
 
-# Needs an OpenVINO build and downloads the distilbert-multi model (~135 MB) on first use, so it
+# Needs a ggml build and downloads the distilbert-multi model (~123 MB) on first use, so it
 # runs only when ANOFOX_TEST_NER_MODELS is set. The model can only be chosen before the first
 # NER call of the process: run this file in a process of its own (make test_ner_models).
 require-env NER_AVAILABLE

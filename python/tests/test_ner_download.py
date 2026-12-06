@@ -45,7 +45,7 @@ def run_in_empty_home(ext_path, tmp_path, statements):
 
 
 @pytest.fixture
-def openvino_ext(ext_path):
+def ner_ext(ext_path):
     if ext_path is None:
         pytest.skip("Extension binary not found. Set ANOFOX_EXT_PATH or run 'make release'.")
     import duckdb
@@ -53,12 +53,12 @@ def openvino_ext(ext_path):
     con.execute(f"LOAD '{ext_path}'")
     row = con.execute("SELECT onnx_available FROM anofox_ner_status()").fetchone()
     if row is None or not row[0]:
-        pytest.skip("extension built without OpenVINO")
+        pytest.skip("extension built without NER")
     return ext_path
 
 
-def test_auto_download_off_never_downloads(openvino_ext, tmp_path):
-    result = run_in_empty_home(openvino_ext, tmp_path, ["SET anofox_ner_auto_download = false"])
+def test_auto_download_off_never_downloads(ner_ext, tmp_path):
+    result = run_in_empty_home(ner_ext, tmp_path, ["SET anofox_ner_auto_download = false"])
 
     assert not (tmp_path / ".duckdb").exists(), "nothing may be written below HOME"
     assert result["status"] == "NOT_DOWNLOADED"
@@ -67,11 +67,11 @@ def test_auto_download_off_never_downloads(openvino_ext, tmp_path):
     assert "[EMAIL]" in result["masked"]
 
 
-def test_auto_download_can_be_turned_back_on(openvino_ext, tmp_path):
+def test_auto_download_can_be_turned_back_on(ner_ext, tmp_path):
     # The model is downloaded once turned back on (network required)
     if os.environ.get("ANOFOX_TEST_NETWORK") != "1":
         pytest.skip("set ANOFOX_TEST_NETWORK=1 to run the Hugging Face download")
-    result = run_in_empty_home(openvino_ext, tmp_path, [
+    result = run_in_empty_home(ner_ext, tmp_path, [
         "SET anofox_ner_auto_download = false",
         "SELECT pii_detect('John works at Microsoft')",
         "SET anofox_ner_auto_download = true",

@@ -5,8 +5,8 @@ releases. One source tree serves two DuckDB lines at the same time:
 
 | Line | DuckDB | extension-ci-tools | Where |
 |------|--------|--------------------|-------|
-| 2.0 (cyanoptera) | `v2.0.1` (commit `8d78114e90a53823803660bf821f6073ac87da8c`), the `./duckdb` submodule pin | `v2.0-cyanoptera` | local builds, `duckdb-next-*` CI jobs (build, smoke test, deploy), `Next20Tests.yml`, `NERTests.yml`, community-extensions `repo.ref` |
-| v1.5 (variegata) | `v1.5.6` | `v1.5-variegata` | `duckdb-v1_5_6-*` CI jobs, releases, community-extensions `repo.variegata` |
+| 2.0 (cyanoptera) | `v2.0.1` (commit `8d78114e90a53823803660bf821f6073ac87da8c`), the `./duckdb` submodule pin | `v2.0-cyanoptera` | local builds, `duckdb-next-*` CI jobs (build, smoke test, deploy), `Next20Tests.yml`, the 2.0 `NERTests.yml` matrix entries, community-extensions `repo.ref` |
+| v1.5 (variegata) | `v1.5.6` | `v1.5-variegata` | `duckdb-v1_5_6-*` CI jobs, the 1.5 `NERTests.yml` matrix entries, releases, community-extensions `repo.variegata` |
 
 Local development happens on 2.0, the line community-extensions publishes by default. v1.5.6 is
 checked by CI on every pull request; to run it locally, see [Checking v1.5.6
@@ -120,7 +120,7 @@ cd python && ANOFOX_EXT_PATH=../build/release/extension/anofox_tabular/anofox_ta
 2. **2.0 commit or tag** (when community-extensions moves `duckdb_commit` in its `build.yml`):
    bump `./duckdb` to it and `./extension-ci-tools` to the matching branch, update
    `duckdb_commit` in the `duckdb-next-build` job and `duckdb_version` in the three
-   `duckdb-next-*` jobs, `DUCKDB_COMMIT` in `Next20Tests.yml`, the vcpkg commit in
+   `duckdb-next-*` jobs, `DUCKDB_COMMIT` in `Next20Tests.yml`, the matching line/ref entries and vcpkg commit in
    `NERTests.yml` and this file.
 3. Survey every compile error against the exact commit (`ninja -k 0`) and map each one to an
    existing helper or a new duckdb-compat helper.

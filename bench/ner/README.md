@@ -1,13 +1,13 @@
 # NER backend baseline and gates
 
-This benchmark records the OpenVINO baseline and compares replacement backends through
+This benchmark preserves the historical OpenVINO baseline and compares ggml through
 the same public SQL surface. It does not change the extension. Run models sequentially on an otherwise idle machine;
 building, running PyTorch, or running other benchmarks concurrently distorts the timings.
 
 ## Run
 
-From the repository root, with the three ONNX model/tokenizer pairs already cached under
-`~/.duckdb/extensions/anofox/ner/<model>/`:
+From the repository root, with the verified format-2 model files already cached under
+`~/.duckdb/extensions/anofox/ner/<model>/2/`:
 
 ```bash
 GEN=ninja make release
@@ -15,8 +15,8 @@ DATAZOO_DISABLE_TELEMETRY=1 scripts/duckdb-dev.sh -c "LOAD anofox_tabular; SELEC
 export ANOFOX_EXT_PATH="$PWD/build/release/extension/anofox_tabular/anofox_tabular.duckdb_extension"
 export UV_CACHE_DIR="$HOME/.cache/anofox-ner-bench/uv"
 uv run --project bench/ner pytest bench/ner --basetemp="$HOME/.cache/anofox-ner-bench/pytest"
-uv run --project bench/ner bench/ner/run.py --model bert-multi --backend-label openvino \
-  --out bench/ner/results/baseline_openvino_bert-multi.json
+uv run --project bench/ner bench/ner/run.py --model bert-multi --backend-label ggml \
+  --out candidate_ggml_bert-multi.json
 ```
 
 Repeat for `distilbert-en` and `distilbert-multi`. `--quick` selects 20 sentences per
@@ -25,7 +25,7 @@ compared by the gates. Dependencies are locked in this directory's independent u
 The runner currently collects Linux `ldd` and `resource.getrusage` measurements; the gate
 reader accepts the same JSON schema from another platform's collector.
 
-For ggml, first provision the verified format-2 payload through the extension using
+First provision the verified format-2 payload through the extension using
 `anofox_ner_model_base_url` (a local `file://` mirror is supported). The cache is
 `~/.duckdb/extensions/anofox/ner/<model>/2/`, containing `model.q8_0.safetensors`,
 `vocab.txt` and `config.json`. Then use `--backend-label ggml` and a separate output
@@ -96,7 +96,7 @@ worker starts with only the warmup sentence cached and makes one corpus pass; it
 not prefill the corpus cache. The PII workload contains repeated notes but unique emails,
 so its time includes both initial model calls and cached lookups. The uncached latency
 gate separately measures inference cost, including repeated calls by the public recognizers.
-Only DuckDB's thread setting changes; OpenVINO's own scheduling remains its default,
+Only DuckDB's thread setting changes; the historical OpenVINO runs kept its default scheduling,
 and ggml uses the extension's physical-core thread count with serialized executor calls.
 Table detection and the PII scan path batch uncached windows into `[B,T]`, with
 `B <= 32`, `T <= 256`, and at most 1024 token slots per call. Length buckets
@@ -113,8 +113,8 @@ The all-thread number therefore does not imply linear parallel scaling.
 
 The runtime size collector exempts only the loader and OS/compiler C/C++ runtime
 (`libc`, `libm`, `libpthread`, `libdl`, `librt`, `libgcc_s`, `libstdc++`, `libresolv`,
-`libutil`). Other dependencies count even under `/usr/lib`. Statically linked OpenVINO
-is already counted in the extension. Python and the DuckDB host binary are excluded.
+`libutil`). Other dependencies count even under `/usr/lib`. Statically linked inference libraries
+are already counted in the extension. Python and the DuckDB host binary are excluded.
 
 These are single-run baseline observations, not statistical confidence bounds. The speed
 gates have no noise allowance by design; rerun on matched idle hardware before drawing
@@ -122,6 +122,42 @@ conclusions from a small regression. Accuracy is relative to each selected corpu
 a general estimate of real-world PII detection quality.
 
 ## Gates
+
+### Portable CI correctness
+
+`ci_correctness.py` runs on Linux, macOS ARM64 and Windows for both DuckDB lines.
+It uses the same pinned corpora, public SQL loader, byte-to-character offset conversion
+and exact entity scoring as `run.py`, with one DuckDB thread and the default 10,000-entry
+NER cache. It requires `backend = 'ggml'`, `LOADED`, and a PERSON (`NAME`) detection
+above confidence 0.5 before scoring. Provision models with the SQL tests first.
+
+This is one accuracy pass per model, without latency, PII throughput, RSS or Linux
+`ldd` collection. It uses the **full** committed reference corpus (500 sentences per
+WikiANN language, plus the full CoNLL test split for distilbert-en). A smaller sample
+cannot be compared to the full reference's aggregate F1. No PyTorch inference is
+needed in CI; the original Linux fp32 reference JSONs are committed.
+
+```bash
+uv run --project bench/ner bench/ner/ci_correctness.py --model bert-multi --out build/ner-ci/bert-multi.json
+uv run --project bench/ner bench/ner/gates.py \
+  --baseline bench/ner/results/reference_fp32_bert-multi.json \
+  --reference bench/ner/results/reference_fp32_bert-multi.json \
+  --candidate build/ner-ci/bert-multi.json --platform-mode cross --correctness-only
+```
+
+The CI threshold is **overall exact F1 ≥ Linux fp32 F1 − 0.001** (0.1 percentage
+point, an absolute tolerance), on every platform and line. The same fp32 file is
+passed as baseline and reference. Gates reject mismatched model, schema, corpus hash,
+quick/full selection, scoring types, confidence or offset convention. CI selects
+the matching DuckDB Python package with `uv run --no-project --with duckdb==<version>`.
+
+`--correctness-only` is an explicit cross-mode option. It does not claim performance,
+RSS or hash-bound fidelity validation; SQL golden tests separately check model parity.
+The full gates below remain unchanged and require the complete measurement protocol
+and fp32 fidelity evidence. Uploaded CI JSON includes the corpus provenance, scores,
+OS, DuckDB version and model status.
+
+### Full backend comparison
 
 Correctness is measured against the original fp32 model as well as annotated gold.
 The user accepted the current q8_0/q6_K distilbert-en model: OpenVINO int8's lucky

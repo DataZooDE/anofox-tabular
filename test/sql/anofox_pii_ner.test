@@ -1,10 +1,10 @@
 # name: test/sql/anofox_pii_ner.test
-# description: NER-based PII detection tests (requires OpenVINO)
+# description: NER-based PII detection tests (requires ggml and model assets)
 # group: [anofox_tabular]
 
-# This test file requires OpenVINO to be available.
-# NER-based detection (NAME, ORGANIZATION, LOCATION) uses OpenVINO and the default NER model (bert-multi).
-# On platforms without OpenVINO (musl/Alpine), these tests are skipped.
+# This test file requires ggml NER and model assets.
+# NER-based detection (NAME, ORGANIZATION, LOCATION) uses ggml and the default NER model (bert-multi).
+# These tests are skipped unless NER_AVAILABLE is set.
 require-env NER_AVAILABLE
 
 require anofox_tabular

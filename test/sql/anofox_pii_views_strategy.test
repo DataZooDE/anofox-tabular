@@ -4,7 +4,7 @@
 # group: [sql]
 
 # Scan statuses are compared without the ' (NER unavailable)' suffix, which builds without
-# the NER model (e.g. macOS ARM, no OpenVINO) append; these tests do not depend on NER.
+# the NER model (e.g. an empty model cache) append; these tests do not depend on NER.
 
 require anofox_tabular
 

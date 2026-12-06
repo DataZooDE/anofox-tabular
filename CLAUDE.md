@@ -54,7 +54,7 @@ The extension is implemented entirely in C++17 with dependencies managed through
 
 - **Makefile**: Entry point that wraps `extension-ci-tools/makefiles/duckdb_extension.Makefile`
 - **CMakeLists.txt**: Defines targets `anofox_tabular_extension` (static) and `anofox_tabular_loadable_extension` (dynamic)
-- **vcpkg**: Dependencies (openssl, c-ares, spdlog, curl, OpenVINO) are declared in `vcpkg.json`; libpostal is built separately
+- **vcpkg**: Dependencies (openssl, c-ares, spdlog, curl) are declared in `vcpkg.json`; libpostal is built separately
 
 ```bash
 GEN=ninja make release                   # Build the extension (requires vcpkg)
@@ -115,6 +115,11 @@ Each feature module has three layers:
 **Data Quality Modules** (`anofox_metric.*`, `anofox_check.*`, `anofox_check_suite.*`, `anofox_contract.*`)
 - Check functions (`volume`, `null_rate`, …, `zscore`, `iqr`), the time-aware checks with
   `_events` companions, the `run_checks` suite runner and the integration contract
+
+**NER Module** (`anofox_ner.*`)
+- Uses `vendor/anofox-ggml-adapter` for CPU inference with verified quantized weights
+- All shipped platforms expose `backend = 'ggml'` through `anofox_ner_status()`
+- Model tests run separately from distribution; see `docs/dev/testing.md` for the six-job NER matrix
 
 **Other modules**: `anofox_money*`, `anofox_vat*`, `anofox_pii.*` / `anofox_ner.*`,
 `anofox_isolation_forest.*`, `anofox_dbscan.*`, `anofox_outlier_tree.*`, `anofox_diff.*`,
@@ -192,7 +197,9 @@ Declared in `vcpkg.json`:
 - **spdlog** – Logging (header-only)
 - **openssl** – Hashing (PII hash masking)
 - **curl** – Downloads (postal data, NER model)
-- **openvino** – NER inference; only on x64 Linux and x64 macOS
+NER inference is built from the `vendor/anofox-ggml-adapter` submodule (including its
+recursive ggml dependency), on linux_amd64, osx_arm64 and windows_amd64. It is not a
+vcpkg dependency. Run `git submodule update --init --recursive` before building.
 
 libpostal is not a vcpkg port: `scripts/install-deps-ci.sh` builds it, and CMake finds it via pkg-config (skipped with `ANOFOX_TABULAR_NO_LIBPOSTAL=1`).
 

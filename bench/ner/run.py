@@ -214,7 +214,7 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, required=True)
-    parser.add_argument("--backend-label", default="openvino")
+    parser.add_argument("--backend-label", default="ggml")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--worker", choices=("cold", "throughput", "latency", "pii"), help=argparse.SUPPRESS)

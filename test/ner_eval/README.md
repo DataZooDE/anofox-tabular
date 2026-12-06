@@ -16,7 +16,7 @@ on the machine.
 
 ## Run it
 
-From the repository root, after `GEN=ninja make release` with OpenVINO:
+From the repository root, after `GEN=ninja make release` with the ggml adapter and cached model assets:
 
 ```bash no-run
 uv run --no-project python test/ner_eval/run_eval.py
@@ -40,7 +40,7 @@ uv run --no-project python test/ner_eval/run_eval.py --models bert-multi --lang 
 
 ## Results
 
-AMD Ryzen 9 3950X (16 cores, AVX2), OpenVINO 2025.3 (vcpkg, static), CPU device,
+Historical pre-ggml measurements: AMD Ryzen 9 3950X (16 cores, AVX2), OpenVINO 2025.3 (vcpkg, static), CPU device,
 2026-10-27.
 
 All 42 texts (PER 55, ORG 32, LOC 40 annotated spans):

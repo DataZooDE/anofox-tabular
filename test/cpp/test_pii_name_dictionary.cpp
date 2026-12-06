@@ -1,5 +1,5 @@
 // Unit tests for the dictionary fallback of NAME detection, which runs when
-// the NER model is not available (offline, no OpenVINO) or finds no person.
+// the NER model is not available (offline, no model) or finds no person.
 // The SQL test anofox_pii_ner_offline.test covers the same behaviour end to
 // end but needs a process without the model; these tests always run.
 //
