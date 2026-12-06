@@ -1,7 +1,7 @@
 # NER backend baseline and gates
 
-This benchmark records the existing OpenVINO implementation before a backend replacement.
-It does not change the extension. Run models sequentially on an otherwise idle machine;
+This benchmark records the OpenVINO baseline and compares replacement backends through
+the same public SQL surface. It does not change the extension. Run models sequentially on an otherwise idle machine;
 building, running PyTorch, or running other benchmarks concurrently distorts the timings.
 
 ## Run
@@ -24,6 +24,14 @@ dataset/language, 20 latency samples, and 100 PII rows. Quick and full results c
 compared by the gates. Dependencies are locked in this directory's independent uv project.
 The runner currently collects Linux `ldd` and `resource.getrusage` measurements; the gate
 reader accepts the same JSON schema from another platform's collector.
+
+For ggml, first provision the verified format-2 payload through the extension using
+`anofox_ner_model_base_url` (a local `file://` mirror is supported). The cache is
+`~/.duckdb/extensions/anofox/ner/<model>/2/`, containing `model.q8_0.safetensors`,
+`vocab.txt` and `config.json`. Then use `--backend-label ggml` and a separate output
+such as `results/candidate_ggml_bert-multi.json`. The benchmark still disables model
+downloads; `ANOFOX_TEST_NER_MODEL_BASE_URL` optionally sets the SQL base URL without
+changing that policy. Never overwrite the committed OpenVINO baselines.
 
 All corpora, temporary downloads, raw predictions, worker JSONs and logs live under
 `~/.cache/anofox-ner-bench/`. No corpus or raw prediction file is committed. A run prints
@@ -74,7 +82,7 @@ bytes. MB in reports means 1,000,000 bytes.
 | `cold.seconds` | Fresh-process connection setup, extension LOAD, configuration and first `pii_detect` inference. Python imports and process launch are excluded. This is process-cold, **not** a flushed OS page-cache measurement. |
 | `pii.seconds` | Warm `pii_scan_table('pii_workload', 'email,note')` on a committed, seeded 10,000-row table of unique emails and multilingual notes combining people, companies and cities. Table creation is excluded. The default PII types are enabled; all rows must be scanned. |
 | `resources.peak_rss_bytes` | Maximum process high-water RSS across six fresh workers (cold, throughput × 2, latency × 2, PII). Worker-specific peaks are retained. Includes Python, DuckDB, corpus, model, and result materialization. |
-| `resources.download_bytes` | Required initial model payload: exact cached sizes of `model_quantized.onnx` + `tokenizer.json`. No redownload or HEAD estimate. `downloaded_this_run_bytes` is zero. Excludes HTTP overhead, corpora and PyTorch reference weights. |
+| `resources.download_bytes` | Required initial model payload: exact cached sizes of `model_quantized.onnx` + `tokenizer.json` for OpenVINO, or `model.q8_0.safetensors` + `vocab.txt` + `config.json` for ggml. No redownload or HEAD estimate. `downloaded_this_run_bytes` is zero. Excludes HTTP overhead, corpora and PyTorch reference weights. |
 | `resources.disk_bytes` | Sum of regular files in the model directory (logical lengths, not allocated filesystem blocks). File hashes/sizes are retained. |
 | `resources.runtime_bytes` | Extension binary plus recursively resolved non-system `ldd` libraries, including dynamically loaded OpenVINO/TBB plugins discovered after inference. Canonical paths are deduplicated and checksummed. |
 | `raw_predictions.sha256` | SHA-256 of deterministic gzip JSONL: sentence id, corpus, language, text, gold, predictions with unrounded confidence. Raw files stay in the run cache. Both thread modes must produce the same reference hash. |
@@ -88,7 +96,8 @@ worker starts with only the warmup sentence cached and makes one corpus pass; it
 not prefill the corpus cache. The PII workload contains repeated notes but unique emails,
 so its time includes both initial model calls and cached lookups. The uncached latency
 gate separately measures inference cost, including repeated calls by the public recognizers.
-Only DuckDB's thread setting changes; OpenVINO's own scheduling remains its default.
+Only DuckDB's thread setting changes; OpenVINO's own scheduling remains its default,
+and ggml uses the extension's physical-core thread count with serialized executor calls.
 A small corpus may occupy one DuckDB row group and use fewer query workers than requested.
 The all-thread number therefore does not imply linear parallel scaling.
 

@@ -1,0 +1,13 @@
+metric                                                baseline    candidate        limit    rule status
+accuracy.overall.f1                                   0.852026     0.851595     0.852026      >= FAIL
+accuracy.per_language.en.f1                           0.852026     0.851595     0.842026      >= PASS
+performance.one.texts_per_second                       83.1954      139.894      83.1954      >= PASS
+performance.one.p50_ms                                 49.2727      19.3139      49.2727      <= PASS
+performance.all.texts_per_second                       84.2943      138.393      84.2943      >= PASS
+performance.all.p50_ms                                 45.2841      20.1433      45.2841      <= PASS
+pii.seconds                                            13.1534      7.58844      13.1534      <= PASS
+cold.seconds                                          0.774281     0.148151     0.774281      <= PASS
+resources.peak_rss_bytes                           1.33312e+09  5.35826e+08  1.33312e+09      <= PASS
+resources.runtime_bytes                            2.53983e+08   8.2865e+07  2.53983e+08      <= PASS
+resources.download_bytes                           6.64417e+07  6.54551e+07  6.97637e+07      <= PASS
+resources.disk_bytes                               6.64417e+07  6.54551e+07  6.97637e+07      <= PASS

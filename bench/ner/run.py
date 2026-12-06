@@ -179,7 +179,8 @@ def main(args):
     pii = measure("pii", cores)
     model_dir = Path(cold["status"]["model_path"]).parent
     assets = [dict(name=p.name, bytes=p.stat().st_size, sha256=sha256(p)) for p in sorted(model_dir.iterdir()) if p.is_file()]
-    required = {"model_quantized.onnx", "tokenizer.json"}
+    required = ({"model.q8_0.safetensors", "vocab.txt", "config.json"}
+                if cold["status"].get("backend") == "ggml" else {"model_quantized.onnx", "tokenizer.json"})
     if not required.issubset({a["name"] for a in assets}):
         raise RuntimeError("Model assets missing")
     libraries = runtime_manifest(extension_path(), sorted({p for m in measurements for p in m["loaded_plugins"]}))
