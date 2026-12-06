@@ -1198,7 +1198,7 @@ SET anofox_ner_model = 'distilbert-en';
   `vocab.txt` and `config.json` into `~/.duckdb/extensions/anofox/ner/<model>/2/`. Every file is
   checked against the registry size and SHA-256 before atomic rename; corrupt files are removed.
   `anofox_ner_model_base_url` defaults to
-  `https://huggingface.co/DataZooDE/anofox-ner-models/resolve/main/`. Publication is pending,
+  `https://huggingface.co/datazoo/anofox-ner-models/resolve/main/`. Publication is pending,
   so use `file:///absolute/path/to/anofox-ner-models/` pointing at the exported model folders.
   The revision will be pinned after upload. Legacy ONNX folders are ignored and left untouched.
 - **Offline use.** `SET anofox_ner_auto_download = false` turns the download off. NER detection

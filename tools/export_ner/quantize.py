@@ -101,7 +101,7 @@ def pack(full, target):
 
 
 def manifest(out):
-    result = dict(format_version=1, repository="DataZooDE/anofox-ner-models", hf_revision=None, models={})
+    result = dict(format_version=1, repository="datazoo/anofox-ner-models", hf_revision=None, models={})
     for name, (repo, revision, license_id) in MODELS.items():
         target = out / name
         if not all((target / f).is_file() for f in FILES):

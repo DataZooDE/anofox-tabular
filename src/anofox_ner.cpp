@@ -73,7 +73,7 @@ struct ModelMetadata {
 static constexpr const char *NER_FORMAT_VERSION = "2";
 // TODO: pin the published Hugging Face revision after the initial upload.
 static constexpr const char *NER_MODEL_BASE_URL =
-    "https://huggingface.co/DataZooDE/anofox-ner-models/resolve/main/";
+    "https://huggingface.co/datazoo/anofox-ner-models/resolve/main/";
 static const std::vector<ModelMetadata> &GetSupportedModels() { return NER_MODELS; }
 
 /**

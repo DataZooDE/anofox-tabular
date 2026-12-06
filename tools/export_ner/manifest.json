@@ -111,7 +111,7 @@
       "total_bytes": 123455709
     }
   },
-  "repository": "DataZooDE/anofox-ner-models",
+  "repository": "datazoo/anofox-ner-models",
   "root_files": {
     "README.md": {
       "sha256": "bb8f1ebb6056bdb1ed0cc3ee5396538d1fa5320de6568625dba824a981ff7de6",

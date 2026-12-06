@@ -43,7 +43,7 @@ Model cards credit the original authors and retain each model's license.
 
 ## Packed artifact contract (version 2)
 
-The repository layout is `DataZooDE/anofox-ner-models/<model>/` with:
+The repository layout is `datazoo/anofox-ner-models/<model>/` with:
 `graph.onnx`, `model.q8_0.safetensors`, `tensor_map.json`, `vocab.txt`, `config.json`,
 `LICENSE`, and `README.md`. The root contains `README.md` and `manifest.json`.
 The tensor map is an extra, explicit artifact alongside the six requested files.
@@ -215,7 +215,7 @@ and the full backend integration gates pass, a human can review the exact direct
 and run (using the Hugging Face CLI installed by this uv project):
 
 ```bash
-uv run --project tools/export_ner hf upload DataZooDE/anofox-ner-models \
+uv run --project tools/export_ner hf upload datazoo/anofox-ner-models \
   "$HOME/.cache/anofox-ner-models" . --repo-type model \
   --commit-message "Add converted anofox-tabular NER models"
 ```
