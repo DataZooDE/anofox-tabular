@@ -789,7 +789,7 @@ std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &te
         // Longer inputs run as overlapping windows: the model accepts at
         // most max_seq_length_ tokens (issue #56) and misses entities at late
         // positions well before that (see NER_WINDOW_TOKENS)
-        const size_t window_tokens = std::min(NER_WINDOW_TOKENS, max_seq_length_);
+        const size_t window_tokens = (std::min)(NER_WINDOW_TOKENS, max_seq_length_);
         std::vector<NEREntity> entities;
         if (tokenized.ids.size() <= window_tokens) {
             entities = InferSequence(std::move(tokenized), text);
@@ -1256,7 +1256,7 @@ std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
             const auto ownEnd = window.own_end >= full.ids.size() - 2 ? std::string::npos
                                                                    : full.offsets[window.own_end + 1].first;
             pending[bucket].push_back({i, std::move(input), ownBegin, ownEnd});
-            if (pending[bucket].size() == std::min(MAX_BATCH, MAX_TOKEN_SLOTS / BUCKET_TOKENS[bucket])) flush(bucket);
+            if (pending[bucket].size() == (std::min)(MAX_BATCH, MAX_TOKEN_SLOTS / BUCKET_TOKENS[bucket])) flush(bucket);
         }
     }
     for (size_t bucket = 0; bucket < pending.size(); ++bucket) flush(bucket);
