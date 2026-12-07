@@ -31,7 +31,7 @@ columns. Everything runs inside DuckDB, on your tables, with SQL.
 | Money | Exact `DECIMAL(18,3)` money values, currency-safe arithmetic, formatting for 38 currencies | [api/04-money](docs/api/04-money.md) |
 | VAT | Validate VAT numbers of 28 countries (27 EU member states plus GB/XI): syntax for all, check digits for 16 of them | [api/05-vat](docs/api/05-vat.md) |
 | PII | Detect and mask emails, card numbers, IBANs, SSNs, dates of birth, German SV, health insurance (KVNR) and ID card numbers, names and more; scan whole tables | [api/06-pii](docs/api/06-pii.md) |
-| Data quality | 17 checks, a table-driven suite runner and event outputs | [api/07-data-quality](docs/api/07-data-quality.md) |
+| Data quality | 18 checks including `semantic_check` via anofox-decide, a table-driven suite runner and event outputs | [api/07-data-quality](docs/api/07-data-quality.md) |
 | Anomaly detection | Isolation Forest, DBSCAN and OutlierTree with explanations | [api/08-anomaly-detection](docs/api/08-anomaly-detection.md) |
 | Diffing | Row-level diff of two tables on a primary key, column-level schema drift | [api/09-diffing](docs/api/09-diffing.md) |
 | Profiling | Per-column statistics, table overview, correlations | [api/10-profiling](docs/api/10-profiling.md) |
@@ -190,8 +190,8 @@ checks email, phone, VAT, amounts and currencies of a text import in one query.
 Every function has a canonical name with the prefix `anofox_tab_` and a short alias, so
 `vat_is_valid` and `anofox_tab_vat_is_valid` are the same function. Arguments are positional;
 `id_column`, `start_date`/`end_date` and every `diff_*` parameter also accept the named form
-`name := value`. Table functions take the table name as a string, and a few of them need a
-regular table instead of a TEMP table and read only committed data; see
+`name := value`. `semantic_check` takes named options `min_rate`, `threshold` and `model`.
+Table functions take the table name as a string, and a few of them need a regular table instead of a TEMP table and read only committed data; see
 [API conventions](docs/api/00-conventions.md).
 
 A few things that often trip people up:
@@ -218,6 +218,7 @@ The core functions run locally and send nothing. These parts use the network:
 | PII names, organizations, locations (NER) | Downloads a ~178 MB model (`bert-multi`; 66 MB for `distilbert-en`) from Hugging Face on first use | `SET anofox_ner_auto_download = false` |
 | Postal addresses | Downloads ~500 MB of libpostal data on first use or with `postal_load_data()` | `SET anofox_tab_postal_auto_download = false` (then only `postal_load_data()` downloads) |
 | Email modes `dns` and `smtp` | DNS query; SMTP connection to the mail host | Use mode `regex` (the default) |
+| Semantic checks | Hosted anofox-decide models send non-NULL column values and the question to their provider | Use `stub` or a downloaded local model such as `laya-multilingual` |
 | Telemetry | Anonymous usage events to PostHog EU; on by default | `SET anofox_telemetry_enabled = false` or `DATAZOO_DISABLE_TELEMETRY=1` |
 
 Telemetry sends the extension and DuckDB version, the platform and per-function call counts,
@@ -273,7 +274,7 @@ Install it in any Claude Code session:
 
 | Skill | Covers |
 |-------|--------|
-| `anofox-tabular-data-quality` | The 17 checks, `_events` outputs, `run_checks` suites with a result history, the integration contract |
+| `anofox-tabular-data-quality` | The 18 checks, `_events` outputs, `run_checks` suites with a result history, the integration contract |
 | `anofox-tabular-anomaly` | Isolation Forest, DBSCAN and OutlierTree: output modes, `id_column`, explanations, gating a pipeline |
 | `anofox-tabular-pii` | PII detection and masking, table scans and audits, NER and its settings |
 | `anofox-tabular-master-data` | Email, phone, VAT, postal address and money validation and standardisation |

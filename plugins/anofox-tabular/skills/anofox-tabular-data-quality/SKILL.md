@@ -3,7 +3,7 @@ name: anofox-tabular-data-quality
 description: >
   Data quality checks for the anofox_tabular DuckDB extension: one-row checks (`volume`,
   `null_rate`, `distinct_count`, `schema_check`, `regex_match`, `values_in_set`, `agg_check`,
-  `duplicate_count`, `occurrence`, `match_rate`, `compliance`, `freshness`, `zscore`, `iqr`),
+  `duplicate_count`, `occurrence`, `match_rate`, `compliance`, `semantic_check`, `freshness`, `zscore`, `iqr`),
   the time-aware checks (`rel_count_change`, `metric_anomaly_iqr`, `rolling_values_in_set`) with
   their `_events` companions, the table-driven suite runner `run_checks` and the integration
   contract (`anofox_contract_version`, output tags). Use when asserting row counts, NULL rates,
@@ -46,7 +46,8 @@ that executes many checks from a checks table. Load with `LOAD anofox_tabular;` 
   errors. A `NULL` required argument is a binder error (`null_rate: max_null_rate must not be NULL`).
 - **Positional arguments only**, except: `reference_date :=` (or positional), `start_date :=` /
   `end_date :=` (named only, both or neither, not with a non-NULL `reference_date`), and
-  `fill_missing_days :=` (named only, `rel_count_change`). Any other `name :=` is
+  `fill_missing_days :=` (named only, `rel_count_change`), and `semantic_check` options
+  `min_rate :=`, `threshold :=`, `model :=` (named only). Any other `name :=` is
   `Invalid named parameter`. Passing `reference_date` both ways is an error.
 - **Time-aware checks evaluate the latest date in the data by default** — a day that never
   arrived is never checked. Anchor a nightly check with `reference_date` (or
@@ -77,6 +78,12 @@ that executes many checks from a checks table. Load with `LOAD anofox_tabular;` 
 - **`compliance` expressions run as SQL** with your privileges; they must parse as exactly one
   expression (`;`-separated statements are a binder error). In `run_checks` a runtime error per
   row counts as non-compliant (TRY semantics); in the direct function it raises.
+- **`semantic_check` needs `anofox_decide` installed and loaded** in the same connection.
+  NULL input never reaches decide and is excluded from the rate. A NULL model answer counts
+  as non-compliant. Empty/all-NULL input passes trivially. Hosted decide models send the
+  non-NULL column values and question to their provider; local models do not. `stub` always
+  returns 0.5, with no inference network or model download. Omitted/NULL `model` uses decide's
+  default, which may be hosted. Runtime/model errors propagate.
 
 ## Sample data (used by every example below)
 
@@ -115,6 +122,7 @@ All return `status VARCHAR` first and `message VARCHAR` last. Bounds marked † 
 | `duplicate_count` | `column_names VARCHAR \| VARCHAR[] [, max_duplicates BIGINT = 0]` | `duplicate_count BIGINT, total_count BIGINT, threshold BIGINT` |
 | `occurrence` | `column_name, mode VARCHAR, lower_threshold BIGINT†, upper_threshold BIGINT†` | `mode VARCHAR, occurrence BIGINT, extreme_value VARCHAR, distinct_values BIGINT, lower_threshold BIGINT, upper_threshold BIGINT` |
 | `compliance` | `expression VARCHAR [, min_rate DOUBLE = 1.0]` | `compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT, threshold DOUBLE` |
+| `semantic_check` | `column_name VARCHAR, question VARCHAR [, min_rate := DOUBLE = 1.0, threshold := DOUBLE = 0.5, model := VARCHAR = NULL]` | `compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT, threshold DOUBLE` |
 | `freshness` | `timestamp_column, max_age INTERVAL [, reference_time TIMESTAMP\|TIMESTAMPTZ = now (UTC)]` | `metric_value TIMESTAMP, threshold TIMESTAMP, age_seconds BIGINT` |
 | `zscore` | `column_name, threshold DOUBLE` (> 0, e.g. 3.0) | `mean DOUBLE, stddev DOUBLE, outlier_count BIGINT, total_count BIGINT, outlier_rate DOUBLE, threshold DOUBLE` |
 | `iqr` | `column_name, iqr_multiplier DOUBLE` (e.g. 1.5) | `q1, q3, iqr, lower_bound, upper_bound DOUBLE, outlier_count BIGINT, total_count BIGINT, multiplier DOUBLE` |
@@ -177,6 +185,25 @@ SELECT * FROM compliance('orders', 'amount > 0; DROP TABLE orders');
 
 ```text
 Binder Error: compliance: expression 'amount > 0; DROP TABLE orders' must be a single expression
+```
+
+## Semantic text checks
+
+`semantic_check` = `anofox_tab_semantic_check`. Both rate options must be finite and in 0..1;
+NULL selects their defaults. Values are cast to VARCHAR; compliant means
+`decide_probability(value, question) >= threshold`. Output `threshold` is the minimum **rate**.
+The question must be non-empty; the message shows at most 120 characters of it plus `...`.
+
+```sql no-run
+-- Requires the optional community extension; not executed by check-docs.
+INSTALL anofox_decide FROM community;
+LOAD anofox_decide;
+CREATE TABLE semantic_notes (body VARCHAR);
+INSERT INTO semantic_notes VALUES ('Refund please'), ('Hello'), (NULL);
+SELECT * FROM semantic_check('semantic_notes', 'body', 'A refund is requested.',
+                             min_rate := 1.0, threshold := 0.5, model := 'stub');
+-- pass, compliance_rate 1.0, compliant_count 2, total_count 2
+-- threshold := 0.6 instead gives fail, rate 0.0, compliant_count 0.
 ```
 
 ## Time-aware checks
@@ -288,6 +315,11 @@ One row per check (per partition with `identifier_column`), ordered by `check_na
 `identifier` (NULL last). All rows of one call share `run_ts` (UTC). `checks_table` may be a
 table (TEMP ok), a regular view, a qualified name, or a file (`'checks.csv'`, Parquet, JSON).
 
+For `semantic_check`, use `lower_threshold` as the minimum rate (no default suite bound),
+not `params.min_rate`. `params.threshold` is the per-input probability cutoff. Both column
+spellings, if provided, must match. Empty/all-NULL input has `value = NULL`; missing decide
+is an `error` row containing `INSTALL anofox_decide FROM community; LOAD anofox_decide;`.
+
 ### Checks table columns
 
 Required: `check_name`, `check_type`, `table_name`. Optional (missing = `NULL`,
@@ -317,6 +349,7 @@ Required: `check_name`, `check_type`, `table_name`. Optional (missing = `NULL`,
 | `agg` | the aggregate | `agg` (req.): avg/min/max/sum/median/stddev | yes |
 | `duplicate_count` | duplicates | — (key in `column_name`) | yes |
 | `compliance` | compliance rate | `expression` (req.) | yes |
+| `semantic_check` | compliance rate over non-NULL inputs | `question` (req.), `column` (alternative to `column_name`), `threshold` (0.5), `model` (decide default) | yes |
 | `freshness` | age in **seconds** | `reference_time` (default now UTC; accepts tokens) | yes |
 | `occurrence` | extreme frequency | `mode`: `max` (default) / `min` | no |
 | `match_rate` | match rate | `right_table`, `right_keys` (req.), `left_keys` (default `column_name`) | no |

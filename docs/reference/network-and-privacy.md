@@ -7,9 +7,9 @@
 - Know which functions download data, and how much
 - Opt out of telemetry and the feedback banner
 
-The core functions run locally inside DuckDB: validation, money, VAT, the quality checks,
-anomaly detection, diffing, profiling and the pattern-based PII recognizers. They read only
-the tables you pass and send nothing.
+Validation, money, VAT, anomaly detection, diffing, profiling and pattern-based PII detection
+run locally inside DuckDB and send no table values. Quality checks also run locally, except
+`semantic_check` when configured with a hosted decide model.
 
 ## What uses the network
 
@@ -18,6 +18,7 @@ the tables you pass and send nothing.
 | PII name, organization and location detection (NER) | The NER model chosen with `anofox_ner_model` (178 MB for the default `bert-multi`, 135 MB for `distilbert-multi`, 66 MB for `distilbert-en`), from Hugging Face, into `~/.duckdb/extensions/anofox/ner/<model>/` | First NER-based detection, e.g. the first `pii_detect` call on text, when the model is not on disk | `SET anofox_ner_auto_download = false`: NER detection is skipped (status `NOT_DOWNLOADED`), the pattern recognizers keep working |
 | Postal address data | libpostal data, about 500 MB, from `public-read-libpostal-data.s3.amazonaws.com`, into `anofox_tab_postal_data_path` (default `~/.duckdb/extensions/libpostal`) | `postal_load_data()`, or the first `postal_parse_address` / `postal_expand_address` call when the data is missing | `SET anofox_tab_postal_auto_download = false`: a postal call raises an error instead of downloading; only `postal_load_data()` downloads |
 | Email modes `dns` and `smtp` | DNS MX query for the domain; for `smtp` also a TCP connection to the mail host (port 25 by default) | `email_validate` / `email_is_valid` with mode `dns` or `smtp` | Use mode `regex`, the default |
+| Semantic checks (`semantic_check`, including `run_checks`) | Hosted anofox-decide models receive non-NULL column values cast to VARCHAR and the question | Each evaluated non-NULL input (decide may deduplicate requests) | Choose `stub` or a downloaded local model such as `laya-multilingual`; NULL/default `model` follows decide configuration |
 | Telemetry | Anonymous usage events to PostHog EU | On by default: one event when the extension loads, then counts of function calls | `SET anofox_telemetry_enabled = false`, or the environment variable `DATAZOO_DISABLE_TELEMETRY=1` (also stops the load event) |
 | Feedback banner | Nothing; it prints a local message | In an interactive terminal, at most once a day | `SET datazoo_banner = false`, or `DATAZOO_NO_BANNER=1` |
 
@@ -31,6 +32,12 @@ SET anofox_tab_postal_auto_download = false;
 SET anofox_telemetry_enabled = false;
 SET anofox_tab_email_default_validation = 'regex';
 ```
+
+For semantic checks, explicitly choose `stub` or a local model whose weights are already on
+disk. `CALL decide_download('laya-multilingual')` downloads weights from Hugging Face once;
+subsequent local inference sends no column values. Hosted model requests are independent of
+tabular telemetry and are not disabled by its switch. See the
+[semantic check reference](../api/07-data-quality.md#semantic_check).
 
 Then do not pass `dns` or `smtp` to the email functions. With the postal switch off, a postal call
 without the libpostal data in `anofox_tab_postal_data_path` raises an error instead of downloading

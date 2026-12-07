@@ -49,6 +49,12 @@ ORDER BY name;
   14 rows                                     2 columns
 ```
 
+`semantic_check` adds no global settings. Its named options are `min_rate` (1.0),
+`threshold` (0.5) and `model` (NULL, decide's session default); NULL rate options select their
+defaults. Model setup and inference settings belong to the separately loaded anofox-decide
+extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
+[network and privacy](network-and-privacy.md).
+
 ## All settings
 
 | Setting | Type | Default | Module |

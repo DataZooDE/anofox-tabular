@@ -38,8 +38,8 @@ statement ok
 INSERT INTO support_customers VALUES (501, 'Brauhaus Mueller GmbH', 'gold'), (502, 'Nordlicht AG', 'silver'),
     (503, 'Kaffeerösterei Kranz', 'bronze'), (504, 'Elbtal Logistik KG', 'gold')
 
-# The direct check functions covered by this file. A new check function (categories 'metric'
-# and 'data-quality') fails this query until its argument validation is tested here.
+# The direct check functions covered by this file and anofox_check_semantic.test. A new
+# check (categories 'metric' and 'data-quality') must have argument validation coverage.
 query T
 SELECT DISTINCT function_name FROM duckdb_functions()
 WHERE function_name LIKE 'anofox_tab_%' AND list_contains(categories, 'metric')
@@ -64,6 +64,7 @@ anofox_tab_rel_count_change_events
 anofox_tab_rolling_values_in_set
 anofox_tab_rolling_values_in_set_events
 anofox_tab_schema_check
+anofox_tab_semantic_check
 anofox_tab_values_in_set
 anofox_tab_volume
 anofox_tab_zscore

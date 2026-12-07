@@ -54,6 +54,9 @@ struct CheckSpec {
 	string agg;
 	string mode;
 	string expression;
+	string question;
+	Value semantic_threshold;
+	Value semantic_model;
 	string right_table;
 	string left_keys;
 	string right_keys;
@@ -95,6 +98,7 @@ static const vector<string> *ParamsKeysFor(const string &check_type) {
 	    {"values_in_set", {"allowed_values"}},
 	    {"agg", {"agg"}},
 	    {"compliance", {"expression"}},
+	    {"semantic_check", {"column", "question", "threshold", "model"}},
 	    {"freshness", {"reference_time"}},
 	    {"occurrence", {"mode"}},
 	    {"match_rate", {"right_table", "right_keys", "left_keys"}},
@@ -152,7 +156,7 @@ static void RequireSupportedCheckType(const CheckSpec &spec) {
 	}
 	throw BinderException("run_checks: unknown check_type '" + spec.check_type + "' in check '" + spec.check_name +
 	                      "' (supported: volume, null_rate, distinct_count, regex_match, values_in_set, agg, "
-	                      "duplicate_count, occurrence, match_rate, compliance, freshness, rel_count_change, "
+	                      "duplicate_count, occurrence, match_rate, compliance, semantic_check, freshness, rel_count_change, "
 	                      "metric_anomaly_iqr, rolling_values_in_set, schema_check)");
 }
 
@@ -340,6 +344,41 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 	spec.agg = NormalizeKeyword(get_scalar("agg"));
 	spec.mode = NormalizeKeyword(get_scalar("mode"));
 	spec.expression = get_scalar("expression");
+	if (spec.check_type == "semantic_check") {
+		auto get_text = [&](const char *key) -> string {
+			auto *val = yyjson_obj_get(root, key);
+			if (!val || yyjson_is_null(val)) {
+				return string();
+			}
+			if (!yyjson_is_str(val)) {
+				throw BinderException("run_checks: params.%s must be a string", key);
+			}
+			return string(yyjson_get_str(val), yyjson_get_len(val));
+		};
+		spec.question = get_text("question");
+		const string column = get_text("column");
+		if (!column.empty()) {
+			if (!spec.column_name.empty() && !StringUtil::CIEquals(spec.column_name, column)) {
+				throw BinderException("run_checks: params.column conflicts with column_name");
+			}
+			spec.column_name = column;
+		}
+		auto *model = yyjson_obj_get(root, "model");
+		if (model && !yyjson_is_null(model)) {
+			spec.semantic_model = Value(get_text("model"));
+		}
+		auto *threshold = yyjson_obj_get(root, "threshold");
+		if (threshold && !yyjson_is_null(threshold)) {
+			// Use DuckDB's cast instead of stod: reject trailing text and preserve DOUBLE precision.
+			const string text = yyjson_is_num(threshold) ? Value::DOUBLE(yyjson_get_num(threshold)).ToString()
+			                                               : get_text("threshold");
+			try {
+				spec.semantic_threshold = Value(text).DefaultCastAs(LogicalType(LogicalTypeId::DOUBLE));
+			} catch (const std::exception &) {
+				throw BinderException("run_checks: params.threshold must be a finite number");
+			}
+		}
+	}
 	// Key column lists: a comma-separated string or a JSON array of column names
 	auto get_columns = [&](const char *key) -> string {
 		auto *val = yyjson_obj_get(root, key);
@@ -1073,7 +1112,8 @@ static string ThresholdLiteral(const Value &threshold) {
 static bool SupportsIdentifier(const string &check_type) {
 	return check_type == "volume" || check_type == "null_rate" || check_type == "distinct_count" ||
 	       check_type == "regex_match" || check_type == "values_in_set" || check_type == "agg" ||
-	       check_type == "duplicate_count" || check_type == "compliance" || check_type == "freshness";
+	       check_type == "duplicate_count" || check_type == "compliance" || check_type == "semantic_check" ||
+	       check_type == "freshness";
 }
 
 // Whether a user expression over the check's target table can be wrapped in TRY(). DuckDB
@@ -1268,6 +1308,30 @@ static CheckBranch BuildCheckBranch(ClientContext &context, const CheckSpec &spe
 		}
 		branch.has_samples = true;
 		return branch;
+	} else if (spec.check_type == "semantic_check") {
+		RequireColumn(spec);
+		RequireParam(spec, spec.question, "question");
+		const string outcome = BuildSemanticOutcomeSQL(spec.column_name, spec.question, spec.semantic_threshold,
+		                                               spec.semantic_model);
+		RequireDecideProbability(context);
+		PostHogTelemetry::Instance().RecordFunctionCall("check_semantic_check");
+		AnofoxTrace(AnofoxLogLevel::Debug, "check_suite: semantic_check table='" + spec.table_name +
+		                                       "', column='" + spec.column_name + "'");
+		// Keep the identifier in its original type/name: the outer filter-count query also
+		// uses identifier_sql over the original table. Only this column can collide with
+		// the outcome alias, since no other user columns are projected.
+		const string outcome_name = StringUtil::CIEquals(spec.identifier_column, "__outcome") ? "__outcome2" : "__outcome";
+		source_sql = "(SELECT " + outcome + " AS " + outcome_name +
+		             (grouped ? ", " + QuoteSqlIdentifier(spec.identifier_column) : "") +
+		             " FROM " + table_ref + where_clause + ") __scored";
+		value_expr = "CAST(SUM(" + outcome_name + ") AS DOUBLE) / NULLIF(COUNT(" + outcome_name + "), 0)";
+		branch.extra_columns.push_back("COALESCE(CAST(SUM(" + outcome_name + ") AS BIGINT), 0) AS __compliant");
+		branch.extra_columns.push_back("COUNT(" + outcome_name + ") AS __evaluated");
+		branch.null_value_message_sql = "'No non-NULL values to evaluate; semantic check passed trivially'";
+		branch.message_suffixes.push_back("'; ' || " + SemanticQuestionLabelSQL(spec.question) +
+		                                  " || '; rate ' || " + RoundedNumberSQL("COALESCE(__c.value, 0.0)") +
+		                                  " || ' (' || CAST(__c.__compliant AS VARCHAR) || '/' || "
+		                                  "CAST(__c.__evaluated AS VARCHAR) || ')' ");
 	} else if (spec.check_type == "compliance") {
 		RequireParam(spec, spec.expression, "expression");
 		// The parsed expression written back as SQL (ParseSingleExpression)
@@ -1797,7 +1861,8 @@ static void ValidateSchemaCheck(CheckSpec &spec) {
 
 static bool IsRateCheck(const string &check_type) {
 	return check_type == "null_rate" || check_type == "regex_match" || check_type == "values_in_set" ||
-	       check_type == "compliance" || check_type == "match_rate" || check_type == "rolling_values_in_set";
+	       check_type == "compliance" || check_type == "semantic_check" || check_type == "match_rate" ||
+	       check_type == "rolling_values_in_set";
 }
 
 static void ValidateCheckThresholds(CheckSpec &spec) {

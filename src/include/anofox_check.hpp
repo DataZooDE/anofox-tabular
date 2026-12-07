@@ -23,6 +23,15 @@ unique_ptr<ParsedExpression> ParseSingleExpression(ClientContext &context, const
 // queries, so nothing of the caller's text outside the expression can reach them
 string ValidateBooleanExpression(ClientContext &context, const string &expr, const string &function_name);
 
+// Optional anofox_decide dependency, checked in the caller's catalog/search path.
+void RequireDecideProbability(ClientContext &context);
+// One outcome per input: 1 compliant, 0 not (including refused answers), NULL input skipped.
+// Validates the question and probability threshold; identifiers and literals are quoted.
+string BuildSemanticOutcomeSQL(const string &column_name, const string &question, const Value &threshold,
+                               const Value &model);
+// SQL VARCHAR expression naming the question (at most 120 characters, then "...").
+string SemanticQuestionLabelSQL(const string &question);
+
 // window_days of the time-aware checks: 1 to MAX_WINDOW_DAYS (100 years)
 constexpr int64_t MAX_WINDOW_DAYS = 36500;
 
