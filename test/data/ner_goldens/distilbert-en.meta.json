@@ -1,0 +1,29 @@
+{
+  "model": "distilbert-en",
+  "hf_repository": "elastic/distilbert-base-cased-finetuned-conll03-english",
+  "hf_revision": "ac68e05b23b29ba32563ab18b633bb1423d859f8",
+  "dtype": "float32",
+  "device": "cpu",
+  "torch_version": "2.15.0+cpu",
+  "transformers_version": "4.57.6",
+  "sentences": 30,
+  "tokenizer_class": "DistilBertTokenizerFast",
+  "slow_tokenizer_ids_verified": true,
+  "entity_offsets": "unicode_characters",
+  "reference_offsets": "unicode_characters; special tokens [0,0]",
+  "git_sha": "d687494c5545d3c3a2e56b5a3416e641496d4ee7",
+  "extension_sha256": "4f16f9c893dd431435dc7bd501e4dcc6ff49761d29aefb8973982f2f57850ca0",
+  "output_sha256": "de493ae8cdbfe24db5c022d31922484e5bd33d3734304b0a61ac194686e543e3",
+  "generator_sha256": "1a4146828bcdd17e4efbfdda8e75570a8e9c2601d57660a7b545bd637ffe9f0a",
+  "sentences_sha256": "0e2b097169ab31ced63ac1443552a34b8062e1843e05fb2d578a444cc8bb0355",
+  "sql_loader_sha256": "a71e1a657d759b80352c60d8f3c912cb2af1c3bf18bc1272b5bbfbe4dd91a5a8",
+  "source_files": {
+    "config.json": "1fc994fb40ed4cb75f4281f77c02499b9bb8da909d822372e87abfef04b0d08e",
+    "model.safetensors": "859299d02da7c0ba2ff8869ed47f262b902e3afccce7f2dd4335102fdf6501c0",
+    "pytorch_model.bin": "448297be01602ee7542a5c2ae05b578415acd5770854170d5e53fb282ed54dcf",
+    "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+    "tokenizer_config.json": "98d9e853fd48a2ff06bf75d7824dcbbc3e68084b8377017a55943107ad36a958",
+    "vocab.txt": "eeaa9875b23b04b4c54ef759d03db9d1ba1554838f8fb26c5d96fa551df93d02"
+  },
+  "onnx_sha256": "2ff638639abe90e83ea079443393df9d2d2e1e04b0904946c4578c0cabd0f7c4"
+}

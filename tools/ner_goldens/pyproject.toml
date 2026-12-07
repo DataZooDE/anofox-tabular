@@ -1,0 +1,13 @@
+[project]
+name = "anofox-ner-goldens"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = ["duckdb==2.0.1", "transformers>=4.57,<5", "torch>=2.6", "huggingface-hub>=0.34,<1"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

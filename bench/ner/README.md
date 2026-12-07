@@ -1,0 +1,170 @@
+# NER backend baseline and gates
+
+This benchmark records the existing OpenVINO implementation before a backend replacement.
+It does not change the extension. Run models sequentially on an otherwise idle machine;
+building, running PyTorch, or running other benchmarks concurrently distorts the timings.
+
+## Run
+
+From the repository root, with the three ONNX model/tokenizer pairs already cached under
+`~/.duckdb/extensions/anofox/ner/<model>/`:
+
+```bash
+GEN=ninja make release
+DATAZOO_DISABLE_TELEMETRY=1 scripts/duckdb-dev.sh -c "LOAD anofox_tabular; SELECT * FROM anofox_ner_status()"
+export ANOFOX_EXT_PATH="$PWD/build/release/extension/anofox_tabular/anofox_tabular.duckdb_extension"
+export UV_CACHE_DIR="$HOME/.cache/anofox-ner-bench/uv"
+uv run --project bench/ner pytest bench/ner --basetemp="$HOME/.cache/anofox-ner-bench/pytest"
+uv run --project bench/ner bench/ner/run.py --model bert-multi --backend-label openvino \
+  --out bench/ner/results/baseline_openvino_bert-multi.json
+```
+
+Repeat for `distilbert-en` and `distilbert-multi`. `--quick` selects 20 sentences per
+dataset/language, 20 latency samples, and 100 PII rows. Quick and full results cannot be
+compared by the gates. Dependencies are locked in this directory's independent uv project.
+The runner currently collects Linux `ldd` and `resource.getrusage` measurements; the gate
+reader accepts the same JSON schema from another platform's collector.
+
+All corpora, temporary downloads, raw predictions, worker JSONs and logs live under
+`~/.cache/anofox-ner-bench/`. No corpus or raw prediction file is committed. A run prints
+its cache directory. Each worker writes its own log there; an error aborts the run instead
+of publishing a partial baseline. Telemetry and automatic model download are disabled.
+Missing models must be provisioned before running; the runner never deletes the model cache.
+
+## Corpus and SQL contract
+
+* [WikiANN](https://huggingface.co/datasets/unimelb-nlp/wikiann): first 500 test sentences,
+  in stored parquet row order, for ar, de, en, es, fr, it, lv, nl, pt, zh; English only for
+  `distilbert-en`.
+* [CoNLL-2003 parquet mirror](https://huggingface.co/datasets/tomaarsen/conll2003): the
+  **entire** English test split for `distilbert-en`, in addition to WikiANN English.
+  The original `eriktks/conll2003` repository requires a dataset script, so this mirror
+  avoids executing remote Python. `corpus.py` pins both repository revisions. Every
+  result records source URLs, parquet SHA-256 checksums, and sentence counts.
+
+Text is tokens joined with single spaces. Gold BIO spans use half-open Unicode character
+offsets over precisely that reconstructed text. An orphan `I-X` begins a new entity.
+PER → NAME, ORG → ORGANIZATION, LOC → LOCATION, MISC → MISC; DATE and other unsupported
+types are treated as O, matching `IsReportedNEREntityType`. WikiANN has no MISC labels;
+MISC predictions there still count as false positives. CoNLL MISC is scored normally.
+Overall scores pool both English corpora for `distilbert-en`; per-dataset scores are also
+provided. Models evaluated on different corpora must not be compared to one another.
+
+Inference uses `SELECT pii_detect(text)` with
+`anofox_pii_enabled_types='NAME,ORGANIZATION,LOCATION,MISC'`. This is the documented public
+surface with type, start/end and confidence. Its UTF-8 byte offsets are validated and
+converted to character offsets before comparison. The default `anofox_pii_min_confidence`
+is retained (0.5); the extension also has an intrinsic 0.7 NER floor. Word widening,
+overlap resolution, short-code filtering, and the 0.5 NAME dictionary fallback when NER
+finds no person are intentionally retained: this measures user-visible SQL behavior.
+No pattern types participate in corpus scoring. `anofox_ner_required=true` plus an
+explicit `LOADED` status check prevents silently benchmarking an unavailable model.
+
+## Measurements and JSON schema (version 1)
+
+All scores are fractions in [0,1], timings use seconds or explicit `_ms`, and sizes use
+bytes. MB in reports means 1,000,000 bytes.
+
+| Field | Meaning |
+| --- | --- |
+| `accuracy.overall`, `per_language`, `per_type`, `per_dataset` | Entity micro precision, recall and F1: exact start, end **and type**. Counts are included; empty denominators yield zero. |
+| `overlap_f1` in each score | Secondary same-type, nonempty span intersection score, using maximum one-to-one bipartite matching so an entity cannot earn multiple true positives. |
+| `performance.one/all.texts_per_second` | One warm, fully materialized SQL pass over the corpus; includes SQL execution and Python fetch, excludes table creation, scoring and serialization. DuckDB threads are 1 / all CPU-affinity-available logical cores. |
+| `performance.one/all.p50_ms`, `p95_ms` | Nearest-rank warm single-text SQL latency on 200 evenly spaced corpus sentences, separate fresh worker per thread configuration. Individual timings are retained. |
+| `cold.seconds` | Fresh-process connection setup, extension LOAD, configuration and first `pii_detect` inference. Python imports and process launch are excluded. This is process-cold, **not** a flushed OS page-cache measurement. |
+| `pii.seconds` | Warm `pii_scan_table('pii_workload', 'email,note')` on a committed, seeded 10,000-row table of unique emails and multilingual notes combining people, companies and cities. Table creation is excluded. The default PII types are enabled; all rows must be scanned. |
+| `resources.peak_rss_bytes` | Maximum process high-water RSS across six fresh workers (cold, throughput × 2, latency × 2, PII). Worker-specific peaks are retained. Includes Python, DuckDB, corpus, model, and result materialization. |
+| `resources.download_bytes` | Required initial model payload: exact cached sizes of `model_quantized.onnx` + `tokenizer.json`. No redownload or HEAD estimate. `downloaded_this_run_bytes` is zero. Excludes HTTP overhead, corpora and PyTorch reference weights. |
+| `resources.disk_bytes` | Sum of regular files in the model directory (logical lengths, not allocated filesystem blocks). File hashes/sizes are retained. |
+| `resources.runtime_bytes` | Extension binary plus recursively resolved non-system `ldd` libraries, including dynamically loaded OpenVINO/TBB plugins discovered after inference. Canonical paths are deduplicated and checksummed. |
+| `raw_predictions.sha256` | SHA-256 of deterministic gzip JSONL: sentence id, corpus, language, text, gold, predictions with unrounded confidence. Raw files stay in the run cache. Both thread modes must produce the same reference hash. |
+| `machine` | CPU, available/logical/physical cores, RAM, OS, Python/DuckDB/extension versions, checkout git SHA, `src` tree SHA, harness file hashes, relevant runtime environment. System load averages are recorded alongside each measurement. |
+| `protocol` | Comparable corpus checksum, sample sizes, seed, cache/confidence settings and offset convention. Gates reject mismatched protocols. |
+
+Single-text latency disables the NER cache (`anofox_ner_cache_size=0`). Cold load,
+throughput and the PII workload retain the default 10,000-entry cache, which lets
+recognizers share one inference and lets repeated values reuse results. Each throughput
+worker starts with only the warmup sentence cached and makes one corpus pass; it does
+not prefill the corpus cache. The PII workload contains repeated notes but unique emails,
+so its time includes both initial model calls and cached lookups. The uncached latency
+gate separately measures inference cost, including repeated calls by the public recognizers.
+Only DuckDB's thread setting changes; OpenVINO's own scheduling remains its default.
+A small corpus may occupy one DuckDB row group and use fewer query workers than requested.
+The all-thread number therefore does not imply linear parallel scaling.
+
+The runtime size collector exempts only the loader and OS/compiler C/C++ runtime
+(`libc`, `libm`, `libpthread`, `libdl`, `librt`, `libgcc_s`, `libstdc++`, `libresolv`,
+`libutil`). Other dependencies count even under `/usr/lib`. Statically linked OpenVINO
+is already counted in the extension. Python and the DuckDB host binary are excluded.
+
+These are single-run baseline observations, not statistical confidence bounds. The speed
+gates have no noise allowance by design; rerun on matched idle hardware before drawing
+conclusions from a small regression. Accuracy is relative to each selected corpus, not
+a general estimate of real-world PII detection quality.
+
+## Gates
+
+```bash
+uv run --project bench/ner bench/ner/gates.py \
+  --baseline bench/ner/results/baseline_openvino_bert-multi.json --candidate candidate.json
+# Other OS without its own OpenVINO baseline:
+uv run --project bench/ner bench/ner/gates.py \
+  --baseline bench/ner/results/baseline_openvino_bert-multi.json --candidate candidate.json \
+  --platform-mode cross
+```
+
+| Gate | Same platform | Cross platform |
+| --- | --- | --- |
+| Exact overall F1 | ≥ baseline | ≥ baseline |
+| Exact F1 per language | ≥ baseline − 0.01 (1 pp) | Not gated |
+| Throughput, 1/all threads | ≥ baseline for each | Reported only |
+| p50 latency, 1/all threads | ≤ baseline for each | Not gated |
+| PII scan time, cold load | ≤ baseline each | Not gated |
+| Peak RSS | ≤ baseline | ≤ baseline × 1.10 |
+| Model download / disk bytes | ≤ baseline × 1.05 each | Not gated |
+| Binary + non-system libraries | ≤ baseline | Not gated |
+
+Exit 0 means every gate passed, 1 means a regression, 2 means invalid/incomparable data.
+Missing, negative and nonfinite gated metrics fail validation. Same-platform runs require
+matching thread counts and language sets. Neither backend labels nor model asset hashes
+must match: replacement backends should have a different implementation and artifacts.
+Synthetic tests cover every gate, boundary values, cross mode, and a deliberately worse
+CLI candidate that must exit 1. The initial test run was red before `gates.py` existed.
+
+## Results and goldens
+
+Full OpenVINO results are committed as `results/baseline_openvino_<model>.json`.
+The SHA in a result identifies the harness/source checkout used for that run; the later
+commit containing the result necessarily has a different SHA.
+
+The December 2026 measurements used a shared Ryzen 9 3950X host (16 physical / 32 logical
+cores). The first English run had a 407.92 ms all-thread p50 while host load varied.
+A complete repeat produced identical accuracy and raw predictions, with 45.28 ms p50;
+the committed English result is that complete repeat, without mixing metrics between
+runs. The earlier result remains in the local cache as
+`initial_baseline_openvino_distilbert-en.json`. This variation is a reason to compare
+future performance on controlled hardware; these files record observed measurements.
+`distilbert-multi` logged the extension's existing dynamic-shape inference failure and
+its fallback compilation at a fixed 256-token length. Its baseline includes that behavior;
+no backend code or OpenVINO configuration was changed.
+
+The independent uv project in [`tools/ner_goldens`](../../tools/ner_goldens) creates 30
+short examples per model in [`test/data/ner_goldens`](../../test/data/ner_goldens):
+
+```bash
+uv run --project tools/ner_goldens --python 3.12 tools/ner_goldens/generate.py --model bert-multi
+```
+
+Repeat for the other two models. English uses 30 English examples; multilingual models
+use three examples in each of the ten corpus languages. JSONL includes SQL entities with
+character offsets and confidence rounded to three decimals, plus original-HF PyTorch
+CPU fp32 argmax labels per tokenizer token (including special tokens), token IDs, token
+strings, character offsets and a special-token mask. `reported_labels` additionally maps
+DATE to O; `argmax_labels` remains the unmodified model prediction. The metadata sidecar
+pins HF revisions, source checksums, library versions, output/extension/ONNX hashes.
+The generator verifies fast-tokenizer IDs against the original slow WordPiece tokenizer
+for every example. It explicitly disables Transformers 4.57.6's unrelated Mistral regex
+rewrite, whose local-model detection can warn on these >100k-vocabulary BERT models.
+The fp32 labels are an independent reference, not a claim that quantized OpenVINO and
+original fp32 weights produce identical logits or spans. Reference downloads stay in
+the benchmark cache and use the explicitly selected CPU PyTorch wheel index.
