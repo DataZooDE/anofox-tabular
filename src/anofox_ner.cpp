@@ -730,7 +730,8 @@ NERInterruptScope::~NERInterruptScope() {
 int NERInterruptScope::ThreadBudget() {
     const auto cores = (std::max)(1, ::anofox::ggml_adapter::PhysicalCpuCores());
     if (!ner_interrupt_context) return cores;
-    const auto threads = TaskScheduler::GetScheduler(*ner_interrupt_context).NumberOfThreads();
+    // NumberOfThreads() is int32_t on DuckDB v1.5.x and idx_t on 2.0.
+    const auto threads = static_cast<idx_t>(TaskScheduler::GetScheduler(*ner_interrupt_context).NumberOfThreads());
     return static_cast<int>((std::min)(static_cast<idx_t>(cores), (std::max)(idx_t(1), threads)));
 }
 
