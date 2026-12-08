@@ -48,6 +48,8 @@ public:
     //! Throw InterruptException when the context of the innermost scope of this thread is
     //! interrupted; a no-op without a scope
     static void Check();
+    //! Available native execution threads for this call (physical cores outside SQL).
+    static int ThreadBudget();
 
 private:
     ClientContext *previous_;

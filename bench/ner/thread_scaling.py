@@ -52,6 +52,13 @@ def query(layout, table="scaling_texts"):
         for part in range(PARTITIONS))
 
 
+def peak_rss():
+    if sys.platform == "win32":
+        return psutil.Process().memory_info().peak_wset
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == "darwin" else 1024)
+
+
 def worker(args):
     rows = args.rows
     connection = connect(args.model, args.threads, cache_size=0)
@@ -82,6 +89,7 @@ def worker(args):
                   for i, matches in sorted(output)]
     result = dict(model=args.model, threads=args.threads, layout=args.layout, rows=rows,
                   preserve_insertion_order=args.layout != "partitioned",
+                  peak_rss_bytes=peak_rss(),
                   seconds=seconds, cpu_seconds=cpu_seconds, texts_per_second=rows / seconds,
                   system_cpu_seconds={name: after - before for name, before, after in
                                       zip(system_before._fields, system_before, system_after)},
@@ -117,7 +125,9 @@ def summarize_trace(path):
     return dict(calls=len(executor), windows=sum(e["batch"] for e in executor),
                 compiles=sum(e["compiles"] for e in executor),
                 adapter_phase_seconds={phase: ms / 1000 for phase, ms in sorted(phases_ms.items())},
-                full_batch_calls=sum(e["batch"] == min(32, 1024 // e["tokens"]) for e in executor),
+                full_batch_calls=sum(e["batch"] == e.get("batch_limit", min(32, 1024 // e["tokens"])) for e in executor),
+                native_budgets=sorted({e["budget"] for e in executor if "budget" in e}),
+                max_active_native_threads=max((e.get("active_threads", 0) for e in executor), default=0),
                 workers=len({e["worker"] for e in executor}), peak_callers=peak,
                 batch_histogram=dict(sorted(Counter(e["batch"] for e in executor).items())),
                 shape_histogram=dict(sorted(Counter(f'{e["batch"]}x{e["tokens"]}' for e in executor).items())),
@@ -149,7 +159,9 @@ def measure(model, directory, repeats=3, profile=False, layout="partitioned", ro
                        "--threads", str(modes[mode]), "--layout", layout, "--rows", str(rows),
                        "--out", str(stem.with_suffix(".json"))]
             with stem.with_suffix(".log").open("w") as log:
-                subprocess.run(command, env=env, stdout=log, stderr=log, check=True, timeout=900)
+                # threads=1 now really has one native thread. Allow a complete
+                # 2k pass even on the shared, heavily contended benchmark host.
+                subprocess.run(command, env=env, stdout=log, stderr=log, check=True, timeout=3600)
             log_text = stem.with_suffix(".log").read_text()
             if "batch inference failed" in log_text or "Inference error" in log_text:
                 raise RuntimeError(f"Inference fallback during benchmark: {stem}.log")

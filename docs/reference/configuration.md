@@ -257,6 +257,14 @@ Named-entity recognition finds person names, organizations, locations and other 
 uses the ggml CPU backend with verified quantized weights downloaded on first use. See
 [PII detection](../api/06-pii.md#anofox_ner_status).
 
+DuckDB's `threads` setting also budgets native NER execution. Across concurrently
+running executors, native threads never exceed `min(threads, physical cores)`;
+`SET threads=1` uses one native thread. Executors share prepared weights and keep
+separate activation arenas. Large batches split across executors, and concurrent
+callers can combine partial batches. Changing the budget drains the preceding
+execution configuration before applying the new limit. No separate NER thread
+setting is needed.
+
 | Setting | Effect |
 |---------|--------|
 | `anofox_ner_model_base_url` | Base for `<model>/model.q8_0.safetensors`, `vocab.txt` and `config.json`. Default: `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/` (a pinned commit of [datazoo/anofox-ner-models](https://huggingface.co/datazoo/anofox-ner-models)). Supports `file:///absolute/path/to/anofox-ner-models/`. Files must match the registry SHA-256 and sizes; corrupt files are removed. Cache: `~/.duckdb/extensions/anofox/ner/<model>/2/`. Old ONNX caches are ignored and left untouched. |

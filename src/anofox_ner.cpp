@@ -2,6 +2,7 @@
 #include "anofox_ner_ggml.hpp"
 #include "anofox_ner_profile.hpp"
 #include "anofox_ggml_adapter/cpu_support.hpp"
+#include "anofox_ggml_adapter/devices.hpp"
 #include <openssl/evp.h>
 #include <iomanip>
 #include <random>
@@ -10,6 +11,7 @@
 #include "anofox_trace.hpp"
 #include "yyjson.hpp"
 #include "duckdb.hpp"
+#include "duckdb/parallel/task_scheduler.hpp"
 
 #include <fstream>
 #include <sstream>
@@ -567,7 +569,8 @@ void NERModelManager::LoadModel() {
         if (!tokenizer_->Load((model_dir / "vocab.txt").string())) throw std::runtime_error("Cannot load NER vocab.txt");
         labels_ = metadata->labels; // generated from the hash-verified config.json
         use_token_type_ids_ = metadata->uses_token_type_ids;
-        model_ = std::make_shared<NERGgmlModel>(model_name, (model_dir / metadata->files[0].name).string());
+        model_ = std::make_shared<NERGgmlModel>(model_name, (model_dir / metadata->files[0].name).string(),
+                                              [this](size_t batch) { RecordBatchSize(batch); });
         auto error = ProbeInference();
         if (!error.empty()) throw std::runtime_error(error);
         SetStatusMessage("Model loaded successfully (" + model_name + ", device: CPU)");
@@ -724,6 +727,13 @@ NERInterruptScope::~NERInterruptScope() {
     ner_interrupt_context = previous_;
 }
 
+int NERInterruptScope::ThreadBudget() {
+    const auto cores = (std::max)(1, ::anofox::ggml_adapter::PhysicalCpuCores());
+    if (!ner_interrupt_context) return cores;
+    const auto threads = TaskScheduler::GetScheduler(*ner_interrupt_context).NumberOfThreads();
+    return static_cast<int>((std::min)(static_cast<idx_t>(cores), (std::max)(idx_t(1), threads)));
+}
+
 void NERInterruptScope::Check() {
     if (ner_interrupt_context && ner_interrupt_context->IsInterrupted()) {
         AnofoxTrace(AnofoxLogLevel::Debug, "ner: query interrupted, stopping inference");
@@ -843,7 +853,6 @@ std::vector<NEREntity> NERModelManager::InferSequence(TokenizedInput tokenized, 
         throw std::runtime_error("Invalid NER inference sequence");
     }
     auto logits = model_->Run(tokenized.ids, use_token_type_ids_, labels_.size());
-    RecordBatchSize(1);
     return PostProcess(logits, tokenized.ids.size(), text, tokenized.offsets);
 }
 
@@ -1208,7 +1217,6 @@ std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
         }
         try {
             const auto logits = model_->RunBatch(ids, lengths, tokens, use_token_type_ids_, labels_.size());
-            RecordBatchSize(jobs.size());
             AnofoxTrace(AnofoxLogLevel::Debug, "ner: ggml batch B=" + std::to_string(jobs.size()) +
                                                " T=" + std::to_string(tokens));
             for (size_t row = 0; row < jobs.size(); ++row) {

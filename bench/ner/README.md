@@ -138,13 +138,17 @@ worker starts with only the warmup sentence cached and makes one corpus pass; it
 not prefill the corpus cache. The PII workload contains repeated notes but unique emails,
 so its time includes both initial model calls and cached lookups. The uncached latency
 gate separately measures inference cost, including repeated calls by the public recognizers.
-Only DuckDB's thread setting changes; the historical OpenVINO runs kept its default scheduling,
-and ggml uses the extension's physical-core thread count with serialized executor calls.
+Only DuckDB's thread setting changes; the historical OpenVINO runs kept its default scheduling.
+The original ggml baseline used a physical-core thread count and serialized executor calls.
+The pooled runtime honors DuckDB's thread setting, capped at physical cores; `threads=1`
+uses one native execution thread.
 Table detection and the PII scan path batch uncached windows into `[B,T]`, with
 `B <= 32`, `T <= 256`, and at most 1024 token slots per call. Length buckets
 (8, 16, 32, 64, 128, 256) limit padding; attention masks exclude right padding.
-One executor and activation arena are shared per loaded model and its calls are
-serialized, so DuckDB workers do not multiply model memory. Per-thread scoped
+The bounded executor pool shares immutable weights and keeps one activation arena per
+executor. Its per-executor window/token limits divide the total 32-window/1024-token
+budget; a shared queue coalesces compatible partial batches from concurrent callers.
+Per-thread scoped
 results feed the unchanged PII recognizers even with a disabled or undersized
 LRU. One-text queries keep the scalar inference path. Cancellation is checked
 between native batches. `anofox_ner_status().max_batch_size` records the largest
@@ -203,7 +207,8 @@ hashes must match across all samples. Model load, table creation and warmup are
 excluded; inference and result materialization are timed. Summaries, individual
 samples and logs stay under `~/.cache/anofox-ner-bench/scaling/` (override with
 `ANOFOX_NER_SCALING_RESULTS`). Results record the input, extension, source and harness
-hashes, CPU affinity, physical cores, host load, process CPU time and system CPU time.
+hashes, CPU affinity, physical cores, host load, process CPU time, system CPU time
+and peak RSS (including the concurrent partitioned workload).
 No model or corpus download is performed by this gate.
 
 To diagnose the same workload, run the companion collector separately:
@@ -218,16 +223,17 @@ uv run --project bench/ner bench/ner/thread_scaling.py --model distilbert-en \
 `ANOFOX_NER_PROFILE=1` enables internal stderr JSON records, without input text, from
 tokenization and native execution. The collector enables it only for `--profile`
 workers and excludes warmup records. It reports batch/shape histograms, token-slot
-utilization, executor threads, caller overlap, tokenization time, executor service
-time and queue wait. It also enables the adapter's existing phase timers
+utilization, executor threads, queued execution overlap, tokenization time, executor
+service time and queue wait. It records the native budget, observed active native
+threads and each executor's batch limit. It also enables the adapter's existing phase timers
 (`ANOFOX_GGML_PROFILE=1`) and records compile counts to distinguish graph compilation
-from native compute. For this diagnostic only, a wrapper mutex immediately outside
-the adapter serializes calls; the adapter's own mutex becomes uncontended. Thus
-queue wait is measured at the equivalent outer serialization point, not by probing
-the adapter mutex. Service time includes shape acquisition/compilation, graph
-execution and output copying. Summed caller wait can exceed query wall time and
-must not be added to service time as a wall-clock breakdown. Trace I/O and the
-wrapper can perturb scheduling; throughput gates always disable profiling.
+from native compute. Queue wait runs from submission of the first job in a combined
+batch until an executor takes it; it includes the bounded partial-batch dwell.
+Service time includes input binding, compilation on cache misses, graph execution
+and output validation. With multiple executors, service intervals overlap; summed
+service or queue wait must not be interpreted as a wall-clock breakdown. Trace I/O
+can perturb scheduling; throughput gates always disable profiling. Stage 1's saved
+traces instead used an outer mutex to measure the old serialized executor's wait.
 For a shorter diagnostic under heavy host contention, add `--rows 256`. The result
 records that size; it is not comparable to a 2,000-row run. The pytest gate always
 uses 2,000 rows and three repetitions, regardless of CLI diagnostic options.
@@ -251,10 +257,41 @@ DATAZOO_DISABLE_TELEMETRY=1 \
   build/release/test/unittest --keep-home '[ner-scaling]'
 ```
 
-Both regressions are intentionally red in the Stage 1 measurement checkpoint;
-Stage 2 must satisfy them while retaining the existing correctness, fidelity, RSS
-and absolute single-thread throughput gates. Passing by slowing the single-thread
-baseline is not acceptable.
+Stage 1 records both regressions red. The thread-budget regression additionally
+requires `SET threads=1` to use one native thread, and exercises changes to and from
+larger budgets. `[ner-shape-cache]` verifies distinct inputs bind correctly to one
+compiled graph. Run these with `ANOFOX_TEST_NER_MODEL_DIR` pointing at the local
+three-model mirror:
+
+```bash
+ANOFOX_TEST_NER_MODEL_DIR=/home/jr/.cache/anofox-ner-models \
+  build/release/test/unittest --keep-home '[ner-budget],[ner-shape-cache]'
+```
+
+The executor pool shares prepared weights and bounds the sum of active native
+threads by DuckDB `threads` and physical cores. Each executor owns an activation
+arena; the combined padded token budget remains 1024. Large batches split across
+executors, and partial batches can combine across callers. Data inputs bind at
+runtime; only shapes determine graph reuse.
+
+Because honoring `threads=1` changes its native budget, Stage 2 also requires a
+matched **default/all-thread before/after comparison**, separate from the >=1.5x
+scaling ratio. Preserve the baseline extension before rebuilding, then run:
+
+```bash
+uv run --project bench/ner bench/ner/interleaved.py --model distilbert-en \
+  --baseline /path/to/baseline/anofox_tabular.duckdb_extension \
+  --candidate build/release/extension/anofox_tabular/anofox_tabular.duckdb_extension \
+  --out /tmp/ner-ab-distilbert-en
+```
+
+Repeat for all three models. This uses the existing full benchmark corpus and
+result-cache setting, fresh processes, and at least three repeats in alternating
+AB/BA/AB order. It records binary hashes and rejects a binary changed during the
+run. The candidate median must be >= the baseline median. Accuracy and fp32
+fidelity remain separate unchanged gates; Stage 2's RSS limit is OpenVINO x1.10.
+Stored historical throughput alone does not establish a performance improvement
+on the shared host.
 
 ## Gates
 
@@ -392,6 +429,25 @@ predictions, then adds agreements keyed by the new prediction hashes. The ordina
 benchmark and gate runner do not require PyTorch.
 
 ## Results and goldens
+
+The pooled-runtime Stage 2 report is
+[`results/thread_scaling_stage2.json`](results/thread_scaling_stage2.json).
+On the shared 16-core/32-thread Linux host, three alternating repeats per binary
+gave the following median default-thread throughput. The separate 2k-text scaling
+checks use three repetitions per thread setting with the cache disabled.
+
+| Model | Before texts/s | After texts/s | Plain all/one | Partitioned all/one | Peak candidate RSS MiB |
+|---|---:|---:|---:|---:|---:|
+| distilbert-en | 82.26 | 111.56 | 4.57x | 6.97x | 449.73 |
+| distilbert-multi | 13.19 | 124.61 | 4.91x | 7.18x | 579.00 |
+| bert-multi | 14.32 | 88.22 | 6.65x | 7.56x | 659.73 |
+
+All three full-corpus correctness/fidelity checks, OpenVINO x1.10 RSS limits,
+default-thread A/B floors and six scaling gates passed. Peak RSS includes both
+scan layouts and candidate A/B samples. Host contention varied greatly; these
+are matched shared-host observations, not idle-host speedup claims. The report
+retains every sample, binary hashes and load measurements. Prediction hashes
+match the existing full-corpus ggml candidates; parity fixtures are unchanged.
 
 Full OpenVINO results are committed as `results/baseline_openvino_<model>.json`.
 The SHA in a result identifies the harness/source checkout used for that run; the later

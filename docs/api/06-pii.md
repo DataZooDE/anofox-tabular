@@ -1188,10 +1188,16 @@ SET anofox_ner_model = 'distilbert-en';
 - **Choosing the model.** Set `anofox_ner_model` before the first detection that needs the
   model. Once the model is loaded, switching to another one is an error (`anofox_ner_model
   cannot be changed after the NER model has been loaded`) until the process restarts.
-- **Runtime.** One shared ggml executor runs length-bucketed batches of up to 32 windows
-  (at most 256 tokens each and 1024 padded token slots per call), using physical-core
-  threads. Table detection and PII scans use batching; single-text queries stay scalar. Packed q8_0 projections and q6_K word embeddings are loaded from mapped safetensors;
-  graphs and tensor maps are embedded in the binary. The executor serializes concurrent calls.
+- **Runtime.** A bounded ggml executor pool runs length-bucketed batches of up to 32
+  windows (at most 256 tokens each). Total native execution threads are capped by
+  DuckDB's `threads` setting and available physical cores; `SET threads=1` means one
+  native thread. Large caller batches split across idle executors; concurrent
+  callers can combine partial batches. At most 1024 padded token slots are assigned
+  across executors at once. Packed q8_0 projections and q6_K word embeddings share
+  one prepared copy backed by mapped safetensors; each executor owns its activation
+  arena. Graphs and tensor maps are embedded. Compiled graphs cache by shape and
+  bind the current token IDs and masks for every call. Thread-setting changes drain
+  the preceding execution configuration before starting the new one.
   Benchmark results for the previous OpenVINO backend remain in `bench/ner/results/` and are
   not measurements of this backend. The [benchmark runner](../../bench/ner/README.md#windows-and-macos)
   collects ggml candidates on Linux x64, macOS arm64 and Windows x64 in the same JSON schema.
