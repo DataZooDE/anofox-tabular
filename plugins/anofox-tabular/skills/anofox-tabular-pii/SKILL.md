@@ -56,12 +56,13 @@ Load with `LOAD anofox_tabular;` (install: `INSTALL anofox_tabular FROM communit
    numbers hash via `anofox_tab_phonenumber_default_region` (default `US`) — set it before hashing
    and keep it fixed while joining hashes.
 10. **Offsets are UTF-8 bytes** (`start_pos` 0-based, `end_pos` exclusive), not characters.
-11. **NER/offline:** first NER-needing detection downloads the model (178 MB `bert-multi`) to
-    `~/.duckdb/extensions/anofox/ner/<model>/`. `SET anofox_ner_auto_download = false` → status
+11. **NER/offline:** first NER-needing detection downloads the verified format-2 model to
+    `~/.duckdb/extensions/anofox/ner/<model>/2/`. `SET anofox_ner_auto_download = false` → status
     `NOT_DOWNLOADED`, `NAME` falls back to a given-name dictionary (confidence 0.5),
     ORG/LOC/MISC are not found, scan status gets the suffix ` (NER unavailable)`. Without the
-    model detection goes on silently unless `SET anofox_ner_required = true`. NER only exists on
-    x64 Linux and x64 macOS builds (not musl, not arm64 macOS, not Windows) → `NOT_AVAILABLE`.
+    model detection goes on silently unless `SET anofox_ner_required = true`. The ggml CPU
+    backend ships on Linux x64, macOS arm64 and Windows x64; unsupported CPUs report
+    `NOT_AVAILABLE`. The portable benchmark instructions are in `bench/ner/README.md`.
 12. **Raw PII in results:** `sample_values` (scan), `original_value` / `matched_text` (audit) are
     unmasked. Share only `masked_value` or aggregate counts.
 13. **Not detected:** GDPR Art. 9 special categories (health, religion, ...), Swiss AHV, Austrian

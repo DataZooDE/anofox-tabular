@@ -84,6 +84,8 @@ a clone of the repository.
 
 NER-based PII types (names, organizations, locations) run on the bundled ggml CPU backend,
 including Linux x64, macOS arm64 and Windows x64. The postal module is unavailable on Windows.
+The [NER benchmark](bench/ner/README.md#windows-and-macos) collects the same measurement
+schema on all three platforms for comparison against the committed Linux references.
 NER artifacts are verified against pinned SHA-256 checksums. Set `anofox_ner_model_base_url`
 to a `file://` mirror for offline provisioning; see [NER configuration](docs/reference/configuration.md#ner).
 The default Hugging Face model repository is pending publication; use the local exported artifacts

@@ -1193,7 +1193,8 @@ SET anofox_ner_model = 'distilbert-en';
   threads. Table detection and PII scans use batching; single-text queries stay scalar. Packed q8_0 projections and q6_K word embeddings are loaded from mapped safetensors;
   graphs and tensor maps are embedded in the binary. The executor serializes concurrent calls.
   Benchmark results for the previous OpenVINO backend remain in `bench/ner/results/` and are
-  not measurements of this backend.
+  not measurements of this backend. The [benchmark runner](../../bench/ner/README.md#windows-and-macos)
+  collects ggml candidates on Linux x64, macOS arm64 and Windows x64 in the same JSON schema.
 - **Download.** The first detection that needs a model downloads `model.q8_0.safetensors`,
   `vocab.txt` and `config.json` into `~/.duckdb/extensions/anofox/ner/<model>/2/`. Every file is
   checked against the registry size and SHA-256 before atomic rename; corrupt files are removed.

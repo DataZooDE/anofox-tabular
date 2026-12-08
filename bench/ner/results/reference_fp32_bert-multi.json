@@ -982,6 +982,160 @@
           "overlap_f1": 0.9952161587526577
         }
       }
+    },
+    "12a2bbac609e48e1f4a020da6bac0dbdc540b492e27735300109e046a6845e0b": {
+      "reference_sha256": "e99cab978bc2552329e085bb84109cfed484429e8a68a70215241c54de77e679",
+      "backend_label": "ggml",
+      "overall": {
+        "true_positive": 5597,
+        "predicted": 5638,
+        "gold": 5650,
+        "precision": 0.9927279177013125,
+        "recall": 0.9906194690265486,
+        "f1": 0.9916725726435153,
+        "overlap_f1": 0.9950389794472005
+      },
+      "per_language": {
+        "ar": {
+          "true_positive": 518,
+          "predicted": 525,
+          "gold": 529,
+          "precision": 0.9866666666666667,
+          "recall": 0.9792060491493384,
+          "f1": 0.9829222011385199,
+          "overlap_f1": 0.9886148007590133
+        },
+        "de": {
+          "true_positive": 609,
+          "predicted": 612,
+          "gold": 610,
+          "precision": 0.9950980392156863,
+          "recall": 0.9983606557377049,
+          "f1": 0.9967266775777414,
+          "overlap_f1": 0.9983633387888707
+        },
+        "en": {
+          "true_positive": 729,
+          "predicted": 732,
+          "gold": 733,
+          "precision": 0.9959016393442623,
+          "recall": 0.9945429740791268,
+          "f1": 0.995221843003413,
+          "overlap_f1": 0.9979522184300341
+        },
+        "es": {
+          "true_positive": 601,
+          "predicted": 608,
+          "gold": 606,
+          "precision": 0.9884868421052632,
+          "recall": 0.9917491749174917,
+          "f1": 0.9901153212520593,
+          "overlap_f1": 0.9934102141680395
+        },
+        "fr": {
+          "true_positive": 661,
+          "predicted": 664,
+          "gold": 668,
+          "precision": 0.9954819277108434,
+          "recall": 0.9895209580838323,
+          "f1": 0.9924924924924925,
+          "overlap_f1": 0.993993993993994
+        },
+        "it": {
+          "true_positive": 581,
+          "predicted": 585,
+          "gold": 584,
+          "precision": 0.9931623931623932,
+          "recall": 0.9948630136986302,
+          "f1": 0.9940119760479041,
+          "overlap_f1": 0.9957228400342173
+        },
+        "lv": {
+          "true_positive": 624,
+          "predicted": 631,
+          "gold": 633,
+          "precision": 0.9889064976228209,
+          "recall": 0.985781990521327,
+          "f1": 0.9873417721518988,
+          "overlap_f1": 0.9920886075949367
+        },
+        "nl": {
+          "true_positive": 661,
+          "predicted": 664,
+          "gold": 668,
+          "precision": 0.9954819277108434,
+          "recall": 0.9895209580838323,
+          "f1": 0.9924924924924925,
+          "overlap_f1": 0.996996996996997
+        },
+        "pt": {
+          "true_positive": 597,
+          "predicted": 601,
+          "gold": 603,
+          "precision": 0.9933444259567388,
+          "recall": 0.9900497512437811,
+          "f1": 0.9916943521594684,
+          "overlap_f1": 0.9966777408637874
+        },
+        "zh": {
+          "true_positive": 16,
+          "predicted": 16,
+          "gold": 16,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "overlap_f1": 1.0
+        }
+      },
+      "per_type": {
+        "NAME": {
+          "true_positive": 2244,
+          "predicted": 2256,
+          "gold": 2267,
+          "precision": 0.9946808510638298,
+          "recall": 0.9898544331715924,
+          "f1": 0.9922617731594074,
+          "overlap_f1": 0.9953570638956445
+        },
+        "ORGANIZATION": {
+          "true_positive": 1030,
+          "predicted": 1040,
+          "gold": 1042,
+          "precision": 0.9903846153846154,
+          "recall": 0.9884836852207294,
+          "f1": 0.989433237271854,
+          "overlap_f1": 0.9951969260326609
+        },
+        "LOCATION": {
+          "true_positive": 2323,
+          "predicted": 2342,
+          "gold": 2341,
+          "precision": 0.9918872758326217,
+          "recall": 0.9923109782144383,
+          "f1": 0.9920990817851805,
+          "overlap_f1": 0.9946615417467436
+        },
+        "MISC": {
+          "true_positive": 0,
+          "predicted": 0,
+          "gold": 0,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "overlap_f1": 0
+        }
+      },
+      "per_dataset": {
+        "wikiann": {
+          "true_positive": 5597,
+          "predicted": 5638,
+          "gold": 5650,
+          "precision": 0.9927279177013125,
+          "recall": 0.9906194690265486,
+          "f1": 0.9916725726435153,
+          "overlap_f1": 0.9950389794472005
+        }
+      }
     }
   }
 }

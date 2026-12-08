@@ -102,8 +102,9 @@ def main():
     parser.add_argument("--correctness-only", action="store_true", help="Cross-platform CI: overall F1 only, no performance/fidelity claim")
     args = parser.parse_args()
     try:
-        rows = compare(json.loads(args.baseline.read_text()), json.loads(args.candidate.read_text()), args.platform_mode,
-                       reference=json.loads(args.reference.read_text()) if args.reference else None,
+        rows = compare(json.loads(args.baseline.read_text(encoding="utf-8")),
+                       json.loads(args.candidate.read_text(encoding="utf-8")), args.platform_mode,
+                       reference=json.loads(args.reference.read_text(encoding="utf-8")) if args.reference else None,
                        correctness_only=args.correctness_only)
     except (ValueError, OSError) as exc:
         parser.exit(2, f"Invalid comparison: {exc}\n")
