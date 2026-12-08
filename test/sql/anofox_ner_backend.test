@@ -117,4 +117,4 @@ BOOLEAN	VARCHAR	VARCHAR	DOUBLE	VARCHAR	VARCHAR
 query T
 SELECT current_setting('anofox_ner_model_base_url');
 ----
-https://huggingface.co/datazoo/anofox-ner-models/resolve/main/
+https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/
