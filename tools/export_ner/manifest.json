@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "hf_revision": null,
+  "hf_revision": "bb5d15af973cc2870c71599b4ef86c03543bb6af",
   "models": {
     "bert-multi": {
       "files": {

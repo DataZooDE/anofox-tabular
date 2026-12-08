@@ -172,15 +172,13 @@ Ubuntu or Arch, and the environment variables above have no effect on them. Upgr
 - Download the files with the system `curl` into the places the extension reads them from:
 
   ```bash
-  # NER model: the default bert-multi (about 178 MB); for another anofox_ner_model use its
-  # name as the directory and its repository from the model table in docs/api/06-pii.md
-  # (distilbert-en: onnx-community/distilbert-base-cased-finetuned-conll03-english-ONNX,
-  # distilbert-multi: Xenova/distilbert-base-multilingual-cased-ner-hrl)
-  dir=~/.duckdb/extensions/anofox/ner/bert-multi
-  base=https://huggingface.co/Xenova/bert-base-multilingual-cased-ner-hrl/resolve/main
+  # NER model: the default bert-multi (about 169 MB); for distilbert-en or distilbert-multi
+  # replace the model name in both lines
+  model=bert-multi
+  dir=~/.duckdb/extensions/anofox/ner/$model/2
+  base=https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/$model
   mkdir -p "$dir"
-  curl -L -o "$dir/model_quantized.onnx" "$base/onnx/model_quantized.onnx"
-  curl -L -o "$dir/tokenizer.json" "$base/tokenizer.json"
+  for f in model.q8_0.safetensors vocab.txt config.json; do curl -L -o "$dir/$f" "$base/$f"; done
 
   # libpostal data (about 500 MB); use the directory of anofox_tab_postal_data_path
   dir=~/.duckdb/extensions/libpostal

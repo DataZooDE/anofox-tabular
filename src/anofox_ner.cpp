@@ -71,9 +71,9 @@ struct ModelMetadata {
 };
 #include "anofox_ner_registry.inc"
 static constexpr const char *NER_FORMAT_VERSION = "2";
-// TODO: pin the published Hugging Face revision after the initial upload.
+// Pinned commit of datazoo/anofox-ner-models; the registry checks size and SHA-256 of every file.
 static constexpr const char *NER_MODEL_BASE_URL =
-    "https://huggingface.co/datazoo/anofox-ner-models/resolve/main/";
+    "https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/";
 static const std::vector<ModelMetadata> &GetSupportedModels() { return NER_MODELS; }
 
 /**

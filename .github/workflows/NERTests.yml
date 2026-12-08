@@ -38,8 +38,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Empty means the extension's default HF base, currently resolve/main/ until
-  # the separate upload pins a revision. Downloads verify manifest SHA-256s.
+  # Empty means the extension's default: a pinned commit of datazoo/anofox-ner-models.
+  # Downloads verify manifest SHA-256s.
   ANOFOX_TEST_NER_MODEL_BASE_URL: ${{ vars.ANOFOX_TEST_NER_MODEL_BASE_URL }}
   VCPKG_COMMIT: cd61e1e26a038e82d6550a3ebbe0fbbfe7da78e3
   DATAZOO_DISABLE_TELEMETRY: '1'

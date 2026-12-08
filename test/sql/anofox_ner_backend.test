@@ -113,7 +113,7 @@ FROM anofox_ner_status();
 ----
 BOOLEAN	VARCHAR	VARCHAR	DOUBLE	VARCHAR	VARCHAR
 
-# TODO: replace main with the pinned publication revision once uploaded.
+# The default pins a commit of datazoo/anofox-ner-models.
 query T
 SELECT current_setting('anofox_ner_model_base_url');
 ----

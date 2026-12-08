@@ -376,8 +376,8 @@ SELECT onnx_available, model_status, status_message FROM anofox_ner_status();
 - `max_batch_size` is the largest successful native batch in this process (windows,
   0 before inference, at most 32); cache hits do not increase it.
 - Source: `anofox_ner_model_base_url` defaults to
-  `https://huggingface.co/datazoo/anofox-ner-models/resolve/main/` (publication pending).
-  Use `file:///absolute/path/to/anofox-ner-models/` until upload; `main` will then be pinned.
+  `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/` (a pinned commit).
+  A mirror or `file:///absolute/path/to/anofox-ner-models/` with the same layout works too.
   Cache: `~/.duckdb/extensions/anofox/ner/<model>/2/`, with `model.q8_0.safetensors`, `vocab.txt`
   and `config.json`. Downloads are SHA-256/size checked before atomic rename. Old ONNX folders
   are ignored and retained. The weights contain q8_0 projections and q6_K word embeddings;

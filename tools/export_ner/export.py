@@ -70,7 +70,7 @@ biases, LayerNorm and position/type embeddings remain float32. This lossy conver
 is intended for the anofox-ggml-adapter CPU backend. See the export tool's results
 for measured agreement; this is not an accuracy or performance guarantee.
 """)
-    (out / "README.md").write_text("---\nlicense: other\nlicense_name: per-model-license\nlicense_link: README.md\ntags:\n- token-classification\n- ggml\n---\n# Anofox NER models\n\nModels converted for anofox-tabular. Original authors retain credit and licenses.\n\n| Model | Source | License |\n| --- | --- | --- |\n" + "".join(f"| [{n}]({n}/README.md) | {r} | {lic} |\n" for n, (r, _, lic) in MODELS.items()))
+    (out / "README.md").write_text("---\nlicense: other\nlicense_name: per-model-license\nlicense_link: https://huggingface.co/datazoo/anofox-ner-models/blob/main/README.md\ntags:\n- token-classification\n- ggml\n---\n# Anofox NER models\n\nModels converted for anofox-tabular. Original authors retain credit and licenses.\n\n| Model | Source | License |\n| --- | --- | --- |\n" + "".join(f"| [{n}]({n}/README.md) | {r} | {lic} |\n" for n, (r, _, lic) in MODELS.items()))
     print(f"Exported {name}: {len(mapping)} external initializers; fp32 reference {full}", flush=True)
     return target, full
 
