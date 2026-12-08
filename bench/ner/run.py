@@ -9,7 +9,6 @@ import os
 import platform
 import random
 import re
-import resource
 import subprocess
 import sys
 import time
@@ -29,7 +28,31 @@ def percentile(values, percentile):
 
 
 def peak_rss():
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == "darwin" else 1024)
+    """Lifetime high-water mark of this worker, never the parent's or current RSS."""
+    try:
+        if sys.platform == "win32":
+            import psutil
+            # psutil exposes PROCESS_MEMORY_COUNTERS.PeakWorkingSetSize in bytes.
+            value = psutil.Process(os.getpid()).memory_info().peak_wset
+        elif sys.platform in ("linux", "darwin"):
+            import resource  # Unavailable on Windows; keep the import local.
+            value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            if sys.platform == "linux":
+                value *= 1024
+        else:
+            raise RuntimeError(f"Unsupported platform: {sys.platform}")
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"Invalid high-water mark: {value!r}")
+        return value
+    except Exception as exc:
+        raise RuntimeError(f"Cannot measure worker peak RSS on {sys.platform}: {exc}") from exc
+
+
+def system_load():
+    if hasattr(os, "getloadavg"):
+        return os.getloadavg()
+    import psutil
+    return psutil.getloadavg()
 
 
 def workload(count):
@@ -44,17 +67,43 @@ def workload(count):
         p=rng.choice(people), c=rng.choice(companies), l=rng.choice(cities))) for i in range(count)]
 
 
-def loaded_plugins():
+def loaded_library_paths():
+    if sys.platform == "darwin":
+        # psutil does not implement memory_maps on macOS. dyld includes images
+        # loaded with dlopen, even when absent from the extension's load commands.
+        import ctypes
+        dyld = ctypes.CDLL(None)
+        dyld._dyld_image_count.argtypes = []
+        dyld._dyld_image_count.restype = ctypes.c_uint32
+        dyld._dyld_get_image_name.argtypes = [ctypes.c_uint32]
+        dyld._dyld_get_image_name.restype = ctypes.c_char_p
+        paths = []
+        for i in range(dyld._dyld_image_count()):
+            name = dyld._dyld_get_image_name(i)
+            if not name:
+                raise RuntimeError(f"Cannot inventory dyld image {i}")
+            paths.append(os.fsdecode(name))
+        return paths
     import psutil
-    return sorted({m.path for m in psutil.Process().memory_maps()
-                   if re.search(r"(openvino|libtbb).*\.so", m.path) and Path(m.path).is_file()})
+    return [m.path for m in psutil.Process(os.getpid()).memory_maps()]
+
+
+def loaded_plugins():
+    plugins = set()
+    for path in loaded_library_paths():
+        name = path.replace("\\", "/").rsplit("/", 1)[-1]
+        if re.search(r"^(?:lib)?(?:openvino|tbb).*\.(?:so(?:\..*)?|dylib|dll)$", name, re.I):
+            if not Path(path).is_file():
+                raise RuntimeError(f"Loaded plugin missing from disk: {path}")
+            plugins.add(path)
+    return sorted(plugins)
 
 
 def worker(args):
     # Imports and corpus preparation are outside cold timing; extension load is inside.
     import duckdb
-    rows = [json.loads(line) for line in args.corpus.read_text().splitlines()] if args.corpus else []
-    load_before = os.getloadavg()
+    rows = [json.loads(line) for line in args.corpus.read_text(encoding="utf-8").splitlines()] if args.corpus else []
+    load_before = system_load()
     cache_size = 0 if args.worker == "latency" else 10000
     begin = time.perf_counter()
     connection = connect(args.model, args.threads, cache_size)
@@ -109,33 +158,137 @@ def worker(args):
                           workload_sha256=hashlib.sha256(json.dumps(values, ensure_ascii=False).encode()).hexdigest())
     result.update(status=require_loaded(connection), peak_rss_bytes=peak_rss(), threads=args.threads,
                   loaded_plugins=loaded_plugins(), duckdb_version=duckdb.__version__,
-                  ner_cache_size=cache_size, system_load_before=load_before, system_load_after=os.getloadavg())
+                  ner_cache_size=cache_size, system_load_before=load_before, system_load_after=system_load())
     result["extension_version"] = connection.execute(
         "SELECT extension_version FROM duckdb_extensions() WHERE extension_name='anofox_tabular'").fetchone()[0]
-    args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+                        encoding="utf-8", newline="\n")
+
+
+def inventory_output(command):
+    try:
+        return subprocess.run(command, capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError(f"Runtime inventory failed ({command[0]}): {exc}") from exc
+
+
+def linux_dependencies(path):
+    # Preserve the Linux exemption list, including non-system libraries in /usr/lib.
+    system = re.compile(r"^(linux-vdso|ld-linux|lib(c|m|pthread|dl|rt|gcc_s|stdc\+\+|resolv|util)\.)")
+    output = inventory_output(["ldd", str(path)])
+    if "not found" in output:
+        raise RuntimeError(output)
+    dependencies = []
+    for line in output.splitlines():
+        line = line.strip()
+        if not line or system.match(Path(line.split()[0]).name):
+            continue
+        # Strip the trailing load address, not whitespace inside a library path.
+        target = line.split("=>", 1)[-1].strip()
+        target = re.sub(r"\s+\(0x[0-9a-fA-F]+\)\s*$", "", target)
+        if Path(target).is_absolute():
+            dependencies.append(Path(target))
+        elif line != "statically linked":
+            raise RuntimeError(f"Cannot resolve runtime dependency of {path}: {line}")
+    if not output.strip():
+        raise RuntimeError(f"Empty ldd inventory for {path}")
+    return dependencies
+
+
+def macos_expand(name, loader):
+    if name == "@loader_path" or name.startswith("@loader_path/"):
+        return loader.parent / name[len("@loader_path"):].lstrip("/")
+    if name == "@executable_path" or name.startswith("@executable_path/"):
+        return Path(sys.executable).resolve().parent / name[len("@executable_path"):].lstrip("/")
+    return Path(name)
+
+
+def macos_rpaths(path, inherited):
+    output = inventory_output(["otool", "-l", str(path)])
+    names = re.findall(r"cmd LC_RPATH\s+cmdsize \d+\s+path (.*?) \(offset \d+\)", output)
+    return [macos_expand(name, path) for name in names] + list(inherited)
+
+
+def macos_dependencies(path, rpaths):
+    output = inventory_output(["otool", "-L", str(path)])
+    lines = output.splitlines()
+    if not lines or not lines[0].endswith(":"):
+        raise RuntimeError(f"Invalid otool inventory for {path}: {output}")
+    dependencies = []
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        name, separator, _ = line.strip().partition(" (compatibility version ")
+        if not separator:
+            raise RuntimeError(f"Cannot resolve runtime dependency of {path}: {line}")
+        # These are macOS-provided libraries, often present only in the dyld cache.
+        if name.startswith(("/usr/lib/", "/System/Library/")):
+            continue
+        candidates = ([base / name[len("@rpath/"):] for base in rpaths]
+                      if name.startswith("@rpath/") else [macos_expand(name, path)])
+        resolved = next((p for p in candidates if p.is_absolute() and p.is_file()), None)
+        if resolved is None:
+            raise RuntimeError(f"Cannot resolve runtime dependency {name} of {path}; rpaths={rpaths}")
+        dependencies.append(resolved)
+    return dependencies
+
+
+def windows_dependencies(path, search_dirs):
+    output = inventory_output(["dumpbin", "/DEPENDENTS", str(path)])
+    if "Image has the following" not in output and "Summary" not in output:
+        raise RuntimeError(f"Invalid dumpbin inventory for {path}: {output}")
+    dependencies = []
+    for name in re.findall(r"^[ \t]+([^\\/\r\n]+\.dll)[ \t]*$", output, re.I | re.M):
+        name = name.strip()
+        # Windows API sets are virtual DLLs; compiler runtimes match Linux's exemption.
+        if re.match(r"^(?:api-ms-win-|ext-ms-win-|(?:vcruntime\d+[^.]*|msvcp\d+[^.]*|concrt\d+|ucrtbase)\.dll$)", name, re.I):
+            continue
+        resolved = None
+        for directory in [path.parent, *search_dirs]:
+            if not directory.is_dir():
+                continue
+            # Explicit case folding also lets the Windows contract run on Unix hosts.
+            resolved = next((p for p in directory.iterdir() if p.name.casefold() == name.casefold() and p.is_file()), None)
+            if resolved is not None:
+                break
+        if resolved is None:
+            raise RuntimeError(f"Cannot resolve runtime dependency {name} of {path}; use the MSVC developer prompt and DLL PATH")
+        system_root = os.environ.get("SystemRoot", os.environ.get("WINDIR"))
+        if system_root and any(resolved.resolve().is_relative_to((Path(system_root) / part).resolve())
+                               for part in ("System32", "SysWOW64", "WinSxS")):
+            continue
+        dependencies.append(resolved)
+    return dependencies
 
 
 def runtime_manifest(extension, plugins):
-    # Exempt only the OS/compiler C/C++ runtime. A library under /usr/lib can
-    # still be a deployment dependency (OpenVINO, TBB, libpostal, ...).
-    system = re.compile(r"^(linux-vdso|ld-linux|lib(c|m|pthread|dl|rt|gcc_s|stdc\+\+|resolv|util)\.)")
-    seen, pending, files = set(), [str(extension), *plugins], []
+    extension = Path(extension).resolve()
+    if sys.platform not in ("linux", "darwin", "win32"):
+        raise RuntimeError(f"Unsupported runtime inventory platform: {sys.platform}")
+    root_rpaths = macos_rpaths(extension, []) if sys.platform == "darwin" else []
+    search_dirs = [extension.parent, *(Path(p).parent for p in plugins), Path(sys.executable).parent]
+    if sys.platform == "win32":
+        system_root = os.environ.get("SystemRoot", os.environ.get("WINDIR"))
+        if system_root:
+            search_dirs.append(Path(system_root) / "System32")
+        search_dirs.extend(Path(p.strip('"')) for p in os.environ.get("PATH", "").split(";") if p)
+    seen, pending, files = set(), [(p, root_rpaths) for p in [extension, *plugins]], []
     while pending:
-        path = Path(pending.pop()).resolve()
+        name, inherited = pending.pop()
+        path = Path(name).resolve()
         if path in seen:
             continue
         seen.add(path)
         files.append(dict(path=str(path), bytes=path.stat().st_size, sha256=sha256(path)))
-        proc = subprocess.run(["ldd", str(path)], capture_output=True, text=True, check=True)
-        if "not found" in proc.stdout:
-            raise RuntimeError(proc.stdout)
-        for line in proc.stdout.splitlines():
-            name = Path(line.strip().split()[0]).name
-            if system.match(name):
-                continue
-            match = re.search(r"(?:=>\s+)?(/\S+)", line)
-            if match:
-                pending.append(match[1])
+        rpaths = inherited
+        if sys.platform == "linux":
+            dependencies = linux_dependencies(path)
+        elif sys.platform == "darwin":
+            rpaths = macos_rpaths(path, inherited)
+            dependencies = macos_dependencies(path, rpaths)
+        else:
+            dependencies = windows_dependencies(path, search_dirs)
+        pending.extend((p, rpaths) for p in dependencies)
     return files
 
 
@@ -158,7 +311,7 @@ def main(args):
         print(f"{args.model}: {phase}, threads={threads}", flush=True)
         with path.with_suffix(".log").open("w") as log:
             subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         measurements.append(data)
         return data
 
@@ -207,7 +360,8 @@ def main(args):
                        runtime_bytes=sum(f["bytes"] for f in libraries), runtime_files=libraries),
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+    args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                        encoding="utf-8", newline="\n")
     print(f"Wrote {args.out}; raw predictions and measurement logs: {work}", flush=True)
 
 

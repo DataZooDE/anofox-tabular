@@ -22,8 +22,9 @@ uv run --project bench/ner bench/ner/run.py --model bert-multi --backend-label g
 Repeat for `distilbert-en` and `distilbert-multi`. `--quick` selects 20 sentences per
 dataset/language, 20 latency samples, and 100 PII rows. Quick and full results cannot be
 compared by the gates. Dependencies are locked in this directory's independent uv project.
-The runner currently collects Linux `ldd` and `resource.getrusage` measurements; the gate
-reader accepts the same JSON schema from another platform's collector.
+The runner writes the same version-1 JSON schema on Linux, macOS arm64 and Windows
+x64 (MSVC). Missing RSS measurements, inventory tools or non-system dependencies
+abort the run rather than publishing zero or an incomplete footprint.
 
 First provision the verified format-2 payload through the extension using
 `anofox_ner_model_base_url` (a local `file://` mirror is supported). The cache is
@@ -38,6 +39,47 @@ All corpora, temporary downloads, raw predictions, worker JSONs and logs live un
 its cache directory. Each worker writes its own log there; an error aborts the run instead
 of publishing a partial baseline. Telemetry and automatic model download are disabled.
 Missing models must be provisioned before running; the runner never deletes the model cache.
+
+### Windows and macOS
+
+Use a native Python installation matching the extension architecture and DuckDB version
+(the locked project uses DuckDB 2.0.1). Install `uv`, build the extension, and provision
+the format-2 model cache first. The filename is `anofox_tabular.duckdb_extension` on
+every OS. If a multi-configuration MSVC build puts it under `Release`, adjust
+`ANOFOX_EXT_PATH` accordingly. Keep dependency DLLs next to the extension or on `PATH`.
+
+Windows x64, from the repository root in an **x64 Native Tools Command Prompt for VS**
+(`cmd.exe`; `dumpbin` must be on `PATH`):
+
+```bat
+set "ANOFOX_EXT_PATH=%CD%\build\release\extension\anofox_tabular\anofox_tabular.duckdb_extension"
+set "UV_CACHE_DIR=%USERPROFILE%\.cache\anofox-ner-bench\uv"
+uv run --project bench/ner pytest bench/ner/test_platform.py
+uv run --project bench/ner bench/ner/run.py --model bert-multi --backend-label ggml --out build/ner-bench/windows-bert-multi.json
+```
+
+macOS arm64, from the repository root with Xcode Command Line Tools (`otool`) installed:
+
+```bash
+export ANOFOX_EXT_PATH="$PWD/build/release/extension/anofox_tabular/anofox_tabular.duckdb_extension"
+export UV_CACHE_DIR="$HOME/.cache/anofox-ner-bench/uv"
+uv run --project bench/ner pytest bench/ner/test_platform.py
+uv run --project bench/ner bench/ner/run.py --model bert-multi --backend-label ggml --out build/ner-bench/macos-bert-multi.json
+```
+
+Append `--quick` for a smoke run; omit it when comparing with the committed full Linux
+baseline and fp32 reference. For Windows, gate the full result with the following command
+(on macOS, substitute `macos-bert-multi.json` for `windows-bert-multi.json`):
+
+```text
+uv run --project bench/ner bench/ner/gates.py --baseline bench/ner/results/baseline_openvino_bert-multi.json --reference bench/ner/results/reference_fp32_bert-multi.json --candidate build/ner-bench/windows-bert-multi.json --platform-mode cross
+```
+
+As with Linux candidates, a new prediction hash needs hash-bound fp32 agreement evidence
+before the full gate can pass; see **Produce original fp32 references** below. Use a copy
+of the reference and `reference_fp32.py --reuse` when adding evidence for a new candidate.
+The platform run itself never edits committed baselines or references. Repeat with the
+other model names and their matching baseline/reference files.
 
 ## Corpus and SQL contract
 
@@ -81,12 +123,12 @@ bytes. MB in reports means 1,000,000 bytes.
 | `performance.one/all.p50_ms`, `p95_ms` | Nearest-rank warm single-text SQL latency on 200 evenly spaced corpus sentences, separate fresh worker per thread configuration. Individual timings are retained. |
 | `cold.seconds` | Fresh-process connection setup, extension LOAD, configuration and first `pii_detect` inference. Python imports and process launch are excluded. This is process-cold, **not** a flushed OS page-cache measurement. |
 | `pii.seconds` | Warm `pii_scan_table('pii_workload', 'email,note')` on a committed, seeded 10,000-row table of unique emails and multilingual notes combining people, companies and cities. Table creation is excluded. The default PII types are enabled; all rows must be scanned. |
-| `resources.peak_rss_bytes` | Maximum process high-water RSS across six fresh workers (cold, throughput × 2, latency × 2, PII). Worker-specific peaks are retained. Includes Python, DuckDB, corpus, model, and result materialization. |
+| `resources.peak_rss_bytes` | Maximum process high-water RSS across six fresh workers (cold, throughput × 2, latency × 2, PII). Each worker measures itself: `getrusage(RUSAGE_SELF).ru_maxrss` × 1024 on Linux, unchanged bytes on macOS, and Windows `PeakWorkingSetSize` in bytes through psutil's `peak_wset`. Worker-specific peaks are retained. Includes Python, DuckDB, corpus, model, and result materialization. |
 | `resources.download_bytes` | Required initial model payload: exact cached sizes of `model_quantized.onnx` + `tokenizer.json` for OpenVINO, or `model.q8_0.safetensors` + `vocab.txt` + `config.json` for ggml. No redownload or HEAD estimate. `downloaded_this_run_bytes` is zero. Excludes HTTP overhead, corpora and PyTorch reference weights. |
 | `resources.disk_bytes` | Sum of regular files in the model directory (logical lengths, not allocated filesystem blocks). File hashes/sizes are retained. |
-| `resources.runtime_bytes` | Extension binary plus recursively resolved non-system `ldd` libraries, including dynamically loaded OpenVINO/TBB plugins discovered after inference. Canonical paths are deduplicated and checksummed. |
+| `resources.runtime_bytes` | Extension binary plus recursively resolved non-system libraries (`ldd` on Linux, `otool -L` / `-l` on macOS, `dumpbin /DEPENDENTS` on Windows), including dynamically loaded OpenVINO/TBB plugins discovered after inference. Canonical paths are deduplicated and checksummed. |
 | `raw_predictions.sha256` | SHA-256 of deterministic gzip JSONL: sentence id, corpus, language, text, gold, predictions with unrounded confidence. Raw files stay in the run cache. Both thread modes must produce the same reference hash. |
-| `machine` | CPU, available/logical/physical cores, RAM, OS, Python/DuckDB/extension versions, checkout git SHA, `src` tree SHA, harness file hashes, relevant runtime environment. System load averages are recorded alongside each measurement. |
+| `machine` | CPU, available/logical/physical cores, RAM, OS, Python/DuckDB/extension versions, checkout git SHA, `src` tree SHA, harness file hashes, relevant runtime environment. System load averages are recorded alongside each measurement (`os.getloadavg` on Unix, psutil's emulation on Windows, which reports zero during its first five seconds). |
 | `protocol` | Comparable corpus checksum, sample sizes, seed, cache/confidence settings and offset convention. Gates reject mismatched protocols. |
 
 Single-text latency disables the NER cache (`anofox_ner_cache_size=0`). Cold load,
@@ -111,10 +153,16 @@ successful native batch (windows, not input texts).
 A small corpus may occupy one DuckDB row group and use fewer query workers than requested.
 The all-thread number therefore does not imply linear parallel scaling.
 
-The runtime size collector exempts only the loader and OS/compiler C/C++ runtime
+On Linux the runtime size collector exempts only the loader and OS/compiler C/C++ runtime
 (`libc`, `libm`, `libpthread`, `libdl`, `librt`, `libgcc_s`, `libstdc++`, `libresolv`,
 `libutil`). Other dependencies count even under `/usr/lib`. Statically linked inference libraries
 are already counted in the extension. Python and the DuckDB host binary are excluded.
+macOS exempts `/usr/lib` and `/System/Library` (including dyld shared-cache images),
+and resolves `@rpath`, `@loader_path` and `@executable_path`; Homebrew libraries count.
+Windows exempts API-set DLLs, the MSVC/UCRT compiler runtime, and DLLs resolved under
+the Windows `System32`, `SysWOW64` or `WinSxS` directories. Other DLLs count, including
+delay-load dependencies. Runtime-loaded inference plugins come from process memory
+maps on Linux/Windows and dyld's image list on macOS.
 
 These are single-run baseline observations, not statistical confidence bounds. The speed
 gates have no noise allowance by design; rerun on matched idle hardware before drawing
@@ -131,8 +179,8 @@ and exact entity scoring as `run.py`, with one DuckDB thread and the default 10,
 NER cache. It requires `backend = 'ggml'`, `LOADED`, and a PERSON (`NAME`) detection
 above confidence 0.5 before scoring. Provision models with the SQL tests first.
 
-This is one accuracy pass per model, without latency, PII throughput, RSS or Linux
-`ldd` collection. It uses the **full** committed reference corpus (500 sentences per
+This is one accuracy pass per model, without latency, PII throughput, RSS or runtime
+library collection. It uses the **full** committed reference corpus (500 sentences per
 WikiANN language, plus the full CoNLL test split for distilbert-en). A smaller sample
 cannot be compared to the full reference's aggregate F1. No PyTorch inference is
 needed in CI; the original Linux fp32 reference JSONs are committed.
