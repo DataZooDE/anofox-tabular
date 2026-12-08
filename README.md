@@ -91,6 +91,10 @@ to a `file://` mirror for offline provisioning; see [NER configuration](docs/ref
 The default Hugging Face model repository is pending publication; use the local exported artifacts
 until it is available. `anofox_ner_status()` reports `backend = 'ggml'` and
 `max_batch_size`, the largest successfully executed native batch in windows (at most 32).
+NER shares weights across a bounded executor pool. Its total active native threads
+never exceed DuckDB's `threads` setting or the available physical cores;
+`SET threads=1` uses one native thread. Large batches can use multiple executors,
+and concurrent callers can combine partial batches.
 
 ### Python
 

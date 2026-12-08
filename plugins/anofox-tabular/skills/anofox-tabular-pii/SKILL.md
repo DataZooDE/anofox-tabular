@@ -371,7 +371,10 @@ SELECT onnx_available, model_status, status_message FROM anofox_ner_status();
 | `distilbert-multi` | as bert-multi | PER, ORG, LOC | 124 MB |
 | `distilbert-en` | English only | PER, ORG, LOC, MISC | 66 MB |
 
-- `backend` is `ggml`; `AUTO` and `CPU` run on CPU with physical-core threads.
+- `backend` is `ggml`; `AUTO` and `CPU` run on CPU. Total active native threads
+  across the shared-weight executor pool are bounded by DuckDB `threads` and
+  available physical cores. `SET threads=1` means one native thread. Large batches
+  split across executors; concurrent callers can combine partial batches.
   Legacy GPU/NPU/indexed/list device settings remain accepted at SET but fail on load with
   `ggml backend: device '<value>' is not supported; use AUTO or CPU`.
 - `max_batch_size` is the largest successful native batch in this process (windows,
@@ -389,7 +392,7 @@ SELECT onnx_available, model_status, status_message FROM anofox_ner_status();
 - Models are cased: lower-case names (`klaus fischer`) are not found. NER < 0.7 never reported.
   Pattern matches win over overlapping NER spans; NER spans widen to whole words; bare ISO
   country/currency codes (`DE`, `EUR`) are dropped.
-- Cost: one serial CPU forward pass per distinct text/window (LRU cache `anofox_ner_cache_size`). Values with no
+- Cost: batched CPU inference per distinct text/window (LRU cache `anofox_ner_cache_size`). Values with no
   word, or whose letters all lie inside pattern matches, skip the model. Long texts are windowed
   (256 tokens, 64 overlap). For large scans, restrict `anofox_pii_enabled_types` to pattern
   types so no inference runs.

@@ -4,6 +4,7 @@
 // Packed tensor validation follows tools/export_ner/lower_check/main.cpp, format v2.
 #include "anofox_ner_ggml.hpp"
 #include "anofox_ner.hpp"
+#include "anofox_ner_profile.hpp"
 #include "anofox_trace.hpp"
 #include "ner_bundled_resources.hpp"
 #include "anofox_ggml_adapter/ggml_lower.hpp"
@@ -13,6 +14,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <condition_variable>
+#include <list>
+#include <future>
+#include <thread>
+#include <atomic>
 #include <filesystem>
 #include <limits>
 #include <stdexcept>
@@ -138,9 +144,174 @@ struct NERGgmlModel::Impl {
     Doc mapping;
     size_t dataOffset = 0;
     ::anofox::onnxread::Graph graph;
-    std::unique_ptr<::anofox::ggml_adapter::GgmlExecutor> executor;
+    using Executor = ::anofox::ggml_adapter::GgmlExecutor;
+    struct Job {
+        std::vector<int64_t> ids;
+        std::vector<size_t> lengths;
+        size_t tokens, labels;
+        bool tokenTypes;
+        std::promise<std::vector<float>> promise;
+        std::chrono::steady_clock::time_point submitted = std::chrono::steady_clock::now();
+    };
+    // Admission epochs prevent settings changes from mixing thread budgets.
+    // Every admitted caller releases its lease after its queued work completes.
+    std::mutex admissionMutex, queueMutex;
+    std::condition_variable admissionChanged, queueChanged;
+    size_t callers = 0;
+    int budget = 0, intraThreads = 1;
+    std::atomic<int> executionThreads {0}, activeThreads {0}, peakThreads {0};
+    bool stopping = false;
+    std::unique_ptr<Executor> weightsOwner;
+    std::vector<std::unique_ptr<Executor>> executors;
+    std::vector<std::thread> workers;
+    std::list<std::shared_ptr<Job>> queue;
+    std::function<void(size_t)> recordBatch;
 
-    Impl(const std::string &model, const std::string &path) : weights(path) {
+    ~Impl() { Stop(); }
+
+    void Stop() {
+        {
+            std::lock_guard<std::mutex> lock(queueMutex);
+            stopping = true;
+        }
+        queueChanged.notify_all();
+        for (auto &worker : workers) worker.join();
+        workers.clear();
+        executors.clear();
+    }
+
+    void Configure(int requested) {
+        if (budget == requested) return;
+        Stop(); // no admitted callers; old workers finish before the new budget starts
+        budget = requested;
+        intraThreads = budget >= 8 ? 2 : 1;
+        const int slots = (std::min)(4, budget / intraThreads);
+        stopping = false;
+        peakThreads = 0;
+        executionThreads = slots * intraThreads;
+        try {
+            for (int i = 0; i < slots; ++i) executors.push_back(weightsOwner->Fork(intraThreads));
+            for (int i = 0; i < slots; ++i) workers.emplace_back([this, i] { Work(*executors[i]); });
+        } catch (...) {
+            Stop();
+            budget = 0;
+            throw;
+        }
+        AnofoxTrace(AnofoxLogLevel::Debug, "ner: execution budget=" + std::to_string(budget) +
+                    " executors=" + std::to_string(slots) + " threads_each=" + std::to_string(intraThreads));
+    }
+
+    size_t BatchLimit(size_t tokens) const {
+        // Divide both the window and token budgets, so even a short full batch
+        // exposes work to every executor without expanding activation memory.
+        return (std::min)(size_t(32) / executors.size(), size_t(1024) / executors.size() / tokens);
+    }
+
+    void Work(Executor &executor) {
+        for (;;) {
+            std::list<std::shared_ptr<Job>> jobs;
+            size_t rows = 0;
+            {
+                std::unique_lock<std::mutex> lock(queueMutex);
+                queueChanged.wait(lock, [&] { return stopping || !queue.empty(); });
+                if (queue.empty()) return;
+                const auto first = queue.front();
+                const auto limit = BatchLimit(first->tokens);
+                // A short bounded dwell lets independent callers fill a partial
+                // batch; full batches and one-executor queries run immediately.
+                if (!stopping && executors.size() > 1 && first->lengths.size() < limit) {
+                    queueChanged.wait_until(lock, first->submitted + std::chrono::microseconds(500), [&] {
+                        size_t available = 0;
+                        for (const auto &job : queue) {
+                            if (job->tokens == first->tokens && job->labels == first->labels && job->tokenTypes == first->tokenTypes)
+                                available += job->lengths.size();
+                        }
+                        return stopping || available >= limit;
+                    });
+                    // Another worker may have consumed this queue while we waited.
+                    if (queue.empty()) continue;
+                    if (queue.front() != first) continue;
+                }
+                for (auto it = queue.begin(); it != queue.end();) {
+                    const auto &job = *it;
+                    if (job->tokens == first->tokens && job->labels == first->labels &&
+                        job->tokenTypes == first->tokenTypes && rows + job->lengths.size() <= limit) {
+                        rows += job->lengths.size();
+                        const auto selected = it++;
+                        jobs.splice(jobs.end(), queue, selected);
+                    } else ++it;
+                }
+            }
+            const auto start = NERProfileEnabled() ? NERProfileMicros() : 0;
+            const int active = activeThreads.fetch_add(intraThreads) + intraThreads;
+            auto peak = peakThreads.load();
+            while (peak < active && !peakThreads.compare_exchange_weak(peak, active)) {}
+            try {
+                const auto &first = *jobs.front();
+                using namespace ::anofox::ggml_adapter;
+                HostTensors inputs;
+                const std::vector<int64_t> shape {static_cast<int64_t>(rows), static_cast<int64_t>(first.tokens)};
+                auto &ids = inputs["input_ids"];
+                auto &mask = inputs["attention_mask"];
+                ids.shape = mask.shape = shape;
+                ids.data.reserve(rows * first.tokens);
+                mask.data.reserve(rows * first.tokens);
+                size_t valid = 0;
+                for (const auto &job : jobs) {
+                    // Vocabulary IDs (<2^24) and binary masks are exactly representable.
+                    // HostTensors binds runtime data; int_inputs would fold values and recompile.
+                    for (auto id : job->ids) {
+                        if (id < 0 || id >= (1 << 24)) throw std::runtime_error("Invalid NER token ID");
+                        ids.data.push_back(static_cast<float>(id));
+                    }
+                    for (auto length : job->lengths) {
+                        mask.data.insert(mask.data.end(), length, 1.0f);
+                        mask.data.insert(mask.data.end(), first.tokens - length, 0.0f);
+                        valid += length;
+                    }
+                }
+                if (first.tokenTypes) inputs["token_type_ids"] = {shape, std::vector<float>(rows * first.tokens, 0.0f)};
+                const auto before = NERProfileEnabled() ? executor.CompileCount() : 0;
+                auto outputs = executor.Run(inputs, {});
+                auto &logits = outputs.at("logits");
+                if (logits.shape != std::vector<int64_t>{static_cast<int64_t>(rows), static_cast<int64_t>(first.tokens),
+                                                       static_cast<int64_t>(first.labels)} ||
+                    logits.data.size() != rows * first.tokens * first.labels ||
+                    !std::all_of(logits.data.begin(), logits.data.end(), [](float v) { return std::isfinite(v); }))
+                    throw std::runtime_error("Invalid ggml NER logits");
+                if (recordBatch) recordBatch(rows);
+                if (NERProfileEnabled()) {
+                    const auto end = NERProfileMicros();
+                    const auto submitted = std::chrono::duration_cast<std::chrono::microseconds>(first.submitted.time_since_epoch()).count();
+                    std::fprintf(stderr, "anofox_ner_profile {\"event\":\"executor\",\"worker\":%zu,"
+                                 "\"start_us\":%lld,\"wait_us\":%lld,\"execute_us\":%lld,"
+                                 "\"batch\":%zu,\"tokens\":%zu,\"valid_tokens\":%zu,\"threads\":%d,\"compiles\":%zu,"
+                                 "\"budget\":%d,\"active_threads\":%d,\"batch_limit\":%zu}\n",
+                                 NERProfileWorker(), static_cast<long long>(submitted), static_cast<long long>(start - submitted),
+                                 static_cast<long long>(end - start), rows, first.tokens, valid, intraThreads,
+                                 executor.CompileCount() - before, budget, active, BatchLimit(first.tokens));
+                }
+                size_t offset = 0;
+                std::vector<std::vector<float>> parts;
+                parts.reserve(jobs.size());
+                for (const auto &job : jobs) {
+                    const auto count = job->lengths.size() * job->tokens * job->labels;
+                    parts.emplace_back(logits.data.begin() + offset, logits.data.begin() + offset + count);
+                    offset += count;
+                }
+                // Finish allocating before fulfilling any promise, so an allocation
+                // failure can be delivered to every member of the combined batch.
+                size_t part = 0;
+                for (const auto &job : jobs) job->promise.set_value(std::move(parts[part++]));
+            } catch (...) {
+                for (const auto &job : jobs) job->promise.set_exception(std::current_exception());
+            }
+            activeThreads.fetch_sub(intraThreads);
+        }
+    }
+
+    Impl(const std::string &model, const std::string &path, std::function<void(size_t)> observer)
+        : weights(path), recordBatch(std::move(observer)) {
         const uint16_t endian = 1;
         if (*reinterpret_cast<const uint8_t *>(&endian) != 1) throw std::runtime_error("NER requires little-endian weights");
         uint64_t headerSize = 0;
@@ -178,16 +349,18 @@ struct NERGgmlModel::Impl {
             if (ranges[i].first < ranges[i - 1].second) throw std::runtime_error("Overlapping NER weight ranges");
         }
         ::anofox::ggml_adapter::GgmlExecutorConfig config;
-        config.threads = ::anofox::ggml_adapter::PhysicalCpuCores();
+        config.threads = 1; // weight owner never executes; siblings own bounded native pools
         config.batch_invariant = true;
+        config.cache_entries = 8; // six token buckets plus bounded partial-batch shapes; one arena per executor
         config.weight_type = ::anofox::ggml_adapter::WeightType::Q8_0;
         config.gather_weight_type = ::anofox::ggml_adapter::WeightType::F32;
         config.weights = [this](const std::string &name, const std::vector<int64_t> &dims) { return Lookup(name, dims); };
-        executor = std::make_unique<::anofox::ggml_adapter::GgmlExecutor>(graph, config);
-        executor->PreloadWeights();
+        weightsOwner = std::make_unique<Executor>(graph, config);
+        weightsOwner->PreloadWeights();
         AnofoxTrace(AnofoxLogLevel::Info, "ner: ggml loaded " + model + " with " + std::to_string(config.threads) +
-                    " physical-core threads, packed q8_0/q6_K weights (" +
-                    std::to_string(executor->ResidentWeightBytes()) + " bytes)");
+                    " weight-owner thread, shared packed q8_0/q6_K weights (" +
+                    std::to_string(weightsOwner->ResidentWeightBytes()) + " bytes)");
+        Configure(NERInterruptScope::ThreadBudget());
     }
 
     ::anofox::ggml_adapter::ExternalWeight Lookup(const std::string &name, const std::vector<int64_t> &dims) const {
@@ -243,9 +416,25 @@ struct NERGgmlModel::Impl {
     }
 };
 
-NERGgmlModel::NERGgmlModel(const std::string &model, const std::string &weights)
-    : impl_(std::make_unique<Impl>(model, weights)) {}
+NERGgmlModel::NERGgmlModel(const std::string &model, const std::string &weights,
+                         std::function<void(size_t)> recordBatch)
+    : impl_(std::make_unique<Impl>(model, weights, std::move(recordBatch))) {}
 NERGgmlModel::~NERGgmlModel() = default;
+
+int NERGgmlModel::ExecutionThreadCount() const {
+    return impl_->executionThreads.load();
+}
+
+int NERGgmlModel::PeakExecutionThreadCount() const {
+    return impl_->peakThreads.load();
+}
+
+size_t NERGgmlModel::CompileCount() const {
+    std::lock_guard<std::mutex> lock(impl_->admissionMutex);
+    size_t count = 0;
+    for (const auto &executor : impl_->executors) count += executor->CompileCount();
+    return count;
+}
 
 std::vector<float> NERGgmlModel::Run(const std::vector<int64_t> &ids, bool tokenTypes, size_t labels) {
     return RunBatch(ids, {ids.size()}, ids.size(), tokenTypes, labels);
@@ -260,32 +449,60 @@ std::vector<float> NERGgmlModel::RunBatch(const std::vector<int64_t> &ids, const
         ids.size() != batch * tokens) {
         throw std::runtime_error("Invalid ggml NER batch dimensions");
     }
-    GgmlRunOptions options;
-    const std::vector<int64_t> shape = {static_cast<int64_t>(batch), static_cast<int64_t>(tokens)};
-    options.int_inputs["input_ids"] = {shape, ids};
-    std::vector<int64_t> mask(ids.size(), 0);
-    for (size_t row = 0; row < batch; ++row) {
-        if (lengths[row] < 2 || lengths[row] > tokens) {
-            throw std::runtime_error("Invalid ggml NER sequence length");
+    for (auto length : lengths) {
+        if (length < 2 || length > tokens) throw std::runtime_error("Invalid ggml NER sequence length");
+    }
+    {
+        std::unique_lock<std::mutex> lock(impl_->admissionMutex);
+        const auto requested = NERInterruptScope::ThreadBudget();
+        while (impl_->callers && impl_->budget != requested) {
+            impl_->admissionChanged.wait_for(lock, std::chrono::milliseconds(10));
+            NERInterruptScope::Check();
         }
-        std::fill_n(mask.begin() + row * tokens, lengths[row], 1);
+        impl_->Configure(requested);
+        ++impl_->callers;
     }
-    options.int_inputs["attention_mask"] = {shape, std::move(mask)};
-    if (tokenTypes) options.int_inputs["token_type_ids"] = {shape, std::vector<int64_t>(ids.size(), 0)};
-    // One shared executor serializes compilation, the shape cache, activation
-    // arena and execution. Callers own inputs and returned buffers; no worker
-    // gets its own weight copy or activation arena. Physical-core threads are
-    // used inside the executor, without nested parallel model sessions.
-    auto outputs = impl_->executor->Run({}, options);
+    struct Lease {
+        Impl &impl;
+        ~Lease() {
+            std::lock_guard<std::mutex> lock(impl.admissionMutex);
+            --impl.callers;
+            impl.admissionChanged.notify_all();
+        }
+    } lease {*impl_};
+    std::vector<std::future<std::vector<float>>> results;
+    std::list<std::shared_ptr<Impl::Job>> submitted;
+    const auto limit = impl_->BatchLimit(tokens);
+    for (size_t row = 0; row < batch; row += limit) {
+        const auto end = (std::min)(batch, row + limit);
+        auto job = std::make_shared<Impl::Job>();
+        job->ids.assign(ids.begin() + row * tokens, ids.begin() + end * tokens);
+        job->lengths.assign(lengths.begin() + row, lengths.begin() + end);
+        job->tokens = tokens;
+        job->labels = labels;
+        job->tokenTypes = tokenTypes;
+        results.push_back(job->promise.get_future());
+        submitted.push_back(std::move(job));
+    }
+    {
+        std::lock_guard<std::mutex> lock(impl_->queueMutex);
+        // All potentially throwing allocations precede publication of any job.
+        impl_->queue.splice(impl_->queue.end(), submitted);
+    }
+    impl_->queueChanged.notify_all();
+    std::vector<float> logits;
+    std::exception_ptr error;
+    // Drain every submitted job before releasing the configuration lease, even
+    // on failure. No worker holds caller buffers or a DuckDB client context.
+    for (auto &result : results) {
+        try {
+            auto part = result.get();
+            logits.insert(logits.end(), part.begin(), part.end());
+        } catch (...) { error = std::current_exception(); }
+    }
     NERInterruptScope::Check();
-    auto &logits = outputs.at("logits");
-    if (logits.shape != std::vector<int64_t>{static_cast<int64_t>(batch), static_cast<int64_t>(tokens),
-                                           static_cast<int64_t>(labels)} ||
-        logits.data.size() != batch * tokens * labels ||
-        !std::all_of(logits.data.begin(), logits.data.end(), [](float v) { return std::isfinite(v); })) {
-        throw std::runtime_error("Invalid ggml NER logits");
-    }
-    return std::move(logits.data);
+    if (error) std::rethrow_exception(error);
+    return logits;
 }
 
 } // namespace anofox

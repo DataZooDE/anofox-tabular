@@ -1,0 +1,338 @@
+[
+  {
+    "model": "distilbert-en",
+    "candidate": "bench/ner/results/thread_scaling_stage2_distilbert-en.json",
+    "criteria": "existing correctness and fidelity; OpenVINO RSS x1.10; same-platform per-language accuracy; historical throughput report only",
+    "rows": [
+      {
+        "metric": "accuracy.overall.f1",
+        "baseline": 0.8520256530580322,
+        "candidate": 0.8515052253938543,
+        "limit": 0.8510256530580322,
+        "reference": 0.851395602682052,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "fidelity.overall.f1",
+        "baseline": 0.9796779740503361,
+        "candidate": 0.9975058456742011,
+        "limit": 0.9796779740503361,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "resources.peak_rss_bytes",
+        "baseline": 1333121024,
+        "candidate": 393670656,
+        "limit": 1466433126.4,
+        "rule": "<=",
+        "pass": true
+      },
+      {
+        "metric": "performance.one.texts_per_second",
+        "baseline": 83.19542513564807,
+        "candidate": 20.474458593248134,
+        "limit": 83.19542513564807,
+        "rule": "report",
+        "pass": true
+      },
+      {
+        "metric": "performance.all.texts_per_second",
+        "baseline": 84.29429911374166,
+        "candidate": 80.575664369009,
+        "limit": 84.29429911374166,
+        "rule": "report",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.en.f1",
+        "baseline": 0.8520256530580322,
+        "candidate": 0.8515052253938543,
+        "limit": 0.8420256530580322,
+        "reference": 0.851395602682052,
+        "rule": ">=",
+        "pass": true
+      }
+    ],
+    "passes": true
+  },
+  {
+    "model": "distilbert-multi",
+    "candidate": "bench/ner/results/thread_scaling_stage2_distilbert-multi.json",
+    "criteria": "existing correctness and fidelity; OpenVINO RSS x1.10; same-platform per-language accuracy; historical throughput report only",
+    "rows": [
+      {
+        "metric": "accuracy.overall.f1",
+        "baseline": 0.5663731516863266,
+        "candidate": 0.5722093408413382,
+        "limit": 0.5709963567111037,
+        "reference": 0.5719963567111037,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "fidelity.overall.f1",
+        "baseline": 0.9400379849868862,
+        "candidate": 0.9905362776025236,
+        "limit": 0.9400379849868862,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "resources.peak_rss_bytes",
+        "baseline": 1553149952,
+        "candidate": 607121408,
+        "limit": 1708464947.2,
+        "rule": "<=",
+        "pass": true
+      },
+      {
+        "metric": "performance.one.texts_per_second",
+        "baseline": 20.9351955738066,
+        "candidate": 30.665274595925652,
+        "limit": 20.9351955738066,
+        "rule": "report",
+        "pass": true
+      },
+      {
+        "metric": "performance.all.texts_per_second",
+        "baseline": 23.066910141497793,
+        "candidate": 203.36965686722618,
+        "limit": 23.066910141497793,
+        "rule": "report",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.ar.f1",
+        "baseline": 0.31379962192816635,
+        "candidate": 0.31569173630454966,
+        "limit": 0.3081395348837209,
+        "reference": 0.31813953488372093,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.de.f1",
+        "baseline": 0.7098283931357254,
+        "candidate": 0.7072599531615925,
+        "limit": 0.6998283931357254,
+        "reference": 0.7071651090342679,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.en.f1",
+        "baseline": 0.5955435516542876,
+        "candidate": 0.5985104942450914,
+        "limit": 0.5877011494252874,
+        "reference": 0.5977011494252874,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.es.f1",
+        "baseline": 0.6413502109704642,
+        "candidate": 0.6655433866891323,
+        "limit": 0.6544295302013423,
+        "reference": 0.6644295302013423,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.fr.f1",
+        "baseline": 0.6011816838995568,
+        "candidate": 0.6060606060606061,
+        "limit": 0.5944444444444444,
+        "reference": 0.6044444444444445,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.it.f1",
+        "baseline": 0.6290322580645161,
+        "candidate": 0.6254019292604501,
+        "limit": 0.6190322580645161,
+        "reference": 0.6259050683829445,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.lv.f1",
+        "baseline": 0.5783132530120482,
+        "candidate": 0.5755395683453237,
+        "limit": 0.5683132530120482,
+        "reference": 0.5769230769230769,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.nl.f1",
+        "baseline": 0.6761194029850747,
+        "candidate": 0.6860119047619048,
+        "limit": 0.6789880952380952,
+        "reference": 0.6889880952380952,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.pt.f1",
+        "baseline": 0.5746753246753247,
+        "candidate": 0.6,
+        "limit": 0.5835483870967741,
+        "reference": 0.5935483870967742,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.zh.f1",
+        "baseline": 0.00966183574879227,
+        "candidate": 0.00964630225080386,
+        "limit": -0.00033816425120773014,
+        "reference": 0.00964630225080386,
+        "rule": ">=",
+        "pass": true
+      }
+    ],
+    "passes": true
+  },
+  {
+    "model": "bert-multi",
+    "candidate": "bench/ner/results/thread_scaling_stage2_bert-multi.json",
+    "criteria": "existing correctness and fidelity; OpenVINO RSS x1.10; same-platform per-language accuracy; historical throughput report only",
+    "rows": [
+      {
+        "metric": "accuracy.overall.f1",
+        "baseline": 0.5884096147513994,
+        "candidate": 0.5906139557820334,
+        "limit": 0.5887035881435257,
+        "reference": 0.5897035881435257,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "fidelity.overall.f1",
+        "baseline": 0.9637057414144999,
+        "candidate": 0.9922041105598866,
+        "limit": 0.9637057414144999,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "resources.peak_rss_bytes",
+        "baseline": 2115039232,
+        "candidate": 606408704,
+        "limit": 2326543155.2000003,
+        "rule": "<=",
+        "pass": true
+      },
+      {
+        "metric": "performance.one.texts_per_second",
+        "baseline": 53.11558725080293,
+        "candidate": 15.396961313069168,
+        "limit": 53.11558725080293,
+        "rule": "report",
+        "pass": true
+      },
+      {
+        "metric": "performance.all.texts_per_second",
+        "baseline": 52.98616453283455,
+        "candidate": 54.157990654593064,
+        "limit": 52.98616453283455,
+        "rule": "report",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.ar.f1",
+        "baseline": 0.3275388838060384,
+        "candidate": 0.3364140480591497,
+        "limit": 0.3270165745856354,
+        "reference": 0.3370165745856354,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.de.f1",
+        "baseline": 0.7381507381507382,
+        "candidate": 0.7385570209464701,
+        "limit": 0.7297047397047397,
+        "reference": 0.7397047397047397,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.en.f1",
+        "baseline": 0.6114478114478115,
+        "candidate": 0.6171352074966533,
+        "limit": 0.6071352074966533,
+        "reference": 0.6171352074966533,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.es.f1",
+        "baseline": 0.651277823577906,
+        "candidate": 0.659016393442623,
+        "limit": 0.6484564860426929,
+        "reference": 0.6584564860426929,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.fr.f1",
+        "baseline": 0.6217995610826628,
+        "candidate": 0.6152727272727273,
+        "limit": 0.6117995610826628,
+        "reference": 0.6114742193173566,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.it.f1",
+        "baseline": 0.6544293695131684,
+        "candidate": 0.6602409638554216,
+        "limit": 0.6507717041800642,
+        "reference": 0.6607717041800643,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.lv.f1",
+        "baseline": 0.5852090032154341,
+        "candidate": 0.5848605577689243,
+        "limit": 0.5752090032154341,
+        "reference": 0.580952380952381,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.nl.f1",
+        "baseline": 0.7007407407407408,
+        "candidate": 0.7061435973353072,
+        "limit": 0.6945790251107828,
+        "reference": 0.7045790251107829,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.pt.f1",
+        "baseline": 0.6417546709991877,
+        "candidate": 0.6331168831168831,
+        "limit": 0.6317546709991877,
+        "reference": 0.6331983805668017,
+        "rule": ">=",
+        "pass": true
+      },
+      {
+        "metric": "accuracy.per_language.zh.f1",
+        "baseline": 0.0128,
+        "candidate": 0.01282051282051282,
+        "limit": 0.00282051282051282,
+        "reference": 0.01282051282051282,
+        "rule": ">=",
+        "pass": true
+      }
+    ],
+    "passes": true
+  }
+]
