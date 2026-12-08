@@ -6,3 +6,6 @@ dependencies = ["duckdb==2.0.1", "psutil>=6", "pyarrow>=18"]
 
 [dependency-groups]
 dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+markers = ["ner_scaling: opt-in real-model NER throughput gate on Linux with at least eight physical cores"]

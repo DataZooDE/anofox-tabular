@@ -4,6 +4,7 @@
 // Packed tensor validation follows tools/export_ner/lower_check/main.cpp, format v2.
 #include "anofox_ner_ggml.hpp"
 #include "anofox_ner.hpp"
+#include "anofox_ner_profile.hpp"
 #include "anofox_trace.hpp"
 #include "ner_bundled_resources.hpp"
 #include "anofox_ggml_adapter/ggml_lower.hpp"
@@ -139,6 +140,11 @@ struct NERGgmlModel::Impl {
     size_t dataOffset = 0;
     ::anofox::onnxread::Graph graph;
     std::unique_ptr<::anofox::ggml_adapter::GgmlExecutor> executor;
+    int executionThreads = 1;
+    // Only used in profiling mode. Move serialization just outside Run so we
+    // can separate queue wait from service time without modifying the adapter.
+    // The adapter's own mutex is then uncontended. Normal runs use it directly.
+    std::mutex profileMutex;
 
     Impl(const std::string &model, const std::string &path) : weights(path) {
         const uint16_t endian = 1;
@@ -179,6 +185,7 @@ struct NERGgmlModel::Impl {
         }
         ::anofox::ggml_adapter::GgmlExecutorConfig config;
         config.threads = ::anofox::ggml_adapter::PhysicalCpuCores();
+        executionThreads = (std::min)((std::max)(config.threads, 1), 256); // adapter's clamp
         config.batch_invariant = true;
         config.weight_type = ::anofox::ggml_adapter::WeightType::Q8_0;
         config.gather_weight_type = ::anofox::ggml_adapter::WeightType::F32;
@@ -247,6 +254,10 @@ NERGgmlModel::NERGgmlModel(const std::string &model, const std::string &weights)
     : impl_(std::make_unique<Impl>(model, weights)) {}
 NERGgmlModel::~NERGgmlModel() = default;
 
+int NERGgmlModel::ExecutionThreadCount() const {
+    return impl_->executionThreads;
+}
+
 std::vector<float> NERGgmlModel::Run(const std::vector<int64_t> &ids, bool tokenTypes, size_t labels) {
     return RunBatch(ids, {ids.size()}, ids.size(), tokenTypes, labels);
 }
@@ -276,7 +287,26 @@ std::vector<float> NERGgmlModel::RunBatch(const std::vector<int64_t> &ids, const
     // arena and execution. Callers own inputs and returned buffers; no worker
     // gets its own weight copy or activation arena. Physical-core threads are
     // used inside the executor, without nested parallel model sessions.
-    auto outputs = impl_->executor->Run({}, options);
+    HostTensors outputs;
+    if (NERProfileEnabled()) {
+        const auto start = NERProfileMicros();
+        std::unique_lock<std::mutex> lock(impl_->profileMutex);
+        const auto acquired = NERProfileMicros();
+        const auto compilesBefore = impl_->executor->CompileCount();
+        outputs = impl_->executor->Run({}, options);
+        const auto end = NERProfileMicros();
+        const auto compiles = impl_->executor->CompileCount() - compilesBefore;
+        lock.unlock();
+        size_t validTokens = 0;
+        for (auto length : lengths) validTokens += length;
+        std::fprintf(stderr, "anofox_ner_profile {\"event\":\"executor\",\"worker\":%zu,"
+                             "\"start_us\":%lld,\"wait_us\":%lld,\"execute_us\":%lld,"
+                             "\"batch\":%zu,\"tokens\":%zu,\"valid_tokens\":%zu,\"threads\":%d,\"compiles\":%zu}\n",
+                     NERProfileWorker(), static_cast<long long>(start), static_cast<long long>(acquired - start),
+                     static_cast<long long>(end - acquired), batch, tokens, validTokens, ExecutionThreadCount(), compiles);
+    } else {
+        outputs = impl_->executor->Run({}, options);
+    }
     NERInterruptScope::Check();
     auto &logits = outputs.at("logits");
     if (logits.shape != std::vector<int64_t>{static_cast<int64_t>(batch), static_cast<int64_t>(tokens),

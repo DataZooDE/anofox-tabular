@@ -326,6 +326,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_postal_path.cpp
         test/cpp/test_ner_vocab.cpp
         test/cpp/test_ner_fp32_parity.cpp
+        test/cpp/test_ner_batch_coalescing.cpp
     )
     target_compile_features(anofox_tabular_unittest_tests PRIVATE cxx_std_17)
     target_include_directories(anofox_tabular_unittest_tests PRIVATE

@@ -1,5 +1,6 @@
 #include "anofox_ner.hpp"
 #include "anofox_ner_ggml.hpp"
+#include "anofox_ner_profile.hpp"
 #include "anofox_ggml_adapter/cpu_support.hpp"
 #include <openssl/evp.h>
 #include <iomanip>
@@ -186,6 +187,7 @@ int WordPieceTokenizer::TokenToId(const std::string &token) const {
 }
 
 TokenizedInput WordPieceTokenizer::Encode(const std::string &text) const {
+    NERTokenizationProfile profile;
     // All per-call state lives in `result`; this method only reads the shared
     // vocabulary, so concurrent Encode() calls are safe (issue #50)
     TokenizedInput result;

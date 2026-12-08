@@ -169,6 +169,93 @@ gates have no noise allowance by design; rerun on matched idle hardware before d
 conclusions from a small regression. Accuracy is relative to each selected corpus, not
 a general estimate of real-world PII detection quality.
 
+## Thread-scaling regression and diagnostics
+
+The separate scaling gate uses a deterministic table of **2,000 unique texts** and a
+disabled NER result cache. It tests both a plain scan and a partitioned scan with
+the same 32 disjoint `UNION ALL` branches in both thread modes. Each row is inferred
+exactly once. The partitioned mode sets `preserve_insertion_order=false` in both
+thread modes: otherwise the result collector can serialize UNION branches even
+when different workers visit them. Profiled partitioned runs fail if no caller
+overlap is observed with multiple threads. Independent branches matter: an ordinary 2k-row scan fits one DuckDB
+vector and cannot establish worker scaling. The plain-scan gate also requires
+improvement when DuckDB gives NER a single vector, preventing an improvement limited
+to the deliberately partitioned query from hiding unchanged ordinary throughput.
+The workload mixes short and longer texts to exercise length buckets and partial
+batches. It is not the accuracy corpus and its rates must not be compared directly
+with the historical `candidate_ggml_*.json` rates.
+
+Run on an idle Linux host with at least eight affinity-available physical cores,
+after building and provisioning the verified format-2 models as above:
+
+```bash
+ANOFOX_TEST_NER_MODEL_BASE_URL=file:///home/jr/.cache/anofox-ner-models/ \
+ANOFOX_TEST_NER_SCALING=1 uv run --project bench/ner pytest \
+  bench/ner/test_thread_scaling.py -m ner_scaling -v
+```
+
+The test is parametrized over both layouts and all three models. Without explicit opt-in, the
+extension, cached assets, or sufficient Linux cores it skips. Once prerequisites
+are present, load/inference errors fail. Each configuration runs in a fresh process
+three times, with alternating order and an untimed 256-text warmup. The median
+all-thread rate must be **at least 1.5 times** the single-thread rate; entity identity
+hashes must match across all samples. Model load, table creation and warmup are
+excluded; inference and result materialization are timed. Summaries, individual
+samples and logs stay under `~/.cache/anofox-ner-bench/scaling/` (override with
+`ANOFOX_NER_SCALING_RESULTS`). Results record the input, extension, source and harness
+hashes, CPU affinity, physical cores, host load, process CPU time and system CPU time.
+No model or corpus download is performed by this gate.
+
+To diagnose the same workload, run the companion collector separately:
+
+```bash
+uv run --project bench/ner bench/ner/thread_scaling.py --model distilbert-en \
+  --profile --repeats 1 --out /tmp/ner-scaling-profile
+uv run --project bench/ner bench/ner/thread_scaling.py --model distilbert-en \
+  --profile --layout plain --repeats 1 --out /tmp/ner-scaling-plain
+```
+
+`ANOFOX_NER_PROFILE=1` enables internal stderr JSON records, without input text, from
+tokenization and native execution. The collector enables it only for `--profile`
+workers and excludes warmup records. It reports batch/shape histograms, token-slot
+utilization, executor threads, caller overlap, tokenization time, executor service
+time and queue wait. It also enables the adapter's existing phase timers
+(`ANOFOX_GGML_PROFILE=1`) and records compile counts to distinguish graph compilation
+from native compute. For this diagnostic only, a wrapper mutex immediately outside
+the adapter serializes calls; the adapter's own mutex becomes uncontended. Thus
+queue wait is measured at the equivalent outer serialization point, not by probing
+the adapter mutex. Service time includes shape acquisition/compilation, graph
+execution and output copying. Summed caller wait can exceed query wall time and
+must not be added to service time as a wall-clock breakdown. Trace I/O and the
+wrapper can perturb scheduling; throughput gates always disable profiling.
+For a shorter diagnostic under heavy host contention, add `--rows 256`. The result
+records that size; it is not comparable to a 2,000-row run. The pytest gate always
+uses 2,000 rows and three repetitions, regardless of CLI diagnostic options.
+
+The pinned adapter already owns one persistent threadpool per executor, pauses it
+between calls, and caps its configured threads at 256. It does not create/destroy a
+pool per batch unless its diagnostic `ANOFOX_GGML_NO_POOL` override is set. The
+collector clears adapter profiling/no-pool overrides for reproducibility.
+
+The accompanying native coalescing regression is hidden from normal Catch2 runs.
+In a fresh process with the default `bert-multi` model already cached, eight callers
+start together and each repeatedly supplies four single-window texts with the
+result cache disabled. It requires at least one successful native batch larger
+than four windows (and no batch above 32), proving that batches can fill across
+callers. It checks every caller receives nonempty results, without a timing
+assertion. It uses the existing `max_batch_size` status counter and performs no
+model downloads:
+
+```bash
+DATAZOO_DISABLE_TELEMETRY=1 \
+  build/release/test/unittest --keep-home '[ner-scaling]'
+```
+
+Both regressions are intentionally red in the Stage 1 measurement checkpoint;
+Stage 2 must satisfy them while retaining the existing correctness, fidelity, RSS
+and absolute single-thread throughput gates. Passing by slowing the single-thread
+baseline is not acceptable.
+
 ## Gates
 
 ### Portable CI correctness

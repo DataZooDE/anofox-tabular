@@ -20,6 +20,8 @@ public:
     // Row-major [B,T], including right padding; lengths include CLS/SEP.
     std::vector<float> RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
                                size_t tokens, bool tokenTypes, size_t labels);
+    // Internal diagnostics: the thread count passed to the native executor.
+    int ExecutionThreadCount() const;
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
