@@ -1,0 +1,6 @@
+metric                                                baseline         fp32    candidate        limit    rule status
+accuracy.overall.f1                                    0.58841     0.589704     0.590778     0.588704      >= PASS
+fidelity.overall.f1                                   0.963706            -     0.991673     0.963706      >= PASS
+resources.peak_rss_bytes                           2.11504e+09            -  4.65048e+08  2.32654e+09      <= PASS
+performance.one.texts_per_second                       53.1156            -      34.9797      53.1156  report REPORT
+performance.all.texts_per_second                       52.9862            -      47.5294      52.9862  report REPORT
