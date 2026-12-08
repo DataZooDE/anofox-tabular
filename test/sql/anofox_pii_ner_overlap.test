@@ -5,7 +5,7 @@
 #              "wohnh[NAME]", "Klaus-[NAME]", "[LOCATION]ße").
 # group: [anofox_tabular]
 
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

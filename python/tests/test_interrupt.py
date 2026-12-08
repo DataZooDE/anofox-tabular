@@ -7,7 +7,7 @@ tens of milliseconds per value. Each test starts a call that runs for minutes wh
 interrupted, interrupts it after one second and requires it to stop within a few seconds with
 ``duckdb.InterruptException``; the connection stays usable afterwards.
 
-The NER tests need the NER model (OpenVINO build, model downloaded): set OPENVINO_AVAILABLE=1,
+The NER tests need the NER model (ggml build, model downloaded): set NER_AVAILABLE=1,
 as for the NER SQL tests.
 """
 
@@ -101,8 +101,8 @@ def test_isolation_forest_mv_stops(raw_conn):
 
 @pytest.fixture
 def ner_conn(raw_conn):
-    if not os.environ.get("OPENVINO_AVAILABLE"):
-        pytest.skip("NER tests need OPENVINO_AVAILABLE=1 (OpenVINO build with the NER model)")
+    if not os.environ.get("NER_AVAILABLE"):
+        pytest.skip("NER tests need NER_AVAILABLE=1 (ggml build with the NER model)")
     raw_conn.execute("SELECT pii_detect('Anna Schmidt from Berlin called')").fetchall()
     status = raw_conn.execute("SELECT model_status FROM anofox_ner_status()").fetchone()[0]
     if status != "LOADED":

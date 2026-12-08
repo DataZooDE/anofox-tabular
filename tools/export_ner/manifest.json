@@ -1,0 +1,121 @@
+{
+  "format_version": 1,
+  "hf_revision": "bb5d15af973cc2870c71599b4ef86c03543bb6af",
+  "models": {
+    "bert-multi": {
+      "files": {
+        "LICENSE": {
+          "sha256": "de0612c5780d0d21f9982d2cadfd715d2d3b7a0dfeb532a5023d42a1d4fdce5c",
+          "size": 10334
+        },
+        "README.md": {
+          "sha256": "610806e4f15438d6dc2abec1dfbc393ebd6e139b2c61ba12f3164b981ab40213",
+          "size": 1010
+        },
+        "config.json": {
+          "sha256": "323fe3a966a2a9273c393312ba99a3f6880d6dc32e3428e0796d16be4abd17c9",
+          "size": 2654
+        },
+        "graph.onnx": {
+          "sha256": "e060ad30bc28815e654b0a3dec09a36ecac3dabdaccb623a9990830a06d7583c",
+          "size": 215299
+        },
+        "model.q8_0.safetensors": {
+          "sha256": "bd0b6551efdc47077989c7d4c266c92c30d78c896c7f8a238a0027cbdb467d23",
+          "size": 167676022
+        },
+        "tensor_map.json": {
+          "sha256": "e9375906013c1c39c1ea1928e7f00464640510fe89f92b76980f9160be715073",
+          "size": 63319
+        },
+        "vocab.txt": {
+          "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c",
+          "size": 995526
+        }
+      },
+      "license": "AFL-3.0",
+      "source_repo": "Davlan/bert-base-multilingual-cased-ner-hrl",
+      "source_revision": "e756de7f7b8f64fea0c3d7c3872f1322fab747b1",
+      "total_bytes": 168964164
+    },
+    "distilbert-en": {
+      "files": {
+        "LICENSE": {
+          "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+          "size": 10280
+        },
+        "README.md": {
+          "sha256": "f14426f512a8ad8aee502da43aee3b0b93f28b388984037c0748b228fc20daca",
+          "size": 1027
+        },
+        "config.json": {
+          "sha256": "2123042a4e3fa8145269a17cedfaff1487c404af8d47ba1b05e457d5a63f2162",
+          "size": 2381
+        },
+        "graph.onnx": {
+          "sha256": "6ab56fc99dd7d5474ed1d7d2246e81fa7f6b30f2416ffc79d55ab9b89c76471a",
+          "size": 126664
+        },
+        "model.q8_0.safetensors": {
+          "sha256": "516e99c8848fb8b7d6607de7494d48ae0674389b7bf28a1abcac66c3db76699f",
+          "size": 65239292
+        },
+        "tensor_map.json": {
+          "sha256": "30171d3b9b9beda6bdb936bfaee6ea80bffc00ca0c869f5a21b06ebdc0759549",
+          "size": 33313
+        },
+        "vocab.txt": {
+          "sha256": "eeaa9875b23b04b4c54ef759d03db9d1ba1554838f8fb26c5d96fa551df93d02",
+          "size": 213450
+        }
+      },
+      "license": "Apache-2.0",
+      "source_repo": "elastic/distilbert-base-cased-finetuned-conll03-english",
+      "source_revision": "ac68e05b23b29ba32563ab18b633bb1423d859f8",
+      "total_bytes": 65626407
+    },
+    "distilbert-multi": {
+      "files": {
+        "LICENSE": {
+          "sha256": "de0612c5780d0d21f9982d2cadfd715d2d3b7a0dfeb532a5023d42a1d4fdce5c",
+          "size": 10334
+        },
+        "README.md": {
+          "sha256": "40fad3b932a0155fc128a93bf45b26cf0744ebc88f89d41ca65cfb10ff89ba3a",
+          "size": 1034
+        },
+        "config.json": {
+          "sha256": "b7202e5716572c6067e498887900ceb9f8a9ad5550c5884430986a95b23ebc8d",
+          "size": 2375
+        },
+        "graph.onnx": {
+          "sha256": "25a07b31ddf13b621707c6bb0442b6f1b8222e620ca131d3500b4bcdc3629f53",
+          "size": 126664
+        },
+        "model.q8_0.safetensors": {
+          "sha256": "22bb38121768288a9e5bf2a1bd2f8b846243e0e7e61d64afec714c85e56cd083",
+          "size": 122286462
+        },
+        "tensor_map.json": {
+          "sha256": "95df884236659936a74b548156cb4915514f342ddf9cd50fc111722a772da506",
+          "size": 33314
+        },
+        "vocab.txt": {
+          "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c",
+          "size": 995526
+        }
+      },
+      "license": "AFL-3.0",
+      "source_repo": "Davlan/distilbert-base-multilingual-cased-ner-hrl",
+      "source_revision": "d421f57d5b1d36b375408588669e9340f9b11a89",
+      "total_bytes": 123455709
+    }
+  },
+  "repository": "datazoo/anofox-ner-models",
+  "root_files": {
+    "README.md": {
+      "sha256": "bb8f1ebb6056bdb1ed0cc3ee5396538d1fa5320de6568625dba824a981ff7de6",
+      "size": 592
+    }
+  }
+}

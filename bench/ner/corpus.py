@@ -69,5 +69,6 @@ def prepare(model, quick=False):
     serialized = "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in rows)
     digest = hashlib.sha256(serialized.encode()).hexdigest()
     path = CACHE / "corpora" / f"{digest}.jsonl"
-    path.write_text(serialized)
+    # Hash and on-disk corpus bytes must agree on Windows as well as Unix.
+    path.write_text(serialized, encoding="utf-8", newline="\n")
     return path, rows, provenance, digest

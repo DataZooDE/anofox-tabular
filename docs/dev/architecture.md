@@ -23,7 +23,7 @@
 │  Shared              aliases · id_column · SQL quoting · tracing ·       │
 │                      telemetry · banner · integration contract           │
 ├──────────────────────────────────────────────────────────────────────────┤
-│ libpostal · c-ares · OpenSSL · curl · spdlog · OpenVINO · duckdb-compat  │
+│ libpostal · c-ares · OpenSSL · curl · spdlog · ggml adapter · duckdb-compat  │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -36,14 +36,14 @@
 | Phone | `anofox_phonenumber.cpp`, `anofox_phonenumber_metadata.cpp`, `anofox_phonenumber_metadata_data.inc` | none: own port of the libphonenumber rules; metadata of all regions generated from `phonenumbers` into `anofox_phonenumber_metadata_data.inc` (`scripts/generate_phone_metadata.py`) | [03-phone](../api/03-phone.md) |
 | Money | `anofox_money.cpp`, `anofox_money_currency.cpp` | none | [04-money](../api/04-money.md) |
 | VAT | `anofox_vat.cpp`, `anofox_vat_country.cpp`, `anofox_vat_checksum.cpp` | none | [05-vat](../api/05-vat.md) |
-| PII | `anofox_pii.cpp`, `anofox_ner.cpp` | OpenSSL (hash masking), OpenVINO (NER, optional), curl (model download) | [06-pii](../api/06-pii.md) |
+| PII | `anofox_pii.cpp`, `anofox_ner.cpp` | OpenSSL (hash masking), anofox-ggml-adapter (CPU NER), curl (model download) | [06-pii](../api/06-pii.md) |
 | Data quality | `anofox_metric.cpp`, `anofox_check.cpp`, `anofox_check_suite.cpp` | none | [07-data-quality](../api/07-data-quality.md) |
 | Anomaly detection | `anofox_isolation_forest.cpp`, `anofox_dbscan.cpp`, `anofox_outlier_tree.cpp` (registered from `anofox_metric.cpp` and `anofox_outlier_tree.cpp`) | none | [08-anomaly-detection](../api/08-anomaly-detection.md) |
 | Diffing | `anofox_diff.cpp` | none | [09-diffing](../api/09-diffing.md) |
 | Profiling | `anofox_profile.cpp` | none | [10-profiling](../api/10-profiling.md) |
 
-Headers are in `src/include/anofox_*.hpp`. OpenVINO and libpostal are optional at build time:
-without OpenVINO the NER types are not detected, and without libpostal the postal module is not
+Headers are in `src/include/anofox_*.hpp`. The ggml adapter submodule supplies NER on all shipped platforms. Model files
+are downloaded on first use or provisioned offline. libpostal is optional: without it the postal module is not
 compiled.
 
 ## Registration

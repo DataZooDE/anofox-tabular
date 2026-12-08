@@ -68,10 +68,13 @@ The model is only used for the NER-based PII types: `NAME`, `ORGANIZATION`, `LOC
 `MISC`. It is downloaded once and then loaded from disk. Check its state with
 [`anofox_ner_status()`](../api/06-pii.md#anofox_ner_status).
 
-NER needs OpenVINO, which is part of the build only on some platforms. According to
-`vcpkg.json` it is linked for Linux x64 and macOS x64. On other platforms (macOS arm64,
-Windows) `anofox_ner_status()` reports `onnx_available = false`, nothing is downloaded, and
-`NAME` falls back to a built-in name dictionary.
+NER runs on the bundled ggml CPU backend, including Linux x64, macOS arm64 and Windows x64.
+The model source is configurable with `anofox_ner_model_base_url`, including `file://` mirrors.
+Three verified files are cached under `~/.duckdb/extensions/anofox/ner/<model>/2/`:
+`model.q8_0.safetensors`, `vocab.txt` and `config.json`. SHA-256 mismatches fail loading and
+remove the corrupt file. Old ONNX cache directories are ignored and left untouched.
+The default Hugging Face repository is pending publication; use the local exported artifacts
+until upload. `anofox_ner_auto_download = false` prevents downloads, including from local mirrors.
 
 ## Telemetry
 

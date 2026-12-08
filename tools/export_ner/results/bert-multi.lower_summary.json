@@ -1,0 +1,112 @@
+{
+  "activation_bytes": 6879424,
+  "completed_sentences": 230,
+  "gather_weight_type": "F32",
+  "goldens": {
+    "vs_fp32_logits": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 337,
+      "candidate_entities": 77,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 30,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 337,
+      "matching_entities": 77,
+      "matching_tokens": 277,
+      "max_abs_logit_diff": 0.21727466583251953,
+      "reference_entities": 77,
+      "tokens": 277
+    },
+    "vs_quantized_logits": {
+      "all_token_agreement": 1.0,
+      "all_tokens": 337,
+      "candidate_entities": 77,
+      "entity_f1": 1.0,
+      "entity_sentence_agreement": 1.0,
+      "exact_entity_sentences": 30,
+      "label_agreement": 1.0,
+      "matching_all_tokens": 337,
+      "matching_entities": 77,
+      "matching_tokens": 277,
+      "max_abs_logit_diff": 0.18115806579589844,
+      "reference_entities": 77,
+      "tokens": 277
+    }
+  },
+  "injected_formats": {
+    "f32": 125,
+    "q6_K": 1,
+    "q8_0": 73
+  },
+  "label_agreement_vs_dequantized_ort": 0.9993672888326479,
+  "label_gate_pass": true,
+  "matching_tokens": 3159,
+  "max_abs_logit_diff_vs_dequantized_ort": 0.26991724967956543,
+  "resident_weight_bytes": 167629446,
+  "status": "ok",
+  "tokens": 3161,
+  "vs_fp32_logits": {
+    "all_token_agreement": 0.9991714995857498,
+    "all_tokens": 3621,
+    "candidate_entities": 367,
+    "entity_f1": 0.9931972789115646,
+    "entity_sentence_agreement": 0.991304347826087,
+    "exact_entity_sentences": 228,
+    "label_agreement": 0.9990509332489719,
+    "matching_all_tokens": 3618,
+    "matching_entities": 365,
+    "matching_tokens": 3158,
+    "max_abs_logit_diff": 0.6303210258483887,
+    "reference_entities": 368,
+    "tokens": 3161
+  },
+  "vs_quantized_logits": {
+    "all_token_agreement": 0.9994476663904999,
+    "all_tokens": 3621,
+    "candidate_entities": 367,
+    "entity_f1": 0.998639455782313,
+    "entity_sentence_agreement": 0.9956521739130435,
+    "exact_entity_sentences": 229,
+    "label_agreement": 0.9993672888326479,
+    "matching_all_tokens": 3619,
+    "matching_entities": 367,
+    "matching_tokens": 3159,
+    "max_abs_logit_diff": 0.26991724967956543,
+    "reference_entities": 368,
+    "tokens": 3161
+  },
+  "weight_type": "Q8_0",
+  "wikiann": {
+    "vs_fp32_logits": {
+      "all_token_agreement": 0.9990864799025578,
+      "all_tokens": 3284,
+      "candidate_entities": 290,
+      "entity_f1": 0.9913941480206541,
+      "entity_sentence_agreement": 0.99,
+      "exact_entity_sentences": 198,
+      "label_agreement": 0.9989597780859917,
+      "matching_all_tokens": 3281,
+      "matching_entities": 288,
+      "matching_tokens": 2881,
+      "max_abs_logit_diff": 0.6303210258483887,
+      "reference_entities": 291,
+      "tokens": 2884
+    },
+    "vs_quantized_logits": {
+      "all_token_agreement": 0.9993909866017052,
+      "all_tokens": 3284,
+      "candidate_entities": 290,
+      "entity_f1": 0.9982788296041308,
+      "entity_sentence_agreement": 0.995,
+      "exact_entity_sentences": 199,
+      "label_agreement": 0.9993065187239945,
+      "matching_all_tokens": 3282,
+      "matching_entities": 290,
+      "matching_tokens": 2882,
+      "max_abs_logit_diff": 0.26991724967956543,
+      "reference_entities": 291,
+      "tokens": 2884
+    }
+  }
+}

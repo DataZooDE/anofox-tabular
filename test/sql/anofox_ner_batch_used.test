@@ -1,0 +1,53 @@
+# name: test/sql/anofox_ner_batch_used.test
+# description: A vector SQL call must execute a native ggml batch, bounded to 32 windows
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+require-env NER_AVAILABLE
+
+require-env ANOFOX_TEST_NER_MODEL_BASE_URL
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+SET anofox_ner_model = 'bert-multi';
+
+statement ok
+SET anofox_ner_model_base_url = '${ANOFOX_TEST_NER_MODEL_BASE_URL}';
+
+statement ok
+SET anofox_ner_required = true;
+
+statement ok
+SET anofox_ner_cache_size = 0;
+
+statement ok
+SET anofox_pii_enabled_types = 'NAME,ORGANIZATION,LOCATION,MISC';
+
+# Entity identity is type, text and byte span. Floating-point confidence is
+# not entity identity; masked padding can change rounding without changing spans.
+statement ok
+CREATE MACRO entity_set(matches) AS list_sort(list_transform(matches, lambda e:
+    struct_pack(type := e.type, text := e.text, start_pos := e.start_pos, end_pos := e.end_pos)));
+
+statement ok
+CREATE TABLE batch_texts AS SELECT i, 'Angela Merkel met John Smith in Berlin, record ' || i AS text FROM range(70) t(i);
+
+statement ok
+CREATE TABLE detections AS SELECT pii_detect(text) matches FROM batch_texts;
+
+# Only a successfully executed native [B,T] call updates this counter.
+query I
+SELECT max_batch_size > 1 AND max_batch_size <= 32 FROM anofox_ner_status();
+----
+1
+
+query I
+SELECT count(*) FROM detections WHERE len(matches) > 0;
+----
+70

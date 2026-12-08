@@ -1,0 +1,14 @@
+metric                                                baseline         fp32    candidate        limit    rule status
+accuracy.overall.f1                                   0.852026     0.851396     0.851505     0.851026      >= PASS
+fidelity.overall.f1                                   0.979678            -     0.997506     0.979678      >= PASS
+accuracy.per_language.en.f1                           0.852026     0.851396     0.851505     0.842026      >= PASS
+performance.one.texts_per_second                       83.1954            -      170.113      83.1954      >= PASS
+performance.one.p50_ms                                 49.2727            -      18.1844      49.2727      <= PASS
+performance.all.texts_per_second                       84.2943            -      145.631      84.2943      >= PASS
+performance.all.p50_ms                                 45.2841            -      16.9927      45.2841      <= PASS
+pii.seconds                                            13.1534            -      6.11937      13.1534      <= PASS
+cold.seconds                                          0.774281            -     0.141781     0.774281      <= PASS
+resources.peak_rss_bytes                           1.33312e+09            -  6.16722e+08  1.33312e+09      <= PASS
+resources.runtime_bytes                            2.53983e+08            -  8.28785e+07  2.53983e+08      <= PASS
+resources.download_bytes                           6.64417e+07            -  6.54551e+07  6.97637e+07      <= PASS
+resources.disk_bytes                               6.64417e+07            -  6.54551e+07  6.97637e+07      <= PASS

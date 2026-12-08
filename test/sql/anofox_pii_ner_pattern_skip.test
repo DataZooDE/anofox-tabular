@@ -2,7 +2,7 @@
 # description: With the NER types enabled, a value whose letters all lie inside pattern matches (an email column, a phone column) skips the NER model, so hashing 1000 distinct addresses takes moments; values with other words still go through NER and give NAME, ORGANIZATION and LOCATION matches
 # group: [anofox_tabular]
 
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

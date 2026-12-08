@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """Post-build smoke test: does the shipped artifact actually load and work?
 
-Everything else in CI exercises ``build/release/duckdb`` -- a shell with the
-extension *statically linked in*. That never loads the ``.duckdb_extension``
-file users install, so it cannot catch an artifact that builds green but will
-not instantiate. quack-oauth's wasm side-module is the standing example: it
-"builds green but won't instantiate in the browser".
+Source-build tests alone cannot prove that the shipped artifact loads in a
+stock DuckDB client. Test that exact file, including the registered NER backend.
 
 This downloads the OFFICIAL DuckDB CLI for the exact target version, installs
 the artifact into it, loads it, and calls a real function -- which is what a
@@ -111,6 +108,9 @@ def _run_sql(duckdb_bin: str, sql: str, home: str) -> subprocess.CompletedProces
     env = dict(os.environ)
     env["HOME"] = home
     env["USERPROFILE"] = home
+    env["DATAZOO_DISABLE_TELEMETRY"] = "1"
+    # DuckDB 2.0 agent mode changes CLI output when inherited from a coding agent.
+    env.pop("AI_AGENT", None)
     return subprocess.run(
         [duckdb_bin, "-unsigned", "-noheader", "-list", "-c", sql],
         capture_output=True,
@@ -150,13 +150,13 @@ def run_smoke_test(extension_path: str, duckdb_version: str, arch: str) -> None:
         )
 
         # 1. Install -- catches a truncated or wrong-platform artifact.
-        print("[1/3] Installing the artifact into a stock CLI")
+        print("[1/4] Installing the artifact into a stock CLI")
         proc = _run_sql(duckdb_bin, f"INSTALL '{ext}';", home)
         if proc.returncode != 0:
             _fail("the artifact is not installable on this platform", proc)
 
         # 2. Load, and confirm DuckDB itself agrees it loaded.
-        print("[2/3] Loading and checking duckdb_extensions()")
+        print("[2/4] Loading and checking duckdb_extensions()")
         proc = _run_sql(
             duckdb_bin,
             f"LOAD {EXTENSION_NAME};\n"
@@ -176,13 +176,26 @@ def run_smoke_test(extension_path: str, duckdb_version: str, arch: str) -> None:
 
         # 3. Call a real function -- loading alone does not prove the registered
         #    functions work.
-        print(f"[3/3] Calling a real function:\n      {SMOKE_QUERY}")
+        print(f"[3/4] Calling a real function:\n      {SMOKE_QUERY}")
         proc = _run_sql(duckdb_bin, f"LOAD {EXTENSION_NAME};\n{SMOKE_QUERY}", home)
         if proc.returncode != 0:
             _fail("the smoke query failed", proc)
         if not (proc.stdout or "").strip():
             _fail("the smoke query returned no output", proc)
         print(f"      -> {proc.stdout.strip()}")
+
+        # 4. Every shipped platform must contain ggml. Status is metadata-only;
+        # explicitly disable downloads and never call detection in distribution.
+        print("[4/4] Checking ggml NER backend without downloading a model")
+        proc = _run_sql(
+            duckdb_bin,
+            f"LOAD {EXTENSION_NAME};\n"
+            "SET anofox_ner_auto_download = false;\n"
+            "SELECT backend FROM anofox_ner_status();",
+            home,
+        )
+        if proc.returncode != 0 or proc.stdout.strip() != "ggml":
+            _fail("expected NER backend 'ggml'", proc)
 
     print(f"\nSmoke test PASSED ({EXTENSION_NAME} on {arch})")
 

@@ -1,0 +1,25 @@
+{
+  "adapter_q6_tests": "6 cases; 14693 assertions passed",
+  "logs": {
+    "q6-adapter-tests.log": "ee21a7cd589cd0b31e9f22dd520655292b721254240bc994f75bc3cbbbf006ba",
+    "q6-green.log": "2e7a36cf1b9aeb53337bebaaec3ef2684641e0b2500d8ffa5d63067f3c9a6aae",
+    "q6-lower-red.log": "8430d327fdef1a9646186fde0702b877c184063274742745b4c55b3780fc05c2",
+    "q6-red.log": "697e6a006b5bedbd2afdffcaa94364328b7f5da8d448e0d3f157f2777a89a2cd"
+  },
+  "nonword_tensor_parity": {
+    "bert-multi": {
+      "q6_word_tables": 1,
+      "unchanged_nonword_tensors": 198
+    },
+    "distilbert-en": {
+      "q6_word_tables": 1,
+      "unchanged_nonword_tensors": 101
+    },
+    "distilbert-multi": {
+      "q6_word_tables": 1,
+      "unchanged_nonword_tensors": 101
+    }
+  },
+  "project_tests": "12 passed; no skips",
+  "red_tests": "Mixed export emitted q8_0; old lower loader rejected version 2 before implementation"
+}

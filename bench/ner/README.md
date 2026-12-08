@@ -1,13 +1,13 @@
 # NER backend baseline and gates
 
-This benchmark records the existing OpenVINO implementation before a backend replacement.
-It does not change the extension. Run models sequentially on an otherwise idle machine;
+This benchmark preserves the historical OpenVINO baseline and compares ggml through
+the same public SQL surface. It does not change the extension. Run models sequentially on an otherwise idle machine;
 building, running PyTorch, or running other benchmarks concurrently distorts the timings.
 
 ## Run
 
-From the repository root, with the three ONNX model/tokenizer pairs already cached under
-`~/.duckdb/extensions/anofox/ner/<model>/`:
+From the repository root, with the verified format-2 model files already cached under
+`~/.duckdb/extensions/anofox/ner/<model>/2/`:
 
 ```bash
 GEN=ninja make release
@@ -15,8 +15,8 @@ DATAZOO_DISABLE_TELEMETRY=1 scripts/duckdb-dev.sh -c "LOAD anofox_tabular; SELEC
 export ANOFOX_EXT_PATH="$PWD/build/release/extension/anofox_tabular/anofox_tabular.duckdb_extension"
 export UV_CACHE_DIR="$HOME/.cache/anofox-ner-bench/uv"
 uv run --project bench/ner pytest bench/ner --basetemp="$HOME/.cache/anofox-ner-bench/pytest"
-uv run --project bench/ner bench/ner/run.py --model bert-multi --backend-label openvino \
-  --out bench/ner/results/baseline_openvino_bert-multi.json
+uv run --project bench/ner bench/ner/run.py --model bert-multi --backend-label ggml \
+  --out candidate_ggml_bert-multi.json
 ```
 
 Repeat for `distilbert-en` and `distilbert-multi`. `--quick` selects 20 sentences per
@@ -24,6 +24,14 @@ dataset/language, 20 latency samples, and 100 PII rows. Quick and full results c
 compared by the gates. Dependencies are locked in this directory's independent uv project.
 The runner currently collects Linux `ldd` and `resource.getrusage` measurements; the gate
 reader accepts the same JSON schema from another platform's collector.
+
+First provision the verified format-2 payload through the extension using
+`anofox_ner_model_base_url` (a local `file://` mirror is supported). The cache is
+`~/.duckdb/extensions/anofox/ner/<model>/2/`, containing `model.q8_0.safetensors`,
+`vocab.txt` and `config.json`. Then use `--backend-label ggml` and a separate output
+such as `results/candidate_ggml_bert-multi.json`. The benchmark still disables model
+downloads; `ANOFOX_TEST_NER_MODEL_BASE_URL` optionally sets the SQL base URL without
+changing that policy. Never overwrite the committed OpenVINO baselines.
 
 All corpora, temporary downloads, raw predictions, worker JSONs and logs live under
 `~/.cache/anofox-ner-bench/`. No corpus or raw prediction file is committed. A run prints
@@ -74,7 +82,7 @@ bytes. MB in reports means 1,000,000 bytes.
 | `cold.seconds` | Fresh-process connection setup, extension LOAD, configuration and first `pii_detect` inference. Python imports and process launch are excluded. This is process-cold, **not** a flushed OS page-cache measurement. |
 | `pii.seconds` | Warm `pii_scan_table('pii_workload', 'email,note')` on a committed, seeded 10,000-row table of unique emails and multilingual notes combining people, companies and cities. Table creation is excluded. The default PII types are enabled; all rows must be scanned. |
 | `resources.peak_rss_bytes` | Maximum process high-water RSS across six fresh workers (cold, throughput × 2, latency × 2, PII). Worker-specific peaks are retained. Includes Python, DuckDB, corpus, model, and result materialization. |
-| `resources.download_bytes` | Required initial model payload: exact cached sizes of `model_quantized.onnx` + `tokenizer.json`. No redownload or HEAD estimate. `downloaded_this_run_bytes` is zero. Excludes HTTP overhead, corpora and PyTorch reference weights. |
+| `resources.download_bytes` | Required initial model payload: exact cached sizes of `model_quantized.onnx` + `tokenizer.json` for OpenVINO, or `model.q8_0.safetensors` + `vocab.txt` + `config.json` for ggml. No redownload or HEAD estimate. `downloaded_this_run_bytes` is zero. Excludes HTTP overhead, corpora and PyTorch reference weights. |
 | `resources.disk_bytes` | Sum of regular files in the model directory (logical lengths, not allocated filesystem blocks). File hashes/sizes are retained. |
 | `resources.runtime_bytes` | Extension binary plus recursively resolved non-system `ldd` libraries, including dynamically loaded OpenVINO/TBB plugins discovered after inference. Canonical paths are deduplicated and checksummed. |
 | `raw_predictions.sha256` | SHA-256 of deterministic gzip JSONL: sentence id, corpus, language, text, gold, predictions with unrounded confidence. Raw files stay in the run cache. Both thread modes must produce the same reference hash. |
@@ -88,14 +96,25 @@ worker starts with only the warmup sentence cached and makes one corpus pass; it
 not prefill the corpus cache. The PII workload contains repeated notes but unique emails,
 so its time includes both initial model calls and cached lookups. The uncached latency
 gate separately measures inference cost, including repeated calls by the public recognizers.
-Only DuckDB's thread setting changes; OpenVINO's own scheduling remains its default.
+Only DuckDB's thread setting changes; the historical OpenVINO runs kept its default scheduling,
+and ggml uses the extension's physical-core thread count with serialized executor calls.
+Table detection and the PII scan path batch uncached windows into `[B,T]`, with
+`B <= 32`, `T <= 256`, and at most 1024 token slots per call. Length buckets
+(8, 16, 32, 64, 128, 256) limit padding; attention masks exclude right padding.
+One executor and activation arena are shared per loaded model and its calls are
+serialized, so DuckDB workers do not multiply model memory. Per-thread scoped
+results feed the unchanged PII recognizers even with a disabled or undersized
+LRU. One-text queries keep the scalar inference path. Cancellation is checked
+between native batches. `anofox_ner_status().max_batch_size` records the largest
+successful native batch (windows, not input texts).
+
 A small corpus may occupy one DuckDB row group and use fewer query workers than requested.
 The all-thread number therefore does not imply linear parallel scaling.
 
 The runtime size collector exempts only the loader and OS/compiler C/C++ runtime
 (`libc`, `libm`, `libpthread`, `libdl`, `librt`, `libgcc_s`, `libstdc++`, `libresolv`,
-`libutil`). Other dependencies count even under `/usr/lib`. Statically linked OpenVINO
-is already counted in the extension. Python and the DuckDB host binary are excluded.
+`libutil`). Other dependencies count even under `/usr/lib`. Statically linked inference libraries
+are already counted in the extension. Python and the DuckDB host binary are excluded.
 
 These are single-run baseline observations, not statistical confidence bounds. The speed
 gates have no noise allowance by design; rerun on matched idle hardware before drawing
@@ -104,19 +123,66 @@ a general estimate of real-world PII detection quality.
 
 ## Gates
 
+### Portable CI correctness
+
+`ci_correctness.py` runs on Linux, macOS ARM64 and Windows for both DuckDB lines.
+It uses the same pinned corpora, public SQL loader, byte-to-character offset conversion
+and exact entity scoring as `run.py`, with one DuckDB thread and the default 10,000-entry
+NER cache. It requires `backend = 'ggml'`, `LOADED`, and a PERSON (`NAME`) detection
+above confidence 0.5 before scoring. Provision models with the SQL tests first.
+
+This is one accuracy pass per model, without latency, PII throughput, RSS or Linux
+`ldd` collection. It uses the **full** committed reference corpus (500 sentences per
+WikiANN language, plus the full CoNLL test split for distilbert-en). A smaller sample
+cannot be compared to the full reference's aggregate F1. No PyTorch inference is
+needed in CI; the original Linux fp32 reference JSONs are committed.
+
+```bash
+uv run --project bench/ner bench/ner/ci_correctness.py --model bert-multi --out build/ner-ci/bert-multi.json
+uv run --project bench/ner bench/ner/gates.py \
+  --baseline bench/ner/results/reference_fp32_bert-multi.json \
+  --reference bench/ner/results/reference_fp32_bert-multi.json \
+  --candidate build/ner-ci/bert-multi.json --platform-mode cross --correctness-only
+```
+
+The CI threshold is **overall exact F1 ≥ Linux fp32 F1 − 0.001** (0.1 percentage
+point, an absolute tolerance), on every platform and line. The same fp32 file is
+passed as baseline and reference. Gates reject mismatched model, schema, corpus hash,
+quick/full selection, scoring types, confidence or offset convention. CI selects
+the matching DuckDB Python package with `uv run --no-project --with duckdb==<version>`.
+
+`--correctness-only` is an explicit cross-mode option. It does not claim performance,
+RSS or hash-bound fidelity validation; SQL golden tests separately check model parity.
+The full gates below remain unchanged and require the complete measurement protocol
+and fp32 fidelity evidence. Uploaded CI JSON includes the corpus provenance, scores,
+OS, DuckDB version and model status.
+
+### Full backend comparison
+
+Correctness is measured against the original fp32 model as well as annotated gold.
+The user accepted the current q8_0/q6_K distilbert-en model: OpenVINO int8's lucky
+noise on a particular corpus is not the target. Overall exact F1 has a 0.1 pp
+tolerance against the stronger of fp32 and OpenVINO; per-language tolerance stays
+at 1 pp. A separate, zero-tolerance fidelity gate requires the candidate to agree
+with the original model at least as well as OpenVINO does. See
+[`results/distilbert-en-f1-analysis.md`](results/distilbert-en-f1-analysis.md).
+
 ```bash
 uv run --project bench/ner bench/ner/gates.py \
-  --baseline bench/ner/results/baseline_openvino_bert-multi.json --candidate candidate.json
+  --baseline bench/ner/results/baseline_openvino_bert-multi.json --candidate candidate.json \
+  --reference bench/ner/results/reference_fp32_bert-multi.json
 # Other OS without its own OpenVINO baseline:
 uv run --project bench/ner bench/ner/gates.py \
   --baseline bench/ner/results/baseline_openvino_bert-multi.json --candidate candidate.json \
+  --reference bench/ner/results/reference_fp32_bert-multi.json \
   --platform-mode cross
 ```
 
 | Gate | Same platform | Cross platform |
 | --- | --- | --- |
-| Exact overall F1 | ≥ baseline | ≥ baseline |
-| Exact F1 per language | ≥ baseline − 0.01 (1 pp) | Not gated |
+| Exact overall F1 | ≥ max(fp32, baseline) − 0.001 (0.1 pp) | Same |
+| Exact F1 per language | ≥ max(fp32, baseline) for that language − 0.01 (1 pp) | Not gated |
+| Fidelity: entity micro F1 against fp32 predictions | ≥ baseline's agreement with fp32, no tolerance | Same |
 | Throughput, 1/all threads | ≥ baseline for each | Reported only |
 | p50 latency, 1/all threads | ≤ baseline for each | Not gated |
 | PII scan time, cold load | ≤ baseline each | Not gated |
@@ -125,11 +191,70 @@ uv run --project bench/ner bench/ner/gates.py \
 | Binary + non-system libraries | ≤ baseline | Not gated |
 
 Exit 0 means every gate passed, 1 means a regression, 2 means invalid/incomparable data.
+`--reference` is required in both modes; a missing reference exits 2 with a clear
+error. Fidelity compares exact span **and type** sets per sentence, pools entity
+counts over the corpus, and computes `2 × shared / (candidate + fp32)`; it is not
+token accuracy or a fraction of identical sentences. Confidence is ignored when
+matching entities, but influences the public spans before scoring. Duplicate
+entities are deduplicated and an empty total denominator scores zero, as for the
+other micro scores.
+
 Missing, negative and nonfinite gated metrics fail validation. Same-platform runs require
 matching thread counts and language sets. Neither backend labels nor model asset hashes
 must match: replacement backends should have a different implementation and artifacts.
-Synthetic tests cover every gate, boundary values, cross mode, and a deliberately worse
-CLI candidate that must exit 1. The initial test run was red before `gates.py` existed.
+All three inputs must match model, schema and protocol. The reference JSON stores
+`agreements[<raw prediction SHA-256>]`, each bound to its own fp32 prediction hash;
+missing or stale fidelity evidence is an invalid comparison. Baseline/candidate
+JSONs remain unchanged. The gate reader needs only these committed summaries;
+computing new agreements requires the hashed raw predictions in the cache.
+Synthetic tests cover every gate, boundary values, cross mode, invalid evidence,
+and CLI exit codes. Stage C0 tests were red before implementation.
+
+### Produce original fp32 references
+
+The standalone helper links the production tokenizer, BIO post-processing, window
+combiner and `PIIEngine::Detect`. Python supplies original-model logits; the helper
+injects their NER spans into the ordinary cache before calling the public PII path.
+This retains word widening, confidence filtering, overlap selection and NAME
+dictionary fallback. It does not duplicate that span logic in Python or add a SQL
+inference hook. The helper is an explicit build target, excluded from normal builds.
+
+```bash
+GEN=ninja make release
+cmake --build build/release --target anofox_ner_reference -j 4
+uv run --project tools/export_ner bench/ner/reference_fp32.py \
+  --baseline bench/ner/results/baseline_openvino_bert-multi.json \
+  --candidate bench/ner/results/candidate_ggml_bert-multi.json \
+  --out bench/ner/results/reference_fp32_bert-multi.json
+```
+
+Repeat for `distilbert-en` and `distilbert-multi`. This uses the exporter's locked
+CPU PyTorch environment and `common.load_source` with the same pinned HF revisions,
+float32, eager attention, one thread and deterministic inference. Model loading is
+offline; provision the original source snapshots through `tools/export_ner` first.
+The corpus is recovered from the baseline's checksum-verified raw predictions;
+the runner does not download corpora or quantized models. `--cache-dir` relocates
+the run cache, `--helper` selects another compiled replay executable, and
+`--weights` selects the local ggml safetensors used for the replay control.
+
+When a ggml candidate is supplied, every sentence is additionally run through the
+native ggml helper and must reproduce the saved candidate's public entity set;
+the weights must match the candidate's recorded asset hash. Reference publication
+fails on a control mismatch. This is a correctness control, not a timed benchmark.
+Source vocabulary/configuration come from the original pinned snapshot; full
+window planning comes from the extension. Source/tokenizer and helper checks are
+recorded alongside source file hashes and library versions. Differences between
+the original HF tokenizer and the extension's existing splitting are recorded by
+sentence id; fp32 deliberately receives the extension's token IDs, preserving the
+public input contract instead of conflating tokenizer changes with model fidelity.
+
+The output includes `accuracy.overall`, `per_language`, `per_type`, `per_dataset`,
+counts, raw prediction checksum/cache path, and agreements for every supplied
+baseline/candidate. Raw deterministic gzip JSONL stays in the cache. `--candidate`
+can be repeated. To score a later candidate without repeating fp32 inference, use
+the same command with `--reuse`; it verifies and reuses `--out` and its cached
+predictions, then adds agreements keyed by the new prediction hashes. The ordinary
+benchmark and gate runner do not require PyTorch.
 
 ## Results and goldens
 

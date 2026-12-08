@@ -4,8 +4,8 @@
 
 # Needs a process in which the NER model is NOT on disk, so it does not run in
 # the normal suite (where the model is cached). Run it by hand with an empty
-# home directory:
-#   HOME=$(mktemp -d) ANOFOX_TEST_NER_OFFLINE=1 build/release/test/unittest test/sql/anofox_pii_ner_offline.test
+# home directory (the helper handles HOME, USERPROFILE and --keep-home):
+#   uv run --no-project python scripts/run_ner_sql_test.py --offline test/sql/anofox_pii_ner_offline.test
 require-env ANOFOX_TEST_NER_OFFLINE
 
 require anofox_tabular
@@ -23,8 +23,8 @@ NOT_DOWNLOADED
 
 # The message and the path name the directory of the default model bert-multi
 query TT
-SELECT regexp_matches(status_message, 'or place model_quantized\.onnx and tokenizer\.json in .*/\.duckdb/extensions/anofox/ner/bert-multi$'),
-       ends_with(model_path, '/.duckdb/extensions/anofox/ner/bert-multi/model_quantized.onnx')
+SELECT regexp_matches(replace(status_message, chr(92), '/'), 'or place model\.q8_0\.safetensors, vocab\.txt and config\.json in .*/\.duckdb/extensions/anofox/ner/bert-multi/2$'),
+       ends_with(replace(model_path, chr(92), '/'), '/.duckdb/extensions/anofox/ner/bert-multi/2/model.q8_0.safetensors')
 FROM anofox_ner_status();
 ----
 true	true

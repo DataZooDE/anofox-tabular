@@ -1,0 +1,1064 @@
+{
+  "format_version": 2,
+  "initializers": {
+    "model.classifier.bias": {
+      "ggml_type": "f32",
+      "key": "model.classifier.bias",
+      "logical_shape": [
+        9
+      ],
+      "source_key": "classifier.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.embeddings.LayerNorm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.embeddings.LayerNorm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.embeddings.LayerNorm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.embeddings.LayerNorm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.embeddings.LayerNorm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.embeddings.LayerNorm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.embeddings.position_embeddings.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.embeddings.position_embeddings.weight",
+      "logical_shape": [
+        512,
+        768
+      ],
+      "source_key": "distilbert.embeddings.position_embeddings.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.embeddings.word_embeddings.weight": {
+      "ggml_type": "q6_K",
+      "key": "model.distilbert.embeddings.word_embeddings.weight",
+      "logical_shape": [
+        119547,
+        768
+      ],
+      "source_key": "distilbert.embeddings.word_embeddings.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.attention.k_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.attention.k_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.attention.k_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.attention.out_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.attention.out_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.attention.out_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.attention.q_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.attention.q_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.attention.q_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.attention.v_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.attention.v_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.attention.v_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.ffn.lin1.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.ffn.lin1.bias",
+      "logical_shape": [
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.0.ffn.lin1.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.ffn.lin2.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.ffn.lin2.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.ffn.lin2.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.output_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.output_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.output_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.output_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.output_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.output_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.sa_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.sa_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.sa_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.0.sa_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.0.sa_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.sa_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.attention.k_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.attention.k_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.attention.k_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.attention.out_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.attention.out_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.attention.out_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.attention.q_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.attention.q_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.attention.q_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.attention.v_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.attention.v_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.attention.v_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.ffn.lin1.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.ffn.lin1.bias",
+      "logical_shape": [
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.1.ffn.lin1.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.ffn.lin2.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.ffn.lin2.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.ffn.lin2.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.output_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.output_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.output_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.output_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.output_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.output_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.sa_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.sa_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.sa_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.1.sa_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.1.sa_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.sa_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.attention.k_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.attention.k_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.attention.k_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.attention.out_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.attention.out_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.attention.out_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.attention.q_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.attention.q_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.attention.q_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.attention.v_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.attention.v_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.attention.v_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.ffn.lin1.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.ffn.lin1.bias",
+      "logical_shape": [
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.2.ffn.lin1.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.ffn.lin2.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.ffn.lin2.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.ffn.lin2.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.output_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.output_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.output_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.output_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.output_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.output_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.sa_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.sa_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.sa_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.2.sa_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.2.sa_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.sa_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.attention.k_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.attention.k_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.attention.k_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.attention.out_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.attention.out_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.attention.out_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.attention.q_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.attention.q_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.attention.q_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.attention.v_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.attention.v_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.attention.v_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.ffn.lin1.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.ffn.lin1.bias",
+      "logical_shape": [
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.3.ffn.lin1.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.ffn.lin2.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.ffn.lin2.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.ffn.lin2.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.output_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.output_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.output_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.output_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.output_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.output_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.sa_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.sa_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.sa_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.3.sa_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.3.sa_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.sa_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.attention.k_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.attention.k_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.attention.k_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.attention.out_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.attention.out_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.attention.out_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.attention.q_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.attention.q_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.attention.q_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.attention.v_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.attention.v_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.attention.v_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.ffn.lin1.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.ffn.lin1.bias",
+      "logical_shape": [
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.4.ffn.lin1.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.ffn.lin2.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.ffn.lin2.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.ffn.lin2.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.output_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.output_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.output_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.output_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.output_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.output_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.sa_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.sa_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.sa_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.4.sa_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.4.sa_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.sa_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.attention.k_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.attention.k_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.attention.k_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.attention.out_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.attention.out_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.attention.out_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.attention.q_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.attention.q_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.attention.q_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.attention.v_lin.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.attention.v_lin.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.attention.v_lin.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.ffn.lin1.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.ffn.lin1.bias",
+      "logical_shape": [
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.5.ffn.lin1.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.ffn.lin2.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.ffn.lin2.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.ffn.lin2.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.output_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.output_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.output_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.output_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.output_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.output_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.sa_layer_norm.bias": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.sa_layer_norm.bias",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.sa_layer_norm.bias",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "model.distilbert.transformer.layer.5.sa_layer_norm.weight": {
+      "ggml_type": "f32",
+      "key": "model.distilbert.transformer.layer.5.sa_layer_norm.weight",
+      "logical_shape": [
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.sa_layer_norm.weight",
+      "source_transposed": false,
+      "transposed": false
+    },
+    "onnx::MatMul_723": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_723",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.attention.q_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_733": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_733",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.attention.k_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_734": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_734",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.attention.v_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_739": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_739",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.attention.out_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_740": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_740",
+      "logical_shape": [
+        768,
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.0.ffn.lin1.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_741": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_741",
+      "logical_shape": [
+        3072,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.0.ffn.lin2.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_742": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_742",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.attention.q_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_752": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_752",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.attention.k_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_753": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_753",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.attention.v_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_758": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_758",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.attention.out_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_759": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_759",
+      "logical_shape": [
+        768,
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.1.ffn.lin1.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_760": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_760",
+      "logical_shape": [
+        3072,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.1.ffn.lin2.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_761": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_761",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.attention.q_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_771": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_771",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.attention.k_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_772": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_772",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.attention.v_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_777": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_777",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.attention.out_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_778": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_778",
+      "logical_shape": [
+        768,
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.2.ffn.lin1.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_779": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_779",
+      "logical_shape": [
+        3072,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.2.ffn.lin2.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_780": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_780",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.attention.q_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_790": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_790",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.attention.k_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_791": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_791",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.attention.v_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_796": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_796",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.attention.out_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_797": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_797",
+      "logical_shape": [
+        768,
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.3.ffn.lin1.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_798": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_798",
+      "logical_shape": [
+        3072,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.3.ffn.lin2.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_799": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_799",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.attention.q_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_809": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_809",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.attention.k_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_810": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_810",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.attention.v_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_815": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_815",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.attention.out_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_816": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_816",
+      "logical_shape": [
+        768,
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.4.ffn.lin1.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_817": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_817",
+      "logical_shape": [
+        3072,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.4.ffn.lin2.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_818": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_818",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.attention.q_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_828": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_828",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.attention.k_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_829": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_829",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.attention.v_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_834": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_834",
+      "logical_shape": [
+        768,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.attention.out_lin.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_835": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_835",
+      "logical_shape": [
+        768,
+        3072
+      ],
+      "source_key": "distilbert.transformer.layer.5.ffn.lin1.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_836": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_836",
+      "logical_shape": [
+        3072,
+        768
+      ],
+      "source_key": "distilbert.transformer.layer.5.ffn.lin2.weight",
+      "source_transposed": true,
+      "transposed": true
+    },
+    "onnx::MatMul_837": {
+      "ggml_type": "q8_0",
+      "key": "onnx::MatMul_837",
+      "logical_shape": [
+        768,
+        9
+      ],
+      "source_key": "classifier.weight",
+      "source_transposed": true,
+      "transposed": true
+    }
+  }
+}

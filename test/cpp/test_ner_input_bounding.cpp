@@ -12,7 +12,7 @@
 //    the hand-written WordPiece tokenizer (UTF-8 sequences stay intact inside
 //    words; Unicode punctuation, spaces and CJK ideographs split words)
 //
-// Built into anofox_tabular_cpp_tests; no OpenVINO runtime required.
+// Built into anofox_tabular_cpp_tests; no inference runtime required.
 //===----------------------------------------------------------------------===//
 
 #include "catch.hpp"

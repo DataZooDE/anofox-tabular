@@ -25,41 +25,10 @@ find_package(spdlog CONFIG REQUIRED)
 find_package(c-ares CONFIG REQUIRED)
 find_package(CURL CONFIG REQUIRED)
 
-# OpenVINO for NER (Named Entity Recognition)
-# Optional: NER functionality will be disabled if OpenVINO is not available
-# Note: Excluded on musl platforms via CI workflow (linux_amd64_musl)
-
-# Safety check: Explicitly disable on musl even if OpenVINO found
-set(OPENVINO_SUPPORTED TRUE)
-if(DEFINED ENV{DUCKDB_PLATFORM})
-    if("$ENV{DUCKDB_PLATFORM}" STREQUAL "linux_amd64_musl")
-        set(OPENVINO_SUPPORTED FALSE)
-        message(STATUS "OpenVINO support: DISABLED (musl platform not supported)")
-    endif()
-endif()
-
-if(OPENVINO_SUPPORTED)
-    find_package(OpenVINO COMPONENTS Runtime ONNX)
-    if(OpenVINO_FOUND)
-        message(STATUS "OpenVINO support: ENABLED (version ${OpenVINO_VERSION})")
-        add_compile_definitions(HAVE_OPENVINO=1)
-        set(OPENVINO_FOUND TRUE)
-    else()
-        message(STATUS "OpenVINO support: DISABLED (not found)")
-        add_compile_definitions(HAVE_OPENVINO=0)
-        set(OPENVINO_FOUND FALSE)
-    endif()
-else()
-    add_compile_definitions(HAVE_OPENVINO=0)
-    set(OPENVINO_FOUND FALSE)
-endif()
-
-# SentencePiece for XLM-RoBERTa tokenization (multilingual NER)
-# NOTE: Disabled for now due to complex abseil dependency chain issues with static linking.
-# When sentencepiece is needed, consider using tokenizers-cpp or pre-converted OpenVINO tokenizer models.
-# See: https://github.com/mlc-ai/tokenizers-cpp
-# See: https://github.com/openvinotoolkit/openvino_tokenizers
-message(STATUS "SentencePiece support: DISABLED (English NER only via WordPiece)")
+# Shared CPU ggml adapter, compiled into both extension targets.
+include(${CMAKE_CURRENT_SOURCE_DIR}/vendor/anofox-ggml-adapter/cmake/anofox_ggml_adapter.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_ner_resources.cmake)
+add_compile_definitions(HAVE_NER_GGML=1)
 set(SENTENCEPIECE_FOUND FALSE)
 
 # Libphonenumber: Custom implementation (no external dependency)
@@ -169,6 +138,8 @@ target_compile_features(posthog_telemetry_obj PUBLIC cxx_std_17)
 # --- Build ---
 
 set(EXTENSION_SOURCES
+        ${ANOFOX_GGML_ADAPTER_SOURCES}
+        ${NER_BUNDLED_RESOURCES_SRC}
         src/anofox_tabular_extension.cpp
         src/anofox_diff.cpp
         src/anofox_postal.cpp
@@ -196,6 +167,7 @@ set(EXTENSION_SOURCES
         src/anofox_pii_recognizers_extra.cpp
         src/anofox_pii_names.cpp
         src/anofox_ner.cpp
+        src/anofox_ner_ggml.cpp
         src/anofox_curl_ca.cpp
 )
 
@@ -255,10 +227,8 @@ target_link_libraries(${EXTENSION_NAME}
     OpenSSL::Crypto
 )
 
-# Link OpenVINO runtime (if available)
-if(OPENVINO_FOUND)
-    target_link_libraries(${EXTENSION_NAME} openvino::runtime)
-endif()
+target_link_libraries(${EXTENSION_NAME} anofox_ggml)
+add_dependencies(${EXTENSION_NAME} ggml)
 
 # Link SentencePiece for multilingual tokenization (if available)
 if(SENTENCEPIECE_FOUND)
@@ -294,10 +264,8 @@ target_link_libraries(${LOADABLE_EXTENSION_NAME}
     OpenSSL::Crypto
 )
 
-# Link OpenVINO runtime (if available)
-if(OPENVINO_FOUND)
-    target_link_libraries(${LOADABLE_EXTENSION_NAME} openvino::runtime)
-endif()
+target_link_libraries(${LOADABLE_EXTENSION_NAME} anofox_ggml)
+add_dependencies(${LOADABLE_EXTENSION_NAME} ggml)
 
 # Link SentencePiece for multilingual tokenization (if available)
 if(SENTENCEPIECE_FOUND)
@@ -356,6 +324,8 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_curl_ca.cpp
         test/cpp/test_pii_name_dictionary.cpp
         test/cpp/test_postal_path.cpp
+        test/cpp/test_ner_vocab.cpp
+        test/cpp/test_ner_fp32_parity.cpp
     )
     target_compile_features(anofox_tabular_unittest_tests PRIVATE cxx_std_17)
     target_include_directories(anofox_tabular_unittest_tests PRIVATE
@@ -414,10 +384,6 @@ if(NOT WIN32 AND EXISTS "${DUCKDB_CATCH_DIR}/catch.hpp")
     )
     find_package(Threads REQUIRED)
     target_link_libraries(anofox_tabular_cpp_tests PRIVATE Threads::Threads)
-    # anofox_ner.hpp includes OpenVINO headers when HAVE_OPENVINO=1
-    if(OPENVINO_FOUND)
-        target_link_libraries(anofox_tabular_cpp_tests PRIVATE openvino::runtime)
-    endif()
 elseif(WIN32)
     message(STATUS "Skipping standalone anofox_tabular_cpp_tests on Windows (MSVC link limitation)")
 else()
@@ -425,6 +391,14 @@ else()
 endif()
 
 # --- Installation ---
+
+# Explicit developer target: replay original fp32 logits through the production
+# tokenizer, BIO merge and public PII span rules. Not shipped with the extension.
+if(NOT EMSCRIPTEN)
+    add_executable(anofox_ner_reference EXCLUDE_FROM_ALL bench/ner/reference_replay.cpp)
+    target_compile_features(anofox_ner_reference PRIVATE cxx_std_17)
+    target_link_libraries(anofox_ner_reference PRIVATE anofox_tabular_extension duckdb_static)
+endif()
 
 install(
   TARGETS ${EXTENSION_NAME}

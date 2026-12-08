@@ -6,7 +6,7 @@
 
 # The NER model is chosen once per process: run this file in a process of its own
 # (make test_ner_models); downloads ~66 MB on first use.
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require-env ANOFOX_TEST_NER_MODELS
 

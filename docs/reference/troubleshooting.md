@@ -172,15 +172,13 @@ Ubuntu or Arch, and the environment variables above have no effect on them. Upgr
 - Download the files with the system `curl` into the places the extension reads them from:
 
   ```bash
-  # NER model: the default bert-multi (about 178 MB); for another anofox_ner_model use its
-  # name as the directory and its repository from the model table in docs/api/06-pii.md
-  # (distilbert-en: onnx-community/distilbert-base-cased-finetuned-conll03-english-ONNX,
-  # distilbert-multi: Xenova/distilbert-base-multilingual-cased-ner-hrl)
-  dir=~/.duckdb/extensions/anofox/ner/bert-multi
-  base=https://huggingface.co/Xenova/bert-base-multilingual-cased-ner-hrl/resolve/main
+  # NER model: the default bert-multi (about 169 MB); for distilbert-en or distilbert-multi
+  # replace the model name in both lines
+  model=bert-multi
+  dir=~/.duckdb/extensions/anofox/ner/$model/2
+  base=https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/$model
   mkdir -p "$dir"
-  curl -L -o "$dir/model_quantized.onnx" "$base/onnx/model_quantized.onnx"
-  curl -L -o "$dir/tokenizer.json" "$base/tokenizer.json"
+  for f in model.q8_0.safetensors vocab.txt config.json; do curl -L -o "$dir/$f" "$base/$f"; done
 
   # libpostal data (about 500 MB); use the directory of anofox_tab_postal_data_path
   dir=~/.duckdb/extensions/libpostal
@@ -217,12 +215,14 @@ SELECT onnx_available, model_status FROM anofox_ner_status();
 | `LOADED` | NER is active |
 | `NOT_DOWNLOADED` | The model is not on disk and `anofox_ner_auto_download` is `false` |
 | `FAILED` | Download or load failed; `status_message` says why. After fixing the cause, `SET anofox_ner_device` or `SET anofox_ner_model` makes the next detection load again |
-| `NOT_AVAILABLE` | This build has no OpenVINO (`onnx_available = false`) |
+| `NOT_AVAILABLE` | This build has no NER backend (`onnx_available = false`); shipped builds report `backend = 'ggml'` |
 
 A failed load does not stop detection: `NAME` falls back to the name dictionary, and
-`ORGANIZATION`, `LOCATION` and `MISC` are not detected. A common cause is a device the machine does
-not have (`SET anofox_ner_device = 'GPU'` without a GPU, `status_message` then starts with
-`OpenVINO error:`); `SET anofox_ner_device = 'CPU'` (or `'AUTO'`) and run the detection again.
+`ORGANIZATION`, `LOCATION` and `MISC` are not detected. Check `status_message` for missing, corrupt or incompatible model assets and verify
+`anofox_ner_model_base_url` is reachable. The ggml backend runs on `CPU` or `AUTO`;
+loading with `GPU` fails with a `ggml backend: device 'GPU' is not supported` message.
+Set `anofox_ner_device = 'CPU'` to retry. After fixing the model source, set
+`anofox_ner_model` again and retry detection.
 To make a missing model an error instead of a silent fallback, `SET anofox_ner_required = true`.
 
 The default model `bert-multi` handles German, English and eight other languages; values longer

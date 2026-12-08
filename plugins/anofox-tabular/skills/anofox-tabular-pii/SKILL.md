@@ -349,13 +349,13 @@ SELECT option_name, option_value FROM pii_config();
 
 ```text
 anofox_ner_status() -> TABLE(onnx_available BOOLEAN, model_status VARCHAR, model_path VARCHAR,
-                             model_size_mb DOUBLE, status_message VARCHAR)
+                             model_size_mb DOUBLE, status_message VARCHAR, backend VARCHAR, max_batch_size UBIGINT)
 ```
 
-`onnx_available` = build has OpenVINO (name kept for compatibility). `model_status`:
+`onnx_available` = build has ggml NER (name kept for compatibility). `model_status`:
 `NOT_LOADED` (loads/downloads on first NER detection), `DOWNLOADING`, `LOADED`, `FAILED`
 (`status_message` says why), `NOT_DOWNLOADED` (not on disk and auto-download off; reported
-immediately), `NOT_AVAILABLE` (no OpenVINO in the build).
+immediately), `NOT_AVAILABLE` (unsupported CPU or NER not compiled in).
 
 ```sql no-run
 -- result depends on the build and on whether the model is on disk
@@ -366,19 +366,29 @@ SELECT onnx_available, model_status, status_message FROM anofox_ner_status();
 
 | `anofox_ner_model` | Languages | Entities | Download |
 |--------------------|-----------|----------|----------|
-| `bert-multi` (default) | de, en, fr, es, it, nl, pt, lv, ar, zh | PER, ORG, LOC | 178 MB |
-| `distilbert-multi` | as bert-multi | PER, ORG, LOC | 135 MB |
+| `bert-multi` (default) | de, en, fr, es, it, nl, pt, lv, ar, zh | PER, ORG, LOC | 169 MB |
+| `distilbert-multi` | as bert-multi | PER, ORG, LOC | 124 MB |
 | `distilbert-en` | English only | PER, ORG, LOC, MISC | 66 MB |
 
-- Source: Hugging Face → `~/.duckdb/extensions/anofox/ner/<model>/` (`model_quantized.onnx` +
-  `tokenizer.json`; place them there by hand for air-gapped installs).
+- `backend` is `ggml`; `AUTO` and `CPU` run on CPU with physical-core threads.
+  Legacy GPU/NPU/indexed/list device settings remain accepted at SET but fail on load with
+  `ggml backend: device '<value>' is not supported; use AUTO or CPU`.
+- `max_batch_size` is the largest successful native batch in this process (windows,
+  0 before inference, at most 32); cache hits do not increase it.
+- Source: `anofox_ner_model_base_url` defaults to
+  `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/` (a pinned commit).
+  A mirror or `file:///absolute/path/to/anofox-ner-models/` with the same layout works too.
+  Cache: `~/.duckdb/extensions/anofox/ner/<model>/2/`, with `model.q8_0.safetensors`, `vocab.txt`
+  and `config.json`. Downloads are SHA-256/size checked before atomic rename. Old ONNX folders
+  are ignored and retained. The weights contain q8_0 projections and q6_K word embeddings;
+  the graph and tensor map are embedded.
 - Set `anofox_ner_model` before the first NER detection; changing it after the model loaded is
   an error until process restart. After `FAILED`/`NOT_DOWNLOADED`, setting `anofox_ner_model` or
   `anofox_ner_device` retries the load.
 - Models are cased: lower-case names (`klaus fischer`) are not found. NER < 0.7 never reported.
   Pattern matches win over overlapping NER spans; NER spans widen to whole words; bare ISO
   country/currency codes (`DE`, `EUR`) are dropped.
-- Cost: ~20–50 ms per distinct text on CPU (LRU cache `anofox_ner_cache_size`). Values with no
+- Cost: one serial CPU forward pass per distinct text/window (LRU cache `anofox_ner_cache_size`). Values with no
   word, or whose letters all lie inside pattern matches, skip the model. Long texts are windowed
   (256 tokens, 64 overlap). For large scans, restrict `anofox_pii_enabled_types` to pattern
   types so no inference runs.

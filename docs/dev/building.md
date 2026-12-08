@@ -17,14 +17,16 @@ See [Getting started](../guides/01-getting-started.md).
 | C++17 compiler | GCC, Clang or MSVC |
 | CMake | 3.10 or newer |
 | Ninja | Optional, faster builds (`GEN=ninja`) |
-| vcpkg | Provides openssl, c-ares, spdlog, curl and, on x64 Linux and macOS, OpenVINO (see `vcpkg.json`) |
+| vcpkg | Provides openssl, c-ares, spdlog and curl (see `vcpkg.json`) |
 | libpostal | Optional. Found in `/usr/local` or `/usr`, or through pkg-config. Without it the postal module is left out. |
-| Python 3 and uv | Only for the Python package and its tests |
+| Python 3 and uv | Python package, NER test helpers and benchmarks |
 
 ## Clone
 
 The repository has git submodules (DuckDB, extension-ci-tools, duckdb-compat,
-posthog-telemetry, datazoo-banner). Clone them with it:
+posthog-telemetry, datazoo-banner, `vendor/anofox-ggml-adapter` and its ggml dependency).
+The adapter supplies CPU NER on all shipped platforms; it is built from source, outside
+vcpkg. Clone the submodules recursively:
 
 ```bash
 git clone --recurse-submodules https://github.com/DataZooDE/anofox-tabular.git

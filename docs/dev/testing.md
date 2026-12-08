@@ -34,9 +34,9 @@ DATAZOO_DISABLE_TELEMETRY=1 /path/to/build/release/test/unittest --test-dir "$PW
 
 | Tests | Guard | How to run |
 |-------|-------|------------|
-| NER: every test with `require-env OPENVINO_AVAILABLE` (`anofox_pii_ner*.test`, `anofox_ner_*.test`, ...) | `require-env OPENVINO_AVAILABLE` | `make test_ner`. Needs a build with OpenVINO and downloads the default NER model `bert-multi` (~178 MB) on first run. |
-| Non-default NER models: `anofox_ner_model_distilbert_en.test`, `anofox_ner_model_distilbert_multi.test` | `require-env OPENVINO_AVAILABLE` and `require-env ANOFOX_TEST_NER_MODELS` | `make test_ner_models`. Downloads 66 MB and 135 MB on first run. The NER model is chosen once per process, so each file runs in a process of its own; do not set `ANOFOX_TEST_NER_MODELS` for a whole-suite run. |
-| NER offline: `anofox_pii_ner_offline.test` | `require-env ANOFOX_TEST_NER_OFFLINE` | Needs a home directory without the model: `HOME=$(mktemp -d) ANOFOX_TEST_NER_OFFLINE=1 build/release/test/unittest test/sql/anofox_pii_ner_offline.test` |
+| NER: every test with `require-env NER_AVAILABLE` (`anofox_pii_ner*.test`, `anofox_ner_*.test`, ...) | `require-env NER_AVAILABLE` | `make test_ner`. Needs the ggml adapter build and downloads the default NER model `bert-multi` (~169 MB) on first run. |
+| Non-default NER models: `anofox_ner_model_distilbert_en.test`, `anofox_ner_model_distilbert_multi.test` | `require-env NER_AVAILABLE` and `require-env ANOFOX_TEST_NER_MODELS` | `make test_ner_models`. Downloads ~66 MB and ~123 MB on first run. The NER model is chosen once per process, so each file runs in a process of its own; do not set `ANOFOX_TEST_NER_MODELS` for a whole-suite run. |
+| NER offline: `anofox_pii_ner_offline.test` | `require-env ANOFOX_TEST_NER_OFFLINE` | Needs a home directory without the model: `uv run --no-project python scripts/run_ner_sql_test.py --offline test/sql/anofox_pii_ner_offline.test` (isolates both HOME and USERPROFILE) |
 | Postal: `anofox_postal_null.test` | `require-env POSTAL_AVAILABLE` | `make test` sets `POSTAL_AVAILABLE=1` when libpostal is installed |
 | Postal data path: `anofox_postal_data_path.test` | `require-env POSTAL_AVAILABLE` and `require-env ANOFOX_TEST_POSTAL_FRESH_PROCESS` | libpostal is initialised once per process and its data path cannot change afterwards, so `make test` runs this file in a process of its own with `ANOFOX_TEST_POSTAL_FRESH_PROCESS=1`; it is skipped in a whole-suite run |
 
@@ -45,14 +45,60 @@ they need the ~500 MB libpostal data.
 
 ## NER model benchmark
 
-[`bench/ner/`](../../bench/ner/README.md) contains the reproducible OpenVINO baseline and
-backend replacement gates: pinned WikiANN/CoNLL test corpora, exact and overlap entity F1,
+### NER CI matrix
+
+`.github/workflows/NERTests.yml` builds with Ninja on `ubuntu-24.04` (linux_amd64),
+`macos-15` (osx_arm64) and `windows-2022` (windows_amd64), each against DuckDB
+v2.0.1 / extension-ci-tools v2.0-cyanoptera and v1.5.6 / v1.5-variegata.
+It runs on NER-related pull requests, main pushes, weekly and on workflow dispatch.
+macOS uses native arm64 Homebrew tools and the runner's selected SDK. Windows uses
+MSVC, the `x64-windows-static-release` vcpkg triplet, and Git Bash (`make SHELL=bash`)
+for the Makefile's shell loops and uv helpers. libpostal is disabled in this matrix.
+
+Each job runs `make test_ner`, `make test_ner_models` (including fp32 golden checks
+for all three models), the offline test, and `bench/ner/ci_correctness.py` for each
+model. The offline helper creates a temporary empty HOME and USERPROFILE only for
+the test child and sets `ANOFOX_TEST_NER_OFFLINE=1`. The helper probes for DuckDB 2.0's
+`--keep-home` flag to preserve that home (and the model cache for normal tests);
+both lines run a temporary SQL file because v1.5.6 has no `--stdin`. The SQL test disables model
+downloads and checks dictionary fallback. The NER runner fails on skipped tests.
+The correctness collector requires a loaded ggml model and a detected PERSON
+(`NAME` in public SQL, confidence above the dictionary fallback), then compares
+overall F1 with the committed Linux fp32 reference through `gates.py` cross mode.
+See the [CI protocol and tolerance](../../bench/ner/README.md#portable-ci-correctness).
+Results and gate reports are uploaded per platform and DuckDB line, including on failure.
+
+The model cache is `~/.duckdb/extensions/anofox/ner` (`USERPROFILE` on Windows),
+keyed by OS and the SHA-256 of `tools/export_ner/manifest.json`. Both DuckDB lines
+share it; there is no prefix fallback to an older manifest. Downloads verify the
+registered file hashes and sizes. Corpus files have a separate cache keyed by OS
+and `bench/ner/corpus.py`; vcpkg and compiler caches are separate from model data.
+
+By default the extension downloads from
+`https://huggingface.co/datazoo/anofox-ner-models/resolve/<rev>/` (currently `main`;
+the initial upload and immutable revision pin are separate work). Until those
+assets are published, set the repository Actions variable
+`ANOFOX_TEST_NER_MODEL_BASE_URL` to a reachable mirror of the same manifest payload.
+The helpers inject it as `anofox_ner_model_base_url` without changing production
+defaults. Locally it may be a `file://` mirror. An unset override uses Hugging Face;
+missing assets fail the job rather than skip inference. The benchmark disables
+downloads and uses the models provisioned by the SQL tests.
+
+Distribution is independent of Hugging Face: `_extension_smoke_test.yml` calls
+`scripts/smoke_test.py` on each shipped artifact and both DuckDB lines, checking
+`SELECT backend FROM anofox_ner_status()` returns exactly `ggml` with automatic
+downloads disabled and an empty home. It does not run model inference.
+
+### Full benchmark
+
+[`bench/ner/`](../../bench/ner/README.md) contains the historical OpenVINO baseline, Linux fp32 references and
+ggml comparison gates: pinned WikiANN/CoNLL test corpora, exact and overlap entity F1,
 one/all-thread throughput and latency, cold load, a 10,000-row PII scan, RSS and deployment
 sizes. It is an independent uv project; full results for each model live in
 `bench/ner/results/`. Run its synthetic gate tests with
 `uv run --project bench/ner pytest bench/ner`. The README also documents the independent
 PyTorch fp32 golden generator in `tools/ner_goldens/` and `test/data/ner_goldens/` outputs.
-These measurements are manual; they do not run as part of the SQL test suite.
+Full performance measurements are manual; NER CI runs the portable correctness pass described below.
 
 `test/ner_eval/` holds a manual benchmark of the NER models (precision and recall for person,
 organization and location names on 42 hand-annotated German, English, French, Spanish, Italian

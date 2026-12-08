@@ -1,0 +1,987 @@
+{
+  "schema_version": 1,
+  "model": "distilbert-multi",
+  "backend_label": "pytorch-fp32",
+  "created_at": "20261206T142244.439057Z",
+  "protocol": {
+    "version": 1,
+    "quick": false,
+    "corpus_sha256": "6704e798abdf30125251a251eaa0026a07c3279fbc45cdf43d713ffa826ceb92",
+    "ner_cache_size": {
+      "cold": 10000,
+      "throughput": 10000,
+      "latency": 0,
+      "pii": 10000
+    },
+    "corpus_types": "NAME,ORGANIZATION,LOCATION,MISC",
+    "pii_types": "default",
+    "min_confidence": 0.5,
+    "latency_samples": 200,
+    "pii_rows": 10000,
+    "pii_seed": 20261206,
+    "offsets": "unicode_characters"
+  },
+  "corpus": [
+    {
+      "dataset": "wikiann",
+      "language": "ar",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/ar/test-00000-of-00001.parquet",
+      "sha256": "3e92ab4ac4b8d51d0abf4013883828e5101b20657174d461e6114ed71e10b3f0",
+      "sentences": 500
+    },
+    {
+      "dataset": "wikiann",
+      "language": "de",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/de/test-00000-of-00001.parquet",
+      "sha256": "207da58d15dc56d708dba45ad1bd960c0a32ba8cfa65bc16075495d2a5998d98",
+      "sentences": 500
+    },
+    {
+      "dataset": "wikiann",
+      "language": "en",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/en/test-00000-of-00001.parquet",
+      "sha256": "e64d864f75ba40b4265d352fad243fa9bf91716284699103a0f8e4c3610725c0",
+      "sentences": 500
+    },
+    {
+      "dataset": "wikiann",
+      "language": "es",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/es/test-00000-of-00001.parquet",
+      "sha256": "049ed67f3a4261eea489b032791bc6b59fb89da35879c287bf59cf2695ee2d7f",
+      "sentences": 500
+    },
+    {
+      "dataset": "wikiann",
+      "language": "fr",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/fr/test-00000-of-00001.parquet",
+      "sha256": "8be48b8640559139714edb27769fd9bbf4ae20c91e21d5dc91dd8863d7b3b484",
+      "sentences": 500
+    },
+    {
+      "dataset": "wikiann",
+      "language": "it",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/it/test-00000-of-00001.parquet",
+      "sha256": "36b9b99d41b0219204f7421778b5364f3b75abfc6193f504ffa8662e6ac66b53",
+      "sentences": 500
+    },
+    {
+      "dataset": "wikiann",
+      "language": "lv",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/lv/test-00000-of-00001.parquet",
+      "sha256": "bef43e6f2c0b7fc76e174fff5df0fdb80916be0b6b0b4638f8fbf9aab070d9cb",
+      "sentences": 500
+    },
+    {
+      "dataset": "wikiann",
+      "language": "nl",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/nl/test-00000-of-00001.parquet",
+      "sha256": "07e7bdaef2ee6ff4728933d39b952a43867c17b834f1570e2f8badb906327536",
+      "sentences": 500
+    },
+    {
+      "dataset": "wikiann",
+      "language": "pt",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/pt/test-00000-of-00001.parquet",
+      "sha256": "39873e3f524c54cccdc49a79771901b01bff96b4e30057aebd724a1097edbcd3",
+      "sentences": 500
+    },
+    {
+      "dataset": "wikiann",
+      "language": "zh",
+      "url": "https://huggingface.co/datasets/unimelb-nlp/wikiann/resolve/f0a3be6dc5564c0cc4150bb660144800a1f539d4/zh/test-00000-of-00001.parquet",
+      "sha256": "8a7fcb7964e739760fe07069a76945b1d87432c2ef8744cfea65d04b8a8e026e",
+      "sentences": 500
+    }
+  ],
+  "accuracy": {
+    "overall": {
+      "true_positive": 3454,
+      "predicted": 5548,
+      "gold": 6529,
+      "precision": 0.6225666906993511,
+      "recall": 0.529024352887119,
+      "f1": 0.5719963567111037,
+      "overlap_f1": 0.7026579448538545
+    },
+    "per_language": {
+      "ar": {
+        "true_positive": 171,
+        "predicted": 518,
+        "gold": 557,
+        "precision": 0.3301158301158301,
+        "recall": 0.30700179533213645,
+        "f1": 0.31813953488372093,
+        "overlap_f1": 0.6027906976744186
+      },
+      "de": {
+        "true_positive": 454,
+        "predicted": 607,
+        "gold": 677,
+        "precision": 0.7479406919275123,
+        "recall": 0.670605612998523,
+        "f1": 0.7071651090342679,
+        "overlap_f1": 0.7772585669781932
+      },
+      "en": {
+        "true_positive": 442,
+        "predicted": 718,
+        "gold": 761,
+        "precision": 0.6155988857938719,
+        "recall": 0.580814717477004,
+        "f1": 0.5977011494252874,
+        "overlap_f1": 0.7302231237322515
+      },
+      "es": {
+        "true_positive": 396,
+        "predicted": 580,
+        "gold": 612,
+        "precision": 0.6827586206896552,
+        "recall": 0.6470588235294118,
+        "f1": 0.6644295302013423,
+        "overlap_f1": 0.7567114093959731
+      },
+      "fr": {
+        "true_positive": 408,
+        "predicted": 641,
+        "gold": 709,
+        "precision": 0.6365054602184087,
+        "recall": 0.5754583921015515,
+        "f1": 0.6044444444444445,
+        "overlap_f1": 0.7466666666666667
+      },
+      "it": {
+        "true_positive": 389,
+        "predicted": 583,
+        "gold": 660,
+        "precision": 0.6672384219554031,
+        "recall": 0.5893939393939394,
+        "f1": 0.6259050683829445,
+        "overlap_f1": 0.7449718423169751
+      },
+      "lv": {
+        "true_positive": 360,
+        "predicted": 621,
+        "gold": 627,
+        "precision": 0.5797101449275363,
+        "recall": 0.5741626794258373,
+        "f1": 0.5769230769230769,
+        "overlap_f1": 0.7548076923076923
+      },
+      "nl": {
+        "true_positive": 463,
+        "predicted": 658,
+        "gold": 686,
+        "precision": 0.7036474164133738,
+        "recall": 0.6749271137026239,
+        "f1": 0.6889880952380952,
+        "overlap_f1": 0.78125
+      },
+      "pt": {
+        "true_positive": 368,
+        "predicted": 608,
+        "gold": 632,
+        "precision": 0.6052631578947368,
+        "recall": 0.5822784810126582,
+        "f1": 0.5935483870967742,
+        "overlap_f1": 0.7451612903225806
+      },
+      "zh": {
+        "true_positive": 3,
+        "predicted": 14,
+        "gold": 608,
+        "precision": 0.21428571428571427,
+        "recall": 0.004934210526315789,
+        "f1": 0.00964630225080386,
+        "overlap_f1": 0.012861736334405145
+      }
+    },
+    "per_type": {
+      "NAME": {
+        "true_positive": 1646,
+        "predicted": 2227,
+        "gold": 2207,
+        "precision": 0.7391109115401886,
+        "recall": 0.7458087902129588,
+        "f1": 0.7424447451511051,
+        "overlap_f1": 0.8326567433468651
+      },
+      "ORGANIZATION": {
+        "true_positive": 562,
+        "predicted": 1074,
+        "gold": 2000,
+        "precision": 0.5232774674115456,
+        "recall": 0.281,
+        "f1": 0.3656473649967469,
+        "overlap_f1": 0.5146389069616135
+      },
+      "LOCATION": {
+        "true_positive": 1246,
+        "predicted": 2247,
+        "gold": 2322,
+        "precision": 0.5545171339563862,
+        "recall": 0.5366063738156761,
+        "f1": 0.5454147515867804,
+        "overlap_f1": 0.702998467936091
+      },
+      "MISC": {
+        "true_positive": 0,
+        "predicted": 0,
+        "gold": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "overlap_f1": 0
+      }
+    },
+    "per_dataset": {
+      "wikiann": {
+        "true_positive": 3454,
+        "predicted": 5548,
+        "gold": 6529,
+        "precision": 0.6225666906993511,
+        "recall": 0.529024352887119,
+        "f1": 0.5719963567111037,
+        "overlap_f1": 0.7026579448538545
+      }
+    }
+  },
+  "raw_predictions": {
+    "sha256": "7e4c02ea209f55cdbcd5acada136da9994923209d4cd9e9dc7b26e7462d82f82",
+    "format": "jsonl.gz",
+    "cache_relative_path": "runs/20261206T142244.439057Z-reference-fp32-distilbert-multi/predictions.jsonl.gz"
+  },
+  "source": {
+    "repository": "Davlan/distilbert-base-multilingual-cased-ner-hrl",
+    "revision": "d421f57d5b1d36b375408588669e9340f9b11a89",
+    "files": {
+      "config.json": "301f53414cc79260877a44b8b2b57de333f42983747c2b395ae5a38c22717cdc",
+      "model.safetensors": "c702d2d069b66236f57552155c90b50b0b89a7762190b423ded3910ef953ac29",
+      "pytorch_model.bin": "8601b94491416467859aec73fa478d25c745830a718adb140899044bee30edef",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer_config.json": "040ba0537a8e0a7da989a8dc7a2c33e213be0add6ea4d33103f137d07f05a480",
+      "vocab.txt": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+    }
+  },
+  "replay": {
+    "helper_sha256": "ca69bab21280e2d4c39de8b2973982051587e6275e81abba3a972d754e0ad06f",
+    "files": {
+      "src/anofox_ner.cpp": "19ab585c0de37f998cc48f2d99281cd86a33b8607cb810657a4073ebfd9b4330",
+      "src/include/anofox_ner.hpp": "b9f70a24e6e27b3ac5e7225bb009bcebf5825c30587c02b096235a1b4d8a90ab",
+      "src/anofox_pii.cpp": "9e2fd57003eca1caea12492beee49bf7f22175738a97b20508ef287803ba7950",
+      "src/anofox_pii_names.cpp": "2fa21e2b8d1f3c60d6b656a3b251768f8e178d7173403988d0bede4227bd351b",
+      "src/anofox_pii_recognizers_extra.cpp": "fed99292c08e2727fd5d00ae2429783c1cb52a6bb5a38ad32dc0e502678be3fc",
+      "src/include/anofox_pii.hpp": "0dfc0164405efa9c1f3128abcabc1f58dc0cd6ffbac301c8bffc065f37c1a284",
+      "bench/ner/reference_fp32.py": "dd638d3e315fd7b78c2a6ac43d19f68a25a5cc11aa80cfb7a7d715a71e3b3028",
+      "bench/ner/reference_replay.cpp": "4e0a125eeb3e27a9d88f333460f31e97b6fd51491a9c5ad8025db932b4c0b831",
+      "tools/export_ner/common.py": "d59186286dadc16498c2d32df5d5ca7975156c17f5e2dbb2ee9a7683541af0c3"
+    },
+    "ggml_control_sentences": 5000,
+    "ggml_control_sha256": "7c514b86afd5a30ee34f2baab22c0012d1306508136681681d877fb2c312846e",
+    "original_tokenizer_checks": 4998,
+    "original_tokenizer_differences": [
+      "wikiann/ar/1",
+      "wikiann/ar/42",
+      "wikiann/ar/139",
+      "wikiann/ar/143",
+      "wikiann/ar/184",
+      "wikiann/ar/205",
+      "wikiann/ar/220",
+      "wikiann/ar/328",
+      "wikiann/ar/330",
+      "wikiann/ar/384",
+      "wikiann/ar/438",
+      "wikiann/ar/484",
+      "wikiann/de/0",
+      "wikiann/de/9",
+      "wikiann/de/10",
+      "wikiann/de/11",
+      "wikiann/de/37",
+      "wikiann/de/39",
+      "wikiann/de/71",
+      "wikiann/de/90",
+      "wikiann/de/124",
+      "wikiann/de/156",
+      "wikiann/de/170",
+      "wikiann/de/180",
+      "wikiann/de/187",
+      "wikiann/de/241",
+      "wikiann/de/255",
+      "wikiann/de/256",
+      "wikiann/de/280",
+      "wikiann/de/299",
+      "wikiann/de/332",
+      "wikiann/de/341",
+      "wikiann/de/343",
+      "wikiann/de/345",
+      "wikiann/de/367",
+      "wikiann/de/385",
+      "wikiann/de/408",
+      "wikiann/de/429",
+      "wikiann/de/446",
+      "wikiann/de/477",
+      "wikiann/de/483",
+      "wikiann/en/1",
+      "wikiann/en/11",
+      "wikiann/en/17",
+      "wikiann/en/21",
+      "wikiann/en/23",
+      "wikiann/en/33",
+      "wikiann/en/36",
+      "wikiann/en/65",
+      "wikiann/en/74",
+      "wikiann/en/81",
+      "wikiann/en/85",
+      "wikiann/en/95",
+      "wikiann/en/97",
+      "wikiann/en/103",
+      "wikiann/en/133",
+      "wikiann/en/136",
+      "wikiann/en/138",
+      "wikiann/en/139",
+      "wikiann/en/143",
+      "wikiann/en/154",
+      "wikiann/en/184",
+      "wikiann/en/190",
+      "wikiann/en/192",
+      "wikiann/en/194",
+      "wikiann/en/201",
+      "wikiann/en/204",
+      "wikiann/en/215",
+      "wikiann/en/218",
+      "wikiann/en/220",
+      "wikiann/en/234",
+      "wikiann/en/239",
+      "wikiann/en/256",
+      "wikiann/en/267",
+      "wikiann/en/277",
+      "wikiann/en/284",
+      "wikiann/en/301",
+      "wikiann/en/321",
+      "wikiann/en/324",
+      "wikiann/en/334",
+      "wikiann/en/336",
+      "wikiann/en/352",
+      "wikiann/en/356",
+      "wikiann/en/358",
+      "wikiann/en/364",
+      "wikiann/en/381",
+      "wikiann/en/414",
+      "wikiann/en/421",
+      "wikiann/en/441",
+      "wikiann/en/456",
+      "wikiann/en/463",
+      "wikiann/en/474",
+      "wikiann/en/479",
+      "wikiann/en/498",
+      "wikiann/es/51",
+      "wikiann/es/162",
+      "wikiann/es/169",
+      "wikiann/es/213",
+      "wikiann/es/229",
+      "wikiann/es/246",
+      "wikiann/es/247",
+      "wikiann/es/252",
+      "wikiann/es/300",
+      "wikiann/es/343",
+      "wikiann/es/387",
+      "wikiann/es/398",
+      "wikiann/es/440",
+      "wikiann/es/475",
+      "wikiann/fr/50",
+      "wikiann/fr/149",
+      "wikiann/fr/183",
+      "wikiann/fr/184",
+      "wikiann/fr/261",
+      "wikiann/fr/272",
+      "wikiann/fr/277",
+      "wikiann/fr/335",
+      "wikiann/it/2",
+      "wikiann/it/13",
+      "wikiann/it/16",
+      "wikiann/it/25",
+      "wikiann/it/35",
+      "wikiann/it/62",
+      "wikiann/it/100",
+      "wikiann/it/113",
+      "wikiann/it/158",
+      "wikiann/it/180",
+      "wikiann/it/218",
+      "wikiann/it/224",
+      "wikiann/it/290",
+      "wikiann/it/292",
+      "wikiann/it/307",
+      "wikiann/it/344",
+      "wikiann/it/432",
+      "wikiann/it/443",
+      "wikiann/it/451",
+      "wikiann/lv/11",
+      "wikiann/lv/18",
+      "wikiann/lv/24",
+      "wikiann/lv/27",
+      "wikiann/lv/57",
+      "wikiann/lv/62",
+      "wikiann/lv/65",
+      "wikiann/lv/69",
+      "wikiann/lv/93",
+      "wikiann/lv/96",
+      "wikiann/lv/97",
+      "wikiann/lv/113",
+      "wikiann/lv/117",
+      "wikiann/lv/123",
+      "wikiann/lv/130",
+      "wikiann/lv/134",
+      "wikiann/lv/135",
+      "wikiann/lv/155",
+      "wikiann/lv/176",
+      "wikiann/lv/198",
+      "wikiann/lv/199",
+      "wikiann/lv/217",
+      "wikiann/lv/237",
+      "wikiann/lv/239",
+      "wikiann/lv/245",
+      "wikiann/lv/261",
+      "wikiann/lv/263",
+      "wikiann/lv/266",
+      "wikiann/lv/274",
+      "wikiann/lv/275",
+      "wikiann/lv/279",
+      "wikiann/lv/281",
+      "wikiann/lv/286",
+      "wikiann/lv/288",
+      "wikiann/lv/300",
+      "wikiann/lv/307",
+      "wikiann/lv/318",
+      "wikiann/lv/322",
+      "wikiann/lv/328",
+      "wikiann/lv/349",
+      "wikiann/lv/351",
+      "wikiann/lv/366",
+      "wikiann/lv/368",
+      "wikiann/lv/376",
+      "wikiann/lv/398",
+      "wikiann/lv/418",
+      "wikiann/lv/419",
+      "wikiann/lv/424",
+      "wikiann/lv/434",
+      "wikiann/lv/451",
+      "wikiann/lv/452",
+      "wikiann/lv/458",
+      "wikiann/lv/460",
+      "wikiann/lv/497",
+      "wikiann/nl/106",
+      "wikiann/nl/113",
+      "wikiann/nl/226",
+      "wikiann/pt/64",
+      "wikiann/pt/66",
+      "wikiann/pt/116",
+      "wikiann/pt/171",
+      "wikiann/pt/208",
+      "wikiann/pt/238",
+      "wikiann/pt/240",
+      "wikiann/pt/273",
+      "wikiann/pt/291",
+      "wikiann/pt/323",
+      "wikiann/pt/374",
+      "wikiann/pt/400",
+      "wikiann/pt/433",
+      "wikiann/pt/437",
+      "wikiann/pt/456",
+      "wikiann/zh/17",
+      "wikiann/zh/19",
+      "wikiann/zh/37",
+      "wikiann/zh/57",
+      "wikiann/zh/79",
+      "wikiann/zh/81",
+      "wikiann/zh/92",
+      "wikiann/zh/114",
+      "wikiann/zh/116",
+      "wikiann/zh/148",
+      "wikiann/zh/158",
+      "wikiann/zh/167",
+      "wikiann/zh/181",
+      "wikiann/zh/226",
+      "wikiann/zh/233",
+      "wikiann/zh/277",
+      "wikiann/zh/278",
+      "wikiann/zh/375",
+      "wikiann/zh/389",
+      "wikiann/zh/405",
+      "wikiann/zh/439",
+      "wikiann/zh/483"
+    ]
+  },
+  "execution": {
+    "torch_version": "2.15.0+cpu",
+    "transformers_version": "4.57.6",
+    "device": "cpu",
+    "dtype": "float32",
+    "attention": "eager",
+    "threads": 1,
+    "deterministic": true,
+    "seconds": 663.3449178560404
+  },
+  "agreements": {
+    "5b055d69fd46117e4256956b7f20d5cb6fa849a6937eb5cf1ff2f9316af68b56": {
+      "reference_sha256": "7e4c02ea209f55cdbcd5acada136da9994923209d4cd9e9dc7b26e7462d82f82",
+      "backend_label": "openvino",
+      "overall": {
+        "true_positive": 5197,
+        "predicted": 5509,
+        "gold": 5548,
+        "precision": 0.943365402069341,
+        "recall": 0.9367339581831291,
+        "f1": 0.9400379849868862,
+        "overlap_f1": 0.9606584064393597
+      },
+      "per_language": {
+        "ar": {
+          "true_positive": 455,
+          "predicted": 501,
+          "gold": 518,
+          "precision": 0.908183632734531,
+          "recall": 0.8783783783783784,
+          "f1": 0.8930323846908734,
+          "overlap_f1": 0.930323846908734
+        },
+        "de": {
+          "true_positive": 583,
+          "predicted": 605,
+          "gold": 607,
+          "precision": 0.9636363636363636,
+          "recall": 0.9604612850082372,
+          "f1": 0.9620462046204621,
+          "overlap_f1": 0.971947194719472
+        },
+        "en": {
+          "true_positive": 690,
+          "predicted": 720,
+          "gold": 718,
+          "precision": 0.9583333333333334,
+          "recall": 0.9610027855153204,
+          "f1": 0.9596662030598053,
+          "overlap_f1": 0.9749652294853964
+        },
+        "es": {
+          "true_positive": 540,
+          "predicted": 573,
+          "gold": 580,
+          "precision": 0.9424083769633508,
+          "recall": 0.9310344827586207,
+          "f1": 0.9366869037294016,
+          "overlap_f1": 0.9592367736339983
+        },
+        "fr": {
+          "true_positive": 602,
+          "predicted": 645,
+          "gold": 641,
+          "precision": 0.9333333333333333,
+          "recall": 0.9391575663026521,
+          "f1": 0.9362363919129082,
+          "overlap_f1": 0.9548989113530326
+        },
+        "it": {
+          "true_positive": 552,
+          "predicted": 580,
+          "gold": 583,
+          "precision": 0.9517241379310345,
+          "recall": 0.9468267581475128,
+          "f1": 0.9492691315563199,
+          "overlap_f1": 0.9664660361134996
+        },
+        "lv": {
+          "true_positive": 566,
+          "predicted": 618,
+          "gold": 621,
+          "precision": 0.9158576051779935,
+          "recall": 0.9114331723027376,
+          "f1": 0.9136400322841001,
+          "overlap_f1": 0.9507667473769169
+        },
+        "nl": {
+          "true_positive": 629,
+          "predicted": 654,
+          "gold": 658,
+          "precision": 0.9617737003058104,
+          "recall": 0.9559270516717325,
+          "f1": 0.9588414634146342,
+          "overlap_f1": 0.9740853658536586
+        },
+        "pt": {
+          "true_positive": 567,
+          "predicted": 600,
+          "gold": 608,
+          "precision": 0.945,
+          "recall": 0.9325657894736842,
+          "f1": 0.9387417218543046,
+          "overlap_f1": 0.9552980132450332
+        },
+        "zh": {
+          "true_positive": 13,
+          "predicted": 13,
+          "gold": 14,
+          "precision": 1.0,
+          "recall": 0.9285714285714286,
+          "f1": 0.9629629629629629,
+          "overlap_f1": 0.9629629629629629
+        }
+      },
+      "per_type": {
+        "NAME": {
+          "true_positive": 2105,
+          "predicted": 2202,
+          "gold": 2227,
+          "precision": 0.9559491371480472,
+          "recall": 0.9452177817691962,
+          "f1": 0.9505531722736509,
+          "overlap_f1": 0.9722284940167081
+        },
+        "ORGANIZATION": {
+          "true_positive": 947,
+          "predicted": 1045,
+          "gold": 1074,
+          "precision": 0.9062200956937799,
+          "recall": 0.8817504655493482,
+          "f1": 0.8938178386031147,
+          "overlap_f1": 0.929683813119396
+        },
+        "LOCATION": {
+          "true_positive": 2145,
+          "predicted": 2262,
+          "gold": 2247,
+          "precision": 0.9482758620689655,
+          "recall": 0.9546061415220294,
+          "f1": 0.9514304723885563,
+          "overlap_f1": 0.9638500776225327
+        },
+        "MISC": {
+          "true_positive": 0,
+          "predicted": 0,
+          "gold": 0,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "overlap_f1": 0
+        }
+      },
+      "per_dataset": {
+        "wikiann": {
+          "true_positive": 5197,
+          "predicted": 5509,
+          "gold": 5548,
+          "precision": 0.943365402069341,
+          "recall": 0.9367339581831291,
+          "f1": 0.9400379849868862,
+          "overlap_f1": 0.9606584064393597
+        }
+      }
+    },
+    "7c514b86afd5a30ee34f2baab22c0012d1306508136681681d877fb2c312846e": {
+      "reference_sha256": "7e4c02ea209f55cdbcd5acada136da9994923209d4cd9e9dc7b26e7462d82f82",
+      "backend_label": "ggml",
+      "overall": {
+        "true_positive": 5496,
+        "predicted": 5550,
+        "gold": 5548,
+        "precision": 0.9902702702702703,
+        "recall": 0.9906272530641672,
+        "f1": 0.990448729500811,
+        "overlap_f1": 0.9926112813119481
+      },
+      "per_language": {
+        "ar": {
+          "true_positive": 513,
+          "predicted": 521,
+          "gold": 518,
+          "precision": 0.9846449136276392,
+          "recall": 0.9903474903474904,
+          "f1": 0.987487969201155,
+          "overlap_f1": 0.9894128970163619
+        },
+        "de": {
+          "true_positive": 604,
+          "predicted": 605,
+          "gold": 607,
+          "precision": 0.9983471074380166,
+          "recall": 0.9950576606260296,
+          "f1": 0.9966996699669967,
+          "overlap_f1": 0.9966996699669967
+        },
+        "en": {
+          "true_positive": 713,
+          "predicted": 716,
+          "gold": 718,
+          "precision": 0.9958100558659218,
+          "recall": 0.9930362116991643,
+          "f1": 0.9944211994421199,
+          "overlap_f1": 0.99581589958159
+        },
+        "es": {
+          "true_positive": 573,
+          "predicted": 575,
+          "gold": 580,
+          "precision": 0.9965217391304347,
+          "recall": 0.9879310344827587,
+          "f1": 0.9922077922077922,
+          "overlap_f1": 0.9939393939393939
+        },
+        "fr": {
+          "true_positive": 637,
+          "predicted": 644,
+          "gold": 641,
+          "precision": 0.9891304347826086,
+          "recall": 0.9937597503900156,
+          "f1": 0.9914396887159533,
+          "overlap_f1": 0.9945525291828794
+        },
+        "it": {
+          "true_positive": 575,
+          "predicted": 583,
+          "gold": 583,
+          "precision": 0.9862778730703259,
+          "recall": 0.9862778730703259,
+          "f1": 0.9862778730703259,
+          "overlap_f1": 0.9897084048027445
+        },
+        "lv": {
+          "true_positive": 617,
+          "predicted": 626,
+          "gold": 621,
+          "precision": 0.9856230031948882,
+          "recall": 0.9935587761674718,
+          "f1": 0.9895749799518845,
+          "overlap_f1": 0.9911788291900562
+        },
+        "nl": {
+          "true_positive": 654,
+          "predicted": 658,
+          "gold": 658,
+          "precision": 0.993920972644377,
+          "recall": 0.993920972644377,
+          "f1": 0.993920972644377,
+          "overlap_f1": 0.9954407294832827
+        },
+        "pt": {
+          "true_positive": 596,
+          "predicted": 608,
+          "gold": 608,
+          "precision": 0.9802631578947368,
+          "recall": 0.9802631578947368,
+          "f1": 0.9802631578947368,
+          "overlap_f1": 0.9851973684210527
+        },
+        "zh": {
+          "true_positive": 14,
+          "predicted": 14,
+          "gold": 14,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "overlap_f1": 1.0
+        }
+      },
+      "per_type": {
+        "NAME": {
+          "true_positive": 2203,
+          "predicted": 2221,
+          "gold": 2227,
+          "precision": 0.9918955425484016,
+          "recall": 0.9892231701841042,
+          "f1": 0.9905575539568345,
+          "overlap_f1": 0.9932553956834532
+        },
+        "ORGANIZATION": {
+          "true_positive": 1062,
+          "predicted": 1084,
+          "gold": 1074,
+          "precision": 0.9797047970479705,
+          "recall": 0.9888268156424581,
+          "f1": 0.9842446709916589,
+          "overlap_f1": 0.9870250231696015
+        },
+        "LOCATION": {
+          "true_positive": 2231,
+          "predicted": 2245,
+          "gold": 2247,
+          "precision": 0.9937639198218263,
+          "recall": 0.9928793947485536,
+          "f1": 0.9933214603739983,
+          "overlap_f1": 0.9946571682991986
+        },
+        "MISC": {
+          "true_positive": 0,
+          "predicted": 0,
+          "gold": 0,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "overlap_f1": 0
+        }
+      },
+      "per_dataset": {
+        "wikiann": {
+          "true_positive": 5496,
+          "predicted": 5550,
+          "gold": 5548,
+          "precision": 0.9902702702702703,
+          "recall": 0.9906272530641672,
+          "f1": 0.990448729500811,
+          "overlap_f1": 0.9926112813119481
+        }
+      }
+    },
+    "897ecd23fd92b75a703ddaad84d439f712716592497ef86d1c508daf201c67bb": {
+      "reference_sha256": "7e4c02ea209f55cdbcd5acada136da9994923209d4cd9e9dc7b26e7462d82f82",
+      "backend_label": "ggml",
+      "overall": {
+        "true_positive": 5495,
+        "predicted": 5547,
+        "gold": 5548,
+        "precision": 0.9906255633675861,
+        "recall": 0.9904470079307859,
+        "f1": 0.9905362776025236,
+        "overlap_f1": 0.9930599369085173
+      },
+      "per_language": {
+        "ar": {
+          "true_positive": 512,
+          "predicted": 520,
+          "gold": 518,
+          "precision": 0.9846153846153847,
+          "recall": 0.9884169884169884,
+          "f1": 0.9865125240847784,
+          "overlap_f1": 0.9903660886319846
+        },
+        "de": {
+          "true_positive": 603,
+          "predicted": 604,
+          "gold": 607,
+          "precision": 0.9983443708609272,
+          "recall": 0.9934102141680395,
+          "f1": 0.9958711808422791,
+          "overlap_f1": 0.9958711808422791
+        },
+        "en": {
+          "true_positive": 712,
+          "predicted": 716,
+          "gold": 718,
+          "precision": 0.994413407821229,
+          "recall": 0.9916434540389972,
+          "f1": 0.99302649930265,
+          "overlap_f1": 0.99581589958159
+        },
+        "es": {
+          "true_positive": 573,
+          "predicted": 575,
+          "gold": 580,
+          "precision": 0.9965217391304347,
+          "recall": 0.9879310344827587,
+          "f1": 0.9922077922077922,
+          "overlap_f1": 0.9939393939393939
+        },
+        "fr": {
+          "true_positive": 637,
+          "predicted": 644,
+          "gold": 641,
+          "precision": 0.9891304347826086,
+          "recall": 0.9937597503900156,
+          "f1": 0.9914396887159533,
+          "overlap_f1": 0.9945525291828794
+        },
+        "it": {
+          "true_positive": 576,
+          "predicted": 584,
+          "gold": 583,
+          "precision": 0.9863013698630136,
+          "recall": 0.9879931389365352,
+          "f1": 0.987146529562982,
+          "overlap_f1": 0.9905741216795202
+        },
+        "lv": {
+          "true_positive": 617,
+          "predicted": 624,
+          "gold": 621,
+          "precision": 0.9887820512820513,
+          "recall": 0.9935587761674718,
+          "f1": 0.9911646586345382,
+          "overlap_f1": 0.9927710843373494
+        },
+        "nl": {
+          "true_positive": 654,
+          "predicted": 658,
+          "gold": 658,
+          "precision": 0.993920972644377,
+          "recall": 0.993920972644377,
+          "f1": 0.993920972644377,
+          "overlap_f1": 0.9954407294832827
+        },
+        "pt": {
+          "true_positive": 597,
+          "predicted": 608,
+          "gold": 608,
+          "precision": 0.9819078947368421,
+          "recall": 0.9819078947368421,
+          "f1": 0.9819078947368421,
+          "overlap_f1": 0.9868421052631579
+        },
+        "zh": {
+          "true_positive": 14,
+          "predicted": 14,
+          "gold": 14,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "overlap_f1": 1.0
+        }
+      },
+      "per_type": {
+        "NAME": {
+          "true_positive": 2203,
+          "predicted": 2219,
+          "gold": 2227,
+          "precision": 0.992789544840018,
+          "recall": 0.9892231701841042,
+          "f1": 0.9910031488978858,
+          "overlap_f1": 0.9937022042285201
+        },
+        "ORGANIZATION": {
+          "true_positive": 1061,
+          "predicted": 1084,
+          "gold": 1074,
+          "precision": 0.9787822878228782,
+          "recall": 0.9878957169459963,
+          "f1": 0.9833178869323448,
+          "overlap_f1": 0.9870250231696015
+        },
+        "LOCATION": {
+          "true_positive": 2231,
+          "predicted": 2244,
+          "gold": 2247,
+          "precision": 0.9942067736185384,
+          "recall": 0.9928793947485536,
+          "f1": 0.99354264083723,
+          "overlap_f1": 0.9953239812959251
+        },
+        "MISC": {
+          "true_positive": 0,
+          "predicted": 0,
+          "gold": 0,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "overlap_f1": 0
+        }
+      },
+      "per_dataset": {
+        "wikiann": {
+          "true_positive": 5495,
+          "predicted": 5547,
+          "gold": 5548,
+          "precision": 0.9906255633675861,
+          "recall": 0.9904470079307859,
+          "f1": 0.9905362776025236,
+          "overlap_f1": 0.9930599369085173
+        }
+      }
+    }
+  }
+}

@@ -22,6 +22,9 @@ def connect(model, threads=1, cache_size=0):
     connection.execute(f"LOAD '{path}'")
     connection.execute("SET anofox_tab_trace_level='warn'")
     connection.execute("SET anofox_ner_model = ?", [model])
+    base = os.environ.get("ANOFOX_TEST_NER_MODEL_BASE_URL")
+    if base:
+        connection.execute("SET anofox_ner_model_base_url = ?", [base])
     connection.execute("SET anofox_ner_auto_download=false")
     connection.execute("SET anofox_ner_required=true")
     connection.execute("SET anofox_pii_enabled_types = ?", [NER_TYPES])

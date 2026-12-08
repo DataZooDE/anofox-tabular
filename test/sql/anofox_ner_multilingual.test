@@ -7,7 +7,7 @@
 
 # bert-multi is the default NER model, so this runs with the other NER tests
 # (downloads ~178 MB on first use)
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

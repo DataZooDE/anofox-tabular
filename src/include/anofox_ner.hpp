@@ -13,12 +13,10 @@
 #include <optional>
 #include <stdexcept>
 #include <utility>
+#include <string_view>
 
 #include "duckdb/main/extension/extension_loader.hpp"
 
-#if HAVE_OPENVINO
-#include <openvino/openvino.hpp>
-#endif
 
 // Forward declaration for SentencePiece (outside namespace)
 #if HAVE_SENTENCEPIECE
@@ -192,7 +190,7 @@ enum class NERStatus {
     DOWNLOADING,         // Download in progress
     LOADED,              // Ready for inference
     FAILED,              // Download/load failed
-    NOT_AVAILABLE,       // OpenVINO not compiled in
+    NOT_AVAILABLE,       // ggml not compiled in
     NOT_DOWNLOADED       // Assets missing and anofox_ner_auto_download is off
 };
 
@@ -206,17 +204,32 @@ struct TokenizedInput {
     std::vector<std::pair<size_t, size_t>> offsets;
 };
 
+// Shares a computed result with the existing per-type PII recognizers on this
+// thread, even when the LRU is disabled or evicted. References outlive the scope.
+class NERResultScope {
+public:
+    NERResultScope(const std::string &text, const std::vector<NEREntity> &entities);
+    ~NERResultScope();
+    NERResultScope(const NERResultScope &) = delete;
+    NERResultScope &operator=(const NERResultScope &) = delete;
+    static const std::vector<NEREntity> *Lookup(const std::string &text);
+private:
+    const std::string &text_;
+    const std::vector<NEREntity> &entities_;
+    const NERResultScope *previous_;
+};
+
 // ============================================================================
 // Input bounding helpers (issue #56)
 //
 // Header-only so they can be unit-tested in anofox_tabular_cpp_tests without
-// linking OpenVINO or the rest of the extension.
+// linking ggml or the rest of the extension.
 // ============================================================================
 
 /**
  * Maximum number of tokens (including special tokens) fed into the NER model.
  * BERT-class models such as DistilBERT have max_position_embeddings = 512;
- * longer sequences fail shape inference inside OpenVINO. Longer inputs are
+ * longer sequences fail shape inference inside ggml. Longer inputs are
  * split into overlapping windows (NER_WINDOW_TOKENS, PlanNERWindows).
  */
 constexpr size_t NER_MAX_SEQ_LENGTH = 512;
@@ -605,6 +618,7 @@ public:
      * Id of the special token that terminates a sequence ([SEP] / </s>).
      */
     virtual int64_t SequenceEndTokenId() const = 0;
+    virtual int64_t PaddingTokenId() const = 0;
 };
 
 /**
@@ -616,7 +630,7 @@ public:
     ~WordPieceTokenizer() override;
 
     /**
-     * Load vocabulary from tokenizer.json
+     * Load vocabulary from vocab.txt
      */
     bool Load(const std::string &vocab_path) override;
     bool LoadVocab(const std::string &vocab_path) { return Load(vocab_path); }
@@ -635,9 +649,13 @@ public:
      * BERT/DistilBERT [SEP] token id
      */
     int64_t SequenceEndTokenId() const override;
+    int64_t PaddingTokenId() const override { return TokenToId("[PAD]"); }
 
 private:
     std::unordered_map<std::string, int> vocab_;
+    int cls_token_id_ = -1;
+    int sep_token_id_ = -1;
+    int unk_token_id_ = -1;
     //! Words longer than this (in characters) become one [UNK] token, as in
     //! the reference WordPiece tokenizer ("max_input_chars_per_word", 100)
     size_t max_input_chars_per_word_ = 100;
@@ -673,6 +691,7 @@ public:
      * XLM-RoBERTa </s> (EOS) token id
      */
     int64_t SequenceEndTokenId() const override { return EOS_TOKEN_ID; }
+    int64_t PaddingTokenId() const override { return PAD_TOKEN_ID; }
 
 private:
     std::unique_ptr<::sentencepiece::SentencePieceProcessor> processor_;
@@ -689,6 +708,7 @@ private:
  * Drives on-disk asset paths and download URLs (issue #56).
  */
 struct ModelMetadata;
+class NERGgmlModel;
 
 /**
  * Immutable snapshot of the NER model manager status.
@@ -701,22 +721,20 @@ struct NERStatusSnapshot {
     std::string model_path;
     std::string model_name;
     std::string device;
+    uint64_t max_batch_size = 0;
 };
 
 /**
- * Singleton OpenVINO NER Model Manager
+ * Singleton ggml NER Model Manager
  *
  * Responsibilities:
  * - Lazy-load pre-trained model on first use
  * - Download model from HuggingFace if not cached locally
  * - Thread-safe initialization
- * - Provide entity extraction interface using OpenVINO
+ * - Provide entity extraction interface using ggml
  *
- * Thread safety: after LoadModel() publishes NERStatus::LOADED, tokenizer_
- * and compiled_model_ are treated as immutable. Each inference call creates
- * its own ov::InferRequest (compiled models are thread-safe for creating
- * requests), and tokenization returns its state by value, so ExtractEntities
- * can be called concurrently from DuckDB worker threads.
+ * Thread safety: the tokenizer and loaded model are immutable after LOADED.
+ * Tokenization returns values; GgmlExecutor serializes inference internally.
  */
 class NERModelManager {
 public:
@@ -739,7 +757,8 @@ public:
     /**
      * Extract entities from multiple texts.
      * Deduplicates the inputs and shares the result cache with
-     * ExtractEntities; inference itself runs one text at a time.
+     * ExtractEntities. Uncached windows are padded in length buckets and run
+     * with at most 32 windows and 1024 token slots per native call.
      * @param texts Vector of input texts
      * @return Vector of entity vectors (one per input text)
      */
@@ -769,19 +788,19 @@ public:
     void ClearCache();
 
     /**
-     * Set OpenVINO inference device (e.g. "AUTO", "CPU", "GPU", "GPU.0").
+     * Set ggml inference device (e.g. "AUTO", "CPU", "GPU", "GPU.0").
      * Takes effect on the next model load; a FAILED or NOT_DOWNLOADED load
      * is cleared so the next detection loads again (see RequestReload).
      */
     void SetDevice(const std::string &device_name);
 
     /**
-     * Validate an anofox_ner_device value and return it in OpenVINO's
+     * Validate an anofox_ner_device value and return it in the legacy
      * spelling (upper case, no spaces). Accepts AUTO, CPU, GPU, NPU, an
      * indexed GPU or NPU (GPU.0) and AUTO:, HETERO: or MULTI: followed by a
      * comma-separated list of such devices. Throws InvalidInputException.
      */
-    static std::string NormalizeDeviceName(const std::string &device_name);
+    static std::string ValidateDeviceSetting(const std::string &device_name);
 
     /**
      * Clear a FAILED or NOT_DOWNLOADED load so the next detection runs
@@ -817,10 +836,7 @@ public:
      */
     void SetAutoDownload(bool enabled);
 
-    /**
-     * Get list of devices available to OpenVINO at runtime
-     */
-    std::vector<std::string> GetAvailableDevices() const;
+    void SetModelBaseUrl(const std::string &base);
 
     /**
      * Get current model status
@@ -849,6 +865,9 @@ public:
 
 private:
     NERModelManager();
+    // Benchmark-only replay links the production BIO/PII path without replacing
+    // inference or exposing a SQL hook. Defined in bench/ner/reference_replay.cpp.
+    friend class NERReferenceReplay;
     ~NERModelManager() = default;
     NERModelManager(const NERModelManager&) = delete;
     NERModelManager& operator=(const NERModelManager&) = delete;
@@ -860,8 +879,7 @@ private:
      * Files are first written to .tmp paths and atomically renamed on
      * success, so partial downloads never leave mismatched pairs (issue #56).
      */
-    bool DownloadModel(const ModelMetadata &metadata, const std::string &model_dest,
-                       const std::string &tokenizer_dest);
+    bool DownloadModel(const ModelMetadata &metadata, const std::string &directory);
     std::vector<NEREntity> PostProcess(
         const std::vector<float> &logits,
         size_t seq_length,
@@ -884,6 +902,7 @@ private:
      * tokens and return its entities with byte offsets into `text`.
      */
     std::vector<NEREntity> InferSequence(TokenizedInput tokenized, const std::string &text);
+    void RecordBatchSize(size_t batch);
 
     /**
      * Run two sample texts through the freshly compiled model; returns the
@@ -905,6 +924,7 @@ private:
     std::atomic<NERStatus> status_{NERStatus::NOT_LOADED};
     std::atomic<bool> auto_download_{true};
     std::atomic<bool> required_{false};
+    std::atomic<uint64_t> max_batch_size_{0};
     std::mutex init_lock_;
 
     // Guards status_message_, model_path_, current_model_name_ and
@@ -915,13 +935,9 @@ private:
     std::string model_path_;
     std::string device_name_ = "AUTO";
 
-#if HAVE_OPENVINO
-    std::shared_ptr<ov::Core> core_;
-    // Immutable after LoadModel() publishes NERStatus::LOADED; inference
-    // requests are created per call (ov::InferRequest is stateful and must
-    // not be shared across threads)
-    std::shared_ptr<ov::CompiledModel> compiled_model_;
-#endif
+    std::shared_ptr<NERGgmlModel> model_;
+    std::string model_base_url_;
+
 
     // Tokenizer (WordPiece for DistilBERT, SentencePiece for XLM-RoBERTa);
     // immutable after LoadModel() publishes NERStatus::LOADED
@@ -940,9 +956,7 @@ private:
     // LoadModel() before LOADED is published, immutable afterwards
     std::vector<std::string> labels_;
     bool use_token_type_ids_ = false;
-    // Sequence length the model was compiled for when dynamic shapes fail
-    // (see ProbeInference); 0 means dynamic. Immutable after LOADED.
-    size_t fixed_seq_length_ = 0;
+
 };
 
 /**

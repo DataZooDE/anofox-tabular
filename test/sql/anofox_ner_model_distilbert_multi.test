@@ -5,10 +5,10 @@
 #              another model afterwards is rejected.
 # group: [anofox_tabular]
 
-# Needs an OpenVINO build and downloads the distilbert-multi model (~135 MB) on first use, so it
+# Needs a ggml build and downloads the distilbert-multi model (~123 MB) on first use, so it
 # runs only when ANOFOX_TEST_NER_MODELS is set. The model can only be chosen before the first
 # NER call of the process: run this file in a process of its own (make test_ner_models).
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require-env ANOFOX_TEST_NER_MODELS
 
@@ -79,6 +79,8 @@ SELECT pii_mask(txt) FROM tickets WHERE id = 4;
 Ich, [NAME], geboren am 03.07.1981 in [LOCATION], bevollmächtige die [ORGANIZATION].
 
 # English and other European languages (DistilBERT takes "agence" for part of an organization)
+# Original PyTorch fp32: agence B-ORG (0.96), de I-ORG (0.73), Lyon I-ORG (0.75).
+# OpenVINO int8 split off Lyon as LOCATION; ggml preserves the fp32 organization.
 query IT
 SELECT id, pii_mask(txt) FROM (VALUES
   (1, 'Please contact Mr. David O''Connor at Lloyds Banking Group regarding the claim filed in Edinburgh.'),
@@ -87,7 +89,7 @@ SELECT id, pii_mask(txt) FROM (VALUES
 ) t(id, txt) ORDER BY id;
 ----
 1	Please contact Mr. [NAME] at [ORGANIZATION] regarding the claim filed in [LOCATION].
-2	Bonjour Madame [NAME], votre dossier a été transmis à notre [ORGANIZATION] de [LOCATION]. Cordialement, [NAME]
+2	Bonjour Madame [NAME], votre dossier a été transmis à notre [ORGANIZATION]. Cordialement, [NAME]
 3	La clienta [NAME] llamó desde [LOCATION] para reclamar un cargo de [ORGANIZATION].
 
 # Once loaded, the model cannot be switched: compiled model and tokenizer are immutable

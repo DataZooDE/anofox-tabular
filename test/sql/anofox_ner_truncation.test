@@ -1,12 +1,12 @@
 # name: test/sql/anofox_ner_truncation.test
-# description: NER on inputs longer than the model's 512 tokens (requires OpenVINO + model assets): the text is split into overlapping windows, so entities before and after the 512th token are found
+# description: NER on inputs longer than the model's 512 tokens (requires ggml + model assets): the text is split into overlapping windows, so entities before and after the 512th token are found
 # group: [anofox_tabular]
 
 # Inputs longer than the model's maximum sequence length (512 tokens for
-# the BERT-class models) must not fail inside OpenVINO (issue #56). They used to be
+# the BERT-class models) must not fail inside the inference backend (issue #56). They used to be
 # truncated at 512 tokens; now overlapping windows of 256 tokens cover the
 # whole text, so entities after the first 512 tokens are found as well.
-require-env OPENVINO_AVAILABLE
+require-env NER_AVAILABLE
 
 require anofox_tabular
 

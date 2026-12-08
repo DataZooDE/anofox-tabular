@@ -3,7 +3,7 @@
 # group: [anofox_tabular]
 
 # Scan statuses are compared without the ' (NER unavailable)' suffix, which builds without
-# the NER model (e.g. macOS ARM, no OpenVINO) append; these tests do not depend on NER.
+# the NER model (e.g. an empty model cache) append; these tests do not depend on NER.
 
 require anofox_tabular
 
@@ -784,7 +784,7 @@ true
 # ============================================================================
 # Dictionary Fallback Tests
 # ============================================================================
-# NOTE: These tests require NER (OpenVINO). When NER is not available,
+# NOTE: These tests require NER (ggml and model assets). When NER is not available,
 # NAME detection falls back to dictionary which may have different results.
 # The expected values below are for the case when NER is NOT available.
 

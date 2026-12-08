@@ -1,5 +1,5 @@
 # name: test/sql/anofox_ner_options.test
-# description: NER configuration options tests (no OpenVINO required)
+# description: NER configuration options tests (no model required)
 # group: [anofox_tabular]
 
 require anofox_tabular
@@ -76,7 +76,7 @@ anofox_ner_device cannot be NULL
 
 # 8b. Device names are validated at SET time. Accepted: AUTO, CPU, GPU, NPU,
 # an indexed GPU or NPU (GPU.1), and AUTO:/HETERO:/MULTI: with a device list;
-# names are upper-cased the way OpenVINO spells them
+# supported device names are normalized to upper case
 statement ok
 SET anofox_ner_device = 'npu';
 
@@ -246,7 +246,7 @@ SELECT COUNT(*) FROM duckdb_settings() WHERE name = 'anofox_ner_model' AND value
 1
 
 # 20. SET to 'bert-multi' (valid, round-trip) - accepted. Only the default is
-# set here: in a test run with OpenVINO the default model may already be
+# set here: in a test run with NER the default model may already be
 # loaded, and switching to another model is then an error
 statement ok
 SET anofox_ner_model = 'bert-multi';
@@ -357,8 +357,8 @@ SET anofox_ner_required = false;
 # Global option count
 # ============================================================================
 
-# 27. Exactly 5 anofox_ner% options registered in duckdb_settings()
+# 27. Exactly 6 anofox_ner% options registered in duckdb_settings()
 query I
 SELECT COUNT(*) FROM duckdb_settings() WHERE name LIKE 'anofox_ner%';
 ----
-5
+6
