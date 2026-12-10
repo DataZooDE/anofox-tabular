@@ -8,13 +8,13 @@ description: >
   `postal_expand_address`) and money/currency (`money`, `money_from_cents`, `money_format`, ...).
   Use when the user wants to validate, clean, normalise, format or deduplicate emails, phones,
   VAT IDs, addresses, amounts or currency codes in a DuckDB table.
-version: 2026.12.08
+version: 2026.12.10
 user-invocable: false
 ---
 
 # Anofox Tabular — Customer Master Data Cheat Sheet
 
-**Extension:** `anofox_tabular` v2026.12.08 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`email_is_valid`) = canonical `anofox_tab_email_is_valid`
+**Extension:** `anofox_tabular` v2026.12.10 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`email_is_valid`) = canonical `anofox_tab_email_is_valid`
 
 Scalar functions that validate, parse and format contact and commercial fields row by row, plus
 a few status/config table functions. Load with `LOAD anofox_tabular;` (install once:
