@@ -1,0 +1,55 @@
+{
+  "changed_notes": {
+    "heldout-f32": 0,
+    "heldout-q8": 0,
+    "validation-f32": 0,
+    "validation-q8": 0
+  },
+  "changed_span_tuples": {
+    "heldout-f32": 0,
+    "heldout-q8": 0,
+    "validation-f32": 0,
+    "validation-q8": 0
+  },
+  "raw_parity": [
+    {
+      "identical_windows": 273,
+      "max_count_sigmoid_error": 4.84162e-06,
+      "max_span_sigmoid_error": 3.63011e-05,
+      "mode": "f32",
+      "notes": 210,
+      "split": "validation",
+      "windows": 273
+    },
+    {
+      "identical_windows": 264,
+      "max_count_sigmoid_error": 0.0256718,
+      "max_span_sigmoid_error": 0.154944,
+      "mode": "q8",
+      "notes": 210,
+      "split": "validation",
+      "windows": 273
+    },
+    {
+      "identical_windows": 309,
+      "max_count_sigmoid_error": 5.60777e-06,
+      "max_span_sigmoid_error": 2.24887e-05,
+      "mode": "f32",
+      "notes": 230,
+      "split": "heldout",
+      "windows": 309
+    },
+    {
+      "identical_windows": 304,
+      "max_count_sigmoid_error": 0.0274993,
+      "max_span_sigmoid_error": 0.0987984,
+      "mode": "q8",
+      "notes": 230,
+      "split": "heldout",
+      "windows": 309
+    }
+  ],
+  "rule_protocol_sha256": "8ca5e4d8ed41cb2ca90485b9c9f4421a41df1845b7773c0b3dacbf291ed4c62b",
+  "rule_run_sha256": "1fe27d090799ec51807b00f43d455627b1c0a9334738a3986dd17f34b1192810",
+  "rule_sha256": "c03165510119e2e1c8374b37ea5c08618d23e38e76d7861a2991c6acde498f4b"
+}

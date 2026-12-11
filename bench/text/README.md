@@ -1,4 +1,10 @@
-# GLiNER2 Lane C phase 1 results
+# GLiNER2 unit-period follow-up results
+
+The optional unit-abbreviation period rule was frozen after validation and then
+evaluated exactly once per held-out variant. **It changes zero validation or
+held-out predictions on these fixtures.** All F1 values below are consequently
+unchanged from [before rule](before-rule/quality.md). Development stopped after
+this failed gate; no rule, list, model, threshold or gate was adjusted afterwards.
 
 **Do not release either candidate under these gates.** English held-out exact F1
 is 0.892610 for PyTorch/ggml fp32 and 0.891837 for ggml q8, below the frozen 0.90
@@ -13,8 +19,19 @@ absolute quality failure still blocks q8 distribution.
 
 ## Evidence
 
+- [rule-protocol.md](rule-protocol.md) and [rule-protocol.json](rule-protocol.json):
+  final rule/list, validation scores, source/binary hashes and the pre-run freeze.
+  Rule SHA-256: `c03165510119e2e1c8374b37ea5c08618d23e38e76d7861a2991c6acde498f4b`.
+- [rule-run.json](rule-run.json): one successful held-out launch per mode,
+  captured protocol hashes, timestamps and output/log hashes.
+- [rule-impact.json](rule-impact.json): zero changed span tuples in either split
+  for either variant; fresh raw parity measurements remain within the fp32 bound.
+- [rule-validation.json](rule-validation.json): all validation-only scores recorded
+  before held-out. Raw upstream PyTorch spans receive the same C++ pass as ggml;
+  raw logits and pre-rule decoded spans are still independently parity-checked.
 - [quality.md](quality.md): all three backends, validation/held-out/unseen cohorts,
-  every language and label, exact and relaxed F1, and boundary weakness slices.
+  every language and label, exact and relaxed F1, before/after comparison tables,
+  and boundary weakness slices. The old metrics/verdict remain under `before-rule/`.
 - [f1.csv](f1.csv): 540 metric rows with unrounded F1, precision, recall and counts.
   The three `*-metrics.json` files also include the fixture SQL scorer's output
   and concrete weakness examples.
@@ -26,7 +43,7 @@ absolute quality failure still blocks q8 distribution.
   sigmoid error 5.60777e-6 (both below 1e-4). The q8 maximum span error is 0.154944;
   568/582 windows have identical decoded spans before merging.
 - [benchmark.json](benchmark.json): warm, four-thread, batch-one throughput/RSS
-  and the exact short-note workload. PyTorch: 1.820 notes/s, 2,954,076 KiB RSS;
+  **before rule**, retained without rebenchmarking. PyTorch: 1.820 notes/s, 2,954,076 KiB RSS;
   ggml fp32: 1.886 notes/s, 668,884 KiB; ggml q8: 2.648 notes/s, 858,012 KiB.
   Other work was active on the shared host; these are local observations.
 - [export-reproducibility.json](export-reproducibility.json): two independent
@@ -42,7 +59,8 @@ exactly; the remaining model error is also present in PyTorch. The separate
 fixture WordPiece sidecar has 24 held-out spans crossing window ends, of which
 20 are exact for all three backends (38/46 when also counting overlap-start cuts).
 Candidate coverage and oracle parity therefore pass, but perfect gold recall at
-window ends does not. No boundary stitching or correction rules were added.
+window ends does not. The optional unit-period rule has no effect on these
+fixtures; no boundary stitching or DN rule was added.
 
 Held-out DN exact recall is 50/140 (35.71%) EN and 11/165 (6.67%) DE. German
 `Stck.` exact recall is 1/99 (1.01%) although all 99 match at relaxed overlap.

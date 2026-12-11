@@ -5,6 +5,34 @@ maximum one-to-one matching of the same label at byte IoU ≥ 0.5. Unseen surfac
 are label-specific, compared only with validation notes. Detailed counts, precision
 and recall are in `f1.csv`. These are synthetic integration fixtures.
 
+Results below apply the frozen optional unit-period rule. PyTorch rows mean
+upstream raw oracle spans followed by the same C++ post-processing pass.
+Raw graph logits/decoded spans remain independently parity-checked.
+See [the protocol](rule-protocol.md) and [before-rule tables](before-rule/quality.md).
+
+## Before rule / after rule
+
+| Backend | Split/cohort | Language | Exact before | Exact after | Relaxed before | Relaxed after |
+|---|---|---|---:|---:|---:|---:|
+| pytorch | validation/all | EN | 0.954784 | 0.954784 | 0.959371 | 0.959371 |
+| pytorch | validation/all | DE | 0.836204 | 0.836204 | 0.940223 | 0.940223 |
+| pytorch | heldout/all | EN | 0.892610 | 0.892610 | 0.954388 | 0.954388 |
+| pytorch | heldout/all | DE | 0.869738 | 0.869738 | 0.934016 | 0.934016 |
+| pytorch | heldout/unseen_surface | EN | 0.876111 | 0.876111 | 0.967067 | 0.967067 |
+| pytorch | heldout/unseen_surface | DE | 0.861538 | 0.861538 | 0.968205 | 0.968205 |
+| ggml-f32 | validation/all | EN | 0.954784 | 0.954784 | 0.959371 | 0.959371 |
+| ggml-f32 | validation/all | DE | 0.836204 | 0.836204 | 0.940223 | 0.940223 |
+| ggml-f32 | heldout/all | EN | 0.892610 | 0.892610 | 0.954388 | 0.954388 |
+| ggml-f32 | heldout/all | DE | 0.869738 | 0.869738 | 0.934016 | 0.934016 |
+| ggml-f32 | heldout/unseen_surface | EN | 0.876111 | 0.876111 | 0.967067 | 0.967067 |
+| ggml-f32 | heldout/unseen_surface | DE | 0.861538 | 0.861538 | 0.968205 | 0.968205 |
+| ggml-q8 | validation/all | EN | 0.954754 | 0.954754 | 0.959344 | 0.959344 |
+| ggml-q8 | validation/all | DE | 0.838230 | 0.838230 | 0.940898 | 0.940898 |
+| ggml-q8 | heldout/all | EN | 0.891837 | 0.891837 | 0.953562 | 0.953562 |
+| ggml-q8 | heldout/all | DE | 0.868848 | 0.868848 | 0.933713 | 0.933713 |
+| ggml-q8 | heldout/unseen_surface | EN | 0.875196 | 0.875196 | 0.966057 | 0.966057 |
+| ggml-q8 | heldout/unseen_surface | DE | 0.860954 | 0.860954 | 0.967676 | 0.967676 |
+
 ## pytorch
 
 ### validation / all
@@ -187,9 +215,7 @@ Held-out instead annotates `Stk` (99; 45 followed by a sentence period) and
 original gold bounds; there are no held-out `St.` spans to measure. This boundary
 difference makes unconditional period extension particularly inappropriate.
 
-No correction rules were applied. A unit span could be extended over a trailing
-period when a unit parser recognizes a known abbreviation; this should be gated
-independently to avoid swallowing sentence punctuation. For DN dimensions, an
-explicit dimension parser could reconcile an adjacent DN marker and numeric
-value after confirming the requested diameter schema. Both are proposals for
-owner review, not implemented fixes.
+Only the frozen, flag-controlled unit-period rule was applied; see rule-protocol.md.
+No DN correction was applied. A future dimension parser or training/schema change
+would require separate owner approval and validation. Existing boundary errors
+are retained honestly; no rule was tuned on the new held-out results.
