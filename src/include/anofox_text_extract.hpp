@@ -36,6 +36,9 @@ std::vector<Span> Decode(const Window &window, const std::vector<float> &logits,
                          float threshold = 0.5f);
 // Stable confidence-first selection per label, also used to merge overlapping windows.
 std::vector<Span> Merge(std::vector<Span> spans);
+// Apply once after window merging, using byte offsets in the complete original text.
+// False preserves raw model bounds; true attaches a following written-abbreviation period.
+std::vector<Span> Postprocess(const std::string &text, std::vector<Span> spans, bool extend_unit_periods = true);
 } // namespace text_extract
 } // namespace anofox
 } // namespace duckdb

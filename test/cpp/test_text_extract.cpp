@@ -2,6 +2,39 @@
 #include "anofox_text_extract.hpp"
 #include <cmath>
 using namespace duckdb::anofox::text_extract;
+TEST_CASE("test/cpp/text_extract_unit_period", "[text-extract][unit-period]") {
+	auto end = [](const std::string &text, size_t start, size_t stop, bool enabled = true,
+	              const std::string &label = "unit") {
+		auto result = Postprocess(text, {{label, start, stop, .75f}}, enabled);
+		REQUIRE(result.size() == 1);
+		CHECK(result[0].start == start);
+		CHECK(result[0].score == .75f);
+		return result[0].end;
+	};
+	CHECK(end("3 Stk. verzinkt", 2, 5) == 6);
+	CHECK(end("3 PCS. remaining", 2, 5) == 6);
+	CHECK(end("3 St. 20 mm", 2, 4) == 5);
+	CHECK(end("3 pkg., blue", 2, 5) == 6);
+	CHECK(end("3 Stk. überzogen", 2, 5) == 6);
+	CHECK(end("3 Stk.\u00a0verzinkt", 2, 5) == 6);
+	CHECK(end("3 ſt. verzinkt", 2, 5) == 6); // Unicode case-fold, not just lowercase.
+	CHECK(end("3 Stk.", 2, 5) == 6); // Written abbreviation keeps its sentence-final period.
+	CHECK(end("3 Stk. Schrauben", 2, 5) == 6);
+	CHECK(end("3 Stk. Next sentence.", 2, 5) == 6);
+	CHECK(end("3 Stk.\nverzinkt", 2, 5) == 6);
+	CHECK(end("3 Stk.\r\nverzinkt", 2, 5) == 6);
+	CHECK(end("3 Stk.\u2028verzinkt", 2, 5) == 6);
+	CHECK(end("3 Stk... verzinkt", 2, 5) == 6); // Consume exactly one existing period.
+	CHECK(end("https://pc.example", 8, 10, true, "url") == 10);
+	CHECK(end("pc.example", 0, 2, true, "url") == 2);
+	CHECK(end("3.5 kg", 0, 1, true, "quantity") == 1);
+	CHECK(end("3 kg. remaining", 2, 4) == 4); // SI symbols are not abbreviations.
+	CHECK(end("3 pcs. remaining", 2, 5, false) == 5);
+	CHECK(end("3 pcs. remaining", 2, 5, true, "product") == 5);
+	CHECK(end("3 pcs. remaining", 2, 6) == 6); // Already includes its period.
+	CHECK(end("3 pcs remaining", 2, 5) == 5); // Never manufacture punctuation.
+	CHECK(end("3 mm.", 2, 4) == 4);
+}
 TEST_CASE("test/cpp/text_extract_labels", "[text-extract]") {
 	CHECK(Labels({"city", "City", "city"}) == std::vector<std::string> {"city", "City"});
 	CHECK_THROWS(Labels({}));
@@ -155,7 +188,8 @@ TEST_CASE("bench/text/extract", "[.][text-extract-evaluate]") {
 	REQUIRE(goldens);
 	REQUIRE(output);
 	REQUIRE(mode);
-	extract_test::Run(assets, goldens, mode, output, std::string(mode) == "f32");
+	auto rule = std::getenv("ANOFOX_TEXT_EXTRACT_UNIT_PERIODS");
+	extract_test::Run(assets, goldens, mode, output, std::string(mode) == "f32", rule && std::string(rule) == "1");
 }
 
 TEST_CASE("test/cpp/text_extract_prompt_and_window_contract", "[text-extract]") {
