@@ -4,3 +4,4 @@ anofox_tabular	the extension itself
 anofox_plot	function of anofox-visualization, a consumer of the integration contract
 anofox_sql_utils	source file src/anofox_sql_utils.cpp
 anofox_decide	the optional community extension used by semantic_check
+anofox_decide_model	model-selection setting owned by the optional anofox_decide extension

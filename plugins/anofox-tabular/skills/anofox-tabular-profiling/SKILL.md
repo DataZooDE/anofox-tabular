@@ -4,7 +4,7 @@ description: >
   Table profiling with the anofox_tabular DuckDB extension: per-column statistics with
   `profile_table` (nulls, distinct counts, numeric stats, top values, lengths, detected
   patterns, NaN/Inf counts), a one-row overview with `profile_summary` and pairwise
-  Pearson/Spearman correlations with `profile_correlations`. Use when a user asks to profile,
+  Pearson/Spearman correlations with `profile_correlations`, and semantic types with `profile_semantic_types`. Use when a user asks to profile,
   explore or summarise a table, find null-heavy, constant, unique or correlated columns, or
   derive data-quality checks (thresholds, allowed values) from what the data looks like.
 version: 2026.12.10
@@ -27,10 +27,10 @@ LOAD anofox_tabular;
 
 - **Column lists are `VARCHAR[]`, never a CSV string.** `profile_table('t', ['a', 'b'])`.
   `profile_table('t', 'a')` fails with a cast error (`VARCHAR` to `VARCHAR[]`).
-- **Positional only.** No named parameters (`columns := ...` is a binder error). To set `exact`
+- **`profile_table` options are positional only.** No named parameters (`columns := ...` is a binder error). To set `exact`
   without changing other values, pass `NULL` for the skipped ones:
   `profile_table('t', NULL, NULL, true)`. `NULL` keeps the default.
-- **Second connection.** All three functions read the table through a second connection:
+- **Second connection.** `profile_table`, `profile_summary` and `profile_correlations` read the table through a second connection:
   - TEMP tables are rejected: `TEMP tables are not supported by profile_table; use a regular table (CREATE TABLE ... AS SELECT * FROM <name>)`.
     Regular tables and views work. Copy a TEMP table with `CREATE TABLE x AS SELECT * FROM tmp`.
   - Committed data only: inside `BEGIN ... COMMIT` with uncommitted writes they refuse at bind
@@ -375,4 +375,49 @@ ROLLBACK;
 
 ```text
 Binder Error: profile_summary reads the last committed data, but this transaction has uncommitted changes; call it after COMMIT, or outside a transaction
+```
+
+## `profile_semantic_types` — semantic type and evidence per column
+
+```text
+profile_semantic_types(table_name VARCHAR, columns := NULL::VARCHAR[],
+    labels := NULL::VARCHAR[], sample_size := 200, use_decide := true,
+    allow_remote := false, model := NULL::VARCHAR)
+```
+
+Alias of `anofox_tab_profile_semantic_types`. Named, constant options; TEMP tables and
+uncommitted rows work. Sample up to 200 distinct non-NULL values per column in
+`hash(value), value` order. Shares count distinct samples, never physical rows.
+Validators use fixed precedence IBAN, VAT (`vat_id`), email (regex only), uuid, url,
+phone; the first with at least 80% wins. Phone uses the configured default region,
+whereas `profile_table` uses `US`. The phone validator excludes `iso_date` values and
+4–5 digit `numeric_string` values from both numerator and denominator; if none remain,
+its share is 0. They still count toward `sampled_count` and remain in evidence. Pure
+date/postal-code columns reach decide (or `none` with `use_decide := false`).
+`numeric_string` and `iso_date` are evidence only:
+postal codes and numeric material numbers remain eligible for decide.
+
+Default labels: person_name, company_name, street_address, postal_code, city, country,
+product_description, material_number, free_text_note, other. A custom list must be
+nonempty with no NULL/empty entries. NULL options keep their defaults.
+
+Output: `column_name VARCHAR, semantic_type VARCHAR, confidence DOUBLE, share DOUBLE,
+sampled_count BIGINT, method VARCHAR, evidence STRUCT(examples VARCHAR[], patterns
+VARCHAR[], validator_shares MAP(VARCHAR, DOUBLE))`. Examples hold up to 3 sampled values;
+patterns list lexical matches present; the map contains all six validator shares.
+Validator confidence equals share. Decide uses `decide_choice_distribution` with the
+question `What kind of data value is this?`: argmax per value, then majority per column,
+both ties resolved by label order. NULL refusals are excluded from the denominator.
+Confidence is the mean winning-label probability over all answered values; runtime errors
+propagate. Undetermined results have NULL type/confidence, share 0 and method `none`.
+
+Any selected VARCHAR requires loaded anofox_decide at bind time when `use_decide` is true,
+even if currently empty or validator-clean. Empty/all-NULL columns, settled columns and
+unresolved non-VARCHAR columns never invoke decide. `use_decide := false` needs no decide.
+Resolve `model`, else `anofox_decide_model`, at bind time via the catalog without loading
+weights. Hosted models require explicit `allow_remote := true` to send sampled values.
+
+```sql
+SELECT column_name, semantic_type, share, evidence
+FROM profile_semantic_types('customers', columns := ['email'], use_decide := false);
 ```

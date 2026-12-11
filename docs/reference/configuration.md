@@ -300,3 +300,13 @@ Set `DATAZOO_DISABLE_TELEMETRY=1` in the environment to stop that one too. See
 - [Network and privacy](network-and-privacy.md)
 - [Troubleshooting](troubleshooting.md)
 - [API conventions](../api/00-conventions.md)
+
+## Semantic profiling
+
+`profile_semantic_types` adds no global settings. Its named options default to
+`sample_size := 200`, `use_decide := true`, `allow_remote := false`; `columns` and
+`labels` default as described in [Profiling](../api/10-profiling.md#profile_semantic_types).
+The phone validator reads `anofox_tab_phonenumber_default_region` (unlike
+`profile_table`, which uses `US`). The email validator explicitly uses regex mode.
+The decide model is fixed at bind time from `model`, else decide's `anofox_decide_model`
+setting. Hosted providers are rejected unless `allow_remote := true` is explicit.

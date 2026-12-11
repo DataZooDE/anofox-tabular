@@ -34,7 +34,7 @@ columns. Everything runs inside DuckDB, on your tables, with SQL.
 | Data quality | 18 checks including `semantic_check` via anofox-decide, a table-driven suite runner and event outputs | [api/07-data-quality](docs/api/07-data-quality.md) |
 | Anomaly detection | Isolation Forest, DBSCAN and OutlierTree with explanations | [api/08-anomaly-detection](docs/api/08-anomaly-detection.md) |
 | Diffing | Row-level diff of two tables on a primary key, column-level schema drift | [api/09-diffing](docs/api/09-diffing.md) |
-| Profiling | Per-column statistics, table overview, correlations | [api/10-profiling](docs/api/10-profiling.md) |
+| Profiling | Per-column statistics, semantic types (`profile_semantic_types`) with local-by-default decide, table overview, correlations | [api/10-profiling](docs/api/10-profiling.md) |
 
 ## Table of Contents
 
@@ -219,12 +219,16 @@ A few things that often trip people up:
   currency. The table in [API conventions](docs/api/00-conventions.md#null-or-error) lists what
   each module does.
 
+`profile_semantic_types` accepts named `columns`, `labels`, `sample_size`, `use_decide`,
+`allow_remote` and `model` options; it supports TEMP tables and uncommitted rows.
+
 ## Network and Privacy
 
 The core functions run locally and send nothing. These parts use the network:
 
 | Feature | Network use | Opt out |
 |---------|-------------|---------|
+| Semantic profiling | Local by default; hosted decide models require `allow_remote := true` | `use_decide := false` runs only local validators |
 | PII names, organizations, locations (NER) | Downloads a ~178 MB model (`bert-multi`; 66 MB for `distilbert-en`) from Hugging Face on first use | `SET anofox_ner_auto_download = false` |
 | Postal addresses | Downloads ~500 MB of libpostal data on first use or with `postal_load_data()` | `SET anofox_tab_postal_auto_download = false` (then only `postal_load_data()` downloads) |
 | Email modes `dns` and `smtp` | DNS query; SMTP connection to the mail host | Use mode `regex` (the default) |
@@ -289,7 +293,7 @@ Install it in any Claude Code session:
 | `anofox-tabular-pii` | PII detection and masking, table scans and audits, NER and its settings |
 | `anofox-tabular-master-data` | Email, phone, VAT, postal address and money validation and standardisation |
 | `anofox-tabular-diff` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` and migration sign-off |
-| `anofox-tabular-profiling` | `profile_table`, `profile_summary`, `profile_correlations` |
+| `anofox-tabular-profiling` | `profile_table`, `profile_semantic_types`, `profile_summary`, `profile_correlations` |
 
 The skills live in [`plugins/anofox-tabular/`](plugins/anofox-tabular/). Every SQL example in
 them runs against the extension in CI (`make check-docs`), like the examples in these docs. An

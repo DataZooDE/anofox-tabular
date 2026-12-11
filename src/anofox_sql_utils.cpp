@@ -453,7 +453,7 @@ void RequireNumericColumn(ClientContext &context, const string &function_name, c
 }
 
 vector<ResolvedColumn> RequireRelationColumns(ClientContext &context, const string &function_name,
-                                              const string &table_name, const vector<string> &columns) {
+                                              const string &table_name, const vector<string> &columns, bool all_when_empty) {
 	if (table_name.find_first_not_of(" \t\n\r") == string::npos) {
 		throw BinderException("%s: table_name must not be empty", function_name);
 	}
@@ -491,6 +491,12 @@ vector<ResolvedColumn> RequireRelationColumns(ClientContext &context, const stri
 		                      QuotedTableNameHint(table_name));
 	}
 	vector<ResolvedColumn> result;
+	if (all_when_empty && columns.empty()) {
+		for (idx_t idx = 0; idx < names.size(); ++idx) {
+			result.push_back({names[idx], types[idx]});
+		}
+		return result;
+	}
 	for (auto idx : MatchColumnNames(function_name, table_name, names, columns)) {
 		result.push_back({names[idx], types[idx]});
 	}
