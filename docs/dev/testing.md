@@ -43,6 +43,11 @@ DATAZOO_DISABLE_TELEMETRY=1 /path/to/build/release/test/unittest --test-dir "$PW
 `test/sql/anofox_postal.test.disabled` and `anofox_postal.test_disabled` are not run, because
 they need the ~500 MB libpostal data.
 
+## Unigram tokenizer parity
+
+See [tokenizers](tokenizers.md) for the pinned HF golden generator, the offline C++
+contract test, the four model parity tests and the single-thread throughput benchmark.
+
 ## NER model benchmark
 
 ### NER CI matrix

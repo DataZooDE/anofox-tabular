@@ -167,6 +167,7 @@ set(EXTENSION_SOURCES
         src/anofox_pii_recognizers_extra.cpp
         src/anofox_pii_names.cpp
         src/anofox_ner.cpp
+        src/anofox_tokenizer_unigram.cpp
         src/anofox_ner_ggml.cpp
         src/anofox_curl_ca.cpp
 )
@@ -325,6 +326,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_pii_name_dictionary.cpp
         test/cpp/test_postal_path.cpp
         test/cpp/test_ner_vocab.cpp
+        test/cpp/test_tokenizer_unigram.cpp
         test/cpp/test_ner_fp32_parity.cpp
         test/cpp/test_ner_batch_coalescing.cpp
     )
@@ -332,6 +334,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
     target_include_directories(anofox_tabular_unittest_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src/include
         ${CMAKE_SOURCE_DIR}/third_party/catch
+        ${CMAKE_SOURCE_DIR}/third_party/yyjson/include
     )
     # Propagate DuckDB's include directories (compile-time usage requirements
     # only — the objects are linked into unittest, which links duckdb itself).
