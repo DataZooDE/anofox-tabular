@@ -1,0 +1,16 @@
+column_name,semantic_type
+entity_id,entity_id
+field_b,country
+field_c,street
+field_d,product_description
+field_j,email
+field_k,currency_code
+field_n,material_number
+field_q,free_text_note
+field_r,phone
+field_t,date
+field_w,city
+field_x,company
+field_z,postal_code
+language,language
+split,split

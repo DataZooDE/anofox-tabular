@@ -1,0 +1,292 @@
+# Deterministic EN/DE text fixtures
+
+Internal development tooling, **not an extension API**. The record generator is
+DuckDB SQL: scalar macros in `macros.sql`, vocabulary tables in `vocabulary.sql`,
+and the ordered exports in `generate.sql`. There is no Python record generator,
+Faker runtime, network call, or `random()` in the generation path.
+
+## Regenerate and validate
+
+Run from the repository root with **DuckDB v2.0.1** (validated build
+`8d78114e90`, Linux amd64). A local `build/release/duckdb` works, as does a
+standalone `duckdb` of that version. Only the bundled JSON extension is loaded.
+The checked-in output directory must exist; it exists in a normal checkout.
+
+```sh
+duckdb -no-agent < tools/text_fixtures/generate.sql
+duckdb -no-agent < tools/text_fixtures/check.sql
+duckdb -no-agent < tools/text_fixtures/examples.sql
+```
+
+If only the Python package is available, this adapter executes exactly the same
+SQL, expanding the CLI's `.read` directives and ignoring `.bail on`. It contains
+no generation logic. Use **uv**, not pip:
+
+```sh
+uv run --with duckdb==2.0.1 python -c '
+from pathlib import Path
+import duckdb
+def sql(path):
+    return "\n".join(sql(line[6:]) if line.startswith(".read ") else line
+                     for line in Path(path).read_text().splitlines()
+                     if not line.startswith(".bail "))
+# Separate connections: check.sql recreates tables that generate.sql leaves behind.
+duckdb.connect().execute(sql("tools/text_fixtures/generate.sql"))
+duckdb.connect().execute(sql("tools/text_fixtures/check.sql"))
+'
+```
+
+The fixed record seed is **20261211**; the independent review-sample seed is
+**20261212**. Every pseudorandom choice uses `hash(hash(seed::BIGINT,
+entity_id::BIGINT, field::VARCHAR, k::BIGINT)) % n`. The second hash scrambles
+combined-hash low bits so language, typo, order and digit choices are not
+correlated when vocabulary sizes are powers of two. Enumerated material
+specifications and country vocabularies have explicit ordering. Every exported
+CSV and JSONL query has `ORDER BY`; note segments use `WITH ORDINALITY` and
+ordered aggregations. There is no clock-dependent generation. Dates are based
+on **2027-01-01**, not today. Threads and timezone are fixed.
+
+DuckDB's hash algorithm is not a cross-version contract: the generator rejects
+other versions. Fixed types, ordered output and fixed UTF-8 vocabularies avoid
+platform-dependent choices; reproducibility has been verified twice on Linux
+amd64, not yet executed on other platforms. Check another platform against the
+committed manifest rather than assuming a different DuckDB build is equivalent.
+
+```sh
+sha256sum test/data/text/*.csv test/data/text/*.jsonl > /tmp/text-before.sha256
+duckdb -no-agent < tools/text_fixtures/generate.sql
+sha256sum test/data/text/*.csv test/data/text/*.jsonl > /tmp/text-after.sha256
+diff -u /tmp/text-before.sha256 /tmp/text-after.sha256
+sha256sum -c test/data/text/SHA256SUMS
+```
+
+`check.sql` fails with `error()` and a nonzero CLI exit status. It checks sizes,
+counts, duplicate groups, hard negatives, catalogue coverage, NULL mappings,
+non-overlapping UTF-8 spans, semantic column truth, GLEIF pair completeness, and
+opaque Febrl IDs and separate duplicate truth. Assertion errors include observed values. It also checks IBAN lengths/MOD 97 and German VAT checksums.
+
+An optional extension integration check is separate from the plain-SQL tests:
+
+```sh
+DATAZOO_DISABLE_TELEMETRY=1 duckdb -unsigned \
+  -cmd "LOAD 'build/release/extension/anofox_tabular/anofox_tabular.duckdb_extension';" \
+  < tools/text_fixtures/check_extension.sql
+```
+
+It uses `vat_is_valid_syntax` on DE/AT/PL/CZ/IT vendor VATs. The extension has no
+public SQL IBAN validator, so `check.sql` implements the checksum check. The optional integration requires a built extension.
+No C++ or extension API code changes, build or model download are required.
+
+## Vocabulary provenance
+
+`vocab/words.csv` ports the company/legal-form, surname, given-name and street
+vocabularies used by DataZoo's `erpl-sap-demo/abap/zcl_ffd_faker.clas.abap`.
+The frozen ABAP vocabulary comes from `tools/faker_vocab.py`, **Faker 40.6.0,
+seed 42**, with Python hash seed 0. No Faker dependency is needed to reproduce
+these fixtures. Owner permission to reuse the vocabularies was supplied with
+this task; the port and synthetic output are MIT, retaining Faker's MIT notice.
+
+The one-off extractor can be rerun against the same source checkout:
+
+```sh
+uv run tools/text_fixtures/extract_vocab.py /path/to/erpl-sap-demo
+```
+
+It only writes small vocabulary CSVs and source checksums. It reads the ABAP
+faker, material generator, generated vocabulary, Python vocabulary builder,
+and all 21 `seed/*.json` files. Exact source SHA-256 values are recorded in
+`vocab/source_sha256.json`. It does not import/run the source Python builder.
+
+- Company names follow surname + supplier trade + local legal form.
+- House-number suffixes, reserved `.example` email slugs, VAT checksum logic and
+  IBAN letter expansion/MOD 97 follow the ABAP faker; AT/CH/GB are extensions.
+- The material vocabulary ports EN/DE pump families, bearings, shaft seals,
+  O-rings, electric motors and material characteristics. Bearing 6204 uses the
+  source's **20x47x14 mm**, not a shaft-seal dimension.
+- Valves/pipes and their DN/PN/wall/length combinations are new synthetic
+  extensions. The source's FR phrases are not needed for this EN/DE lane.
+- AT/CH reuse German words; GB reuses English names/trades with a small British
+  street list. `locations.csv` uses curated city/postcode pairs instead of the
+  original builder's independently sampled postcode values.
+- All contact people are fictitious combinations from Faker vocabularies.
+  Addresses and account identifiers are synthetic; checksum validity does not
+  imply a real/registered account, VAT, company, phone number or address.
+
+## Refresh external snapshots (intentional, online)
+
+Normal regeneration **never refreshes** the external sources. A GLEIF refresh
+is expected to change bytes. `fetch_gleif.sql` uses `read_json` + `httpfs`, rejects
+mixed golden-copy timestamps, sorts by LEI, filters to DE/GENERAL/GmbH (including UG) or AG
+(legal-form codes 2HBR/6QQB), and retains the first 1,000 corporations. It writes
+only allowed entity fields, never officer/contact/person fields. The sample is
+alphabetically selected by LEI, not representative of the German economy.
+
+```sh
+duckdb -no-agent < tools/text_fixtures/fetch_gleif.sql
+duckdb -no-agent < tools/text_fixtures/fetch_febrl.sql
+duckdb -no-agent < tools/text_fixtures/generate.sql
+duckdb -no-agent < tools/text_fixtures/check.sql
+```
+
+`httpfs` must be installed for online refresh (run `INSTALL httpfs` once if
+needed). The initial GLEIF download used curl because sandboxed DuckDB could
+not resolve API DNS. The same SQL accepts local downloaded pages:
+
+```sh
+for page in $(seq 1 10); do
+  curl -fLsS --retry 3 "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=DE&page%5Bsize%5D=200&page%5Bnumber%5D=${page}&sort=lei" \
+    -o "/tmp/text-gleif-page-${page}.json"
+done
+duckdb -no-agent -cmd "SET VARIABLE gleif_input=['/tmp/text-gleif-page-*.json'];" \
+  < tools/text_fixtures/fetch_gleif.sql
+```
+
+The saved source `sources/gleif_de.jsonl` is already projected to corporate
+fields and accompanied by fetch date and golden-copy metadata. Its original
+fetch date is **2026-12-11**, golden copy **2026-12-11 08:00 UTC**.
+GLEIF LEI reference data are [CC0 1.0](https://www.gleif.org/en/meta/lei-data-terms-of-use).
+
+The Febrl source is `recordlinkage==0.16`'s synthetic `dataset1.csv`, verified
+against immutable revision `b93d97641952f8c85106be5794ca93b1f1298fbc`.
+`fetch_febrl.sql` downloads the original bytes with `read_blob`/`COPY FORMAT BLOB`;
+`generate.sql` removes delimiter-padding whitespace, maps blanks to NULL,
+assigns opaque hash-ordered `record_id` values, and exports entity membership
+only in `febrl1_truth.csv`. Original field values and corruption patterns are preserved. It is the synthetic Febrl dataset, **not** the real-person
+Krebsregister dataset also supplied by recordlinkage.
+
+Keep the original [ANUOS 1.3 notice](../../test/data/text/licenses/Febrl-ANU-1.3.txt)
+and [recordlinkage BSD-3-Clause notice](../../test/data/text/licenses/recordlinkage-BSD-3-Clause.txt).
+Imported snapshots retain their own terms; they are not relabeled MIT. The ANU
+notice was retrieved from the [preserved original license](https://github.com/Rehket/FEBRL/blob/master/LICENSE.old).
+
+After an intentional source refresh, review changes and update the counts,
+`test/data/text/SHA256SUMS`, `tools/text_fixtures/sources/SHA256SUMS`, and review
+examples. Do not silently replace golden snapshots while running tests.
+
+## Revised fixture design: locale, split, Unicode and long inputs
+
+The current outputs and exact counts are documented in
+[`test/data/text/README.md`](../../test/data/text/README.md). There are 21 payload files, including three held-out customer schemas,
+truth/role sidecars and `order_notes_windows.jsonl`. `summary.sql` reports row counts by split and
+language; `examples.sql` includes both customer schemas and window audits.
+
+Generation is modular: `generate.sql` loads `notes.sql`, `token_windows.sql`
+`customers.sql`, `snapshots.sql` and `roles.sql`. `check.sql` loads
+`check_revised.sql` and `check_shortcuts.sql`. The shared
+`entity_split` macro hashes a domain and stable entity key with seed 20261211;
+its 50/50 threshold keeps duplicate groups intact and does not force exact row
+quotas. Vendors/customers/notes share business keys, materials share canonical
+or language-independent missing-specification keys, GLEIF uses LEI, Febrl uses
+its source entity number, exposed only as truth. The three held-out customer
+extracts contain 80/60/60 disjoint entities absent from the primary extract.
+
+`vocab/phone_areas.csv` is a curated city-to-dialing-prefix vocabulary, not
+extracted from the original faker's generic country phone rule. It is kept
+when rerunning the extractor. `vocab/unicode_decomposition.csv` is extracted
+from the vocabulary characters with Python's Unicode NFD operation; SQL uses
+that frozen table to decompose segments before computing byte offsets. No
+Python record generation or runtime normalization dependency is introduced.
+
+The private material table retains bilingual phrases, while the exported
+catalogue omits one language for 200 entries. `cross_language` explicitly marks
+matched queries for which only opposite-language catalogue text is exposed.
+The catalogue remains unsplit reference data.
+
+### Tokenizer reference
+
+`tokenize_notes.sql` implements greedy, cased WordPiece for the fixture's
+Latin-script corpus, retaining accents and combining marks. It keeps
+whitespace during pre-tokenization to accumulate original byte positions,
+segments each distinct word once, and reuses the result for all occurrences.
+It is not a general replacement for arbitrary Hugging Face tokenizers/CJK.
+
+The frozen source `sources/bert_multilingual_cased_vocab.txt` (995,526 bytes)
+has SHA-256 `fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c`.
+It comes from the existing local `bert-multi/2/vocab.txt` NER cache, matching
+the vocabulary recorded in `tools/export_ner/manifest.json`. Upstream is
+[google-bert/bert-base-multilingual-cased](https://huggingface.co/google-bert/bert-base-multilingual-cased),
+Apache-2.0; the notice is retained under `test/data/text/licenses/`.
+No model weights are added, downloaded or used.
+
+Windows use 256 **content** tokens and 64 overlap (stride 192), without special
+tokens. The sidecar records token counts and gold spans crossing window start
+or end boundaries. SQL checks recompute the reference tokens from the saved
+note bytes. All 440 counts and crossing-span lists were independently compared
+with `tokenizers==0.23.3`, using `BertWordPieceTokenizer(..., lowercase=False,
+strip_accents=False)` and `add_special_tokens=False`. The independent, pinned
+validation script is committed and converts character offsets back to original
+UTF-8 byte offsets:
+
+```sh
+uv run tools/text_fixtures/check_tokenizer_parity.py
+```
+
+It reads fixtures without modifying them. This is validation tooling, not a
+Python generator or pytest test.
+
+The long notes have 16 positions each and are substantially longer than one
+window. NFD, ß, umlauts and emoji are preserved on disk; normalization is never
+applied to final text before comparing byte gold. Another model may have
+different token boundaries; this reference is explicit and reproducible.
+
+## Shortcut regressions and evaluation
+
+Read `test/data/text/columns.csv` before constructing model inputs: only `input`
+columns are features. Source snapshots, vocabulary tables, generator internals,
+truth/role sidecars and labels must not enter training or retrieval indexes.
+Filter observation/reference splits before tuning. In particular, the GLEIF
+reference has a split and omits aliases entirely. The material catalogue is the
+intentional unsplit retrieval target.
+
+Material/note/Febrl IDs are hash-ordered opaque row numbers. IDs are metadata,
+never features. Regression tests measure the old numeric mapping plus every ID
+threshold and modulo-10 rule (including complement) for the reviewed binary
+labels. No-match materials recombine familiar components, with dimension
+corruption in validation and substance corruption in heldout. Checks report
+the old marker regex and the best literal unigram regex. A finite fixture
+cannot prove that *every possible* regex or ID classifier fails: an arbitrary
+alternation can memorize rows. These assertions guard the documented shortcuts
+and closely related simple rules, not arbitrary memorization.
+
+Vendor names are re-picked deterministically on collision. Curated hard negatives
+are identified by `vendors_hard_negatives.csv`; same-name entities in different
+cities are deliberately different companies, not branches. Each split has both
+same-name and Pumpen/Pumpenbau groups. City switchboards are shared across some
+entities; duplicate phones can be missing or changed. Unique local-language
+purchasing mailboxes use `.example`. `baselines.sql` reports all within-split
+record pairs for phone-only, text-only (name Jaro-Winkler >= .90 plus exact city),
+identifier-only (any equal non-NULL phone/VAT/IBAN/email), and their OR combination.
+Run future vendor gates both with text/address inputs only and with identifiers;
+report precision, recall and F1 rather than assuming equal identifiers are gold.
+
+Notes partition city/postcode, unit and substance surface vocabularies by split,
+with separate lead-ins, filler families and negative phrases. Address placement
+and label order vary; held-out notes require unseen wording. `score_spans.sql`
+provides model-independent exact byte scoring for all, validation-seen and unseen
+held-out surfaces. For example, in the DuckDB CLI:
+
+```sql
+.read tools/text_fixtures/score_spans.sql
+CREATE TABLE predictions AS SELECT * FROM read_csv('predictions.csv');
+SELECT * FROM score_span_predictions('predictions');
+```
+
+Prediction columns are `record_id,label,start,end` (zero-based/exclusive UTF-8
+bytes). The diagnostic gazetteer uses only validation surfaces and reports its
+held-out scores, including unseen-surface F1. These are baseline results, not
+results for an embedding or span model. Future model gates must report all three
+cohorts. Customer profiling is scored **per input column**, with 36 held-out
+column decisions across three schemas; row counts are not decision counts.
+GLEIF metrics separate previous-name renames from other aliases, with the same
+sampled negative pool included in each stratum.
+
+`note_substances.csv` adds authored surface synonyms and `motor_frames.csv` adds
+illustrative synthetic size ranges by kW; neither is a certified engineering
+specification. German decimal commas, variable typo positions/operations and
+Czech corporate VAT first digits 1–8 are covered by generation/checks. These
+additional vocabulary files are retained by the one-off extractor.
+
+`summary.sql` derives assertion-call counts from SQL source rather than a stale
+hard-coded count. It also reports baseline scores, split/language counts,
+surface novelty and byte sizes. `examples.sql` prints 20 complete rows per
+payload (all rows for smaller files), plus 20 long notes.

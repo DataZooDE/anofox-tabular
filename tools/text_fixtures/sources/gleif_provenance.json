@@ -1,0 +1,3 @@
+[
+	{"fetch_date":"2026-12-11","golden_copy":"2026-12-11 08:00:00+00","source":"https://api.gleif.org/api/v1/lei-records","license":"CC0-1.0","selection":"DE, GENERAL, legalForm 2HBR or 6QQB; first 1000 LEIs from sorted pages 1..10"}
+]

@@ -1,0 +1,13 @@
+group_id,kind,entity_id,split
+heldout-near-name,near-name,E0004,heldout
+heldout-near-name,near-name,E0005,heldout
+heldout-near-name,near-name,E0010,heldout
+heldout-near-name,near-name,E0012,heldout
+heldout-same-name-other-city,same-name-other-city,E0016,heldout
+heldout-same-name-other-city,same-name-other-city,E0017,heldout
+validation-near-name,near-name,E0000,validation
+validation-near-name,near-name,E0001,validation
+validation-near-name,near-name,E0002,validation
+validation-near-name,near-name,E0003,validation
+validation-same-name-other-city,same-name-other-city,E0006,validation
+validation-same-name-other-city,same-name-other-city,E0007,validation

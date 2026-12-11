@@ -1,0 +1,13 @@
+product_id,material_group,text_en,text_de
+0,pump,Process pump,Prozesspumpe
+1,pump,Water pump,Wasserpumpe
+2,pump,Industrial pump,Industriepumpe
+3,pump,High-pressure pump,Hochdruckpumpe
+4,bearing,Bearing,Rillenkugellager
+5,seal,Shaft seal,Wellendichtring
+6,seal,O-ring gasket,O-Ring
+7,motor,Electric motor,Elektromotor
+8,valve,Ball valve,Kugelhahn
+9,valve,Gate valve,Absperrschieber
+10,pipe,Seamless pipe,Nahtloses Rohr
+11,pipe,Welded pipe,Geschweißtes Rohr

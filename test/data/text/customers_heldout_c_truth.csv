@@ -1,0 +1,16 @@
+column_name,semantic_type
+attr_01,street
+attr_02,free_text_note
+attr_03,quantity
+attr_04,material_number
+attr_05,postal_code
+attr_06,email
+attr_07,vat
+attr_08,company
+attr_09,iban
+attr_10,country
+attr_11,city
+attr_12,contact_person
+entity_id,entity_id
+language,language
+split,split
