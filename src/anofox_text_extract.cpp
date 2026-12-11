@@ -4,6 +4,7 @@
 #include "utf8proc.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <limits>
 #include <stdexcept>
 #include <tuple>
@@ -267,6 +268,9 @@ std::vector<Span> Decode(const Window &w, const std::vector<float> &logits, cons
 				}
 			}
 	return Merge(std::move(spans));
+}
+std::vector<Span> Postprocess(const std::string &, std::vector<Span> spans, bool) {
+	return spans; // not implemented yet
 }
 } // namespace text_extract
 } // namespace anofox

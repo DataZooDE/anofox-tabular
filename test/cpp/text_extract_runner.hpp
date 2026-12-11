@@ -215,7 +215,7 @@ struct Result {
 	double probability_error = 0, count_probability_error = 0, seconds = 0;
 };
 inline Result Run(const std::string &directory, const std::string &goldens, const std::string &mode,
-                  const std::string &output, bool strict) {
+                  const std::string &output, bool strict, bool extend_unit_periods = false) {
 	Need(mode == "f32" || mode == "q8", "unknown weight mode");
 	Document mapping(directory + "/" + mode + ".map.json");
 	Weights weights(directory + "/" + mode + ".safetensors");
@@ -237,10 +237,16 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 	Document fixtures(goldens);
 	auto records = fixtures.root()["records"];
 	std::ofstream out;
+	std::ofstream oracle_out;
 	if (!output.empty()) {
 		out.open(output);
 		Need(out.good(), "cannot write predictions");
 		out << "[";
+		if (strict && extend_unit_periods) {
+			oracle_out.open(output + ".oracle.json");
+			Need(oracle_out.good(), "cannot write postprocessed oracle");
+			oracle_out << "[";
+		}
 	}
 	Result result;
 	for (size_t r = 0; r < records.size(); ++r) {
@@ -251,6 +257,7 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 		result.seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 		Need(windows.size() == expected.size(), "window count mismatch");
 		std::vector<Span> all;
+		std::vector<Span> oracle_all;
 		for (size_t i = 0; i < windows.size(); ++i) {
 			const auto &w = windows[i];
 			auto e = expected[i];
@@ -297,6 +304,11 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 				         std::max_element(reference_counts.begin(), reference_counts.end()) - reference_counts.begin(),
 				     "count argmax differs");
 			auto gold = e["decoded"];
+			if (strict && extend_unit_periods)
+				for (size_t j = 0; j < gold.size(); ++j)
+					oracle_all.push_back({gold[j]["label"].str(), size_t(gold[j]["start"].integer()) + w.byte_offset,
+					                      size_t(gold[j]["end"].integer()) + w.byte_offset,
+					                      float(gold[j]["score"].number())});
 			bool identical = gold.size() == decoded.size();
 			for (size_t j = 0; identical && j < decoded.size(); ++j)
 				identical = decoded[j].label == gold[j]["label"].str() &&
@@ -309,18 +321,31 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 			all.insert(all.end(), decoded.begin(), decoded.end());
 		}
 		auto merged = Merge(std::move(all));
-		if (out) {
+		if (extend_unit_periods)
+			merged = Postprocess(rec["text"].str(), std::move(merged), true);
+		auto write_row = [&](std::ostream &stream, const std::vector<Span> &spans) {
 			if (r)
-				out << ",";
-			out << "{\"record_id\":" << Quote(rec["record_id"].str()) << ",\"spans\":[";
-			for (size_t i = 0; i < merged.size(); ++i) {
-				const auto &s = merged[i];
+				stream << ",";
+			stream << "{\"record_id\":" << Quote(rec["record_id"].str()) << ",\"spans\":[";
+			for (size_t i = 0; i < spans.size(); ++i) {
+				const auto &s = spans[i];
 				if (i)
-					out << ",";
-				out << "{\"label\":" << Quote(s.label) << ",\"start\":" << s.start << ",\"end\":" << s.end
+					stream << ",";
+				stream << "{\"label\":" << Quote(s.label) << ",\"start\":" << s.start << ",\"end\":" << s.end
 				    << ",\"score\":" << s.score << "}";
 			}
-			out << "]}";
+			stream << "]}";
+		};
+		if (out)
+			write_row(out, merged);
+		if (strict && extend_unit_periods) {
+			auto oracle = Postprocess(rec["text"].str(), Merge(std::move(oracle_all)), true);
+			Need(oracle.size() == merged.size(), "postprocessed oracle span count differs");
+			for (size_t j = 0; j < merged.size(); ++j)
+				Need(oracle[j].label == merged[j].label && oracle[j].start == merged[j].start &&
+				         oracle[j].end == merged[j].end, "postprocessed oracle bounds differ");
+			if (oracle_out)
+				write_row(oracle_out, oracle);
 		}
 		++result.notes;
 		if (result.notes % 10 == 0)
@@ -328,6 +353,8 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 	}
 	if (out)
 		out << "]\n";
+	if (oracle_out)
+		oracle_out << "]\n";
 	if (strict)
 		Need(result.probability_error <= 1e-4 && result.count_probability_error <= 1e-4,
 		     "max sigmoid probability error exceeds 1e-4: " + std::to_string(result.probability_error));
