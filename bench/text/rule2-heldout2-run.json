@@ -1,0 +1,10 @@
+{
+  "split": "heldout2",
+  "ledger": "rule2-run.json",
+  "protocol_sha256": "28444132694500db66a6ed4b39ea5e17fcf74cf75e3e3a33c204c98562da1d33",
+  "fixtures": {
+    "order_notes_heldout2.jsonl": "507788114bba004bd9110de8363fbbbd8e4b2a5e3494a4d9b11fa68e1b2866e1",
+    "order_notes_heldout2_windows.jsonl": "965fe717b0e6e3854816500e3e29ce27b9d2f15156a995164d697659849fd724"
+  },
+  "claimed_utc": "2026-12-11T21:45:53.276665+00:00"
+}

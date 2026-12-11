@@ -238,10 +238,14 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 	auto records = fixtures.root()["records"];
 	std::ofstream out;
 	std::ofstream oracle_out;
+	std::ofstream raw_out;
 	if (!output.empty()) {
 		out.open(output);
 		Need(out.good(), "cannot write predictions");
 		out << "[";
+		raw_out.open(output + ".raw.json");
+		Need(raw_out.good(), "cannot write raw predictions");
+		raw_out << "[";
 		if (strict && extend_unit_periods) {
 			oracle_out.open(output + ".oracle.json");
 			Need(oracle_out.good(), "cannot write postprocessed oracle");
@@ -321,6 +325,7 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 			all.insert(all.end(), decoded.begin(), decoded.end());
 		}
 		auto merged = Merge(std::move(all));
+		const auto raw_merged = merged; // Observation only: same inference, before the optional rule.
 		if (extend_unit_periods)
 			merged = Postprocess(rec["text"].str(), std::move(merged), true);
 		auto write_row = [&](std::ostream &stream, const std::vector<Span> &spans) {
@@ -338,6 +343,8 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 		};
 		if (out)
 			write_row(out, merged);
+		if (raw_out)
+			write_row(raw_out, raw_merged);
 		if (strict && extend_unit_periods) {
 			auto oracle = Postprocess(rec["text"].str(), Merge(std::move(oracle_all)), true);
 			Need(oracle.size() == merged.size(), "postprocessed oracle span count differs");
@@ -355,6 +362,8 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 		out << "]\n";
 	if (oracle_out)
 		oracle_out << "]\n";
+	if (raw_out)
+		raw_out << "]\n";
 	if (strict)
 		Need(result.probability_error <= 1e-4 && result.count_probability_error <= 1e-4,
 		     "max sigmoid probability error exceeds 1e-4: " + std::to_string(result.probability_error));
