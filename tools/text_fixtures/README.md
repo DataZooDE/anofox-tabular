@@ -63,7 +63,7 @@ sha256sum -c test/data/text/SHA256SUMS
 `check.sql` fails with `error()` and a nonzero CLI exit status. It checks sizes,
 counts, duplicate groups, hard negatives, catalogue coverage, NULL mappings,
 non-overlapping UTF-8 spans, semantic column truth, GLEIF pair completeness, and
-Febrl duplicate IDs. It also checks IBAN lengths/MOD 97 and German VAT checksums.
+opaque Febrl IDs and separate duplicate truth. Assertion errors include observed values. It also checks IBAN lengths/MOD 97 and German VAT checksums.
 
 An optional extension integration check is separate from the plain-SQL tests:
 
@@ -74,8 +74,7 @@ DATAZOO_DISABLE_TELEMETRY=1 duckdb -unsigned \
 ```
 
 It uses `vat_is_valid_syntax` on DE/AT/PL/CZ/IT vendor VATs. The extension has no
-public SQL IBAN validator, so `check.sql` implements the checksum check. This
-optional integration was not run in this worktree: no built extension exists.
+public SQL IBAN validator, so `check.sql` implements the checksum check. The optional integration requires a built extension.
 No C++ or extension API code changes, build or model download are required.
 
 ## Vocabulary provenance
@@ -151,8 +150,8 @@ The Febrl source is `recordlinkage==0.16`'s synthetic `dataset1.csv`, verified
 against immutable revision `b93d97641952f8c85106be5794ca93b1f1298fbc`.
 `fetch_febrl.sql` downloads the original bytes with `read_blob`/`COPY FORMAT BLOB`;
 `generate.sql` removes delimiter-padding whitespace, maps blanks to NULL,
-and orders by `rec_id`. Original record IDs, values and corruption patterns
-are preserved. It is the synthetic Febrl dataset, **not** the real-person
+assigns opaque hash-ordered `record_id` values, and exports entity membership
+only in `febrl1_truth.csv`. Original field values and corruption patterns are preserved. It is the synthetic Febrl dataset, **not** the real-person
 Krebsregister dataset also supplied by recordlinkage.
 
 Keep the original [ANUOS 1.3 notice](../../test/data/text/licenses/Febrl-ANU-1.3.txt)
@@ -167,19 +166,19 @@ examples. Do not silently replace golden snapshots while running tests.
 ## Revised fixture design: locale, split, Unicode and long inputs
 
 The current outputs and exact counts are documented in
-[`test/data/text/README.md`](../../test/data/text/README.md). There are now 13
-files, including `customers_heldout.csv`, its truth, and
-`order_notes_windows.jsonl`. `summary.sql` reports row counts by split and
+[`test/data/text/README.md`](../../test/data/text/README.md). There are 21 payload files, including three held-out customer schemas,
+truth/role sidecars and `order_notes_windows.jsonl`. `summary.sql` reports row counts by split and
 language; `examples.sql` includes both customer schemas and window audits.
 
 Generation is modular: `generate.sql` loads `notes.sql`, `token_windows.sql`
-and `customers.sql`. `check.sql` loads `check_revised.sql`. The shared
+`customers.sql`, `snapshots.sql` and `roles.sql`. `check.sql` loads
+`check_revised.sql` and `check_shortcuts.sql`. The shared
 `entity_split` macro hashes a domain and stable entity key with seed 20261211;
 its 50/50 threshold keeps duplicate groups intact and does not force exact row
 quotas. Vendors/customers/notes share business keys, materials share canonical
 or language-independent missing-specification keys, GLEIF uses LEI, Febrl uses
-its embedded entity number. The second customer extract is deliberately 80
-held-out entities disjoint from the primary extract.
+its source entity number, exposed only as truth. The three held-out customer
+extracts contain 80/60/60 disjoint entities absent from the primary extract.
 
 `vocab/phone_areas.csv` is a curated city-to-dialing-prefix vocabulary, not
 extracted from the original faker's generic country phone rule. It is kept
@@ -214,10 +213,80 @@ tokens. The sidecar records token counts and gold spans crossing window start
 or end boundaries. SQL checks recompute the reference tokens from the saved
 note bytes. All 440 counts and crossing-span lists were independently compared
 with `tokenizers==0.23.3`, using `BertWordPieceTokenizer(..., lowercase=False,
-strip_accents=False)` and `add_special_tokens=False`, via a transient `uv run`
-validation command. This does not add a Python generator or pytest test.
+strip_accents=False)` and `add_special_tokens=False`. The independent, pinned
+validation script is committed and converts character offsets back to original
+UTF-8 byte offsets:
+
+```sh
+uv run tools/text_fixtures/check_tokenizer_parity.py
+```
+
+It reads fixtures without modifying them. This is validation tooling, not a
+Python generator or pytest test.
 
 The long notes have 16 positions each and are substantially longer than one
 window. NFD, ß, umlauts and emoji are preserved on disk; normalization is never
 applied to final text before comparing byte gold. Another model may have
 different token boundaries; this reference is explicit and reproducible.
+
+## Shortcut regressions and evaluation
+
+Read `test/data/text/columns.csv` before constructing model inputs: only `input`
+columns are features. Source snapshots, vocabulary tables, generator internals,
+truth/role sidecars and labels must not enter training or retrieval indexes.
+Filter observation/reference splits before tuning. In particular, the GLEIF
+reference has a split and omits aliases entirely. The material catalogue is the
+intentional unsplit retrieval target.
+
+Material/note/Febrl IDs are hash-ordered opaque row numbers. IDs are metadata,
+never features. Regression tests measure the old numeric mapping plus every ID
+threshold and modulo-10 rule (including complement) for the reviewed binary
+labels. No-match materials recombine familiar components, with dimension
+corruption in validation and substance corruption in heldout. Checks report
+the old marker regex and the best literal unigram regex. A finite fixture
+cannot prove that *every possible* regex or ID classifier fails: an arbitrary
+alternation can memorize rows. These assertions guard the documented shortcuts
+and closely related simple rules, not arbitrary memorization.
+
+Vendor names are re-picked deterministically on collision. Curated hard negatives
+are identified by `vendors_hard_negatives.csv`; same-name entities in different
+cities are deliberately different companies, not branches. Each split has both
+same-name and Pumpen/Pumpenbau groups. City switchboards are shared across some
+entities; duplicate phones can be missing or changed. Unique local-language
+purchasing mailboxes use `.example`. `baselines.sql` reports all within-split
+record pairs for phone-only, text-only (name Jaro-Winkler >= .90 plus exact city),
+identifier-only (any equal non-NULL phone/VAT/IBAN/email), and their OR combination.
+Run future vendor gates both with text/address inputs only and with identifiers;
+report precision, recall and F1 rather than assuming equal identifiers are gold.
+
+Notes partition city/postcode, unit and substance surface vocabularies by split,
+with separate lead-ins, filler families and negative phrases. Address placement
+and label order vary; held-out notes require unseen wording. `score_spans.sql`
+provides model-independent exact byte scoring for all, validation-seen and unseen
+held-out surfaces. For example, in the DuckDB CLI:
+
+```sql
+.read tools/text_fixtures/score_spans.sql
+CREATE TABLE predictions AS SELECT * FROM read_csv('predictions.csv');
+SELECT * FROM score_span_predictions('predictions');
+```
+
+Prediction columns are `record_id,label,start,end` (zero-based/exclusive UTF-8
+bytes). The diagnostic gazetteer uses only validation surfaces and reports its
+held-out scores, including unseen-surface F1. These are baseline results, not
+results for an embedding or span model. Future model gates must report all three
+cohorts. Customer profiling is scored **per input column**, with 36 held-out
+column decisions across three schemas; row counts are not decision counts.
+GLEIF metrics separate previous-name renames from other aliases, with the same
+sampled negative pool included in each stratum.
+
+`note_substances.csv` adds authored surface synonyms and `motor_frames.csv` adds
+illustrative synthetic size ranges by kW; neither is a certified engineering
+specification. German decimal commas, variable typo positions/operations and
+Czech corporate VAT first digits 1–8 are covered by generation/checks. These
+additional vocabulary files are retained by the one-off extractor.
+
+`summary.sql` derives assertion-call counts from SQL source rather than a stale
+hard-coded count. It also reports baseline scores, split/language counts,
+surface novelty and byte sizes. `examples.sql` prints 20 complete rows per
+payload (all rows for smaller files), plus 20 long notes.

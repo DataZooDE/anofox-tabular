@@ -7,35 +7,50 @@ SET TimeZone = 'UTC';
 .read tools/text_fixtures/vocabulary.sql
 .read tools/text_fixtures/macros.sql
 
--- 620 entities, exactly 93 (15%) with 1..3 additional observations.
+-- Select curated keys by their normal hash split; never override allocation.
+CREATE OR REPLACE TEMP TABLE curated AS
+SELECT id,split,row_number() OVER(PARTITION BY split ORDER BY id) slot FROM
+ (SELECT id,entity_split('vendor','E'||lpad(id::VARCHAR,4,'0')) split FROM range(93) r(id))
+QUALIFY slot<=6;
+CREATE OR REPLACE TEMP TABLE vendor_candidates AS
+SELECT id,country,k,word(country,'last',id+k*620,'name')||' '||word(country,'supplier_trade',id+k*620,'trade') base_name,
+ word(country,'legal',id,'legal') legal_form FROM
+ (SELECT id,CASE WHEN id IN (SELECT id FROM curated) OR pick(20261211,id,'country',0,100)<62 THEN 'DE'
+ ELSE ['AT','CH','PL','CZ','IT','US','GB'][1+pick(20261211,id,'country2',0,7)] END country FROM range(620) r(id)),range(100) r(k);
+-- Greedy deterministic re-picking avoids accidental name collisions, including DE/AT/CH.
+CREATE OR REPLACE TEMP TABLE chosen_names AS
+WITH RECURSIVE chosen AS (
+ SELECT -1::BIGINT id,[]::VARCHAR[] used,''::VARCHAR base_name
+ UNION ALL
+ SELECT c.id+1,list_append(c.used,n.base_name),n.base_name FROM chosen c,
+ LATERAL (SELECT base_name FROM vendor_candidates n WHERE n.id=c.id+1
+ AND NOT list_contains(c.used,n.base_name) AND NOT regexp_matches(n.base_name,'^(Müller|Schneider|Schröder|Fischer) (Pumpen|Pumpenbau|Lagertechnik)$') ORDER BY k LIMIT 1) n
+ WHERE c.id<619
+) SELECT id,base_name FROM chosen WHERE id>=0;
 CREATE OR REPLACE TEMP TABLE vendor_base AS
-WITH countries AS (
-    SELECT id, CASE WHEN id<6 OR pick(20261211,id,'country',0,100)<62 THEN 'DE'
-        ELSE ['AT','CH','PL','CZ','IT','US','GB'][1+pick(20261211,id,'country2',0,7)] END country
-    FROM range(620) r(id)
-), fields AS (
-    SELECT *, CASE WHEN id IN (0,2,3) THEN 'Müller Pumpen' WHEN id=1 THEN 'Müller Pumpenbau'
-        WHEN id IN (4,5) THEN 'Schneider Lagertechnik'
-        ELSE word(country,'last',id,'name')||' '||word(country,'supplier_trade',id,'trade') END base_name,
-        CASE WHEN id IN (0,2,3,4,5) THEN 'GmbH' WHEN id=1 THEN 'AG' ELSE word(country,'legal',id,'legal') END legal_form,
-        CASE WHEN id<6 THEN 'Hauptstraße' ELSE word(country,'street',id,'street') END street,
-        (1+pick(20261211,id,'house',0,180))::VARCHAR || CASE WHEN pick(20261211,id,'house_suffix',0,10)=0 THEN 'a' ELSE '' END house_no,
-        CASE WHEN id IN (0,1,4) THEN {'postal_code':'72764','city':'Reutlingen'}
-             WHEN id IN (2,5) THEN {'postal_code':'89073','city':'Ulm'}
-             WHEN id=3 THEN {'postal_code':'70173','city':'Stuttgart'} ELSE location(country,id,'location') END addr,
-        CASE country WHEN 'DE' THEN digits(20261211,id,'bban',18)
-            WHEN 'AT' THEN digits(20261211,id,'bban',16) WHEN 'CH' THEN digits(20261211,id,'bban',17)
-            WHEN 'PL' THEN digits(20261211,id,'bban',24) WHEN 'CZ' THEN digits(20261211,id,'bban',20)
-            WHEN 'IT' THEN 'A'||digits(20261211,id,'bban',22)
-            WHEN 'GB' THEN 'TEST'||digits(20261211,id,'bban',14) ELSE NULL END bban
-    FROM countries
+WITH fields AS (
+ SELECT n.id,c.country,
+ CASE WHEN h.slot<=4 THEN CASE h.split WHEN 'validation' THEN 'Müller' ELSE 'Schröder' END||CASE WHEN h.slot=2 THEN ' Pumpenbau' ELSE ' Pumpen' END
+ WHEN h.slot>4 THEN CASE h.split WHEN 'validation' THEN 'Schneider' ELSE 'Fischer' END||' Lagertechnik' ELSE n.base_name END base_name,
+ CASE WHEN h.slot=2 THEN 'AG' WHEN h.slot IS NOT NULL THEN 'GmbH' ELSE c.legal_form END legal_form,
+ word(c.country,'street',n.id,'street') street,(1+pick(20261211,n.id,'house',0,180))::VARCHAR house_no,
+ CASE WHEN h.slot IN (1,2,5) THEN {'postal_code':'72764','city':'Reutlingen'} WHEN h.slot IN (3,6) THEN {'postal_code':'89073','city':'Ulm'}
+ WHEN h.slot=4 THEN {'postal_code':'70173','city':'Stuttgart'} ELSE location(c.country,n.id,'location') END addr
+ FROM chosen_names n JOIN vendor_candidates c ON n.id=c.id AND c.k=0 LEFT JOIN curated h ON h.id=n.id
+), bank AS (
+ SELECT *,CASE country WHEN 'DE' THEN digits(20261211,id,'bban',18) WHEN 'AT' THEN digits(20261211,id,'bban',16)
+ WHEN 'CH' THEN digits(20261211,id,'bban',17) WHEN 'PL' THEN digits(20261211,id,'bban',24) WHEN 'CZ' THEN digits(20261211,id,'bban',20)
+ WHEN 'IT' THEN 'A'||digits(20261211,id,'bban',22) WHEN 'GB' THEN 'TEST'||digits(20261211,id,'bban',14) END bban,
+ row_number() OVER(PARTITION BY country,addr.city ORDER BY id) city_rank,min(id) OVER(PARTITION BY country,addr.city) switchboard_id FROM fields
 )
-SELECT id, base_name||' '||legal_form name, base_name, legal_form, street, house_no,
-    addr.postal_code postal_code, addr.city city, country, vat(country,id) vat,
-    CASE WHEN bban IS NOT NULL THEN make_iban(country,bban) END iban,
-    city_phone(country,addr.city,id) phone,
-    'einkauf@'||slug(base_name)||'.example' email
-FROM fields;
+SELECT id,base_name||' '||legal_form name,base_name,legal_form,street,house_no,addr.postal_code postal_code,addr.city city,country,vat(country,id) vat,
+ CASE WHEN bban IS NOT NULL THEN make_iban(country,bban) END iban,
+ city_phone(country,addr.city,CASE WHEN city_rank<=3 THEN switchboard_id ELSE id END) phone,
+ CASE country WHEN 'PL' THEN 'zakupy' WHEN 'CZ' THEN 'nakup' WHEN 'IT' THEN 'acquisti' WHEN 'US' THEN 'purchasing' WHEN 'GB' THEN 'purchasing' ELSE 'einkauf' END
+ ||'@'||slug(base_name)||'-'||slug(addr.city)||'-'||id||'.example' email FROM bank;
+COPY (SELECT split||'-'||CASE WHEN slot<=4 THEN 'near-name' ELSE 'same-name-other-city' END group_id,
+ CASE WHEN slot<=4 THEN 'near-name' ELSE 'same-name-other-city' END kind,'E'||lpad(id::VARCHAR,4,'0') entity_id,split
+ FROM curated ORDER BY split,slot) TO 'test/data/text/vendors_hard_negatives.csv' (HEADER);
 
 CREATE OR REPLACE TEMP TABLE vendor_observations AS
 WITH versions AS (
@@ -63,7 +78,7 @@ WITH versions AS (
         postal_code, city, country,
         CASE WHEN variant>0 AND noise IN (3,5,6) THEN NULL ELSE vat END vat,
         CASE WHEN variant>0 AND noise IN (3,5,6) THEN NULL ELSE iban END iban,
-        CASE WHEN variant>0 AND noise=7 THEN replace(phone,' ','') ELSE phone END phone,
+        CASE WHEN variant>0 AND variant%3=1 THEN NULL WHEN variant>0 AND variant%3=2 THEN city_phone(country,city,id+10000) ELSE phone END phone,
         CASE WHEN variant>0 AND noise IN (3,5,6) THEN NULL ELSE email END email
     FROM versions
 )
@@ -102,7 +117,7 @@ SELECT s.id, 'MAT-'||lpad(s.id::VARCHAR,4,'0') material_no,
     p.material_group, p.text_en product_en, p.text_de product_de,
     sub.text_en substance_en, sub.text_de substance_de, s.dimension, s.spec,
     p.text_en||' '||dimension||', '||sub.text_en||', '||spec canonical_en,
-    p.text_de||' '||replace(dimension,'.',',')||', '||sub.text_de||', '||replace(replace(spec,'pole','polig'),'wall','Wand') canonical_de
+    p.text_de||' '||replace(dimension,'.',',')||', '||sub.text_de||', '||de_spec(spec) canonical_de
 FROM specs s JOIN read_csv('tools/text_fixtures/vocab/products.csv') p USING(product_id)
 JOIN read_csv('tools/text_fixtures/vocab/substances.csv') sub USING(substance_id);
 -- Some catalogue entries are deliberately monolingual. The internal bilingual
@@ -111,56 +126,55 @@ COPY (SELECT material_no,CASE WHEN id%3<>2 THEN canonical_en END canonical_en,
     CASE WHEN id%3<>1 THEN canonical_de END canonical_de,material_group FROM materials ORDER BY material_no)
 TO 'test/data/text/materials_catalogue.csv' (HEADER, DELIMITER ',', NULL '', NEW_LINE '\n');
 
-CREATE OR REPLACE TEMP TABLE messy AS
-WITH selection AS (
-    SELECT i, CASE WHEN i<300 THEN i ELSE pick(20261211,i,'material',0,300) END material_id,
-        CASE WHEN pick(20261211,i,'language',0,2)=0 THEN 'DE' ELSE 'EN' END language
-    FROM range(600) r(i)
-), parts AS (
-    SELECT s.*, m.material_no, m.material_group,m.product_en canonical_product,m.substance_en canonical_substance,m.spec canonical_spec,
-        CASE WHEN language='DE' THEN product_de ELSE product_en END product,
-        CASE WHEN language='DE' THEN substance_de ELSE substance_en END substance,
-        CASE WHEN i<540 THEN dimension ELSE CASE material_group
-            WHEN 'pump' THEN 'DN250' WHEN 'valve' THEN 'DN250' WHEN 'pipe' THEN 'DN250'
-            WHEN 'motor' THEN '110 kW' WHEN 'bearing' THEN '22220-E' ELSE '245x260x12 mm' END END dimension,
-        CASE WHEN language='DE' THEN replace(replace(spec,'pole','polig'),'wall','Wand') ELSE spec END spec
-    FROM selection s JOIN materials m ON m.id=s.material_id
-), noise AS (
-    SELECT *, CASE pick(20261211,i,'noise',0,4)
-        WHEN 0 THEN replace(replace(replace(product,'Rillenkugellager','Rillenlager'),'Electric motor','Elec. motor'),'Elektromotor','E-Motor')
-        WHEN 1 THEN typo(product) WHEN 2 THEN ascii_de(product) ELSE product END noisy_product,
-        CASE WHEN language='DE' THEN replace(dimension,'.',',') ELSE dimension END dim
-    FROM parts
+-- Out-of-catalogue tuples use familiar components, with disjoint corruption families.
+CREATE OR REPLACE TEMP TABLE ooc AS
+WITH candidates AS (
+ SELECT m.*,d.dimension donor_dimension,d.substance_en donor_substance_en,d.substance_de donor_substance_de,
+ family,CASE WHEN family='dimension' THEN d.dimension ELSE m.dimension END bad_dimension,
+ CASE WHEN family='substance' THEN d.substance_en ELSE m.substance_en END bad_substance_en,
+ CASE WHEN family='substance' THEN d.substance_de ELSE m.substance_de END bad_substance_de
+ FROM materials m JOIN materials d ON m.material_group=d.material_group,
+ (VALUES ('dimension'),('substance')) f(family)
+), absent AS (
+ SELECT *, 'OOC-'||sha256(product_en||'|'||bad_substance_en||'|'||bad_dimension||'|'||spec) entity_key FROM candidates c
+ WHERE NOT EXISTS (SELECT 1 FROM materials x WHERE x.product_en=c.product_en AND x.substance_en=c.bad_substance_en AND x.dimension=c.bad_dimension AND x.spec=c.spec)
+), unique_tuples AS (
+ SELECT DISTINCT ON(entity_key) * FROM absent WHERE entity_split('material',entity_key)=CASE family WHEN 'dimension' THEN 'validation' ELSE 'heldout' END ORDER BY entity_key,id
 )
-SELECT 'I'||lpad(i::VARCHAR,4,'0') record_id, language,
-    CASE pick(20261211,i,'order',0,4)
-        WHEN 0 THEN noisy_product||' / '||dim||' / '||substance||' / '||spec
-        WHEN 1 THEN dim||', '||noisy_product||', '||spec||', '||substance
-        WHEN 2 THEN substance||' '||noisy_product||' '||dim||' ('||spec||')'
-        ELSE noisy_product||' '||spec||' - '||dim||' - '||substance END ||
-    CASE WHEN language='DE' THEN ['; lt. Angebot','; Ersatz benötigt','; bitte einzeln verpacken',''][1+pick(20261211,i,'suffix',0,4)]
-        ELSE ['; per quotation','; replacement required','; pack separately',''][1+pick(20261211,i,'suffix',0,4)] END description,
-    CASE WHEN i<540 THEN material_no END material_no,
-    CASE WHEN i<540 THEN material_no ELSE 'OOC-'||sha256(canonical_product||'|'||canonical_substance||'|'||dimension||'|'||canonical_spec) END entity_id,
-    entity_split('material',entity_id) split,
-    i<540 AND ((language='DE' AND material_id%3=1) OR (language='EN' AND material_id%3=2)) cross_language
-FROM noise;
-COPY (SELECT * FROM messy ORDER BY record_id)
-TO 'test/data/text/materials_messy.csv' (HEADER, DELIMITER ',', NULL '', NEW_LINE '\n');
+SELECT *,row_number() OVER(PARTITION BY family ORDER BY hash(entity_key),entity_key) rank FROM unique_tuples QUALIFY rank<=30;
+CREATE OR REPLACE TEMP TABLE messy_parts AS
+SELECT i,m.id material_id,m.material_no,m.product_en,m.product_de,m.substance_en,m.substance_de,m.dimension,m.spec,m.material_no entity_id,'matched' family
+ FROM range(540) r(i) JOIN materials m ON m.id=CASE WHEN i<300 THEN i ELSE pick(20261211,i,'material',0,300) END
+UNION ALL SELECT 539+row_number() OVER(ORDER BY family,rank),id,NULL,product_en,product_de,bad_substance_en,bad_substance_de,bad_dimension,spec,entity_key,family FROM ooc;
+CREATE OR REPLACE TEMP TABLE messy AS
+WITH parts AS (
+ SELECT *,CASE WHEN pick(20261211,i,'language',0,2)=0 THEN 'DE' ELSE 'EN' END language,
+ CASE WHEN language='DE' THEN product_de ELSE product_en END product,
+ CASE WHEN language='DE' THEN substance_de ELSE substance_en END substance,
+ CASE WHEN language='DE' THEN de_spec(dimension) ELSE dimension END dim,
+ CASE WHEN language='DE' THEN de_spec(spec) ELSE spec END local_spec FROM messy_parts
+), noise AS (
+ SELECT *,CASE pick(20261211,i,'noise',0,4) WHEN 0 THEN replace(replace(replace(product,'Rillenkugellager','Rillenlager'),'Electric motor','Elec. motor'),'Elektromotor','E-Motor')
+ WHEN 1 THEN typo(product) WHEN 2 THEN ascii_de(product) ELSE product END noisy_product FROM parts
+)
+SELECT 'I'||lpad(row_number() OVER(ORDER BY hash(20261211::BIGINT,i,'record-id'),i)::VARCHAR,4,'0') record_id,language,
+ CASE pick(20261211,i,'order',0,4) WHEN 0 THEN noisy_product||' / '||dim||' / '||substance||' / '||local_spec
+ WHEN 1 THEN dim||', '||noisy_product||', '||local_spec||', '||substance WHEN 2 THEN substance||' '||noisy_product||' '||dim||' ('||local_spec||')'
+ ELSE noisy_product||' '||local_spec||' - '||dim||' - '||substance END||
+ CASE WHEN language='DE' THEN ['; lt. Angebot','; Ersatz benötigt','; bitte einzeln verpacken',''][1+pick(20261211,i,'suffix',0,4)]
+ ELSE ['; per quotation','; replacement required','; pack separately',''][1+pick(20261211,i,'suffix',0,4)] END description,
+ material_no,entity_id,entity_split('material',entity_id) split,
+ material_no IS NOT NULL AND ((language='DE' AND material_id%3=1) OR (language='EN' AND material_id%3=2)) cross_language,
+ product_en,substance_en,dimension,spec,family FROM noise;
+COPY (SELECT * EXCLUDE(product_en,substance_en,dimension,spec,family) FROM messy ORDER BY record_id)
+TO 'test/data/text/materials_messy.csv' (HEADER,NULL '',NEW_LINE '\n');
+COPY (SELECT record_id,product_en,substance_en,dimension,spec,family FROM messy ORDER BY record_id)
+TO 'test/data/text/materials_cases.csv' (HEADER);
 
 .read tools/text_fixtures/notes.sql
 .read tools/text_fixtures/token_windows.sql
 .read tools/text_fixtures/customers.sql
 
--- Snapshot replay is offline. Explicit refresh lives in fetch_gleif.sql.
-CREATE OR REPLACE TEMP TABLE gleif AS SELECT * FROM read_json('tools/text_fixtures/sources/gleif_de.jsonl');
-COPY (SELECT lei,legal_name,to_json(other_names)::VARCHAR other_names,legal_address,city,postal_code FROM gleif ORDER BY lei)
-TO 'test/data/text/gleif_de_sample.csv' (HEADER, DELIMITER ',', NULL '', NEW_LINE '\n');
-COPY (SELECT lei,legal_name,alias.name variant_name,alias.type name_type,entity_split('gleif',lei) split
-    FROM gleif, unnest(other_names) u(alias) WHERE alias.name<>legal_name
-    ORDER BY lei,variant_name,name_type)
-TO 'test/data/text/gleif_de_pairs.csv' (HEADER, DELIMITER ',', NULL '', NEW_LINE '\n');
-COPY (SELECT nullif(trim(COLUMNS(*)),'') ,entity_split('febrl',split_part(rec_id,'-',2)) split FROM read_csv('tools/text_fixtures/sources/febrl_dataset1.csv',all_varchar=true, normalize_names=true)
-    ORDER BY rec_id)
-TO 'test/data/text/febrl1.csv' (HEADER, DELIMITER ',', NULL '', NEW_LINE '\n');
+.read tools/text_fixtures/snapshots.sql
+.read tools/text_fixtures/roles.sql
 SELECT 'Fixtures generated; run tools/text_fixtures/check.sql' status;

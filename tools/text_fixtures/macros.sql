@@ -7,7 +7,7 @@ CREATE OR REPLACE MACRO ascii_de(s) AS replace(replace(replace(replace(
     replace(replace(replace(s, 'Ä', 'Ae'), 'Ö', 'Oe'), 'Ü', 'Ue'),
     'ä', 'ae'), 'ö', 'oe'), 'ü', 'ue'), 'ß', 'ss');
 CREATE OR REPLACE MACRO slug(s) AS trim(regexp_replace(
-    strip_accents(lower(ascii_de(s))), '[^a-z0-9]+', '-', 'g'), '-');
+    replace(strip_accents(lower(ascii_de(s))), 'ł', 'l'), '[^a-z0-9]+', '-', 'g'), '-');
 CREATE OR REPLACE MACRO digits(seed, entity_id, field, n) AS
     list_aggregate(list_transform(range(n), lambda k:
         pick(seed, entity_id, field, k, 10)::VARCHAR), 'string_agg', '');
@@ -46,8 +46,7 @@ CREATE OR REPLACE MACRO vat(country, id) AS CASE country
     WHEN 'PL' THEN (SELECT 'PL' || body || (weighted(body,[6,5,7,2,3,4,5,6,7])%11)::VARCHAR
         FROM (SELECT k, digits(20261211,id,'vat-'||k,9) body FROM range(100) r(k))
         WHERE weighted(body,[6,5,7,2,3,4,5,6,7])%11<10 ORDER BY k LIMIT 1)
-    WHEN 'CZ' THEN 'CZ' || tax_body(id,7) ||
-        (((11-weighted(tax_body(id,7),[8,7,6,5,4,3,2])%11)%10))::VARCHAR
+    WHEN 'CZ' THEN (SELECT 'CZ'||body||(((11-weighted(body,[8,7,6,5,4,3,2])%11)%10))::VARCHAR FROM (SELECT (1+pick(20261211,id,'cz-first',0,8))::VARCHAR||digits(20261211,id,'vat',6) body))
     WHEN 'IT' THEN 'IT' || digits(20261211,id,'vat',7) || '100' ||
         ((10-luhn_even(digits(20261211,id,'vat',7)||'100')%10)%10)::VARCHAR
     WHEN 'AT' THEN 'ATU' || digits(20261211,id,'vat',7) ||
@@ -56,8 +55,14 @@ CREATE OR REPLACE MACRO vat(country, id) AS CASE country
     WHEN 'CH' THEN 'CHE-'||digits(20261211,id,'vat',3)||'.'||digits(20261211,id,'vat2',3)||'.'||digits(20261211,id,'vat3',3)||' MWST'
     WHEN 'GB' THEN 'GB'||digits(20261211,id,'vat',9)
     ELSE digits(20261211,id,'vat',2)||'-'||digits(20261211,id,'vat2',7) END;
-CREATE OR REPLACE MACRO typo(s) AS CASE WHEN strlen(s)>4 THEN
-    substring(s,1,2)||substring(s,4,1)||substring(s,3,1)||substring(s,5) ELSE s END;
+CREATE OR REPLACE MACRO typo(s) AS (SELECT CASE WHEN length(s)<4 THEN s
+    WHEN op=0 THEN s[:pos-1]||s[pos+1:pos+1]||s[pos:pos]||s[pos+2:]
+    WHEN op=1 THEN s[:pos-1]||s[pos+1:]
+    ELSE s[:pos]||s[pos:] END
+    FROM (SELECT 2+pick(20261211,(hash(s)%1000000)::BIGINT,'typo-position',0,greatest(1,length(s)-3)) pos,
+        pick(20261211,(hash(s)%1000000)::BIGINT,'typo-operation',0,3) op));
+CREATE OR REPLACE MACRO de_spec(s) AS replace(replace(regexp_replace(s,'([0-9])\.([0-9])','\1,\2','g'),'pole','polig'),'wall','Wand');
+CREATE OR REPLACE MACRO country_language(c) AS CASE WHEN c IN ('DE','AT','CH') THEN 'DE' WHEN c='CZ' THEN 'CS' WHEN c IN ('PL','IT') THEN c ELSE 'EN' END;
 -- DuckDB 2.0.1 has no BLOB substring overload. This slices bytes, not codepoints.
 -- start is zero-based; stop is exclusive, just like UTF-8 annotation offsets.
 CREATE OR REPLACE MACRO blob_slice(b, start_byte, stop_byte) AS

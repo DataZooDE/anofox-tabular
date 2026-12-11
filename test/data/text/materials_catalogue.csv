@@ -250,52 +250,52 @@ MAT-0247,"Gate valve DN80, Cast iron, PN63",,valve
 MAT-0248,,"Kugelhahn DN100, Messing, PN63",valve
 MAT-0249,"Gate valve DN150, Cast iron, PN63","Absperrschieber DN150, Grauguss, PN63",valve
 MAT-0250,"Seamless pipe DN15, Stainless steel, 2.0 mm wall, L=6000 mm",,pipe
-MAT-0251,,"Geschweißtes Rohr DN20, Kohlenstoffstahl, 2.0 mm Wand, L=6000 mm",pipe
-MAT-0252,"Seamless pipe DN25, Stainless steel, 2.0 mm wall, L=6000 mm","Nahtloses Rohr DN25, Edelstahl, 2.0 mm Wand, L=6000 mm",pipe
+MAT-0251,,"Geschweißtes Rohr DN20, Kohlenstoffstahl, 2,0 mm Wand, L=6000 mm",pipe
+MAT-0252,"Seamless pipe DN25, Stainless steel, 2.0 mm wall, L=6000 mm","Nahtloses Rohr DN25, Edelstahl, 2,0 mm Wand, L=6000 mm",pipe
 MAT-0253,"Welded pipe DN32, Carbon steel, 2.0 mm wall, L=6000 mm",,pipe
-MAT-0254,,"Nahtloses Rohr DN40, Edelstahl, 2.0 mm Wand, L=6000 mm",pipe
-MAT-0255,"Welded pipe DN50, Carbon steel, 2.0 mm wall, L=6000 mm","Geschweißtes Rohr DN50, Kohlenstoffstahl, 2.0 mm Wand, L=6000 mm",pipe
+MAT-0254,,"Nahtloses Rohr DN40, Edelstahl, 2,0 mm Wand, L=6000 mm",pipe
+MAT-0255,"Welded pipe DN50, Carbon steel, 2.0 mm wall, L=6000 mm","Geschweißtes Rohr DN50, Kohlenstoffstahl, 2,0 mm Wand, L=6000 mm",pipe
 MAT-0256,"Seamless pipe DN65, Stainless steel, 2.0 mm wall, L=6000 mm",,pipe
-MAT-0257,,"Geschweißtes Rohr DN80, Kohlenstoffstahl, 2.0 mm Wand, L=6000 mm",pipe
-MAT-0258,"Seamless pipe DN100, Stainless steel, 2.0 mm wall, L=6000 mm","Nahtloses Rohr DN100, Edelstahl, 2.0 mm Wand, L=6000 mm",pipe
+MAT-0257,,"Geschweißtes Rohr DN80, Kohlenstoffstahl, 2,0 mm Wand, L=6000 mm",pipe
+MAT-0258,"Seamless pipe DN100, Stainless steel, 2.0 mm wall, L=6000 mm","Nahtloses Rohr DN100, Edelstahl, 2,0 mm Wand, L=6000 mm",pipe
 MAT-0259,"Welded pipe DN150, Carbon steel, 2.0 mm wall, L=6000 mm",,pipe
-MAT-0260,,"Nahtloses Rohr DN15, Edelstahl, 2.6 mm Wand, L=6000 mm",pipe
-MAT-0261,"Welded pipe DN20, Carbon steel, 2.6 mm wall, L=6000 mm","Geschweißtes Rohr DN20, Kohlenstoffstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0260,,"Nahtloses Rohr DN15, Edelstahl, 2,6 mm Wand, L=6000 mm",pipe
+MAT-0261,"Welded pipe DN20, Carbon steel, 2.6 mm wall, L=6000 mm","Geschweißtes Rohr DN20, Kohlenstoffstahl, 2,6 mm Wand, L=6000 mm",pipe
 MAT-0262,"Seamless pipe DN25, Stainless steel, 2.6 mm wall, L=6000 mm",,pipe
-MAT-0263,,"Geschweißtes Rohr DN32, Kohlenstoffstahl, 2.6 mm Wand, L=6000 mm",pipe
-MAT-0264,"Seamless pipe DN40, Stainless steel, 2.6 mm wall, L=6000 mm","Nahtloses Rohr DN40, Edelstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0263,,"Geschweißtes Rohr DN32, Kohlenstoffstahl, 2,6 mm Wand, L=6000 mm",pipe
+MAT-0264,"Seamless pipe DN40, Stainless steel, 2.6 mm wall, L=6000 mm","Nahtloses Rohr DN40, Edelstahl, 2,6 mm Wand, L=6000 mm",pipe
 MAT-0265,"Welded pipe DN50, Carbon steel, 2.6 mm wall, L=6000 mm",,pipe
-MAT-0266,,"Nahtloses Rohr DN65, Edelstahl, 2.6 mm Wand, L=6000 mm",pipe
-MAT-0267,"Welded pipe DN80, Carbon steel, 2.6 mm wall, L=6000 mm","Geschweißtes Rohr DN80, Kohlenstoffstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0266,,"Nahtloses Rohr DN65, Edelstahl, 2,6 mm Wand, L=6000 mm",pipe
+MAT-0267,"Welded pipe DN80, Carbon steel, 2.6 mm wall, L=6000 mm","Geschweißtes Rohr DN80, Kohlenstoffstahl, 2,6 mm Wand, L=6000 mm",pipe
 MAT-0268,"Seamless pipe DN100, Stainless steel, 2.6 mm wall, L=6000 mm",,pipe
-MAT-0269,,"Geschweißtes Rohr DN150, Kohlenstoffstahl, 2.6 mm Wand, L=6000 mm",pipe
-MAT-0270,"Seamless pipe DN15, Stainless steel, 3.2 mm wall, L=6000 mm","Nahtloses Rohr DN15, Edelstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0269,,"Geschweißtes Rohr DN150, Kohlenstoffstahl, 2,6 mm Wand, L=6000 mm",pipe
+MAT-0270,"Seamless pipe DN15, Stainless steel, 3.2 mm wall, L=6000 mm","Nahtloses Rohr DN15, Edelstahl, 3,2 mm Wand, L=6000 mm",pipe
 MAT-0271,"Welded pipe DN20, Carbon steel, 3.2 mm wall, L=6000 mm",,pipe
-MAT-0272,,"Nahtloses Rohr DN25, Edelstahl, 3.2 mm Wand, L=6000 mm",pipe
-MAT-0273,"Welded pipe DN32, Carbon steel, 3.2 mm wall, L=6000 mm","Geschweißtes Rohr DN32, Kohlenstoffstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0272,,"Nahtloses Rohr DN25, Edelstahl, 3,2 mm Wand, L=6000 mm",pipe
+MAT-0273,"Welded pipe DN32, Carbon steel, 3.2 mm wall, L=6000 mm","Geschweißtes Rohr DN32, Kohlenstoffstahl, 3,2 mm Wand, L=6000 mm",pipe
 MAT-0274,"Seamless pipe DN40, Stainless steel, 3.2 mm wall, L=6000 mm",,pipe
-MAT-0275,,"Geschweißtes Rohr DN50, Kohlenstoffstahl, 3.2 mm Wand, L=6000 mm",pipe
-MAT-0276,"Seamless pipe DN65, Stainless steel, 3.2 mm wall, L=6000 mm","Nahtloses Rohr DN65, Edelstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0275,,"Geschweißtes Rohr DN50, Kohlenstoffstahl, 3,2 mm Wand, L=6000 mm",pipe
+MAT-0276,"Seamless pipe DN65, Stainless steel, 3.2 mm wall, L=6000 mm","Nahtloses Rohr DN65, Edelstahl, 3,2 mm Wand, L=6000 mm",pipe
 MAT-0277,"Welded pipe DN80, Carbon steel, 3.2 mm wall, L=6000 mm",,pipe
-MAT-0278,,"Nahtloses Rohr DN100, Edelstahl, 3.2 mm Wand, L=6000 mm",pipe
-MAT-0279,"Welded pipe DN150, Carbon steel, 3.2 mm wall, L=6000 mm","Geschweißtes Rohr DN150, Kohlenstoffstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0278,,"Nahtloses Rohr DN100, Edelstahl, 3,2 mm Wand, L=6000 mm",pipe
+MAT-0279,"Welded pipe DN150, Carbon steel, 3.2 mm wall, L=6000 mm","Geschweißtes Rohr DN150, Kohlenstoffstahl, 3,2 mm Wand, L=6000 mm",pipe
 MAT-0280,"Seamless pipe DN15, Stainless steel, 4.0 mm wall, L=6000 mm",,pipe
-MAT-0281,,"Geschweißtes Rohr DN20, Kohlenstoffstahl, 4.0 mm Wand, L=6000 mm",pipe
-MAT-0282,"Seamless pipe DN25, Stainless steel, 4.0 mm wall, L=6000 mm","Nahtloses Rohr DN25, Edelstahl, 4.0 mm Wand, L=6000 mm",pipe
+MAT-0281,,"Geschweißtes Rohr DN20, Kohlenstoffstahl, 4,0 mm Wand, L=6000 mm",pipe
+MAT-0282,"Seamless pipe DN25, Stainless steel, 4.0 mm wall, L=6000 mm","Nahtloses Rohr DN25, Edelstahl, 4,0 mm Wand, L=6000 mm",pipe
 MAT-0283,"Welded pipe DN32, Carbon steel, 4.0 mm wall, L=6000 mm",,pipe
-MAT-0284,,"Nahtloses Rohr DN40, Edelstahl, 4.0 mm Wand, L=6000 mm",pipe
-MAT-0285,"Welded pipe DN50, Carbon steel, 4.0 mm wall, L=6000 mm","Geschweißtes Rohr DN50, Kohlenstoffstahl, 4.0 mm Wand, L=6000 mm",pipe
+MAT-0284,,"Nahtloses Rohr DN40, Edelstahl, 4,0 mm Wand, L=6000 mm",pipe
+MAT-0285,"Welded pipe DN50, Carbon steel, 4.0 mm wall, L=6000 mm","Geschweißtes Rohr DN50, Kohlenstoffstahl, 4,0 mm Wand, L=6000 mm",pipe
 MAT-0286,"Seamless pipe DN65, Stainless steel, 4.0 mm wall, L=6000 mm",,pipe
-MAT-0287,,"Geschweißtes Rohr DN80, Kohlenstoffstahl, 4.0 mm Wand, L=6000 mm",pipe
-MAT-0288,"Seamless pipe DN100, Stainless steel, 4.0 mm wall, L=6000 mm","Nahtloses Rohr DN100, Edelstahl, 4.0 mm Wand, L=6000 mm",pipe
+MAT-0287,,"Geschweißtes Rohr DN80, Kohlenstoffstahl, 4,0 mm Wand, L=6000 mm",pipe
+MAT-0288,"Seamless pipe DN100, Stainless steel, 4.0 mm wall, L=6000 mm","Nahtloses Rohr DN100, Edelstahl, 4,0 mm Wand, L=6000 mm",pipe
 MAT-0289,"Welded pipe DN150, Carbon steel, 4.0 mm wall, L=6000 mm",,pipe
-MAT-0290,,"Nahtloses Rohr DN15, Edelstahl, 5.0 mm Wand, L=6000 mm",pipe
-MAT-0291,"Welded pipe DN20, Carbon steel, 5.0 mm wall, L=6000 mm","Geschweißtes Rohr DN20, Kohlenstoffstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0290,,"Nahtloses Rohr DN15, Edelstahl, 5,0 mm Wand, L=6000 mm",pipe
+MAT-0291,"Welded pipe DN20, Carbon steel, 5.0 mm wall, L=6000 mm","Geschweißtes Rohr DN20, Kohlenstoffstahl, 5,0 mm Wand, L=6000 mm",pipe
 MAT-0292,"Seamless pipe DN25, Stainless steel, 5.0 mm wall, L=6000 mm",,pipe
-MAT-0293,,"Geschweißtes Rohr DN32, Kohlenstoffstahl, 5.0 mm Wand, L=6000 mm",pipe
-MAT-0294,"Seamless pipe DN40, Stainless steel, 5.0 mm wall, L=6000 mm","Nahtloses Rohr DN40, Edelstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0293,,"Geschweißtes Rohr DN32, Kohlenstoffstahl, 5,0 mm Wand, L=6000 mm",pipe
+MAT-0294,"Seamless pipe DN40, Stainless steel, 5.0 mm wall, L=6000 mm","Nahtloses Rohr DN40, Edelstahl, 5,0 mm Wand, L=6000 mm",pipe
 MAT-0295,"Welded pipe DN50, Carbon steel, 5.0 mm wall, L=6000 mm",,pipe
-MAT-0296,,"Nahtloses Rohr DN65, Edelstahl, 5.0 mm Wand, L=6000 mm",pipe
-MAT-0297,"Welded pipe DN80, Carbon steel, 5.0 mm wall, L=6000 mm","Geschweißtes Rohr DN80, Kohlenstoffstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0296,,"Nahtloses Rohr DN65, Edelstahl, 5,0 mm Wand, L=6000 mm",pipe
+MAT-0297,"Welded pipe DN80, Carbon steel, 5.0 mm wall, L=6000 mm","Geschweißtes Rohr DN80, Kohlenstoffstahl, 5,0 mm Wand, L=6000 mm",pipe
 MAT-0298,"Seamless pipe DN100, Stainless steel, 5.0 mm wall, L=6000 mm",,pipe
-MAT-0299,,"Geschweißtes Rohr DN150, Kohlenstoffstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0299,,"Geschweißtes Rohr DN150, Kohlenstoffstahl, 5,0 mm Wand, L=6000 mm",pipe

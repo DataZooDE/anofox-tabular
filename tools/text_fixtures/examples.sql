@@ -1,34 +1,50 @@
--- Reproducible random-looking review sample; no random() and no generator rerun.
+-- Hash-sampled review rows, independent seed 20261212.
 .bail on
 .mode csv
 .separator "," "\n"
 .nullvalue ""
 .headers on
-.print vendors.csv (20 rows)
-SELECT * FROM read_csv('test/data/text/vendors.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
-.print vendors_truth.csv (20 rows)
-SELECT * FROM read_csv('test/data/text/vendors_truth.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
-.print materials_catalogue.csv (20 rows)
-SELECT * FROM read_csv('test/data/text/materials_catalogue.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,material_no,'review',0::BIGINT),material_no LIMIT 20;
-.print materials_messy.csv (20 rows)
-SELECT * FROM read_csv('test/data/text/materials_messy.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
-.print order_notes.jsonl (20 rows, spans included)
-SELECT record_id,entity_id,split,language,locale,is_long,unicode_form,text,to_json(spans) spans FROM read_json('test/data/text/order_notes.jsonl') ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
-.print customers_mixed.csv (20 rows)
-SELECT * FROM read_csv('test/data/text/customers_mixed.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,col_a,'review',0::BIGINT),col_a,col_b LIMIT 20;
-.print customers_mixed_truth.csv (all 16 rows; fewer than 20 exist)
-SELECT * FROM read_csv('test/data/text/customers_mixed_truth.csv',all_varchar=true) ORDER BY column_name;
-.print gleif_de_sample.csv (20 rows)
-SELECT * FROM read_csv('test/data/text/gleif_de_sample.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,lei,'review',0::BIGINT),lei LIMIT 20;
-.print gleif_de_pairs.csv (20 rows)
-SELECT * FROM read_csv('test/data/text/gleif_de_pairs.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,lei,'review',0::BIGINT),lei,variant_name,name_type LIMIT 20;
-.print febrl1.csv (20 rows)
-SELECT * FROM read_csv('test/data/text/febrl1.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,rec_id,'review',0::BIGINT),rec_id LIMIT 20;
-.print customers_heldout.csv (20 rows)
-SELECT * FROM read_csv('test/data/text/customers_heldout.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,entity_id,'review',0::BIGINT),entity_id LIMIT 20;
-.print customers_heldout_truth.csv (all 15 rows)
-SELECT * FROM read_csv('test/data/text/customers_heldout_truth.csv',all_varchar=true) ORDER BY column_name;
-.print order_notes_windows.jsonl (20 long-note rows)
-SELECT record_id,split,language,token_count,crossing_span_count,to_json(crossing_spans) crossing_spans
-FROM read_json('test/data/text/order_notes_windows.jsonl') WHERE is_long
-ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
+.print columns.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/columns.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"file","column","role"),"file","column","role" LIMIT 20;
+.print customers_heldout.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/customers_heldout.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"col_a","col_b","col_c","col_d","col_e","col_f","col_g","col_h","col_i","col_j","col_k","col_l","entity_id","split","language"),"col_a","col_b","col_c","col_d","col_e","col_f","col_g","col_h","col_i","col_j","col_k","col_l","entity_id","split","language" LIMIT 20;
+.print customers_heldout_b.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/customers_heldout_b.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"field_q","field_b","field_x","field_r","field_k","field_z","field_d","field_t","field_j","field_n","field_w","field_c","entity_id","split","language"),"field_q","field_b","field_x","field_r","field_k","field_z","field_d","field_t","field_j","field_n","field_w","field_c","entity_id","split","language" LIMIT 20;
+.print customers_heldout_b_truth.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/customers_heldout_b_truth.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"column_name","semantic_type"),"column_name","semantic_type" LIMIT 20;
+.print customers_heldout_c.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/customers_heldout_c.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"attr_07","attr_12","attr_03","attr_09","attr_02","attr_11","attr_04","attr_08","attr_01","attr_06","attr_05","attr_10","entity_id","split","language"),"attr_07","attr_12","attr_03","attr_09","attr_02","attr_11","attr_04","attr_08","attr_01","attr_06","attr_05","attr_10","entity_id","split","language" LIMIT 20;
+.print customers_heldout_c_truth.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/customers_heldout_c_truth.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"column_name","semantic_type"),"column_name","semantic_type" LIMIT 20;
+.print customers_heldout_truth.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/customers_heldout_truth.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"column_name","semantic_type"),"column_name","semantic_type" LIMIT 20;
+.print customers_mixed.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/customers_mixed.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"col_a","col_b","col_c","col_d","col_e","col_f","col_g","col_h","col_i","col_j","col_k","col_l","col_m","entity_id","split","language"),"col_a","col_b","col_c","col_d","col_e","col_f","col_g","col_h","col_i","col_j","col_k","col_l","col_m","entity_id","split","language" LIMIT 20;
+.print customers_mixed_truth.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/customers_mixed_truth.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"column_name","semantic_type"),"column_name","semantic_type" LIMIT 20;
+.print febrl1.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/febrl1.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"record_id","given_name","surname","street_number","address_1","address_2","suburb","postcode","state","date_of_birth","soc_sec_id","split"),"record_id","given_name","surname","street_number","address_1","address_2","suburb","postcode","state","date_of_birth","soc_sec_id","split" LIMIT 20;
+.print febrl1_truth.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/febrl1_truth.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"record_id","entity_id"),"record_id","entity_id" LIMIT 20;
+.print gleif_de_pairs.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/gleif_de_pairs.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"pair_id","lei","other_lei","legal_name","variant_name","name_type","is_match","is_rename","split"),"pair_id","lei","other_lei","legal_name","variant_name","name_type","is_match","is_rename","split" LIMIT 20;
+.print gleif_de_sample.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/gleif_de_sample.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"lei","legal_name","legal_address","city","postal_code","split"),"lei","legal_name","legal_address","city","postal_code","split" LIMIT 20;
+.print materials_cases.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/materials_cases.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"record_id","product_en","substance_en","dimension","spec","family"),"record_id","product_en","substance_en","dimension","spec","family" LIMIT 20;
+.print materials_catalogue.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/materials_catalogue.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"material_no","canonical_en","canonical_de","material_group"),"material_no","canonical_en","canonical_de","material_group" LIMIT 20;
+.print materials_messy.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/materials_messy.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"record_id","language","description","material_no","entity_id","split","cross_language"),"record_id","language","description","material_no","entity_id","split","cross_language" LIMIT 20;
+.print vendors.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/vendors.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"record_id","name","legal_form","street","house_no","postal_code","city","country","vat","iban","phone","email","split"),"record_id","name","legal_form","street","house_no","postal_code","city","country","vat","iban","phone","email","split" LIMIT 20;
+.print vendors_hard_negatives.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/vendors_hard_negatives.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"group_id","kind","entity_id","split"),"group_id","kind","entity_id","split" LIMIT 20;
+.print vendors_truth.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/vendors_truth.csv',all_varchar=true) ORDER BY hash(20261212::BIGINT,"record_id","entity_id"),"record_id","entity_id" LIMIT 20;
+.print order_notes.jsonl (20 complete rows)
+SELECT * FROM read_json('test/data/text/order_notes.jsonl') ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
+.print order_notes_windows.jsonl (20 complete rows)
+SELECT * FROM read_json('test/data/text/order_notes_windows.jsonl') ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
+.print order_notes.jsonl (20 long-note rows)
+SELECT * FROM read_json('test/data/text/order_notes.jsonl') WHERE is_long ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
