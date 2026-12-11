@@ -21,9 +21,12 @@ def main():
         lowercase=False,
         strip_accents=False,
     )
-    windows = {r["record_id"]: r for r in map(json.loads, (data / "order_notes_windows.jsonl").open())}
+    stems = ("order_notes", "order_notes_heldout2")
+    windows = {r["record_id"]: r for stem in stems
+               for r in map(json.loads, (data / f"{stem}_windows.jsonl").open())}
+    notes = [r for stem in stems for r in map(json.loads, (data / f"{stem}.jsonl").open())]
     checked = 0
-    for note in map(json.loads, (data / "order_notes.jsonl").open()):
+    for note in notes:
         rid, text = note["record_id"], note["text"]
         encoded = tokenizer.encode(text, add_special_tokens=False)
         offsets = [(len(text[:a].encode("utf-8")), len(text[:b].encode("utf-8"))) for a, b in encoded.offsets]
@@ -40,7 +43,7 @@ def main():
         assert crossings == expected["crossing_spans"], (rid, crossings, expected["crossing_spans"])
         assert len(crossings) == expected["crossing_span_count"], rid
         checked += 1
-    assert checked == len(windows) == 440, checked
+    assert checked == len(windows) == 660, checked
     print(f"Parity passed: {checked} token counts and crossing-span lists; original UTF-8 byte offsets verified.")
 
 

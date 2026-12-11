@@ -173,6 +173,7 @@ TO 'test/data/text/materials_cases.csv' (HEADER);
 
 .read tools/text_fixtures/notes.sql
 .read tools/text_fixtures/token_windows.sql
+.read tools/text_fixtures/heldout2.sql
 .read tools/text_fixtures/customers.sql
 
 .read tools/text_fixtures/snapshots.sql

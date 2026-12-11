@@ -2,7 +2,8 @@
 
 Internal test inputs for embedding, matching, extraction, dedupe, catalogue
 mapping and semantic column typing. Generated with plain **DuckDB 2.0.1**,
-seed **20261211**; no extension binary or model inference is required.
+original seed **20261211**, fresh heldout2 seed **20261219**; no extension
+binary or model inference is required.
 Read CSVs with `all_varchar=true` to preserve leading zeros in postcodes and SAP
 material numbers. Empty fields mean NULL. Files are UTF-8 with LF endings.
 
@@ -18,16 +19,16 @@ duckdb -no-agent < tools/text_fixtures/examples.sql
 [Tooling and source provenance](../../../tools/text_fixtures/README.md) explains
 regeneration and online refresh. [REVIEW.md](REVIEW.md) contains complete
 20-row hash samples per payload, all rows for smaller sidecars, and 20 extra
-long-note samples. The independent review seed is **20261212**.
+long-note samples. The review seed is **20261212** for existing fixtures and **20261220** for heldout2.
 
 ## Files, licenses and gold
 
 Every file below regenerates with `generate.sql`. Synthetic output and ordering
-use seed 20261211. External snapshots replay pinned bytes: GLEIF was fetched
+use seed 20261211 (heldout2: 20261219). External snapshots replay pinned bytes: GLEIF was fetched
 2026-12-11 (golden copy 08:00 UTC); Febrl comes from recordlinkage 0.16 revision
 `b93d97641952f8c85106be5794ca93b1f1298fbc`. Snapshot sampling has no random seed;
 ID/split/negative-pair construction uses the same fixed generator seed.
-All **21 payload files** are below 2 MB; largest: **813,693 bytes**.
+All **23 payload files** are below 2 MB; largest: **813,693 bytes**.
 
 | File | Rows | Source and license | Gold / duplicate counts |
 |---|---:|---|---|
@@ -39,6 +40,8 @@ All **21 payload files** are below 2 MB; largest: **813,693 bytes**.
 | materials_cases.csv | 600 | Synthetic specification truth, MIT | Component tuples and corruption families; label-only audit |
 | order_notes.jsonl | 440 | SQL order/delivery/service templates, MIT | 400 short (40 entity-free), 40 long; 6,600 byte spans |
 | order_notes_windows.jsonl | 440 | SQL WordPiece audit, MIT; vocabulary Apache-2.0 | Token counts and crossing-span indices |
+| order_notes_heldout2.jsonl | 220 | Fresh authored templates and vocabulary, MIT; seed 20261219 | 122 EN / 98 DE; 20 long, 20 empty-gold; 3,300 byte spans |
+| order_notes_heldout2_windows.jsonl | 220 | Same SQL WordPiece audit, MIT; vocabulary Apache-2.0 | 256/64 content-token windows |
 | customers_mixed.csv | 150 | Synthetic business/contact extract, MIT | 13 profiling inputs + three metadata/label columns |
 | customers_mixed_truth.csv | 16 | Authored semantic schema, MIT | One semantic type per column |
 | customers_heldout.csv | 80 | Synthetic schema-transfer extract, MIT | 12 inputs + three metadata/label columns |
@@ -51,7 +54,7 @@ All **21 payload files** are below 2 MB; largest: **813,693 bytes**.
 | gleif_de_pairs.csv | 314 | GLEIF aliases + sampled negatives, CC0-1.0 | 157 positives, 157 negatives; 134 previous-name positives flagged |
 | febrl1.csv | 1,000 | Synthetic dataset1, BSD-3-Clause + ANU notice | 500 entities, exactly two observations each; opaque IDs |
 | febrl1_truth.csv | 1,000 | Febrl source membership, same notices | Complete record_id → entity_id |
-| columns.csv | 153 | Generated schema-role registry, MIT | input / label / metadata for every payload column except this manifest itself |
+| columns.csv | 172 | Generated schema-role registry, MIT | input / label / metadata for every payload column except this manifest itself |
 
 ## Inputs, splits and leakage
 
@@ -93,6 +96,7 @@ validation **notes**, not a union of unrelated fixture tasks.
 | materials_messy     | validation | 309  | DE=176, EN=133                     |
 | order_notes         | heldout    | 230  | DE=108, EN=122                     |
 | order_notes         | validation | 210  | DE=100, EN=110                     |
+| order_notes_heldout2 | heldout2 | 220 | DE=98, EN=122 |
 | vendors             | heldout    | 413  | CS=40, DE=267, EN=59, IT=26, PL=21 |
 | vendors             | validation | 400  | CS=24, DE=290, EN=51, IT=23, PL=12 |
 
@@ -195,7 +199,7 @@ types per split, source leakage, original-byte spans, locale consistency,
 customer schemas and late/cross-window gold. Assertion failures print observed
 values; `summary.sql` derives the assertion-call count from current SQL source.
 
-Two full regenerations match SHA-256 for all 21 payloads. Reproducibility was
+Two full regenerations match SHA-256 for all 23 payloads. Reproducibility was
 executed on Linux amd64; other platforms should compare against the manifest.
 Optional extension VAT validation requires a built extension and is separate
 from the plain-SQL suite. No extension API or public SQL function changed.
@@ -216,3 +220,64 @@ Retained notices: [Faker MIT](licenses/Faker-MIT.txt),
 [Febrl ANUOS](licenses/Febrl-ANU-1.3.txt),
 [BERT vocabulary Apache-2.0](licenses/BERT-Apache-2.0.txt).
 Imported resources retain their own licenses rather than being relabeled MIT.
+
+
+## Fresh, single-use order-note split: heldout2
+
+`order_notes_heldout2.jsonl` and `order_notes_heldout2_windows.jsonl` use fixed
+seed **20261219** in `tools/text_fixtures/heldout2.sql`. The original files and
+seeds remain frozen. This split is reserved for **one final gate**, not tuning
+or repeated post-processing experiments. It contains **220** notes, **122 EN /
+98 DE**, **20 long** (16 positions each), **20 empty-gold** notes and **3,300**
+UTF-8 byte spans. All rows carry `split='heldout2'`; fresh synthetic entity keys
+are disjoint from both prior splits. This is a separate reserved population,
+not another 50/50 assignment of existing business entities.
+
+The destinations Bonn, Aachen, Freiburg, Heidelberg, Oxford, Bristol, Seattle
+and Portland have new city/postcode/street vocabularies. Products include
+flange adaptors, cable glands, sealing cord and shim strip, with new material
+surface forms. Exact city, postcode, street, product and material surfaces
+have no overlap with either older note split after NFC. Street names remain
+new even after removing house numbers. Assertions compare actual lead-in,
+negative and substantial sentence phrasing as well as template IDs; entity
+IDs cannot overlap. Label order and early/middle/late address placement vary.
+DN nominal diameters appear as both `DN 50` and `DN50`; other dimensions retain
+realistic sizes and units.
+
+Long notes contain **1,621–1,884** reference tokens. **17** of the 20 long notes
+have **34** crossing spans in total. The exact same SQL tokenizer and window
+rules are reused, and the independent tokenizer-only parity script verifies
+all **660** notes across old and new files. No extraction model, embedding
+model, gazetteer prediction or GLiNER2 inference was run on heldout2. No files
+under `bench/text` or GLiNER2 tooling were read to design it. Wording is authored
+from general commercial order language. Review samples are for the requested
+fixture audit, not model development feedback.
+
+### Unit annotation convention and frozen inconsistencies
+
+A written abbreviation's **period belongs to the unit span**, including when
+that same period terminates the sentence (the requested Duden D2 convention).
+For example, `12 Stck. Kugellager` labels `Stck.`, `24 pcs. of ...` labels
+`pcs.`, and sentence-final `Menge: 3 Ktn.` / `... je 5 Pkt.` label `Ktn.` /
+`Pkt.` including the period. There is no extra sentence period after a dotted
+abbreviation. SI symbols `kg`, `mm` and `m` contain **no abbreviation period**.
+A sentence-ending punctuation mark following an SI symbol is outside its gold
+span: in `Menge: 3 kg.` the unit is `kg`, not `kg.`. Ordinary unit words such as
+`packs` likewise exclude sentence punctuation. Dimensions are separate spans;
+this unit convention does not reclassify dimension substrings.
+
+`unit_convention_audit.sql` checks the original bytes, reports discrepancies,
+and never edits them. The existing fixtures have **104 annotation
+inconsistencies**: **16 validation** and **88 heldout** unit spans omit an
+immediately following written abbreviation period. They remain unchanged, and
+`check.sql` pins these known counts explicitly rather than silently accepting a
+new regression or repairing frozen evaluation gold. It also reports **52
+validation / 102 heldout** undotted abbreviation spellings in the text itself;
+these are distinct from a written period omitted from gold. There are no dotted
+SI-symbol gold spans. Heldout2 has **zero** omitted written periods, dotted SI
+spans or undotted abbreviation spellings among its **500 unit spans**.
+
+The original 20 data payloads are byte-identical to their pre-change snapshots;
+only the role manifest and overall checksum manifest grow. New payload sizes
+are **444,785** and **51,439** bytes. Both retain MIT licensing for authored
+synthetic content, with the existing Apache-2.0 tokenizer vocabulary notice.

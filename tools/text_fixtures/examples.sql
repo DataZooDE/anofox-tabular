@@ -48,3 +48,8 @@ SELECT * FROM read_json('test/data/text/order_notes.jsonl') ORDER BY hash(202612
 SELECT * FROM read_json('test/data/text/order_notes_windows.jsonl') ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
 .print order_notes.jsonl (20 long-note rows)
 SELECT * FROM read_json('test/data/text/order_notes.jsonl') WHERE is_long ORDER BY hash(20261212::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
+
+.print order_notes_heldout2.jsonl (20 complete rows; no model outputs)
+SELECT * FROM read_json('test/data/text/order_notes_heldout2.jsonl') ORDER BY hash(20261220::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
+.print order_notes_heldout2_windows.jsonl (20 complete rows; tokenizer audit)
+SELECT * FROM read_json('test/data/text/order_notes_heldout2_windows.jsonl') ORDER BY hash(20261220::BIGINT,record_id,'review',0::BIGINT),record_id LIMIT 20;
