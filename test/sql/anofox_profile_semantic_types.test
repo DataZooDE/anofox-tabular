@@ -1,5 +1,5 @@
 # name: test/sql/anofox_profile_semantic_types.test
-# description: Semantic profiling contract, without loading anofox_decide (stage 1 RED)
+# description: Semantic profiling contract, reviewed revision 2 contract without anofox_decide
 # group: [anofox_tabular]
 
 require anofox_tabular
@@ -36,7 +36,7 @@ foreach function_name profile_semantic_types anofox_tab_profile_semantic_types
 query TTTII rowsort
 SELECT column_name, semantic_type, method, sampled_count,
        (abs(share - 0.8) < 1e-12)::INTEGER
-FROM ${function_name}('semantic_customers', columns := ['email', 'phone', 'vat_id'], sample_size := 100)
+FROM ${function_name}('semantic_customers', columns := ['email', 'phone', 'vat_id'], sample_size := 100, use_decide := false)
 ----
 email	email	validator	10	1
 phone	phone	validator	10	1
@@ -48,7 +48,7 @@ endloop
 statement error
 SELECT * FROM profile_semantic_types('semantic_table_that_does_not_exist')
 ----
-Table with name semantic_table_that_does_not_exist does not exist
+profile_semantic_types: table 'semantic_table_that_does_not_exist' does not exist
 
 statement error
 SELECT * FROM profile_semantic_types('semantic_customers', columns := ['missing_column'])
@@ -82,7 +82,7 @@ endloop
 query TTTII
 SELECT column_name, semantic_type, method, sampled_count,
        (abs(share - 0.8) < 1e-12)::INTEGER
-FROM profile_semantic_types('semantic_customers', columns := ['iban'], sample_size := 100)
+FROM profile_semantic_types('semantic_customers', columns := ['iban'], sample_size := 100, use_decide := false)
 ----
 iban	iban	validator	10	1
 
@@ -93,16 +93,21 @@ CREATE TABLE semantic_patterns AS SELECT * FROM (VALUES
     ('bad', 'bad', 'bad', 'bad')
 ) t(code, uuid_value, url_value, date_value)
 
-# Majority means > 50%, not profile_table's existing 80% pattern threshold.
+# Two thirds is below the reviewed 80% threshold. Lexical patterns are evidence only.
 query TTTII rowsort
-SELECT column_name, semantic_type, method, sampled_count,
-       (abs(share - 2.0 / 3) < 1e-12)::INTEGER
-FROM profile_semantic_types('semantic_patterns', sample_size := 100)
+SELECT column_name, semantic_type, method, sampled_count, (share = 0)::INTEGER
+FROM profile_semantic_types('semantic_patterns', use_decide := false)
 ----
-code	numeric_string	validator	3	1
-date_value	iso_date	validator	3	1
-url_value	url	validator	3	1
-uuid_value	uuid	validator	3	1
+code	NULL	none	3	1
+date_value	NULL	none	3	1
+url_value	NULL	none	3	1
+uuid_value	NULL	none	3	1
+
+# Even a validator-only VARCHAR selection could reach decide: fail during binding.
+statement error
+EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers', columns := ['email'])
+----
+profile_semantic_types needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide;
 
 statement ok
 CREATE TABLE semantic_tie AS SELECT unnest(['one@fictional.example.test', 'not-an-email']) AS value
@@ -123,13 +128,81 @@ statement ok
 CREATE TABLE semantic_empty AS SELECT * FROM semantic_nulls WHERE false
 
 # Even with no observations, return one row per requested column; never ask decide.
-# The semantic_type/confidence/share representation for no data is left open.
+# No-data fields are checked in Python; dependency checks still happen at bind time.
 foreach table_name semantic_nulls semantic_empty
 
 query TTI rowsort
-SELECT column_name, method, sampled_count FROM profile_semantic_types('${table_name}')
+SELECT column_name, method, sampled_count FROM profile_semantic_types('${table_name}', use_decide := false)
 ----
 email	none	0
 note	none	0
 
 endloop
+
+statement ok
+BEGIN
+
+statement ok
+CREATE TEMP TABLE semantic_temp AS SELECT 'a@example.test' AS email, 42 AS number
+
+query TTTII rowsort
+SELECT column_name, semantic_type, method, sampled_count, (share = 1)::INTEGER
+FROM profile_semantic_types('semantic_temp', use_decide := false)
+----
+email	email	validator	1	1
+number	NULL	none	1	0
+
+statement ok
+ROLLBACK
+
+statement ok
+CREATE TEMP TABLE semantic_patterns_valid AS SELECT * FROM semantic_patterns WHERE code <> 'bad'
+
+# ISO date evidence vetoes phone validation, even when DE phone rules accept the value.
+query TTT rowsort
+SELECT column_name, semantic_type, method
+FROM profile_semantic_types('semantic_patterns_valid', use_decide := false)
+----
+code	NULL	none
+date_value	NULL	none
+url_value	url	validator
+uuid_value	uuid	validator
+
+# Non-VARCHAR inputs do not require decide.
+statement ok
+CREATE TEMP TABLE semantic_numbers AS SELECT 42 AS number
+
+query TTI
+SELECT semantic_type, method, sampled_count FROM profile_semantic_types('semantic_numbers')
+----
+NULL	none	1
+
+# These postal codes currently fail DE phone validation, but remain protected by the veto.
+query II
+SELECT phonenumber_is_valid('10115', 'DE')::INTEGER, phonenumber_is_valid('80331', 'DE')::INTEGER
+----
+0	0
+
+statement ok
+CREATE TEMP TABLE semantic_postal AS SELECT unnest(['10115', '80331', '1234']) AS value
+
+query TTRII
+SELECT semantic_type, method, share, sampled_count, list_contains(evidence.patterns, 'numeric_string')::INTEGER
+FROM profile_semantic_types('semantic_postal', use_decide := false)
+----
+NULL	none	0	3	1
+
+# Vetoed values do not dilute the phone denominator. All sampled values remain counted.
+statement ok
+CREATE TEMP TABLE semantic_phone_veto AS SELECT * FROM (VALUES
+    ('+49 30 55501001', '+49 30 55501001', '+49 30 55501001'),
+    ('2026-01-02', '1234', '10115')
+) t(date_value, short_code, postal_code)
+
+query TTRIR rowsort
+SELECT column_name, semantic_type, share, sampled_count, evidence.validator_shares['phone']
+FROM profile_semantic_types('semantic_phone_veto', use_decide := false)
+----
+date_value	phone	1	2	1
+postal_code	phone	1	2	1
+short_code	phone	1	2	1

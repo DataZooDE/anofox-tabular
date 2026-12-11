@@ -1,9 +1,8 @@
-"""RED contract for semantic profiling using the community decide offline stub.
+"""Revision 2 semantic profiling contract using the community decide offline stub.
 
-The CSV is entirely fictional (including people, companies and bank details).
-Blank CSV fields are NULL; all columns remain VARCHAR to preserve identifiers.
-Proposed default labels, in order, are frozen below for stage 2 documentation.
-The real stub chooses labels[0] for every non-NULL input, not a semantic guess.
+All customer data is fictional. Blank fields are NULL; identifiers remain VARCHAR.
+The real stub assigns all probability to labels[0]; an instrumented distribution
+function covers refusals, ties, varying scores and inference call counts.
 """
 
 from collections import Counter
@@ -16,18 +15,18 @@ import pytest
 CUSTOMERS = Path(__file__).resolve().parents[2] / "test/data/semantic_types/customers_de_en.csv"
 DEFAULT_LABELS = [
     "person_name", "company_name", "street_address", "postal_code", "city",
-    "country", "product_description", "free_text_note", "other",
+    "country", "product_description", "material_number", "free_text_note", "other",
 ]
-QUESTION = "Which kind of data value is this?"
+QUESTION = "What kind of data value is this?"
 SCHEMA = [
     ("column_name", "VARCHAR"), ("semantic_type", "VARCHAR"),
     ("confidence", "DOUBLE"), ("share", "DOUBLE"),
-    ("sampled_count", "BIGINT"), ("method", "VARCHAR"), ("evidence", "VARCHAR"),
+    ("sampled_count", "BIGINT"), ("method", "VARCHAR"), ("evidence", "STRUCT(examples VARCHAR[], patterns VARCHAR[], validator_shares MAP(VARCHAR, DOUBLE))"),
 ]
 VALIDATORS = {"email": "email", "phone": "phone", "vat_id": "vat_id", "iban": "iban"}
 DECIDE_COLUMNS = [
     "company_name", "contact_person", "street_address", "city", "country",
-    "service_note", "product_description",
+    "service_note", "product_description", "customer_no", "postal_code", "material_number",
 ]
 
 
@@ -64,9 +63,9 @@ def semantic_conn(ext_path):
         yield con
 
 
-def profile(con, *, columns=None, labels=None, sample_size=100, name="profile_semantic_types"):
-    params = [sample_size]
-    args = ["sample_size := ?", "model := 'stub'"]
+def profile(con, *, columns=None, labels=None, sample_size=100, name="profile_semantic_types", use_decide=True):
+    params = [sample_size, use_decide]
+    args = ["sample_size := ?", "use_decide := ?", "model := 'stub'"]
     if columns is not None:
         args.append("columns := ?")
         params.append(columns)
@@ -85,20 +84,23 @@ def test_validators_without_decide(tabular_conn, name):
     assert tabular_conn.execute(
         "SELECT count(*) FROM duckdb_extensions() WHERE extension_name = 'anofox_decide' AND loaded"
     ).fetchall() == [(0,)]
-    rows = profile(tabular_conn, columns=list(VALIDATORS), name=name)
+    rows = profile(tabular_conn, columns=list(VALIDATORS), name=name, use_decide=False)
     assert set(rows) == set(VALIDATORS)
     for column, semantic_type in VALIDATORS.items():
         assert rows[column]["semantic_type"] == semantic_type
         assert rows[column]["method"] == "validator"
         assert rows[column]["share"] == pytest.approx(0.8)
+        assert rows[column]["confidence"] == pytest.approx(0.8)
         assert rows[column]["sampled_count"] == 10
 
 
 def test_full_schema_and_default_labels(semantic_conn):
     rows = profile(semantic_conn)
-    assert set(rows) == set(VALIDATORS) | set(DECIDE_COLUMNS) | {"customer_no", "postal_code"}
+    assert set(rows) == set(VALIDATORS) | set(DECIDE_COLUMNS)
     for column, row in rows.items():
-        assert isinstance(row["evidence"], str) and row["evidence"].strip()
+        assert set(row["evidence"]) == {"examples", "patterns", "validator_shares"}
+        assert len(row["evidence"]["examples"]) <= 3
+        assert list(row["evidence"]["validator_shares"]) == ["iban", "vat_id", "email", "uuid", "url", "phone"]
         assert 0 <= row["confidence"] <= 1
         assert 0 <= row["share"] <= 1
         quoted = '"' + column.replace('"', '""') + '"'
@@ -112,8 +114,8 @@ def test_full_schema_and_default_labels(semantic_conn):
             assert row["share"] == 1.0
         else:
             assert row["method"] == "validator"
-            assert row["semantic_type"] == VALIDATORS.get(column, "numeric_string")
-            expected_share = 0.8 if column in VALIDATORS else (8 / 12 if column == "postal_code" else 1.0)
+            assert row["semantic_type"] == VALIDATORS[column]
+            expected_share = 0.8
             assert row["share"] == pytest.approx(expected_share)
 
 
@@ -123,10 +125,10 @@ def test_full_schema_and_default_labels(semantic_conn):
 def test_stub_choice_and_custom_labels(semantic_conn, labels):
     # Check the real provider's behavior explicitly, including label order/quoting.
     choices = semantic_conn.execute(
-        "SELECT DISTINCT decide_choice(service_note, ?, ?, model := 'stub') "
+        "SELECT DISTINCT decide_choice_distribution(service_note, ?, ?, model := 'stub') "
         "FROM semantic_customers WHERE service_note IS NOT NULL", [QUESTION, labels],
     ).fetchall()
-    assert choices == [(labels[0],)]
+    assert choices == [({label: float(i == 0) for i, label in enumerate(labels)},)]
     rows = profile(semantic_conn, columns=DECIDE_COLUMNS, labels=labels)
     assert set(rows) == set(DECIDE_COLUMNS)
     for row in rows.values():
@@ -147,42 +149,192 @@ def test_sample_size_caps_distinct_non_null_values(semantic_conn, sample_size):
     assert row["share"] == 1.0
 
 
-@pytest.mark.parametrize("sample_size", [2, 100])
-def test_only_remaining_distinct_values_reach_decide(ext_path, sample_size):
-    """The constant real stub cannot expose redundant calls; instrument the catalog too."""
-    assert ext_path is not None, "Build anofox_tabular or set ANOFOX_EXT_PATH first"
+
+@pytest.mark.parametrize('column,label', [('postal_code', 'postal_code'), ('material_number', 'material_number')])
+def test_numeric_identifiers_reach_decide(semantic_conn, column, label):
+    row = profile(semantic_conn, columns=[column], labels=[label, 'other'])[column]
+    assert row['method'] == 'decide'
+    assert row['semantic_type'] == label
+    assert 'numeric_string' in row['evidence']['patterns']
+
+
+def test_remote_model_bind_guard(semantic_conn):
+    # The stub is local/test; register a real hosted provider without calling it.
+    semantic_conn.execute("SELECT decide_register_model('lane-d-hosted', 'typesafe')").fetchall()
+    assert semantic_conn.execute(
+        "SELECT provider, mode FROM decide_models() WHERE model='lane-d-hosted'"
+    ).fetchall() == [('typesafe', 'remote')]
+    message = "profile_semantic_types: model 'lane-d-hosted' runs remotely; pass allow_remote := true to send sampled values to it"
+    with pytest.raises(duckdb.BinderException) as exc:
+        semantic_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers', model := 'lane-d-hosted')")
+    assert message in str(exc.value)
+    # EXPLAIN proves opt-in binds without making an inference/network request.
+    semantic_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers', model := 'lane-d-hosted', allow_remote := true)").fetchall()
+    semantic_conn.execute("SET anofox_decide_model = 'lane-d-hosted'")
+    try:
+        with pytest.raises(duckdb.BinderException, match='runs remotely'):
+            semantic_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers')")
+    finally:
+        semantic_conn.execute("SET anofox_decide_model = 'stub'")
+
+
+@pytest.mark.parametrize('predicate', ['false', 'true'])
+def test_empty_and_null_columns(semantic_conn, predicate):
+    semantic_conn.execute(f'CREATE OR REPLACE TEMP TABLE nothing AS SELECT NULL::VARCHAR AS v WHERE {predicate}')
+    result = semantic_conn.execute("SELECT * FROM profile_semantic_types('nothing', model := 'stub')").fetchall()
+    assert result[0][:6] == ('v', None, None, 0.0, 0, 'none')
+    assert result[0][6]['examples'] == []
+
+
+def test_temp_and_uncommitted_rows(semantic_conn):
+    semantic_conn.execute('BEGIN')
+    try:
+        semantic_conn.execute("CREATE TEMP TABLE pending AS SELECT 'a@example.test' AS v")
+        semantic_conn.execute("INSERT INTO pending VALUES ('b@example.test')")
+        semantic_conn.execute("CREATE TABLE pending_regular AS SELECT * FROM pending")
+        for table in ['pending', 'pending_regular']:
+            assert semantic_conn.execute(f"SELECT semantic_type, sampled_count FROM profile_semantic_types('{table}', model := 'stub')").fetchall() == [('email', 2)]
+    finally:
+        semantic_conn.execute('ROLLBACK')
+
+
+def test_deterministic_hash_sampling(semantic_conn):
+    column = 'service_note'
+    expected = [r[0] for r in semantic_conn.execute(
+        f'SELECT DISTINCT {column} AS value FROM semantic_customers WHERE {column} IS NOT NULL ORDER BY hash(value), value LIMIT 3'
+    ).fetchall()]
+    for threads in [1, 4]:
+        semantic_conn.execute(f'SET threads = {threads}')
+        row = profile(semantic_conn, columns=[column], sample_size=3)[column]
+        assert row['evidence']['examples'] == expected
+    semantic_conn.execute('CREATE OR REPLACE TEMP TABLE reordered AS SELECT service_note FROM semantic_customers ORDER BY service_note DESC')
+    reordered = semantic_conn.execute("SELECT evidence.examples FROM profile_semantic_types('reordered', sample_size := 3, model := 'stub')").fetchall()
+    assert reordered == [(expected,)]
+
+
+@pytest.fixture
+def instrumented(ext_path):
     calls = []
-    labels = ["free_text_note", "other"]
+    def distribution(value, question, options, model):
+        assert value is not None
+        assert question == QUESTION
+        assert model == 'stub'
+        calls.append(value)
+        if value == 'default-labels':
+            assert options == DEFAULT_LABELS
+            return {label: float(i == 0) for i, label in enumerate(options)}
+        if value == 'error':
+            raise ValueError('deliberate decide failure')
+        if value == 'refusal':
+            return None
+        probabilities = {'alpha': [0.8, 0.2], 'beta': [0.1, 0.9], 'tie': [0.5, 0.5]}
+        return dict(zip(options, probabilities.get(value, [1.0, 0.0])))
+    with duckdb.connect(config={'allow_unsigned_extensions': 'true'}) as con:
+        con.execute("LOAD '" + str(ext_path).replace("'", "''") + "'")
+        con.execute('SET anofox_tab_trace_enabled = false')
+        # Catalog-compatible offline double: the real stub cannot refuse or vary scores.
+        con.execute("CREATE MACRO decide_models() AS TABLE SELECT 'stub' AS model, 'stub' AS provider, 'test' AS mode, true AS is_default")
+        con.create_function('decide_choice_distribution', distribution,
+                            ['VARCHAR', 'VARCHAR', 'VARCHAR[]', 'VARCHAR'],
+                            'MAP(VARCHAR, DOUBLE)', null_handling='special', side_effects=True)
+        yield con, calls
 
-    def choice(value, question, options):
-        assert value is not None, "NULL must never reach decide"
-        calls.append((value, question, tuple(options)))
-        return options[0]
 
-    with duckdb.connect(config={"allow_unsigned_extensions": "true"}) as con:
-        con.execute("LOAD '" + str(ext_path).replace("'", "''") + "'").fetchall()
-        con.execute("SET anofox_tab_trace_enabled = false").fetchall()
-        con.create_function("decide_choice", choice, ["VARCHAR", "VARCHAR", "VARCHAR[]"], "VARCHAR",
-                            null_handling="special", side_effects=True)
-        con.execute("""
-            CREATE TABLE instrumented AS SELECT * FROM (VALUES
-                ('one@fictional.example.test', 'Needs fictional spare part'),
-                ('two@fictional.example.test', 'Service am Mustertor'),
-                ('one@fictional.example.test', 'Needs fictional spare part'),
-                ('two@fictional.example.test', 'Awaiting fictional workshop'),
-                (NULL, NULL)
-            ) t(email, note)
-        """).fetchall()
-        rows = con.execute(
-            "SELECT column_name, semantic_type, method, share, sampled_count "
-            "FROM profile_semantic_types('instrumented', labels := ?, sample_size := ?, model := NULL) "
-            "ORDER BY column_name", [labels, sample_size],
-        ).fetchall()
-        assert rows == [("email", "email", "validator", 1.0, 2),
-                        ("note", labels[0], "decide", 1.0, min(sample_size, 3))]
-        assert len(calls) == min(sample_size, 3)
-        assert set(Counter(value for value, _, _ in calls).values()) == {1}
-        assert {value for value, _, _ in calls} <= {
-            "Needs fictional spare part", "Service am Mustertor", "Awaiting fictional workshop",
-        }
-        assert all(question == QUESTION and options == tuple(labels) for _, question, options in calls)
+def test_distribution_refusals_ties_and_distinct_counts(instrumented):
+    con, calls = instrumented
+    con.execute("CREATE TEMP TABLE texts AS SELECT unnest(['alpha','beta','beta','beta','tie','refusal',NULL]) AS v")
+    row = con.execute("SELECT * FROM profile_semantic_types('texts', labels := ['first', 'second'], model := 'stub')").fetchall()[0]
+    assert row[:2] == ('v', 'first')
+    assert row[2] == pytest.approx((0.8 + 0.1 + 0.5) / 3)
+    assert row[3:6] == (2 / 3, 4, 'decide')
+    assert Counter(calls) == Counter(['alpha', 'beta', 'tie', 'refusal'])
+    calls.clear()
+    con.execute("DELETE FROM texts WHERE v <> 'refusal'")
+    row = con.execute("SELECT * FROM profile_semantic_types('texts', labels := ['first', 'second'], model := 'stub')").fetchall()[0]
+    assert row[:6] == ('v', None, None, 0.0, 1, 'none')
+    assert calls == ['refusal']
+
+
+def test_only_unsettled_values_call_decide(instrumented):
+    con, calls = instrumented
+    con.execute("CREATE TEMP TABLE texts AS SELECT * FROM (VALUES ('a@example.test', 'alpha'), ('b@example.test','beta'), ('a@example.test','alpha'), (NULL,NULL)) t(email,note)")
+    rows = con.execute("SELECT column_name, semantic_type, method FROM profile_semantic_types('texts', labels := ['first','second'], model := 'stub') ORDER BY column_name").fetchall()
+    assert rows == [('email', 'email', 'validator'), ('note', 'first', 'decide')]
+    assert Counter(calls) == Counter(['alpha', 'beta'])
+
+
+def test_runtime_errors_propagate(instrumented):
+    con, _ = instrumented
+    con.execute("CREATE TEMP TABLE texts AS SELECT 'error' AS v")
+    with pytest.raises(duckdb.Error, match='deliberate decide failure'):
+        con.execute("SELECT * FROM profile_semantic_types('texts', model := 'stub')").fetchall()
+
+
+def test_lexical_evidence(tabular_conn):
+    tabular_conn.execute("CREATE TEMP TABLE precedence AS SELECT '123456781' AS v, '2026-01-02' AS d")
+    rows = tabular_conn.execute("SELECT column_name, semantic_type, method, evidence FROM profile_semantic_types('precedence', use_decide := false) ORDER BY column_name").fetchall()
+    # Lexical veto prevents date-shaped values from being typed as phone.
+    assert rows[0][1:3] == (None, 'none')
+    assert rows[0][3]['patterns'] == ['iso_date']
+    # Explicit validators never infer a VAT country from a bare numeric identifier.
+    assert rows[1][3]['patterns'] == ['numeric_string']
+
+
+def test_validator_precedence(tabular_conn):
+    previous = tabular_conn.execute("SELECT current_setting('anofox_tab_email_regex_pattern')").fetchone()[0]
+    try:
+        # Force overlapping validators: a 100% email match must not outrank 80% IBAN/VAT.
+        tabular_conn.execute("SET anofox_tab_email_regex_pattern = '.+'").fetchall()
+        rows = profile(tabular_conn, columns=['iban', 'vat_id'], use_decide=False)
+        for column in rows:
+            assert rows[column]['semantic_type'] == column
+            assert rows[column]['share'] == pytest.approx(0.8)
+            assert rows[column]['evidence']['validator_shares']['email'] == 1.0
+    finally:
+        tabular_conn.execute("SET anofox_tab_email_regex_pattern = ?", [previous]).fetchall()
+
+
+def test_default_sample_cap_and_non_varchar(tabular_conn):
+    tabular_conn.execute('CREATE TEMP TABLE many_numbers AS SELECT i AS n FROM range(250) t(i)')
+    assert tabular_conn.execute("SELECT semantic_type, confidence, share, sampled_count, method FROM profile_semantic_types('many_numbers')").fetchall() == [(None, None, 0.0, 200, 'none')]
+
+
+def test_missing_decide_is_checked_during_bind(tabular_conn):
+    for selection in ['email', 'postal_code']:
+        with pytest.raises(duckdb.BinderException, match='profile_semantic_types needs the anofox_decide extension'):
+            tabular_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers', columns := ?)", [[selection]])
+
+
+def test_exact_default_labels(instrumented):
+    con, calls = instrumented
+    con.execute("CREATE TEMP TABLE texts AS SELECT 'default-labels' AS v")
+    assert con.execute("SELECT semantic_type, confidence, method FROM profile_semantic_types('texts', model := 'stub')").fetchall() == [('person_name', 1.0, 'decide')]
+    assert calls == ['default-labels']
+
+
+@pytest.mark.parametrize('excluded', ['2026-01-02', '1234', '10115', '80331'])
+def test_phone_veto_excludes_numerator_and_denominator(tabular_conn, excluded):
+    tabular_conn.execute("CREATE OR REPLACE TEMP TABLE phone_veto AS SELECT unnest(['+49 30 55501001', ?]) AS v", [excluded])
+    def result():
+        return tabular_conn.execute("SELECT semantic_type, method, share, sampled_count, evidence.validator_shares['phone'] FROM profile_semantic_types('phone_veto', use_decide := false)").fetchone()
+    assert result() == ('phone', 'validator', 1.0, 2, 1.0)
+    tabular_conn.execute("INSERT INTO phone_veto VALUES ('not a phone')")
+    assert result() == (None, 'none', 0.0, 3, 0.5)
+
+
+@pytest.mark.parametrize('values,pattern', [
+    (['2026-01-02', '2026-02-03'], 'iso_date'),
+    (['10115', '80331'], 'numeric_string'),
+    (['1234', '5678'], 'numeric_string'),
+])
+@pytest.mark.parametrize('use_decide', [False, True])
+def test_vetoed_columns_reach_decide_or_none(semantic_conn, values, pattern, use_decide):
+    semantic_conn.execute('CREATE OR REPLACE TEMP TABLE vetoed AS SELECT unnest(?) AS v', [values])
+    row = semantic_conn.execute("SELECT semantic_type, method, share, sampled_count, evidence FROM profile_semantic_types('vetoed', labels := ['other'], model := 'stub', use_decide := ?)", [use_decide]).fetchone()
+    assert row[:4] == (('other', 'decide', 1.0, 2) if use_decide else (None, 'none', 0.0, 2))
+    assert row[4]['patterns'] == [pattern]
+    assert row[4]['validator_shares']['phone'] == 0.0
+
+
+def test_postal_codes_fail_plain_de_phone_validation(tabular_conn):
+    assert tabular_conn.execute("SELECT phonenumber_is_valid('10115', 'DE'), phonenumber_is_valid('80331', 'DE')").fetchone() == (False, False)
