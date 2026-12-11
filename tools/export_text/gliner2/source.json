@@ -1,0 +1,14 @@
+{
+  "files": {
+    "config.json": "7449d789b1be1423ce23549c02cc9bd87410d0fdf525a5468dcff4f0341f2986",
+    "encoder_config/config.json": "298b164a1c473a38bae4a20a5300b224765bf156d5de960078b42e75e172f7ad",
+    "model.safetensors": "7d982cda9e478d98933854a976f777e75732bce6d9fa54c3ee243562b804b627",
+    "special_tokens_map.json": "84ea70143f533d7e99b393d87f20010887a9ac2cba955828ef313886e4e83f4f",
+    "spm.model": "13c8d666d62a7bc4ac8f040aab68e942c861f93303156cc28f5c7e885d86d6e3",
+    "tokenizer.json": "a1c7ccb287623cccb7c03150953b6d2a09dd95122933393c9151c3a60095c97e",
+    "tokenizer_config.json": "ccc4ee4b3054dc0fd736a0b3d4f9e867d55e7c2589020ec790a88892d574d8e2"
+  },
+  "license": "Apache-2.0",
+  "repository": "fastino/gliner2-multi-v1",
+  "revision": "ce747d79a8e362d3dee0b0b26d1201f7f1a8615a"
+}

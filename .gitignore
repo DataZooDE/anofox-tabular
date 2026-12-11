@@ -27,3 +27,7 @@ plugins/anofox-tabular/evals/results/
 
 # Downloaded tokenizer assets and locally generated parity goldens
 test/data/tokenizer_unigram/
+
+# Python environments and caches of the export tools
+tools/export_text/**/.venv/
+__pycache__/
