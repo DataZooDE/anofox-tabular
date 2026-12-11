@@ -166,6 +166,8 @@ set(EXTENSION_SOURCES
         src/anofox_pii.cpp
         src/anofox_pii_recognizers_extra.cpp
         src/anofox_pii_names.cpp
+        src/anofox_text_runtime.cpp
+        src/anofox_text.cpp
         src/anofox_ner.cpp
         src/anofox_tokenizer_unigram.cpp
         src/anofox_ner_ggml.cpp

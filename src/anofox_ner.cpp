@@ -1,17 +1,13 @@
+#include "anofox_text_settings.hpp"
 #include "anofox_ner.hpp"
 #include "anofox_ner_ggml.hpp"
 #include "anofox_ner_profile.hpp"
 #include "anofox_ggml_adapter/cpu_support.hpp"
 #include "anofox_ggml_adapter/devices.hpp"
-#include <openssl/evp.h>
-#include <iomanip>
-#include <random>
 #include "anofox_raii.hpp"
-#include "anofox_curl_ca.hpp"
 #include "anofox_trace.hpp"
 #include "yyjson.hpp"
 #include "duckdb.hpp"
-#include "duckdb/parallel/task_scheduler.hpp"
 
 #include <fstream>
 #include <sstream>
@@ -25,7 +21,6 @@
 #include <cstring>
 #include <system_error>
 #include <array>
-#include <curl/curl.h>
 
 #if HAVE_SENTENCEPIECE
 #include <sentencepiece_processor.h>
@@ -34,77 +29,14 @@
 
 using namespace duckdb_yyjson;
 
-// Callback function for curl to write downloaded data to file
-static size_t WriteDataToFile(void *ptr, size_t size, size_t nmemb, FILE *stream) {
-    return fwrite(ptr, 1, size * nmemb, stream);
-}
-
 namespace duckdb {
 namespace anofox {
 
-// ============================================================================
-// Model Metadata Registry
-// ============================================================================
-
-/**
- * Metadata for supported NER models.
- *
- * All on-disk asset paths and download URLs are derived from this registry
- * (one directory per model name), so a model may only be listed here if its
- * assets are actually downloadable (issue #56). The previously advertised
- * "xlm-roberta-multi" entry was removed: its HuggingFace URLs do not exist
- * (HTTP 401, the repository has no ONNX export) and SentencePiece support is
- * disabled in the build, so selecting it silently ran DistilBERT instead.
- */
-struct NERArtifact {
-    std::string name;
-    std::string sha256;
-    uint64_t size;
-};
-struct ModelMetadata {
-    std::string name;
-    std::string licence;
-    std::vector<std::string> languages;
-    // Retain the published approximate download budgets in the setting
-    // description; exact v2 payload sizes live in files below.
-    size_t model_size_mb;
-    std::vector<std::string> labels;
-    bool uses_token_type_ids;
-    std::vector<NERArtifact> files;
-};
-#include "anofox_ner_registry.inc"
-static constexpr const char *NER_FORMAT_VERSION = "2";
-// Pinned commit of datazoo/anofox-ner-models; the registry checks size and SHA-256 of every file.
-static constexpr const char *NER_MODEL_BASE_URL =
-    "https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/";
-static const std::vector<ModelMetadata> &GetSupportedModels() { return NER_MODELS; }
-
-/**
- * Get metadata for a specific model by name
- * @return Pointer to metadata, or nullptr if not found
- */
-static const ModelMetadata* GetModelMetadata(const std::string& model_name) {
-    auto& models = GetSupportedModels();
-    for (const auto& model : models) {
-        if (model.name == model_name) {
-            return &model;
-        }
-    }
-    return nullptr;
+static const ModelMetadata *GetModelMetadata(const std::string &name) {
+    const auto *model = FindTextModel(name);
+    return model && model->task == "ner" ? model : nullptr;
 }
-
-/**
- * Get list of valid model names (for error messages)
- */
-static std::string GetValidModelNames() {
-    std::string result;
-    auto& models = GetSupportedModels();
-    for (size_t i = 0; i < models.size(); i++) {
-        if (i > 0) result += ", ";
-        result += models[i].name;
-    }
-    return result;
-}
+static std::string GetValidModelNames() { return TextModelNames("ner"); }
 
 /**
  * One-line description of every model for the anofox_ner_model setting:
@@ -112,7 +44,8 @@ static std::string GetValidModelNames() {
  */
 static std::string DescribeSupportedModels() {
     std::string result;
-    for (const auto &model : GetSupportedModels()) {
+    for (const auto &model : GetTextModels()) {
+        if (model.task != "ner") continue;
         if (!result.empty()) {
             result += "; ";
         }
@@ -368,7 +301,7 @@ TokenizedInput SentencePieceTokenizer::Encode(const std::string &text) const {
 
 NERModelManager::NERModelManager()
     : result_cache_(std::make_unique<LRUCache<std::string, std::vector<NEREntity>>>(DEFAULT_CACHE_SIZE)) {
-    model_base_url_ = NER_MODEL_BASE_URL;
+    model_base_url_ = TEXT_MODEL_BASE_URL;
     const auto refusal = ::anofox::ggml_adapter::UnsupportedCpuReason();
     status_.store(refusal.empty() ? NERStatus::NOT_LOADED : NERStatus::NOT_AVAILABLE);
     status_message_ = refusal.empty() ? "ggml available, model not loaded" : refusal;
@@ -397,52 +330,10 @@ std::string NERModelManager::GetStatusMessage() const {
     return status_message_;
 }
 
-/**
- * Base directory for all NER model assets: ~/.duckdb/extensions/anofox/ner
- * Returns an empty path when no home directory can be determined.
- */
-static std::filesystem::path NERModelBaseDir() {
-#ifdef _WIN32
-    // Windows: use USERPROFILE environment variable
-    const char* userprofile = std::getenv("USERPROFILE");
-    if (userprofile) {
-        return std::filesystem::path(userprofile) / ".duckdb" / "extensions" / "anofox" / "ner";
-    }
-#else
-    // Unix-like: use HOME environment variable
-    const char* home = std::getenv("HOME");
-    if (home) {
-        return std::filesystem::path(home) / ".duckdb" / "extensions" / "anofox" / "ner";
-    }
-#endif
-    return {};
-}
-
-/**
- * Per-model asset directory derived from the metadata registry:
- * <base>/<model name> (issue #56: one directory per model so tokenizer and
- * model assets always form a matched pair).
- */
-static std::filesystem::path NERModelDir(const ModelMetadata &metadata) {
-    auto base = NERModelBaseDir();
-    if (base.empty()) {
-        return {};
-    }
-    return base / metadata.name / NER_FORMAT_VERSION;
-}
-
-// Legacy ONNX/tokenizer.json directories are deliberately ignored, never migrated.
-static bool ModelAssetsOnDisk(const ModelMetadata &metadata, const std::filesystem::path &model_dir) {
-    for (const auto &file : metadata.files) {
-        if (!std::filesystem::is_regular_file(model_dir / file.name)) return false;
-    }
-    return true;
-}
-
 static std::string NotDownloadedMessage(const ModelMetadata &metadata, const std::filesystem::path &model_dir) {
     return "NER model not downloaded: anofox_ner_auto_download is false. "
            "SET anofox_ner_auto_download = true to download it from Hugging Face, "
-           "or place " + std::string("model.q8_0.safetensors, vocab.txt and config.json") + " in " + model_dir.string();
+           "or call text_download_model('" + metadata.name + "'), or place " + std::string("model.q8_0.safetensors, vocab.txt and config.json") + " in " + model_dir.string();
 }
 
 NERStatusSnapshot NERModelManager::GetStatusSnapshot() const {
@@ -456,6 +347,7 @@ NERStatusSnapshot NERModelManager::GetStatusSnapshot() const {
         snapshot.model_name = current_model_name_;
         snapshot.device = device_name_;
     }
+    snapshot.selected_model_name = GetCurrentModelName();
     if (snapshot.model_path.empty()) {
         snapshot.model_path = DefaultModelPath();
     }
@@ -468,8 +360,8 @@ NERStatusSnapshot NERModelManager::GetStatusSnapshot() const {
     if (snapshot.status == NERStatus::NOT_LOADED && !auto_download_.load()) {
         const auto *metadata = GetModelMetadata(GetCurrentModelName());
         if (metadata) {
-            const auto model_dir = NERModelDir(*metadata);
-            if (!model_dir.empty() && !ModelAssetsOnDisk(*metadata, model_dir)) {
+            const auto model_dir = TextModelDir(*metadata);
+            if (!model_dir.empty() && !TextModelAssetsOnDisk(*metadata, model_dir)) {
                 snapshot.status = NERStatus::NOT_DOWNLOADED;
                 snapshot.message = NotDownloadedMessage(*metadata, model_dir);
             }
@@ -484,7 +376,7 @@ std::string NERModelManager::DefaultModelPath() {
     if (!metadata) {
         return "";
     }
-    auto model_dir = NERModelDir(*metadata);
+    auto model_dir = TextModelDir(*metadata);
     if (model_dir.empty()) {
         return "";
     }
@@ -541,7 +433,7 @@ void NERModelManager::EnsureInitialized() {
 void NERModelManager::LoadModel() {
     const auto model_name = GetCurrentModelName();
     const auto *metadata = GetModelMetadata(model_name);
-    const auto model_dir = NERModelDir(*metadata);
+    const auto model_dir = TextModelDir(*metadata);
     const auto device = GetDevice();
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
@@ -555,7 +447,7 @@ void NERModelManager::LoadModel() {
         const auto refusal = ::anofox::ggml_adapter::UnsupportedCpuReason();
         if (!refusal.empty()) throw std::runtime_error(refusal);
         if (model_dir.empty()) throw std::runtime_error("Cannot determine NER model directory (HOME/USERPROFILE not set)");
-        if (!ModelAssetsOnDisk(*metadata, model_dir) && !auto_download_.load()) {
+        if (!TextModelAssetsOnDisk(*metadata, model_dir) && !auto_download_.load()) {
             SetStatusMessage(NotDownloadedMessage(*metadata, model_dir));
             status_.store(NERStatus::NOT_DOWNLOADED);
             return;
@@ -588,107 +480,15 @@ void NERModelManager::LoadModel() {
     }
 }
 
-namespace {
-
-// RAII wrappers for the C resources used during download (issue #56)
-struct FileDeleter {
-    void operator()(std::FILE *file) const noexcept {
-        if (file) {
-            fclose(file);
-        }
-    }
-};
-using FileHandle = std::unique_ptr<std::FILE, FileDeleter>;
-
-struct CurlDeleter {
-    void operator()(CURL *curl) const noexcept {
-        if (curl) {
-            curl_easy_cleanup(curl);
-        }
-    }
-};
-using CurlHandle = std::unique_ptr<CURL, CurlDeleter>;
-
-// Hash in bounded chunks: verifying a model never allocates another weight buffer.
-std::string VerifyArtifact(const std::string &path, const NERArtifact &artifact) {
-    if (std::filesystem::file_size(path) != artifact.size) return "Size mismatch for " + artifact.name;
-    std::ifstream file(path, std::ios::binary);
-    std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> hash(EVP_MD_CTX_new(), EVP_MD_CTX_free);
-    if (!file || !hash || EVP_DigestInit_ex(hash.get(), EVP_sha256(), nullptr) != 1) {
-        return "Cannot verify " + artifact.name;
-    }
-    char buffer[65536];
-    while (file.read(buffer, sizeof(buffer)) || file.gcount()) {
-        NERInterruptScope::Check();
-        if (EVP_DigestUpdate(hash.get(), buffer, static_cast<size_t>(file.gcount())) != 1) return "Cannot hash " + artifact.name;
-    }
-    if (file.bad()) return "Cannot read " + artifact.name;
-    unsigned char digest[EVP_MAX_MD_SIZE];
-    unsigned int length = 0;
-    if (EVP_DigestFinal_ex(hash.get(), digest, &length) != 1) return "Cannot hash " + artifact.name;
-    std::ostringstream hex;
-    for (unsigned int i = 0; i < length; ++i) hex << std::hex << std::setw(2) << std::setfill('0') << unsigned(digest[i]);
-    return hex.str() == artifact.sha256 ? "" : "SHA256 mismatch for " + artifact.name;
-}
-
-std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const NERArtifact &artifact) {
-    const std::string tmp = dest + ".tmp." + std::to_string(std::random_device{}()) + "." +
-                            std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
-    struct Cleanup {
-        std::string path;
-        ~Cleanup() { std::error_code ec; std::filesystem::remove(path, ec); }
-    } cleanup{tmp};
-    {
-        FileHandle file(fopen(tmp.c_str(), "wb"));
-        CurlHandle curl(curl_easy_init());
-        if (!file || !curl) return "Cannot start download of " + artifact.name;
-        curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
-        curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, WriteDataToFile);
-        curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, file.get());
-        curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
-        curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, 30L);
-        curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 600L);
-        curl_easy_setopt(curl.get(), CURLOPT_FAILONERROR, 1L);
-        curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYPEER, 1L);
-        curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYHOST, 2L);
-        ConfigureCurlCaBundle(curl.get(), "ner");
-        const auto result = curl_easy_perform(curl.get());
-        if (result != CURLE_OK) return artifact.name + ": " + curl_easy_strerror(result) + CurlCaErrorHint(result);
-        if (fflush(file.get()) != 0 || ferror(file.get())) return "Cannot flush " + artifact.name;
-    }
-    auto error = VerifyArtifact(tmp, artifact);
-    if (!error.empty()) return error;
-    std::filesystem::rename(tmp, dest);
-    return "";
-}
-} // anonymous namespace
-
 bool NERModelManager::DownloadModel(const ModelMetadata &metadata, const std::string &directory) {
     std::string base;
     { std::lock_guard<std::mutex> lock(state_mutex_); base = model_base_url_; }
-    if (base.empty() || base.back() != '/') base += '/';
-    for (const auto &artifact : metadata.files) {
-        const auto path = (std::filesystem::path(directory) / artifact.name).string();
-        if (std::filesystem::exists(path)) {
-            const auto error = VerifyArtifact(path, artifact);
-            if (error.empty()) continue;
-            std::filesystem::remove(path);
-            SetStatusMessage(error);
-            AnofoxTrace(AnofoxLogLevel::Error, "ner: " + error);
-            return false;
-        }
-        std::filesystem::create_directories(directory);
+    const auto error = DownloadTextModel(metadata, directory, base, [this](const std::string &file) {
         status_.store(NERStatus::DOWNLOADING);
-        SetStatusMessage("Downloading " + artifact.name);
-        AnofoxTrace(AnofoxLogLevel::Info, "ner: Downloading verified artifact " + metadata.name + "/" + artifact.name);
-        const auto error = DownloadToFileAtomic(base + metadata.name + "/" + artifact.name, path, artifact);
-        if (!error.empty()) {
-            SetStatusMessage(error);
-            AnofoxTrace(AnofoxLogLevel::Error, "ner: " + error);
-            return false;
-        }
-    }
-    return true;
+        SetStatusMessage("Downloading " + file);
+    });
+    if (!error.empty()) SetStatusMessage(error);
+    return error.empty();
 }
 
 std::string NERModelManager::ProbeInference() {
@@ -714,33 +514,6 @@ std::string NERModelManager::ProbeInference() {
     return "";
 }
 
-namespace {
-// The client context of the innermost NERInterruptScope of this thread (nullptr: none)
-thread_local ClientContext *ner_interrupt_context = nullptr;
-} // namespace
-
-NERInterruptScope::NERInterruptScope(ClientContext *context) : previous_(ner_interrupt_context) {
-    ner_interrupt_context = context;
-}
-
-NERInterruptScope::~NERInterruptScope() {
-    ner_interrupt_context = previous_;
-}
-
-int NERInterruptScope::ThreadBudget() {
-    const auto cores = (std::max)(1, ::anofox::ggml_adapter::PhysicalCpuCores());
-    if (!ner_interrupt_context) return cores;
-    // NumberOfThreads() is int32_t on DuckDB v1.5.x and idx_t on 2.0.
-    const auto threads = static_cast<idx_t>(TaskScheduler::GetScheduler(*ner_interrupt_context).NumberOfThreads());
-    return static_cast<int>((std::min)(static_cast<idx_t>(cores), (std::max)(idx_t(1), threads)));
-}
-
-void NERInterruptScope::Check() {
-    if (ner_interrupt_context && ner_interrupt_context->IsInterrupted()) {
-        AnofoxTrace(AnofoxLogLevel::Debug, "ner: query interrupted, stopping inference");
-        throw InterruptException();
-    }
-}
 
 namespace {
 thread_local const NERResultScope *ner_result_scope = nullptr;
@@ -1376,35 +1149,78 @@ void SetNERRequiredOption(ClientContext &context, SetScope scope, Value &paramet
                                           " for NER-based PII detection");
 }
 
+void SetTextCacheSizeOption(ClientContext &context, SetScope scope, Value &parameter) {
+    SetNERCacheSizeOption(context, scope, parameter);
+    SyncTextSetting(context, scope, parameter, "anofox_ner_cache_size");
+}
+void SetDeprecatedNERCacheSizeOption(ClientContext &context, SetScope scope, Value &parameter) {
+    WarnDeprecatedTextSetting(context, "anofox_ner_cache_size", "anofox_tab_text_cache_size");
+    SetNERCacheSizeOption(context, scope, parameter);
+    SyncTextSetting(context, scope, parameter, "anofox_tab_text_cache_size");
+}
+
+void SetTextModelOption(ClientContext &context, SetScope scope, Value &parameter) {
+    SetNERModelOption(context, scope, parameter);
+    SyncTextSetting(context, scope, parameter, "anofox_ner_model");
+}
+void SetDeprecatedNERModelOption(ClientContext &context, SetScope scope, Value &parameter) {
+    WarnDeprecatedTextSetting(context, "anofox_ner_model", "anofox_tab_text_ner_model");
+    SetNERModelOption(context, scope, parameter);
+    SyncTextSetting(context, scope, parameter, "anofox_tab_text_ner_model");
+}
+
+void SetTextAutoDownloadOption(ClientContext &context, SetScope scope, Value &parameter) {
+    SetNERAutoDownloadOption(context, scope, parameter);
+    SyncTextSetting(context, scope, parameter, "anofox_ner_auto_download");
+}
+void SetDeprecatedNERAutoDownloadOption(ClientContext &context, SetScope scope, Value &parameter) {
+    WarnDeprecatedTextSetting(context, "anofox_ner_auto_download", "anofox_tab_text_auto_download");
+    SetNERAutoDownloadOption(context, scope, parameter);
+    SyncTextSetting(context, scope, parameter, "anofox_tab_text_auto_download");
+}
+
+void SetTextModelBaseUrlOption(ClientContext &context, SetScope scope, Value &parameter) {
+    SetNERModelBaseUrlOption(context, scope, parameter);
+    SyncTextSetting(context, scope, parameter, "anofox_ner_model_base_url");
+}
+void SetDeprecatedNERModelBaseUrlOption(ClientContext &context, SetScope scope, Value &parameter) {
+    WarnDeprecatedTextSetting(context, "anofox_ner_model_base_url", "anofox_tab_text_model_base_url");
+    SetNERModelBaseUrlOption(context, scope, parameter);
+    SyncTextSetting(context, scope, parameter, "anofox_tab_text_model_base_url");
+}
+
 } // anonymous namespace
 
 void RegisterNEROptions(ExtensionLoader &loader) {
     auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
 
-    config.AddExtensionOption("anofox_ner_model_base_url",
-                              "Base URL for verified NER artifacts (https:// or file://)",
-                              LogicalTypeId::VARCHAR, Value(NER_MODEL_BASE_URL), SetNERModelBaseUrlOption);
-
-    config.AddExtensionOption("anofox_ner_cache_size",
-                              "LRU cache size for NER results (0 to disable)",
-                              LogicalTypeId::BIGINT,
-                              Value::BIGINT(static_cast<int64_t>(NERModelManager::DEFAULT_CACHE_SIZE)),
-                              SetNERCacheSizeOption);
-
-    config.AddExtensionOption("anofox_ner_model",
-                              "NER model to use: " + DescribeSupportedModels() +
-                                  "; must be set before the model is first loaded",
-                              LogicalTypeId::VARCHAR,
-                              Value(NER_DEFAULT_MODEL),
-                              SetNERModelOption);
-
-    config.AddExtensionOption("anofox_ner_auto_download",
-                              "Download the NER model (66-178 MB, see anofox_ner_model) from Hugging Face on first use when it is not "
-                              "on disk; false skips NER-based detection instead (offline use: NAME falls back to "
-                              "a name dictionary, ORGANIZATION, LOCATION and MISC are not detected)",
-                              LogicalTypeId::BOOLEAN,
-                              Value::BOOLEAN(true),
-                              SetNERAutoDownloadOption);
+    RegisterTextAliasPair(config, "anofox_tab_text_model_base_url", "anofox_ner_model_base_url",
+        "Base URL for verified NER artifacts (https:// or file://)", LogicalTypeId::VARCHAR,
+        Value(TEXT_MODEL_BASE_URL), SetTextModelBaseUrlOption, SetDeprecatedNERModelBaseUrlOption);
+    RegisterTextAliasPair(config, "anofox_tab_text_cache_size", "anofox_ner_cache_size",
+        "LRU cache size for NER results (0 to disable)", LogicalTypeId::BIGINT,
+        Value::BIGINT(static_cast<int64_t>(NERModelManager::DEFAULT_CACHE_SIZE)),
+        SetTextCacheSizeOption, SetDeprecatedNERCacheSizeOption);
+    RegisterTextAliasPair(config, "anofox_tab_text_ner_model", "anofox_ner_model",
+        "NER model to use: " + DescribeSupportedModels() + "; must be set before the model is first loaded",
+        LogicalTypeId::VARCHAR, Value(NER_DEFAULT_MODEL), SetTextModelOption, SetDeprecatedNERModelOption);
+    RegisterTextAliasPair(config, "anofox_tab_text_auto_download", "anofox_ner_auto_download",
+        "Download missing text models on first use; explicit text_download_model works when false. "
+        "NER retains its optional dictionary fallback unless anofox_ner_required is true.",
+        LogicalTypeId::BOOLEAN, Value::BOOLEAN(true), SetTextAutoDownloadOption, SetDeprecatedNERAutoDownloadOption);
+    // Model selection is owned by the task lanes; NULL means no model selected.
+    for (const auto task : {"embed", "match", "extract"}) {
+        const auto name = duckdb_compat::IdentifierType(std::string("anofox_tab_text_") + task + "_model");
+        config.AddExtensionOption(name,
+            std::string("Default text ") + task + " model (NULL until the task model is selected)",
+            LogicalTypeId::VARCHAR, Value(LogicalTypeId::VARCHAR));
+        // DuckDB treats a NULL extension default as absent. Seed an explicit
+        // NULL until the task lane supplies its selected model's default.
+        Value existing;
+        if (!config.TryGetCurrentSetting(name, existing)) {
+            config.SetOptionByName(name, Value(LogicalTypeId::VARCHAR));
+        }
+    }
 
     config.AddExtensionOption("anofox_ner_device",
                               "NER device setting: AUTO (default) and CPU run on ggml CPU; GPU, NPU, an indexed device "
