@@ -1,0 +1,9 @@
+{
+  "topology_sha256": "cf80ed6427e7189d11bc95a54e0c9dc1bb964712e9a808346fb6ccded5a99467",
+  "layers": 12,
+  "If": 12,
+  "Tile": 24,
+  "export_torch": "2.15.0+cpu",
+  "transformers": "4.57.6",
+  "opset": 17
+}
