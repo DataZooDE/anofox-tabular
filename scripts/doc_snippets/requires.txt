@@ -1,0 +1,3 @@
+
+docs/api/12-text.md	SET anofox_tab_text_auto_download = false;	text
+plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md	SET anofox_tab_text_auto_download = false;	text

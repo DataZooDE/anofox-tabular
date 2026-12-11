@@ -21,6 +21,15 @@ partial, asterisk or hash strategy. Pattern types run locally; `NAME`, `ORGANIZA
 
 Load with `LOAD anofox_tabular;` (install: `INSTALL anofox_tabular FROM community;`).
 
+NER shares the text runtime. Prefer `anofox_tab_text_ner_model`,
+`anofox_tab_text_model_base_url`, `anofox_tab_text_auto_download` and
+`anofox_tab_text_cache_size`: the corresponding `anofox_ner_*` names are deprecated,
+synchronized aliases that warn when set. Defaults and inference behavior are unchanged.
+With `warnings_as_errors=true`, use the new names; a rejected legacy SET leaves NER state unchanged.
+`anofox_ner_device` and `anofox_ner_required` remain NER-specific. Inspect all registered
+models with `text_model_status()`; explicitly provision one with
+`text_download_model('bert-multi')`, also when automatic downloads are off.
+
 ## Critical gotchas
 
 1. **`pii_mask(text)` always redacts.** `anofox_pii_default_mask_strategy` applies only to

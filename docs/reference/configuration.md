@@ -78,10 +78,17 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_pii_default_mask_strategy` | `VARCHAR` | `redact` | [PII](#pii) |
 | `anofox_pii_deep_validation` | `BOOLEAN` | `false` | [PII](#pii) |
 | `anofox_pii_require_checksum` | `BOOLEAN` | `true` | [PII](#pii) |
-| `anofox_ner_model_base_url` | Base for `<model>/model.q8_0.safetensors`, `vocab.txt` and `config.json`. Default: `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/` (a pinned commit of [datazoo/anofox-ner-models](https://huggingface.co/datazoo/anofox-ner-models)). Supports `file:///absolute/path/to/anofox-ner-models/`. Files must match the registry SHA-256 and sizes; corrupt files are removed. Cache: `~/.duckdb/extensions/anofox/ner/<model>/2/`. Old ONNX caches are ignored and left untouched. |
+| `anofox_tab_text_embed_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
+| `anofox_tab_text_match_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
+| `anofox_tab_text_extract_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
+| `anofox_tab_text_ner_model` | `VARCHAR` | `bert-multi` | [Text models](#text-models) |
+| `anofox_tab_text_model_base_url` | `VARCHAR` | pinned mirror per family | [Text models](#text-models) |
+| `anofox_tab_text_auto_download` | `BOOLEAN` | `true` | [Text models](#text-models) |
+| `anofox_tab_text_cache_size` | `BIGINT` | `10000` | [Text models](#text-models) |
+| `anofox_ner_model_base_url` | `VARCHAR` | pinned NER mirror (deprecated alias) | [Text models](#text-models) |
 | `anofox_ner_auto_download` | `BOOLEAN` | `true` | [NER](#ner) |
 | `anofox_ner_model` | `VARCHAR` | `bert-multi` | [NER](#ner) |
-| `anofox_ner_device` | `AUTO` (default) and `CPU` run on the ggml CPU backend. Legacy values (`GPU`, `NPU`, indexed devices, `AUTO:`, `HETERO:` and `MULTI:` lists) still pass the same SET-time validation and normalization, but fail at model load with `ggml backend: device '<value>' is not supported; use AUTO or CPU`. Setting a device or model after a failed load permits another attempt. Once loaded, a changed device takes effect only in a new process. |
+| `anofox_ner_device` | `VARCHAR` | `AUTO` | [NER](#ner) |
 | `anofox_ner_cache_size` | `BIGINT` | `10000` | [NER](#ner) |
 | `anofox_ner_required` | `BOOLEAN` | `false` | [NER](#ner) |
 | `anofox_telemetry_enabled` | `BOOLEAN` | `true` (`false` when `DATAZOO_DISABLE_TELEMETRY` is set) | [Telemetry](#telemetry) |
@@ -250,6 +257,44 @@ RESET anofox_pii_default_mask_strategy;
 
 Masking with this preset still leaves the PII that detection misses in clear text; see the
 residual-risk note in [`pii_audit_table`](../api/06-pii.md#pii_audit_table).
+
+## Text models
+
+Shared settings apply to local text tasks, including NER. The default mirror is
+`https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/`.
+Each family's registry entry pins its revision. An explicit `anofox_tab_text_model_base_url`
+overrides the base for every task and accepts `https://` or a `file://` mirror directory.
+Files retain their registered size and SHA-256 requirements under an override.
+
+`anofox_tab_text_ner_model` defaults to `bert-multi`. Embed, match and extract selections
+are initially NULL until the task lanes select their models. `anofox_tab_text_cache_size`
+is the per-task LRU capacity, default 10000; zero disables caching. DuckDB's `threads`
+setting budgets the shared executor pool.
+
+The three provisional NULL selections follow DuckDB's unset-option semantics:
+`RESET GLOBAL` leaves them unset, so `current_setting` then reports an unrecognized
+parameter. An explicit `SET ... = NULL` restores a readable NULL. The task modules
+must replace these placeholders with their selected model defaults.
+
+`anofox_tab_text_auto_download` defaults to true. False prevents implicit downloads;
+use [`text_download_model`](../api/12-text.md#text_download_model) for explicit provisioning.
+NER preserves its optional dictionary fallback, and `anofox_ner_required=true` still
+turns unavailable NER into an error. The error also names explicit provisioning.
+
+| Deprecated setting | Replacement |
+|---|---|
+| `anofox_ner_model` | `anofox_tab_text_ner_model` |
+| `anofox_ner_model_base_url` | `anofox_tab_text_model_base_url` |
+| `anofox_ner_auto_download` | `anofox_tab_text_auto_download` |
+| `anofox_ner_cache_size` | `anofox_tab_text_cache_size` |
+
+Both names read the same value; setting either updates the other in the same scope.
+Setting a deprecated name writes a trace warning and a DuckDB warning log entry
+(visible in `duckdb_logs()` when warning logging is enabled). Aliases remain for at least
+two releases after deprecation. NER predictions, default values and cache directories
+are unchanged. `anofox_ner_device` and `anofox_ner_required` are not deprecated.
+With `warnings_as_errors=true`, a deprecated `SET` is rejected before changing
+either SQL setting or NER's internal configuration; use the replacement name.
 
 ## NER
 

@@ -1,0 +1,56 @@
+---
+name: anofox-tabular-text
+description: >
+  Local text-model provisioning for the anofox_tabular DuckDB extension:
+  text_model_status, text_download_model and shared anofox_tab_text settings.
+  Use when a user wants to inspect, download or provision local text models,
+  configure an offline model mirror, or migrate deprecated NER settings.
+version: 2026.12.10
+user-invocable: false
+---
+
+# Anofox Tabular — Local Text Model Runtime
+
+**Extension:** `anofox_tabular` v2026.12.10 | **DuckDB:** v2.0.1 / v1.5.6
+
+Load `anofox_tabular` before calling these functions. Every short name has an
+identical canonical name with the `anofox_tab_` prefix.
+
+- `text_model_status()` returns `model, task, status, path, size_mb, languages, backend, active`.
+  One row per registered model, including NER. Status is `ready` (all files verified),
+  `not_downloaded` (missing or corrupt) or `not_available` (unsupported platform).
+  `active` means selected, not loaded. Inspection never downloads anything.
+- `text_download_model(model VARCHAR)` returns `model, task, path, size_mb, status`.
+  It verifies existing files and downloads missing files even with auto-download off.
+  The model is constant and resolved at bind time; unknown names raise a BinderException
+  listing available models. Successful provisioning returns `ready`.
+- `path` is the primary weights file; `size_mb` is the total registered payload in MiB.
+- NER caches stay at `~/.duckdb/extensions/anofox/ner/<model>/2/`. New task models use
+  `~/.duckdb/extensions/anofox/text/<model>/<format>/`.
+- The default mirror is pinned. An explicit `anofox_tab_text_model_base_url` accepts
+  `https://` or `file://`; overrides still require the registered SHA-256 and sizes.
+- `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
+  10000 (zero disables the per-task LRU). NER selection defaults to `bert-multi` through
+  `anofox_tab_text_ner_model`. Embed/match/extract selections are initially NULL pending
+  model selection; this runtime does not add their inference functions.
+  For these provisional NULL defaults, DuckDB's `RESET GLOBAL` leaves the option
+  unset; use an explicit `SET ... = NULL` to restore a readable NULL until the task
+  module supplies its model default.
+- `anofox_ner_model`, `anofox_ner_model_base_url`, `anofox_ner_auto_download` and
+  `anofox_ner_cache_size` are synchronized, deprecated aliases. Setting an old name warns.
+  `warnings_as_errors=true` rejects the deprecated SET before any configuration changes.
+  `anofox_ner_device`, `anofox_ner_required` and the schema of `anofox_ner_status()` stay.
+- NER's optional dictionary fallback is unchanged when automatic downloads are off.
+  Set `anofox_ner_required=true` if missing NER must fail instead.
+
+```sql
+SELECT model, task, status, active FROM text_model_status();
+```
+
+Explicit provisioning (also works from a `file://` mirror):
+
+```sql
+SET anofox_tab_text_auto_download = false;
+SELECT model, task, status FROM text_download_model('bert-multi');
+RESET anofox_tab_text_auto_download;
+```

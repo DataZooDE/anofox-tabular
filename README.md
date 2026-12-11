@@ -86,7 +86,7 @@ NER-based PII types (names, organizations, locations) run on the bundled ggml CP
 including Linux x64, macOS arm64 and Windows x64. The postal module is unavailable on Windows.
 The [NER benchmark](bench/ner/README.md#windows-and-macos) collects the same measurement
 schema on all three platforms for comparison against the committed Linux references.
-NER artifacts are verified against pinned SHA-256 checksums. Set `anofox_ner_model_base_url`
+NER artifacts are verified against pinned SHA-256 checksums. Set `anofox_tab_text_model_base_url`
 to a `file://` mirror for offline provisioning; see [NER configuration](docs/reference/configuration.md#ner).
 The default Hugging Face model repository is pending publication; use the local exported artifacts
 until it is available. `anofox_ner_status()` reports `backend = 'ggml'` and
@@ -225,12 +225,23 @@ A few things that often trip people up:
 
 ## Network and Privacy
 
+[`text_model_status()` and `text_download_model(model)`](docs/api/12-text.md) inspect and
+explicitly provision local text models, including NER. Status inspection uses no network;
+explicit downloads work with automatic downloads disabled. Text sent to NER stays local.
+
+`anofox_ner_model`, `anofox_ner_model_base_url`, `anofox_ner_auto_download` and
+`anofox_ner_cache_size` are deprecated aliases of the corresponding `anofox_tab_text_*`
+settings (the model setting is `anofox_tab_text_ner_model`). Both names stay synchronized;
+setting an old name warns. They will remain for at least two releases after deprecation.
+`anofox_ner_device` and `anofox_ner_required` remain unchanged.
+
 The core functions run locally and send nothing. These parts use the network:
 
 | Feature | Network use | Opt out |
 |---------|-------------|---------|
 | Semantic profiling | Local by default; hosted decide models require `allow_remote := true` | `use_decide := false` runs only local validators |
-| PII names, organizations, locations (NER) | Downloads a ~178 MB model (`bert-multi`; 66 MB for `distilbert-en`) from Hugging Face on first use | `SET anofox_ner_auto_download = false` |
+| PII names, organizations, locations (NER) | Downloads verified model artifacts on first use from a pinned Hugging Face revision (~169 MB for `bert-multi`, ~66 MB for `distilbert-en`) | `SET anofox_tab_text_auto_download = false` |
+| Text model provisioning | `text_download_model(model)` explicitly downloads verified model artifacts, including when auto-download is off | Use a `file://` mirror for offline provisioning; `text_model_status()` uses no network |
 | Postal addresses | Downloads ~500 MB of libpostal data on first use or with `postal_load_data()` | `SET anofox_tab_postal_auto_download = false` (then only `postal_load_data()` downloads) |
 | Email modes `dns` and `smtp` | DNS query; SMTP connection to the mail host | Use mode `regex` (the default) |
 | Semantic checks | Hosted anofox-decide models send non-NULL column values and the question to their provider | Use `stub` or a downloaded local model such as `laya-multilingual` |
@@ -292,6 +303,7 @@ Install it in any Claude Code session:
 | `anofox-tabular-data-quality` | The 18 checks, `_events` outputs, `run_checks` suites with a result history, the integration contract |
 | `anofox-tabular-anomaly` | Isolation Forest, DBSCAN and OutlierTree: output modes, `id_column`, explanations, gating a pipeline |
 | `anofox-tabular-pii` | PII detection and masking, table scans and audits, NER and its settings |
+| `anofox-tabular-text` | Local text-model status, verified downloads and shared settings |
 | `anofox-tabular-master-data` | Email, phone, VAT, postal address and money validation and standardisation |
 | `anofox-tabular-diff` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` and migration sign-off |
 | `anofox-tabular-profiling` | `profile_table`, `profile_semantic_types`, `profile_summary`, `profile_correlations` |

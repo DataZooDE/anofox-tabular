@@ -250,7 +250,7 @@ and how to check v1.5.6 locally.
 1. Define in module registration (e.g., `RegisterEmailOptions()`)
 2. Add it with `config.AddExtensionOption(...)`, using the module's prefix (`anofox_tab_*`, or `anofox_pii_*` / `anofox_ner_*` for PII)
 3. Test with `SET option_name = value;` in `.test` files
-4. Document in README.md Configuration Options table
+4. Document in `docs/reference/configuration.md` (all-settings table and module section); check README links and examples
 
 ### Reuse of existing code and concepts
 If you are adding a new feature, try to reuse existing code and concepts from the project. If you are not sure how to do it, ask.
@@ -267,6 +267,8 @@ assistants; for in-repo work load them with `claude --plugin-dir ./plugins/anofo
 | `anofox-tabular-data-quality` | Checks, `_events` outputs, `run_checks`, integration contract | `plugins/anofox-tabular/skills/anofox-tabular-data-quality/SKILL.md` |
 | `anofox-tabular-anomaly` | Isolation Forest, DBSCAN, OutlierTree | `plugins/anofox-tabular/skills/anofox-tabular-anomaly/SKILL.md` |
 | `anofox-tabular-pii` | PII detection, masking, table scans, NER | `plugins/anofox-tabular/skills/anofox-tabular-pii/SKILL.md` |
+| `anofox-tabular-text` | Model status, downloads and shared settings | `plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md` |
+| `anofox-tabular-text` | Model status, downloads and shared settings | `plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md` |
 | `anofox-tabular-master-data` | Email, phone, VAT, postal, money | `plugins/anofox-tabular/skills/anofox-tabular-master-data/SKILL.md` |
 | `anofox-tabular-diff` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` | `plugins/anofox-tabular/skills/anofox-tabular-diff/SKILL.md` |
 | `anofox-tabular-profiling` | `profile_table`, `profile_summary`, `profile_correlations` | `plugins/anofox-tabular/skills/anofox-tabular-profiling/SKILL.md` |

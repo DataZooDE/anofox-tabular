@@ -1152,6 +1152,16 @@ On a build with ggml, after the model has been loaded, it reports `true`, `LOADE
 
 ## NER model
 
+The settings `anofox_ner_model`, `anofox_ner_model_base_url`, `anofox_ner_auto_download`
+and `anofox_ner_cache_size` below are deprecated aliases of `anofox_tab_text_ner_model`,
+`anofox_tab_text_model_base_url`, `anofox_tab_text_auto_download` and
+`anofox_tab_text_cache_size`. Setting an alias warns and synchronizes the replacement;
+all NER defaults, cache paths and inference behavior are preserved. Prefer the replacement
+names in new queries. `anofox_ner_device` and `anofox_ner_required` remain NER-specific.
+If DuckDB promotes warnings to errors, deprecated settings fail before changing NER state.
+Use [text model management](12-text.md) to inspect every model or explicitly download one
+with automatic downloads disabled. The existing `anofox_ner_status()` schema is unchanged.
+
 `NAME`, `ORGANIZATION`, `LOCATION` and `MISC` are found by a NER model that runs on the ggml CPU backend.
 `anofox_ner_model` selects it:
 
