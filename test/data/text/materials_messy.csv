@@ -1,0 +1,601 @@
+record_id,language,description,material_no,entity_id,split,cross_language
+I0000,DE,Prozesspumpe / DN32 / Grauguss / PN16 S1; Ersatz benötigt,MAT-0000,MAT-0000,heldout,false
+I0001,DE,Wasserpumpe PN16 S1 - DN32 - Grauguss; Ersatz benötigt,MAT-0001,MAT-0001,validation,true
+I0002,EN,Inudstrial pump / DN32 / Stainless steel / PN16 S1; per quotation,MAT-0002,MAT-0002,heldout,true
+I0003,EN,High-pressure pump / DN32 / Stainless steel / PN40 S1; replacement required,MAT-0003,MAT-0003,heldout,false
+I0004,DE,"DN40, Przoesspumpe, PN16 S1, Grauguss",MAT-0004,MAT-0004,validation,true
+I0005,EN,Cast iron Water pump DN40 (PN16 S1); per quotation,MAT-0005,MAT-0005,validation,true
+I0006,EN,"DN40, Industrial pump, PN16 S1, Stainless steel; pack separately",MAT-0006,MAT-0006,heldout,false
+I0007,EN,Hihg-pressure pump / DN40 / Stainless steel / PN40 S1; per quotation,MAT-0007,MAT-0007,validation,false
+I0008,DE,Grauguss Prozesspumpe DN50 (PN16 S1); bitte einzeln verpacken,MAT-0008,MAT-0008,heldout,false
+I0009,DE,Grauguss Wasserpumpe DN50 (PN16 S1),MAT-0009,MAT-0009,validation,false
+I0010,EN,Industrial pump PN16 S1 - DN50 - Stainless steel; pack separately,MAT-0010,MAT-0010,heldout,false
+I0011,EN,Hihg-pressure pump / DN50 / Stainless steel / PN40 S1; per quotation,MAT-0011,MAT-0011,validation,true
+I0012,EN,"DN65, Process pump, PN16 S1, Cast iron",MAT-0012,MAT-0012,validation,false
+I0013,DE,Wasserpumpe PN16 S1 - DN65 - Grauguss,MAT-0013,MAT-0013,validation,true
+I0014,EN,Stainless steel Inudstrial pump DN65 (PN16 S1); per quotation,MAT-0014,MAT-0014,heldout,true
+I0015,EN,High-pressure pump PN40 S1 - DN65 - Stainless steel; pack separately,MAT-0015,MAT-0015,validation,false
+I0016,DE,Prozesspumpe / DN80 / Grauguss / PN16 S1; lt. Angebot,MAT-0016,MAT-0016,heldout,true
+I0017,EN,"DN80, Water pump, PN16 S1, Cast iron; per quotation",MAT-0017,MAT-0017,heldout,true
+I0018,EN,Industrial pump / DN80 / Stainless steel / PN16 S1; pack separately,MAT-0018,MAT-0018,validation,false
+I0019,EN,High-pressure pump PN40 S1 - DN80 - Stainless steel,MAT-0019,MAT-0019,heldout,false
+I0020,EN,Process pump / DN100 / Cast iron / PN16 S1,MAT-0020,MAT-0020,validation,true
+I0021,DE,"DN100, Wasserpumpe, PN16 S1, Grauguss",MAT-0021,MAT-0021,validation,false
+I0022,DE,"DN100, Industriepumpe, PN16 S1, Edelstahl",MAT-0022,MAT-0022,heldout,true
+I0023,DE,Hochdruckpumpe / DN100 / Edelstahl / PN40 S1; Ersatz benötigt,MAT-0023,MAT-0023,heldout,false
+I0024,DE,Grauguss Prozesspumpe DN125 (PN16 S1); bitte einzeln verpacken,MAT-0024,MAT-0024,validation,false
+I0025,EN,Water pump PN16 S1 - DN125 - Cast iron; replacement required,MAT-0025,MAT-0025,validation,false
+I0026,EN,Industrial pump / DN125 / Stainless steel / PN16 S1; pack separately,MAT-0026,MAT-0026,validation,true
+I0027,DE,Edelstahl Hochdruckpumpe DN125 (PN40 S1); lt. Angebot,MAT-0027,MAT-0027,heldout,false
+I0028,EN,"DN150, Prcoess pump, PN16 S1, Cast iron; pack separately",MAT-0028,MAT-0028,heldout,false
+I0029,EN,Waetr pump / DN150 / Cast iron / PN16 S1; replacement required,MAT-0029,MAT-0029,heldout,true
+I0030,EN,"DN150, Industrial pump, PN16 S1, Stainless steel",MAT-0030,MAT-0030,validation,false
+I0031,EN,"DN150, High-pressure pump, PN40 S1, Stainless steel",MAT-0031,MAT-0031,validation,false
+I0032,EN,"DN32, Process pump, PN16 X1, Stainless steel",MAT-0032,MAT-0032,heldout,true
+I0033,EN,"DN32, Water pump, PN16 X1, Stainless steel; replacement required",MAT-0033,MAT-0033,heldout,false
+I0034,EN,Inudstrial pump PN16 X1 - DN32 - Stainless steel,MAT-0034,MAT-0034,heldout,false
+I0035,EN,High-pressure pump PN40 X1 - DN32 - Stainless steel; pack separately,MAT-0035,MAT-0035,validation,true
+I0036,DE,"DN40, Prozesspumpe, PN16 X1, Edelstahl; Ersatz benötigt",MAT-0036,MAT-0036,validation,false
+I0037,EN,Stainless steel Water pump DN40 (PN16 X1); pack separately,MAT-0037,MAT-0037,heldout,false
+I0038,DE,Industriepumpe / DN40 / Edelstahl / PN16 X1; lt. Angebot,MAT-0038,MAT-0038,validation,false
+I0039,DE,Hochdruckpumpe PN40 X1 - DN40 - Edelstahl,MAT-0039,MAT-0039,validation,false
+I0040,EN,"DN50, Process pump, PN16 X1, Stainless steel; replacement required",MAT-0040,MAT-0040,heldout,false
+I0041,DE,Wasserpumpe PN16 X1 - DN50 - Edelstahl; Ersatz benötigt,MAT-0041,MAT-0041,validation,false
+I0042,DE,"DN50, Industriepumpe, PN16 X1, Edelstahl; lt. Angebot",MAT-0042,MAT-0042,validation,false
+I0043,EN,Stainless steel High-pressure pump DN50 (PN40 X1),MAT-0043,MAT-0043,validation,false
+I0044,EN,Stainless steel Process pump DN65 (PN16 X1); pack separately,MAT-0044,MAT-0044,heldout,true
+I0045,DE,Wasserpumpe PN16 X1 - DN65 - Edelstahl; Ersatz benötigt,MAT-0045,MAT-0045,heldout,false
+I0046,EN,Stainless steel Industrial pump DN65 (PN16 X1),MAT-0046,MAT-0046,validation,false
+I0047,DE,"DN65, Hochdruckpumpe, PN40 X1, Edelstahl; lt. Angebot",MAT-0047,MAT-0047,heldout,false
+I0048,DE,Prozesspumpe PN16 X1 - DN80 - Edelstahl,MAT-0048,MAT-0048,heldout,false
+I0049,DE,Wasserpumpe PN16 X1 - DN80 - Edelstahl; bitte einzeln verpacken,MAT-0049,MAT-0049,heldout,true
+I0050,EN,Beraing / 6000-2RS / Bearing steel / DIN 625; pack separately,MAT-0050,MAT-0050,heldout,true
+I0051,EN,Beraing DIN 625 - 6001-2RS - Bearing steel; per quotation,MAT-0051,MAT-0051,heldout,false
+I0052,EN,Bearing steel Bearing 6002-2RS (DIN 625); pack separately,MAT-0052,MAT-0052,validation,false
+I0053,EN,Beraing / 6003-2RS / Bearing steel / DIN 625; per quotation,MAT-0053,MAT-0053,heldout,true
+I0054,DE,Rillenkugellager / 6004-2RS / Wälzlagerstahl / DIN 625; Ersatz benötigt,MAT-0054,MAT-0054,validation,false
+I0055,EN,Bearing steel Bearing 6005-2RS (DIN 625); pack separately,MAT-0055,MAT-0055,heldout,false
+I0056,EN,Beraing DIN 625 - 6006-2RS - Bearing steel; replacement required,MAT-0056,MAT-0056,heldout,true
+I0057,DE,Wälzlagerstahl Rillenkugellager 6200-2RS (DIN 625); lt. Angebot,MAT-0057,MAT-0057,validation,false
+I0058,EN,Bearing steel Bearing 6201-2RS (DIN 625); replacement required,MAT-0058,MAT-0058,heldout,false
+I0059,DE,"6202-2RS, Rillenlager, DIN 625, Wälzlagerstahl; lt. Angebot",MAT-0059,MAT-0059,validation,false
+I0060,DE,Rillenkugellager DIN 625 - 6203-2RS - Wälzlagerstahl,MAT-0060,MAT-0060,validation,false
+I0061,DE,"6204-2RS, Rillenkugellager, DIN 625, Wälzlagerstahl; Ersatz benötigt",MAT-0061,MAT-0061,heldout,true
+I0062,DE,Rillenkugellager / 6205-2RS / Wälzlagerstahl / DIN 625; bitte einzeln verpacken,MAT-0062,MAT-0062,heldout,false
+I0063,DE,Rillenlager / 6206-2RS / Wälzlagerstahl / DIN 625; Ersatz benötigt,MAT-0063,MAT-0063,validation,false
+I0064,DE,Rillenlager / 6207-2RS / Wälzlagerstahl / DIN 625; Ersatz benötigt,MAT-0064,MAT-0064,validation,true
+I0065,EN,"6208-2RS, Bearing, DIN 625, Bearing steel; per quotation",MAT-0065,MAT-0065,validation,true
+I0066,DE,Rillenkugellager DIN 625 - 6209-2RS - Wälzlagerstahl; lt. Angebot,MAT-0066,MAT-0066,validation,false
+I0067,DE,Rillenlager / 6210-2RS / Wälzlagerstahl / DIN 625; lt. Angebot,MAT-0067,MAT-0067,heldout,true
+I0068,EN,Bearing steel Beraing 6301-2RS (DIN 625); pack separately,MAT-0068,MAT-0068,heldout,true
+I0069,DE,Rillenkugellager DIN 625 - 6302-2RS - Wälzlagerstahl; Ersatz benötigt,MAT-0069,MAT-0069,validation,false
+I0070,EN,Bearing DIN 625 - 6303-2RS - Bearing steel; replacement required,MAT-0070,MAT-0070,heldout,false
+I0071,DE,Rillenlager / 6304-2RS / Wälzlagerstahl / DIN 625; bitte einzeln verpacken,MAT-0071,MAT-0071,heldout,false
+I0072,EN,Bearing DIN 625 - 6305-2RS - Bearing steel,MAT-0072,MAT-0072,heldout,false
+I0073,EN,"6306-2RS, Bearing, DIN 625, Bearing steel; replacement required",MAT-0073,MAT-0073,heldout,false
+I0074,EN,Bearing / 6307-2RS / Bearing steel / DIN 625,MAT-0074,MAT-0074,heldout,true
+I0075,DE,Rillenkugellager / 6000-C3 / Wälzlagerstahl / DIN 625; bitte einzeln verpacken,MAT-0075,MAT-0075,validation,false
+I0076,EN,Bearing / 6001-C3 / Bearing steel / DIN 625; per quotation,MAT-0076,MAT-0076,heldout,false
+I0077,DE,Rillenkugellager / 6002-C3 / Wälzlagerstahl / DIN 625; bitte einzeln verpacken,MAT-0077,MAT-0077,validation,false
+I0078,EN,Bearing / 6003-C3 / Bearing steel / DIN 625,MAT-0078,MAT-0078,validation,false
+I0079,EN,Bearing steel Beraing 6004-C3 (DIN 625); pack separately,MAT-0079,MAT-0079,heldout,false
+I0080,DE,Rillenkugellager DIN 625 - 6005-C3 - Wälzlagerstahl; Ersatz benötigt,MAT-0080,MAT-0080,validation,false
+I0081,EN,"6006-C3, Bearing, DIN 625, Bearing steel",MAT-0081,MAT-0081,heldout,false
+I0082,DE,Rillenlager / 6200-C3 / Wälzlagerstahl / DIN 625; bitte einzeln verpacken,MAT-0082,MAT-0082,validation,true
+I0083,EN,Bearing steel Beraing 6201-C3 (DIN 625); per quotation,MAT-0083,MAT-0083,heldout,true
+I0084,DE,Rillenkugellager DIN 625 - 6202-C3 - Wälzlagerstahl; Ersatz benötigt,MAT-0084,MAT-0084,validation,false
+I0085,DE,Rillenkugellager DIN 625 - 6203-C3 - Wälzlagerstahl,MAT-0085,MAT-0085,heldout,true
+I0086,EN,Bearing steel Bearing 6204-C3 (DIN 625),MAT-0086,MAT-0086,validation,true
+I0087,DE,Rillenkugellager DIN 625 - 6205-C3 - Wälzlagerstahl; bitte einzeln verpacken,MAT-0087,MAT-0087,validation,false
+I0088,DE,"6206-C3, Rillenlager, DIN 625, Wälzlagerstahl",MAT-0088,MAT-0088,validation,true
+I0089,EN,"6207-C3, Beraing, DIN 625, Bearing steel",MAT-0089,MAT-0089,validation,true
+I0090,DE,Rillenlager DIN 625 - 6208-C3 - Wälzlagerstahl,MAT-0090,MAT-0090,heldout,false
+I0091,EN,"6209-C3, Bearing, DIN 625, Bearing steel; replacement required",MAT-0091,MAT-0091,validation,false
+I0092,DE,Rillenkugellager / 6210-C3 / Wälzlagerstahl / DIN 625; Ersatz benötigt,MAT-0092,MAT-0092,heldout,false
+I0093,EN,Beraing / 6301-C3 / Bearing steel / DIN 625; per quotation,MAT-0093,MAT-0093,validation,false
+I0094,EN,Bearing DIN 625 - 6302-C3 - Bearing steel; per quotation,MAT-0094,MAT-0094,heldout,false
+I0095,EN,"6303-C3, Bearing, DIN 625, Bearing steel",MAT-0095,MAT-0095,heldout,true
+I0096,DE,Rillenlager / 6304-C3 / Wälzlagerstahl / DIN 625; bitte einzeln verpacken,MAT-0096,MAT-0096,heldout,false
+I0097,EN,Bearing DIN 625 - 6305-C3 - Bearing steel; pack separately,MAT-0097,MAT-0097,heldout,false
+I0098,DE,Rillenkugellager DIN 625 - 6306-C3 - Wälzlagerstahl,MAT-0098,MAT-0098,heldout,false
+I0099,DE,Wälzlagerstahl Rillenkugellager 6307-C3 (DIN 625); lt. Angebot,MAT-0099,MAT-0099,validation,false
+I0100,DE,"20x35x7 mm, Wellendichtring, DIN 3760, NBR; Ersatz benötigt",MAT-0100,MAT-0100,validation,true
+I0101,EN,O-ring gasket ISO 3601 - 10x3 mm - FKM; replacement required,MAT-0101,MAT-0101,heldout,true
+I0102,DE,"25x40x7 mm, Wellendichtring, DIN 3760, EPDM; bitte einzeln verpacken",MAT-0102,MAT-0102,heldout,false
+I0103,EN,O-irng gasket / 15x3 mm / NBR / ISO 3601; pack separately,MAT-0103,MAT-0103,validation,false
+I0104,EN,"30x45x7 mm, Shaft seal, DIN 3760, FKM; pack separately",MAT-0104,MAT-0104,heldout,true
+I0105,DE,"20x3 mm, O-Ring, ISO 3601, EPDM; bitte einzeln verpacken",MAT-0105,MAT-0105,heldout,false
+I0106,EN,Shaft seal DIN 3760 - 35x50x7 mm - NBR; pack separately,MAT-0106,MAT-0106,heldout,false
+I0107,EN,FKM O-ring gasket 25x3 mm (ISO 3601),MAT-0107,MAT-0107,heldout,true
+I0108,DE,Wellendichtring DIN 3760 - 40x55x7 mm - EPDM; bitte einzeln verpacken,MAT-0108,MAT-0108,validation,false
+I0109,DE,O-iRng ISO 3601 - 30x3 mm - NBR; Ersatz benötigt,MAT-0109,MAT-0109,validation,true
+I0110,DE,"45x60x7 mm, Wellendichtring, DIN 3760, FKM; bitte einzeln verpacken",MAT-0110,MAT-0110,validation,false
+I0111,EN,EPDM O-ring gasket 35x3 mm (ISO 3601),MAT-0111,MAT-0111,validation,false
+I0112,EN,Shaft seal / 50x65x7 mm / NBR / DIN 3760; pack separately,MAT-0112,MAT-0112,validation,false
+I0113,EN,FKM O-ring gasket 40x3 mm (ISO 3601); replacement required,MAT-0113,MAT-0113,heldout,true
+I0114,EN,EPDM Shaft seal 55x70x7 mm (DIN 3760); pack separately,MAT-0114,MAT-0114,validation,false
+I0115,DE,"45x3 mm, O-Ring, ISO 3601, NBR",MAT-0115,MAT-0115,heldout,true
+I0116,EN,"60x75x7 mm, Shfat seal, DIN 3760, FKM; pack separately",MAT-0116,MAT-0116,heldout,true
+I0117,EN,O-irng gasket ISO 3601 - 50x3 mm - EPDM; per quotation,MAT-0117,MAT-0117,validation,false
+I0118,EN,NBR Shaft seal 65x80x7 mm (DIN 3760); replacement required,MAT-0118,MAT-0118,validation,false
+I0119,DE,"55x3 mm, O-Ring, ISO 3601, FKM; bitte einzeln verpacken",MAT-0119,MAT-0119,validation,false
+I0120,DE,Wellendichtring DIN 3760 - 70x85x7 mm - EPDM; bitte einzeln verpacken,MAT-0120,MAT-0120,validation,false
+I0121,DE,O-Ring / 60x3 mm / NBR / ISO 3601; Ersatz benötigt,MAT-0121,MAT-0121,validation,true
+I0122,DE,Wellendichtring / 75x90x7 mm / FKM / DIN 3760; lt. Angebot,MAT-0122,MAT-0122,validation,false
+I0123,EN,"65x3 mm, O-ring gasket, ISO 3601, EPDM; replacement required",MAT-0123,MAT-0123,heldout,false
+I0124,EN,Shfat seal / 80x95x7 mm / NBR / DIN 3760; replacement required,MAT-0124,MAT-0124,heldout,false
+I0125,DE,FKM O-Ring 70x3 mm (ISO 3601); bitte einzeln verpacken,MAT-0125,MAT-0125,validation,false
+I0126,EN,Shaft seal DIN 3760 - 85x100x7 mm - EPDM; per quotation,MAT-0126,MAT-0126,heldout,false
+I0127,EN,O-ring gasket / 75x3 mm / NBR / ISO 3601; per quotation,MAT-0127,MAT-0127,heldout,false
+I0128,DE,FKM Wellendichtring 90x105x7 mm (DIN 3760),MAT-0128,MAT-0128,validation,false
+I0129,EN,O-ring gasket ISO 3601 - 80x3 mm - EPDM; pack separately,MAT-0129,MAT-0129,heldout,false
+I0130,EN,Shfat seal / 95x110x7 mm / NBR / DIN 3760,MAT-0130,MAT-0130,heldout,false
+I0131,DE,FKM O-Ring 85x3 mm (ISO 3601); Ersatz benötigt,MAT-0131,MAT-0131,validation,false
+I0132,DE,Wellendichtring DIN 3760 - 100x115x7 mm - EPDM; Ersatz benötigt,MAT-0132,MAT-0132,validation,false
+I0133,DE,"90x3 mm, O-Ring, ISO 3601, NBR; lt. Angebot",MAT-0133,MAT-0133,heldout,true
+I0134,EN,"105x120x7 mm, Shaft seal, DIN 3760, FKM; replacement required",MAT-0134,MAT-0134,heldout,true
+I0135,DE,"95x3 mm, O-Ring, ISO 3601, EPDM",MAT-0135,MAT-0135,validation,false
+I0136,EN,Shaft seal / 110x125x7 mm / NBR / DIN 3760,MAT-0136,MAT-0136,heldout,false
+I0137,DE,FKM O-iRng 100x3 mm (ISO 3601); bitte einzeln verpacken,MAT-0137,MAT-0137,heldout,false
+I0138,EN,"115x130x7 mm, Shaft seal, DIN 3760, EPDM; replacement required",MAT-0138,MAT-0138,validation,false
+I0139,EN,"105x3 mm, O-ring gasket, ISO 3601, NBR; replacement required",MAT-0139,MAT-0139,validation,false
+I0140,EN,Shaft seal / 120x135x7 mm / FKM / DIN 3760,MAT-0140,MAT-0140,heldout,true
+I0141,EN,O-irng gasket ISO 3601 - 110x3 mm - EPDM,MAT-0141,MAT-0141,validation,false
+I0142,DE,"125x140x7 mm, Wellendichtring, DIN 3760, NBR; Ersatz benötigt",MAT-0142,MAT-0142,validation,true
+I0143,DE,O-Ring / 115x3 mm / FKM / ISO 3601; Ersatz benötigt,MAT-0143,MAT-0143,heldout,false
+I0144,EN,EPDM Shaft seal 130x145x7 mm (DIN 3760); pack separately,MAT-0144,MAT-0144,heldout,false
+I0145,EN,NBR O-ring gasket 120x3 mm (ISO 3601); per quotation,MAT-0145,MAT-0145,validation,false
+I0146,EN,FKM Shaft seal 135x150x7 mm (DIN 3760); per quotation,MAT-0146,MAT-0146,heldout,true
+I0147,EN,EPDM O-ring gasket 125x3 mm (ISO 3601); per quotation,MAT-0147,MAT-0147,validation,false
+I0148,EN,"140x155x7 mm, Shaft seal, DIN 3760, NBR; pack separately",MAT-0148,MAT-0148,heldout,false
+I0149,DE,O-Ring ISO 3601 - 130x3 mm - FKM; Ersatz benötigt,MAT-0149,MAT-0149,validation,false
+I0150,DE,"Elektromotor / 0,75 kW / Aluminium / 230 V B3 2-polig; lt. Angebot",MAT-0150,MAT-0150,heldout,false
+I0151,EN,Electric motor / 1.1 kW / Aluminium / 230 V B3 2-pole; per quotation,MAT-0151,MAT-0151,validation,false
+I0152,EN,"2.2 kW, Elec. motor, 230 V B3 2-pole, Aluminium; pack separately",MAT-0152,MAT-0152,validation,true
+I0153,DE,"3 kW, Elektromotor, 230 V B3 2-polig, Aluminium; Ersatz benötigt",MAT-0153,MAT-0153,heldout,false
+I0154,EN,Aluminium Electric motor 4 kW (230 V B3 2-pole),MAT-0154,MAT-0154,heldout,false
+I0155,EN,Aluminium Elec. motor 5.5 kW (230 V B3 2-pole),MAT-0155,MAT-0155,heldout,true
+I0156,EN,Aluminium Electric motor 7.5 kW (230 V B3 2-pole); per quotation,MAT-0156,MAT-0156,validation,false
+I0157,EN,Aluminium Electric motor 11 kW (230 V B3 2-pole),MAT-0157,MAT-0157,heldout,false
+I0158,DE,Aluminium Elektromotor 15 kW (230 V B3 2-polig),MAT-0158,MAT-0158,validation,false
+I0159,DE,Elektromotor 230 V B3 2-polig - 22 kW - Aluminium; lt. Angebot,MAT-0159,MAT-0159,heldout,false
+I0160,EN,Elcetric motor 400 V B3 4-pole - 0.75 kW - Aluminium; replacement required,MAT-0160,MAT-0160,heldout,false
+I0161,DE,"E-Motor / 1,1 kW / Aluminium / 400 V B3 4-polig; bitte einzeln verpacken",MAT-0161,MAT-0161,heldout,false
+I0162,DE,"E-Motor / 2,2 kW / Aluminium / 400 V B3 4-polig; Ersatz benötigt",MAT-0162,MAT-0162,validation,false
+I0163,DE,Elektromotor 400 V B3 4-polig - 3 kW - Aluminium,MAT-0163,MAT-0163,validation,true
+I0164,EN,"4 kW, Elec. motor, 400 V B3 4-pole, Aluminium; per quotation",MAT-0164,MAT-0164,validation,true
+I0165,EN,"5.5 kW, Electric motor, 400 V B3 4-pole, Aluminium",MAT-0165,MAT-0165,validation,false
+I0166,DE,"E-Motor 400 V B3 4-polig - 7,5 kW - Aluminium; bitte einzeln verpacken",MAT-0166,MAT-0166,validation,true
+I0167,EN,Aluminium Elec. motor 11 kW (400 V B3 4-pole); pack separately,MAT-0167,MAT-0167,validation,true
+I0168,DE,Elektromotor 400 V B3 4-polig - 15 kW - Aluminium; Ersatz benötigt,MAT-0168,MAT-0168,heldout,false
+I0169,DE,E-Motor 400 V B3 4-polig - 22 kW - Aluminium,MAT-0169,MAT-0169,heldout,true
+I0170,EN,Elec. motor / 0.75 kW / Aluminium / 400 V B5 4-pole; pack separately,MAT-0170,MAT-0170,validation,true
+I0171,EN,Elec. motor / 1.1 kW / Aluminium / 400 V B5 4-pole; per quotation,MAT-0171,MAT-0171,heldout,false
+I0172,DE,"2,2 kW, Elektromotor, 400 V B5 4-polig, Aluminium",MAT-0172,MAT-0172,validation,true
+I0173,EN,Aluminium Elcetric motor 3 kW (400 V B5 4-pole),MAT-0173,MAT-0173,validation,true
+I0174,DE,Aluminium Elektromotor 4 kW (400 V B5 4-polig); Ersatz benötigt,MAT-0174,MAT-0174,heldout,false
+I0175,DE,"Elektromotor / 5,5 kW / Aluminium / 400 V B5 4-polig; Ersatz benötigt",MAT-0175,MAT-0175,validation,true
+I0176,EN,Electric motor 400 V B5 4-pole - 7.5 kW - Aluminium; pack separately,MAT-0176,MAT-0176,validation,true
+I0177,DE,"11 kW, E-Motor, 400 V B5 4-polig, Aluminium; lt. Angebot",MAT-0177,MAT-0177,heldout,false
+I0178,EN,Aluminium Electric motor 15 kW (400 V B5 4-pole),MAT-0178,MAT-0178,heldout,false
+I0179,DE,"22 kW, Elektromotor, 400 V B5 4-polig, Aluminium",MAT-0179,MAT-0179,heldout,false
+I0180,DE,"0,75 kW, Elketromotor, 690 V B3 4-polig, Aluminium",MAT-0180,MAT-0180,validation,false
+I0181,EN,"1.1 kW, Elcetric motor, 690 V B3 4-pole, Aluminium; replacement required",MAT-0181,MAT-0181,heldout,false
+I0182,EN,"2.2 kW, Electric motor, 690 V B3 4-pole, Aluminium; replacement required",MAT-0182,MAT-0182,heldout,true
+I0183,DE,Aluminium E-Motor 3 kW (690 V B3 4-polig),MAT-0183,MAT-0183,heldout,false
+I0184,EN,Aluminium Electric motor 4 kW (690 V B3 4-pole); per quotation,MAT-0184,MAT-0184,validation,false
+I0185,DE,"5,5 kW, Elektromotor, 690 V B3 4-polig, Aluminium; bitte einzeln verpacken",MAT-0185,MAT-0185,heldout,false
+I0186,EN,Aluminium Electric motor 7.5 kW (690 V B3 4-pole),MAT-0186,MAT-0186,validation,false
+I0187,DE,Aluminium E-Motor 11 kW (690 V B3 4-polig); Ersatz benötigt,MAT-0187,MAT-0187,validation,true
+I0188,DE,Elketromotor 690 V B3 4-polig - 15 kW - Aluminium; Ersatz benötigt,MAT-0188,MAT-0188,validation,false
+I0189,EN,Elcetric motor 690 V B3 4-pole - 22 kW - Aluminium; replacement required,MAT-0189,MAT-0189,validation,false
+I0190,DE,"Aluminium E-Motor 0,75 kW (400 V B14 6-polig)",MAT-0190,MAT-0190,heldout,true
+I0191,EN,Aluminium Electric motor 1.1 kW (400 V B14 6-pole); per quotation,MAT-0191,MAT-0191,heldout,true
+I0192,EN,Aluminium Electric motor 2.2 kW (400 V B14 6-pole); per quotation,MAT-0192,MAT-0192,heldout,false
+I0193,DE,Aluminium Elketromotor 3 kW (400 V B14 6-polig),MAT-0193,MAT-0193,heldout,true
+I0194,DE,"4 kW, E-Motor, 400 V B14 6-polig, Aluminium; Ersatz benötigt",MAT-0194,MAT-0194,validation,false
+I0195,DE,"5,5 kW, Elektromotor, 400 V B14 6-polig, Aluminium; bitte einzeln verpacken",MAT-0195,MAT-0195,validation,false
+I0196,DE,"Aluminium E-Motor 7,5 kW (400 V B14 6-polig); lt. Angebot",MAT-0196,MAT-0196,validation,true
+I0197,DE,Elektromotor 400 V B14 6-polig - 11 kW - Aluminium,MAT-0197,MAT-0197,heldout,false
+I0198,EN,"15 kW, Electric motor, 400 V B14 6-pole, Aluminium; per quotation",MAT-0198,MAT-0198,heldout,false
+I0199,EN,Aluminium Elec. motor 22 kW (400 V B14 6-pole); replacement required,MAT-0199,MAT-0199,validation,false
+I0200,EN,Ball valve PN10 - DN15 - Brass; replacement required,MAT-0200,MAT-0200,validation,true
+I0201,EN,"DN20, Gate valve, PN10, Cast iron; pack separately",MAT-0201,MAT-0201,heldout,false
+I0202,DE,Messing Kueglhahn DN25 (PN10); bitte einzeln verpacken,MAT-0202,MAT-0202,heldout,true
+I0203,DE,Grauguss Abpserrschieber DN32 (PN10); Ersatz benötigt,MAT-0203,MAT-0203,heldout,false
+I0204,EN,Ball valve PN10 - DN40 - Brass; per quotation,MAT-0204,MAT-0204,validation,false
+I0205,DE,Absperrschieber / DN50 / Grauguss / PN10,MAT-0205,MAT-0205,heldout,true
+I0206,EN,"DN65, Ball valve, PN10, Brass",MAT-0206,MAT-0206,heldout,true
+I0207,DE,Grauguss Absperrschieber DN80 (PN10); lt. Angebot,MAT-0207,MAT-0207,validation,false
+I0208,DE,"DN100, Kugelhahn, PN10, Messing; Ersatz benötigt",MAT-0208,MAT-0208,validation,true
+I0209,DE,Absperrschieber PN10 - DN150 - Grauguss; bitte einzeln verpacken,MAT-0209,MAT-0209,heldout,false
+I0210,EN,"DN15, Ball valve, PN16, Brass; per quotation",MAT-0210,MAT-0210,validation,false
+I0211,EN,Gate valve PN16 - DN20 - Cast iron; pack separately,MAT-0211,MAT-0211,validation,false
+I0212,EN,Ball valve PN16 - DN25 - Brass; per quotation,MAT-0212,MAT-0212,validation,true
+I0213,DE,Absperrschieber / DN32 / Grauguss / PN16,MAT-0213,MAT-0213,validation,false
+I0214,DE,"DN40, Kugelhahn, PN16, Messing",MAT-0214,MAT-0214,validation,true
+I0215,EN,Gate valve / DN50 / Cast iron / PN16; per quotation,MAT-0215,MAT-0215,heldout,true
+I0216,DE,"DN65, Kugelhahn, PN16, Messing; bitte einzeln verpacken",MAT-0216,MAT-0216,validation,false
+I0217,DE,Abpserrschieber PN16 - DN80 - Grauguss,MAT-0217,MAT-0217,validation,true
+I0218,DE,Kueglhahn / DN100 / Messing / PN16; Ersatz benötigt,MAT-0218,MAT-0218,heldout,false
+I0219,DE,Abpserrschieber / DN150 / Grauguss / PN16; Ersatz benötigt,MAT-0219,MAT-0219,heldout,false
+I0220,DE,Kugelhahn / DN15 / Messing / PN25,MAT-0220,MAT-0220,heldout,true
+I0221,EN,Cast iron Gate valve DN20 (PN25); pack separately,MAT-0221,MAT-0221,validation,true
+I0222,DE,"DN25, Kueglhahn, PN25, Messing; Ersatz benötigt",MAT-0222,MAT-0222,validation,false
+I0223,EN,Gate valve PN25 - DN32 - Cast iron; pack separately,MAT-0223,MAT-0223,heldout,false
+I0224,DE,Kugelhahn / DN40 / Messing / PN25; Ersatz benötigt,MAT-0224,MAT-0224,validation,false
+I0225,EN,Gate valve / DN50 / Cast iron / PN25; pack separately,MAT-0225,MAT-0225,heldout,false
+I0226,DE,Messing Kueglhahn DN65 (PN25); Ersatz benötigt,MAT-0226,MAT-0226,heldout,true
+I0227,DE,"DN80, Abpserrschieber, PN25, Grauguss",MAT-0227,MAT-0227,validation,false
+I0228,EN,Ball valve / DN100 / Brass / PN25; replacement required,MAT-0228,MAT-0228,validation,false
+I0229,DE,Grauguss Abpserrschieber DN150 (PN25),MAT-0229,MAT-0229,heldout,true
+I0230,DE,Kugelhahn / DN15 / Messing / PN40; bitte einzeln verpacken,MAT-0230,MAT-0230,validation,false
+I0231,DE,Absperrschieber PN40 - DN20 - Grauguss; Ersatz benötigt,MAT-0231,MAT-0231,heldout,false
+I0232,DE,Kugelhahn / DN25 / Messing / PN40; bitte einzeln verpacken,MAT-0232,MAT-0232,validation,true
+I0233,DE,Absperrschieber PN40 - DN32 - Grauguss; bitte einzeln verpacken,MAT-0233,MAT-0233,heldout,false
+I0234,DE,"DN40, Kugelhahn, PN40, Messing",MAT-0234,MAT-0234,validation,false
+I0235,DE,Grauguss Absperrschieber DN50 (PN40); bitte einzeln verpacken,MAT-0235,MAT-0235,heldout,true
+I0236,DE,Kugelhahn / DN65 / Messing / PN40; Ersatz benötigt,MAT-0236,MAT-0236,validation,false
+I0237,DE,Abpserrschieber / DN80 / Grauguss / PN40,MAT-0237,MAT-0237,validation,false
+I0238,DE,Kugelhahn / DN100 / Messing / PN40; lt. Angebot,MAT-0238,MAT-0238,heldout,true
+I0239,DE,Grauguss Absperrschieber DN150 (PN40),MAT-0239,MAT-0239,validation,false
+I0240,EN,Brass Ball valve DN15 (PN63); pack separately,MAT-0240,MAT-0240,validation,false
+I0241,EN,Cast iron Gate valve DN20 (PN63),MAT-0241,MAT-0241,heldout,false
+I0242,DE,Kugelhahn PN63 - DN25 - Messing; lt. Angebot,MAT-0242,MAT-0242,heldout,false
+I0243,DE,Abpserrschieber PN63 - DN32 - Grauguss; lt. Angebot,MAT-0243,MAT-0243,heldout,false
+I0244,DE,Messing Kugelhahn DN40 (PN63); lt. Angebot,MAT-0244,MAT-0244,validation,true
+I0245,DE,"DN50, Absperrschieber, PN63, Grauguss; Ersatz benötigt",MAT-0245,MAT-0245,validation,false
+I0246,DE,Messing Kugelhahn DN65 (PN63); bitte einzeln verpacken,MAT-0246,MAT-0246,validation,false
+I0247,DE,Absperrschieber / DN80 / Grauguss / PN63; Ersatz benötigt,MAT-0247,MAT-0247,validation,true
+I0248,DE,Kugelhahn / DN100 / Messing / PN63; lt. Angebot,MAT-0248,MAT-0248,validation,false
+I0249,EN,"DN150, Gaet valve, PN63, Cast iron",MAT-0249,MAT-0249,heldout,false
+I0250,EN,"Seamless pipe / DN15 / Stainless steel / 2.0 mm wall, L=6000 mm",MAT-0250,MAT-0250,heldout,false
+I0251,DE,"Geschweißtes Rohr 2.0 mm Wand, L=6000 mm - DN20 - Kohlenstoffstahl",MAT-0251,MAT-0251,heldout,false
+I0252,EN,"DN25, Seamless pipe, 2.0 mm wall, L=6000 mm, Stainless steel; pack separately",MAT-0252,MAT-0252,validation,false
+I0253,EN,"Carbon steel Wedled pipe DN32 (2.0 mm wall, L=6000 mm); replacement required",MAT-0253,MAT-0253,heldout,false
+I0254,DE,"DN40, Nathloses Rohr, 2.0 mm Wand, L=6000 mm, Edelstahl; bitte einzeln verpacken",MAT-0254,MAT-0254,heldout,false
+I0255,DE,"DN50, Gecshweißtes Rohr, 2.0 mm Wand, L=6000 mm, Kohlenstoffstahl; lt. Angebot",MAT-0255,MAT-0255,validation,false
+I0256,DE,"Nahtloses Rohr 2.0 mm Wand, L=6000 mm - DN65 - Edelstahl; Ersatz benötigt",MAT-0256,MAT-0256,validation,true
+I0257,DE,"Geschweisstes Rohr / DN80 / Kohlenstoffstahl / 2.0 mm Wand, L=6000 mm",MAT-0257,MAT-0257,heldout,false
+I0258,DE,"Nahtloses Rohr / DN100 / Edelstahl / 2.0 mm Wand, L=6000 mm",MAT-0258,MAT-0258,heldout,false
+I0259,EN,"Welded pipe 2.0 mm wall, L=6000 mm - DN150 - Carbon steel; replacement required",MAT-0259,MAT-0259,heldout,false
+I0260,DE,"Nahtloses Rohr / DN15 / Edelstahl / 2.6 mm Wand, L=6000 mm; lt. Angebot",MAT-0260,MAT-0260,validation,false
+I0261,DE,"Geschweißtes Rohr / DN20 / Kohlenstoffstahl / 2.6 mm Wand, L=6000 mm",MAT-0261,MAT-0261,heldout,false
+I0262,DE,"Edelstahl Nathloses Rohr DN25 (2.6 mm Wand, L=6000 mm); lt. Angebot",MAT-0262,MAT-0262,validation,true
+I0263,DE,"DN32, Geschweißtes Rohr, 2.6 mm Wand, L=6000 mm, Kohlenstoffstahl; bitte einzeln verpacken",MAT-0263,MAT-0263,heldout,false
+I0264,EN,"DN40, Semaless pipe, 2.6 mm wall, L=6000 mm, Stainless steel; per quotation",MAT-0264,MAT-0264,validation,false
+I0265,DE,"Kohlenstoffstahl Geschweisstes Rohr DN50 (2.6 mm Wand, L=6000 mm); bitte einzeln verpacken",MAT-0265,MAT-0265,validation,true
+I0266,DE,"Nahtloses Rohr 2.6 mm Wand, L=6000 mm - DN65 - Edelstahl; Ersatz benötigt",MAT-0266,MAT-0266,heldout,false
+I0267,DE,"Geschweisstes Rohr / DN80 / Kohlenstoffstahl / 2.6 mm Wand, L=6000 mm; bitte einzeln verpacken",MAT-0267,MAT-0267,heldout,false
+I0268,EN,"Semaless pipe / DN100 / Stainless steel / 2.6 mm wall, L=6000 mm; replacement required",MAT-0268,MAT-0268,heldout,false
+I0269,DE,"Kohlenstoffstahl Gecshweißtes Rohr DN150 (2.6 mm Wand, L=6000 mm); bitte einzeln verpacken",MAT-0269,MAT-0269,validation,false
+I0270,DE,"Nahtloses Rohr / DN15 / Edelstahl / 3.2 mm Wand, L=6000 mm; Ersatz benötigt",MAT-0270,MAT-0270,validation,false
+I0271,DE,"Geschweisstes Rohr 3.2 mm Wand, L=6000 mm - DN20 - Kohlenstoffstahl; Ersatz benötigt",MAT-0271,MAT-0271,validation,true
+I0272,EN,"Stainless steel Seamless pipe DN25 (3.2 mm wall, L=6000 mm)",MAT-0272,MAT-0272,validation,true
+I0273,EN,"Wedled pipe 3.2 mm wall, L=6000 mm - DN32 - Carbon steel; replacement required",MAT-0273,MAT-0273,heldout,false
+I0274,EN,"DN40, Seamless pipe, 3.2 mm wall, L=6000 mm, Stainless steel; replacement required",MAT-0274,MAT-0274,heldout,false
+I0275,EN,"Welded pipe / DN50 / Carbon steel / 3.2 mm wall, L=6000 mm; replacement required",MAT-0275,MAT-0275,validation,true
+I0276,DE,"Edelstahl Nahtloses Rohr DN65 (3.2 mm Wand, L=6000 mm); Ersatz benötigt",MAT-0276,MAT-0276,validation,false
+I0277,EN,"Welded pipe / DN80 / Carbon steel / 3.2 mm wall, L=6000 mm; pack separately",MAT-0277,MAT-0277,validation,false
+I0278,EN,"Stainless steel Seamless pipe DN100 (3.2 mm wall, L=6000 mm); per quotation",MAT-0278,MAT-0278,heldout,true
+I0279,DE,"DN150, Geschweisstes Rohr, 3.2 mm Wand, L=6000 mm, Kohlenstoffstahl; bitte einzeln verpacken",MAT-0279,MAT-0279,validation,false
+I0280,EN,"Semaless pipe 4.0 mm wall, L=6000 mm - DN15 - Stainless steel; replacement required",MAT-0280,MAT-0280,heldout,false
+I0281,DE,"Kohlenstoffstahl Geschweißtes Rohr DN20 (4.0 mm Wand, L=6000 mm); Ersatz benötigt",MAT-0281,MAT-0281,heldout,false
+I0282,DE,"Nahtloses Rohr 4.0 mm Wand, L=6000 mm - DN25 - Edelstahl; Ersatz benötigt",MAT-0282,MAT-0282,heldout,false
+I0283,EN,"Carbon steel Wedled pipe DN32 (4.0 mm wall, L=6000 mm); per quotation",MAT-0283,MAT-0283,heldout,false
+I0284,EN,"Seamless pipe 4.0 mm wall, L=6000 mm - DN40 - Stainless steel",MAT-0284,MAT-0284,validation,true
+I0285,EN,"Carbon steel Welded pipe DN50 (4.0 mm wall, L=6000 mm); replacement required",MAT-0285,MAT-0285,heldout,false
+I0286,EN,"Semaless pipe / DN65 / Stainless steel / 4.0 mm wall, L=6000 mm; per quotation",MAT-0286,MAT-0286,validation,false
+I0287,DE,"Geschweißtes Rohr / DN80 / Kohlenstoffstahl / 4.0 mm Wand, L=6000 mm; Ersatz benötigt",MAT-0287,MAT-0287,validation,false
+I0288,DE,"Nahtloses Rohr 4.0 mm Wand, L=6000 mm - DN100 - Edelstahl; bitte einzeln verpacken",MAT-0288,MAT-0288,validation,false
+I0289,EN,"Carbon steel Welded pipe DN150 (4.0 mm wall, L=6000 mm); replacement required",MAT-0289,MAT-0289,heldout,false
+I0290,DE,"Nahtloses Rohr 5.0 mm Wand, L=6000 mm - DN15 - Edelstahl",MAT-0290,MAT-0290,validation,false
+I0291,DE,"DN20, Gecshweißtes Rohr, 5.0 mm Wand, L=6000 mm, Kohlenstoffstahl; Ersatz benötigt",MAT-0291,MAT-0291,validation,false
+I0292,EN,"Seamless pipe 5.0 mm wall, L=6000 mm - DN25 - Stainless steel",MAT-0292,MAT-0292,heldout,false
+I0293,DE,"Geschweisstes Rohr 5.0 mm Wand, L=6000 mm - DN32 - Kohlenstoffstahl",MAT-0293,MAT-0293,heldout,false
+I0294,EN,"DN40, Seamless pipe, 5.0 mm wall, L=6000 mm, Stainless steel; per quotation",MAT-0294,MAT-0294,validation,false
+I0295,DE,"Kohlenstoffstahl Gecshweißtes Rohr DN50 (5.0 mm Wand, L=6000 mm); lt. Angebot",MAT-0295,MAT-0295,validation,true
+I0296,EN,"DN65, Seamless pipe, 5.0 mm wall, L=6000 mm, Stainless steel; replacement required",MAT-0296,MAT-0296,heldout,true
+I0297,EN,"Welded pipe / DN80 / Carbon steel / 5.0 mm wall, L=6000 mm; per quotation",MAT-0297,MAT-0297,heldout,false
+I0298,DE,"Nathloses Rohr / DN100 / Edelstahl / 5.0 mm Wand, L=6000 mm; bitte einzeln verpacken",MAT-0298,MAT-0298,heldout,true
+I0299,DE,"Geschweisstes Rohr 5.0 mm Wand, L=6000 mm - DN150 - Kohlenstoffstahl; Ersatz benötigt",MAT-0299,MAT-0299,validation,false
+I0300,EN,Shfat seal DIN 3760 - 105x120x7 mm - FKM; per quotation,MAT-0134,MAT-0134,heldout,true
+I0301,DE,"Nahtloses Rohr / DN100 / Edelstahl / 2.6 mm Wand, L=6000 mm; bitte einzeln verpacken",MAT-0268,MAT-0268,heldout,true
+I0302,EN,"65x80x7 mm, Shaft seal, DIN 3760, NBR",MAT-0118,MAT-0118,validation,false
+I0303,EN,O-ring gasket ISO 3601 - 20x3 mm - EPDM; per quotation,MAT-0105,MAT-0105,heldout,false
+I0304,EN,Gate valve PN63 - DN50 - Cast iron,MAT-0245,MAT-0245,validation,true
+I0305,DE,"Elketromotor / 5,5 kW / Aluminium / 230 V B3 2-polig; lt. Angebot",MAT-0155,MAT-0155,heldout,false
+I0306,DE,Kugelhahn PN10 - DN100 - Messing; lt. Angebot,MAT-0208,MAT-0208,validation,true
+I0307,EN,Gate valve PN25 - DN80 - Cast iron; per quotation,MAT-0227,MAT-0227,validation,true
+I0308,EN,Shfat seal DIN 3760 - 85x100x7 mm - EPDM; per quotation,MAT-0126,MAT-0126,heldout,false
+I0309,DE,Hohcdruckpumpe PN40 X1 - DN65 - Edelstahl; Ersatz benötigt,MAT-0047,MAT-0047,heldout,false
+I0310,EN,Elec. motor 400 V B5 4-pole - 1.1 kW - Aluminium; replacement required,MAT-0171,MAT-0171,heldout,false
+I0311,EN,Gate valve PN40 - DN50 - Cast iron; per quotation,MAT-0235,MAT-0235,heldout,false
+I0312,EN,"6306-C3, Bearing, DIN 625, Bearing steel; per quotation",MAT-0098,MAT-0098,heldout,true
+I0313,EN,Gaet valve / DN150 / Cast iron / PN25,MAT-0229,MAT-0229,heldout,false
+I0314,DE,Elektromotor / 4 kW / Aluminium / 230 V B3 2-polig; bitte einzeln verpacken,MAT-0154,MAT-0154,heldout,true
+I0315,DE,Elketromotor 400 V B3 4-polig - 11 kW - Aluminium; Ersatz benötigt,MAT-0167,MAT-0167,validation,false
+I0316,DE,Absperrschieber PN10 - DN20 - Grauguss; Ersatz benötigt,MAT-0201,MAT-0201,heldout,false
+I0317,EN,O-ring gasket / 100x3 mm / FKM / ISO 3601; per quotation,MAT-0137,MAT-0137,heldout,true
+I0318,EN,"DN50, High-pressure pump, PN40 X1, Stainless steel; per quotation",MAT-0043,MAT-0043,validation,false
+I0319,EN,"DN100, Semaless pipe, 2.6 mm wall, L=6000 mm, Stainless steel; per quotation",MAT-0268,MAT-0268,heldout,false
+I0320,DE,"DN32, Geschweisstes Rohr, 2.6 mm Wand, L=6000 mm, Kohlenstoffstahl; lt. Angebot",MAT-0263,MAT-0263,heldout,false
+I0321,DE,Edelstahl Industriepumpe DN65 (PN16 S1); Ersatz benötigt,MAT-0014,MAT-0014,heldout,false
+I0322,EN,"DN100, Seamless pipe, 3.2 mm wall, L=6000 mm, Stainless steel",MAT-0278,MAT-0278,heldout,true
+I0323,EN,Elec. motor / 0.75 kW / Aluminium / 400 V B5 4-pole; per quotation,MAT-0170,MAT-0170,validation,true
+I0324,EN,Water pump / DN100 / Cast iron / PN16 S1,MAT-0021,MAT-0021,validation,false
+I0325,EN,"DN125, Water pump, PN16 S1, Cast iron; per quotation",MAT-0025,MAT-0025,validation,false
+I0326,EN,"0.75 kW, Electric motor, 690 V B3 4-pole, Aluminium",MAT-0180,MAT-0180,validation,false
+I0327,DE,Wellendichtring DIN 3760 - 20x35x7 mm - NBR; bitte einzeln verpacken,MAT-0100,MAT-0100,validation,true
+I0328,DE,"6003-C3, Rillenkugellager, DIN 625, Wälzlagerstahl; lt. Angebot",MAT-0078,MAT-0078,validation,false
+I0329,DE,"Gecshweißtes Rohr / DN20 / Kohlenstoffstahl / 5.0 mm Wand, L=6000 mm; lt. Angebot",MAT-0291,MAT-0291,validation,false
+I0330,EN,Bearing DIN 625 - 6209-C3 - Bearing steel; replacement required,MAT-0091,MAT-0091,validation,false
+I0331,EN,"Welded pipe 2.0 mm wall, L=6000 mm - DN50 - Carbon steel; per quotation",MAT-0255,MAT-0255,validation,false
+I0332,EN,"Carbon steel Welded pipe DN80 (5.0 mm wall, L=6000 mm)",MAT-0297,MAT-0297,heldout,false
+I0333,EN,Bearing DIN 625 - 6204-2RS - Bearing steel,MAT-0061,MAT-0061,heldout,false
+I0334,DE,"DN50, Wasserpumpe, PN16 X1, Edelstahl; bitte einzeln verpacken",MAT-0041,MAT-0041,validation,false
+I0335,DE,Wellendichtring / 95x110x7 mm / NBR / DIN 3760; lt. Angebot,MAT-0130,MAT-0130,heldout,true
+I0336,EN,Bearing steel Beraing 6307-C3 (DIN 625); pack separately,MAT-0099,MAT-0099,validation,false
+I0337,DE,Rillenlager / 6209-2RS / Wälzlagerstahl / DIN 625; bitte einzeln verpacken,MAT-0066,MAT-0066,validation,false
+I0338,EN,"Stainless steel Seamless pipe DN65 (3.2 mm wall, L=6000 mm); pack separately",MAT-0276,MAT-0276,validation,false
+I0339,DE,"Nathloses Rohr 3.2 mm Wand, L=6000 mm - DN100 - Edelstahl; lt. Angebot",MAT-0278,MAT-0278,heldout,false
+I0340,DE,"Elektromotor 230 V B3 2-polig - 0,75 kW - Aluminium; bitte einzeln verpacken",MAT-0150,MAT-0150,heldout,false
+I0341,EN,"DN80, Welded pipe, 2.6 mm wall, L=6000 mm, Carbon steel",MAT-0267,MAT-0267,heldout,false
+I0342,EN,"Welded pipe 2.6 mm wall, L=6000 mm - DN50 - Carbon steel; replacement required",MAT-0265,MAT-0265,validation,false
+I0343,DE,Kugelhahn PN16 - DN25 - Messing,MAT-0212,MAT-0212,validation,false
+I0344,EN,Ball valve PN16 - DN25 - Brass,MAT-0212,MAT-0212,validation,true
+I0345,EN,Brass Ball valve DN40 (PN40),MAT-0234,MAT-0234,validation,false
+I0346,EN,Industrial pump / DN65 / Stainless steel / PN16 X1; per quotation,MAT-0046,MAT-0046,validation,false
+I0347,EN,"DN100, Process pump, PN16 S1, Cast iron; pack separately",MAT-0020,MAT-0020,validation,true
+I0348,EN,Bearing steel Bearing 6000-C3 (DIN 625); replacement required,MAT-0075,MAT-0075,validation,false
+I0349,DE,NBR O-Ring 120x3 mm (ISO 3601); lt. Angebot,MAT-0145,MAT-0145,validation,true
+I0350,DE,"Kohlenstoffstahl Geschweißtes Rohr DN80 (2.6 mm Wand, L=6000 mm); lt. Angebot",MAT-0267,MAT-0267,heldout,false
+I0351,DE,"Geschweißtes Rohr / DN32 / Kohlenstoffstahl / 3.2 mm Wand, L=6000 mm; bitte einzeln verpacken",MAT-0273,MAT-0273,heldout,false
+I0352,DE,"DN125, Wasserpumpe, PN16 S1, Grauguss",MAT-0025,MAT-0025,validation,true
+I0353,EN,Cast iron Water pump DN32 (PN16 S1); replacement required,MAT-0001,MAT-0001,validation,false
+I0354,EN,Gate valve / DN150 / Cast iron / PN16; pack separately,MAT-0219,MAT-0219,heldout,false
+I0355,DE,O-iRng ISO 3601 - 55x3 mm - FKM; bitte einzeln verpacken,MAT-0119,MAT-0119,validation,false
+I0356,EN,"6001-C3, Bearing, DIN 625, Bearing steel; per quotation",MAT-0076,MAT-0076,heldout,false
+I0357,DE,Edelstahl Hohcdruckpumpe DN65 (PN40 X1); bitte einzeln verpacken,MAT-0047,MAT-0047,heldout,false
+I0358,EN,Cast iron Gate valve DN20 (PN63),MAT-0241,MAT-0241,heldout,false
+I0359,EN,Cast iron Process pump DN40 (PN16 S1),MAT-0004,MAT-0004,validation,false
+I0360,DE,Wälzlagerstahl Rillenlager 6305-C3 (DIN 625); lt. Angebot,MAT-0097,MAT-0097,heldout,true
+I0361,EN,Beraing / 6301-C3 / Bearing steel / DIN 625,MAT-0093,MAT-0093,validation,false
+I0362,EN,"6203-C3, Bearing, DIN 625, Bearing steel; replacement required",MAT-0085,MAT-0085,heldout,false
+I0363,EN,"DN40, Ball valve, PN40, Brass; pack separately",MAT-0234,MAT-0234,validation,false
+I0364,EN,"DN40, Ball valve, PN40, Brass; pack separately",MAT-0234,MAT-0234,validation,false
+I0365,DE,Industriepumpe PN16 X1 - DN40 - Edelstahl; Ersatz benötigt,MAT-0038,MAT-0038,validation,false
+I0366,EN,Industrial pump / DN32 / Stainless steel / PN16 X1; per quotation,MAT-0034,MAT-0034,heldout,false
+I0367,EN,Inudstrial pump / DN32 / Stainless steel / PN16 X1; per quotation,MAT-0034,MAT-0034,heldout,false
+I0368,DE,Prozesspumpe PN16 S1 - DN32 - Grauguss; bitte einzeln verpacken,MAT-0000,MAT-0000,heldout,false
+I0369,EN,"DN150, Welded pipe, 3.2 mm wall, L=6000 mm, Carbon steel; per quotation",MAT-0279,MAT-0279,validation,false
+I0370,DE,Wälzlagerstahl Rillenkugellager 6200-2RS (DIN 625),MAT-0057,MAT-0057,validation,false
+I0371,EN,Bearing steel Bearing 6210-2RS (DIN 625),MAT-0067,MAT-0067,heldout,false
+I0372,EN,Electric motor / 3 kW / Aluminium / 690 V B3 4-pole; replacement required,MAT-0183,MAT-0183,heldout,false
+I0373,DE,Przoesspumpe / DN80 / Grauguss / PN16 S1,MAT-0016,MAT-0016,heldout,true
+I0374,DE,O-iRng / 30x3 mm / NBR / ISO 3601,MAT-0109,MAT-0109,validation,true
+I0375,DE,"Aluminium Elketromotor 5,5 kW (400 V B14 6-polig)",MAT-0195,MAT-0195,validation,false
+I0376,DE,"Nahtloses Rohr 2.6 mm Wand, L=6000 mm - DN25 - Edelstahl",MAT-0262,MAT-0262,validation,true
+I0377,DE,Rillenkugellager DIN 625 - 6207-C3 - Wälzlagerstahl; lt. Angebot,MAT-0089,MAT-0089,validation,false
+I0378,EN,"DN100, Inudstrial pump, PN16 S1, Stainless steel; replacement required",MAT-0022,MAT-0022,heldout,false
+I0379,DE,"DN65, Inudstriepumpe, PN16 X1, Edelstahl; Ersatz benötigt",MAT-0046,MAT-0046,validation,true
+I0380,DE,Rillenkugellager / 6305-2RS / Wälzlagerstahl / DIN 625; bitte einzeln verpacken,MAT-0072,MAT-0072,heldout,false
+I0381,DE,Wälzlagerstahl Rillenkugellager 6307-C3 (DIN 625); lt. Angebot,MAT-0099,MAT-0099,validation,false
+I0382,EN,Bearing steel Bearing 6001-2RS (DIN 625),MAT-0051,MAT-0051,heldout,false
+I0383,DE,Prozesspumpe PN16 S1 - DN32 - Grauguss; Ersatz benötigt,MAT-0000,MAT-0000,heldout,false
+I0384,DE,EPDM Wellendichtring 85x100x7 mm (DIN 3760); Ersatz benötigt,MAT-0126,MAT-0126,heldout,false
+I0385,DE,Rillenkugellager DIN 625 - 6002-2RS - Wälzlagerstahl,MAT-0052,MAT-0052,validation,true
+I0386,DE,O-Ring / 85x3 mm / FKM / ISO 3601,MAT-0131,MAT-0131,validation,false
+I0387,DE,"5,5 kW, Elektromotor, 400 V B5 4-polig, Aluminium",MAT-0175,MAT-0175,validation,true
+I0388,EN,"Seamless pipe / DN100 / Stainless steel / 2.0 mm wall, L=6000 mm; per quotation",MAT-0258,MAT-0258,heldout,false
+I0389,DE,Wellendichtring DIN 3760 - 55x70x7 mm - EPDM; bitte einzeln verpacken,MAT-0114,MAT-0114,validation,false
+I0390,DE,"6006-2RS, Rillenkugellager, DIN 625, Wälzlagerstahl; lt. Angebot",MAT-0056,MAT-0056,heldout,false
+I0391,DE,Messing Kugelhahn DN65 (PN16); lt. Angebot,MAT-0216,MAT-0216,validation,false
+I0392,DE,"DN80, Hochdruckpumpe, PN40 S1, Edelstahl; Ersatz benötigt",MAT-0019,MAT-0019,heldout,true
+I0393,EN,"6203-2RS, Bearing, DIN 625, Bearing steel",MAT-0060,MAT-0060,validation,false
+I0394,EN,Shfat seal / 25x40x7 mm / EPDM / DIN 3760; pack separately,MAT-0102,MAT-0102,heldout,false
+I0395,EN,"DN80, Industrial pump, PN16 S1, Stainless steel; replacement required",MAT-0018,MAT-0018,validation,false
+I0396,EN,Cast iron Gate valve DN150 (PN25); per quotation,MAT-0229,MAT-0229,heldout,false
+I0397,DE,Prozesspumpe PN16 S1 - DN50 - Grauguss; bitte einzeln verpacken,MAT-0008,MAT-0008,heldout,false
+I0398,DE,Edelstahl Hochdruckpumpe DN125 (PN40 S1); Ersatz benötigt,MAT-0027,MAT-0027,heldout,false
+I0399,EN,"DN40, Seamless pipe, 3.2 mm wall, L=6000 mm, Stainless steel; per quotation",MAT-0274,MAT-0274,heldout,false
+I0400,DE,"DN32, Industriepumpe, PN16 X1, Edelstahl; lt. Angebot",MAT-0034,MAT-0034,heldout,true
+I0401,EN,Electric motor / 2.2 kW / Aluminium / 690 V B3 4-pole; pack separately,MAT-0182,MAT-0182,heldout,true
+I0402,EN,"DN20, Welded pipe, 2.6 mm wall, L=6000 mm, Carbon steel; per quotation",MAT-0261,MAT-0261,heldout,false
+I0403,DE,Aluminium E-Motor 3 kW (400 V B5 4-polig),MAT-0173,MAT-0173,validation,false
+I0404,EN,O-irng gasket ISO 3601 - 40x3 mm - FKM; per quotation,MAT-0113,MAT-0113,heldout,true
+I0405,DE,"1,1 kW, E-Motor, 690 V B3 4-polig, Aluminium; lt. Angebot",MAT-0181,MAT-0181,heldout,true
+I0406,EN,Shaft seal DIN 3760 - 130x145x7 mm - EPDM; replacement required,MAT-0144,MAT-0144,heldout,false
+I0407,DE,"Gecshweißtes Rohr 5.0 mm Wand, L=6000 mm - DN32 - Kohlenstoffstahl; Ersatz benötigt",MAT-0293,MAT-0293,heldout,false
+I0408,DE,"Kohlenstoffstahl Gecshweißtes Rohr DN80 (2.6 mm Wand, L=6000 mm); lt. Angebot",MAT-0267,MAT-0267,heldout,false
+I0409,DE,"Edelstahl Nahtloses Rohr DN25 (2.6 mm Wand, L=6000 mm)",MAT-0262,MAT-0262,validation,true
+I0410,DE,"Edelstahl Nahtloses Rohr DN100 (4.0 mm Wand, L=6000 mm); lt. Angebot",MAT-0288,MAT-0288,validation,false
+I0411,DE,Wälzlagerstahl Rillenkugellager 6207-2RS (DIN 625); lt. Angebot,MAT-0064,MAT-0064,validation,true
+I0412,EN,Aluminium Electric motor 7.5 kW (690 V B3 4-pole); pack separately,MAT-0186,MAT-0186,validation,false
+I0413,EN,Gate valve PN16 - DN50 - Cast iron; pack separately,MAT-0215,MAT-0215,heldout,true
+I0414,EN,Bearing DIN 625 - 6208-C3 - Bearing steel; pack separately,MAT-0090,MAT-0090,heldout,false
+I0415,DE,"DN150, Absperrschieber, PN25, Grauguss; lt. Angebot",MAT-0229,MAT-0229,heldout,true
+I0416,DE,O-Ring / 60x3 mm / NBR / ISO 3601; bitte einzeln verpacken,MAT-0121,MAT-0121,validation,true
+I0417,DE,"Kohlenstoffstahl Gecshweißtes Rohr DN32 (3.2 mm Wand, L=6000 mm); bitte einzeln verpacken",MAT-0273,MAT-0273,heldout,false
+I0418,DE,"22 kW, Elketromotor, 400 V B14 6-polig, Aluminium; Ersatz benötigt",MAT-0199,MAT-0199,validation,true
+I0419,EN,Electric motor / 7.5 kW / Aluminium / 400 V B3 4-pole; per quotation,MAT-0166,MAT-0166,validation,false
+I0420,EN,Elcetric motor 230 V B3 2-pole - 0.75 kW - Aluminium,MAT-0150,MAT-0150,heldout,false
+I0421,DE,"DN32, Absperrschieber, PN25, Grauguss",MAT-0223,MAT-0223,heldout,true
+I0422,EN,Bearing / 6301-2RS / Bearing steel / DIN 625,MAT-0068,MAT-0068,heldout,true
+I0423,DE,Rillenlager / 6203-C3 / Wälzlagerstahl / DIN 625,MAT-0085,MAT-0085,heldout,true
+I0424,DE,EPDM O-iRng 110x3 mm (ISO 3601); Ersatz benötigt,MAT-0141,MAT-0141,validation,false
+I0425,DE,Rillenkugellager / 6306-C3 / Wälzlagerstahl / DIN 625; bitte einzeln verpacken,MAT-0098,MAT-0098,heldout,false
+I0426,EN,"115x130x7 mm, Shfat seal, DIN 3760, EPDM",MAT-0138,MAT-0138,validation,false
+I0427,DE,"DN32, Abpserrschieber, PN10, Grauguss",MAT-0203,MAT-0203,heldout,false
+I0428,EN,Electric motor 230 V B3 2-pole - 1.1 kW - Aluminium; replacement required,MAT-0151,MAT-0151,validation,false
+I0429,DE,"Elketromotor / 7,5 kW / Aluminium / 230 V B3 2-polig; bitte einzeln verpacken",MAT-0156,MAT-0156,validation,false
+I0430,DE,"Geschweißtes Rohr 3.2 mm Wand, L=6000 mm - DN150 - Kohlenstoffstahl; Ersatz benötigt",MAT-0279,MAT-0279,validation,false
+I0431,EN,FKM O-ring gasket 25x3 mm (ISO 3601); pack separately,MAT-0107,MAT-0107,heldout,true
+I0432,DE,"Elektromotor / 5,5 kW / Aluminium / 230 V B3 2-polig",MAT-0155,MAT-0155,heldout,false
+I0433,EN,"DN15, Semaless pipe, 3.2 mm wall, L=6000 mm, Stainless steel; pack separately",MAT-0270,MAT-0270,validation,false
+I0434,DE,"6305-C3, Rillenkugellager, DIN 625, Wälzlagerstahl",MAT-0097,MAT-0097,heldout,true
+I0435,EN,Elcetric motor 230 V B3 2-pole - 2.2 kW - Aluminium; per quotation,MAT-0152,MAT-0152,validation,true
+I0436,EN,Shaft seal / 95x110x7 mm / NBR / DIN 3760; per quotation,MAT-0130,MAT-0130,heldout,false
+I0437,DE,"Nahtloses Rohr 2.0 mm Wand, L=6000 mm - DN25 - Edelstahl; lt. Angebot",MAT-0252,MAT-0252,validation,false
+I0438,EN,Stainless steel Industrial pump DN100 (PN16 S1); per quotation,MAT-0022,MAT-0022,heldout,false
+I0439,EN,"6005-2RS, Beraing, DIN 625, Bearing steel; replacement required",MAT-0055,MAT-0055,heldout,false
+I0440,EN,"DN32, Gate valve, PN16, Cast iron; per quotation",MAT-0213,MAT-0213,validation,false
+I0441,DE,Rillenkugellager DIN 625 - 6002-2RS - Wälzlagerstahl; Ersatz benötigt,MAT-0052,MAT-0052,validation,true
+I0442,DE,"DN100, Kugelhahn, PN10, Messing; Ersatz benötigt",MAT-0208,MAT-0208,validation,true
+I0443,DE,"6006-2RS, Rillenkugellager, DIN 625, Wälzlagerstahl",MAT-0056,MAT-0056,heldout,false
+I0444,DE,"Edelstahl Nathloses Rohr DN15 (2.6 mm Wand, L=6000 mm); lt. Angebot",MAT-0260,MAT-0260,validation,false
+I0445,EN,"DN65, Ball valve, PN16, Brass; replacement required",MAT-0216,MAT-0216,validation,false
+I0446,DE,Wälzlagerstahl Rillenkugellager 6002-C3 (DIN 625); Ersatz benötigt,MAT-0077,MAT-0077,validation,false
+I0447,EN,Elcetric motor / 11 kW / Aluminium / 230 V B3 2-pole; pack separately,MAT-0157,MAT-0157,heldout,false
+I0448,DE,"Aluminium Elektromotor 2,2 kW (400 V B3 4-polig); lt. Angebot",MAT-0162,MAT-0162,validation,false
+I0449,DE,Kugelhahn PN40 - DN65 - Messing; bitte einzeln verpacken,MAT-0236,MAT-0236,validation,false
+I0450,EN,"6303-C3, Bearing, DIN 625, Bearing steel; replacement required",MAT-0095,MAT-0095,heldout,true
+I0451,EN,NBR Shaft seal 110x125x7 mm (DIN 3760); per quotation,MAT-0136,MAT-0136,heldout,false
+I0452,EN,Water pump PN16 X1 - DN40 - Stainless steel,MAT-0037,MAT-0037,heldout,false
+I0453,DE,O-iRng ISO 3601 - 75x3 mm - NBR; lt. Angebot,MAT-0127,MAT-0127,heldout,true
+I0454,DE,O-Ring ISO 3601 - 45x3 mm - NBR,MAT-0115,MAT-0115,heldout,true
+I0455,DE,Kugelhahn PN25 - DN100 - Messing; bitte einzeln verpacken,MAT-0228,MAT-0228,validation,false
+I0456,EN,"Carbon steel Welded pipe DN50 (3.2 mm wall, L=6000 mm); per quotation",MAT-0275,MAT-0275,validation,true
+I0457,DE,"25x40x7 mm, Wellendichtring, DIN 3760, EPDM; Ersatz benötigt",MAT-0102,MAT-0102,heldout,false
+I0458,EN,"6301-2RS, Bearing, DIN 625, Bearing steel; replacement required",MAT-0068,MAT-0068,heldout,true
+I0459,EN,High-pressure pump PN40 S1 - DN125 - Stainless steel; per quotation,MAT-0027,MAT-0027,heldout,false
+I0460,DE,Absperrschieber / DN150 / Grauguss / PN40; Ersatz benötigt,MAT-0239,MAT-0239,validation,false
+I0461,EN,"DN65, Semaless pipe, 4.0 mm wall, L=6000 mm, Stainless steel; pack separately",MAT-0286,MAT-0286,validation,false
+I0462,EN,"60x3 mm, O-ring gasket, ISO 3601, NBR; replacement required",MAT-0121,MAT-0121,validation,false
+I0463,EN,"15 kW, Electric motor, 690 V B3 4-pole, Aluminium; per quotation",MAT-0188,MAT-0188,validation,true
+I0464,EN,Shaft seal / 60x75x7 mm / FKM / DIN 3760; replacement required,MAT-0116,MAT-0116,heldout,true
+I0465,DE,Rillenlager DIN 625 - 6204-C3 - Wälzlagerstahl; bitte einzeln verpacken,MAT-0086,MAT-0086,validation,false
+I0466,EN,"35x3 mm, O-ring gasket, ISO 3601, EPDM; replacement required",MAT-0111,MAT-0111,validation,false
+I0467,DE,"2,2 kW, Elketromotor, 400 V B5 4-polig, Aluminium; bitte einzeln verpacken",MAT-0172,MAT-0172,validation,true
+I0468,EN,Cast iron Gate valve DN80 (PN63); per quotation,MAT-0247,MAT-0247,validation,false
+I0469,EN,Ball valve / DN40 / Brass / PN40; per quotation,MAT-0234,MAT-0234,validation,false
+I0470,DE,"DN15, Nathloses Rohr, 2.6 mm Wand, L=6000 mm, Edelstahl; lt. Angebot",MAT-0260,MAT-0260,validation,false
+I0471,EN,Elec. motor / 22 kW / Aluminium / 230 V B3 2-pole; per quotation,MAT-0159,MAT-0159,heldout,false
+I0472,EN,"DN65, High-pressure pump, PN40 S1, Stainless steel",MAT-0015,MAT-0015,validation,false
+I0473,DE,"Edelstahl Nahtloses Rohr DN65 (5.0 mm Wand, L=6000 mm)",MAT-0296,MAT-0296,heldout,false
+I0474,DE,"Aluminium E-Motor 5,5 kW (690 V B3 4-polig); lt. Angebot",MAT-0185,MAT-0185,heldout,false
+I0475,EN,Elec. motor 400 V B3 4-pole - 2.2 kW - Aluminium; replacement required,MAT-0162,MAT-0162,validation,false
+I0476,DE,"DN50, Absperrschieber, PN10, Grauguss; lt. Angebot",MAT-0205,MAT-0205,heldout,true
+I0477,DE,Edelstahl Hochdruckpumpe DN50 (PN40 S1),MAT-0011,MAT-0011,validation,false
+I0478,EN,Cast iron Gate valve DN80 (PN16); per quotation,MAT-0217,MAT-0217,validation,false
+I0479,DE,O-Ring ISO 3601 - 95x3 mm - EPDM; Ersatz benötigt,MAT-0135,MAT-0135,validation,false
+I0480,EN,"DN125, Inudstrial pump, PN16 S1, Stainless steel; replacement required",MAT-0026,MAT-0026,validation,true
+I0481,EN,"0.75 kW, Electric motor, 400 V B14 6-pole, Aluminium; pack separately",MAT-0190,MAT-0190,heldout,false
+I0482,DE,Wellendichtring DIN 3760 - 65x80x7 mm - NBR; lt. Angebot,MAT-0118,MAT-0118,validation,true
+I0483,EN,Ball valve / DN65 / Brass / PN25; per quotation,MAT-0226,MAT-0226,heldout,false
+I0484,EN,Gate valve / DN80 / Cast iron / PN63; per quotation,MAT-0247,MAT-0247,validation,false
+I0485,EN,"DN50, Gate valve, PN40, Cast iron; replacement required",MAT-0235,MAT-0235,heldout,false
+I0486,DE,"Edelstahl Nahtloses Rohr DN15 (2.6 mm Wand, L=6000 mm)",MAT-0260,MAT-0260,validation,false
+I0487,EN,Electric motor / 2.2 kW / Aluminium / 400 V B14 6-pole,MAT-0192,MAT-0192,heldout,false
+I0488,DE,Rillenlager / 6204-C3 / Wälzlagerstahl / DIN 625,MAT-0086,MAT-0086,validation,false
+I0489,EN,Electric motor 400 V B3 4-pole - 5.5 kW - Aluminium,MAT-0165,MAT-0165,validation,false
+I0490,DE,"Elketromotor 400 V B14 6-polig - 0,75 kW - Aluminium; bitte einzeln verpacken",MAT-0190,MAT-0190,heldout,true
+I0491,EN,O-ring gasket / 15x3 mm / NBR / ISO 3601,MAT-0103,MAT-0103,validation,false
+I0492,EN,Process pump / DN125 / Cast iron / PN16 S1; pack separately,MAT-0024,MAT-0024,validation,false
+I0493,DE,"55x70x7 mm, Wellendichtring, DIN 3760, EPDM; lt. Angebot",MAT-0114,MAT-0114,validation,false
+I0494,DE,"40x55x7 mm, Wellendichtring, DIN 3760, EPDM; Ersatz benötigt",MAT-0108,MAT-0108,validation,false
+I0495,DE,Elketromotor 400 V B14 6-polig - 22 kW - Aluminium; bitte einzeln verpacken,MAT-0199,MAT-0199,validation,true
+I0496,DE,"DN80, Abpserrschieber, PN63, Grauguss; Ersatz benötigt",MAT-0247,MAT-0247,validation,true
+I0497,DE,Edelstahl Industriepumpe DN80 (PN16 S1); bitte einzeln verpacken,MAT-0018,MAT-0018,validation,false
+I0498,DE,"80x95x7 mm, Wellendichtring, DIN 3760, NBR; Ersatz benötigt",MAT-0124,MAT-0124,heldout,true
+I0499,DE,NBR O-Ring 60x3 mm (ISO 3601); bitte einzeln verpacken,MAT-0121,MAT-0121,validation,true
+I0500,EN,"Stainless steel Seamless pipe DN40 (5.0 mm wall, L=6000 mm); pack separately",MAT-0294,MAT-0294,validation,false
+I0501,EN,"6207-C3, Bearing, DIN 625, Bearing steel; per quotation",MAT-0089,MAT-0089,validation,true
+I0502,EN,Aluminium Elcetric motor 5.5 kW (690 V B3 4-pole); per quotation,MAT-0185,MAT-0185,heldout,true
+I0503,DE,EPDM Wellendichtring 100x115x7 mm (DIN 3760); Ersatz benötigt,MAT-0132,MAT-0132,validation,false
+I0504,DE,Edelstahl Hochdruckpumpe DN65 (PN40 S1),MAT-0015,MAT-0015,validation,false
+I0505,EN,Waetr pump / DN80 / Stainless steel / PN16 X1; per quotation,MAT-0049,MAT-0049,heldout,false
+I0506,DE,"6202-C3, Rillenkugellager, DIN 625, Wälzlagerstahl",MAT-0084,MAT-0084,validation,false
+I0507,EN,Cast iron Water pump DN50 (PN16 S1); per quotation,MAT-0009,MAT-0009,validation,false
+I0508,EN,Brass Ball valve DN65 (PN63); pack separately,MAT-0246,MAT-0246,validation,false
+I0509,DE,Absperrschieber / DN32 / Grauguss / PN16; bitte einzeln verpacken,MAT-0213,MAT-0213,validation,false
+I0510,DE,Absperrschieber PN10 - DN80 - Grauguss; Ersatz benötigt,MAT-0207,MAT-0207,validation,false
+I0511,DE,"DN80, Absperrschieber, PN16, Grauguss; lt. Angebot",MAT-0217,MAT-0217,validation,true
+I0512,DE,Messing Kugelhahn DN25 (PN10); bitte einzeln verpacken,MAT-0202,MAT-0202,heldout,true
+I0513,DE,"120x135x7 mm, Wellendichtring, DIN 3760, FKM",MAT-0140,MAT-0140,heldout,false
+I0514,EN,"Welded pipe 4.0 mm wall, L=6000 mm - DN32 - Carbon steel; replacement required",MAT-0283,MAT-0283,heldout,false
+I0515,DE,"Nathloses Rohr / DN65 / Edelstahl / 5.0 mm Wand, L=6000 mm; bitte einzeln verpacken",MAT-0296,MAT-0296,heldout,false
+I0516,DE,Elketromotor 400 V B3 4-polig - 4 kW - Aluminium,MAT-0164,MAT-0164,validation,false
+I0517,DE,"DN150, Geschweisstes Rohr, 2.6 mm Wand, L=6000 mm, Kohlenstoffstahl; bitte einzeln verpacken",MAT-0269,MAT-0269,validation,false
+I0518,DE,O-Ring / 60x3 mm / NBR / ISO 3601,MAT-0121,MAT-0121,validation,true
+I0519,EN,"Stainless steel Seamless pipe DN65 (4.0 mm wall, L=6000 mm)",MAT-0286,MAT-0286,validation,false
+I0520,DE,"Geschweißtes Rohr 2.0 mm Wand, L=6000 mm - DN32 - Kohlenstoffstahl; Ersatz benötigt",MAT-0253,MAT-0253,heldout,true
+I0521,DE,Prozesspumpe / DN50 / Edelstahl / PN16 X1; bitte einzeln verpacken,MAT-0040,MAT-0040,heldout,true
+I0522,EN,Shfat seal / 80x95x7 mm / NBR / DIN 3760; per quotation,MAT-0124,MAT-0124,heldout,false
+I0523,EN,"120x3 mm, O-irng gasket, ISO 3601, NBR; replacement required",MAT-0145,MAT-0145,validation,false
+I0524,EN,Bearing steel Bearing 6206-C3 (DIN 625); per quotation,MAT-0088,MAT-0088,validation,false
+I0525,DE,"6210-2RS, Rillenkugellager, DIN 625, Wälzlagerstahl; bitte einzeln verpacken",MAT-0067,MAT-0067,heldout,true
+I0526,EN,"DN40, Process pump, PN16 X1, Stainless steel",MAT-0036,MAT-0036,validation,false
+I0527,DE,Kugelhahn / DN65 / Messing / PN16; Ersatz benötigt,MAT-0216,MAT-0216,validation,false
+I0528,EN,Brass Ball valve DN15 (PN25); per quotation,MAT-0220,MAT-0220,heldout,false
+I0529,DE,Edelstahl Prozesspumpe DN32 (PN16 X1),MAT-0032,MAT-0032,heldout,false
+I0530,EN,Elcetric motor / 3 kW / Aluminium / 400 V B14 6-pole; replacement required,MAT-0193,MAT-0193,heldout,false
+I0531,DE,Edelstahl Wasserpumpe DN40 (PN16 X1); Ersatz benötigt,MAT-0037,MAT-0037,heldout,true
+I0532,DE,Kugelhahn PN16 - DN40 - Messing; lt. Angebot,MAT-0214,MAT-0214,validation,true
+I0533,DE,E-Motor / 3 kW / Aluminium / 690 V B3 4-polig; lt. Angebot,MAT-0183,MAT-0183,heldout,false
+I0534,DE,"22 kW, Elektromotor, 230 V B3 2-polig, Aluminium; Ersatz benötigt",MAT-0159,MAT-0159,heldout,false
+I0535,DE,Hochdruckpumpe PN40 X1 - DN40 - Edelstahl,MAT-0039,MAT-0039,validation,false
+I0536,EN,O-irng gasket / 35x3 mm / EPDM / ISO 3601; replacement required,MAT-0111,MAT-0111,validation,false
+I0537,DE,Rillenkugellager DIN 625 - 6301-C3 - Wälzlagerstahl; bitte einzeln verpacken,MAT-0093,MAT-0093,validation,false
+I0538,EN,Beraing DIN 625 - 6201-2RS - Bearing steel,MAT-0058,MAT-0058,heldout,false
+I0539,DE,Grauguss Wasserpumpe DN100 (PN16 S1); Ersatz benötigt,MAT-0021,MAT-0021,validation,false
+I0540,EN,Bearing steel Bearing 22220-E (DIN 625); replacement required,,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0541,EN,O-ring gasket / 245x260x12 mm / FKM / ISO 3601; pack separately,,OOC-7be0285b2486795fd16ec141607f3f40d76a77dc98123bcce0c0f1025a467f9d,validation,false
+I0542,EN,Stainless steel Inudstrial pump DN250 (PN16 S1); pack separately,,OOC-4f2eb2dc21a1c8f7710d1c66fab16a63644066ceede9dbe60feca113e9ca40f0,validation,false
+I0543,DE,Kugelhahn PN40 - DN250 - Messing,,OOC-5b932d87106ebad984fc50514f1ae98059341c85ba10ac728dec793f5f125818,heldout,false
+I0544,DE,Elketromotor / 110 kW / Aluminium / 230 V B3 2-polig,,OOC-35159d46bd755c995c85874df9f7314c59b6346c9a9c741873228acd54090014,validation,false
+I0545,EN,Aluminium Electric motor 110 kW (400 V B14 6-pole); replacement required,,OOC-24f64c6a19240a3d87a590b7cd8bff02658c3eb704919bd05bffb36f7141e7ae,heldout,false
+I0546,EN,Elcetric motor / 110 kW / Aluminium / 400 V B3 4-pole; replacement required,,OOC-19e117f8c18b1bc1eb34b208f950916d98a1c2c45acd1086d9a83af53d733f68,validation,false
+I0547,DE,O-Ring / 245x260x12 mm / EPDM / ISO 3601; lt. Angebot,,OOC-306cc1cf90e7a570e44298ccea0554ad34dd014eda4ee3663d3d0c7462c7a327,heldout,false
+I0548,EN,Bearing / 22220-E / Bearing steel / DIN 625; replacement required,,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0549,DE,Wälzlagerstahl Rillenlager 22220-E (DIN 625); lt. Angebot,,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0550,DE,"22220-E, Rillenkugellager, DIN 625, Wälzlagerstahl",,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0551,EN,Aluminium Electric motor 110 kW (400 V B14 6-pole),,OOC-24f64c6a19240a3d87a590b7cd8bff02658c3eb704919bd05bffb36f7141e7ae,heldout,false
+I0552,DE,"DN250, Geschweißtes Rohr, 4.0 mm Wand, L=6000 mm, Kohlenstoffstahl",,OOC-8b7b0b40e527ce3c19975356f8956b3f71f1dc7f50c42670478b8839b9a50ebf,heldout,false
+I0553,EN,"22220-E, Beraing, DIN 625, Bearing steel; per quotation",,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0554,EN,Cast iron Gate valve DN250 (PN40); pack separately,,OOC-3b3336f0205a8693e79dfdfa3cde54c706d7db2300da5f988679fc3602d3743f,heldout,false
+I0555,DE,"Nahtloses Rohr 5.0 mm Wand, L=6000 mm - DN250 - Edelstahl; lt. Angebot",,OOC-90239f0b0cd532318e8acec32584eb809536fbcaf542d31b491d62266f33f8e4,validation,false
+I0556,DE,E-Motor / 110 kW / Aluminium / 230 V B3 2-polig; lt. Angebot,,OOC-35159d46bd755c995c85874df9f7314c59b6346c9a9c741873228acd54090014,validation,false
+I0557,DE,Rillenkugellager / 22220-E / Wälzlagerstahl / DIN 625; Ersatz benötigt,,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0558,DE,O-Ring ISO 3601 - 245x260x12 mm - EPDM; lt. Angebot,,OOC-306cc1cf90e7a570e44298ccea0554ad34dd014eda4ee3663d3d0c7462c7a327,heldout,false
+I0559,EN,Industrial pump PN16 S1 - DN250 - Stainless steel; pack separately,,OOC-4f2eb2dc21a1c8f7710d1c66fab16a63644066ceede9dbe60feca113e9ca40f0,validation,false
+I0560,EN,"245x260x12 mm, Shaft seal, DIN 3760, FKM; replacement required",,OOC-43ee7f6770064069b96362f5f47f0ce960765eeb1cd6ddedbc08bf87f63f11da,heldout,false
+I0561,EN,Bearing / 22220-E / Bearing steel / DIN 625; per quotation,,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0562,EN,Shfat seal / 245x260x12 mm / FKM / DIN 3760; per quotation,,OOC-43ee7f6770064069b96362f5f47f0ce960765eeb1cd6ddedbc08bf87f63f11da,heldout,false
+I0563,DE,Wellendichtring DIN 3760 - 245x260x12 mm - EPDM,,OOC-e834f00eac50327b1727c59a6dfe130a82373f839823d88be20cb5875b38ba15,validation,false
+I0564,DE,"Nathloses Rohr / DN250 / Edelstahl / 2.6 mm Wand, L=6000 mm; bitte einzeln verpacken",,OOC-6576d27743dff5eba4cfeafa3bd21a6397697510e077d5ff4675a9e81070fc1e,heldout,false
+I0565,EN,"22220-E, Beraing, DIN 625, Bearing steel; pack separately",,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0566,DE,"Gecshweißtes Rohr / DN250 / Kohlenstoffstahl / 4.0 mm Wand, L=6000 mm; bitte einzeln verpacken",,OOC-8b7b0b40e527ce3c19975356f8956b3f71f1dc7f50c42670478b8839b9a50ebf,heldout,false
+I0567,DE,Kueglhahn PN63 - DN250 - Messing; bitte einzeln verpacken,,OOC-2c6410e83644f6c558c5425eec65f2472604092343e1d9c2988a8f175604ff47,heldout,false
+I0568,DE,"Edelstahl Nahtloses Rohr DN250 (2.0 mm Wand, L=6000 mm)",,OOC-cb8149dfe4343c832bae6a15612cf4bfa249305b25b5fc063ec2f0fc06093d61,heldout,false
+I0569,DE,Edelstahl Prozesspumpe DN250 (PN16 X1); lt. Angebot,,OOC-62941775884f8fc4dfa26b4ea6ae4c35cb8e4f68fac2c3e9fbf039d3dd4b7e10,heldout,false
+I0570,EN,FKM Shaft seal 245x260x12 mm (DIN 3760); pack separately,,OOC-43ee7f6770064069b96362f5f47f0ce960765eeb1cd6ddedbc08bf87f63f11da,heldout,false
+I0571,EN,"DN250, High-pressure pump, PN40 X1, Stainless steel; pack separately",,OOC-7cbea19afd610112d0ff3c381054ef4d8a17bc2fcdf1539a653259d184b3c7a7,heldout,false
+I0572,EN,"Semaless pipe 5.0 mm wall, L=6000 mm - DN250 - Stainless steel",,OOC-90239f0b0cd532318e8acec32584eb809536fbcaf542d31b491d62266f33f8e4,validation,false
+I0573,EN,Bearing / 22220-E / Bearing steel / DIN 625,,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0574,EN,Elcetric motor / 110 kW / Aluminium / 690 V B3 4-pole; per quotation,,OOC-e877abb954d95e605ea6794a55c1cca6465728c4de5fc74c067accfa32cc478d,validation,false
+I0575,EN,Bearing steel Bearing 22220-E (DIN 625),,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0576,DE,O-Ring ISO 3601 - 245x260x12 mm - EPDM; bitte einzeln verpacken,,OOC-306cc1cf90e7a570e44298ccea0554ad34dd014eda4ee3663d3d0c7462c7a327,heldout,false
+I0577,DE,"DN250, Nathloses Rohr, 2.6 mm Wand, L=6000 mm, Edelstahl; Ersatz benötigt",,OOC-6576d27743dff5eba4cfeafa3bd21a6397697510e077d5ff4675a9e81070fc1e,heldout,false
+I0578,DE,Grauguss Wasserpumpe DN250 (PN16 S1); lt. Angebot,,OOC-f4e4e8ecb4d92233047fff6547c3867b01ec420b050a1a4ae4580649cfeda463,validation,false
+I0579,DE,Wälzlagerstahl Rillenkugellager 22220-E (DIN 625),,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0580,EN,Ball valve PN63 - DN250 - Brass,,OOC-2c6410e83644f6c558c5425eec65f2472604092343e1d9c2988a8f175604ff47,heldout,false
+I0581,EN,O-ring gasket ISO 3601 - 245x260x12 mm - FKM; per quotation,,OOC-7be0285b2486795fd16ec141607f3f40d76a77dc98123bcce0c0f1025a467f9d,validation,false
+I0582,EN,"245x260x12 mm, O-ring gasket, ISO 3601, NBR; replacement required",,OOC-e8fc3139919d1c887fe2579801f9572572968cd6d104ac4935d28edef48d6023,validation,false
+I0583,DE,Rillenlager / 22220-E / Wälzlagerstahl / DIN 625,,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0584,EN,Elcetric motor / 110 kW / Aluminium / 690 V B3 4-pole,,OOC-e877abb954d95e605ea6794a55c1cca6465728c4de5fc74c067accfa32cc478d,validation,false
+I0585,EN,Brass Ball valve DN250 (PN25),,OOC-a9d5bf1d2662550585e94fa66e3b3b4c9c32a6834ff0c77bdc35add3c62a219a,heldout,false
+I0586,EN,"Carbon steel Welded pipe DN250 (3.2 mm wall, L=6000 mm); per quotation",,OOC-77ad3607f86fa6ee6b8dd6ae7ede49306b418df647a571a8e2a93c0bcd602c22,validation,false
+I0587,EN,Elcetric motor / 110 kW / Aluminium / 400 V B5 4-pole,,OOC-ccb1c23bd581285e91ef1c8599802197fa6a1bc3d8ec760c9d88b934e9f23fd5,heldout,false
+I0588,DE,Kueglhahn / DN250 / Messing / PN25; Ersatz benötigt,,OOC-a9d5bf1d2662550585e94fa66e3b3b4c9c32a6834ff0c77bdc35add3c62a219a,heldout,false
+I0589,EN,Aluminium Electric motor 110 kW (230 V B3 2-pole); per quotation,,OOC-35159d46bd755c995c85874df9f7314c59b6346c9a9c741873228acd54090014,validation,false
+I0590,DE,Edelstahl Industriepumpe DN250 (PN16 X1); Ersatz benötigt,,OOC-fbe96f7825748f2374767bc22baf731326ca958d92f020d3e24272e00fb4cd11,validation,false
+I0591,EN,NBR Shaft seal 245x260x12 mm (DIN 3760),,OOC-2f14276d7d03797b57ddc81a84348233e5c019a6cc9bb1d7607498658ab6807e,validation,false
+I0592,DE,"Nahtloses Rohr / DN250 / Edelstahl / 2.0 mm Wand, L=6000 mm",,OOC-cb8149dfe4343c832bae6a15612cf4bfa249305b25b5fc063ec2f0fc06093d61,heldout,false
+I0593,DE,"22220-E, Rillenkugellager, DIN 625, Wälzlagerstahl; lt. Angebot",,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0594,DE,Rillenlager / 22220-E / Wälzlagerstahl / DIN 625; Ersatz benötigt,,OOC-4d3e9448837cee6e3e4c3702e90c19783856f68d2d767c806e8ef82c56baf2cb,heldout,false
+I0595,DE,"Kohlenstoffstahl Gecshweißtes Rohr DN250 (4.0 mm Wand, L=6000 mm)",,OOC-8b7b0b40e527ce3c19975356f8956b3f71f1dc7f50c42670478b8839b9a50ebf,heldout,false
+I0596,DE,Wellendichtring / 245x260x12 mm / NBR / DIN 3760; Ersatz benötigt,,OOC-2f14276d7d03797b57ddc81a84348233e5c019a6cc9bb1d7607498658ab6807e,validation,false
+I0597,DE,Wellendichtring DIN 3760 - 245x260x12 mm - FKM; Ersatz benötigt,,OOC-43ee7f6770064069b96362f5f47f0ce960765eeb1cd6ddedbc08bf87f63f11da,heldout,false
+I0598,EN,EPDM O-irng gasket 245x260x12 mm (ISO 3601); replacement required,,OOC-306cc1cf90e7a570e44298ccea0554ad34dd014eda4ee3663d3d0c7462c7a327,heldout,false
+I0599,DE,O-iRng ISO 3601 - 245x260x12 mm - FKM; Ersatz benötigt,,OOC-7be0285b2486795fd16ec141607f3f40d76a77dc98123bcce0c0f1025a467f9d,validation,false

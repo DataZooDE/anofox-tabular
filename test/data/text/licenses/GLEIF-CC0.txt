@@ -1,0 +1,13 @@
+GLEIF legal entity reference data — CC0 1.0 Universal
+
+Source: Global Legal Entity Identifier Foundation (GLEIF)
+API: https://api.gleif.org/api/v1/lei-records
+Fetch date: 2026-12-11
+Golden copy: 2026-12-11T08:00:00Z
+Terms: https://www.gleif.org/en/meta/lei-data-terms-of-use
+Public-domain dedication: https://creativecommons.org/publicdomain/zero/1.0/
+
+GLEIF's LEI Data Terms of Use, section II.3, provides the data available
+through its Access Service under the CC0 license. This snapshot contains
+only legal names, alternate names, legal addresses and corporate identifiers.
+No affiliation with or endorsement by GLEIF is implied.

@@ -1,0 +1,17 @@
+column_name,semantic_type
+col_a,company
+col_b,contact_person
+col_c,street
+col_d,postal_code
+col_e,city
+col_f,country
+col_g,email
+col_h,phone
+col_i,vat
+col_j,iban
+col_k,product_description
+col_l,free_text_note
+col_m,material_number
+entity_id,entity_id
+language,language
+split,split

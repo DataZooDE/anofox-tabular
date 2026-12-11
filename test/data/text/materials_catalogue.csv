@@ -1,0 +1,301 @@
+material_no,canonical_en,canonical_de,material_group
+MAT-0000,"Process pump DN32, Cast iron, PN16 S1","Prozesspumpe DN32, Grauguss, PN16 S1",pump
+MAT-0001,"Water pump DN32, Cast iron, PN16 S1",,pump
+MAT-0002,,"Industriepumpe DN32, Edelstahl, PN16 S1",pump
+MAT-0003,"High-pressure pump DN32, Stainless steel, PN40 S1","Hochdruckpumpe DN32, Edelstahl, PN40 S1",pump
+MAT-0004,"Process pump DN40, Cast iron, PN16 S1",,pump
+MAT-0005,,"Wasserpumpe DN40, Grauguss, PN16 S1",pump
+MAT-0006,"Industrial pump DN40, Stainless steel, PN16 S1","Industriepumpe DN40, Edelstahl, PN16 S1",pump
+MAT-0007,"High-pressure pump DN40, Stainless steel, PN40 S1",,pump
+MAT-0008,,"Prozesspumpe DN50, Grauguss, PN16 S1",pump
+MAT-0009,"Water pump DN50, Cast iron, PN16 S1","Wasserpumpe DN50, Grauguss, PN16 S1",pump
+MAT-0010,"Industrial pump DN50, Stainless steel, PN16 S1",,pump
+MAT-0011,,"Hochdruckpumpe DN50, Edelstahl, PN40 S1",pump
+MAT-0012,"Process pump DN65, Cast iron, PN16 S1","Prozesspumpe DN65, Grauguss, PN16 S1",pump
+MAT-0013,"Water pump DN65, Cast iron, PN16 S1",,pump
+MAT-0014,,"Industriepumpe DN65, Edelstahl, PN16 S1",pump
+MAT-0015,"High-pressure pump DN65, Stainless steel, PN40 S1","Hochdruckpumpe DN65, Edelstahl, PN40 S1",pump
+MAT-0016,"Process pump DN80, Cast iron, PN16 S1",,pump
+MAT-0017,,"Wasserpumpe DN80, Grauguss, PN16 S1",pump
+MAT-0018,"Industrial pump DN80, Stainless steel, PN16 S1","Industriepumpe DN80, Edelstahl, PN16 S1",pump
+MAT-0019,"High-pressure pump DN80, Stainless steel, PN40 S1",,pump
+MAT-0020,,"Prozesspumpe DN100, Grauguss, PN16 S1",pump
+MAT-0021,"Water pump DN100, Cast iron, PN16 S1","Wasserpumpe DN100, Grauguss, PN16 S1",pump
+MAT-0022,"Industrial pump DN100, Stainless steel, PN16 S1",,pump
+MAT-0023,,"Hochdruckpumpe DN100, Edelstahl, PN40 S1",pump
+MAT-0024,"Process pump DN125, Cast iron, PN16 S1","Prozesspumpe DN125, Grauguss, PN16 S1",pump
+MAT-0025,"Water pump DN125, Cast iron, PN16 S1",,pump
+MAT-0026,,"Industriepumpe DN125, Edelstahl, PN16 S1",pump
+MAT-0027,"High-pressure pump DN125, Stainless steel, PN40 S1","Hochdruckpumpe DN125, Edelstahl, PN40 S1",pump
+MAT-0028,"Process pump DN150, Cast iron, PN16 S1",,pump
+MAT-0029,,"Wasserpumpe DN150, Grauguss, PN16 S1",pump
+MAT-0030,"Industrial pump DN150, Stainless steel, PN16 S1","Industriepumpe DN150, Edelstahl, PN16 S1",pump
+MAT-0031,"High-pressure pump DN150, Stainless steel, PN40 S1",,pump
+MAT-0032,,"Prozesspumpe DN32, Edelstahl, PN16 X1",pump
+MAT-0033,"Water pump DN32, Stainless steel, PN16 X1","Wasserpumpe DN32, Edelstahl, PN16 X1",pump
+MAT-0034,"Industrial pump DN32, Stainless steel, PN16 X1",,pump
+MAT-0035,,"Hochdruckpumpe DN32, Edelstahl, PN40 X1",pump
+MAT-0036,"Process pump DN40, Stainless steel, PN16 X1","Prozesspumpe DN40, Edelstahl, PN16 X1",pump
+MAT-0037,"Water pump DN40, Stainless steel, PN16 X1",,pump
+MAT-0038,,"Industriepumpe DN40, Edelstahl, PN16 X1",pump
+MAT-0039,"High-pressure pump DN40, Stainless steel, PN40 X1","Hochdruckpumpe DN40, Edelstahl, PN40 X1",pump
+MAT-0040,"Process pump DN50, Stainless steel, PN16 X1",,pump
+MAT-0041,,"Wasserpumpe DN50, Edelstahl, PN16 X1",pump
+MAT-0042,"Industrial pump DN50, Stainless steel, PN16 X1","Industriepumpe DN50, Edelstahl, PN16 X1",pump
+MAT-0043,"High-pressure pump DN50, Stainless steel, PN40 X1",,pump
+MAT-0044,,"Prozesspumpe DN65, Edelstahl, PN16 X1",pump
+MAT-0045,"Water pump DN65, Stainless steel, PN16 X1","Wasserpumpe DN65, Edelstahl, PN16 X1",pump
+MAT-0046,"Industrial pump DN65, Stainless steel, PN16 X1",,pump
+MAT-0047,,"Hochdruckpumpe DN65, Edelstahl, PN40 X1",pump
+MAT-0048,"Process pump DN80, Stainless steel, PN16 X1","Prozesspumpe DN80, Edelstahl, PN16 X1",pump
+MAT-0049,"Water pump DN80, Stainless steel, PN16 X1",,pump
+MAT-0050,,"Rillenkugellager 6000-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0051,"Bearing 6001-2RS, Bearing steel, DIN 625","Rillenkugellager 6001-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0052,"Bearing 6002-2RS, Bearing steel, DIN 625",,bearing
+MAT-0053,,"Rillenkugellager 6003-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0054,"Bearing 6004-2RS, Bearing steel, DIN 625","Rillenkugellager 6004-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0055,"Bearing 6005-2RS, Bearing steel, DIN 625",,bearing
+MAT-0056,,"Rillenkugellager 6006-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0057,"Bearing 6200-2RS, Bearing steel, DIN 625","Rillenkugellager 6200-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0058,"Bearing 6201-2RS, Bearing steel, DIN 625",,bearing
+MAT-0059,,"Rillenkugellager 6202-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0060,"Bearing 6203-2RS, Bearing steel, DIN 625","Rillenkugellager 6203-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0061,"Bearing 6204-2RS, Bearing steel, DIN 625",,bearing
+MAT-0062,,"Rillenkugellager 6205-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0063,"Bearing 6206-2RS, Bearing steel, DIN 625","Rillenkugellager 6206-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0064,"Bearing 6207-2RS, Bearing steel, DIN 625",,bearing
+MAT-0065,,"Rillenkugellager 6208-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0066,"Bearing 6209-2RS, Bearing steel, DIN 625","Rillenkugellager 6209-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0067,"Bearing 6210-2RS, Bearing steel, DIN 625",,bearing
+MAT-0068,,"Rillenkugellager 6301-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0069,"Bearing 6302-2RS, Bearing steel, DIN 625","Rillenkugellager 6302-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0070,"Bearing 6303-2RS, Bearing steel, DIN 625",,bearing
+MAT-0071,,"Rillenkugellager 6304-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0072,"Bearing 6305-2RS, Bearing steel, DIN 625","Rillenkugellager 6305-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0073,"Bearing 6306-2RS, Bearing steel, DIN 625",,bearing
+MAT-0074,,"Rillenkugellager 6307-2RS, Wälzlagerstahl, DIN 625",bearing
+MAT-0075,"Bearing 6000-C3, Bearing steel, DIN 625","Rillenkugellager 6000-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0076,"Bearing 6001-C3, Bearing steel, DIN 625",,bearing
+MAT-0077,,"Rillenkugellager 6002-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0078,"Bearing 6003-C3, Bearing steel, DIN 625","Rillenkugellager 6003-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0079,"Bearing 6004-C3, Bearing steel, DIN 625",,bearing
+MAT-0080,,"Rillenkugellager 6005-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0081,"Bearing 6006-C3, Bearing steel, DIN 625","Rillenkugellager 6006-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0082,"Bearing 6200-C3, Bearing steel, DIN 625",,bearing
+MAT-0083,,"Rillenkugellager 6201-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0084,"Bearing 6202-C3, Bearing steel, DIN 625","Rillenkugellager 6202-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0085,"Bearing 6203-C3, Bearing steel, DIN 625",,bearing
+MAT-0086,,"Rillenkugellager 6204-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0087,"Bearing 6205-C3, Bearing steel, DIN 625","Rillenkugellager 6205-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0088,"Bearing 6206-C3, Bearing steel, DIN 625",,bearing
+MAT-0089,,"Rillenkugellager 6207-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0090,"Bearing 6208-C3, Bearing steel, DIN 625","Rillenkugellager 6208-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0091,"Bearing 6209-C3, Bearing steel, DIN 625",,bearing
+MAT-0092,,"Rillenkugellager 6210-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0093,"Bearing 6301-C3, Bearing steel, DIN 625","Rillenkugellager 6301-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0094,"Bearing 6302-C3, Bearing steel, DIN 625",,bearing
+MAT-0095,,"Rillenkugellager 6303-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0096,"Bearing 6304-C3, Bearing steel, DIN 625","Rillenkugellager 6304-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0097,"Bearing 6305-C3, Bearing steel, DIN 625",,bearing
+MAT-0098,,"Rillenkugellager 6306-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0099,"Bearing 6307-C3, Bearing steel, DIN 625","Rillenkugellager 6307-C3, Wälzlagerstahl, DIN 625",bearing
+MAT-0100,"Shaft seal 20x35x7 mm, NBR, DIN 3760",,seal
+MAT-0101,,"O-Ring 10x3 mm, FKM, ISO 3601",seal
+MAT-0102,"Shaft seal 25x40x7 mm, EPDM, DIN 3760","Wellendichtring 25x40x7 mm, EPDM, DIN 3760",seal
+MAT-0103,"O-ring gasket 15x3 mm, NBR, ISO 3601",,seal
+MAT-0104,,"Wellendichtring 30x45x7 mm, FKM, DIN 3760",seal
+MAT-0105,"O-ring gasket 20x3 mm, EPDM, ISO 3601","O-Ring 20x3 mm, EPDM, ISO 3601",seal
+MAT-0106,"Shaft seal 35x50x7 mm, NBR, DIN 3760",,seal
+MAT-0107,,"O-Ring 25x3 mm, FKM, ISO 3601",seal
+MAT-0108,"Shaft seal 40x55x7 mm, EPDM, DIN 3760","Wellendichtring 40x55x7 mm, EPDM, DIN 3760",seal
+MAT-0109,"O-ring gasket 30x3 mm, NBR, ISO 3601",,seal
+MAT-0110,,"Wellendichtring 45x60x7 mm, FKM, DIN 3760",seal
+MAT-0111,"O-ring gasket 35x3 mm, EPDM, ISO 3601","O-Ring 35x3 mm, EPDM, ISO 3601",seal
+MAT-0112,"Shaft seal 50x65x7 mm, NBR, DIN 3760",,seal
+MAT-0113,,"O-Ring 40x3 mm, FKM, ISO 3601",seal
+MAT-0114,"Shaft seal 55x70x7 mm, EPDM, DIN 3760","Wellendichtring 55x70x7 mm, EPDM, DIN 3760",seal
+MAT-0115,"O-ring gasket 45x3 mm, NBR, ISO 3601",,seal
+MAT-0116,,"Wellendichtring 60x75x7 mm, FKM, DIN 3760",seal
+MAT-0117,"O-ring gasket 50x3 mm, EPDM, ISO 3601","O-Ring 50x3 mm, EPDM, ISO 3601",seal
+MAT-0118,"Shaft seal 65x80x7 mm, NBR, DIN 3760",,seal
+MAT-0119,,"O-Ring 55x3 mm, FKM, ISO 3601",seal
+MAT-0120,"Shaft seal 70x85x7 mm, EPDM, DIN 3760","Wellendichtring 70x85x7 mm, EPDM, DIN 3760",seal
+MAT-0121,"O-ring gasket 60x3 mm, NBR, ISO 3601",,seal
+MAT-0122,,"Wellendichtring 75x90x7 mm, FKM, DIN 3760",seal
+MAT-0123,"O-ring gasket 65x3 mm, EPDM, ISO 3601","O-Ring 65x3 mm, EPDM, ISO 3601",seal
+MAT-0124,"Shaft seal 80x95x7 mm, NBR, DIN 3760",,seal
+MAT-0125,,"O-Ring 70x3 mm, FKM, ISO 3601",seal
+MAT-0126,"Shaft seal 85x100x7 mm, EPDM, DIN 3760","Wellendichtring 85x100x7 mm, EPDM, DIN 3760",seal
+MAT-0127,"O-ring gasket 75x3 mm, NBR, ISO 3601",,seal
+MAT-0128,,"Wellendichtring 90x105x7 mm, FKM, DIN 3760",seal
+MAT-0129,"O-ring gasket 80x3 mm, EPDM, ISO 3601","O-Ring 80x3 mm, EPDM, ISO 3601",seal
+MAT-0130,"Shaft seal 95x110x7 mm, NBR, DIN 3760",,seal
+MAT-0131,,"O-Ring 85x3 mm, FKM, ISO 3601",seal
+MAT-0132,"Shaft seal 100x115x7 mm, EPDM, DIN 3760","Wellendichtring 100x115x7 mm, EPDM, DIN 3760",seal
+MAT-0133,"O-ring gasket 90x3 mm, NBR, ISO 3601",,seal
+MAT-0134,,"Wellendichtring 105x120x7 mm, FKM, DIN 3760",seal
+MAT-0135,"O-ring gasket 95x3 mm, EPDM, ISO 3601","O-Ring 95x3 mm, EPDM, ISO 3601",seal
+MAT-0136,"Shaft seal 110x125x7 mm, NBR, DIN 3760",,seal
+MAT-0137,,"O-Ring 100x3 mm, FKM, ISO 3601",seal
+MAT-0138,"Shaft seal 115x130x7 mm, EPDM, DIN 3760","Wellendichtring 115x130x7 mm, EPDM, DIN 3760",seal
+MAT-0139,"O-ring gasket 105x3 mm, NBR, ISO 3601",,seal
+MAT-0140,,"Wellendichtring 120x135x7 mm, FKM, DIN 3760",seal
+MAT-0141,"O-ring gasket 110x3 mm, EPDM, ISO 3601","O-Ring 110x3 mm, EPDM, ISO 3601",seal
+MAT-0142,"Shaft seal 125x140x7 mm, NBR, DIN 3760",,seal
+MAT-0143,,"O-Ring 115x3 mm, FKM, ISO 3601",seal
+MAT-0144,"Shaft seal 130x145x7 mm, EPDM, DIN 3760","Wellendichtring 130x145x7 mm, EPDM, DIN 3760",seal
+MAT-0145,"O-ring gasket 120x3 mm, NBR, ISO 3601",,seal
+MAT-0146,,"Wellendichtring 135x150x7 mm, FKM, DIN 3760",seal
+MAT-0147,"O-ring gasket 125x3 mm, EPDM, ISO 3601","O-Ring 125x3 mm, EPDM, ISO 3601",seal
+MAT-0148,"Shaft seal 140x155x7 mm, NBR, DIN 3760",,seal
+MAT-0149,,"O-Ring 130x3 mm, FKM, ISO 3601",seal
+MAT-0150,"Electric motor 0.75 kW, Aluminium, 230 V B3 2-pole","Elektromotor 0,75 kW, Aluminium, 230 V B3 2-polig",motor
+MAT-0151,"Electric motor 1.1 kW, Aluminium, 230 V B3 2-pole",,motor
+MAT-0152,,"Elektromotor 2,2 kW, Aluminium, 230 V B3 2-polig",motor
+MAT-0153,"Electric motor 3 kW, Aluminium, 230 V B3 2-pole","Elektromotor 3 kW, Aluminium, 230 V B3 2-polig",motor
+MAT-0154,"Electric motor 4 kW, Aluminium, 230 V B3 2-pole",,motor
+MAT-0155,,"Elektromotor 5,5 kW, Aluminium, 230 V B3 2-polig",motor
+MAT-0156,"Electric motor 7.5 kW, Aluminium, 230 V B3 2-pole","Elektromotor 7,5 kW, Aluminium, 230 V B3 2-polig",motor
+MAT-0157,"Electric motor 11 kW, Aluminium, 230 V B3 2-pole",,motor
+MAT-0158,,"Elektromotor 15 kW, Aluminium, 230 V B3 2-polig",motor
+MAT-0159,"Electric motor 22 kW, Aluminium, 230 V B3 2-pole","Elektromotor 22 kW, Aluminium, 230 V B3 2-polig",motor
+MAT-0160,"Electric motor 0.75 kW, Aluminium, 400 V B3 4-pole",,motor
+MAT-0161,,"Elektromotor 1,1 kW, Aluminium, 400 V B3 4-polig",motor
+MAT-0162,"Electric motor 2.2 kW, Aluminium, 400 V B3 4-pole","Elektromotor 2,2 kW, Aluminium, 400 V B3 4-polig",motor
+MAT-0163,"Electric motor 3 kW, Aluminium, 400 V B3 4-pole",,motor
+MAT-0164,,"Elektromotor 4 kW, Aluminium, 400 V B3 4-polig",motor
+MAT-0165,"Electric motor 5.5 kW, Aluminium, 400 V B3 4-pole","Elektromotor 5,5 kW, Aluminium, 400 V B3 4-polig",motor
+MAT-0166,"Electric motor 7.5 kW, Aluminium, 400 V B3 4-pole",,motor
+MAT-0167,,"Elektromotor 11 kW, Aluminium, 400 V B3 4-polig",motor
+MAT-0168,"Electric motor 15 kW, Aluminium, 400 V B3 4-pole","Elektromotor 15 kW, Aluminium, 400 V B3 4-polig",motor
+MAT-0169,"Electric motor 22 kW, Aluminium, 400 V B3 4-pole",,motor
+MAT-0170,,"Elektromotor 0,75 kW, Aluminium, 400 V B5 4-polig",motor
+MAT-0171,"Electric motor 1.1 kW, Aluminium, 400 V B5 4-pole","Elektromotor 1,1 kW, Aluminium, 400 V B5 4-polig",motor
+MAT-0172,"Electric motor 2.2 kW, Aluminium, 400 V B5 4-pole",,motor
+MAT-0173,,"Elektromotor 3 kW, Aluminium, 400 V B5 4-polig",motor
+MAT-0174,"Electric motor 4 kW, Aluminium, 400 V B5 4-pole","Elektromotor 4 kW, Aluminium, 400 V B5 4-polig",motor
+MAT-0175,"Electric motor 5.5 kW, Aluminium, 400 V B5 4-pole",,motor
+MAT-0176,,"Elektromotor 7,5 kW, Aluminium, 400 V B5 4-polig",motor
+MAT-0177,"Electric motor 11 kW, Aluminium, 400 V B5 4-pole","Elektromotor 11 kW, Aluminium, 400 V B5 4-polig",motor
+MAT-0178,"Electric motor 15 kW, Aluminium, 400 V B5 4-pole",,motor
+MAT-0179,,"Elektromotor 22 kW, Aluminium, 400 V B5 4-polig",motor
+MAT-0180,"Electric motor 0.75 kW, Aluminium, 690 V B3 4-pole","Elektromotor 0,75 kW, Aluminium, 690 V B3 4-polig",motor
+MAT-0181,"Electric motor 1.1 kW, Aluminium, 690 V B3 4-pole",,motor
+MAT-0182,,"Elektromotor 2,2 kW, Aluminium, 690 V B3 4-polig",motor
+MAT-0183,"Electric motor 3 kW, Aluminium, 690 V B3 4-pole","Elektromotor 3 kW, Aluminium, 690 V B3 4-polig",motor
+MAT-0184,"Electric motor 4 kW, Aluminium, 690 V B3 4-pole",,motor
+MAT-0185,,"Elektromotor 5,5 kW, Aluminium, 690 V B3 4-polig",motor
+MAT-0186,"Electric motor 7.5 kW, Aluminium, 690 V B3 4-pole","Elektromotor 7,5 kW, Aluminium, 690 V B3 4-polig",motor
+MAT-0187,"Electric motor 11 kW, Aluminium, 690 V B3 4-pole",,motor
+MAT-0188,,"Elektromotor 15 kW, Aluminium, 690 V B3 4-polig",motor
+MAT-0189,"Electric motor 22 kW, Aluminium, 690 V B3 4-pole","Elektromotor 22 kW, Aluminium, 690 V B3 4-polig",motor
+MAT-0190,"Electric motor 0.75 kW, Aluminium, 400 V B14 6-pole",,motor
+MAT-0191,,"Elektromotor 1,1 kW, Aluminium, 400 V B14 6-polig",motor
+MAT-0192,"Electric motor 2.2 kW, Aluminium, 400 V B14 6-pole","Elektromotor 2,2 kW, Aluminium, 400 V B14 6-polig",motor
+MAT-0193,"Electric motor 3 kW, Aluminium, 400 V B14 6-pole",,motor
+MAT-0194,,"Elektromotor 4 kW, Aluminium, 400 V B14 6-polig",motor
+MAT-0195,"Electric motor 5.5 kW, Aluminium, 400 V B14 6-pole","Elektromotor 5,5 kW, Aluminium, 400 V B14 6-polig",motor
+MAT-0196,"Electric motor 7.5 kW, Aluminium, 400 V B14 6-pole",,motor
+MAT-0197,,"Elektromotor 11 kW, Aluminium, 400 V B14 6-polig",motor
+MAT-0198,"Electric motor 15 kW, Aluminium, 400 V B14 6-pole","Elektromotor 15 kW, Aluminium, 400 V B14 6-polig",motor
+MAT-0199,"Electric motor 22 kW, Aluminium, 400 V B14 6-pole",,motor
+MAT-0200,,"Kugelhahn DN15, Messing, PN10",valve
+MAT-0201,"Gate valve DN20, Cast iron, PN10","Absperrschieber DN20, Grauguss, PN10",valve
+MAT-0202,"Ball valve DN25, Brass, PN10",,valve
+MAT-0203,,"Absperrschieber DN32, Grauguss, PN10",valve
+MAT-0204,"Ball valve DN40, Brass, PN10","Kugelhahn DN40, Messing, PN10",valve
+MAT-0205,"Gate valve DN50, Cast iron, PN10",,valve
+MAT-0206,,"Kugelhahn DN65, Messing, PN10",valve
+MAT-0207,"Gate valve DN80, Cast iron, PN10","Absperrschieber DN80, Grauguss, PN10",valve
+MAT-0208,"Ball valve DN100, Brass, PN10",,valve
+MAT-0209,,"Absperrschieber DN150, Grauguss, PN10",valve
+MAT-0210,"Ball valve DN15, Brass, PN16","Kugelhahn DN15, Messing, PN16",valve
+MAT-0211,"Gate valve DN20, Cast iron, PN16",,valve
+MAT-0212,,"Kugelhahn DN25, Messing, PN16",valve
+MAT-0213,"Gate valve DN32, Cast iron, PN16","Absperrschieber DN32, Grauguss, PN16",valve
+MAT-0214,"Ball valve DN40, Brass, PN16",,valve
+MAT-0215,,"Absperrschieber DN50, Grauguss, PN16",valve
+MAT-0216,"Ball valve DN65, Brass, PN16","Kugelhahn DN65, Messing, PN16",valve
+MAT-0217,"Gate valve DN80, Cast iron, PN16",,valve
+MAT-0218,,"Kugelhahn DN100, Messing, PN16",valve
+MAT-0219,"Gate valve DN150, Cast iron, PN16","Absperrschieber DN150, Grauguss, PN16",valve
+MAT-0220,"Ball valve DN15, Brass, PN25",,valve
+MAT-0221,,"Absperrschieber DN20, Grauguss, PN25",valve
+MAT-0222,"Ball valve DN25, Brass, PN25","Kugelhahn DN25, Messing, PN25",valve
+MAT-0223,"Gate valve DN32, Cast iron, PN25",,valve
+MAT-0224,,"Kugelhahn DN40, Messing, PN25",valve
+MAT-0225,"Gate valve DN50, Cast iron, PN25","Absperrschieber DN50, Grauguss, PN25",valve
+MAT-0226,"Ball valve DN65, Brass, PN25",,valve
+MAT-0227,,"Absperrschieber DN80, Grauguss, PN25",valve
+MAT-0228,"Ball valve DN100, Brass, PN25","Kugelhahn DN100, Messing, PN25",valve
+MAT-0229,"Gate valve DN150, Cast iron, PN25",,valve
+MAT-0230,,"Kugelhahn DN15, Messing, PN40",valve
+MAT-0231,"Gate valve DN20, Cast iron, PN40","Absperrschieber DN20, Grauguss, PN40",valve
+MAT-0232,"Ball valve DN25, Brass, PN40",,valve
+MAT-0233,,"Absperrschieber DN32, Grauguss, PN40",valve
+MAT-0234,"Ball valve DN40, Brass, PN40","Kugelhahn DN40, Messing, PN40",valve
+MAT-0235,"Gate valve DN50, Cast iron, PN40",,valve
+MAT-0236,,"Kugelhahn DN65, Messing, PN40",valve
+MAT-0237,"Gate valve DN80, Cast iron, PN40","Absperrschieber DN80, Grauguss, PN40",valve
+MAT-0238,"Ball valve DN100, Brass, PN40",,valve
+MAT-0239,,"Absperrschieber DN150, Grauguss, PN40",valve
+MAT-0240,"Ball valve DN15, Brass, PN63","Kugelhahn DN15, Messing, PN63",valve
+MAT-0241,"Gate valve DN20, Cast iron, PN63",,valve
+MAT-0242,,"Kugelhahn DN25, Messing, PN63",valve
+MAT-0243,"Gate valve DN32, Cast iron, PN63","Absperrschieber DN32, Grauguss, PN63",valve
+MAT-0244,"Ball valve DN40, Brass, PN63",,valve
+MAT-0245,,"Absperrschieber DN50, Grauguss, PN63",valve
+MAT-0246,"Ball valve DN65, Brass, PN63","Kugelhahn DN65, Messing, PN63",valve
+MAT-0247,"Gate valve DN80, Cast iron, PN63",,valve
+MAT-0248,,"Kugelhahn DN100, Messing, PN63",valve
+MAT-0249,"Gate valve DN150, Cast iron, PN63","Absperrschieber DN150, Grauguss, PN63",valve
+MAT-0250,"Seamless pipe DN15, Stainless steel, 2.0 mm wall, L=6000 mm",,pipe
+MAT-0251,,"Geschweißtes Rohr DN20, Kohlenstoffstahl, 2.0 mm Wand, L=6000 mm",pipe
+MAT-0252,"Seamless pipe DN25, Stainless steel, 2.0 mm wall, L=6000 mm","Nahtloses Rohr DN25, Edelstahl, 2.0 mm Wand, L=6000 mm",pipe
+MAT-0253,"Welded pipe DN32, Carbon steel, 2.0 mm wall, L=6000 mm",,pipe
+MAT-0254,,"Nahtloses Rohr DN40, Edelstahl, 2.0 mm Wand, L=6000 mm",pipe
+MAT-0255,"Welded pipe DN50, Carbon steel, 2.0 mm wall, L=6000 mm","Geschweißtes Rohr DN50, Kohlenstoffstahl, 2.0 mm Wand, L=6000 mm",pipe
+MAT-0256,"Seamless pipe DN65, Stainless steel, 2.0 mm wall, L=6000 mm",,pipe
+MAT-0257,,"Geschweißtes Rohr DN80, Kohlenstoffstahl, 2.0 mm Wand, L=6000 mm",pipe
+MAT-0258,"Seamless pipe DN100, Stainless steel, 2.0 mm wall, L=6000 mm","Nahtloses Rohr DN100, Edelstahl, 2.0 mm Wand, L=6000 mm",pipe
+MAT-0259,"Welded pipe DN150, Carbon steel, 2.0 mm wall, L=6000 mm",,pipe
+MAT-0260,,"Nahtloses Rohr DN15, Edelstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0261,"Welded pipe DN20, Carbon steel, 2.6 mm wall, L=6000 mm","Geschweißtes Rohr DN20, Kohlenstoffstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0262,"Seamless pipe DN25, Stainless steel, 2.6 mm wall, L=6000 mm",,pipe
+MAT-0263,,"Geschweißtes Rohr DN32, Kohlenstoffstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0264,"Seamless pipe DN40, Stainless steel, 2.6 mm wall, L=6000 mm","Nahtloses Rohr DN40, Edelstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0265,"Welded pipe DN50, Carbon steel, 2.6 mm wall, L=6000 mm",,pipe
+MAT-0266,,"Nahtloses Rohr DN65, Edelstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0267,"Welded pipe DN80, Carbon steel, 2.6 mm wall, L=6000 mm","Geschweißtes Rohr DN80, Kohlenstoffstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0268,"Seamless pipe DN100, Stainless steel, 2.6 mm wall, L=6000 mm",,pipe
+MAT-0269,,"Geschweißtes Rohr DN150, Kohlenstoffstahl, 2.6 mm Wand, L=6000 mm",pipe
+MAT-0270,"Seamless pipe DN15, Stainless steel, 3.2 mm wall, L=6000 mm","Nahtloses Rohr DN15, Edelstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0271,"Welded pipe DN20, Carbon steel, 3.2 mm wall, L=6000 mm",,pipe
+MAT-0272,,"Nahtloses Rohr DN25, Edelstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0273,"Welded pipe DN32, Carbon steel, 3.2 mm wall, L=6000 mm","Geschweißtes Rohr DN32, Kohlenstoffstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0274,"Seamless pipe DN40, Stainless steel, 3.2 mm wall, L=6000 mm",,pipe
+MAT-0275,,"Geschweißtes Rohr DN50, Kohlenstoffstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0276,"Seamless pipe DN65, Stainless steel, 3.2 mm wall, L=6000 mm","Nahtloses Rohr DN65, Edelstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0277,"Welded pipe DN80, Carbon steel, 3.2 mm wall, L=6000 mm",,pipe
+MAT-0278,,"Nahtloses Rohr DN100, Edelstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0279,"Welded pipe DN150, Carbon steel, 3.2 mm wall, L=6000 mm","Geschweißtes Rohr DN150, Kohlenstoffstahl, 3.2 mm Wand, L=6000 mm",pipe
+MAT-0280,"Seamless pipe DN15, Stainless steel, 4.0 mm wall, L=6000 mm",,pipe
+MAT-0281,,"Geschweißtes Rohr DN20, Kohlenstoffstahl, 4.0 mm Wand, L=6000 mm",pipe
+MAT-0282,"Seamless pipe DN25, Stainless steel, 4.0 mm wall, L=6000 mm","Nahtloses Rohr DN25, Edelstahl, 4.0 mm Wand, L=6000 mm",pipe
+MAT-0283,"Welded pipe DN32, Carbon steel, 4.0 mm wall, L=6000 mm",,pipe
+MAT-0284,,"Nahtloses Rohr DN40, Edelstahl, 4.0 mm Wand, L=6000 mm",pipe
+MAT-0285,"Welded pipe DN50, Carbon steel, 4.0 mm wall, L=6000 mm","Geschweißtes Rohr DN50, Kohlenstoffstahl, 4.0 mm Wand, L=6000 mm",pipe
+MAT-0286,"Seamless pipe DN65, Stainless steel, 4.0 mm wall, L=6000 mm",,pipe
+MAT-0287,,"Geschweißtes Rohr DN80, Kohlenstoffstahl, 4.0 mm Wand, L=6000 mm",pipe
+MAT-0288,"Seamless pipe DN100, Stainless steel, 4.0 mm wall, L=6000 mm","Nahtloses Rohr DN100, Edelstahl, 4.0 mm Wand, L=6000 mm",pipe
+MAT-0289,"Welded pipe DN150, Carbon steel, 4.0 mm wall, L=6000 mm",,pipe
+MAT-0290,,"Nahtloses Rohr DN15, Edelstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0291,"Welded pipe DN20, Carbon steel, 5.0 mm wall, L=6000 mm","Geschweißtes Rohr DN20, Kohlenstoffstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0292,"Seamless pipe DN25, Stainless steel, 5.0 mm wall, L=6000 mm",,pipe
+MAT-0293,,"Geschweißtes Rohr DN32, Kohlenstoffstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0294,"Seamless pipe DN40, Stainless steel, 5.0 mm wall, L=6000 mm","Nahtloses Rohr DN40, Edelstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0295,"Welded pipe DN50, Carbon steel, 5.0 mm wall, L=6000 mm",,pipe
+MAT-0296,,"Nahtloses Rohr DN65, Edelstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0297,"Welded pipe DN80, Carbon steel, 5.0 mm wall, L=6000 mm","Geschweißtes Rohr DN80, Kohlenstoffstahl, 5.0 mm Wand, L=6000 mm",pipe
+MAT-0298,"Seamless pipe DN100, Stainless steel, 5.0 mm wall, L=6000 mm",,pipe
+MAT-0299,,"Geschweißtes Rohr DN150, Kohlenstoffstahl, 5.0 mm Wand, L=6000 mm",pipe
