@@ -1,0 +1,22 @@
+{
+  "intfloat/multilingual-e5-small": {
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "source": "tokenizer.json",
+    "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+  },
+  "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "source": "tokenizer.json",
+    "sha256": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8"
+  },
+  "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1": {
+    "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "source": "tokenizer.json",
+    "sha256": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"
+  },
+  "microsoft/mdeberta-v3-base": {
+    "revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+    "source": "transformers fast conversion of spm.model",
+    "sha256": "57e3540a535309443096c59566457b78c9ee89019ff8f920c7e4d5b58aed55d9"
+  }
+}

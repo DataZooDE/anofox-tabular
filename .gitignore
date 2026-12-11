@@ -24,3 +24,6 @@ __pycache__/
 
 # claude plugin eval results (make eval-plugin)
 plugins/anofox-tabular/evals/results/
+
+# Downloaded tokenizer assets and locally generated parity goldens
+test/data/tokenizer_unigram/

@@ -204,6 +204,7 @@ enum class NERStatus {
 struct TokenizedInput {
     std::vector<int64_t> ids;
     std::vector<std::pair<size_t, size_t>> offsets;
+    std::vector<int64_t> type_ids; // Empty for legacy WordPiece; populated by Unigram.
 };
 
 // Shares a computed result with the existing per-type PII recognizers on this
@@ -614,6 +615,15 @@ public:
     virtual ~ITokenizer() = default;
     virtual bool Load(const std::string &model_path) = 0;
     virtual TokenizedInput Encode(const std::string &text) const = 0;
+    //! Optional extended API. Legacy tokenizers fail explicitly instead of silently
+    //! dropping the second sequence or applying a different truncation policy.
+    virtual TokenizedInput Encode(const std::string &text, size_t max_length) const {
+        if (max_length == 0) return Encode(text);
+        throw std::invalid_argument("tokenizer: max-length encoding is unsupported");
+    }
+    virtual TokenizedInput EncodePair(const std::string &, const std::string &, size_t = 0) const {
+        throw std::invalid_argument("tokenizer: pair encoding is unsupported");
+    }
     virtual bool IsLoaded() const = 0;
 
     /**
