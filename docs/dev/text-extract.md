@@ -45,8 +45,10 @@ Insufficient capacity for progress raises an error instead of truncating. Each
 window is independently preprocessed by the upstream processor in the Python
 oracle. C++ compares every input tensor against that oracle. Window offsets are
 added back before a global confidence-first greedy merge per label; duplicate
-spans keep the highest score. No boundary extension, stitching, or domain-specific
-corrections are applied. Synthetic terminal periods never extend original bytes.
+spans keep the highest score. No boundary stitching is applied. The optional
+unit-period pass below runs once after merging against the entire original note,
+so window cuts cannot be mistaken for sentence ends. Synthetic terminal periods
+never extend original bytes.
 
 This guarantees candidate coverage, not model correctness at a boundary. The
 quality report separately records crossing-span coverage and exact extraction.
@@ -91,12 +93,65 @@ with frozen floors in [gates.json](../../bench/text/gates.json) and the acceptan
 decision in [verdict.json](../../bench/text/verdict.json). Local CPU measurements
 and their workload/host limitations are in [benchmark.json](../../bench/text/benchmark.json).
 
-German `Stk.`/`St.` and DN dimension errors are measured separately. Possible
-future changes for owner review include extending a predicted unit over a trailing
-period when it is a recognized abbreviation, and representing diameter units and
-values explicitly in the schema/training data. These should be independently
-validated; no correction rules are implemented here.
-The fixture distinguishes abbreviation periods from sentence punctuation:
+## Optional unit abbreviation periods
+
+`Postprocess(original_text, merged_spans, extend_unit_periods = true)` is a pure
+C++ host operation. Passing `false` preserves the supplied spans exactly. `Decode`
+continues to expose raw model bounds; callers apply `Postprocess` once after all
+windows have been merged. No SQL setting or registry entry is added.
+
+Only an exact `unit` label is eligible. Unicode case-folding of its original
+span must equal one of the reviewed constants `stck, stk, st, pck, pkt, ktn, kart,
+fl, rl, btl, gb, pcs, pc, pkg, ctn, ea, qty`. These are German commerce forms for
+Stück, Packung/Paket, Karton, Flasche, Rolle, Beutel and Gebinde, and English forms
+for piece(s), package, carton, each and quantity. The owner supplied this general
+vocabulary; it was not mined from fixtures. Written abbreviations and SI symbols
+are distinguished following [Duden D1/D2](https://www.duden.de/sprachwissen/rechtschreibregeln/abkuerzungen);
+English PC/PCS/PKG usage is documented in
+[CBP's trade abbreviation list](https://www.cbp.gov/sites/default/files/2024-11/ACE%20CATAIR%20Appendix%20B_15Oct2024_508.pdf).
+The list accepts prose forms with periods, without prescribing punctuation for
+trade codes. `kg`, `mm` and other SI symbols are deliberately absent. Ambiguous
+forms such as `gb` rely on the model's `unit` label; this is not a unit parser.
+
+Under the owner's Duden D2 policy, the next original byte must already be a
+period, and it always belongs to an eligible written abbreviation. Increase the
+span end by exactly one byte, including at sentence end, before an uppercase
+noun, before a newline, or before another period. There is no continuation test.
+This never inserts punctuation. An already-included period prevents another
+extension because the complete span text no longer equals an entry in the list.
+
+URLs and decimals with non-unit labels are unchanged, as are SI symbols, other
+labels and all spans when the flag is false. There is no URL/context exception
+for text the model has actually labelled `unit` and that matches the list; this
+pass does not reclassify model predictions. Scores and start offsets are retained,
+and per-label greedy merging preserves the overlap contract. The pass is idempotent.
+
+Rule2 is **validation only** at this stage. Its new commitment and scores are in
+[rule2-protocol.md](../../bench/text/rule2-protocol.md) and
+[rule2-validation.json](../../bench/text/rule2-validation.json). No old held-out
+split or fresh split has been evaluated with rule2. The prepared `rule2_gate.py`
+requires an explicit fresh split name and a separately generated oracle with a
+matching split tag, source hash, record IDs and text. Its once-only ledger is
+separate from rule1 and shared across output directories. It must not be invoked
+until the orchestrator authorizes the fresh split.
+
+### Historical conservative rule (not the current implementation)
+
+[The old protocol](../../bench/text/rule-protocol.md), its ledger and the existing
+quality/verdict files describe the failed conservative rule committed as 5fe908b.
+They remain unchanged as historical evidence, not measurements of rule2.
+
+DN diameters receive **no rule**. Their measured held-out exact recall before and
+after the historical conservative rule is 50/140 (35.71%) EN and 11/165 (6.67%) DE, identical for fp32 and q8.
+This remains a known model gap, not an offset correction opportunity.
+
+The historical conservative-rule held-out run failed the unchanged English floor: exact
+F1 is 0.892610 fp32 and 0.891837 q8 versus 0.90. This conservative rule changes no
+validation or held-out prediction on these fixtures. No tuning or second held-out
+run followed the failure; [the run ledger](../../bench/text/rule-run.json) records
+one launch per variant.
+
+The historical fixture distinguishes abbreviation periods from sentence punctuation:
 validation includes `Stk.` and `St.`, while held-out has `Stk` without a period in
 its gold bounds, including 45 occurrences followed by a sentence period. Held-out
 has no `St.` examples and adds `Stck.`. The report retains these distinctions;

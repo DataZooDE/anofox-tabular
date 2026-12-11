@@ -64,6 +64,27 @@ frozen absolute floors, maximum held-out F1 drop 0.01 per language, and at least
 q8 span tuples against fp32 over the full held-out set; EN and DE agreement is
 also reported separately.
 
+For unit-period post-processing, set `ANOFOX_TEXT_EXTRACT_UNIT_PERIODS=1`.
+Raw graph parity is still checked before the C++ `Postprocess` pass. The fp32
+runner also writes `OUTPUT.oracle.json`: upstream raw oracle spans passed through
+the same deterministic C++ rule, checked against ggml after final merging.
+The current rule2 attaches the period unconditionally for listed `unit` spans;
+its validation-only freeze is `bench/text/rule2-protocol.md` and `.json`.
+`rule2_gate.py` is prepared for later orchestrator use, **not to be run yet**.
+It requires `--split`, `--notes`, `--assets`, `--goldens` and `--run-dir` and
+rejects both legacy `heldout` and `validation`. The `reference.py` generator now
+accepts an exact split name and stamps it into goldens; the future runner requires
+matching split/source hashes, IDs and text. No fresh oracle has been generated
+as part of rule2 preparation.
+
+After explicit authorization, the future runner checks the new frozen hashes and
+claims `bench/text/rule2-<split>-run.json` exclusively. Changing output directories
+cannot bypass its once-only ledger. Old `rule_gate.py` and `rule-protocol.*` remain
+historical rule1 evidence. The raw before-rule reports remain in
+`bench/text/before-rule/`; `gates.json` is unchanged. Current `score.py`/`report.py`
+describe the original validation/heldout cohorts; do not rename a fresh split to
+`heldout` to use them. Fresh-split scoring must be wired explicitly when authorized.
+
 Use `score.py` for each backend with both prediction files and `--sql` pointing to
 `tools/text_fixtures/score_spans.sql` in the fixture worktree. It verifies its
 held-out exact scores against that SQL and reports exact/relaxed F1 per language,

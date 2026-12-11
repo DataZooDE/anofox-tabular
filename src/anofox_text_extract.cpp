@@ -269,8 +269,47 @@ std::vector<Span> Decode(const Window &w, const std::vector<float> &logits, cons
 			}
 	return Merge(std::move(spans));
 }
-std::vector<Span> Postprocess(const std::string &, std::vector<Span> spans, bool) {
-	return spans; // not implemented yet
+std::vector<Span> Postprocess(const std::string &text, std::vector<Span> spans, bool extend_unit_periods) {
+	if (!extend_unit_periods)
+		return spans;
+	Runes(text);
+	// Reviewed EN/DE commerce vocabulary supplied by the owner, not learned from
+	// fixtures: Stück, Packung/Paket, Karton, Flasche, Rolle, Beutel, Gebinde;
+	// piece(s), package, carton, each, quantity. Duden D1/D2 distinguish written
+	// abbreviations from SI symbols (which are deliberately excluded):
+	// https://www.duden.de/sprachwissen/rechtschreibregeln/abkuerzungen
+	// English PC/PCS/PKG commerce usage: CBP ACE CATAIR Appendix B.
+	// These forms can take periods in prose; this is not a mandate to add periods
+	// to trade codes. We only consume a period already present in the input.
+	static constexpr const char *UNIT_ABBREVIATIONS[] = {
+	    "stck", "stk", "st", "pck", "pkt", "ktn", "kart", "fl", "rl", "btl", "gb",
+	    "pcs", "pc", "pkg", "ctn", "ea", "qty"};
+	size_t extended = 0;
+	for (auto &span : spans) {
+		if (span.start >= span.end || span.end > text.size())
+			Invalid("postprocessing span lies outside original text");
+		if (span.label != "unit" || span.end == text.size() || text[span.end] != '.')
+			continue;
+		utf8proc_uint8_t *raw = nullptr;
+		auto n = utf8proc_map(reinterpret_cast<const utf8proc_uint8_t *>(text.data() + span.start),
+		                      span.end - span.start, &raw, UTF8PROC_CASEFOLD);
+		std::unique_ptr<utf8proc_uint8_t, decltype(&std::free)> folded(raw, std::free);
+		if (n < 0)
+			Invalid("unit case-fold failed");
+		std::string unit(reinterpret_cast<const char *>(folded.get()), size_t(n));
+		if (std::none_of(std::begin(UNIT_ABBREVIATIONS), std::end(UNIT_ABBREVIATIONS),
+		                 [&](const char *known) { return unit == known; }))
+			continue;
+		// Written abbreviations retain their existing period even at sentence end
+		// (owner's Duden D2 policy). No continuation or sentence-boundary test.
+		++span.end;
+		++extended;
+	}
+	if (extended)
+		AnofoxTrace(AnofoxLogLevel::Debug, "text_extract: extended " + std::to_string(extended) +
+		                                       " unit abbreviation periods");
+	// Preserve the per-label overlap contract if an extension touches another span.
+	return Merge(std::move(spans));
 }
 } // namespace text_extract
 } // namespace anofox

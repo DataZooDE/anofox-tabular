@@ -1,0 +1,60 @@
+{
+  "evaluated_splits": [
+    "validation"
+  ],
+  "files": {
+    "bench/text/gates.json": "264356ac6c575e72d294533696e7d3302a8aad7475ef87cf47b89fe0e9602be4",
+    "bench/text/rule2-validation.json": "a0df0011d898844fd24753a26596f81dc0752eaa1f3c6d7be2c612ed480e056a",
+    "build/release/test/unittest": "b1a4ad6e978667ab93198692d67c403693bce8e2c0b3fe09b958160665b1637d",
+    "src/anofox_text_extract.cpp": "b4c95947e3746abf1be701775fe358627e90e75e02a7882a0e60a4772fcc55b7",
+    "src/include/anofox_text_extract.hpp": "db46ce3516b27c40d398381cc6ab34e719db43ae56797b7f5c2e8af3eb333c08",
+    "test/cpp/test_text_extract.cpp": "2bca462298307b2fd62dcfdc51be7f7536a01a48445153177542f0efaa9e66ea",
+    "test/cpp/text_extract_runner.hpp": "62062270d0cee419069f453b8805425dd2ae4db907f98009e638591ddfb02fe9",
+    "tools/export_text/gliner2/reference.py": "07c3eb4c7e61f4948f5b39180a04fd4bc0ed62e78dee08d588fe4b96739af48e",
+    "tools/export_text/gliner2/rule2_gate.py": "bc0789fb2ed863f6e08e583aa56eb181c6f7ed42a1bf534df61181c47f4c38ef",
+    "tools/export_text/gliner2/rule_gate.py": "05353b6f5bdea0bb23c8e21fb279373dc7fa3e07802701e0d4a87a6b0ade0c45",
+    "tools/export_text/gliner2/score.py": "30259c02a503241f7cda7f51ccc2e68cd59fb004a348b36e138608dcbef9f27f"
+  },
+  "fp32_postprocessed_oracle_identical": true,
+  "frozen_utc": "2026-12-11T20:39:24.464250+00:00",
+  "future_evaluation": "Not run. Await explicit orchestrator authorization for heldout2 or another fresh split. Never evaluate legacy heldout with rule2.",
+  "future_ledger": "bench/text/rule2-<split>-run.json",
+  "model_manifest_sha256": "b9cf771d72ce17f4a520301a19014b1334990f5a0fb3b13f61c367aeb73a182c",
+  "rule": {
+    "abbreviations": [
+      "stck",
+      "stk",
+      "st",
+      "pck",
+      "pkt",
+      "ktn",
+      "kart",
+      "fl",
+      "rl",
+      "btl",
+      "gb",
+      "pcs",
+      "pc",
+      "pkg",
+      "ctn",
+      "ea",
+      "qty"
+    ],
+    "action": "Always extend end by exactly one existing period byte, including at sentence end, before uppercase nouns, newlines or another period. Retain label/start/score; repeat per-label greedy Merge after all windows. False flag returns spans unchanged.",
+    "api": "Postprocess(original_text, merged_spans, extend_unit_periods = true)",
+    "casefold": "Unicode UTF8PROC_CASEFOLD",
+    "condition": "Exact unit label; complete case-folded span text is in the reviewed closed list; next original byte is ASCII period. No continuation, sentence, capitalization, URL or decimal context test.",
+    "exclusions": "SI symbols are not in the list. Non-unit labels, unlisted text, already-included periods and missing periods are unchanged. No DN rule, model, threshold or gate change.",
+    "label": "unit",
+    "name": "written-unit-abbreviation-period-v2",
+    "owner_policy": "Duden D2 written-abbreviation period attachment"
+  },
+  "rule_sha256": "110904118f9aefdbd37ba1adce54665ffe87f00ba779cbcf9393e2010ea15fcb",
+  "validation_goldens_sha256": "f0e7e2ab8ace4c4538167f995d68412b0a11a0efb61a91f4d6d02112a6f1a237",
+  "validation_notes_sha256": "492e555396bb534db58040688da87214235e542f04d26bd08c653b3d265f7808",
+  "validation_predictions_sha256": {
+    "ggml-f32": "cdb5d8628eaf231c16a4c4c26c11d2e8025726336c971748ddf9aa6ba69d999e",
+    "ggml-q8": "1e1277e1442bd46a90e83a3f3f2d9e7ad56ef9a673a46099f08652eb2f535e49",
+    "pytorch": "cefa05329940a5304a64447a246dc7be04a4b2b13cec19b36ae7fb8e3c63f793"
+  }
+}
