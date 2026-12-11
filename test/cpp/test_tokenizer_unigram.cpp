@@ -323,8 +323,11 @@ TEST_CASE("test/cpp/unigram_id_and_piece_limits", "[unigram][unigram-hardening]"
             R"("post_processor":{"type":"TemplateProcessing","single":[],"pair":[],"special_tokens":{"unused":{"ids":[2147483648]}}})")));
     REQUIRE(asset.Load(tokenizer, WrapModel(R"("added_tokens":[{"id":60,"content":"TAG"}],"padding":{"pad_id":80})")));
     CHECK(MetadataForTest(tokenizer, 0) == std::make_pair(int64_t(80), size_t(3)));
-    CHECK_FALSE(asset.Load(tokenizer, R"({"model":{"type":"Unigram","unk_id":0,"vocab":[["<unk>",0],[")" +
-                                          std::string(1025, 'a') + "\",0]]}}"));
+    // Built outside the macro: MSVC mis-parses this raw string as a macro argument.
+    const std::string long_piece_json =
+        std::string("{\"model\":{\"type\":\"Unigram\",\"unk_id\":0,\"vocab\":[[\"<unk>\",0],[\"") +
+        std::string(1025, 'a') + "\",0]]}}";
+    CHECK_FALSE(asset.Load(tokenizer, long_piece_json));
 }
 TEST_CASE("test/cpp/unigram_unknown_candidate", "[unigram][unigram-hardening]") {
     TokenizerAsset asset;
