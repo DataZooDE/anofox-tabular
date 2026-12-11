@@ -278,6 +278,18 @@ The NER diagnostic `anofox_ner_status().max_batch_size` is the largest successfu
 executed ggml batch in this process, measured in windows (0 before inference,
 at most 32). It is observational, not a setting; cache hits do not increase it.
 
+## Semantic profiling
+
+`profile_semantic_types` adds no global settings. Its named options default to
+`sample_size := 200`, `use_decide := true`, `allow_remote := false`; `columns` and
+`labels` default as described in [Profiling](../api/10-profiling.md#profile_semantic_types).
+The phone validator reads `anofox_tab_phonenumber_default_region` (unlike
+`profile_table`, which uses `US`). The email validator explicitly uses regex mode.
+The decide model id is resolved at bind time from `model`, else decide's
+`anofox_decide_model` setting. Hosted providers are rejected at bind and checked again
+before inference unless `allow_remote := true` is explicit. This does not pin the
+registry entry; see the [runtime guard limitation](../api/10-profiling.md#profile_semantic_types).
+
 ## Telemetry
 
 | Setting | Effect |

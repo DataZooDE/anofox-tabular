@@ -180,8 +180,10 @@ void RequireNumericColumn(ClientContext &context, const string &function_name, c
 // - any other bind failure: BinderException "<fn>: cannot read table '<t>': <cause>"
 // - each of `columns` must exist (case-insensitively; else the MatchColumnNames error)
 // Returns the requested columns (the table's spelling and type), in request order.
+// With all_when_empty, an empty selection returns every column in relation order.
 vector<ResolvedColumn> RequireRelationColumns(ClientContext &context, const string &function_name,
-                                              const string &table_name, const vector<string> &columns = {});
+                                              const string &table_name, const vector<string> &columns = {},
+                                              bool all_when_empty = false);
 
 // The type of `column_name` in `table_name` as the caller's context sees it, or
 // LogicalTypeId::INVALID when it cannot be determined at bind time.

@@ -95,6 +95,7 @@ A few parameters also accept the named form `name := value`:
 
 | Functions | Named parameters |
 |-----------|------------------|
+| [`profile_semantic_types`](10-profiling.md#profile_semantic_types) | `columns`, `labels`, `sample_size`, `use_decide`, `allow_remote`, `model` (only by name) |
 | [`semantic_check`](07-data-quality.md#semantic_check) | `min_rate`, `threshold`, `model` (only by name) |
 | [`diff_joindiff`](09-diffing.md#diff_joindiff) | every parameter: `source_table`, `target_table`, `primary_key`, `primary_keys`, `compare_columns`, `include_all`, and `float_tolerance` (only by name) |
 | [`diff_hashdiff`](09-diffing.md#diff_hashdiff) | `source_table`, `target_table`, `primary_key`, `primary_keys`, and `float_precision` (only by name); `bisection_threshold` and `bisection_factor` are declared but raise a "not implemented" error |
@@ -161,10 +162,10 @@ Column lists come in two forms. Check the signature of each function:
 | Form | Example | Used by |
 |------|---------|---------|
 | comma-separated `VARCHAR` | `'amount, quantity'` | `isolation_forest_mv`, `dbscan_mv`, `outlier_tree`, `duplicate_count`, `match_rate`, `pii_scan_table`, `pii_audit_table` |
-| `VARCHAR[]` list | `['id', 'created_at']` | `schema_check`, `values_in_set`, `rolling_values_in_set`, `profile_table`, `profile_correlations`, `diff_joindiff`, `duplicate_count` |
+| `VARCHAR[]` list | `['id', 'created_at']` | `schema_check`, `values_in_set`, `rolling_values_in_set`, `profile_table`, `profile_semantic_types`, `profile_correlations`, `diff_joindiff`, `duplicate_count` |
 
 Column names match case-insensitively, like DuckDB identifiers: `'EMAIL'` finds a column
-`Email`. In `profile_table`, `profile_correlations`, `pii_scan_table`, `pii_audit_table`,
+`Email`. In `profile_table`, `profile_semantic_types`, `profile_correlations`, `pii_scan_table`, `pii_audit_table`,
 `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `zscore`, `iqr`, `agg_check`
 and every direct data quality check (`volume`, `null_rate`, ... `rolling_values_in_set`) an
 unknown column name is an error naming the column and the table; `run_checks` reports it in an
@@ -207,6 +208,7 @@ tables of your session, so these functions reject a TEMP table when the query is
 | Functions | Accept |
 |-----------|--------|
 | `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree`, `pii_scan_table`, `pii_audit_table`, `profile_table`, `profile_summary`, `profile_correlations` | regular tables and views, not TEMP tables |
+| `profile_semantic_types` | tables, views and TEMP tables, including uncommitted rows in your transaction |
 | `run_checks` | a checks table (TEMP too, read in your transaction) or a regular checks view; the checked tables may be TEMP tables or views |
 | all other table functions | tables, views and TEMP tables |
 

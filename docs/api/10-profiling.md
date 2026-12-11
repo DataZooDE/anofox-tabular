@@ -8,7 +8,7 @@
 - Get a quick overview of a table: rows, column types, nulls, duplicate rows
 - Find correlated numeric columns
 
-The profiling functions read the table through a second connection. It resolves the table name
+`profile_table`, `profile_summary` and `profile_correlations` read the table through a second connection. It resolves the table name
 like your session does (`SET schema`, `USE`). `TIMESTAMP WITH TIME ZONE` values are shown in UTC
 whatever the session `TimeZone` (see [Values shown as text](#values-shown-as-text)). Pass a
 regular table or a view; a TEMP table is rejected with
@@ -17,11 +17,14 @@ They see only committed data, so inside a transaction with uncommitted changes t
 run; call them after `COMMIT`. An unknown table is `profile_table: table 'ordrs' does not exist`. See
 [Conventions](00-conventions.md#table-and-column-arguments).
 
+`profile_semantic_types` reads input in your transaction and supports TEMP tables.
+
 ## Functions
 
 | Function | Canonical name | Kind | Returns |
 |----------|----------------|------|---------|
 | [`profile_table`](#profile_table) | `anofox_tab_profile_table` | table | one row per column, 29 columns |
+| [`profile_semantic_types`](#profile_semantic_types) | `anofox_tab_profile_semantic_types` | table | semantic type and evidence per column |
 | [`profile_summary`](#profile_summary) | `anofox_tab_profile_summary` | table | one row, 12 columns |
 | [`profile_correlations`](#profile_correlations) | `anofox_tab_profile_correlations` | table | one row per pair of numeric columns |
 
@@ -246,6 +249,108 @@ FROM profile_table('support_tickets', ['opened_at', 'resolution_time', 'attachme
 │ resolution_time │ 00:45:00               │ 5 days                 │       NULL │ NULL            │
 │ attachment      │ %PDF-1.7               │ \xAA                   │          8 │ NULL            │
 └─────────────────┴────────────────────────┴────────────────────────┴────────────┴─────────────────┘
+```
+
+---
+
+## `profile_semantic_types`
+
+Canonical name: `anofox_tab_profile_semantic_types`. Returns one row per selected column
+in request order, or table column order when `columns` is omitted or NULL.
+The input is read in your transaction: TEMP tables, views and uncommitted rows work.
+
+```text
+profile_semantic_types(table_name VARCHAR,
+    columns := NULL::VARCHAR[], labels := NULL::VARCHAR[], sample_size := 200,
+    use_decide := true, allow_remote := false, model := NULL::VARCHAR)
+```
+
+All options are named and constant. `columns` defaults to all columns; names match
+case-insensitively; an explicit `columns := []` is an error. `sample_size` must be positive.
+NULL options keep their defaults. Labels must be a nonempty list without NULL, blank
+(only spaces, tabs or line breaks), or duplicate entries. Duplicate comparison is exact
+and case-sensitive; nonblank labels are preserved without trimming. Invalid column
+and label lists raise prefixed `BinderException`s, even with `use_decide := false`. Default labels, in order:
+`person_name`, `company_name`, `street_address`, `postal_code`, `city`, `country`,
+`product_description`, `material_number`, `free_text_note`, `other`.
+
+Each column is cast to VARCHAR with binary collation before sampling at most
+`sample_size` distinct non-NULL values, ordered by `hash(value)`, then the value to
+break hash collisions. Distinctness and comparison are bytewise: `Alpha` and `alpha`
+remain separate even on a `COLLATE NOCASE` column. Repeated rows do not affect shares.
+Validators run in precedence order **IBAN, VAT, email, uuid, url, phone**. The first
+matching at least 80% wins, with `method = 'validator'` and `confidence = share`.
+VAT is reported as `vat_id`. Email uses local regex validation, never DNS/SMTP.
+Phone uses `anofox_tab_phonenumber_default_region`; `profile_table` instead uses fixed `US`.
+The phone validator excludes values matching `iso_date` (`YYYY-MM-DD`) and 4–5 digit
+`numeric_string` values that look like postal codes from both its numerator and denominator.
+An entirely excluded sample has phone share 0. Such columns reach decide, or return
+`method = 'none'` with `use_decide := false`, while retaining their lexical evidence.
+Excluded values still count toward `sampled_count`; phone confidence and share use only
+the eligible distinct sampled values.
+
+`numeric_string` and `iso_date` are evidence only, recorded when at least one sampled value matches.
+Postal codes and numeric material numbers can therefore reach decide. Remaining VARCHAR
+columns use `decide_choice_distribution(value, 'What kind of data value is this?', labels, model)`.
+The highest-probability label wins per value; ties use label order. The column's majority
+label wins, with ties again using label order. NULL distributions are refusals and are
+excluded from both share and confidence. Confidence is the mean probability of the column's
+winning label over **all answered sampled values**, including votes for another label.
+Runtime errors propagate.
+
+| Output | Type | Meaning |
+|---|---|---|
+| `column_name` | `VARCHAR` | Selected column |
+| `semantic_type` | `VARCHAR` | Validator type or majority label; NULL when undetermined |
+| `confidence` | `DOUBLE` | Validator share or mean probability; NULL when undetermined |
+| `share` | `DOUBLE` | Matching distinct samples, or majority votes / answered samples; 0 when undetermined |
+| `sampled_count` | `BIGINT` | Distinct non-NULL sampled values, including refusals |
+| `method` | `VARCHAR` | `validator`, `decide` or `none` |
+| `evidence` | `STRUCT(examples VARCHAR[], patterns VARCHAR[], validator_shares MAP(VARCHAR, DOUBLE))` | Up to 3 examples in hash order, lexical patterns, and shares for all six validators |
+
+Empty/all-NULL columns never call decide. Neither do unresolved non-VARCHAR columns,
+columns settled by a validator, or any column when `use_decide := false`. They return
+`method = 'none'` when no validator wins; all refusals produce the same result.
+
+With `use_decide := true`, selecting any VARCHAR column requires anofox_decide **at bind
+time**, even if its current contents are empty or validator-clean. The diagnostic is:
+
+```text
+profile_semantic_types needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide; Or pass use_decide := false to use tabular's validators only.
+```
+
+The model is resolved at bind time from `model`, else `anofox_decide_model`, and checked
+against `decide_models()` without loading weights. An explicit empty model string is an
+error, not a request for the default. Unknown models and an unset default raise clear
+`BinderException`s pointing to `model`, `anofox_decide_model` and `decide_models()`.
+If catalog inspection fails, update anofox_decide or pass `use_decide := false`.
+Local/test models are allowed by default.
+Hosted providers require explicit `allow_remote := true`; otherwise binding raises:
+
+```text
+profile_semantic_types: model 'x' runs remotely; pass allow_remote := true to send sampled values to it
+```
+
+A materialized runtime guard rechecks the resolved id before inference and rejects a
+missing model or unsafe provider metadata. This is defense in depth: the catalog check
+is not atomic with decide's model lookup. Do not concurrently replace model registrations
+while queries run; an atomic local-only/pinned-model API is still needed in decide.
+`allow_remote` controls only this function, not `semantic_check` or `run_checks`.
+
+
+Validator-only profiling needs no decide installation:
+
+```sql
+SELECT column_name, semantic_type, share, evidence
+FROM profile_semantic_types('orders', columns := ['email'], use_decide := false);
+```
+
+With decide installed, its offline `stub` model demonstrates the API (it always chooses the
+first label; this is not a semantic accuracy example):
+
+```sql no-run
+LOAD anofox_decide;
+SELECT * FROM profile_semantic_types('orders', model := 'stub');
 ```
 
 ---

@@ -844,12 +844,17 @@ static string GenerateComplianceSQL(const string &table_ref, const string &expre
 
 // Shared by the direct check and run_checks. Look up the function without binding a call:
 // binding could resolve a model (and report its configuration) before the dependency hint.
-void RequireDecideProbability(ClientContext &context) {
-	const auto name = QualifiedName::Parse("decide_probability");
+void RequireDecideFunction(ClientContext &context, const string &function_name, const string &caller,
+                           const string &hint) {
+	const auto name = QualifiedName::Parse(function_name);
 	if (!Catalog::GetEntry<ScalarFunctionCatalogEntry>(context, name, OnEntryNotFound::RETURN_NULL)) {
-		throw BinderException("semantic_check needs the anofox_decide extension: "
-		                      "INSTALL anofox_decide FROM community; LOAD anofox_decide;");
+		throw BinderException(caller + " needs the anofox_decide extension: "
+		                      "INSTALL anofox_decide FROM community; LOAD anofox_decide;" + hint);
 	}
+}
+
+void RequireDecideProbability(ClientContext &context) {
+	RequireDecideFunction(context, "decide_probability", "semantic_check");
 }
 
 string BuildSemanticOutcomeSQL(const string &column_name, const string &question, const Value &threshold,

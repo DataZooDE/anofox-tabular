@@ -11,8 +11,8 @@ Usage:
     python3 scripts/check_doc_snippets.py --self-test
 
 Default scan (no FILE args, no --changed-since): README.md, every docs/**/*.md (except
-docs/reviews/) and every plugins/anofox-tabular/skills/**/*.md -- every ```sql fence in
-each is executed. Positional FILE args restrict the scan to exactly those files;
+docs/reviews/ and the future contract docs/dev/text-models-design.md) and every
+plugins/anofox-tabular/skills/**/*.md -- every ```sql fence in each is executed. Positional FILE args restrict the scan to exactly those files;
 `--changed-since REF` selects the files changed relative to REF.
 
 Each ```sql block runs in the shell of the local build (build/<ANOFOX_BUILD or
@@ -93,6 +93,9 @@ DEFAULT_OUT = os.path.join(REPO_ROOT, "build", "doc-snippets.tsv")
 
 DEFAULT_SCAN_DIRS = ["docs", os.path.join("plugins", "anofox-tabular", "skills")]
 EXCLUDED_DIRS = [os.path.join("docs", "reviews")]
+# Approved future contract, not the current release API. Its shipped behavior is
+# exercised in docs/api and the skills; keep the design record itself unchanged.
+EXCLUDED_FILES = {os.path.join("docs", "dev", "text-models-design.md")}
 
 FENCE_RE = re.compile(r"^```[ \t]*([A-Za-z0-9_+-]*)((?:[ \t]+[A-Za-z0-9_+-]+)*)[ \t]*$")
 # the first line of a ```text block that shows the error a ```sql block raises
@@ -137,7 +140,9 @@ def read_text(abs_path):
 
 
 def is_excluded(rel_path):
-    return any(rel_path == d or rel_path.startswith(d + os.sep) for d in EXCLUDED_DIRS)
+    return rel_path in EXCLUDED_FILES or any(
+        rel_path == d or rel_path.startswith(d + os.sep) for d in EXCLUDED_DIRS
+    )
 
 
 def changed_md_files(ref):

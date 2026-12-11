@@ -24,6 +24,11 @@ namespace anofox {
 
 namespace {
 
+static constexpr const char *PROFILE_UUID_PATTERN = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+static constexpr const char *PROFILE_URL_PATTERN = "^https?://.+";
+static constexpr const char *PROFILE_DATE_PATTERN = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$";
+static constexpr const char *PROFILE_NUMERIC_PATTERN = "^[0-9]+$";
+
 //===--------------------------------------------------------------------===//
 // Helpers
 //===--------------------------------------------------------------------===//
@@ -592,15 +597,15 @@ static string BuildColumnProfileSQL(const string &col_name, const string &col_ty
 		    " THEN 'email'"
 		    " WHEN " + phone_frac +
 		    " THEN 'phone'"
-		    " WHEN " + regex_frac("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$") +
+		    " WHEN " + regex_frac(PROFILE_UUID_PATTERN) +
 		    " THEN 'uuid'"
-		    " WHEN " + regex_frac("^https?://.+") +
+		    " WHEN " + regex_frac(PROFILE_URL_PATTERN) +
 		    " THEN 'url'"
 		    " WHEN " + regex_frac("^[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}$") +
 		    " THEN 'ip_address'"
-		    " WHEN " + regex_frac("^[0-9]{4}-[0-9]{2}-[0-9]{2}$") +
+		    " WHEN " + regex_frac(PROFILE_DATE_PATTERN) +
 		    " THEN 'iso_date'"
-		    " WHEN " + regex_frac("^[0-9]+$") +
+		    " WHEN " + regex_frac(PROFILE_NUMERIC_PATTERN) +
 		    " THEN 'numeric_string'"
 		    " ELSE 'mixed'"
 		    " END";
@@ -970,6 +975,236 @@ static void ProfileCorrelationsExecute(ClientContext &context, TableFunctionInpu
 	duckdb_compat::SetChildCardinality(output, count);
 }
 
+// Resolve only catalog metadata here. Input rows are read exclusively by the replacement
+// query in the caller's transaction. decide's model registry is database-scoped; inspecting
+// decide_models does not load weights. Resolve the caller's setting before opening the
+// metadata connection, since a sibling has its own session settings.
+static string ResolveSemanticModel(ClientContext &context, const Value &requested, bool allow_remote) {
+	RequireDecideFunction(context, "decide_choice_distribution", "profile_semantic_types",
+	                      " Or pass use_decide := false to use tabular's validators only.");
+	if (!requested.IsNull() && requested.ToString().empty()) {
+		throw BinderException("profile_semantic_types: model must not be empty; omit model to use the default");
+	}
+	Value model = requested;
+	if (model.IsNull()) {
+		context.TryGetCurrentSetting("anofox_decide_model", model);
+	}
+	auto con = OpenSiblingConnection(context);
+	auto catalog = con.Query("SELECT model, provider, mode, is_default FROM decide_models()");
+	if (catalog->HasError()) {
+		throw BinderException("profile_semantic_types: cannot inspect decide model catalog: " + catalog->GetError() +
+		                      "; update anofox_decide (requires decide_models() with provider/mode columns) "
+		                      "or pass use_decide := false");
+	}
+	while (auto chunk = catalog->Fetch()) {
+		for (idx_t row = 0; row < chunk->size(); ++row) {
+			const auto id = chunk->GetValue(0, row).ToString();
+			const bool is_default = !chunk->GetValue(3, row).IsNull() && chunk->GetValue(3, row).GetValue<bool>();
+			if ((!model.IsNull() && !model.ToString().empty()) ? id != model.ToString() : !is_default) {
+				continue;
+			}
+			const auto provider = chunk->GetValue(1, row).ToString();
+			const auto mode = chunk->GetValue(2, row).ToString();
+			// Fail closed for future/unknown providers as well as today's hosted providers.
+			if (!allow_remote && (chunk->GetValue(2, row).IsNull() || mode == "remote" ||
+			                      (provider != "local" && provider != "stub"))) {
+				throw BinderException("profile_semantic_types: model '" + id +
+				                      "' runs remotely; pass allow_remote := true to send sampled values to it");
+			}
+			AnofoxTrace(AnofoxLogLevel::Debug, "profile_semantic_types: model='" + id + "', provider='" + provider + "'");
+			return id;
+		}
+	}
+	if (model.IsNull() || model.ToString().empty()) {
+		throw BinderException("profile_semantic_types: no decide model selected; pass model := '<name>' "
+		                      "or SET anofox_decide_model (see decide_models())");
+	}
+	throw BinderException("profile_semantic_types: model '" + model.ToString() + "' is not in decide_models()");
+}
+
+static string SemanticLiteral(const string &value) {
+	return "'" + EscapeSqlStringLiteral(value) + "'";
+}
+
+// The UUID, URL and lexical expressions also used by profile_table. Lexical matches
+// are evidence only here; even an entirely numeric VARCHAR remains eligible for decide.
+static string SemanticRegex(const string &value, const string &pattern) {
+	return "regexp_matches(" + value + ", " + SemanticLiteral(pattern) + ")";
+}
+
+static string SemanticColumnSQL(const string &table_name, const ResolvedColumn &column, int64_t sample_size,
+                                const string &labels, bool use_decide, bool allow_remote, const string &model,
+                                const string &region, idx_t ordinal) {
+	const vector<string> names = {"iban", "vat_id", "email", "uuid", "url", "phone"};
+	const vector<string> validators = {
+	    "anofox_tab_pii_is_valid_iban(value)", "anofox_tab_vat_is_valid(value)",
+	    "anofox_tab_email_is_valid(value, 'regex')",
+	    SemanticRegex("value", PROFILE_UUID_PATTERN),
+	    SemanticRegex("value", PROFILE_URL_PATTERN),
+	    "anofox_tab_phonenumber_is_valid(value, " + SemanticLiteral(region) + ")"};
+	string aggregates, winner = "CASE", keys, shares;
+	for (idx_t i = 0; i < names.size(); ++i) {
+		const string rate = "__rate_" + std::to_string(i);
+		string match_case = "CASE";
+		if (names[i] == "phone") {
+			// Lexical dates and short postal-like identifiers are not phone observations.
+			// NULL excludes them from both parts of AVG; an entirely vetoed sample has rate 0.
+			match_case += " WHEN " + SemanticRegex("value", PROFILE_DATE_PATTERN) + " OR " +
+			              SemanticRegex("value", "^[0-9]{4,5}$") + " THEN NULL";
+		}
+		aggregates += ", coalesce(avg(" + match_case + " WHEN " + validators[i] +
+		              " THEN 1.0 ELSE 0.0 END), 0)::DOUBLE AS " + rate;
+		winner += " WHEN " + rate + " >= 0.8 THEN " + SemanticLiteral(names[i]);
+		if (i) {
+			keys += ", ";
+			shares += ", ";
+		}
+		keys += SemanticLiteral(names[i]);
+		shares += rate;
+	}
+	winner += " ELSE NULL::VARCHAR END";
+	const string col = QuoteSqlIdentifier(column.name);
+	// A secondary value key makes hash collisions deterministic. DISTINCT precedes LIMIT.
+	string sql = "WITH __anofox_sample AS MATERIALIZED (SELECT __raw AS value FROM ("
+	             "SELECT DISTINCT __raw FROM (SELECT CAST(" + col + " AS VARCHAR) COLLATE \"binary\" AS __raw FROM " +
+	             BuildQueryTableRef(table_name) + " WHERE " + col + " IS NOT NULL) __anofox_binary "
+	             "ORDER BY hash(__raw), __raw LIMIT " + std::to_string(sample_size) + ")), "
+	             "__anofox_stats AS MATERIALIZED (SELECT count(*)::BIGINT AS sampled_count, "
+	             "coalesce(list(value ORDER BY hash(value), value)[1:3], []::VARCHAR[]) AS examples, "
+	             "list_concat(CASE WHEN bool_or(" + SemanticRegex("value", PROFILE_NUMERIC_PATTERN) +
+	             ") THEN ['numeric_string'] ELSE []::VARCHAR[] END, CASE WHEN bool_or(" +
+	             SemanticRegex("value", PROFILE_DATE_PATTERN) +
+	             ") THEN ['iso_date'] ELSE []::VARCHAR[] END) AS patterns" + aggregates +
+	             " FROM __anofox_sample), "
+	             "__anofox_validated AS MATERIALIZED (SELECT *, " + winner + " AS validator, "
+	             "map([" + keys + "], [" + shares + "]) AS validator_shares FROM __anofox_stats) ";
+	string semantic_type = "validator", confidence = "map_extract_value(validator_shares, validator)";
+	string share = "coalesce(" + confidence + ", 0)::DOUBLE";
+	string method = "CASE WHEN validator IS NOT NULL THEN 'validator' ELSE 'none' END";
+	string source = "__anofox_validated";
+	if (use_decide && column.type.id() == LogicalTypeId::VARCHAR) {
+		// Defense in depth: the model id is mutable in decide. Re-check immediately
+		// before inference and keep the result as an explicit CASE dependency, so
+		// optimizer projection/filter movement cannot evaluate inference first.
+		// This is not atomic with decide's lookup; a pinned/local-only API is still needed.
+		string guard_join, guarded_call = "decide_choice_distribution(value, "
+		    "'What kind of data value is this?', " + labels + ", " + SemanticLiteral(model) + ")";
+		if (!allow_remote) {
+			const auto remote_error = SemanticLiteral("profile_semantic_types: model '" + model +
+			    "' runs remotely; pass allow_remote := true to send sampled values to it");
+			const auto missing_error = SemanticLiteral("profile_semantic_types: model '" + model +
+			    "' is not in decide_models()");
+			sql += ", __anofox_model_guard AS MATERIALIZED (SELECT CASE WHEN count(*) = 0 THEN error(" +
+			       missing_error + ") WHEN count(*) = 1 AND bool_and(coalesce(provider IN ('local', 'stub') "
+			       "AND mode <> 'remote', false)) THEN true ELSE error(" + remote_error + ") END AS __allowed "
+			       "FROM decide_models() WHERE model = " + SemanticLiteral(model) + ") ";
+			guard_join = " CROSS JOIN __anofox_model_guard";
+			guarded_call = "CASE WHEN __allowed THEN " + guarded_call + " ELSE NULL END";
+		}
+		// Materialize before unnesting labels: one call per unresolved sampled value.
+		sql += ", __anofox_distributions AS MATERIALIZED (SELECT value, " + guarded_call +
+		       " AS distribution FROM __anofox_sample CROSS JOIN __anofox_validated" + guard_join +
+		       " WHERE validator IS NULL), "
+		       "__anofox_answers AS MATERIALIZED (SELECT * FROM __anofox_distributions WHERE distribution IS NOT NULL), "
+		       "__anofox_votes AS (SELECT value, label, ord, row_number() OVER (PARTITION BY value "
+		       "ORDER BY map_extract_value(distribution, label) DESC NULLS LAST, ord) AS rank "
+		       "FROM __anofox_answers CROSS JOIN unnest(" + labels + ") WITH ORDINALITY AS options(label, ord)), "
+		       "__anofox_majority AS (SELECT label, count(*)::DOUBLE / (SELECT count(*) FROM __anofox_answers) AS share "
+		       "FROM __anofox_votes WHERE rank = 1 GROUP BY label ORDER BY count(*) DESC, min(ord) LIMIT 1), "
+		       "__anofox_decided AS (SELECT label, share, (SELECT avg(map_extract_value(distribution, label)) "
+		       "FROM __anofox_answers) AS confidence FROM __anofox_majority) ";
+		semantic_type = "coalesce(validator, label)";
+		confidence = "CASE WHEN validator IS NOT NULL THEN " + confidence + " ELSE confidence END";
+		share = "CASE WHEN validator IS NOT NULL THEN map_extract_value(validator_shares, validator) "
+		        "ELSE coalesce(share, 0) END::DOUBLE";
+		method = "CASE WHEN validator IS NOT NULL THEN 'validator' WHEN label IS NOT NULL THEN 'decide' ELSE 'none' END";
+		source += " LEFT JOIN __anofox_decided ON true";
+	}
+	sql += "SELECT " + std::to_string(ordinal) + " AS __ord, " + SemanticLiteral(column.name) + " AS column_name, " + semantic_type +
+	       " AS semantic_type, " + confidence + "::DOUBLE AS confidence, " + share +
+	       " AS share, sampled_count, " + method + " AS method, "
+	       "struct_pack(examples := examples, patterns := patterns, validator_shares := validator_shares) AS evidence FROM " + source;
+	return sql;
+}
+
+static unique_ptr<TableRef> ProfileSemanticBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	const string function_name = "profile_semantic_types";
+	PostHogTelemetry::Instance().RecordFunctionCall(function_name);
+	const auto table_name = RequireNameArgument(input, 0, function_name, "table_name");
+	auto param = [&](const char *name) {
+		auto value = duckdb_compat::FindNamedParameter(input.named_parameters, name);
+		return value ? *value : Value();
+	};
+	const auto size = param("sample_size");
+	const int64_t sample_size = size.IsNull() ? 200 : size.GetValue<int64_t>();
+	if (sample_size <= 0) {
+		throw BinderException("profile_semantic_types: sample_size must be positive");
+	}
+	const auto decide = param("use_decide"), remote = param("allow_remote");
+	const bool use_decide = decide.IsNull() || decide.GetValue<bool>();
+	const bool allow_remote = !remote.IsNull() && remote.GetValue<bool>();
+	vector<string> requested;
+	const auto columns = param("columns");
+	if (!columns.IsNull()) {
+		if (ListValue::GetChildren(columns).empty()) {
+			throw BinderException("profile_semantic_types: columns must not be empty");
+		}
+		for (const auto &column : ListValue::GetChildren(columns)) {
+			requested.push_back(RequireNonNullArgument(&column, function_name, "column"));
+		}
+	}
+	const auto resolved = RequireRelationColumns(context, function_name, table_name, requested, columns.IsNull());
+	vector<string> resolved_names;
+	for (const auto &column : resolved) {
+		resolved_names.push_back(column.name);
+	}
+	RejectDuplicateColumns(function_name, resolved_names);
+	Value label_values = param("labels");
+	if (label_values.IsNull()) {
+		vector<Value> defaults;
+		for (const auto label : {"person_name", "company_name", "street_address", "postal_code", "city", "country",
+		                         "product_description", "material_number", "free_text_note", "other"}) {
+			defaults.emplace_back(label);
+		}
+		label_values = Value::LIST(LogicalTypeId::VARCHAR, std::move(defaults));
+	}
+	if (ListValue::GetChildren(label_values).empty()) {
+		throw BinderException("profile_semantic_types: labels must not be empty");
+	}
+	vector<string> seen_labels;
+	for (const auto &label : ListValue::GetChildren(label_values)) {
+		if (label.IsNull() || label.ToString().find_first_not_of(" \t\n\r") == string::npos) {
+			throw BinderException("profile_semantic_types: labels must not contain NULL or blank entries");
+		}
+		const auto text = label.ToString();
+		if (std::find(seen_labels.begin(), seen_labels.end(), text) != seen_labels.end()) {
+			throw BinderException("profile_semantic_types: labels must not contain duplicates ('" + text + "')");
+		}
+		seen_labels.push_back(text);
+	}
+	const string labels = BuildVarcharArrayLiteral(label_values);
+	const bool needs_decide = use_decide && std::any_of(resolved.begin(), resolved.end(), [](const ResolvedColumn &column) {
+		return column.type.id() == LogicalTypeId::VARCHAR;
+	});
+	const string model = needs_decide ? ResolveSemanticModel(context, param("model"), allow_remote) : "";
+	Value region;
+	context.TryGetCurrentSetting("anofox_tab_phonenumber_default_region", region);
+	string sql;
+	idx_t ordinal = 0;
+	for (const auto &column : resolved) {
+		if (!sql.empty()) {
+			sql += " UNION ALL ";
+		}
+		sql += "(" + SemanticColumnSQL(table_name, column, sample_size, labels, use_decide, allow_remote, model,
+		                              region.IsNull() ? "US" : region.ToString(), ordinal++) + ")";
+	}
+	AnofoxTrace(AnofoxLogLevel::Debug, "profile_semantic_types: table='" + table_name + "', columns=" +
+	            std::to_string(resolved.size()) + ", sample_size=" + std::to_string(sample_size) +
+	            ", use_decide=" + (use_decide ? "true" : "false"));
+	return ParseSubquery("SELECT * EXCLUDE (__ord) FROM (" + sql + ") __anofox_ordered ORDER BY __ord",
+	                     context, "profile_semantic_types: failed to parse generated query");
+}
+
 } // anonymous namespace
 
 //===--------------------------------------------------------------------===//
@@ -977,6 +1212,24 @@ static void ProfileCorrelationsExecute(ClientContext &context, TableFunctionInpu
 //===--------------------------------------------------------------------===//
 
 void RegisterProfileFunctions(ExtensionLoader &loader) {
+	TableFunction semantic("anofox_tab_profile_semantic_types", {LogicalTypeId::VARCHAR}, nullptr, nullptr);
+	semantic.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileSemanticBindReplace);
+	duckdb_compat::AddNamedParameter(semantic, "columns", LogicalType::LIST(LogicalTypeId::VARCHAR));
+	duckdb_compat::AddNamedParameter(semantic, "labels", LogicalType::LIST(LogicalTypeId::VARCHAR));
+	duckdb_compat::AddNamedParameter(semantic, "sample_size", LogicalTypeId::BIGINT);
+	duckdb_compat::AddNamedParameter(semantic, "use_decide", LogicalTypeId::BOOLEAN);
+	duckdb_compat::AddNamedParameter(semantic, "allow_remote", LogicalTypeId::BOOLEAN);
+	duckdb_compat::AddNamedParameter(semantic, "model", LogicalTypeId::VARCHAR);
+	{
+		FunctionDescription desc;
+		desc.description = "Profiles semantic types using deterministic distinct samples, validators and optional local-by-default decide classification.";
+		desc.parameter_names = {"table_name"};
+		desc.parameter_types = {LogicalTypeId::VARCHAR};
+		desc.examples = {"SELECT * FROM profile_semantic_types('orders', use_decide := false);"};
+		desc.categories = {"profiling", "data-quality"};
+		RegisterTableFunctionWithAlias(loader, semantic, "profile_semantic_types", {std::move(desc)});
+	}
+
 	// profile_summary(table_name VARCHAR) → bind_replace, pure SQL
 	TableFunction summary_func("anofox_tab_profile_summary", {LogicalType(LogicalTypeId::VARCHAR)}, nullptr,
 	                           nullptr);
