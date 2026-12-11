@@ -25,6 +25,12 @@ configured with a hosted decide model.
 | Telemetry | Anonymous usage events to PostHog EU | On by default: one event when the extension loads, then counts of function calls | `SET anofox_telemetry_enabled = false`, or the environment variable `DATAZOO_DISABLE_TELEMETRY=1` (also stops the load event) |
 | Feedback banner | Nothing; it prints a local message | In an interactive terminal, at most once a day | `SET datazoo_banner = false`, or `DATAZOO_NO_BANNER=1` |
 
+`allow_remote` applies only to `profile_semantic_types`. `semantic_check` and
+`run_checks` follow the configured decide model without that opt-in. Semantic profiling
+checks the provider at bind time and again before inference, but these checks are not
+atomic with decide's mutable registry lookup. Avoid concurrent model re-registration
+while queries execute; full enforcement needs an atomic local-only or pinned-model API.
+
 ## Offline use
 
 To run without any network access, set these before you use the PII or email functions:

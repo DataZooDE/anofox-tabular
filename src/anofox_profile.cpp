@@ -980,7 +980,11 @@ static void ProfileCorrelationsExecute(ClientContext &context, TableFunctionInpu
 // decide_models does not load weights. Resolve the caller's setting before opening the
 // metadata connection, since a sibling has its own session settings.
 static string ResolveSemanticModel(ClientContext &context, const Value &requested, bool allow_remote) {
-	RequireDecideFunction(context, "decide_choice_distribution", "profile_semantic_types");
+	RequireDecideFunction(context, "decide_choice_distribution", "profile_semantic_types",
+	                      " Or pass use_decide := false to use tabular's validators only.");
+	if (!requested.IsNull() && requested.ToString().empty()) {
+		throw BinderException("profile_semantic_types: model must not be empty; omit model to use the default");
+	}
 	Value model = requested;
 	if (model.IsNull()) {
 		context.TryGetCurrentSetting("anofox_decide_model", model);
@@ -988,7 +992,9 @@ static string ResolveSemanticModel(ClientContext &context, const Value &requeste
 	auto con = OpenSiblingConnection(context);
 	auto catalog = con.Query("SELECT model, provider, mode, is_default FROM decide_models()");
 	if (catalog->HasError()) {
-		throw BinderException("profile_semantic_types: cannot inspect decide model catalog: " + catalog->GetError());
+		throw BinderException("profile_semantic_types: cannot inspect decide model catalog: " + catalog->GetError() +
+		                      "; update anofox_decide (requires decide_models() with provider/mode columns) "
+		                      "or pass use_decide := false");
 	}
 	while (auto chunk = catalog->Fetch()) {
 		for (idx_t row = 0; row < chunk->size(); ++row) {
@@ -1000,7 +1006,8 @@ static string ResolveSemanticModel(ClientContext &context, const Value &requeste
 			const auto provider = chunk->GetValue(1, row).ToString();
 			const auto mode = chunk->GetValue(2, row).ToString();
 			// Fail closed for future/unknown providers as well as today's hosted providers.
-			if (!allow_remote && (mode == "remote" || (provider != "local" && provider != "stub"))) {
+			if (!allow_remote && (chunk->GetValue(2, row).IsNull() || mode == "remote" ||
+			                      (provider != "local" && provider != "stub"))) {
 				throw BinderException("profile_semantic_types: model '" + id +
 				                      "' runs remotely; pass allow_remote := true to send sampled values to it");
 			}
@@ -1008,9 +1015,11 @@ static string ResolveSemanticModel(ClientContext &context, const Value &requeste
 			return id;
 		}
 	}
-	throw InvalidInputException("profile_semantic_types: decide model '" +
-	                            (model.IsNull() ? string("") : model.ToString()) +
-	                            "' is not configured; select a model from decide_models()");
+	if (model.IsNull() || model.ToString().empty()) {
+		throw BinderException("profile_semantic_types: no decide model selected; pass model := '<name>' "
+		                      "or SET anofox_decide_model (see decide_models())");
+	}
+	throw BinderException("profile_semantic_types: model '" + model.ToString() + "' is not in decide_models()");
 }
 
 static string SemanticLiteral(const string &value) {
@@ -1024,7 +1033,8 @@ static string SemanticRegex(const string &value, const string &pattern) {
 }
 
 static string SemanticColumnSQL(const string &table_name, const ResolvedColumn &column, int64_t sample_size,
-                                const string &labels, bool use_decide, const string &model, const string &region) {
+                                const string &labels, bool use_decide, bool allow_remote, const string &model,
+                                const string &region, idx_t ordinal) {
 	const vector<string> names = {"iban", "vat_id", "email", "uuid", "url", "phone"};
 	const vector<string> validators = {
 	    "anofox_tab_pii_is_valid_iban(value)", "anofox_tab_vat_is_valid(value)",
@@ -1055,10 +1065,10 @@ static string SemanticColumnSQL(const string &table_name, const ResolvedColumn &
 	winner += " ELSE NULL::VARCHAR END";
 	const string col = QuoteSqlIdentifier(column.name);
 	// A secondary value key makes hash collisions deterministic. DISTINCT precedes LIMIT.
-	string sql = "WITH __anofox_sample AS MATERIALIZED (SELECT CAST(__raw AS VARCHAR) AS value FROM ("
-	             "SELECT DISTINCT " + col + " AS __raw FROM " + BuildQueryTableRef(table_name) +
-	             " WHERE " + col + " IS NOT NULL ORDER BY hash(__raw), __raw LIMIT " +
-	             std::to_string(sample_size) + ")), "
+	string sql = "WITH __anofox_sample AS MATERIALIZED (SELECT __raw AS value FROM ("
+	             "SELECT DISTINCT __raw FROM (SELECT CAST(" + col + " AS VARCHAR) COLLATE \"binary\" AS __raw FROM " +
+	             BuildQueryTableRef(table_name) + " WHERE " + col + " IS NOT NULL) __anofox_binary "
+	             "ORDER BY hash(__raw), __raw LIMIT " + std::to_string(sample_size) + ")), "
 	             "__anofox_stats AS MATERIALIZED (SELECT count(*)::BIGINT AS sampled_count, "
 	             "coalesce(list(value ORDER BY hash(value), value)[1:3], []::VARCHAR[]) AS examples, "
 	             "list_concat(CASE WHEN bool_or(" + SemanticRegex("value", PROFILE_NUMERIC_PATTERN) +
@@ -1073,11 +1083,28 @@ static string SemanticColumnSQL(const string &table_name, const ResolvedColumn &
 	string method = "CASE WHEN validator IS NOT NULL THEN 'validator' ELSE 'none' END";
 	string source = "__anofox_validated";
 	if (use_decide && column.type.id() == LogicalTypeId::VARCHAR) {
-		// Materialize before unnesting labels, so each sampled value is evaluated once.
-		// Filtering precedes inference: settled and empty columns never call decide.
-		sql += ", __anofox_distributions AS MATERIALIZED (SELECT value, decide_choice_distribution(value, "
-		       "'What kind of data value is this?', " + labels + ", " + SemanticLiteral(model) +
-		       ") AS distribution FROM __anofox_sample CROSS JOIN __anofox_validated WHERE validator IS NULL), "
+		// Defense in depth: the model id is mutable in decide. Re-check immediately
+		// before inference and keep the result as an explicit CASE dependency, so
+		// optimizer projection/filter movement cannot evaluate inference first.
+		// This is not atomic with decide's lookup; a pinned/local-only API is still needed.
+		string guard_join, guarded_call = "decide_choice_distribution(value, "
+		    "'What kind of data value is this?', " + labels + ", " + SemanticLiteral(model) + ")";
+		if (!allow_remote) {
+			const auto remote_error = SemanticLiteral("profile_semantic_types: model '" + model +
+			    "' runs remotely; pass allow_remote := true to send sampled values to it");
+			const auto missing_error = SemanticLiteral("profile_semantic_types: model '" + model +
+			    "' is not in decide_models()");
+			sql += ", __anofox_model_guard AS MATERIALIZED (SELECT CASE WHEN count(*) = 0 THEN error(" +
+			       missing_error + ") WHEN count(*) = 1 AND bool_and(coalesce(provider IN ('local', 'stub') "
+			       "AND mode <> 'remote', false)) THEN true ELSE error(" + remote_error + ") END AS __allowed "
+			       "FROM decide_models() WHERE model = " + SemanticLiteral(model) + ") ";
+			guard_join = " CROSS JOIN __anofox_model_guard";
+			guarded_call = "CASE WHEN __allowed THEN " + guarded_call + " ELSE NULL END";
+		}
+		// Materialize before unnesting labels: one call per unresolved sampled value.
+		sql += ", __anofox_distributions AS MATERIALIZED (SELECT value, " + guarded_call +
+		       " AS distribution FROM __anofox_sample CROSS JOIN __anofox_validated" + guard_join +
+		       " WHERE validator IS NULL), "
 		       "__anofox_answers AS MATERIALIZED (SELECT * FROM __anofox_distributions WHERE distribution IS NOT NULL), "
 		       "__anofox_votes AS (SELECT value, label, ord, row_number() OVER (PARTITION BY value "
 		       "ORDER BY map_extract_value(distribution, label) DESC NULLS LAST, ord) AS rank "
@@ -1093,7 +1120,7 @@ static string SemanticColumnSQL(const string &table_name, const ResolvedColumn &
 		method = "CASE WHEN validator IS NOT NULL THEN 'validator' WHEN label IS NOT NULL THEN 'decide' ELSE 'none' END";
 		source += " LEFT JOIN __anofox_decided ON true";
 	}
-	sql += "SELECT " + SemanticLiteral(column.name) + " AS column_name, " + semantic_type +
+	sql += "SELECT " + std::to_string(ordinal) + " AS __ord, " + SemanticLiteral(column.name) + " AS column_name, " + semantic_type +
 	       " AS semantic_type, " + confidence + "::DOUBLE AS confidence, " + share +
 	       " AS share, sampled_count, " + method + " AS method, "
 	       "struct_pack(examples := examples, patterns := patterns, validator_shares := validator_shares) AS evidence FROM " + source;
@@ -1119,11 +1146,14 @@ static unique_ptr<TableRef> ProfileSemanticBindReplace(ClientContext &context, T
 	vector<string> requested;
 	const auto columns = param("columns");
 	if (!columns.IsNull()) {
+		if (ListValue::GetChildren(columns).empty()) {
+			throw BinderException("profile_semantic_types: columns must not be empty");
+		}
 		for (const auto &column : ListValue::GetChildren(columns)) {
 			requested.push_back(RequireNonNullArgument(&column, function_name, "column"));
 		}
 	}
-	const auto resolved = RequireRelationColumns(context, function_name, table_name, requested, true);
+	const auto resolved = RequireRelationColumns(context, function_name, table_name, requested, columns.IsNull());
 	vector<string> resolved_names;
 	for (const auto &column : resolved) {
 		resolved_names.push_back(column.name);
@@ -1141,10 +1171,16 @@ static unique_ptr<TableRef> ProfileSemanticBindReplace(ClientContext &context, T
 	if (ListValue::GetChildren(label_values).empty()) {
 		throw BinderException("profile_semantic_types: labels must not be empty");
 	}
+	vector<string> seen_labels;
 	for (const auto &label : ListValue::GetChildren(label_values)) {
-		if (label.IsNull() || label.ToString().empty()) {
-			throw BinderException("profile_semantic_types: labels must not contain NULL or empty entries");
+		if (label.IsNull() || label.ToString().find_first_not_of(" \t\n\r") == string::npos) {
+			throw BinderException("profile_semantic_types: labels must not contain NULL or blank entries");
 		}
+		const auto text = label.ToString();
+		if (std::find(seen_labels.begin(), seen_labels.end(), text) != seen_labels.end()) {
+			throw BinderException("profile_semantic_types: labels must not contain duplicates ('" + text + "')");
+		}
+		seen_labels.push_back(text);
 	}
 	const string labels = BuildVarcharArrayLiteral(label_values);
 	const bool needs_decide = use_decide && std::any_of(resolved.begin(), resolved.end(), [](const ResolvedColumn &column) {
@@ -1154,17 +1190,19 @@ static unique_ptr<TableRef> ProfileSemanticBindReplace(ClientContext &context, T
 	Value region;
 	context.TryGetCurrentSetting("anofox_tab_phonenumber_default_region", region);
 	string sql;
+	idx_t ordinal = 0;
 	for (const auto &column : resolved) {
 		if (!sql.empty()) {
 			sql += " UNION ALL ";
 		}
-		sql += "(" + SemanticColumnSQL(table_name, column, sample_size, labels, use_decide, model,
-		                              region.IsNull() ? "US" : region.ToString()) + ")";
+		sql += "(" + SemanticColumnSQL(table_name, column, sample_size, labels, use_decide, allow_remote, model,
+		                              region.IsNull() ? "US" : region.ToString(), ordinal++) + ")";
 	}
 	AnofoxTrace(AnofoxLogLevel::Debug, "profile_semantic_types: table='" + table_name + "', columns=" +
 	            std::to_string(resolved.size()) + ", sample_size=" + std::to_string(sample_size) +
 	            ", use_decide=" + (use_decide ? "true" : "false"));
-	return ParseSubquery(sql, context, "profile_semantic_types: failed to parse generated query");
+	return ParseSubquery("SELECT * EXCLUDE (__ord) FROM (" + sql + ") __anofox_ordered ORDER BY __ord",
+	                     context, "profile_semantic_types: failed to parse generated query");
 }
 
 } // anonymous namespace

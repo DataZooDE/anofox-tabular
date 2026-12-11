@@ -219,8 +219,9 @@ A few things that often trip people up:
   currency. The table in [API conventions](docs/api/00-conventions.md#null-or-error) lists what
   each module does.
 
-`profile_semantic_types` accepts named `columns`, `labels`, `sample_size`, `use_decide`,
-`allow_remote` and `model` options; it supports TEMP tables and uncommitted rows.
+- `profile_semantic_types` needs anofox_decide for VARCHAR columns unless you pass
+  `use_decide := false`. Its named options support TEMP tables and uncommitted rows;
+  hosted models require explicit `allow_remote := true`.
 
 ## Network and Privacy
 

@@ -386,38 +386,68 @@ profile_semantic_types(table_name VARCHAR, columns := NULL::VARCHAR[],
 ```
 
 Alias of `anofox_tab_profile_semantic_types`. Named, constant options; TEMP tables and
-uncommitted rows work. Sample up to 200 distinct non-NULL values per column in
-`hash(value), value` order. Shares count distinct samples, never physical rows.
-Validators use fixed precedence IBAN, VAT (`vat_id`), email (regex only), uuid, url,
-phone; the first with at least 80% wins. Phone uses the configured default region,
-whereas `profile_table` uses `US`. The phone validator excludes `iso_date` values and
-4–5 digit `numeric_string` values from both numerator and denominator; if none remain,
-its share is 0. They still count toward `sampled_count` and remain in evidence. Pure
-date/postal-code columns reach decide (or `none` with `use_decide := false`).
-`numeric_string` and `iso_date` are evidence only:
-postal codes and numeric material numbers remain eligible for decide.
+uncommitted rows work. Output follows requested column order, or table order by default.
+
+- **Decide dependency:** any selected VARCHAR requires loaded anofox_decide at bind
+  time with `use_decide := true`, even when empty or validator-clean. For validators
+  only, pass `use_decide := false`. The missing-extension error includes that hint.
+- **Local by default:** resolve `model`, else `anofox_decide_model`, through the catalog
+  without loading weights. An explicit empty model string, missing default or unknown
+  model is a binder error. If catalog inspection fails, update decide or disable it.
+  A materialized guard rechecks the model before inference. Hosted providers require
+  `allow_remote := true`; this option does not apply to `semantic_check`/`run_checks`.
+  Catalog checking is not atomic with decide's mutable registry: avoid concurrent
+  re-registration pending an atomic local-only/pinned-model API.
+- **Bytewise samples:** cast to VARCHAR with binary collation before DISTINCT, even
+  for `COLLATE NOCASE` input. Sample at most 200 distinct non-NULL values per column in
+  `hash(value), value` order. Shares count distinct samples, never physical rows.
+- **Validators:** precedence is IBAN, VAT (`vat_id`), email (regex only), uuid, url,
+  phone; the first with at least 80% wins. Phone uses the configured default region,
+  whereas `profile_table` uses `US`. ISO dates and 4–5 digit numeric strings are excluded
+  from both phone numerator and denominator; if none remain, its share is 0. They
+  still count toward `sampled_count` and remain in evidence. Pure date/postal columns
+  reach decide (or `none` with `use_decide := false`).
+- **Arguments:** `columns := []` is an error; omitted/NULL means all columns. Labels
+  must be nonempty with no NULL, blank or duplicate entries. Blank means only spaces,
+  tabs or line breaks; duplicate comparison is exact and case-sensitive. Nonblank
+  labels retain their spelling. These checks also apply with decide disabled.
 
 Default labels: person_name, company_name, street_address, postal_code, city, country,
-product_description, material_number, free_text_note, other. A custom list must be
-nonempty with no NULL/empty entries. NULL options keep their defaults.
+product_description, material_number, free_text_note, other.
 
 Output: `column_name VARCHAR, semantic_type VARCHAR, confidence DOUBLE, share DOUBLE,
 sampled_count BIGINT, method VARCHAR, evidence STRUCT(examples VARCHAR[], patterns
 VARCHAR[], validator_shares MAP(VARCHAR, DOUBLE))`. Examples hold up to 3 sampled values;
-patterns list lexical matches present; the map contains all six validator shares.
+`numeric_string` and `iso_date` are recorded when at least one sampled value matches,
+never selected as validator types. The map contains all six validator shares.
 Validator confidence equals share. Decide uses `decide_choice_distribution` with the
 question `What kind of data value is this?`: argmax per value, then majority per column,
 both ties resolved by label order. NULL refusals are excluded from the denominator.
 Confidence is the mean winning-label probability over all answered values; runtime errors
 propagate. Undetermined results have NULL type/confidence, share 0 and method `none`.
-
-Any selected VARCHAR requires loaded anofox_decide at bind time when `use_decide` is true,
-even if currently empty or validator-clean. Empty/all-NULL columns, settled columns and
-unresolved non-VARCHAR columns never invoke decide. `use_decide := false` needs no decide.
-Resolve `model`, else `anofox_decide_model`, at bind time via the catalog without loading
-weights. Hosted models require explicit `allow_remote := true` to send sampled values.
+Empty/all-NULL columns, settled columns and unresolved non-VARCHAR columns never invoke decide.
 
 ```sql
 SELECT column_name, semantic_type, share, evidence
 FROM profile_semantic_types('customers', columns := ['email'], use_decide := false);
+```
+
+The offline stub demonstrates the call; it always selects the first label, so it does
+not demonstrate classification accuracy:
+
+```sql no-run
+LOAD anofox_decide;
+SELECT * FROM profile_semantic_types('customers', model := 'stub');
+```
+
+A hosted model without opt-in raises:
+
+```text
+profile_semantic_types: model 'x' runs remotely; pass allow_remote := true to send sampled values to it
+```
+
+Without decide loaded:
+
+```text
+profile_semantic_types needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide; Or pass use_decide := false to use tabular's validators only.
 ```

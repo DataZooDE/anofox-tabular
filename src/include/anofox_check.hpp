@@ -24,7 +24,8 @@ unique_ptr<ParsedExpression> ParseSingleExpression(ClientContext &context, const
 string ValidateBooleanExpression(ClientContext &context, const string &expr, const string &function_name);
 
 // Optional anofox_decide dependency, checked in the caller's catalog/search path.
-void RequireDecideFunction(ClientContext &context, const string &function_name, const string &caller);
+void RequireDecideFunction(ClientContext &context, const string &function_name, const string &caller,
+                           const string &hint = "");
 void RequireDecideProbability(ClientContext &context);
 // One outcome per input: 1 compliant, 0 not (including refused answers), NULL input skipped.
 // Validates the question and probability threshold; identifiers and literals are quoted.
