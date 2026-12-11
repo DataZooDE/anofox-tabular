@@ -336,6 +336,10 @@ The full map is in [docs/README.md](docs/README.md).
 
 ## Development
 
+The optional GLiNER2 export and C++ span preprocessing work is documented in
+[GLiNER2 development](docs/dev/text-extract.md). This preparatory phase adds no
+SQL function; model artifacts are staged locally for review.
+
 Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [building](docs/dev/building.md), [testing](docs/dev/testing.md),
 [architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md) and
