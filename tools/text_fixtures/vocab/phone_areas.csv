@@ -1,0 +1,41 @@
+country,city,international_prefix,subscriber_digits
+DE,Reutlingen,+49 7121,7
+DE,Stuttgart,+49 711,7
+DE,Ulm,+49 731,7
+DE,Pforzheim,+49 7231,7
+DE,München,+49 89,7
+DE,Nürnberg,+49 911,7
+DE,Dresden,+49 351,7
+DE,Leipzig,+49 341,7
+DE,Köln,+49 221,7
+DE,Bremen,+49 421,7
+DE,Hamburg,+49 40,7
+DE,Berlin,+49 30,7
+AT,Wien,+43 1,7
+AT,Linz,+43 732,7
+AT,Graz,+43 316,7
+AT,Salzburg,+43 662,7
+CH,Zürich,+41 44,7
+CH,Basel,+41 61,7
+CH,Bern,+41 31,7
+CH,St. Gallen,+41 71,7
+PL,Warszawa,+48 22,7
+PL,Kraków,+48 12,7
+PL,Wrocław,+48 71,7
+PL,Poznań,+48 61,7
+CZ,Praha,+420 2,8
+CZ,Brno,+420 545,6
+CZ,Plzeň,+420 377,6
+CZ,Ostrava,+420 596,6
+IT,Milano,+39 02,7
+IT,Torino,+39 011,7
+IT,Bologna,+39 051,7
+IT,Padova,+39 049,7
+US,New York,+1 212,7
+US,Chicago,+1 312,7
+US,Boston,+1 617,7
+US,Detroit,+1 313,7
+GB,Birmingham,+44 121,7
+GB,Manchester,+44 161,7
+GB,Leeds,+44 113,7
+GB,Sheffield,+44 114,7

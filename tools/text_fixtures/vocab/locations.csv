@@ -1,0 +1,41 @@
+country,location_id,postal_code,city
+DE,0,72764,Reutlingen
+DE,1,70173,Stuttgart
+DE,2,89073,Ulm
+DE,3,75172,Pforzheim
+DE,4,80331,München
+DE,5,90402,Nürnberg
+DE,6,01067,Dresden
+DE,7,04109,Leipzig
+DE,8,50667,Köln
+DE,9,28195,Bremen
+DE,10,20095,Hamburg
+DE,11,10115,Berlin
+AT,0,1010,Wien
+AT,1,4020,Linz
+AT,2,8010,Graz
+AT,3,5020,Salzburg
+CH,0,8001,Zürich
+CH,1,4051,Basel
+CH,2,3001,Bern
+CH,3,9000,St. Gallen
+PL,0,00-001,Warszawa
+PL,1,31-001,Kraków
+PL,2,50-001,Wrocław
+PL,3,60-001,Poznań
+CZ,0,110 00,Praha
+CZ,1,602 00,Brno
+CZ,2,301 00,Plzeň
+CZ,3,702 00,Ostrava
+IT,0,20121,Milano
+IT,1,10121,Torino
+IT,2,40121,Bologna
+IT,3,35121,Padova
+US,0,10001,New York
+US,1,60601,Chicago
+US,2,02108,Boston
+US,3,48226,Detroit
+GB,0,B1 1BB,Birmingham
+GB,1,M1 1AD,Manchester
+GB,2,LS1 1UR,Leeds
+GB,3,S1 2HH,Sheffield
