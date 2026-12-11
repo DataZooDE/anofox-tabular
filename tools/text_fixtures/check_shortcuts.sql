@@ -56,6 +56,8 @@ SELECT assert_ok(count(*)=0,'sampled negatives share city or legal form',count(*
 CREATE TEMP TABLE actual_columns AS SELECT regexp_extract(filename,'[^/]+$') file,c AS column_name FROM read_text('test/data/text/*.csv'),unnest(string_split(split_part(content,chr(10),1),',')) u(c) WHERE NOT ends_with(filename,'/columns.csv');
 INSERT INTO actual_columns SELECT 'order_notes.jsonl',column_name FROM (DESCRIBE notes);
 INSERT INTO actual_columns SELECT 'order_notes_windows.jsonl',column_name FROM (DESCRIBE windows);
+INSERT INTO actual_columns SELECT 'order_notes_heldout2.jsonl',column_name FROM (DESCRIBE SELECT * FROM read_json('test/data/text/order_notes_heldout2.jsonl'));
+INSERT INTO actual_columns SELECT 'order_notes_heldout2_windows.jsonl',column_name FROM (DESCRIBE SELECT * FROM read_json('test/data/text/order_notes_heldout2_windows.jsonl'));
 SELECT assert_ok(count(*)=0,'role manifest complete and valid',count(*)) FROM actual_columns a FULL JOIN read_csv('test/data/text/columns.csv') c ON a.file=c.file AND a.column_name=c."column" WHERE a.file IS NULL OR c.file IS NULL OR c.role NOT IN ('input','label','metadata');
 SELECT assert_ok(count(*)=0,'gold columns never exposed as input',count(*)) FROM read_csv('test/data/text/columns.csv') WHERE role='input' AND ("column" IN ('entity_id','cross_language','spans','is_match','is_rename','name_type') OR ends_with(file,'_truth.csv'));
 SELECT * FROM baseline_report ORDER BY baseline,split,cohort;

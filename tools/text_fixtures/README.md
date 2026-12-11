@@ -166,7 +166,7 @@ examples. Do not silently replace golden snapshots while running tests.
 ## Revised fixture design: locale, split, Unicode and long inputs
 
 The current outputs and exact counts are documented in
-[`test/data/text/README.md`](../../test/data/text/README.md). There are 21 payload files, including three held-out customer schemas,
+[`test/data/text/README.md`](../../test/data/text/README.md). There are 23 payload files, including three held-out customer schemas,
 truth/role sidecars and `order_notes_windows.jsonl`. `summary.sql` reports row counts by split and
 language; `examples.sql` includes both customer schemas and window audits.
 
@@ -290,3 +290,30 @@ additional vocabulary files are retained by the one-off extractor.
 hard-coded count. It also reports baseline scores, split/language counts,
 surface novelty and byte sizes. `examples.sql` prints 20 complete rows per
 payload (all rows for smaller files), plus 20 long notes.
+
+
+## Reserved heldout2 notes
+
+Normal `generate.sql` now also reads `heldout2.sql`, with independent fixed seed
+**20261219** and authored `vocab/heldout2_places.csv` / `heldout2_items.csv`
+(MIT). It emits `order_notes_heldout2.jsonl` and its `_windows.jsonl` sidecar.
+The original `notes` table is saved and restored around the same
+`tokenize_notes.sql` implementation; the older note and window files do not
+change. These 220 notes are reserved for a single final gate. Do not tune on
+this split or run exploratory models against it.
+
+`check_heldout2.sql`, invoked by `check.sql`, asserts entity, template, actual
+phrasing and NFC-normalized surface novelty against both earlier note splits,
+byte gold, language proportions, units, nominal diameters, variable field order,
+late windows and opaque-ID shortcuts. `unit_convention_audit.sql` reports 16
+validation / 88 heldout written abbreviation periods omitted from old unit gold;
+these inconsistencies are pinned and preserved. Heldout2 has none. Unit gold
+includes an abbreviation's written period even sentence-final (Duden D2), while
+SI symbols kg/mm/m exclude sentence punctuation. See the fixture README for
+examples and separate counts of undotted legacy spellings.
+
+The independent `check_tokenizer_parity.py` now checks both note/window pairs,
+660 notes in total. This loads only a tokenizer vocabulary; it runs no model.
+No `bench/text` or GLiNER2 tooling was consulted for the new vocabulary or
+phrasing. Heldout2 review sampling uses seed **20261220**. The summary script
+reports the new split and unit audit without scoring any model on heldout2.
