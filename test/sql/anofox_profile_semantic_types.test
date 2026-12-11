@@ -206,3 +206,59 @@ FROM profile_semantic_types('semantic_phone_veto', use_decide := false)
 date_value	phone	1	2	1
 postal_code	phone	1	2	1
 short_code	phone	1	2	1
+
+# Review: validate options before deciding whether the extension is needed.
+foreach enabled true false
+
+statement error
+SELECT * FROM profile_semantic_types('semantic_customers', labels := ['same', 'same'], use_decide := ${enabled})
+----
+profile_semantic_types: labels must not contain duplicates ('same')
+
+statement error
+SELECT * FROM profile_semantic_types('semantic_customers', labels := ['  '], use_decide := ${enabled})
+----
+profile_semantic_types: labels must not contain NULL or blank entries
+
+statement error
+SELECT * FROM profile_semantic_types('semantic_customers', columns := [], use_decide := ${enabled})
+----
+profile_semantic_types: columns must not be empty
+
+endloop
+
+statement ok
+SET threads = 4
+
+statement ok
+CREATE TEMP TABLE review_order AS SELECT 'a@example.test' AS z, '10115' AS a, 42 AS m
+
+# No rowsort: default table order and explicit request order are the contract.
+loop repetition 0 5
+
+query T
+SELECT column_name FROM profile_semantic_types('review_order', use_decide := false)
+----
+z
+a
+m
+
+query T
+SELECT column_name FROM profile_semantic_types('review_order', columns := ['m', 'z', 'a'], use_decide := false)
+----
+m
+z
+a
+
+endloop
+
+statement ok
+CREATE TEMP TABLE review_collation (value VARCHAR COLLATE NOCASE)
+
+statement ok
+INSERT INTO review_collation VALUES ('Alpha'), ('alpha')
+
+query I
+SELECT sampled_count FROM profile_semantic_types('review_collation', use_decide := false)
+----
+2

@@ -159,23 +159,25 @@ def test_numeric_identifiers_reach_decide(semantic_conn, column, label):
 
 
 def test_remote_model_bind_guard(semantic_conn):
-    # The stub is local/test; register a real hosted provider without calling it.
-    semantic_conn.execute("SELECT decide_register_model('lane-d-hosted', 'typesafe')").fetchall()
-    assert semantic_conn.execute(
-        "SELECT provider, mode FROM decide_models() WHERE model='lane-d-hosted'"
-    ).fetchall() == [('typesafe', 'remote')]
-    message = "profile_semantic_types: model 'lane-d-hosted' runs remotely; pass allow_remote := true to send sampled values to it"
-    with pytest.raises(duckdb.BinderException) as exc:
-        semantic_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers', model := 'lane-d-hosted')")
-    assert message in str(exc.value)
-    # EXPLAIN proves opt-in binds without making an inference/network request.
-    semantic_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers', model := 'lane-d-hosted', allow_remote := true)").fetchall()
-    semantic_conn.execute("SET anofox_decide_model = 'lane-d-hosted'")
+    previous = semantic_conn.execute("SELECT current_setting('anofox_decide_model')").fetchone()[0]
     try:
+        # The stub is local/test; register a real hosted provider without calling it.
+        semantic_conn.execute("SELECT decide_register_model('lane-d-hosted', 'typesafe')").fetchall()
+        assert semantic_conn.execute(
+            "SELECT provider, mode FROM decide_models() WHERE model='lane-d-hosted'"
+        ).fetchall() == [('typesafe', 'remote')]
+        message = "profile_semantic_types: model 'lane-d-hosted' runs remotely; pass allow_remote := true to send sampled values to it"
+        with pytest.raises(duckdb.BinderException) as exc:
+            semantic_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers', model := 'lane-d-hosted')")
+        assert message in str(exc.value)
+        # EXPLAIN proves opt-in binds without making an inference/network request.
+        semantic_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers', model := 'lane-d-hosted', allow_remote := true)").fetchall()
+        semantic_conn.execute("SET anofox_decide_model = 'lane-d-hosted'")
         with pytest.raises(duckdb.BinderException, match='runs remotely'):
             semantic_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers')")
     finally:
-        semantic_conn.execute("SET anofox_decide_model = 'stub'")
+        semantic_conn.execute("SET anofox_decide_model = ?", [previous]).fetchall()
+        semantic_conn.execute("SELECT decide_unregister_model('lane-d-hosted')").fetchall()
 
 
 @pytest.mark.parametrize('predicate', ['false', 'true'])
@@ -199,17 +201,21 @@ def test_temp_and_uncommitted_rows(semantic_conn):
 
 
 def test_deterministic_hash_sampling(semantic_conn):
-    column = 'service_note'
-    expected = [r[0] for r in semantic_conn.execute(
-        f'SELECT DISTINCT {column} AS value FROM semantic_customers WHERE {column} IS NOT NULL ORDER BY hash(value), value LIMIT 3'
-    ).fetchall()]
-    for threads in [1, 4]:
-        semantic_conn.execute(f'SET threads = {threads}')
-        row = profile(semantic_conn, columns=[column], sample_size=3)[column]
-        assert row['evidence']['examples'] == expected
-    semantic_conn.execute('CREATE OR REPLACE TEMP TABLE reordered AS SELECT service_note FROM semantic_customers ORDER BY service_note DESC')
-    reordered = semantic_conn.execute("SELECT evidence.examples FROM profile_semantic_types('reordered', sample_size := 3, model := 'stub')").fetchall()
-    assert reordered == [(expected,)]
+    previous = semantic_conn.execute("SELECT current_setting('threads')").fetchone()[0]
+    try:
+        column = 'service_note'
+        expected = [r[0] for r in semantic_conn.execute(
+            f'SELECT DISTINCT {column} AS value FROM semantic_customers WHERE {column} IS NOT NULL ORDER BY hash(value), value LIMIT 3'
+        ).fetchall()]
+        for threads in [1, 4]:
+            semantic_conn.execute(f'SET threads = {threads}')
+            row = profile(semantic_conn, columns=[column], sample_size=3)[column]
+            assert row['evidence']['examples'] == expected
+        semantic_conn.execute('CREATE OR REPLACE TEMP TABLE reordered AS SELECT service_note FROM semantic_customers ORDER BY service_note DESC')
+        reordered = semantic_conn.execute("SELECT evidence.examples FROM profile_semantic_types('reordered', sample_size := 3, model := 'stub')").fetchall()
+        assert reordered == [(expected,)]
+    finally:
+        semantic_conn.execute("SET threads = ?", [previous]).fetchall()
 
 
 @pytest.fixture
@@ -338,3 +344,139 @@ def test_vetoed_columns_reach_decide_or_none(semantic_conn, values, pattern, use
 
 def test_postal_codes_fail_plain_de_phone_validation(tabular_conn):
     assert tabular_conn.execute("SELECT phonenumber_is_valid('10115', 'DE'), phonenumber_is_valid('80331', 'DE')").fetchone() == (False, False)
+
+
+@pytest.mark.parametrize('use_decide', [True, False])
+@pytest.mark.parametrize('labels,message', [
+    (['a', 'a'], "labels must not contain duplicates ('a')"),
+    ([' \t\r\n'], 'labels must not contain NULL or blank entries'),
+])
+def test_review_labels_bind_errors(semantic_conn, use_decide, labels, message):
+    with pytest.raises(duckdb.BinderException) as exc:
+        profile(semantic_conn, labels=labels, use_decide=use_decide)
+    assert 'profile_semantic_types: ' + message in str(exc.value)
+
+
+@pytest.mark.parametrize('use_decide', [True, False])
+def test_review_empty_columns(tabular_conn, use_decide):
+    with pytest.raises(duckdb.BinderException, match='profile_semantic_types: columns must not be empty'):
+        profile(tabular_conn, columns=[], use_decide=use_decide)
+
+
+@pytest.mark.parametrize('model,message', [
+    ('review-unknown', "model 'review-unknown' is not in decide_models()"),
+    ('', 'model must not be empty'),
+])
+def test_review_bad_model(semantic_conn, model, message):
+    with pytest.raises(duckdb.BinderException) as exc:
+        semantic_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers', model := ?)", [model])
+    assert 'profile_semantic_types: ' + message in str(exc.value)
+
+
+def test_review_missing_model(instrumented):
+    con, _ = instrumented
+    con.execute("CREATE OR REPLACE MACRO decide_models() AS TABLE SELECT 'stub' AS model, 'stub' AS provider, 'test' AS mode, false AS is_default")
+    con.execute("CREATE TEMP TABLE texts AS SELECT 'alpha' AS v")
+    with pytest.raises(duckdb.BinderException, match='profile_semantic_types: no decide model selected'):
+        con.execute("SELECT * FROM profile_semantic_types('texts')").fetchall()
+
+
+def test_review_default_fallback(instrumented):
+    con, calls = instrumented
+    con.execute("CREATE TEMP TABLE texts AS SELECT 'alpha' AS v")
+    assert con.execute("SELECT method FROM profile_semantic_types('texts')").fetchall() == [('decide',)]
+    assert calls == ['alpha']
+
+
+@pytest.mark.parametrize('provider,mode', [('custom', 'test'), ('stub', 'remote'), (None, 'local'), ('stub', None)])
+def test_review_fail_closed_catalog(instrumented, provider, mode):
+    con, calls = instrumented
+    con.execute('CREATE TABLE provider_row(provider VARCHAR, mode VARCHAR)')
+    con.execute('INSERT INTO provider_row VALUES (?,?)', [provider, mode])
+    con.execute("CREATE OR REPLACE MACRO decide_models() AS TABLE SELECT 'stub' AS model, provider, mode, true AS is_default FROM provider_row")
+    con.execute("CREATE TEMP TABLE texts AS SELECT 'alpha' AS v")
+    with pytest.raises(duckdb.BinderException, match='runs remotely'):
+        con.execute("EXPLAIN SELECT * FROM profile_semantic_types('texts', model := 'stub')")
+    assert calls == []
+
+
+@pytest.mark.parametrize('provider', ['typesafe', 'custom'])
+def test_review_runtime_model_swap(instrumented, provider):
+    con, calls = instrumented
+    state = {'provider': 'stub'}
+    observations = []
+    def provider_at_query(query):
+        # Bind-time introspection is a separate metadata SELECT. Keep it safe so
+        # re-binding on EXECUTE cannot mask an absent execution-time guard.
+        binding = query.startswith('SELECT model, provider, mode, is_default FROM decide_models()')
+        observations.append(('bind' if binding else 'execute', state['provider']))
+        return 'stub' if binding else state['provider']
+    con.create_function('review_provider', provider_at_query, ['VARCHAR'], 'VARCHAR', side_effects=True)
+    con.execute("CREATE OR REPLACE MACRO decide_models() AS TABLE SELECT 'stub' AS model, review_provider(current_query()) AS provider, 'test' AS mode, true AS is_default")
+    con.execute("CREATE TEMP TABLE texts AS SELECT 'alpha' AS v")
+    con.execute("PREPARE review_swap AS SELECT * FROM profile_semantic_types('texts', model := 'stub')")
+    state['provider'] = provider  # No catalog invalidation, no outbound provider.
+    with pytest.raises(duckdb.Error, match="profile_semantic_types: model 'stub' runs remotely"):
+        con.execute('EXECUTE review_swap').fetchall()
+    assert calls == [], 'The distribution function must not run before the guard'
+    assert ('execute', provider) in observations
+
+
+def test_review_real_prepared_model_swap(semantic_conn):
+    semantic_conn.execute("SELECT decide_register_model('review-swap', 'stub')").fetchall()
+    try:
+        semantic_conn.execute("PREPARE review_real_swap AS SELECT * FROM profile_semantic_types('semantic_customers', columns := ['service_note'], model := 'review-swap')")
+        semantic_conn.execute("SELECT decide_unregister_model('review-swap')").fetchall()
+        semantic_conn.execute("SELECT decide_register_model('review-swap', 'typesafe')").fetchall()
+        with pytest.raises(duckdb.Error, match="profile_semantic_types: model 'review-swap' runs remotely"):
+            semantic_conn.execute('EXECUTE review_real_swap').fetchall()
+    finally:
+        semantic_conn.execute("SELECT decide_unregister_model('review-swap')").fetchall()
+
+
+def test_review_collated_sampling(instrumented):
+    con, calls = instrumented
+    outputs = []
+    for values in [['Alpha', 'alpha', 'Beta'], ['Beta', 'alpha', 'Alpha']]:
+        con.execute('CREATE OR REPLACE TEMP TABLE texts (value VARCHAR COLLATE NOCASE)')
+        con.executemany('INSERT INTO texts VALUES (?)', [(v,) for v in values])
+        calls.clear()
+        outputs.append(con.execute("SELECT * FROM profile_semantic_types('texts', model := 'stub')").fetchall())
+        assert Counter(calls) == Counter(values)
+        assert outputs[-1][0][4] == 3
+    assert outputs[0] == outputs[1]
+
+
+def test_review_hostile_identifiers(semantic_conn):
+    name = 'we"ird\'.t; --'
+    columns = ['value', '__raw', 'col"\'; DROP TABLE sentinel; --']
+    quote = lambda s: '"' + s.replace('"', '""') + '"'
+    semantic_conn.execute('CREATE TEMP TABLE sentinel AS SELECT 1 AS n')
+    semantic_conn.execute(f'CREATE TEMP TABLE {quote(name)} ({", ".join(quote(c) + " VARCHAR" for c in columns)})')
+    semantic_conn.execute(f'INSERT INTO {quote(name)} VALUES (?,?,?)', ['alpha', 'beta', 'gamma'])
+    label = "other'); DROP TABLE sentinel; --"
+    result = semantic_conn.execute("SELECT column_name, semantic_type, sampled_count, evidence.examples FROM profile_semantic_types(?, columns := ?, labels := ?, model := 'stub')", [quote(name), columns, [label]]).fetchall()
+    assert result == [(c, label, 1, [value]) for c, value in zip(columns, ['alpha', 'beta', 'gamma'])]
+    assert semantic_conn.execute('SELECT * FROM sentinel').fetchall() == [(1,)]
+
+
+@pytest.mark.parametrize('helper', [test_remote_model_bind_guard, test_deterministic_hash_sampling])
+def test_review_fixture_isolation(ext_path, helper):
+    # Exercise each helper in a fresh fixture, independent of suite order, and
+    # compare its persistent session/registry state before and after the call.
+    fixture = semantic_conn.__wrapped__(ext_path)
+    con = next(fixture)
+    def snapshot():
+        return (con.execute("SELECT current_setting('threads'), current_setting('anofox_decide_model')").fetchall(),
+                con.execute('SELECT model, provider FROM decide_models() ORDER BY model').fetchall())
+    try:
+        before = snapshot()
+        helper(con)
+        assert snapshot() == before
+    finally:
+        fixture.close()
+
+
+def test_review_missing_decide_hint(tabular_conn):
+    with pytest.raises(duckdb.BinderException, match='use_decide := false'):
+        tabular_conn.execute("EXPLAIN SELECT * FROM profile_semantic_types('semantic_customers')")
