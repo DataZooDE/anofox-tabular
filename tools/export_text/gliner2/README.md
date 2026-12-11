@@ -68,14 +68,20 @@ For unit-period post-processing, set `ANOFOX_TEXT_EXTRACT_UNIT_PERIODS=1`.
 Raw graph parity is still checked before the C++ `Postprocess` pass. The fp32
 runner also writes `OUTPUT.oracle.json`: upstream raw oracle spans passed through
 the same deterministic C++ rule, checked against ggml after final merging.
+The observer amendment for the authorized heldout2 evaluation also writes
+`OUTPUT.raw.json` from those same merged spans before the rule. Original and
+instrumented runner hashes are recorded in `bench/text/rule2-run.json`.
 The current rule2 attaches the period unconditionally for listed `unit` spans;
 its validation-only freeze is `bench/text/rule2-protocol.md` and `.json`.
-`rule2_gate.py` is prepared for later orchestrator use, **not to be run yet**.
+`rule2_gate.py` is the frozen generic gate runner.
 It requires `--split`, `--notes`, `--assets`, `--goldens` and `--run-dir` and
 rejects both legacy `heldout` and `validation`. The `reference.py` generator now
 accepts an exact split name and stamps it into goldens; the future runner requires
 matching split/source hashes, IDs and text. No fresh oracle has been generated
-as part of rule2 preparation.
+as part of rule2 preparation. The subsequently authorized heldout2 evaluation uses
+`heldout2_once.py` to enforce the owner-pinned fixture hashes and observer amendment,
+and `heldout2_report.py` to score paired rule-on/off outputs without inference.
+Its exclusive ledger is `bench/text/rule2-heldout2-run.json`; do not rerun it.
 
 After explicit authorization, the future runner checks the new frozen hashes and
 claims `bench/text/rule2-<split>-run.json` exclusively. Changing output directories
@@ -83,7 +89,8 @@ cannot bypass its once-only ledger. Old `rule_gate.py` and `rule-protocol.*` rem
 historical rule1 evidence. The raw before-rule reports remain in
 `bench/text/before-rule/`; `gates.json` is unchanged. Current `score.py`/`report.py`
 describe the original validation/heldout cohorts; do not rename a fresh split to
-`heldout` to use them. Fresh-split scoring must be wired explicitly when authorized.
+`heldout` to use them. The heldout2 reporter explicitly uses the actual split name
+and cross-checks the fixture SQL scorer with a validation-only unseen lexicon.
 
 Use `score.py` for each backend with both prediction files and `--sql` pointing to
 `tools/text_fixtures/score_spans.sql` in the fixture worktree. It verifies its
