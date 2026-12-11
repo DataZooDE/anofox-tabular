@@ -36,3 +36,6 @@ bench/text/granite-*.exclusive
 bench/text/match-v3/dev-parity.input.json
 bench/text/match-v3/dev-parity.sql.json
 bench/text/match-v3/dev-parity.vendors.*.json
+
+# Python environments and caches of the export tools
+tools/export_text/**/.venv/
