@@ -205,6 +205,19 @@ struct TokenizedInput {
     std::vector<int64_t> ids;
     std::vector<std::pair<size_t, size_t>> offsets;
     std::vector<int64_t> type_ids; // Empty for legacy WordPiece; populated by Unigram.
+
+    //! Truncate a fully aligned encoding; legacy empty type IDs remain empty.
+    void Truncate(size_t count) {
+        if (count > ids.size() || offsets.size() != ids.size() ||
+            (!type_ids.empty() && type_ids.size() != ids.size())) {
+            throw std::invalid_argument("tokenizer: invalid truncation shape or count");
+        }
+        ids.resize(count);
+        offsets.resize(count);
+        if (!type_ids.empty()) {
+            type_ids.resize(count);
+        }
+    }
 };
 
 // Shares a computed result with the existing per-type PII recognizers on this
@@ -618,7 +631,9 @@ public:
     //! Optional extended API. Legacy tokenizers fail explicitly instead of silently
     //! dropping the second sequence or applying a different truncation policy.
     virtual TokenizedInput Encode(const std::string &text, size_t max_length) const {
-        if (max_length == 0) return Encode(text);
+        if (max_length == 0) {
+            return Encode(text);
+        }
         throw std::invalid_argument("tokenizer: max-length encoding is unsupported");
     }
     virtual TokenizedInput EncodePair(const std::string &, const std::string &, size_t = 0) const {
@@ -638,6 +653,7 @@ public:
  */
 class WordPieceTokenizer : public ITokenizer {
 public:
+    using ITokenizer::Encode;
     WordPieceTokenizer();
     ~WordPieceTokenizer() override;
 
@@ -681,6 +697,7 @@ private:
  */
 class SentencePieceTokenizer : public ITokenizer {
 public:
+    using ITokenizer::Encode;
     SentencePieceTokenizer();
     ~SentencePieceTokenizer() override;
 

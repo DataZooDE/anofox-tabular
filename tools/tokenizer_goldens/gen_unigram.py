@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import time
+import tempfile
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 from huggingface_hub import hf_hub_download
@@ -22,7 +23,7 @@ MODELS = [
     "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
     "microsoft/mdeberta-v3-base",
 ]
-EDGES = [
+SHORT_EDGES = [
     "",
     " ",
     "  ",
@@ -41,8 +42,6 @@ EDGES = [
     "DN50",
     "6204-2RS",
     "35x52 mm",
-    "x" * 3000,
-    "Straße 東京 DN50 😀 " * 200,
     "<s>hello</s><unk><pad><mask>",
     "[CLS]hello[SEP][MASK][UNK][PAD]",
     "hello <mask> world",
@@ -51,6 +50,11 @@ EDGES = [
     "™\x1eg",
     "\x1e™g",
 ]
+
+
+LONG_EDGES = ["x" * 3000, "Straße 東京 DN50 😀 " * 200]
+# Keep historical golden order: long inputs follow the 18 basic Unicode cases.
+EDGES = SHORT_EDGES[:18] + LONG_EDGES + SHORT_EDGES[18:]
 
 
 def corpus(root):
@@ -66,7 +70,7 @@ def corpus(root):
     ]:
         path = root / name
         if not path.exists():
-            raise FileNotFoundError(f"Required Lane E fixture: {path}")
+            raise FileNotFoundError(f"Required text fixture: {path}")
         if path.suffix == ".jsonl":
             values = [
                 json.loads(line)["text"]
@@ -186,7 +190,9 @@ def synthetic(output):
         tok.save(str(output / f"synthetic-{i}.json"))
         with (output / f"synthetic-golden-{i}.jsonl").open("w", encoding="utf-8") as f:
             for limit in [0, 16, 512]:
-                tok.no_truncation() if limit == 0 else tok.enable_truncation(limit)
+                tok.no_truncation() if limit == 0 else tok.enable_truncation(
+                    limit, strategy="longest_first"
+                )
                 for j, a in enumerate(samples):
                     for b in [None, samples[(j + 3) % len(samples)]]:
                         f.write(
@@ -198,15 +204,70 @@ def synthetic(output):
                         )
 
 
+def ensure_asset(repo, record, dest):
+    """Publish verified bytes with an atomic rename; never expose partial downloads."""
+
+    def canonicalize(data):
+        if record["source"] == "tokenizer.json":
+            return data
+        # Rust map iteration order is not a reproducible serialized format.
+        return json.dumps(
+            json.loads(data), ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+
+    def verify(data):
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != record["sha256"]:
+            raise ValueError(f"Tokenizer hash mismatch: {repo}: {digest}")
+
+    if dest.exists():
+        try:
+            verify(dest.read_bytes())
+        except ValueError:
+            dest.unlink()  # A corrupt cached asset must not be consumed by C++ tests.
+            raise
+        return
+
+    from huggingface_hub.errors import EntryNotFoundError
+
+    try:
+        source = hf_hub_download(repo, "tokenizer.json", revision=record["revision"])
+        data = Path(source).read_bytes()
+    except EntryNotFoundError:
+        if record["source"] == "tokenizer.json":
+            raise
+        from transformers import AutoTokenizer
+
+        tokenizer = AutoTokenizer.from_pretrained(
+            repo, revision=record["revision"], use_fast=True
+        )
+        data = tokenizer.backend_tokenizer.to_str().encode("utf-8")
+    data = canonicalize(data)
+    verify(data)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=dest.parent, suffix=".tmp", delete=False
+        ) as out:
+            temporary = Path(out.name)
+            out.write(data)
+        temporary.replace(dest)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, default=Path("test/data/tokenizer_unigram"))
     p.add_argument(
         "--corpus",
         type=Path,
-        default=Path("/home/jr/Projects/datazoo/anofox-tabular-text-e/test/data/text"),
+        help="Text fixture directory (required for golden generation)",
     )
-    p.add_argument("--benchmark", action="store_true")
+    p.add_argument(
+        "--benchmark", action="store_true", help="Generate goldens, then benchmark them"
+    )
     p.add_argument("--synthetic-only", action="store_true")
     p.add_argument(
         "--benchmark-only",
@@ -214,6 +275,10 @@ def main():
         help="Benchmark existing assets/corpus without regenerating goldens",
     )
     args = p.parse_args()
+    if not args.corpus and not (args.benchmark_only or args.synthetic_only):
+        p.error("--corpus is required for golden generation")
+    if args.synthetic_only and (args.benchmark or args.benchmark_only):
+        p.error("--synthetic-only cannot be combined with benchmark options")
     args.output.mkdir(parents=True, exist_ok=True)
     if not args.benchmark_only:
         synthetic(args.output)
@@ -226,52 +291,15 @@ def main():
         (args.output / "corpus.json").write_text(
             json.dumps(texts, ensure_ascii=False), encoding="utf-8"
         )
-    manifest_path = args.output / "manifest.json"
     manifest = json.loads(
         Path(__file__).with_name("models.json").read_text(encoding="utf-8")
     )
     for index, repo in enumerate(MODELS):
         revision = manifest[repo]["revision"]
         dest = args.output / f"model-{index}.json"
-        if not dest.exists():
-            try:
-                src = hf_hub_download(repo, "tokenizer.json", revision=revision)
-                dest.write_bytes(Path(src).read_bytes())
-                source = "tokenizer.json"
-            except Exception as exc:
-                from huggingface_hub.errors import EntryNotFoundError
-
-                if not isinstance(exc, EntryNotFoundError):
-                    raise
-                # Microsoft publishes only spm.model. Convert with the pinned HF converter.
-                from transformers import AutoTokenizer
-
-                tok = AutoTokenizer.from_pretrained(
-                    repo, revision=revision, use_fast=True
-                )
-                tok.backend_tokenizer.save(str(dest))
-                source = "transformers fast conversion of spm.model"
-        else:
-            source = manifest.get(repo, {}).get("source", "tokenizer.json")
-        if manifest[repo]["source"] != "tokenizer.json":
-            # Rust map serialization order is not a reproducible asset format.
-            dest.write_text(
-                json.dumps(
-                    json.loads(dest.read_text(encoding="utf-8")),
-                    ensure_ascii=False,
-                    sort_keys=True,
-                    separators=(",", ":"),
-                ),
-                encoding="utf-8",
-            )
-        digest = hashlib.sha256(dest.read_bytes()).hexdigest()
-        if digest != manifest[repo]["sha256"]:
-            raise ValueError(f"Tokenizer hash mismatch: {repo}: {digest}")
-        manifest_path.write_text(
-            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-        )
+        ensure_asset(repo, manifest[repo], dest)
         tok = Tokenizer.from_file(str(dest))
-        print(repo, revision, source, flush=True)
+        print(repo, revision, manifest[repo]["source"], flush=True)
         if not args.benchmark_only:
             write_goldens(args.output / f"golden-{index}.jsonl", tok, texts)
         if args.benchmark or args.benchmark_only:
