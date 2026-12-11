@@ -126,7 +126,7 @@ def main():
     p.add_argument('--source', type=Path, required=True)
     p.add_argument('--notes', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
-    p.add_argument('--split', choices=['validation','heldout'], required=True)
+    p.add_argument('--split', required=True, help='Exact split name, including a future owner-authorized fresh split')
     p.add_argument('--small', action='store_true')
     p.add_argument('--reuse', type=Path, help='Reuse already verified windows only when original text, labels, source and fixture hashes match')
     args = p.parse_args()
@@ -135,6 +135,8 @@ def main():
     g = Graph(m).eval()
     rows = [json.loads(s) for s in args.notes.read_text().splitlines()]
     rows = [r for r in rows if r['split'] == args.split]
+    if not rows:
+        raise ValueError('Requested split contains no notes: ' + args.split)
     if args.small:
         # Short validation notes keep raw logits below the 1 MB checked-in budget.
         rows = [r for r in rows if len(r['text'].encode()) < 400][:8]
@@ -187,7 +189,7 @@ def main():
             predictions.append(dict(record_id=row['record_id'], spans=merge(spans)))
             records.append(dict(record_id=row['record_id'], text=row['text'], labels=LABELS, windows=wr))
             print(args.split, i+1, len(rows), row['record_id'], len(wr), flush=True)
-    write(args.output/'goldens.json', dict(source_revision=REVISION, fixture_sha256=sha(args.notes), records=records))
+    write(args.output/'goldens.json', dict(source_revision=REVISION, fixture_sha256=sha(args.notes), split=args.split, records=records))
     write(args.output/'predictions.json', predictions)
     write(args.output/'reference_stats.json', dict(notes=len(rows), seconds=elapsed, peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         reused_windows=reused, timing_note='Includes three independent oracle verifications; use benchmark.py for throughput.'))

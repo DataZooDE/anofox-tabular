@@ -2,11 +2,12 @@
 import argparse
 import json
 from pathlib import Path
-from reference import write
+from reference import write, sha
 from score import keys
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--notes',type=Path,required=True);p.add_argument('--gates',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--before-rule',type=Path)
     a=p.parse_args();rows=[json.loads(s) for s in a.notes.read_text().splitlines()];notes={r['record_id']:r for r in rows}
     metrics={name:json.loads((a.root/(name+'-metrics.json')).read_text()) for name in ['pytorch','ggml-f32','ggml-q8']}
     gates=json.loads(a.gates.read_text())['text_extract'];verdict={};agreement={}
@@ -56,6 +57,10 @@ def main():
             ends = [(rid,s) for rid,s in spans if any(s['token_start'] < cut < s['token_end'] for cut in range(256,sidecar_by_id[rid]['token_count'],192))]
             fixture_crossings[backend][split] = dict(all_crossing=len(spans),all_crossing_exact=sum(keys(s) in predictions[rid] for rid,s in spans),actual_window_end_crossing=len(ends),actual_window_end_exact=sum(keys(s) in predictions[rid] for rid,s in ends))
     result=dict(fp32_end_to_end=end_to_end,fixture_wordpiece_crossings=fixture_crossings,gates=verdict,q8_agreement=agreement,q8_shippable=all(v['q8_pass'] for v in verdict.values()),fp32_pass=all(v['fp32_pass'] for v in verdict.values()),crossing=crossing)
+    if a.before_rule:
+        result['evaluation']='after frozen unit-period rule'
+        result['before_rule']=json.loads((a.before_rule/'verdict.json').read_text())
+        result['rule_protocol_sha256']=sha(a.output.parent/'rule-protocol.json')
     write(a.output,result)
     print(json.dumps(result,indent=2))
 if __name__=='__main__':main()

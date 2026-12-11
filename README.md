@@ -339,6 +339,8 @@ The full map is in [docs/README.md](docs/README.md).
 The optional GLiNER2 export and C++ span preprocessing work is documented in
 [GLiNER2 development](docs/dev/text-extract.md). This preparatory phase adds no
 SQL function; model artifacts are staged locally for review.
+The C++ post-processing API includes an optional written-unit-abbreviation
+period rule; its validation protocol and quality results are in `bench/text/`.
 
 Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [building](docs/dev/building.md), [testing](docs/dev/testing.md),

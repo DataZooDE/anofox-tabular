@@ -1,5 +1,10 @@
 # GLiNER2 unit-period follow-up results
 
+**Historical rule1 results below.** The current implementation is rule2 (written
+abbreviation periods, with no continuation test). Only validation has been run
+for rule2; see [its new protocol](rule2-protocol.md). No fresh gate verdict exists
+until the orchestrator authorizes the separate once-only evaluation.
+
 The optional unit-abbreviation period rule was frozen after validation and then
 evaluated exactly once per held-out variant. **It changes zero validation or
 held-out predictions on these fixtures.** All F1 values below are consequently
