@@ -333,7 +333,8 @@ The full map is in [docs/README.md](docs/README.md).
 
 Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [building](docs/dev/building.md), [testing](docs/dev/testing.md),
-[architecture](docs/dev/architecture.md) and [updating DuckDB](docs/dev/updating-duckdb.md).
+[architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md) and
+[updating DuckDB](docs/dev/updating-duckdb.md).
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Support and Feedback
