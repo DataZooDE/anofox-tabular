@@ -327,6 +327,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_postal_path.cpp
         test/cpp/test_ner_vocab.cpp
         test/cpp/test_tokenizer_unigram.cpp
+        test/cpp/test_text_runtime.cpp
         test/cpp/test_ner_fp32_parity.cpp
         test/cpp/test_ner_batch_coalescing.cpp
     )

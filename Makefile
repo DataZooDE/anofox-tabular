@@ -100,7 +100,7 @@ endif
 # stays unset: the old OpenVINO device-retry test is retained but skipped.
 # ANOFOX_TEST_NER_MODEL_BASE_URL may point at an offline file:// model mirror.
 NER_MODEL_TESTS := test/sql/anofox_ner_model_distilbert_en.test test/sql/anofox_ner_model_distilbert_multi.test
-NER_TESTS := $(filter-out $(NER_MODEL_TESTS),$(shell command grep -l 'require-env NER_AVAILABLE' test/sql/*.test))
+NER_TESTS := $(filter-out $(NER_MODEL_TESTS) test/sql/anofox_text_download.test,$(shell command grep -l 'require-env NER_AVAILABLE' test/sql/*.test))
 NER_CHECK_GGML := $(PROJ_DIR)scripts/duckdb-dev.sh -noheader -list -c "SELECT backend = 'ggml' AND onnx_available FROM anofox_ner_status()" 2>/dev/null | tr -d '\r' | grep -qx true \
         || { echo "the extension was built without ggml NER"; exit 1; }
 test_ner: release
@@ -108,6 +108,7 @@ test_ner: release
 	@for t in $(NER_TESTS); do \
 		env -u OPENVINO_AVAILABLE DATAZOO_DISABLE_TELEMETRY=1 NER_AVAILABLE=1 ANOFOX_TEST_NER_FRESH_PROCESS=1 uv run --no-project python scripts/run_ner_sql_test.py "$$t" || exit 1; \
 	done
+	env -u OPENVINO_AVAILABLE DATAZOO_DISABLE_TELEMETRY=1 NER_AVAILABLE=1 uv run --no-project python scripts/run_ner_sql_test.py --offline test/sql/anofox_text_download.test
 
 test_ner_models: release
 	@$(NER_CHECK_GGML)

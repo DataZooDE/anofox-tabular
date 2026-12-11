@@ -1,0 +1,14 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement error
+SELECT * FROM text_download_model('missing-model');
+----
+Binder Error: text_download_model: unknown model 'missing-model'. Available models: distilbert-en, distilbert-multi, bert-multi
+
+statement error
+SELECT * FROM text_download_model(NULL);
+----
+Binder Error: text_download_model: model cannot be NULL
