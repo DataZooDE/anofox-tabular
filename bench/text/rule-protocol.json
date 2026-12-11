@@ -1,0 +1,51 @@
+{
+  "files": {
+    "bench/text/gates.json": "264356ac6c575e72d294533696e7d3302a8aad7475ef87cf47b89fe0e9602be4",
+    "bench/text/rule-validation.json": "21da42cd393ceb33e5fe9ad7733c532d8f9bfd5d10646870d1e6fb63880f8e26",
+    "build/release/test/unittest": "01ecb3579761974408d769efeb8c17a1a7db964f8fb40b5f0c561b16a097a0f7",
+    "src/anofox_text_extract.cpp": "859c90a90bb8a91983e221a7bae735438200a2fb29e42c8a105444a2177cd359",
+    "src/include/anofox_text_extract.hpp": "afa25b66889a2a9cd547abefceb540018ae7d8b579a07d91ca53f3ecc14f93db",
+    "test/cpp/test_text_extract.cpp": "2eae525bff789f0c9eb7efc92947999e995bd0a606c3106ff7e5521c4e13b0e0",
+    "test/cpp/text_extract_runner.hpp": "62062270d0cee419069f453b8805425dd2ae4db907f98009e638591ddfb02fe9",
+    "tools/export_text/gliner2/rule_gate.py": "05353b6f5bdea0bb23c8e21fb279373dc7fa3e07802701e0d4a87a6b0ade0c45",
+    "tools/export_text/gliner2/score.py": "30259c02a503241f7cda7f51ccc2e68cd59fb004a348b36e138608dcbef9f27f"
+  },
+  "fixture_sha256": "b6d3678ef36c05280e7d41aaa2d0bd672c4ffd861232a1c2bdbe82265f2f379f",
+  "frozen_utc": "2026-12-11T18:52:18.587878+00:00",
+  "heldout_policy": "One new ggml run per mode after this freeze, no retries or rule iteration after seeing results. Reuse pinned upstream raw goldens; apply the same C++ rule to oracle spans in the fp32 run. Score each backend once. Earlier baseline measurements were already known.",
+  "model_manifest_sha256": "b9cf771d72ce17f4a520301a19014b1334990f5a0fb3b13f61c367aeb73a182c",
+  "rule": {
+    "abbreviations": [
+      "stck",
+      "stk",
+      "st",
+      "pck",
+      "pkt",
+      "ktn",
+      "kart",
+      "fl",
+      "rl",
+      "btl",
+      "gb",
+      "pcs",
+      "pc",
+      "pkg",
+      "ctn",
+      "ea",
+      "qty"
+    ],
+    "action": "Increase eligible end by one original UTF-8 byte; retain label, start and confidence; repeat per-label greedy Merge. Apply once after window merging against the full note. Flag false returns input spans unchanged.",
+    "api": "Postprocess(original_text, merged_spans, extend_unit_periods = true)",
+    "casefold": "Unicode UTF8PROC_CASEFOLD",
+    "context": "Original following byte must be period. After it, skip only tab or Unicode Zs without crossing any other whitespace. Accept comma, semicolon or colon; or accept Unicode Ll or Nd only if at least one horizontal whitespace character was skipped. Reject all other continuations and end-of-text.",
+    "exclusions": "No DN rule, SI-symbol expansion, model changes, threshold changes or gate changes.",
+    "label": "unit",
+    "name": "unit-abbreviation-period-v1"
+  },
+  "rule_sha256": "c03165510119e2e1c8374b37ea5c08618d23e38e76d7861a2991c6acde498f4b",
+  "validation_predictions_sha256": {
+    "ggml-f32": "a2b6c90379de13ce46b5ec6d084b87a815be0b7965257cad14bdb0e406f90df1",
+    "ggml-q8": "476290ffa5dda6418eb4386d718c17379cf755b76195f9001d9182547c0799a5",
+    "pytorch": "627e588b723f88727f89cb6018094398ca2dba6b36b9e1bf0f24876b03e4cfe2"
+  }
+}
