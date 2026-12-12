@@ -1,6 +1,6 @@
 # Local text models
 
-The shared runtime provisions and inspects local text models. NER is its first task.
+The shared runtime provisions and inspects local text models. NER and paired-text matching use this runtime.
 Model downloads use a pinned mirror revision and verify every file's size and SHA-256
 before an atomic rename. Inference uses the ggml CPU backend; input text stays local.
 
@@ -12,7 +12,7 @@ Returns every registered model, including the three existing NER models.
 | Column | Type | Meaning |
 |---|---|---|
 | `model` | `VARCHAR` | Registered model name |
-| `task` | `VARCHAR` | Task, currently `ner` |
+| `task` | `VARCHAR` | Task: `ner` or `match` |
 | `status` | `VARCHAR` | `ready`, `not_downloaded` or `not_available` |
 | `path` | `VARCHAR` | Primary weights file in the local cache |
 | `size_mb` | `DOUBLE` | Sum of registered artifact bytes divided by 1024², including missing files |
@@ -77,12 +77,11 @@ See [text settings](../reference/configuration.md#text-models). The old NER mode
 auto-download and cache-size names are deprecated aliases with synchronized values.
 `anofox_ner_device` and `anofox_ner_required` remain specific to NER.
 
-Embedding, matching and extraction functions are supplied by their respective task modules;
-this runtime page does not introduce those functions.
+Embedding and extraction functions are supplied by their respective task modules.
 
 ## Runtime adapter contract
 
-The process cache shares successfully loaded models by model ID and artifact revision.
+The NER process cache shares successfully loaded models by model ID and artifact revision.
 Each connection selects its own model and keeps its own NER failure state and typed
 result cache. Changing a model selection takes effect on the next statement and can
 reuse an already-loaded model. Settings retain DuckDB SESSION/GLOBAL scope, including
@@ -95,3 +94,44 @@ does not rebuild the pool. Independent model revisions have independent pools.
 The batch API accepts optional segment IDs with the same flattened shape as token IDs;
 IDs are copied before queueing and retained through coalescing. NER supplies zero
 segment IDs; paired-text adapters can supply nonzero second-sequence IDs.
+
+## `text_match_score`
+
+Canonical name: `anofox_tab_text_match_score`.
+`text_match_score(a VARCHAR, b VARCHAR [, model VARCHAR]) → DOUBLE`.
+The only match model and default is `bge-reranker-large`, pinned to
+`BAAI/bge-reranker-large@55611d7bca2a7133960a6d3b71e083071bbfc312` (MIT).
+The explicit constant model argument overrides `anofox_tab_text_match_model` at bind time.
+Unknown, NULL, nonconstant and wrong-task model arguments raise `BinderException`.
+Model loading and inference happen at execution, including for constant text;
+`EXPLAIN` does not load or download the model.
+
+The result is the sigmoid of the model's single fp32 logit: a relevance score in
+[0, 1], **not a calibrated probability** of entity identity. Scores are ordered:
+put the record first and its candidate second. Symmetry is not assumed. Either
+NULL input returns NULL without inference; empty strings are encoded normally.
+Each side gets at most 254 tokens, followed by the XLM-R pair template
+`<s> A </s></s> B </s>`, within the 512-token window. Truncation is traced.
+The pure C++ layer also supports rejecting truncation; the SQL signature currently
+always truncates. It does not expose a `truncate` argument yet.
+
+```sql
+SET anofox_tab_text_match_model = 'bge-reranker-large';
+SELECT text_match_score(NULL, 'candidate') IS NULL AS null_propagates;
+```
+
+BGE artifacts are staged locally in this phase; there is no published default
+mirror. Provision the verified export under the registered cache directory or
+set `anofox_tab_text_model_base_url` to a mirror containing
+`bge-reranker-large/<artifact>`, then call `text_download_model`.
+Missing artifacts with automatic downloads disabled raise `InvalidInputException`.
+Quantized weights are not selected: q8 failed the same fp32 parity requirement.
+Matching loads verified fp32 weights per bound expression; copied bind data share
+that model. Matching currently has no result LRU. Model load and hash verification
+are first-use costs, separate from steady-state inference.
+
+The planned `text_map_to_catalogue` interface exposes `top_k := 50` and
+`rerank := true|false`. With reranking, E5-small selects candidates and this same
+BGE model chooses the top result. The mapping table function is not introduced by
+this scalar implementation. Validation and inference-cost evidence are recorded
+in [the match report](../dev/text-match.md).

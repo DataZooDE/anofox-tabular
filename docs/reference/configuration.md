@@ -79,7 +79,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_pii_deep_validation` | `BOOLEAN` | `false` | [PII](#pii) |
 | `anofox_pii_require_checksum` | `BOOLEAN` | `true` | [PII](#pii) |
 | `anofox_tab_text_embed_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
-| `anofox_tab_text_match_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
+| `anofox_tab_text_match_model` | `VARCHAR` | `bge-reranker-large` | [Text models](#text-models) |
 | `anofox_tab_text_extract_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
 | `anofox_tab_text_ner_model` | `VARCHAR` | `bert-multi` | [Text models](#text-models) |
 | `anofox_tab_text_model_base_url` | `VARCHAR` | empty (pinned mirror per family) | [Text models](#text-models) |
@@ -273,13 +273,16 @@ Each family's registry entry pins its revision. An explicit `anofox_tab_text_mod
 overrides the base for every task and accepts `https://` or a `file://` mirror directory.
 Files retain their registered size and SHA-256 requirements under an override.
 
-`anofox_tab_text_ner_model` defaults to `bert-multi`. Embed, match and extract selections
-are initially NULL until the task lanes select their models. `anofox_tab_text_cache_size`
-is the per-connection, per-task LRU capacity, default 10000; zero disables caching.
-Model resources are shared by model ID and artifact revision, while two connections
-can select different models, mirrors, download policies and cache capacities.
+`anofox_tab_text_ner_model` defaults to `bert-multi`; `anofox_tab_text_match_model`
+defaults to the only match model, `bge-reranker-large` (fp32). Embed and extract
+selections remain NULL. BGE has no published default artifact mirror in this phase;
+use a verified local export or an explicit mirror. `anofox_tab_text_cache_size` is
+the NER result LRU capacity, default 10000; zero disables caching. Matching currently
+has no result LRU and shares loaded weights within each bound expression. NER model
+resources are shared by model ID/revision. Connections can select different models,
+mirrors and download policies.
 
-The three provisional NULL selections follow DuckDB's unset-option semantics:
+The two provisional NULL selections follow DuckDB's unset-option semantics:
 `RESET GLOBAL` leaves them unset, so `current_setting` then reports an unrecognized
 parameter. An explicit `SET ... = NULL` restores a readable NULL. The task modules
 must replace these placeholders with their selected model defaults.

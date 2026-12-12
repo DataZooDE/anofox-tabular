@@ -123,7 +123,7 @@ first-class, and so is matching across the two languages.
 - Supported and benchmarked up to 100k rows per block on 16 GB.
 - Interrupts are checked between batches.
 
-### `text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR, catalogue_id_column VARCHAR, catalogue_text_column VARCHAR [, top_k := 5, rerank := true, min_score := NULL, embed_model := , match_model := ])`
+### `text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR, catalogue_id_column VARCHAR, catalogue_text_column VARCHAR [, top_k := 50, rerank := true, min_score := NULL, embed_model := , match_model := ])`
 
 **Output columns**
 - Every input column.
@@ -210,7 +210,7 @@ holds up to 3 values.
 | Setting | Default | Meaning |
 |---|---|---|
 | `anofox_tab_text_embed_model` | chosen embedder | Model for `text_embed`, blocking and mapping |
-| `anofox_tab_text_match_model` | chosen cross-encoder | Model for `text_match_score` and reranking |
+| `anofox_tab_text_match_model` | `bge-reranker-large` | Only model for `text_match_score` and reranking |
 | `anofox_tab_text_extract_model` | chosen span model | Model for `text_extract` |
 | `anofox_tab_text_ner_model` | as today | Replaces `anofox_ner_model` |
 | `anofox_tab_text_model_base_url` | pinned mirror commit per model family | Download base for all text models, NER included: an `https://` resolve base or a `file://` directory |
@@ -310,3 +310,18 @@ the models are chosen, and recorded in `bench/text/gates.json` before any held-o
 - `make check-docs` with a `text` requires-key;
 - an eval case;
 - an issue in anofox-similarity about `embed_text`.
+
+
+### Lane B owner decision (phase 2)
+
+The sole reranker is `BAAI/bge-reranker-large`, revision
+`55611d7bca2a7133960a6d3b71e083071bbfc312`, MIT. Matching returns the sigmoid of
+its raw logit as DOUBLE, consistent with the [0, 1] score contract above.
+Material validation uses E5-small top-50 candidates followed by ordered BGE scores,
+matching the spike harness. This differs from the general table-function symmetry
+proposal above; resolve that proposal before implementing mapping SQL. The mapping
+interface exposes `top_k` (default 50) and `rerank` (default true).
+The pure match layer supports `truncate=false`; exposing that option in SQL remains
+an API question, since the scalar signature above only specifies a model argument.
+Model-specific owner floors are in `bench/text/gates.json`. Held-out evaluation
+requires the owner's freeze commit and has not been run in phase 2.

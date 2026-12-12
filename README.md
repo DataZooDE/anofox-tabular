@@ -360,7 +360,8 @@ The full map is in [docs/README.md](docs/README.md).
 
 Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [building](docs/dev/building.md), [testing](docs/dev/testing.md),
-[architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md) and
+[architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md),
+[BGE text matching](docs/dev/text-match.md) and
 [updating DuckDB](docs/dev/updating-duckdb.md).
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -415,3 +416,10 @@ Built on:
   density scoring) shaped the Isolation Forest options
 - Google's [libphonenumber](https://github.com/google/libphonenumber), the model for the phone
   module
+
+
+`text_match_score(a, b [, model])` returns a DOUBLE relevance score using the only
+match model, `bge-reranker-large` (fp32). `anofox_tab_text_match_model` defaults to
+that model. Either NULL input gives NULL; order matters and each side is truncated
+to 254 tokens. BGE artifacts are locally staged pending publication; see
+[text matching and provisioning](docs/api/12-text.md#text_match_score).

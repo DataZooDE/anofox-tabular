@@ -107,6 +107,16 @@ and exact sizes; it does not prove content integrity. Old ONNX cache directories
 ignored and left untouched. Model selection and mirror settings are caller-scoped;
 immutable loaded resources are shared by model ID and revision.
 
+## Matching
+
+`text_match_score` runs BGE-large locally in fp32; pair text is never sent to a
+service. Its pinned artifacts have no published default mirror in this phase.
+Provision the verified local export or supply an explicit mirror. Automatic
+provisioning obeys the same external-access and download settings as NER, while
+cached verified artifacts load with external access disabled. Missing artifacts
+with auto-download disabled raise an error. BGE caches use
+`~/.duckdb/extensions/anofox/text/bge-reranker-large/fp32-v1/`.
+
 ## Telemetry
 
 Telemetry is on by default. It sends:

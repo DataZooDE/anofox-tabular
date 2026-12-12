@@ -2,7 +2,7 @@
 name: anofox-tabular-text
 description: >
   Local text-model provisioning for the anofox_tabular DuckDB extension:
-  text_model_status, text_download_model and shared anofox_tab_text settings.
+  text_model_status, text_download_model, text_match_score and shared settings.
   Use when a user wants to inspect, download or provision local text models,
   configure an offline model mirror, or migrate deprecated NER settings.
 version: 2026.12.10
@@ -32,8 +32,8 @@ identical canonical name with the `anofox_tab_` prefix.
   `https://` or `file://`; overrides still require the registered SHA-256 and sizes.
 - `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
   10000 (zero disables the per-connection, per-task LRU). NER selection defaults to `bert-multi` through
-  `anofox_tab_text_ner_model`. Embed/match/extract selections are initially NULL pending
-  model selection; this runtime does not add their inference functions.
+  `anofox_tab_text_ner_model`. Embed/extract selections are initially NULL pending model selection.
+  Match selection defaults to `bge-reranker-large` (the only registered match model).
   For these provisional NULL defaults, DuckDB's `RESET GLOBAL` leaves the option
   unset; use an explicit `SET ... = NULL` to restore a readable NULL until the task
   module supplies its model default.
@@ -67,3 +67,22 @@ five HTTPS-only redirects, a 1.2× registry-size cap and query interruption. Mod
 selection, failures and result caches belong to the caller. Loaded resources are shared
 by model ID/revision. The first loader fixes the executor budget from `threads` and
 physical cores; later callers and thread changes do not resize the loaded pool.
+
+
+`text_match_score(a VARCHAR, b VARCHAR [, model VARCHAR]) → DOUBLE` returns
+sigmoid(fp32 BGE-large logit), a relevance score rather than a calibrated probability.
+The constant model argument overrides `anofox_tab_text_match_model`; invalid,
+NULL, nonconstant or wrong-task model arguments fail at bind time. Either NULL text
+returns NULL; empty text is valid. Order matters: record first, candidate second.
+Each side is truncated to 254 tokens within the 512-token XLM-R pair window.
+There is no SQL `truncate` option yet. Matching has no result LRU in this phase.
+BGE artifacts have no published default mirror yet: provision the pinned export
+locally or configure a verified mirror. Only fp32 is accepted; q8 failed parity.
+
+```sql
+SET anofox_tab_text_match_model = 'bge-reranker-large';
+SELECT text_match_score(NULL, 'candidate') IS NULL;
+```
+
+The planned mapping interface uses `top_k := 50`, `rerank := true|false` and the
+same BGE default. `text_map_to_catalogue` is not supplied by this scalar change.

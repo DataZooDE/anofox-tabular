@@ -94,7 +94,7 @@ DATAZOO_DISABLE_TELEMETRY=1 build/release/test/unittest '[unigram-benchmark]'
 The generator pins `tokenizers==0.22.1`, Transformers and its conversion
 dependencies. `tools/tokenizer_goldens/models.json` pins model revisions and
 SHA-256 hashes. The references are multilingual-e5-small, paraphrase-multilingual-
-MiniLM-L12-v2, mmarco-mMiniLMv2-L12-H384-v1, and mdeberta-v3-base. Microsoft publishes
+MiniLM-L12-v2, a legacy XLM-R cross-encoder tokenizer, and mdeberta-v3-base. Microsoft publishes
 only `spm.model`: its pinned Transformers fast conversion supplies `tokenizer.json`.
 That converter disables byte fallback; synthetic fixtures independently exercise
 HF Unigram's byte-fallback path.
@@ -126,7 +126,7 @@ Measured on the shared Linux development host, release build, 2026-12-11:
 | --- | ---: | ---: | ---: |
 | multilingual-e5-small | 539,359 | 1,303,050 | 2.42× |
 | paraphrase-multilingual-MiniLM-L12-v2 | 221,273 | 1,414,020 | 6.39× |
-| mmarco-mMiniLMv2-L12-H384-v1 | 470,796 | 1,245,140 | 2.64× |
+| Legacy XLM-R cross-encoder reference | 470,796 | 1,245,140 | 2.64× |
 | mdeberta-v3-base | 644,477 | 1,236,030 | 1.92× |
 
 All exceed the target of at least half HF throughput. These are local timings,
