@@ -1,9 +1,12 @@
 # EN/DE text-model fixtures
 
+Heldout2 and heldout3 matching are consumed; [heldout4](#reserved-heldout4-matching-gate)
+is the next reserved gate.
+
 Internal test inputs for embedding, matching, extraction, dedupe, catalogue
 mapping and semantic column typing. Generated with plain **DuckDB 2.0.1**,
 original seed **20261211**, notes heldout2 seed **20261219**, matching heldout2
-seed **20261221**, matching heldout3 seed **20261223**; no extension
+seed **20261221**, matching heldout3 seed **20261223**, matching heldout4 seed **20261227**; no extension
 binary or model inference is required.
 Read CSVs with `all_varchar=true` to preserve leading zeros in postcodes and SAP
 material numbers. Empty fields mean NULL. Files are UTF-8 with LF endings.
@@ -22,19 +25,19 @@ regeneration and online refresh. [REVIEW.md](REVIEW.md) contains complete
 20-row hash samples per payload, all rows for smaller sidecars, and 20 extra
 long-note samples. Review seeds are **20261212** for original fixtures,
 **20261220** for heldout2 notes, **20261222** for heldout2 matching and
-**20261224** for heldout3 matching.
+**20261224** for heldout3 matching and **20261228** for heldout4 matching.
 
 ## Files, licenses and gold
 
 Every file below regenerates with `generate.sql`. Synthetic output and ordering
-use seed 20261211 (notes heldout2: 20261219; matching heldout2: 20261221; matching heldout3: 20261223,
+use seed 20261211 (notes heldout2: 20261219; matching heldout2: 20261221; matching heldout3: 20261223; matching heldout4: 20261227,
 with existing seed-20261211 vocabulary/identifier helpers). External snapshots replay pinned bytes: original GLEIF was fetched
 2026-12-11 (golden copy 08:00 UTC); Febrl comes from recordlinkage 0.16 revision
 `b93d97641952f8c85106be5794ca93b1f1298fbc`. Snapshot sampling has no random seed;
 ID/split/negative-pair construction uses the same fixed generator seed.
 Heldout2 GLEIF was fetched **2026-12-12**, golden copy **00:00 UTC**;
 heldout3 was fetched **2026-12-12**, golden copy **08:00 UTC**.
-All **37 payload files** are below 2 MB; largest: **813,693 bytes**.
+All **45 payload files** are below 2 MB; largest: **813,693 bytes**.
 
 | File | Rows | Source and license | Gold / duplicate counts |
 |---|---:|---|---|
@@ -74,7 +77,15 @@ All **37 payload files** are below 2 MB; largest: **813,693 bytes**.
 | vendors_heldout3_hard_negatives.csv | 6 | Authored challenge groups, MIT | Four near-name and two same-name/different-city entities |
 | gleif_de_sample_heldout3.csv | 1,000 | Fresh pinned GLEIF snapshot, CC0-1.0 | New LEIs and legal/other-name surfaces; aliases excluded from reference |
 | gleif_de_pairs_heldout3.csv | 154 | GLEIF source names + sampled negatives, CC0-1.0 | 32 aliases, 45 renames, 77 negatives; same schema as heldout2 |
-| columns.csv | 270 | Generated schema-role registry, MIT | input / label / metadata for every payload column except this manifest itself |
+| materials_messy_heldout4.csv | 1,740 | SQL request templates, MIT | Original 1,260 unchanged + 480 messy-specification rows; report groups separately |
+| materials_cases_heldout4.csv | 1,740 | Synthetic specification truth, MIT | Label-only component tuples; 60 fresh missing tuples |
+| vendors_heldout4.csv | 521 | Authored roots + existing SQL conventions, MIT | 400 entities; 60 duplicate groups; 121 extra observations |
+| vendors_heldout4_truth.csv | 521 | Synthetic entity registry, MIT | Complete record_id → entity_id |
+| vendors_heldout4_hard_negatives.csv | 6 | Authored challenge groups, MIT | Four near-name and two same-name/different-city entities |
+| gleif_de_sample_heldout4.csv | 1,000 | Fresh public GLEIF snapshot, CC0-1.0 | LEIs/names disjoint from all earlier sources |
+| gleif_de_pairs_heldout4.csv | 148 | GLEIF source names + sampled negatives, CC0-1.0 | 30 aliases, 44 renames, 74 negatives |
+| materials_spec_heldout4_truth.csv | 480 | Specification-change audit, MIT | Kind, notation, rendered fields and omission; labels only |
+| columns.csv | 326 | Generated schema-role registry, MIT | input / label / metadata for every payload column except this manifest itself |
 
 ## Inputs, splits and leakage
 
@@ -162,34 +173,39 @@ At heldout2 creation, two complete offline regenerations matched all 30 then-cur
 
 <!-- Split table is refreshed from summary.sql. -->
 
-|         fixture          |   split    | rows |          language_counts           |
-|--------------------------|------------|-----:|------------------------------------|
-| customers_heldout        | heldout    | 80   | CS=8, DE=54, EN=12, IT=3, PL=3     |
-| customers_heldout_b      | heldout    | 60   | CS=4, DE=37, EN=10, IT=6, PL=3     |
-| customers_heldout_c      | heldout    | 60   | CS=4, DE=38, EN=8, IT=4, PL=6      |
-| customers_mixed          | heldout    | 75   | CS=7, DE=49, EN=11, IT=5, PL=3     |
-| customers_mixed          | validation | 75   | CS=4, DE=56, EN=9, IT=4, PL=2      |
-| febrl1                   | heldout    | 512  | EN=512                             |
-| febrl1                   | validation | 488  | EN=488                             |
-| gleif_de_pairs           | heldout    | 138  | und=138                            |
-| gleif_de_pairs           | validation | 176  | und=176                            |
-| gleif_de_pairs_heldout2  | heldout2   | 248  | und=248                            |
-| gleif_de_pairs_heldout3  | heldout3   | 154  | und=154                            |
-| gleif_de_sample          | heldout    | 496  | und=496                            |
-| gleif_de_sample          | validation | 504  | und=504                            |
-| gleif_de_sample_heldout2 | heldout2   | 1000 | und=1000                           |
-| gleif_de_sample_heldout3 | heldout3   | 1000 | und=1000                           |
-| materials_messy          | heldout    | 291  | DE=134, EN=157                     |
-| materials_messy          | validation | 309  | DE=176, EN=133                     |
-| materials_messy_heldout2 | heldout2   | 600  | DE=310, EN=290                     |
-| materials_messy_heldout3 | heldout3   | 600  | DE=310, EN=290                     |
-| order_notes              | heldout    | 230  | DE=108, EN=122                     |
-| order_notes              | validation | 210  | DE=100, EN=110                     |
-| order_notes_heldout2     | heldout2   | 220  | DE=98, EN=122                      |
-| vendors                  | heldout    | 413  | CS=40, DE=267, EN=59, IT=26, PL=21 |
-| vendors                  | validation | 400  | CS=24, DE=290, EN=51, IT=23, PL=12 |
-| vendors_heldout2         | heldout2   | 517  | CS=27, DE=360, EN=63, IT=42, PL=25 |
-| vendors_heldout3         | heldout3   | 511  | CS=32, DE=355, EN=52, IT=30, PL=42 |
+|                   fixture                    |   split    | rows |          language_counts           |
+|----------------------------------------------|------------|-----:|------------------------------------|
+| customers_heldout                            | heldout    | 80   | CS=8, DE=54, EN=12, IT=3, PL=3     |
+| customers_heldout_b                          | heldout    | 60   | CS=4, DE=37, EN=10, IT=6, PL=3     |
+| customers_heldout_c                          | heldout    | 60   | CS=4, DE=38, EN=8, IT=4, PL=6      |
+| customers_mixed                              | heldout    | 75   | CS=7, DE=49, EN=11, IT=5, PL=3     |
+| customers_mixed                              | validation | 75   | CS=4, DE=56, EN=9, IT=4, PL=2      |
+| febrl1                                       | heldout    | 512  | EN=512                             |
+| febrl1                                       | validation | 488  | EN=488                             |
+| gleif_de_pairs                               | heldout    | 138  | und=138                            |
+| gleif_de_pairs                               | validation | 176  | und=176                            |
+| gleif_de_pairs_heldout2                      | heldout2   | 248  | und=248                            |
+| gleif_de_pairs_heldout3                      | heldout3   | 154  | und=154                            |
+| gleif_de_pairs_heldout4                      | heldout4   | 148  | und=148                            |
+| gleif_de_sample                              | heldout    | 496  | und=496                            |
+| gleif_de_sample                              | validation | 504  | und=504                            |
+| gleif_de_sample_heldout2                     | heldout2   | 1000 | und=1000                           |
+| gleif_de_sample_heldout3                     | heldout3   | 1000 | und=1000                           |
+| gleif_de_sample_heldout4                     | heldout4   | 1000 | und=1000                           |
+| materials_messy                              | heldout    | 291  | DE=134, EN=157                     |
+| materials_messy                              | validation | 309  | DE=176, EN=133                     |
+| materials_messy_heldout2                     | heldout2   | 600  | DE=310, EN=290                     |
+| materials_messy_heldout3                     | heldout3   | 600  | DE=310, EN=290                     |
+| materials_messy_heldout4/messy_specification | heldout4   | 480  | DE=240, EN=240                     |
+| materials_messy_heldout4/original            | heldout4   | 1260 | DE=630, EN=630                     |
+| order_notes                                  | heldout    | 230  | DE=108, EN=122                     |
+| order_notes                                  | validation | 210  | DE=100, EN=110                     |
+| order_notes_heldout2                         | heldout2   | 220  | DE=98, EN=122                      |
+| vendors                                      | heldout    | 413  | CS=40, DE=267, EN=59, IT=26, PL=21 |
+| vendors                                      | validation | 400  | CS=24, DE=290, EN=51, IT=23, PL=12 |
+| vendors_heldout2                             | heldout2   | 517  | CS=27, DE=360, EN=63, IT=42, PL=25 |
+| vendors_heldout3                             | heldout3   | 511  | CS=32, DE=355, EN=52, IT=30, PL=42 |
+| vendors_heldout4                             | heldout4   | 521  | CS=37, DE=379, EN=49, IT=31, PL=25 |
 
 Vendor/customer language follows country: DE/AT/CH→DE, GB/US→EN, CZ→CS,
 PL→PL, IT→IT. For customers it describes note lead-ins; industrial product
@@ -290,7 +306,7 @@ types per split, source leakage, original-byte spans, locale consistency,
 customer schemas and late/cross-window gold. Assertion failures print observed
 values; `summary.sql` derives the assertion-call count from current SQL source.
 
-Two full regenerations match SHA-256 for all 37 payloads. Reproducibility was
+Two full regenerations match SHA-256 for all 45 payloads. Reproducibility was
 executed on Linux amd64; other platforms should compare against the manifest.
 Optional extension VAT validation requires a built extension and is separate
 from the plain-SQL suite. No extension API or public SQL function changed.
@@ -375,6 +391,8 @@ synthetic content, with the existing Apache-2.0 tokenizer vocabulary notice.
 
 ## Reserved heldout3 matching gate
 
+**Historical:** the owner has now used this gate. Use heldout4 below for the next gate.
+
 Heldout3 is reserved for **one gate of GTE-multilingual-base**, selected by the
 owner before this data was created. No candidate-model output was read or run;
 no files under `bench/text` or `spike/` were accessed. Review samples and
@@ -429,3 +447,224 @@ Two complete regenerations match across all 37 payloads; the 29 earlier payloads
 other than the extended role manifest remain byte-identical. Both SHA256SUMS
 manifests verify. No extension build or model evaluation is needed for these
 internal fixture changes.
+
+## Reserved heldout4 matching gate
+
+The table and construction audit in this section describe the **unchanged original 1,260-row group**. The [amendment](#heldout4-amendment-messy-specifications) adds a separately reported 480-row group.
+
+Heldout2 and heldout3 matching have both been used. **Heldout4 is the next blind
+gate for the owner-selected cross-language approach, covering embeddings and
+reranking together.** It is not a tuning split. Generation used no model outputs,
+embeddings or rerankers; no model reports or files under `bench/text`, `spike/`
+or `../anofox-tabular-text-spike/` were opened. Existing deterministic fixture
+shortcut assertions remain integrity guards, not candidate-model evaluation.
+
+Choice seed **20261227**, independent review seed **20261228**. Neither reserved
+development seed is used. SQL-only generation retains the heldout3 schemas and
+noise helpers. `generate.sql` runs with one thread; checks and audit/review commands
+use at most four. The material catalogue is unchanged and its SHA-256 is pinned.
+
+| Material cohort | Requests | Unique catalogue keys | Requests per key |
+|---|---:|---:|---:|
+| EN→DE | 300 | 100 | Exactly 3 |
+| DE→EN | 300 | 100 | Exactly 3 |
+| Same-language EN | 300 | 200 | 100 keys once, 100 keys twice |
+| Same-language DE | 300 | 200 | 100 keys once, 100 keys twice |
+| No match | 60 | — | 30 EN, 30 DE; 60 fresh missing tuples |
+
+A seeded ordering of each eligible key set is cycled evenly. All eligible keys
+are covered, and per-key multiplicity differs by at most one within a cohort.
+The 1,200 matched requests share all 300 catalogue keys overall. **A direction's
+300 queries are not 300 independent target entities**: cross-language directions
+have only 100 unique keys each; same-language groups have 200 each. Report query
+and unique-key denominators together. Material entity IDs identify new requests,
+not new catalogue entities. All normalized query surfaces and no-match component
+tuples are disjoint from validation, heldout, heldout2 and heldout3.
+
+### Construction strength audit
+
+The four heldout3 noise choices are unchanged: typo, German transliteration,
+selected product abbreviations, and unchanged product, each selected with
+probability 1/4 by the fixed hash helper. The same typo operation/position helper
+and four field layouts are used. Only request templates and three nonempty
+suffixes per language were authored afresh; absence of a suffix remains the fourth
+choice. New wording is checked against every earlier material request after
+NFC/case/punctuation normalization. One reused phrase was caught by the red check
+and replaced by a new phrase of the same token length before freezing.
+
+`materials_noise_audit.sql` reconstructs each original ID permutation and selector.
+Tokens are Unicode letter/digit runs counted with multiplicity, not model tokens.
+Typos count selected operations that visibly changed the product. Reordered fields
+means a departure from product/dimension/substance/specification order; all four
+heldout2/3/4 layouts do so. The non-product-first share additionally distinguishes
+layout mix. These are construction statistics, not difficulty or model scores.
+
+| Split | Requests | Mean / median tokens | p10–p90 tokens | Typos | Reordered fields | Non-product-first |
+|---|---:|---:|---:|---:|---:|---:|
+| validation | 309 | 9.091 / 9 | 6–13 | 22.01% | 77.67% | 53.07% |
+| heldout | 291 | 9.326 / 9 | 6–13 | 28.52% | 72.51% | 48.11% |
+| heldout2 | 600 | 13.398 / 13 | 10–18 | 23.83% | 100.00% | 54.33% |
+| heldout3 | 600 | 14.438 / 14 | 10–20 | 23.33% | 100.00% | 49.17% |
+| heldout4 | 1260 | 14.979 / 15 | 10–20 | 25.40% | 100.00% | 50.48% |
+
+Heldout4 versus heldout3: mean length **+0.541 tokens**, median **+1**, identical
+p10–p90 **10–20**, typo share **+2.07 percentage points**, and non-product-first
+share **+1.31 points**. Predeclared integrity bounds allow at most three tokens of
+mean shift and five percentage points of typo/layout-rate shift; both pass.
+No corruption was added or removed to make the gate easier or harder, and no
+model result informed generation. These checks cannot establish equal model
+performance or difficulty; the cohort proportions and target coverage intentionally
+changed, and the original splits have shorter phrasing.
+
+### Vendors and GLEIF
+
+Vendors have **400 new entities / 521 observations**, with 60 duplicate groups
+(15%) and 121 extra observations (1–3 per duplicated entity). Authored roots in
+`vocab/heldout4_vendor_roots.csv` are MIT. Buchenstrom Pumpen/Pumpenbau and
+Felsenrain Lagertechnik supply six hard-negative entities in two groups. Existing
+country, address, legal-form, phone, identifier and duplicate-noise conventions
+are retained. Entity IDs and normalized observed company names are disjoint from
+all earlier matching splits, including German transliteration.
+
+GLEIF has **1,000 new corporate LEIs / 148 pairs: 30 aliases, 44 renames,
+74 negatives**. The alias cohort spans at least 30 different entities: 26 trading
+or operating names and four alternative-language legal names. All distinct source
+positive names are included with one sampled negative each. `pair_kind`,
+`is_rename` and set-Jaccard `token_overlap` have the unchanged heldout3 meanings
+and remain labels. Use the same 74-negative pool for each positive stratum.
+Both endpoints resolve to the fresh reference. LEIs and normalized legal/other
+name surfaces are excluded against all three previous source snapshots.
+Negative pairs have distinct LEIs, no shared normalized source name, and a shared
+city or legal form; they do not imply unrelated corporate groups.
+
+The pinned primary query is DE legal address, **pages 41–50**, 200/page, `sort=lei`.
+The alias-enrichment query adds `filter[entity.otherNames]=GmbH`, **pages 1–30**,
+200/page, **`sort=-lei`**. Forty full pages, one golden-copy timestamp and unique
+LEIs within each query are required. The queries may overlap each other or older
+raw fetch ranges; the **selected snapshot** excludes all earlier entities/names.
+After the DE/GENERAL/2HBR-or-6QQB allowlist and exclusions, choose the first 30
+alias-bearing LEIs from the combined pool, then 970 primary-pool LEIs in sorted
+order. This source-only quota is not population-representative.
+
+Retrieval date **2026-12-12**, golden copy **2026-12-12 08:00 UTC**, license **CC0-1.0**.
+[Provenance](../../../tools/text_fixtures/sources/gleif_heldout4_provenance.json)
+records all URLs, selection, timestamp and projected-source SHA-256:
+`a4a5dd271ccc4b5d613b9a4a2391e453515235880bfd5a8cffc4847571f51905`.
+Only the existing corporate field allowlist is saved; no raw API pages or
+contact/officer fields are committed. Offline regeneration never refetches.
+
+### Verification
+
+`check.sql` includes `check_match_heldout4.sql` and the reusable material cohort
+contract `check_materials_heldout4.sql`. Checks cover exact quotas, all eligible
+keys and balanced multiplicity, every earlier-split exclusion, fresh wording,
+noise consistency, exact schemas/roles, GLEIF provenance and labels, shortcut
+guards and the 2 MB per-payload cap. Red probes rejected the old 600-row split,
+a missing request, a flipped directional label, uneven target reuse and reused
+wording; the corrected fixtures pass with `check.sql` exit 0.
+
+Two final complete offline regenerations are byte-identical across all **44
+payloads before the amendment**. All **36 earlier payloads** retain their hashes; only the required
+shared `columns.csv` manifest changes, extending 270 to 319 rows without changing
+any earlier column role. All earlier source hashes remain unchanged. Both
+SHA256SUMS manifests verify. Review samples use seed 20261228 and contain 20
+complete rows per new payload (all six hard-negative rows). No extension API or
+runtime code changed; no build, inference or model evaluation was performed.
+
+## Heldout4 amendment: messy specifications
+
+Materials now contain **1,740 requests in two separate groups**. Never pool their
+reported results or denominators:
+
+| Group | EN→DE | DE→EN | Same-language EN | Same-language DE | No match |
+|---|---:|---:|---:|---:|---:|
+| Original | 300 (100 keys) | 300 (100 keys) | 300 (200 keys) | 300 (200 keys) | 60 |
+| Messy specification | 120 (78 keys) | 120 (77 keys) | 120 (88 keys) | 120 (85 keys) | 0 |
+
+The original **1,260 requests and case rows remain byte-identical** as the first
+rows of their existing CSVs, including unchanged headers. The original request
+prefix is 269,200 bytes, SHA-256
+`39c577a63180c7fc99244e9e357f54f9b5e99c0825aa7240e4fc34038a8cdfaf`;
+the case prefix is 73,159 bytes, SHA-256
+`9a123a4909334152d9bf5df477ec9caa6703eb37cb10af331c6bbbe8616aaeb6`.
+Both are asserted directly in SQL. Appended IDs are `H4M1261`–`H4M1740`, shuffled
+with new choice seed **20261229**; review seed **20261230**. The first 1,260 IDs
+and seed 20261227 are unchanged. Shared catalogue targets remain intentional;
+repeated keys are not independent observations. Vendor/GLEIF payloads and all
+external sources are unchanged.
+
+Every appended request receives **exactly one kind**, with **30 per kind per
+directional group**, hence 120 of each kind. Kind/notation/omission and rendered
+specification fields live only in `materials_spec_heldout4_truth.csv` (480 rows,
+seven label-only columns); they never enter the request input schema. The existing
+cases file appends ordinary canonical matched tuples without changing its schema.
+
+| Kind | Construction | Fixed subtypes per direction |
+|---|---|---|
+| `reformatted` | Same numerical values with different spelling/spacing | 5 each: `DN 50`, `DN-50`, opposite decimal style, `PN 16`, spaced `x`/`×` dimensions, removed space before units |
+| `equivalent` | Equivalent nominal notation or exact unit conversion | 10 each: PN→nominal bar shorthand, DN→NPS inches, millimetre length→metres |
+| `omitted` | Entire specification field omitted, including its connector | 30; product + material + dimension uniquely identify the gold entry |
+| `extra_number` | One labelled, irrelevant quantity, position, or date | 10 of each; dimensions/specification are unchanged |
+
+Formatting/equivalence changes exactly one of the displayed dimension or
+specification fields. Product-name typo/transliteration/abbreviation choices,
+field layouts and suffixes retain the original noise conventions, with the new
+seed. Omitted specifications have no placeholder. Extra numbers are explicitly
+labelled as quantity/position/date, outside the specification fields.
+
+The finite DN↔NPS table follows the [Service Metal nominal-size reference](https://servicemetal.net/wp-content/uploads/pdfs/NPS-DN-and-Pressure-Class-PN.pdf):
+DN15/20/25/32/40/50/65/80/100/125/150 map respectively to NPS
+1/2, 3/4, 1, 1 1/4, 1 1/2, 2, 2 1/2, 3, 4, 5, 6 inches. This is a nominal-size
+lookup for valve/pipe entries, not multiplication by 25.4 or a measured diameter.
+PN→bar is this fixture's purchasing shorthand for the nominal-pressure field,
+not a design/operating-pressure guarantee. Actual length examples use the existing
+catalogue's `L=6000 mm` as `L=6.0 m` / `L=6,0 m`; no 600 mm catalogue entry is
+invented. Independent normalization probes also verify `0,6 m = 600 mm` and reject
+`0,6 m = 6000 mm` and fractional-millimetre rounding loss.
+
+### Semantic checks and separate noise audit
+
+`check_match_heldout4.sql` invokes `check_materials_spec_heldout4.sql`. It first
+binds the truth fields to the actual input by reconstructing the complete
+rendered request. It then independently normalizes the dimension and specification
+values and compares them with canonical catalogue truth. Formatting/notation
+changes therefore cannot hide altered numbers in an unverified sidecar. Omission
+checks count **all 300 catalogue entries**, not just the language-eligible keys:
+all 120 rows retain exactly one candidate, and that candidate is the gold key.
+The checks also enforce one edit kind, exact subtype quotas, label-only audit
+roles, original byte prefixes and exact-surface separation from the original
+group. Punctuation normalization can intentionally collapse a reformatted request
+onto an original surface; these remain distinct input bytes with consistent gold.
+
+`materials_noise_audit.sql`, `summary.sql` and `examples.sql` always distinguish
+`original` and `messy_specification`. The historical five-split comparison above
+continues to describe the original group only.
+
+| Heldout4 group | Rows | Mean / median tokens | p10–p90 | Visible typos | Reordered fields | Non-product-first |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 1,260 | 14.979 / 15 | 10–20 | 25.40% | 100% | 50.48% |
+| Messy specification | 480 | 15.606 / 15 | 10–22 | 26.67% | 100% | 52.71% |
+
+These are source-text construction statistics, not embedding/reranking scores.
+The amendment intentionally adds specification noise; its kind cohorts have
+91 / 94 / 101 / 97 unique targets for equivalent / extra-number / omitted /
+reformatted respectively. See the summary for per-kind directional denominators.
+
+### Amendment validation
+
+Red first: the new cardinality assertion rejected the unamended 1,260-row data.
+Further in-memory mutation probes reject a wrong DN, a tenfold length error,
+fractional-millimetre loss, and an ambiguous omitted-spec motor. The value-error
+probes update both the audit fields and the actual rendered input coherently,
+so normalization—not a mismatched sidecar—must detect them. Valid data passes.
+
+Two final regenerations match across **45 payloads**. All earlier non-material
+payloads and all sources retain their hashes; only the two material files are
+appended and `columns.csv` grows from 319 to **326** rows. All prior roles remain
+unchanged. Both manifests verify and every payload remains below 2 MB. Original
+row bytes are independently checked against the pre-amendment copies. No models,
+model results, commits, pushes or uploads were used; at most four threads.
+
+The pre-existing intermittent window-crossing assertion in
+`check_revised.sql:107` is **unchanged**, with no bypass, retry-until-pass loop,
+or altered execution setting added for it. It remains part of the full check.

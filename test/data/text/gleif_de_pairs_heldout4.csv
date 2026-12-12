@@ -1,0 +1,149 @@
+pair_id,lei,other_lei,legal_name,variant_name,name_type,is_match,is_rename,split,pair_kind,token_overlap
+H4G0001,3912001XX3MMNB0HJE45,3912001XX3MMNB0HJE45,Quercus Futuri Capital GmbH,Orchideenterrassen GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.2
+H4G0002,894500SKOS103QIDFY68,39120022WZMR46PXMW69,Modified Nature Company GmbH,Barbarossawerke GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0003,3912001XE13JTWU0LM64,3912001TOFZIO0GV5453,The Sane Studios GmbH,unitec informatics GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0004,894500MOO4S9YJQU0I04,894500MOO4S9YJQU0I04,"Maschinenfabrik Wüstwillenroth, Gesellschaft mit beschränkter Haftung",Maschinenfabrik Wüstwillenroth GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.2857142857142857
+H4G0005,967600V6KIMH49T0MM10,3912001Q1FPSSHNC5V78,Lushan Venture Consult GmbH,TubeBridge GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0006,3912001PDRZ2OQ7M5Z02,3912001PDRZ2OQ7M5Z02,Specht Immobilien GmbH,Stefan Specht Immobilien GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.75
+H4G0007,3912001VG13Q5BGV1Q29,3912001VG13Q5BGV1Q29,VIB Eickert GmbH,B.E.S.T. Fluidsysteme GmbH Frankfurt,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.1111111111111111
+H4G0008,3912001XND433YX1B130,3912001XND433YX1B130,NABAG AG,NABAG Anlage- und Beteiligungs Aktiengesellschaft,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.16666666666666666
+H4G0009,39120027DNZKJK2VHN19,39120027DNZKJK2VHN19,Wolff Vermögensverwaltung & Consulting GmbH,Wolff Vermögensverwaltung GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.75
+H4G0010,894500QFK14D3PQW7H15,3912001SAWDPREW9HL19,A. Buettner GmbH,VOLTARIS GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0011,39120028540KS2OM4C05,3912001V4P1Q5FE0LF32,Mind Group GmbH,P2 Capital GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0012,98450041EAEA5A4DEE53,98450041EAEA5A4DEE53,ALMG Wohnprojekte in Kreuzberg GmbH,ELOA Vierzigste Vermögensverwaltung GmbH,ALTERNATIVE_LANGUAGE_LEGAL_NAME,true,false,heldout4,alias,0.125
+H4G0013,3912001XND433YX1B130,39120020BBOSP6DZUC29,NABAG AG,Europäisch-Iranische Handelsbank Aktiengesellschaft,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0014,39120027FH302NWAIC20,39120027FH302NWAIC20,bb equity GmbH,ZenOps Ventures UG (haftungsbeschränkt),PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.0
+H4G0015,3912001QNMF2R5PILX31,391200234EAEDHGTXC43,multi-com GmbH,Fimovi GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0016,39120021S1G2JXKR9O34,39120021S1G2JXKR9O34,Licht-Kunst-Licht Aktiengesellschaft,Licht Kunst Licht AG,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.5
+H4G0017,39120022JMRO9WNJU047,39120024RUTZTWVOU298,P&G Invest GmbH,RVMR Immobilien GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0018,3912001N6FMD63YJ5L81,39120027LH0SP46PPF46,INDUSTRIA Immobilien GmbH,WS Immobilien GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.5
+H4G0019,9845005E5A3FEA5C5542,3912001PS5YHF042LA28,Commify Germany GmbH,The Calany Investment GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0020,98450042C2C7DDE98977,98450042C2C7DDE98977,Dr. Schutz GmbH,CC - Dr. Schutz Gesellschaft mit beschränkter Haftung,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.25
+H4G0021,3912002376D83QHCML81,3912002376D83QHCML81,MTR Holding GmbH,Roth Holding GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.5
+H4G0022,894500AW0GCVBVNREE22,894500AW0GCVBVNREE22,Clitoria Nature,Clitoria Nature GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.6666666666666666
+H4G0023,9845002CAB56CC7AEC91,3912001S4V3OVWIS6B44,MQ Holding GmbH,sysProfiler Technology GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0024,39120027KRYMCJZGAE41,39120027KRYMCJZGAE41,Vermögensverwaltung Löwenstraße GmbH,Zenker Zahntechnik GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.2
+H4G0025,3912001NINBUHBPNPO30,3912001V5V3FE0L19E12,2MS Hinderer GmbH,Höchst Beteiligungs GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0026,3912001NGAV1TOHI8F70,39120026GEU27ACGD137,IDG Communications Media GmbH,MM Unternehmensberatung GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0027,98450004B75E8B9F1190,98450004B75E8B9F1190,ImKaRa Handelsgesellschaft mbH,AUTOWELT Ratzmann GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.0
+H4G0028,98450027E81U4BBFC377,98450027E81U4BBFC377,Crv Investments GmbH,Blitz 14-117 GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.16666666666666666
+H4G0029,39120020QPP1GTPOOE45,39120022KDPVZWRLTV94,Bruce Wayne GmbH,Otto Bommer Engineering GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0030,3912001XX3MMNB0HJE45,391200242ROT66MAQS39,Quercus Futuri Capital GmbH,Stump Steuerberatungsgesellschaft mbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0031,894500UCQSBTK6EE7M32,894500UCQSBTK6EE7M32,TuPro Technological Outstanding Products GmbH,DIGALOG GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.16666666666666666
+H4G0032,9845001AC1FAC7546D08,3912001UMBN1K4T2UK49,EXPERTENSPOT GmbH,OPTIK OBERLÄNDER GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0033,39120022JMRO9WNJU047,39120022JMRO9WNJU047,P&G Invest GmbH,mp invest GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.4
+H4G0034,894500AQXQK36YPJTB39,3912001RJKQRTJ0OGP50,Weber Schraubautomaten Gesellschaft mit beschränkter Haftung,VS Rechtsanwaltsgesellschaft mbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0035,9845000AB504E9648C69,9845000AB504E9648C69,Akustikbau Haydn & Oberneder GmbH,Haydn & Oberneder Akustikbau Geschäftsführungs- und Verwaltungs GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.5714285714285714
+H4G0036,894500QFK14D3PQW7H15,894500QFK14D3PQW7H15,A. Buettner GmbH,ABL GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.25
+H4G0037,3912001PDRZ2OQ7M5Z02,3912001PAZIUC34JY862,Specht Immobilien GmbH,Hans-Dieter Jäger GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0038,39120024NTIHPF1UYU76,39120024NTIHPF1UYU76,SAT Reisewelten GmbH,Günstiger Reisen Reisebüro GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.16666666666666666
+H4G0039,3912001RJKQRTJ0OGP50,3912001RJKQRTJ0OGP50,VS Rechtsanwaltsgesellschaft mbH,Ries Rechtsanwaltsgesellschaft mbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.5
+H4G0040,3912001SLD0K10ODP139,3912001SLD0K10ODP139,"Concept ""Wirtschaft mit Herz"" GmbH",Concept Beteiligungs- und Verwaltungsgesellschaft mbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.1111111111111111
+H4G0041,894500MI77UL959NYN44,894500MI77UL959NYN44,A.L.F.A. Finanzdienstleistungs GmbH,ALFA Finanzdienstleistungs GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.3333333333333333
+H4G0042,9845005E5A3FEA5C5542,9845005E5A3FEA5C5542,Commify Germany GmbH,GOYYA Verwaltungs GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.2
+H4G0043,9845000SAB473BQM5716,3912001YPPXWELSPN346,yondergroup GmbH,Aitranger Estrich und Fußboden GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0044,98450048C456394D1T36,98450048C456394D1T36,KWS Kölle GmbH Werkzeugbau - Sonderfertigung,KWS Koelle GmbH-Werkzeugbau-Sonderfertigung|KWS Kölle GmbH - Werkzeugbau - Sonderanfertigung,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.7142857142857143
+H4G0045,9845002F647B60AEFA94,9845002F647B60AEFA94,Apsara GmbH,LBU Industriepark Mitte Apsara GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.4
+H4G0046,3912001RW5ENRUF1WP93,3912001N7WN0DPFCPL41,Einrichten & Mehr Nester GmbH,SALVATOR Vermögensverwaltungsgesellschaft mbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0047,894500OMVNAX5VLJT947,3912001VZVKGC9DE6466,B&T GmbH,iqcharge GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0048,39120027YQLLSJBYD191,39120025VAG7OWJMVX41,We4IT Holding GmbH,Oberschelp Law GmbH Rechtsanwaltsgesellschaft,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0049,3912001S2VRT083AZ456,3912001S2VRT083AZ456,Epsilon Omikron GmbH,Ethena GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.25
+H4G0050,98450048C456394D1T36,98450048C456394D1T36,KWS Kölle GmbH Werkzeugbau - Sonderfertigung,Karl Kölle Werkzeugbau und Sonderfertigung GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.5714285714285714
+H4G0051,3912001RW5ENRUF1WP93,3912001RW5ENRUF1WP93,Einrichten & Mehr Nester GmbH,Einrichten & Mehr Petra Nester GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.8
+H4G0052,3912001VG13Q5BGV1Q29,3912002728DPOZJJUH75,VIB Eickert GmbH,BFI-Vermögensverwaltungsgesellschaft mbh,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0053,3912001RGV5C3Z2NY998,3912001RSG6UNF5VLG95,Betreibergesellschaft Holzhäuser Straße 74 GmbH,Anton Uhlenbrock GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.14285714285714285
+H4G0054,984500397DB46B0FDD36,984500397DB46B0FDD36,MKM Management GmbH,MK Vermögensverwaltung GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.2
+H4G0055,3912001VGOETU7YCCP02,3912001VGOETU7YCCP02,Utimaco Verwaltungs Holding GmbH,SGT Ultimate HoldCo GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.14285714285714285
+H4G0056,39120021S1G2JXKR9O34,39120028KGV16XBHDX60,Licht-Kunst-Licht Aktiengesellschaft,Accessio Kapital AG,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0057,98450027E81U4BBFC377,894500TJSL81NHQUMM90,Crv Investments GmbH,Lohmann Kfz.- und Nutzfahrzeugservice Betriebsgesellschaft gmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.125
+H4G0058,3912001RJKQRTJ0OGP50,3912001N6Q6PBGXYH010,VS Rechtsanwaltsgesellschaft mbH,F. Undütsch GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0059,894500MI77UL959NYN44,3912001TEUEE6BNFUE82,A.L.F.A. Finanzdienstleistungs GmbH,kwpartners Holding Steuerberatungsgesellschaft mbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0060,3912002376D83QHCML81,3912001SWS7ZJ74NAB37,MTR Holding GmbH,gfsb Gesellschaft für Systemberatung mbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0061,9845005E2AF80A106F79,9845005E2AF80A106F79,Synagon GmbH,synaix Beratung für das Gesundheitswesen GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.14285714285714285
+H4G0062,3912001S2VRT083AZ456,39120027ES0NFSWXL473,Epsilon Omikron GmbH,Ursprung GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0063,3912001RMMY6TH1AM109,3912001RMMY6TH1AM109,Lyfs Science & Management GmbH,Lyfs Science & Management UG (haftungsbeschränkt),PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.5
+H4G0064,3912001SLD0K10ODP139,39120027LH0SP46PPF46,"Concept ""Wirtschaft mit Herz"" GmbH",WS Immobilien GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.14285714285714285
+H4G0065,39120027DNZKJK2VHN19,39120028N30GYN7VMP12,Wolff Vermögensverwaltung & Consulting GmbH,aga SOL GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0066,3912001QY2BBSDVHM884,3912001QY2BBSDVHM884,Bizaj Engineering GmbH,BB.Engineering GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.5
+H4G0067,39120027LT36L38YM004,39120025EIN16D6CH985,SEEGER Kapitalinvest GmbH,Netigate Deutschland GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0068,98450042C2C7DDE98977,39120024JS4F98TNKR16,Dr. Schutz GmbH,Gollner GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0069,3912001QW1QN2WW8KG95,3912001V5V3FE0L19E12,Ank-Kaiser Sanitätshaus GmbH,Höchst Beteiligungs GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0070,9845000SAB473BQM5716,9845000SAB473BQM5716,yondergroup GmbH,"yondergroup GmbH, Zweigniederlassung Berlin",TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.5
+H4G0071,984500397DB46B0FDD36,39120025BPY83RGSQ358,MKM Management GmbH,moor & more Verwaltungs GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0072,3912001VTV6IXMSJO350,3912001VTV6IXMSJO350,Konstant Krisenprävention GmbH,Konstant Sicherheit GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.5
+H4G0073,967600V6KIMH49T0MM10,967600V6KIMH49T0MM10,Lushan Venture Consult GmbH,LVC GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.2
+H4G0074,98450037C62A7C679552,3912001SKRSX0YV3I298,Armin u. Erich Meinelt Vieh und Kälberhandels- GmbH,Michael Akay Vermögensverwaltung GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.09090909090909091
+H4G0075,9676002DOUB1HD1VEG22,3912001NJT1FQJSEKU51,BG Finanz Consult Gesellschaft für Vermögensanlagen und -vermittlung mbH,Jädicke-Haunert Textilhandel GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0076,894500MOO4S9YJQU0I04,894500MOO4S9YJQU0I04,"Maschinenfabrik Wüstwillenroth, Gesellschaft mit beschränkter Haftung",Maschinenfarbik Wüstenwillenroth GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.0
+H4G0077,3912001T3VZHYDA0HC85,39120020CFFUBNWY3Z86,Physiotherapie Klages GmbH,Homburg-Invest GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0078,391200260HE8DXZFSH27,391200260HE8DXZFSH27,vNIV GmbH,Hörgeräte Müller GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.25
+H4G0079,39120027KRYMCJZGAE41,39120026GEU27ACGD137,Vermögensverwaltung Löwenstraße GmbH,MM Unternehmensberatung GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0080,3912001NINBUHBPNPO30,3912001NINBUHBPNPO30,2MS Hinderer GmbH,JSM Hinderer GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.5
+H4G0081,9845001AC1FAC7546D08,9845001AC1FAC7546D08,EXPERTENSPOT GmbH,Peukert Beteiligungs- GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.25
+H4G0082,3912001V8LUKVA8KT295,3912001NPR4ODAD8QP47,Faktor X GmbH,"Hotel Pilgrim-Haus GmbH ""Ältester Gasthof Westfalens""",SAMPLED_NEGATIVE,false,false,heldout4,negative,0.1111111111111111
+H4G0083,391200260HE8DXZFSH27,3912001QHQFTSECTKP93,vNIV GmbH,Brightway Media Holding GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0084,39120028YKX598CZRC20,39120028YKX598CZRC20,PSG Finance GmbH,GK Management- und Beteiligungs GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.14285714285714285
+H4G0085,967600KXE7EKJIWOCB31,967600KXE7EKJIWOCB31,360 Holding GmbH,360° Holding GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,1.0
+H4G0086,98450042C2C7DDE98977,391200284T43QXRZ4W49,Dr. Schutz GmbH,S.C.O. Gebäudereinigungs GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.14285714285714285
+H4G0087,3912001QW1QN2WW8KG95,3912001QW1QN2WW8KG95,Ank-Kaiser Sanitätshaus GmbH,Kaiser Sanitätshaus + Rehatechnik GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.6
+H4G0088,39120027LT36L38YM004,39120027LT36L38YM004,SEEGER Kapitalinvest GmbH,SEEGER Grundinvest Mannheim GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.4
+H4G0089,3912001UH4ZRHNFA7E12,39120021JJYOWV0LP356,Diako Wohn- und Seniorenzentrum Käthe-Kollwitz gemeinnützige GmbH,Zentrum für Digitale Entwicklung GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.08333333333333333
+H4G0090,9845000AB504E9648C69,39120027T5VE021VXB05,Akustikbau Haydn & Oberneder GmbH,xo media GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0091,894500MOO4S9YJQU0I04,3912001Z93AY95KQBO53,"Maschinenfabrik Wüstwillenroth, Gesellschaft mit beschränkter Haftung",Digooh Media GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0092,894500AW0GCVBVNREE22,3912001UD8FI1H8LF766,Clitoria Nature,Harald Temmler Steuerberatungsgesellschaft mbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0093,894500OMVNAX5VLJT947,894500OMVNAX5VLJT947,B&T GmbH,B&T Metall- und Kunststoffhandel GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.5
+H4G0094,39120020QPP1GTPOOE45,39120020QPP1GTPOOE45,Bruce Wayne GmbH,Stylesdrop GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.25
+H4G0095,98450058E36B679DDE16,3912001W8FEWZTDVET77,Christiansen Holding GmbH,conuno GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0096,3912001TLCS7BYA4DJ93,3912001TLCS7BYA4DJ93,Thrill Pack GmbH,Thrill Pack Games GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.75
+H4G0097,98450048C456394D1T36,3912001OR2FSXT09FF78,KWS Kölle GmbH Werkzeugbau - Sonderfertigung,Sozialrechtsschutz gGmbH des Sozialverbandes VdK Berlin-Brandenburg,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0098,3912001TLCS7BYA4DJ93,3912001Z1SU2QG2DPL86,Thrill Pack GmbH,FHB Südwest - Finanzberatung für Heilberufe GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.125
+H4G0099,894500MOO4S9YJQU0I04,391200230PJVZW0CGL06,"Maschinenfabrik Wüstwillenroth, Gesellschaft mit beschränkter Haftung",NSE Schaltanlagenbau Elektro- & Gebäudeservice GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0100,9845002CAB56CC7AEC91,9845002CAB56CC7AEC91,MQ Holding GmbH,Marquardt Vermögensverwaltung GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.2
+H4G0101,39120024NTIHPF1UYU76,3912001WNKMYYPRSOB35,SAT Reisewelten GmbH,202 Vermögensverwaltung GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0102,98450048C456394D1T36,3912002440Y07GD6MS23,KWS Kölle GmbH Werkzeugbau - Sonderfertigung,Sinergia Consulting GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.14285714285714285
+H4G0103,3912001XYJ1MZ7AQKW50,39120027YQLLSJBYD191,DMG MORI Europe Holding GmbH,We4IT Holding GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.3333333333333333
+H4G0104,3912001V8LUKVA8KT295,3912001V8LUKVA8KT295,Faktor X GmbH,Faktor X Xerox Vertragspartner Schröter e.K.,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.25
+H4G0105,39120027YQLLSJBYD191,39120027YQLLSJBYD191,We4IT Holding GmbH,We4IT-GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.6666666666666666
+H4G0106,39120028YKX598CZRC20,39120022WZMR46PXMW69,PSG Finance GmbH,Barbarossawerke GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0107,894500SKOS103QIDFY68,894500SKOS103QIDFY68,Modified Nature Company GmbH,MNC GmbH,ALTERNATIVE_LANGUAGE_LEGAL_NAME,true,false,heldout4,alias,0.2
+H4G0108,98450004B75E8B9F1190,39120023DSAVVVHT7Z38,ImKaRa Handelsgesellschaft mbH,nikamundus GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0109,3912001XE13JTWU0LM64,3912001XE13JTWU0LM64,The Sane Studios GmbH,The Sane Company GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.6
+H4G0110,894500UCQSBTK6EE7M32,39120026X45AR328IF31,TuPro Technological Outstanding Products GmbH,Urlaubswerk GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0111,9845005Y6ACF15157G42,9845005Y6ACF15157G42,MDS Modell Design System GmbH,MDS GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.4
+H4G0112,3912001NGAV1TOHI8F70,3912001NGAV1TOHI8F70,IDG Communications Media GmbH,IDG Communications Media Aktiengesellschaft,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.6
+H4G0113,3912001VGOETU7YCCP02,3912001ZEYHFNLPC4R34,Utimaco Verwaltungs Holding GmbH,Proconradt Vermögensverwaltungs-GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0114,3912001UH4ZRHNFA7E12,3912001UH4ZRHNFA7E12,Diako Wohn- und Seniorenzentrum Käthe-Kollwitz gemeinnützige GmbH,DO Wohn- und Seniorenzentrum Käthe-Kollwitz gemeinnützige GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.7777777777777778
+H4G0115,3912001N6FMD63YJ5L81,3912001N6FMD63YJ5L81,INDUSTRIA Immobilien GmbH,INDUSTRIA WOHNEN GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.5
+H4G0116,9845005Y6ACF15157G42,3912001VD9TDWV1CCD85,MDS Modell Design System GmbH,Lohmann X-Ray GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.125
+H4G0117,894500TJSL81NHQUMM90,3912001PA3UWTNEXYR45,Lohmann Kfz.- und Nutzfahrzeugservice Betriebsgesellschaft gmbH,B & P Treuhand Steuerberatungsgesellschaft mbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0118,3912001ZU7JF0ET8Z051,3912001ZU7JF0ET8Z051,loginX GmbH,Michael Schwehn GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.25
+H4G0119,39120028540KS2OM4C05,39120028540KS2OM4C05,Mind Group GmbH,Mind Group Management GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.75
+H4G0120,98450042C2C7DDE98977,98450042C2C7DDE98977,Dr. Schutz GmbH,Chema - Chemie Dr. Schutz Gesellschaft mit beschränkter Haftung,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.2222222222222222
+H4G0121,98450042C2C7DDE98977,98450042C2C7DDE98977,Dr. Schutz GmbH,"""""CC Dr. Schutz GmbH""",TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.75
+H4G0122,894500OEES3P1WG6TR55,39120024EID5T1OXVZ77,EAS Elektro- und Automatisierungs-Systeme Bremen GmbH,Verwaltungsgesellschaft Dethleffsen mbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0123,3912001VTV6IXMSJO350,3912001N6FMD63YJ5L81,Konstant Krisenprävention GmbH,INDUSTRIA Immobilien GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0124,98450058E36B679DDE16,98450058E36B679DDE16,Christiansen Holding GmbH,Dan Produkte Holding GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.4
+H4G0125,9845005FCMEDAYB67371,3912001VR01TV4Q71U30,Guttenberg Ventures GmbH,"A C E GmbH Analyses, Consulting & Execution",SAMPLED_NEGATIVE,false,false,heldout4,negative,0.1111111111111111
+H4G0126,9676002DOUB1HD1VEG22,9676002DOUB1HD1VEG22,BG Finanz Consult Gesellschaft für Vermögensanlagen und -vermittlung mbH,BG Finanz Consult GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.3
+H4G0127,3912001O4UQ3VX3W8U76,3912001O4UQ3VX3W8U76,Aspli Projekt Blumenstraße GmbH,SP Projektentwicklung Projekt X GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.2857142857142857
+H4G0128,9845005E2AF80A106F79,3912001SLD0K10ODP139,Synagon GmbH,"Concept ""Wirtschaft mit Herz"" GmbH",SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0129,894500OEES3P1WG6TR55,894500OEES3P1WG6TR55,EAS Elektro- und Automatisierungs-Systeme Bremen GmbH,EAS Bremen GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.42857142857142855
+H4G0130,3912001O4UQ3VX3W8U76,3912001PPIRJGA6K9F52,Aspli Projekt Blumenstraße GmbH,RTP Management GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0131,3912001QY2BBSDVHM884,3912001T3JPRQ1IFQW30,Bizaj Engineering GmbH,Gröning Garten- und Landschaftsbau GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.14285714285714285
+H4G0132,967600KXE7EKJIWOCB31,391200276L9J9848VB96,360 Holding GmbH,WG VERMIETUNGS GmbH Jena,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0133,3912001RMMY6TH1AM109,39120022KU7SHK1LQN89,Lyfs Science & Management GmbH,Malkemus Ventures GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0134,98450041EAEA5A4DEE53,3912001VJQ51ME9INP43,ALMG Wohnprojekte in Kreuzberg GmbH,LÖWEN Bau- und Projektmanagement GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.1111111111111111
+H4G0135,894500TJSL81NHQUMM90,894500TJSL81NHQUMM90,Lohmann Kfz.- und Nutzfahrzeugservice Betriebsgesellschaft gmbH,Kfz.-& Nutzfahrzeugservice Betriebs gmbH,ALTERNATIVE_LANGUAGE_LEGAL_NAME,true,false,heldout4,alias,0.42857142857142855
+H4G0136,3912001XYJ1MZ7AQKW50,3912001XYJ1MZ7AQKW50,DMG MORI Europe Holding GmbH,DMG MORI GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.6
+H4G0137,3912001RGV5C3Z2NY998,3912001RGV5C3Z2NY998,Betreibergesellschaft Holzhäuser Straße 74 GmbH,Sycorax Apothekenbetriebsgesellschaft mbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.0
+H4G0138,39120027FH302NWAIC20,3912001QASGUCGETNB90,bb equity GmbH,MedCon GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0139,894500AQXQK36YPJTB39,894500AQXQK36YPJTB39,Weber Schraubautomaten Gesellschaft mit beschränkter Haftung,Weber Schraubautomaten GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.2857142857142857
+H4G0140,9845002F647B60AEFA94,894500AW0GCVBVNREE22,Apsara GmbH,Clitoria Nature,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0141,9845005FCMEDAYB67371,9845005FCMEDAYB67371,Guttenberg Ventures GmbH,Spitzberg Ventures GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.5
+H4G0142,98450048C456394D1T36,39120025XD8EYHQTRW40,KWS Kölle GmbH Werkzeugbau - Sonderfertigung,Coban Invest GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.14285714285714285
+H4G0143,98450042C2C7DDE98977,3912001TCKPQJF0A1H61,Dr. Schutz GmbH,Optimal plus X GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0144,98450037C62A7C679552,98450037C62A7C679552,Armin u. Erich Meinelt Vieh und Kälberhandels- GmbH,Armin u. Erich Meinelt Vieh- und Kaelberhandels GmbH,ALTERNATIVE_LANGUAGE_LEGAL_NAME,true,false,heldout4,alias,0.7777777777777778
+H4G0145,3912001T3VZHYDA0HC85,3912001T3VZHYDA0HC85,Physiotherapie Klages GmbH,Physiotherapeuten/Manualtherapeuten Praxis Klages und Kollegen GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.25
+H4G0146,3912001QNMF2R5PILX31,3912001QNMF2R5PILX31,multi-com GmbH,multi-com AcquiCo GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.75
+H4G0147,3912001ZU7JF0ET8Z051,3912001QKDFDPRI0C418,loginX GmbH,Alexander Weimer GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0148,98450048C456394D1T36,98450048C456394D1T36,KWS Kölle GmbH Werkzeugbau - Sonderfertigung,KWS K. Kölle GmbH - Werkzeugbau - Sonderfertigung,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.8333333333333334
