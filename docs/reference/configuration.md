@@ -260,6 +260,11 @@ residual-risk note in [`pii_audit_table`](../api/06-pii.md#pii_audit_table).
 
 ## Text models
 
+File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
+(including encoded leading separators) are rejected at SET and transfer time.
+Query interruption also cancels waits for another connection to load or download
+the same model. Downloads fail closed if curl cannot enforce the security limits.
+
 Shared settings apply to local text tasks, including NER, in the caller's DuckDB
 SESSION/GLOBAL scope. The base URL defaults to an empty string, meaning the registry
 entry's pinned model-family URL. For NER the resolved default is

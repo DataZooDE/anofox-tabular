@@ -48,6 +48,11 @@ identical canonical name with the `anofox_tab_` prefix.
 SELECT model, task, status, active FROM text_model_status();
 ```
 
+File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
+(including encoded leading separators) are rejected at SET and transfer time.
+Query interruption also cancels waits for another connection to load or download
+the same model. Downloads fail closed if curl cannot enforce the security limits.
+
 Explicit provisioning (also works from a `file://` mirror):
 
 ```sql

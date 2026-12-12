@@ -1190,6 +1190,11 @@ SELECT pii_mask('Mit freundlichen Grüßen Jürgen Schäfer, Allianz Versicherun
 SET anofox_tab_text_ner_model = 'distilbert-en';
 ```
 
+File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
+(including encoded leading separators) are rejected at SET and transfer time.
+Query interruption also cancels waits for another connection to load or download
+the same model. Downloads fail closed if curl cannot enforce the security limits.
+
 - **Language.** `bert-multi` covers German and the other languages of the table. The English
   `distilbert-en` finds names and places in other languages only partly: on German free text it
   takes capitalised nouns for entities and misses German names and companies. On the benchmark in `test/ner_eval` (42 hand-annotated tickets and

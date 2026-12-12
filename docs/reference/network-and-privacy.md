@@ -81,6 +81,11 @@ The model is only used for the NER-based PII types: `NAME`, `ORGANIZATION`, `LOC
 `MISC`. It is downloaded once and then loaded from disk. Check its state with
 [`anofox_ner_status()`](../api/06-pii.md#anofox_ner_status).
 
+File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
+(including encoded leading separators) are rejected at SET and transfer time.
+Query interruption also cancels waits for another connection to load or download
+the same model. Downloads fail closed if curl cannot enforce the security limits.
+
 NER runs on the bundled ggml CPU backend, including Linux x64, macOS arm64 and Windows x64.
 The source is selected from the caller's `anofox_tab_text_model_base_url`; an empty
 value uses the registry's pinned model-family revision. NER resolves to

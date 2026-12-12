@@ -381,6 +381,11 @@ SELECT onnx_available, model_status, status_message FROM anofox_ner_status();
 | `distilbert-multi` | as bert-multi | PER, ORG, LOC | 124 MB |
 | `distilbert-en` | English only | PER, ORG, LOC, MISC | 66 MB |
 
+File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
+(including encoded leading separators) are rejected at SET and transfer time.
+Query interruption also cancels waits for another connection to load or download
+the same model. Downloads fail closed if curl cannot enforce the security limits.
+
 - `backend` is `ggml`; `AUTO` and `CPU` run on CPU. Total active native threads
   across the shared-weight executor pool are fixed at first load from the loading caller's DuckDB `threads` and
   available physical cores. `SET threads=1` before first load means one native thread. Later changes do not resize the pool. Large batches

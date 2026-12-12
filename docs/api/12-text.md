@@ -44,6 +44,11 @@ size_mb DOUBLE, status VARCHAR`. The model argument is constant and resolved at 
 The mirror and access settings are read from the caller at execution time; the model
 ID and artifact revision remain fixed at bind time.
 
+File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
+(including encoded leading separators) are rejected at SET and transfer time.
+Query interruption also cancels waits for another connection to load or download
+the same model. Downloads fail closed if curl cannot enforce the security limits.
+
 The call downloads and verifies one model even when `anofox_tab_text_auto_download` is
 false. Existing valid files are verified and reused. A corrupt file is replaced within the same call. The temporary file is flushed and
 synced before atomic publication; unsuccessful transfers clean it up. Success returns `ready`.

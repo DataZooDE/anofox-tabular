@@ -252,6 +252,11 @@ never your data, table names or SQL. The environment variable also stops the eve
 the extension loads. Details: [Network and privacy](docs/reference/network-and-privacy.md) and
 [TELEMETRY.md](TELEMETRY.md).
 
+File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
+(including encoded leading separators) are rejected at SET and transfer time.
+Query interruption also cancels waits for another connection to load or download
+the same model. Downloads fail closed if curl cannot enforce the security limits.
+
 Text model downloads honor `enable_external_access`, including `file://` mirrors.
 Only HTTPS/file transfers and at most five HTTPS redirects are allowed; each transfer
 is capped at 1.2× the registry size and supports query interruption. Status inspection
