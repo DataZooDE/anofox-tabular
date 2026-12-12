@@ -105,7 +105,8 @@ Canonical name: `anofox_tab_text_embed`. Signature:
 The model defaults to `anofox_tab_text_embed_model`, currently `gte-multilingual-base`.
 It returns an L2-normalized `FLOAT[768]`; explicitly selecting `multilingual-e5-small` returns `FLOAT[384]`. Model, kind and truncate must be constant;
 the model is fixed at bind time, including in prepared statements. Named arguments
-work on both supported DuckDB versions. NULL text propagates without loading a model;
+work in any subset and order on both supported DuckDB versions. Kind and model
+require VARCHAR values; truncate requires BOOLEAN (strings and numbers are rejected). NULL text propagates without loading a model;
 empty text produces its model-specific vector. A NULL model selects the setting; NULL kind or truncate
 is an error. Kind is case-insensitive `query` or `passage`.
 

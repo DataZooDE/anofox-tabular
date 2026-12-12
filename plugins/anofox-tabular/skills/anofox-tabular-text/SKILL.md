@@ -72,7 +72,9 @@ physical cores; later callers and thread changes do not resize the loaded pool.
 
 `text_embed(text VARCHAR, kind VARCHAR := 'passage', model VARCHAR := NULL,
 truncate BOOLEAN := true)` returns `FLOAT[768]` by default; `multilingual-e5-small` returns `FLOAT[384]`. NULL model selects the setting;
-model, kind and truncate are constant and bound at planning time. NULL text propagates
+model, kind and truncate are constant and bound at planning time. Optional named
+arguments accept any subset/order on both DuckDB lines. Kind/model require VARCHAR;
+truncate requires BOOLEAN, without string or numeric coercion. NULL text propagates
 without loading, while empty text produces its model-specific vector. Kind is case-insensitive.
 Both DuckDB lines support named arguments. NULL kind/truncate is an error.
 

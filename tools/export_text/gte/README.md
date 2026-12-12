@@ -67,3 +67,16 @@ the single fresh-data gate run. No throughput measurements are part of this work
 Evidence: [reproducible artifacts](../../../bench/text/gte-export-reproducibility.json),
 [validation and floor proposals](../../../bench/text/gte-validation-results.md),
 and [red/green checkpoints](../../../.codex-commits.md).
+
+The owner-approved `text_embed_gte` floors were frozen in 939b564. The single
+[heldout3 evaluation](../../../bench/text/gte-heldout3.md) is complete: fp32 and
+vocabulary-only q8 fail EN→DE recall@1. No gate rerun or floor adjustment is allowed.
+Q8 remains unregistered.
+
+`heldout3.py` first tests synthetic decisions and reproduces all saved validation
+metrics exactly, then records input/model/tool hashes and an exclusive start marker.
+Its inference-only C++ shard runner writes raw vectors; immutable, checksummed
+completed shards support interruption recovery. All backends finish before scoring.
+The completed result and raw shards remain in
+`~/.cache/anofox-text-embed/gte/heldout3/`; its `render` action only renders the saved
+result and never invokes inference or recomputes scores.

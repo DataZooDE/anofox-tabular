@@ -369,7 +369,8 @@ Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md) and
 [updating DuckDB](docs/dev/updating-duckdb.md).
 The [GTE export and validation workflow](tools/export_text/gte/README.md) covers the
-default embedder, pinned artifacts and proposed quality floors. The
+default embedder, pinned artifacts and validation evidence. The single
+[GTE heldout3 gate](bench/text/gte-heldout3.md) failed EN→DE recall@1; this remains a merge blocker. The
 [E5 workflow](tools/export_text/e5/README.md) retains the small model's frozen evidence.
 Both use shared length-bucketed inference through `text_embed`.
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).

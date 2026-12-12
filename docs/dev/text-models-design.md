@@ -324,8 +324,10 @@ frozen 0.12 floor; recall@10 is 0.263736 versus 0.28. HF also fails both. These
 failures are not waived and the floors are not retuned. See the historical
 [heldout2 verdict](../../bench/text/embed-phase2-results.md#heldout2--single-final-evaluation).
 GTE replaces the default by owner decision. Its validation and proposed confidence-aware
-floors are in [the GTE report](../../bench/text/gte-validation-results.md). Approval and
-a fresh-data gate run are still required before merge. E5 floors remain unchanged.
+floors are in [the GTE report](../../bench/text/gte-validation-results.md). The owner froze the floors in 939b564. The single
+[heldout3 run](../../bench/text/gte-heldout3.md) failed EN→DE recall@1 for GTE
+fp32, HF and vocabulary q8; 32 other floors and the paired DE→EN rule passed.
+The failure remains a merge blocker; q8 is not registered. E5 floors remain unchanged.
 
 Token lengths round up to buckets 16, 32, 64, 128, 256, 512. A submission has at
 most `min(32, floor(1024 / bucket_width))` rows. The shared pool has at most four
