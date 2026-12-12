@@ -104,6 +104,6 @@
       "rule": "scored in the same run; may ship only if it passes every floor, the paired improvement, cosine >= 0.999 against HF and a per-cohort recall@10 drop <= 0.005 against fp32"
     },
     "revision": "9bbca17d9273fd0d03d5725c7a4b0f6b45142062",
-    "status": "owner-approved floors, frozen by this commit; heldout3 not yet scored"
+    "status": "owner-approved floors frozen in 939b564; heldout3 evaluated once: FAIL; vocabulary-only q8 FAIL (not registered); floors and rules unchanged"
   }
 }
