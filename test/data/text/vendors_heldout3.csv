@@ -1,0 +1,512 @@
+record_id,name,legal_form,street,house_no,postal_code,city,country,vat,iban,phone,email,split
+H3V0001,Lärchenhof Zerspanung GmbH,GmbH,Bolanderplatz,138,90402,Nürnberg,DE,DE289292090,DE09534968200831755135,+49 911 0372735,einkauf@laerchenhof-zerspanung-nuernberg-40155.example,heldout3
+H3V0002,Lerchenfels Elektromotoren AG,AG,Aumannallee,151,50667,Köln,DE,DE822589850,DE20331438186696946401,+49 221 1791540,einkauf@lerchenfels-elektromotoren-koeln-40374.example,heldout3
+H3V0003,Cedarbrook Bearings PLC,PLC,Victoria Street,19,LS1 1UR,Leeds,GB,GB289762758,GB35TEST01583117157722,+44 113 3152308,purchasing@cedarbrook-bearings-leeds-40120.example,heldout3
+H3V0004,Dubový Spojovací Materiál s.r.o.,s.r.o.,Souběžná,12,301 00,Plzeň,CZ,CZ57285951,CZ1594748319892663718089,,nakup@dubovy-spojovaci-material-plzen-40028.example,heldout3
+H3V0005,Polanka Stal Sp.j.,Sp.j.,Wybickiego,58,50-001,Wrocław,PL,PL5043230063,PL33064656407955527322455186,,zakupy@polanka-stal-wroclaw-40035.example,heldout3
+H3V0006,Birkenhafen Pumpen Gesellschaft mit beschränkter Haftung,Gesellschaft mit beschränkter Haftung,Nadin-Wieloch-Weg,160,72764,Reutlingen,DE,DE144245362,DE79221631417903266626,,einkauf@birkenhafen-pumpen-reutlingen-40000.example,heldout3
+H3V0007,Lerchenfels Lagertechnik SE,SE,Bolanderplatz,31,89073,Ulm,DE,DE348970485,DE75625082597697494727,+49 731 4315282,einkauf@lerchenfels-lagertechnik-ulm-40368.example,heldout3
+H3V0008,Tannenquell Verpackung SE,SE,Industriestraße,52b,89073,Ulm,DE,,,+49 731 4965268,,heldout3
+H3V0009,Foxridge Motion Ltd.,Ltd.,Mill Road,176,B1 1BB,Birmingham,GB,GB382717871,GB79TEST80626139829633,+44 121 4310346,purchasing@foxridge-motion-birmingham-40190.example,heldout3
+H3V0010,Granitpfad Antriebstechnik SE,SE,Bohnbachstr.,77,80331,München,DE,DE439174985,DE37960061358865585662,+49 89 0352934,einkauf@granitpfad-antriebstechnik-muenchen-40129.example,heldout3
+H3V0011,Nordföhre Lagertechnik SE,SE,Eckbauerstr.,175,04109,Leipzig,DE,DE915365487,DE96980455895695838810,+49 341 7867751,einkauf@nordfoehre-lagertechnik-leipzig-40304.example,heldout3
+H3V0012,Heidebogen Kunststofftechnik GmbH,GmbH,Johan-Kramer-Ring,118,5020,Salzburg,AT,ATU16999817,AT576384855644604901,+43 662 7767830,einkauf@heidebogen-kunststofftechnik-salzburg-40186.example,heldout3
+H3V0013,Zedernhain Gießerei GmbH & Co. KG,GmbH & Co. KG,Nadin-Wieloch-Weg,38,04109,Leipzig,DE,DE938413263,DE54106450678454652762,+49 341 7043027,einkauf@zedernhain-giesserei-leipzig-40287.example,heldout3
+H3V0014,Briarwell Castings Corp.,Corp.,Anderson Keys,155,60601,Chicago,US,50-0400572,,+1 312 9486316,purchasing@briarwell-castings-chicago-40193.example,heldout3
+H3V0015,Fichtenbogen Dichtungstechnik AG,AG,Gerhild-Stroh-Gasse,101,28195,Bremen,DE,DE494633715,DE56263653590571525928,+49 421 3128111,einkauf@fichtenbogen-dichtungstechnik-bremen-40044.example,heldout3
+H3V0016,Fernford Castings LLC,LLC,Robert Prairie,99,60601,Chicago,US,07-4798914,,+1 312 3434867,purchasing@fernford-castings-chicago-40225.example,heldout3
+H3V0017,Lärchenhof Gießerei GmbH,GmbH,Aumannallee,55,3001,Bern,CH,CHE-917.003.374 MWST,CH9600221581840124983,+41 31 4841145,einkauf@laerchenhof-giesserei-bern-40385.example,heldout3
+H3V0018,Otterhain Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Kuhlplatz,109,70173,Stuttgart,DE,DE668906467,DE37793880247233194086,+49 711 0149747,einkauf@otterhain-antriebstechnik-stuttgart-40191.example,heldout3
+H3V0019,Pinetondo Guarnizioni S.r.l.,S.r.l.,Incrocio Lilla,108,40121,Bologna,IT,IT56940071006,IT61A9525436614304378313321,+39 051 6226397,acquisti@pinetondo-guarnizioni-bologna-40025.example,heldout3
+H3V0020,Granitpfad Stahlhandel SE,SE,Riehlstraße,130,50667,Köln,DE,DE227402158,DE78940137610925804539,+49 221 7180238,einkauf@granitpfad-stahlhandel-koeln-40096.example,heldout3
+H3V0021,Cormorantfield Steel Ltd.,Ltd.,Church Lane,4,LS1 1UR,Leeds,GB,GB819585750,GB22TEST11471336774599,+44 113 6564737,purchasing@cormorantfield-steel-leeds-40118.example,heldout3
+H3V0022,Zedernhain Kunststofftechnik AG,AG,Johan-Kramer-Ring,12,20095,Hamburg,DE,DE127281551,DE09803420808415107307,+49 40 1684806,einkauf@zedernhain-kunststofftechnik-hamburg-40164.example,heldout3
+H3V0023,Steinwiese Lagertechnik GmbH,GmbH,Kallertweg,91,72764,Reutlingen,DE,DE161967962,DE57715240815827734176,,einkauf@steinwiese-lagertechnik-reutlingen-40004.example,heldout3
+H3V0024,Hirschquell Gießerei,,Leonore-Fröhlich-Ring,171,75172,Pforzheim,DE,,,+49 7231 7312052,,heldout3
+H3V0025,Haselquarz Gießerei GmbH & Co. KG,GmbH & Co. KG,Bolanderplatz,67,72764,Reutlingen,DE,DE548009050,DE89484731726004287919,+49 7121 4978447,einkauf@haselquarz-giesserei-reutlingen-40115.example,heldout3
+H3V0026,Olchowy Opakowania Sp.j.,Sp.j.,Widokowa,109,00-001,Warszawa,PL,PL6906757180,PL35503118502047817854142427,+48 22 9852275,zakupy@olchowy-opakowania-warszawa-40298.example,heldout3
+H3V0027,Tannenquell Schrauuben KG,KG,Ullrichplatz,68,89073,Ulm,DE,,,,,heldout3
+H3V0028,Oakfen Bearings PLC,PLC,Church Lane,12,M1 1AD,Manchester,GB,GB669972319,GB35TEST90819076435512,+44 161 2903736,purchasing@oakfen-bearings-manchester-40309.example,heldout3
+H3V0029,Hirschquell Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Taescheplatz,177,89073,Ulm,DE,DE256342069,DE07912888305413877820,+49 731 0242133,einkauf@hirschquell-antriebstechnik-ulm-40032.example,heldout3
+H3V0030,Birkenstrom Antriebstechnik AG,AG,Weitzelplatz,33,20095,Hamburg,DE,DE814167661,DE61324796120569481537,+49 40 1799247,einkauf@birkenstrom-antriebstechnik-hamburg-40383.example,heldout3
+H3V0031,Drosselquell Gießerei KG,KG,Cord-Scheel-Allee,20,10115,Berlin,DE,DE697535935,DE54232176097359723463,+49 30 9679148,einkauf@drosselquell-giesserei-berlin-40296.example,heldout3
+H3V0032,Finkenhorst Kunststofftechnik SE,SE,Herrmannallee,48,80331,München,DE,DE508425764,DE19428890353485584532,+49 89 5805644,einkauf@finkenhorst-kunststofftechnik-muenchen-40347.example,heldout3
+H3V0033,Wiesenquarz Antriebstechnik KG,KG,Müllergasse,59,89073,Ulm,DE,DE886062467,DE83401598909455381669,+49 731 9318810,einkauf@wiesenquarz-antriebstechnik-ulm-40080.example,heldout3
+H3V0034,Zedernhain Elektromotoren SE,SE,Lindnerstr.,121,90402,Nürnberg,DE,DE396052617,DE42973085990653993174,+49 911 8977607,einkauf@zedernhain-elektromotoren-nuernberg-40270.example,heldout3
+H3V0035,Hirschquell Gießerei GmbH & Co. KG,GmbH & Co. KG,Leonore-Fröhlich-Ring,171,75172,Pforzheim,DE,DE325281081,DE89941788184565813022,+49 7231 8646022,einkauf@hirschquell-giesserei-pforzheim-40008.example,heldout3
+H3V0036,Křemen Pohony s.r.o.,s.r.o.,Spolupráce,40,602 00,Brno,CZ,CZ78461553,CZ9049718242851627571558,+420 545 994026,nakup@kremen-pohony-brno-40141.example,heldout3
+H3V0037,Hirschquell Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Täscheplatz,177,89073,Ulm,DE,DE256342069,DE07912888305413877820,+49 731 6900904,einkauf@hirschquell-antriebstechnik-ulm-40032.example,heldout3
+H3V0038,Tannenquell Kunststofftechnik KG,KG,Schmidtallee,108,04109,Leipzig,DE,DE103939102,DE15507809869680630093,+49 341 3975862,einkauf@tannenquell-kunststofftechnik-leipzig-40023.example,heldout3
+H3V0039,Hainbrücke Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Louise-Rosemann-Gasse,35,70173,Stuttgart,DE,DE991932755,DE74629779409404497589,+49 711 5208283,einkauf@hainbruecke-praezisionsguss-stuttgart-40026.example,heldout3
+H3V0040,Wrzosowy Opakowania Sp.j.,Sp.j.,Wojska Polskiego,43,60-001,Poznań,PL,PL4025253231,PL27606117823157458796613906,+48 61 2332183,zakupy@wrzosowy-opakowania-poznan-40086.example,heldout3
+H3V0041,Windbruch Schrauben GmbH & Co. KG,GmbH & Co. KG,Wilmsallee,162,70173,Stuttgart,DE,DE712156698,DE59237675090051374042,+49 711 1848252,einkauf@windbruch-schrauben-stuttgart-40320.example,heldout3
+H3V0042,Ghiaietto Motori Elettrici S.r.l.,S.r.l.,Incrocio Polani,132,10121,Torino,IT,IT84534121003,IT59A2602966020819634019114,+39 011 7207628,acquisti@ghiaietto-motori-elettrici-torino-40124.example,heldout3
+H3V0043,Kiefernfels Normteile GmbH & Co. KG,GmbH & Co. KG,Edgar-Textor-Ring,138,50667,Köln,DE,DE138157746,DE98246018865740118720,+49 221 3862442,einkauf@kiefernfels-normteile-koeln-40122.example,heldout3
+H3V0044,Lindenquarz Lagertechnik KG,KG,Magda-Textor-Weg,100,10115,Berlin,DE,DE903513333,DE58872747846409188369,+49 30 1322121,einkauf@lindenquarz-lagertechnik-berlin-40083.example,heldout3
+H3V0045,PINETONDO GUARNIZIONI S.R.L.,S.r.l.,Incrocio Lilla,108,40121,Bologna,IT,IT56940071006,IT61A9525436614304378313321,+39 051 2281335,acquisti@pinetondo-guarnizioni-bologna-40025.example,heldout3
+H3V0046,Haselquarz Dichtungstechnik KG,KG,Wenzel-Bähr-Allee,158,04109,Leipzig,DE,DE980899172,DE89642517589687703362,+49 341 8245087,einkauf@haselquarz-dichtungstechnik-leipzig-40297.example,heldout3
+H3V0047,Silberweide Normteile AG,AG,Edgar-Textor-Ring,174,50667,Köln,DE,DE825550939,DE75433573504207515967,+49 221 9029066,einkauf@silberweide-normteile-koeln-40367.example,heldout3
+H3V0048,Habichtstal Antriebstechnik AG,AG,Edgar-Textor-Ring,29,8001,Zürich,CH,CHE-311.179.086 MWST,CH0524415417996490849,+41 44 0729708,einkauf@habichtstal-antriebstechnik-zuerich-40392.example,heldout3
+H3V0049,Kranichfurt Normteile GmbH,GmbH,Riehlstraße,45,01067,Dresden,DE,DE626165023,DE53425025358595657145,+49 351 3570161,einkauf@kranichfurt-normteile-dresden-40379.example,heldout3
+H3V0050,Zinnquell Dichtungstechnik SE,SE,Gerhild-Stroh-Gasse,44,10115,Berlin,DE,DE148342416,DE28674428116950658154,+49 30 1660875,einkauf@zinnquell-dichtungstechnik-berlin-40364.example,heldout3
+H3V0051,Kiefernfels Schrauben GmbH,GmbH,Kallertweg,44,75172,Pforzheim,DE,DE634297435,DE61926721006003022619,+49 7231 9029935,einkauf@kiefernfels-schrauben-pforzheim-40094.example,heldout3
+H3V0052,Sosnowy Elementy Złączne Sp. z o.o.,Sp. z o.o.,Sienkiewicza,144,31-001,Kraków,PL,PL0685207560,PL31676982093520983582364314,,zakupy@sosnowy-elementy-zlaczne-krakow-40050.example,heldout3
+H3V0053,Fichtenbogen Dichtungstechnik,,Gerhild-Stroh-Gasse,101,28195,Bremen,DE,,,+49 421 9565823,,heldout3
+H3V0054,Hawthornford Castings Inc.,Inc.,Hoffman Creek,122,10001,New York,US,13-8491060,,,purchasing@hawthornford-castings-new-york-40006.example,heldout3
+H3V0055,Birkenhafen Pumpen G.m.b.H.,G.m.b.H.,Uli-Junken-Ring,80,89073,Ulm,DE,DE708454896,DE71533158709236704956,,einkauf@birkenhafen-pumpen-ulm-40002.example,heldout3
+H3V0056,Heidebogen Lagertechnik AG,AG,Edgar-Textor-Ring,20,8001,Zürich,CH,CHE-738.645.319 MWST,CH3828584108509088180,+41 44 4397588,einkauf@heidebogen-lagertechnik-zuerich-40292.example,heldout3
+H3V0057,Weidenfels Gießerei GmbH & Co. KG,GmbH & Co. KG,Edgar-Textor-Ring,70,28195,Bremen,DE,DE754078585,DE66067670485771107416,+49 421 5914842,einkauf@weidenfels-giesserei-bremen-40310.example,heldout3
+H3V0058,Granitpfad Schrauben GmbH,GmbH,Bolanderplatz,92,01067,Dresden,DE,DE889646259,DE51739157577402730634,+49 351 4076116,einkauf@granitpfad-schrauben-dresden-40140.example,heldout3
+H3V0059,Jarzębina Elementy Złączne Sp.j.,Sp.j.,Jaśminowa,87,31-001,Kraków,PL,PL2158387828,PL18754371170227957607723260,+48 12 1622227,zakupy@jarzebina-elementy-zlaczne-krakow-40138.example,heldout3
+H3V0060,Weidenfels Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Kuhlplatz,67,01067,Dresden,DE,DE100693689,DE55891761311304824134,+49 351 8343834,einkauf@weidenfels-praezisionsguss-dresden-40056.example,heldout3
+H3V0061,Oakfen Castings PLC,PLC,Bridge Street,144,LS1 1UR,Leeds,GB,GB773457791,GB77TEST11964438676299,+44 113 8470507,purchasing@oakfen-castings-leeds-40348.example,heldout3
+H3V0062,Tannenquell Kunststofftechnik KG,KG,Schmidtallee,108,04109,Leipzig,DE,DE103939102,DE15507809869680630093,,einkauf@tannenquell-kunststofftechnik-leipzig-40023.example,heldout3
+H3V0063,Auenfels Stahlhandel KG,KG,Huhnallee,110,80331,München,DE,DE828006751,DE26097629390356653764,+49 89 9410255,einkauf@auenfels-stahlhandel-muenchen-40196.example,heldout3
+H3V0064,Waldkiesel Normteile GmbH,GmbH,Junckenstr.,126,75172,Pforzheim,DE,DE648788348,DE04980471719857979986,+49 7231 6170397,einkauf@waldkiesel-normteile-pforzheim-40121.example,heldout3
+H3V0065,Kormorán Slévárna s.r.o.,s.r.o.,Spolupráce,108,301 00,Plzeň,CZ,CZ74231456,CZ3323341563776339871901,+420 377 333031,nakup@kormoran-slevarna-plzen-40361.example,heldout3
+H3V0066,Föhrenblick Gießerei SE,SE,Vittorio-Thies-Ring,59,28195,Bremen,DE,DE948958938,DE55386817038527368140,+49 421 5888743,einkauf@foehrenblick-giesserei-bremen-40018.example,heldout3
+H3V0067,Bukový Ocel s.r.o.,s.r.o.,Družná,72,702 00,Ostrava,CZ,CZ79162631,CZ8299487539200775652909,+420 596 241346,nakup@bukovy-ocel-ostrava-40076.example,heldout3
+H3V0068,Quellensteg Normteile GmbH,GmbH,Denis-Seifert-Straße,140,01067,Dresden,DE,DE439014778,DE38997970395172699057,+49 351 4774826,einkauf@quellensteg-normteile-dresden-40205.example,heldout3
+H3V0069,Lerchenfels Präzisionsguss,,Kallertweg,1,70173,Stuttgart,DE,,,,,heldout3
+H3V0070,Hainbrücke Kunststofftechnik GmbH,GmbH,Kallertweg,116,90402,Nürnberg,DE,DE954292824,DE39722028560944905884,+49 911 0830953,einkauf@hainbruecke-kunststofftechnik-nuernberg-40144.example,heldout3
+H3V0071,Jarzębina Opakowania Sp. z o.o.,Sp. z o.o.,Andersa,103,00-001,Warszawa,PL,PL7780247428,PL95900471048514288619805032,+48 22 2099724,zakupy@jarzebina-opakowania-warszawa-40071.example,heldout3
+H3V0072,OTTERHAIN VERPACKUNG SE,SE,Eckbauerstr.,40,04109,Leipzig,DE,DE359118062,DE07028620960077231430,,einkauf@otterhain-verpackung-leipzig-40034.example,heldout3
+H3V0073,Quellensteg Schrauben GmbH & Co. KG,GmbH & Co. KG,Ulla-Hentschel-Platz,89,04109,Leipzig,DE,DE379615771,DE75343386736873489141,+49 341 7902420,einkauf@quellensteg-schrauben-leipzig-40386.example,heldout3
+H3V0074,Hirschquell Stahlhandel SE,SE,Herrmannallee,134,75172,Pforzheim,DE,DE705829191,DE84325518206324780939,+49 7231 8118768,einkauf@hirschquell-stahlhandel-pforzheim-40307.example,heldout3
+H3V0075,Cloverbank Steel PLC,PLC,Mill Road,161,B1 1BB,Birmingham,GB,GB674694409,GB50TEST63235195000536,+44 121 9777429,purchasing@cloverbank-steel-birmingham-40055.example,heldout3
+H3V0076,BIRKENSTROM STAHLHANDEL SE,SE,Junckenstr.,95,01067,Dresden,DE,DE774322941,DE04242162685587060593,+49 351 1353818,einkauf@birkenstrom-stahlhandel-dresden-40049.example,heldout3
+H3V0077,Vřesový Ocel a.s.,a.s.,Šachovská,148,602 00,Brno,CZ,CZ53027019,CZ0473695268715009659430,+420 545 994026,nakup@vresovy-ocel-brno-40048.example,heldout3
+H3V0078,Kranichfurt Dichtungstechnik SE,SE,Roggestraße,179,89073,Ulm,DE,DE540230062,DE62866502814190939101,+49 731 4842495,einkauf@kranichfurt-dichtungstechnik-ulm-40308.example,heldout3
+H3V0079,Lärchenhof Kunststofftechnik KG,KG,Wendestraße,62,90402,Nürnberg,DE,DE146414715,DE94531264651797689649,+49 911 7486332,einkauf@laerchenhof-kunststofftechnik-nuernberg-40127.example,heldout3
+H3V0080,Kieselsteg Präzisionsguss SE,SE,Heinzring,102,50667,Köln,DE,DE380680851,DE79485118849339735090,+49 221 7180238,einkauf@kieselsteg-praezisionsguss-koeln-40043.example,heldout3
+H3V0081,Birkenhafen Pumpen GmbH,GmbH,Krebsallee,118,70173,Stuttgart,DE,DE401442299,DE35912044713136959974,+49 711 5208283,einkauf@birkenhafen-pumpen-stuttgart-40003.example,heldout3
+H3V0082,LÄRCHENHOF SCHRAUBEN GMBH,GmbH,Roggestraße,68,80331,München,DE,DE165179161,DE64282032776577112702,,einkauf@laerchenhof-schrauben-muenchen-40041.example,heldout3
+H3V0083,Wiesenquarz Dichtungstechnik GmbH,GmbH,Senta-Kreusel-Weg,63,50667,Köln,DE,DE952518348,DE34838271883462396518,+49 221 6745565,einkauf@wiesenquarz-dichtungstechnik-koeln-40248.example,heldout3
+H3V0084,Feldquarz Kusntstofftechnik GmbH & Co. KG,GmbH & Co. KG,Denis-Seifert-Straße,144,10115,Berlin,DE,,,+49 30 9317328,,heldout3
+H3V0085,Fernford Electric Motors Corp.,Corp.,Sierra Spurs,44,48226,Detroit,US,07-0422755,,+1 313 7301955,purchasing@fernford-electric-motors-detroit-40016.example,heldout3
+H3V0086,Lerchenfels Normteile GmbH & Co. KG,GmbH & Co. KG,Roggestraße,89,20095,Hamburg,DE,DE519609917,DE78987443682856624452,+49 40 3815437,einkauf@lerchenfels-normteile-hamburg-40046.example,heldout3
+H3V0087,Zedernhain Verpackung AG,AG,Cord-Scheel-Allee,21,01067,Dresden,DE,DE691796625,DE79422485218878652077,+49 351 5985803,einkauf@zedernhain-verpackung-dresden-40375.example,heldout3
+H3V0088,Granitpfad Verpackung GmbH & Co. KG,GmbH & Co. KG,Magda-Textor-Weg,55,50667,Köln,DE,DE908342977,DE15871024526247482510,+49 221 8139285,einkauf@granitpfad-verpackung-koeln-40166.example,heldout3
+H3V0089,Cormorantfield Castings Inc.,Inc.,Sara Freeway,143,60601,Chicago,US,20-8835095,,+1 312 5359408,purchasing@cormorantfield-castings-chicago-40160.example,heldout3
+H3V0090,Nocciolara Imballaggi S.r.l.,S.r.l.,Borgo Vattimo,90,20121,Milano,IT,IT35487781003,IT57A0606518972059260727637,+39 02 2032727,acquisti@nocciolara-imballaggi-milano-40324.example,heldout3
+H3V0091,Föhrenblick Zerspanung GmbH,GmbH,Weitzelplatz,94,9000,St. Gallen,CH,CHE-192.217.734 MWST,CH6682236499932475437,+41 71 9038358,einkauf@foehrenblick-zerspanung-st-gallen-40373.example,heldout3
+H3V0092,Lerchenfels Normteile GmbH & Co. KG,GmbH & Co. KG,Roggestraße,89,20095,Hamburg,DE,DE519609917,DE78987443682856624452,+49 40 0868026,einkauf@lerchenfels-normteile-hamburg-40046.example,heldout3
+H3V0093,KAMENNÝ OBALY A.S.,a.s.,Dělostřelecká,89,301 00,Plzeň,CZ,CZ16098811,CZ2148344584613866765348,,nakup@kamenny-obaly-plzen-40015.example,heldout3
+H3V0094,Feldquarz Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Denis-Seifert-Straße,144,10115,Berlin,DE,DE205833973,DE18307706744041650948,+49 30 9098565,einkauf@feldquarz-kunststofftechnik-berlin-40019.example,heldout3
+H3V0095,Zinnquell Verpackung GmbH & Co. KG,GmbH & Co. KG,Johan-Kramer-Ring,63,50667,Köln,DE,DE596818916,DE22879048338068832228,+49 221 9162345,einkauf@zinnquell-verpackung-koeln-40154.example,heldout3
+H3V0096,Falkenried Elektromotoren SE,SE,Magda-Textor-Weg,50,01067,Dresden,DE,DE757339792,DE84474435649786319780,+49 351 7984024,einkauf@falkenried-elektromotoren-dresden-40313.example,heldout3
+H3V0097,Lindenquarz Elektromotoren SE,SE,Wilmsallee,40,75172,Pforzheim,DE,DE264565299,DE85652469445501650700,+49 7231 4053473,einkauf@lindenquarz-elektromotoren-pforzheim-40352.example,heldout3
+H3V0098,Tannenquell Verpackung SE,SE,Edgar-Textor-Ring,52,89073,Ulm,DE,DE741941639,DE66907267965907565347,,einkauf@tannenquell-verpackung-ulm-40027.example,heldout3
+H3V0099,Birkenhafen Pumpen GmbH,GmbH,Industriestraße,160b,72764,Reutlingen,DE,,,+49 7121 1769133,,heldout3
+H3V0100,Polanka Stal Sp.j.,Sp.j.,Wybickiego,58,50-001,Wrocław,PL,PL5043230063,PL33064656407955527322455186,+48 71 3858656,zakupy@polanka-stal-wroclaw-40035.example,heldout3
+H3V0101,Rivargento Cuscinetti S.r.l.,S.r.l.,Via Bartolomeo,49,35121,Padova,IT,IT53703461003,IT40A0427706117958979756121,+39 049 8781738,acquisti@rivargento-cuscinetti-padova-40321.example,heldout3
+H3V0102,Habichtstal Präzisionsguss SE,SE,Ullrich-Liebelt-Allee,74,04109,Leipzig,DE,DE186748940,DE23907869457152243199,+49 341 5819560,einkauf@habichtstal-praezisionsguss-leipzig-40195.example,heldout3
+H3V0103,Erlenwerk Schrauben AG,AG,Frederik-Flantz-Platz,99,10115,Berlin,DE,DE795377264,DE84835485731747052435,+49 30 1913168,einkauf@erlenwerk-schrauben-berlin-40300.example,heldout3
+H3V0104,Birkenhafen Pumpenbau AG,AG,Kallertweg,49,72764,Reutlingen,DE,DE932058797,DE83143307016755259953,+49 7121 1769133,einkauf@birkenhafen-pumpenbau-reutlingen-40001.example,heldout3
+H3V0105,Lärchenhof Normteile KG,KG,Louise-Rosemann-Gasse,72,80331,München,DE,DE201333938,DE73976381630683311469,+49 89 9551150,einkauf@laerchenhof-normteile-muenchen-40338.example,heldout3
+H3V0106,Reiherfeld Kunststofftechnik SE,SE,Müllergasse,174,04109,Leipzig,DE,DE751475588,DE68809640875041551420,+49 341 4368524,einkauf@reiherfeld-kunststofftechnik-leipzig-40267.example,heldout3
+H3V0107,Kieselsteg Schrauben KG,KG,Reichmannstraße,46,50667,Köln,DE,DE943201337,DE04279851155148063760,+49 221 9345436,einkauf@kieselsteg-schrauben-koeln-40241.example,heldout3
+H3V0108,Windbruch Elektromotoren AG,AG,Ulla-Hentschel-Platz,129,5020,Salzburg,AT,ATU82211722,AT361226327455860238,+43 662 4131360,einkauf@windbruch-elektromotoren-salzburg-40398.example,heldout3
+H3V0109,Wiesenquarz Normteile GmbH & Co. KG,GmbH & Co. KG,Neureuthergasse,106,80331,München,DE,DE551697422,DE11745983469157612577,+49 89 5169393,einkauf@wiesenquarz-normteile-muenchen-40369.example,heldout3
+H3V0110,Otterhain Dichtungstechnik KG,KG,Junckenstr.,95,89073,Ulm,DE,DE274818783,DE86193068684181845549,+49 731 7783161,einkauf@otterhain-dichtungstechnik-ulm-40317.example,heldout3
+H3V0111,Ginepralto Imballaggi S.r.l.,S.r.l.,Piazza Cardano,37,40121,Bologna,IT,IT04357891003,IT10A7085407136445369878167,+39 051 6226397,acquisti@ginepralto-imballaggi-bologna-40157.example,heldout3
+H3V0112,Otterhain Schrauben GmbH,GmbH,Eckbauerstr.,108,8001,Zürich,CH,CHE-563.606.739 MWST,CH0301530831712912479,+41 44 2873500,einkauf@otterhain-schrauben-zuerich-40182.example,heldout3
+H3V0113,Moorbogen Normteile SE,SE,Wendestraße,135,28195,Bremen,DE,DE740019806,DE75345196642866406391,+49 421 0627196,einkauf@moorbogen-normteile-bremen-40013.example,heldout3
+H3V0114,ZINNQUELL PRÄZISIONSGUSS KG,KG,Ullrich-Liebelt-Allee,151,72764,Reutlingen,DE,DE310021147,DE12817372248196449614,,einkauf@zinnquell-praezisionsguss-reutlingen-40030.example,heldout3
+H3V0115,Aironara Fonderia S.r.l.,S.r.l.,Canale Puccio,152,20121,Milano,IT,IT45406431002,IT26A3864100755398993782866,+39 02 2783195,acquisti@aironara-fonderia-milano-40306.example,heldout3
+H3V0116,Granitpfad Lagertechnik KG,KG,Eckbauerstr.,29,89073,Ulm,DE,DE713777828,DE30421668920076470532,+49 731 0378383,einkauf@granitpfad-lagertechnik-ulm-40075.example,heldout3
+H3V0117,Kieselsteg Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Ulla-Hentschel-Platz,9,70173,Stuttgart,DE,DE665874813,DE65899438670325613474,+49 711 1993397,einkauf@kieselsteg-kunststofftechnik-stuttgart-40156.example,heldout3
+H3V0118,Steinwiese Lagertechnik GmbH,GmbH,Kallertweg,91,72764,Reutlingen,DE,DE161967962,DE57715240815827734176,+49 7121 1769133,einkauf@steinwiese-lagertechnik-reutlingen-40004.example,heldout3
+H3V0119,Haselquarz Kunststofftechnik GmbH,GmbH,Müllergasse,115,90402,Nürnberg,DE,DE720814055,DE54294662432213661474,+49 911 6800978,einkauf@haselquarz-kunststofftechnik-nuernberg-40277.example,heldout3
+H3V0120,Kiefernfels Antriebstechnik KG,KG,Kruschwitzweg,9,28195,Bremen,DE,DE658005191,DE76288964464203633984,+49 421 0128902,einkauf@kiefernfels-antriebstechnik-bremen-40139.example,heldout3
+H3V0121,Ocel Vřesový a.s.,a.s.,Šachovská,148,602 00,Brno,CZ,CZ53027019,CZ0473695268715009659430,+420 545 528965,nakup@vresovy-ocel-brno-40048.example,heldout3
+H3V0122,Reedhaven Motion Inc.,Inc.,Jennifer Ford,31,10001,New York,US,21-8221198,,+1 212 9361548,purchasing@reedhaven-motion-new-york-40251.example,heldout3
+H3V0123,Drosselquell Verpackung GmbH,GmbH,Wenzel-Bähr-Allee,95,72764,Reutlingen,DE,DE907589792,DE46742959460082280381,+49 7121 4606941,einkauf@drosselquell-verpackung-reutlingen-40085.example,heldout3
+H3V0124,Birkenstrom Stahlhandel SE,SE,Junckenstr.,95,01067,Dresden,DE,DE774322941,DE04242162685587060593,+49 351 5054208,einkauf@birkenstrom-stahlhandel-dresden-40049.example,heldout3
+H3V0125,Auenfels Gießerei GmbH,GmbH,Ulla-Hentschel-Platz,143,70173,Stuttgart,DE,DE505258226,DE77575303315683664928,+49 711 2539214,einkauf@auenfels-giesserei-stuttgart-40326.example,heldout3
+H3V0126,Föhrenblick Gießerei SE,SE,Vittorio-Thies-Ring,59,28195,Bremen,DE,DE948958938,DE55386817038527368140,+49 421 0627196,einkauf@foehrenblick-giesserei-bremen-40018.example,heldout3
+H3V0127,Nordföhre Dichtungstechnik KG,KG,Lidwina-Siering-Gasse,38,01067,Dresden,DE,DE174251979,DE10581445097682266757,+49 351 7522103,einkauf@nordfoehre-dichtungstechnik-dresden-40345.example,heldout3
+H3V0128,Silverfen Electric Motors Corp.,Corp.,Amy Village,156,10001,New York,US,11-8856575,,,purchasing@silverfen-electric-motors-new-york-40010.example,heldout3
+H3V0129,Lariceto Fonderia S.p.A.,S.p.A.,Piazza Barbara,97,35121,Padova,IT,IT00692401003,IT84A0305138338351501352521,+39 049 8785068,acquisti@lariceto-fonderia-padova-40152.example,heldout3
+H3V0130,Feldquarz Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Industriestraße,144b,10115,Berlin,DE,,,+49 30 9098565,,heldout3
+H3V0131,Finkenhorst Präzisionsguss KG,KG,Bohnbachstr.,41,01067,Dresden,DE,DE145515216,DE30074365982866666718,+49 351 2271663,einkauf@finkenhorst-praezisionsguss-dresden-40285.example,heldout3
+H3V0132,Drosselquell Normteile KG,KG,Nuray-Misicher-Platz,26,20095,Hamburg,DE,DE402052069,DE21875081138700904029,+49 40 7523818,einkauf@drosselquell-normteile-hamburg-40314.example,heldout3
+H3V0133,Sokolík Spojovací Materiál a.s.,a.s.,Družná,127,110 00,Praha,CZ,CZ17399246,CZ7814935599983997302421,+420 2 06368977,nakup@sokolik-spojovaci-material-praha-40097.example,heldout3
+H3V0134,Hollymere Bearings PLC,PLC,Victoria Street,14,B1 1BB,Birmingham,GB,GB900482268,GB14TEST88425333825888,+44 121 5880286,purchasing@hollymere-bearings-birmingham-40130.example,heldout3
+H3V0135,Granitpfad Gießerei SE,SE,Bolanderplatz,137,20095,Hamburg,DE,DE766103030,DE49012434849852112963,+49 40 3815437,einkauf@granitpfad-giesserei-hamburg-40132.example,heldout3
+H3V0136,Erlenwerk Elektromotoren KG,KG,Vittorio-Thies-Ring,18,20095,Hamburg,DE,DE832624484,DE10317125206295520018,+49 40 5981209,einkauf@erlenwerk-elektromotoren-hamburg-40346.example,heldout3
+H3V0137,Birkenhafen Pumpen GmbH,GmbH,Nadin-Wieloch-Weg,160,72764,Reutlingen,DE,DE144245362,DE79221631417903266626,+49 7121 1769133,einkauf@birkenhafen-pumpen-reutlingen-40000.example,heldout3
+H3V0138,Falkenried Schrauben KG,KG,Leonore-Fröhlich-Ring,165,90402,Nürnberg,DE,DE290296912,DE95544362387767215819,+49 911 0073061,einkauf@falkenried-schrauben-nuernberg-40342.example,heldout3
+H3V0139,Moorbogen Kunststofftechnik GmbH,GmbH,Mansgasse,73,80331,München,DE,DE636272814,DE87154561890961729000,+49 89 4796337,einkauf@moorbogen-kunststofftechnik-muenchen-40211.example,heldout3
+H3V0140,Dubový Spojovací Materiál s.r.o.,s.r.o.,Souběžná,12,301 00,Plzeň,CZ,CZ57285951,CZ1594748319892663718089,+420 377 020169,nakup@dubovy-spojovaci-material-plzen-40028.example,heldout3
+H3V0141,Polanka Stal Sp.j.,Sp.j.,Wybickiego,58,50-001,Wrocław,PL,PL5043230063,PL33064656407955527322455186,+48 71 3858656,zakupy@polanka-stal-wroclaw-40035.example,heldout3
+H3V0142,Haselquarz Normteile AG,AG,Irmela-Textor-Straße,108,01067,Dresden,DE,DE830528063,DE84497367682462793916,+49 351 1398868,einkauf@haselquarz-normteile-dresden-40278.example,heldout3
+H3V0143,Hawthornford Castings,,Hoffman Creek,122,10001,New York,US,,,+1 212 7328879,,heldout3
+H3V0144,Fichtenbogen Dicchtungstechnik AG,AG,Gerhild-Stroh-Gasse,101,28195,Bremen,DE,,,,,heldout3
+H3V0145,Castagnara Viteria S.p.A.,S.p.A.,Piazza Fernanda,101,20121,Milano,IT,IT99795221003,IT67A5346049733728334782127,+39 02 7128279,acquisti@castagnara-viteria-milano-40250.example,heldout3
+H3V0146,Windbruch Gießerei GmbH & Co. KG,GmbH & Co. KG,Herrmannallee,74,75172,Pforzheim,DE,DE789761202,DE10105155604289190417,+49 7231 1741490,einkauf@windbruch-giesserei-pforzheim-40286.example,heldout3
+H3V0147,Quellensteg Kunststofftechnik GmbH,GmbH,Ullrich-Liebelt-Allee,87,75172,Pforzheim,DE,DE218940132,DE95619440513617923782,+49 7231 4610486,einkauf@quellensteg-kunststofftechnik-pforzheim-40068.example,heldout3
+H3V0148,Feldquarz Verpackung SE,SE,Ullrich-Liebelt-Allee,18,50667,Köln,DE,DE558524082,DE98192877310289914153,+49 221 0588462,einkauf@feldquarz-verpackung-koeln-40366.example,heldout3
+H3V0149,Kranichfurt Verpackung GmbH,GmbH,Leyla-Löffler-Platz,164,04109,Leipzig,DE,DE193192614,DE97994125533573862795,+49 341 3208648,einkauf@kranichfurt-verpackung-leipzig-40371.example,heldout3
+H3V0150,Zinnquell Schrauben GmbH,GmbH,Schomberplatz,143,10115,Berlin,DE,DE150956363,DE46950327352267707146,+49 30 8983225,einkauf@zinnquell-schrauben-berlin-40266.example,heldout3
+H3V0151,Kormoran Uszczelnienia S.A.,S.A.,Źródlana,83,50-001,Wrocław,PL,PL2747880410,PL90368845504208101126582848,+48 71 5795984,zakupy@kormoran-uszczelnienia-wroclaw-40104.example,heldout3
+H3V0152,Fichtenbogen Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Ullrichplatz,105,01067,Dresden,DE,DE604687780,DE37753728196581661521,+49 351 8913520,einkauf@fichtenbogen-kunststofftechnik-dresden-40070.example,heldout3
+H3V0153,Steinwiese Lagertechnik GmbH,GmbH,Kallertweg,91,72764,Reutlingen,DE,DE161967962,DE57715240815827734176,+49 7121 1769133,einkauf@steinwiese-lagertechnik-reutlingen-40004.example,heldout3
+H3V0154,Waldkiesel Lagertechnik GmbH,GmbH,Louise-Rosemann-Gasse,176,5020,Salzburg,AT,ATU76189296,AT205887706109122927,+43 662 7263301,einkauf@waldkiesel-lagertechnik-salzburg-40184.example,heldout3
+H3V0155,Guarnizioni Pinetondo S.r.l.,S.r.l.,Incrocio Lilla,108,40121,Bologna,IT,IT56940071006,IT61A9525436614304378313321,,acquisti@pinetondo-guarnizioni-bologna-40025.example,heldout3
+H3V0156,Silberweide Elektromotoren SE,SE,Zoran-Hartmann-Ring,180,89073,Ulm,DE,DE406916143,DE49067314532741931095,+49 731 9516710,einkauf@silberweide-elektromotoren-ulm-40381.example,heldout3
+H3V0157,Granitello Acciai S.p.A.,S.p.A.,Via Bartolomeo,84,10121,Torino,IT,IT17439641006,IT71A1037184360534117622845,+39 011 2771696,acquisti@granitello-acciai-torino-40228.example,heldout3
+H3V0158,Föhrenblick Gießerei SE,SE,Vittorio-Thies-Ring,59,28195,Bremen,DE,DE948958938,DE55386817038527368140,+49 421 0627196,einkauf@foehrenblick-giesserei-bremen-40018.example,heldout3
+H3V0159,Tannenquell Schrauben KG,KG,Ullrichplatz,68,89073,Ulm,DE,DE218450296,DE45003690174866252610,+49 731 3998217,einkauf@tannenquell-schrauben-ulm-40020.example,heldout3
+H3V0160,Mapleford Steel Corp.,Corp.,Elizabeth Knoll,118,02108,Boston,US,75-8033419,,+1 617 9124555,purchasing@mapleford-steel-boston-40098.example,heldout3
+H3V0161,Tannenquell Normteile AG,AG,Carlo-Liebelt-Straße,18,4020,Linz,AT,ATU85529287,AT345231183235005925,+43 732 5785928,einkauf@tannenquell-normteile-linz-40147.example,heldout3
+H3V0162,Falkenried Normteile KG,KG,Ulla-Hentschel-Platz,43,20095,Hamburg,DE,DE694430500,DE55753172433966305630,+49 40 3815437,einkauf@falkenried-normteile-hamburg-40148.example,heldout3
+H3V0163,Birkenstrom Normteile AG,AG,Cord-Scheel-Allee,37,4020,Linz,AT,ATU14099508,AT879680790067834292,+43 732 5785928,einkauf@birkenstrom-normteile-linz-40232.example,heldout3
+H3V0164,Heronbank Motion Inc.,Inc.,Raymond Harbors,34,60601,Chicago,US,13-5988642,,+1 312 5359408,purchasing@heronbank-motion-chicago-40187.example,heldout3
+H3V0165,Hirschquell Antriebstechnik,,Täscheplatz,177,89073,Ulm,DE,,,,,heldout3
+H3V0166,HAINBRÜCKE PRÄZISIONSGUSS GMBH & CO. KG,GmbH & Co. KG,Louise-Rosemann-Gasse,35,70173,Stuttgart,DE,DE991932755,DE74629779409404497589,,einkauf@hainbruecke-praezisionsguss-stuttgart-40026.example,heldout3
+H3V0167,Schrauben Tannenquell KG,KG,Ullrichplatz,68,89073,Ulm,DE,DE218450296,DE45003690174866252610,+49 731 9299789,einkauf@tannenquell-schrauben-ulm-40020.example,heldout3
+H3V0168,HIRSCHQUELL GIEẞEREI GMBH & CO. KG,GmbH & Co. KG,Leonore-Fröhlich-Ring,171,75172,Pforzheim,DE,DE325281081,DE89941788184565813022,,einkauf@hirschquell-giesserei-pforzheim-40008.example,heldout3
+H3V0169,Fliederhain Kunststofftechnik GmbH,GmbH,Eckbauerstr.,5,8001,Zürich,CH,CHE-486.793.440 MWST,CH5131196524986388260,+41 44 2538141,einkauf@fliederhain-kunststofftechnik-zuerich-40220.example,heldout3
+H3V0170,Wiesenquarz Schrauben GmbH,GmbH,Eckbauerstr.,52,9000,St. Gallen,CH,CHE-118.870.888 MWST,CH6275721387850968689,+41 71 1716898,einkauf@wiesenquarz-schrauben-st-gallen-40231.example,heldout3
+H3V0171,Brackenridge Steel PLC,PLC,Victoria Street,158,LS1 1UR,Leeds,GB,GB930271976,GB57TEST07155555085062,+44 113 5430368,purchasing@brackenridge-steel-leeds-40380.example,heldout3
+H3V0172,Lindenquarz Dichtungstechnik AG,AG,Kallertweg,114,1010,Wien,AT,ATU57795185,AT626042403310861152,+43 1 9288761,einkauf@lindenquarz-dichtungstechnik-wien-40105.example,heldout3
+H3V0173,Steinwiese Lagertechnik,,Kallertweg,91,72764,Reutlingen,DE,,,+49 7121 9194593,,heldout3
+H3V0174,Heidebogen Dichtungstechnik AG,AG,Luzie-Mitschke-Allee,170,4051,Basel,CH,CHE-818.610.795 MWST,CH0226595892504948039,+41 61 5466298,einkauf@heidebogen-dichtungstechnik-basel-40249.example,heldout3
+H3V0175,Fontelarga Imballaggi S.r.l.,S.r.l.,Piazza Iannelli,175,10121,Torino,IT,IT13053901008,IT26A9652634772964918102833,+39 011 4578346,acquisti@fontelarga-imballaggi-torino-40303.example,heldout3
+H3V0176,Zedernhain Stahlhandel AG,AG,Ullrichplatz,19,72764,Reutlingen,DE,DE123377856,DE14101678274494240967,+49 7121 4680167,einkauf@zedernhain-stahlhandel-reutlingen-40275.example,heldout3
+H3V0177,Zinnquell Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Kallertweg,169,28195,Bremen,DE,DE633565485,DE59197085932778178896,+49 421 4006536,einkauf@zinnquell-stahlhandel-bremen-40311.example,heldout3
+H3V0178,Quellensteg Lagertechnik KG,KG,Ullrichplatz,174,10115,Berlin,DE,DE750823865,DE65386010374365659183,+49 30 1712911,einkauf@quellensteg-lagertechnik-berlin-40395.example,heldout3
+H3V0179,Windbruch Präzisionsguss KG,KG,Kuhlplatz,39,80331,München,DE,DE377959798,DE55631195051528511809,+49 89 6187243,einkauf@windbruch-praezisionsguss-muenchen-40329.example,heldout3
+H3V0180,Fliederhain Schrauben GmbH,GmbH,Holstenallee,159,10115,Berlin,DE,DE926864313,DE41730270490863330796,+49 30 9692630,einkauf@fliederhain-schrauben-berlin-40325.example,heldout3
+H3V0181,Nordföhre Normteile GmbH,GmbH,Niemeiergasse,159,90402,Nürnberg,DE,DE637342206,DE85775294684238830594,+49 911 2784058,einkauf@nordfoehre-normteile-nuernberg-40263.example,heldout3
+H3V0182,Hawthornford Castings Inc.,Inc.,Hoffman Creek,122,10001,New York,US,13-8491060,,+1 212 6243819,purchasing@hawthornford-castings-new-york-40006.example,heldout3
+H3V0183,Quellensteg Antriebstechnik SE,SE,Müllergasse,22,20095,Hamburg,DE,DE718182242,DE09179156162064990754,+49 40 8392529,einkauf@quellensteg-antriebstechnik-hamburg-40279.example,heldout3
+H3V0184,Sosnowy Elementy Złączne Sp. z o.o.,Sp. z o.o.,Sienkiewicza,144,31-001,Kraków,PL,PL0685207560,PL31676982093520983582364314,+48 12 0200664,zakupy@sosnowy-elementy-zlaczne-krakow-40050.example,heldout3
+H3V0185,Lerchenfels Normteile GmbH & Co. KG,GmbH & Co. KG,Roggestr.,89,20095,Hamburg,DE,DE519609917,DE78987443682856624452,+49 40 3815437,einkauf@lerchenfels-normteile-hamburg-40046.example,heldout3
+H3V0186,Modrzew Odlewnia Sp. z o.o.,Sp. z o.o.,Żytnia,109,50-001,Wrocław,PL,PL0982172813,PL13316347967576583739016416,+48 71 6344254,zakupy@modrzew-odlewnia-wroclaw-40079.example,heldout3
+H3V0187,Leśnica Stal Sp.j.,Sp.j.,Szarych Szeregów,121,31-001,Kraków,PL,PL7994653367,PL24202395177671891915759381,+48 12 2178849,zakupy@lesnica-stal-krakow-40377.example,heldout3
+H3V0188,Finkenhorst Stahlhandel AG,AG,Uli-Junken-Ring,74,70173,Stuttgart,DE,DE908860434,DE74909063802865007458,+49 711 2284217,einkauf@finkenhorst-stahlhandel-stuttgart-40293.example,heldout3
+H3V0189,Birkenhafen Pumpen GmbH,GmbH,Uli-Junken-Ring,80,89073,Ulm,DE,DE708454896,DE71533158709236704956,+49 731 8070847,einkauf@birkenhafen-pumpen-ulm-40002.example,heldout3
+H3V0190,Kranichfurt Elektromotoren AG,AG,Nadin-Wieloch-Weg,164,20095,Hamburg,DE,DE575910489,DE22785064998828390827,+49 40 3346352,einkauf@kranichfurt-elektromotoren-hamburg-40351.example,heldout3
+H3V0191,Auenfels Dichtungstechnik SE,SE,Ullrichplatz,150,01067,Dresden,DE,DE891941271,DE78155305797386572812,+49 351 2405687,einkauf@auenfels-dichtungstechnik-dresden-40213.example,heldout3
+H3V0192,Birkenhafen Pumpen G.m.b.H.,G.m.b.H.,Nadin-Wieloch-Weg,160,72764,Reutlingen,DE,DE144245362,DE79221631417903266626,+49 7121 7635809,einkauf@birkenhafen-pumpen-reutlingen-40000.example,heldout3
+H3V0193,Polanka Stal Sp.j.,Sp.j.,Wybickiego,58,50-001,Wrocław,PL,PL5043230063,PL33064656407955527322455186,+48 71 0146167,zakupy@polanka-stal-wroclaw-40035.example,heldout3
+H3V0194,Falconmere Castings PLC,PLC,Victoria Street,91,B1 1BB,Birmingham,GB,GB709713665,GB63TEST27328311313289,+44 121 5068694,purchasing@falconmere-castings-birmingham-40134.example,heldout3
+H3V0195,Weidenfels Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Kuhlplatz,67,01067,Dresden,DE,DE100693689,DE55891761311304824134,,einkauf@weidenfels-praezisionsguss-dresden-40056.example,heldout3
+H3V0196,Ginepralto Motori Elettrici S.p.A.,S.p.A.,Stretto Margherita,157,35121,Padova,IT,IT48818181009,IT02A4670477529150834623661,+39 049 8785068,acquisti@ginepralto-motori-elettrici-padova-40087.example,heldout3
+H3V0197,Fichtenbogen Antriebstechnik SE,SE,Kruschwitzweg,134,28195,Bremen,DE,DE879127938,DE60069431123482756706,+49 421 1049387,einkauf@fichtenbogen-antriebstechnik-bremen-40328.example,heldout3
+H3V0198,Tannenquell Kunststofftechnik KG,KG,Schmidtallee,108,04109,Leipzig,DE,DE103939102,DE15507809869680630093,+49 341 3975862,einkauf@tannenquell-kunststofftechnik-leipzig-40023.example,heldout3
+H3V0199,Borový Ocel s.r.o.,s.r.o.,Branišovská,146,110 00,Praha,CZ,CZ20069464,CZ3653967040621720145116,+420 2 25720542,nakup@borovy-ocel-praha-40376.example,heldout3
+H3V0200,Lerchenfels Präzisionsguss KG,KG,Kallertweg,1,70173,Stuttgart,DE,DE890687226,DE79544132197611351963,+49 711 5208283,einkauf@lerchenfels-praezisionsguss-stuttgart-40014.example,heldout3
+H3V0201,Meadowstone Electric Motors PLC,PLC,Victoria Street,132,S1 2HH,Sheffield,GB,GB480694570,GB45TEST18121546947196,+44 114 4315787,purchasing@meadowstone-electric-motors-sheffield-40173.example,heldout3
+H3V0202,SILVERFEN ELECTRIC MOTORS CORP.,Corp.,Amy Village,156,10001,New York,US,11-8856575,,+1 212 2429941,purchasing@silverfen-electric-motors-new-york-40010.example,heldout3
+H3V0203,Silberweide Gießerei SE,SE,Wendestraße,94,28195,Bremen,DE,DE450371781,DE26538719985765163004,+49 421 2265139,einkauf@silberweide-giesserei-bremen-40237.example,heldout3
+H3V0204,Föhrenblick Elektromotoren KG,KG,Müllergasse,11,10115,Berlin,DE,DE945248857,DE95795985861731981372,+49 30 3502031,einkauf@foehrenblick-elektromotoren-berlin-40363.example,heldout3
+H3V0205,Klonowy Odlewnia Sp. z o.o.,Sp. z o.o.,Plażowa,34,50-001,Wrocław,PL,PL0836944085,PL51532793706963156664782552,+48 71 3796627,zakupy@klonowy-odlewnia-wroclaw-40356.example,heldout3
+H3V0206,Otterhain Verpackung SE,SE,Eckbauerstr.,40,04109,Leipzig,DE,DE359118062,DE07028620960077231430,+49 341 3975862,einkauf@otterhain-verpackung-leipzig-40034.example,heldout3
+H3V0207,Otterbridge Castings Inc.,Inc.,Sierra Spurs,135,10001,New York,US,20-8687720,,+1 212 2891856,purchasing@otterbridge-castings-new-york-40207.example,heldout3
+H3V0208,Kieselsteg Elektromotoren AG,AG,Kallertweg,72,50667,Köln,DE,DE766216938,DE92273240905176704224,+49 221 5414912,einkauf@kieselsteg-elektromotoren-koeln-40131.example,heldout3
+H3V0209,Otterhain Gießerei AG,AG,Reichmannstraße,129,8010,Graz,AT,ATU34028726,AT064874148508591077,+43 316 9816285,einkauf@otterhain-giesserei-graz-40354.example,heldout3
+H3V0210,Cloverbank Steel PLC,PLC,Mill Road,161,B1 1BB,Birmingham,GB,GB674694409,GB50TEST63235195000536,,purchasing@cloverbank-steel-birmingham-40055.example,heldout3
+H3V0211,Vřesový Ocel a.s.,a.s.,Šachovská,148,602 00,Brno,CZ,CZ53027019,CZ0473695268715009659430,,nakup@vresovy-ocel-brno-40048.example,heldout3
+H3V0212,Drosselquell Dichtungstechnik GmbH,GmbH,Luzie-Mitschke-Allee,177,4051,Basel,CH,CHE-163.351.823 MWST,CH3031927318297390499,+41 61 1657400,einkauf@drosselquell-dichtungstechnik-basel-40216.example,heldout3
+H3V0213,Kieselsteg Präzisionsguss SE,SE,Heinzring,102,50667,Köln,DE,DE380680851,DE79485118849339735090,,einkauf@kieselsteg-praezisionsguss-koeln-40043.example,heldout3
+H3V0214,Fliederhain Lagertechnik GmbH,GmbH,Wenzel-Bähr-Allee,60,20095,Hamburg,DE,DE458499295,DE63112815204179136052,+49 40 8913039,einkauf@fliederhain-lagertechnik-hamburg-40291.example,heldout3
+H3V0215,Feldquarz Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Lindnerstr.,16,10115,Berlin,DE,DE531092975,DE07581483857942844509,+49 30 1889319,einkauf@feldquarz-stahlhandel-berlin-40189.example,heldout3
+H3V0216,Auenfels Verpackung GmbH,GmbH,Holstenallee,72,20095,Hamburg,DE,DE451043014,DE34780838908284512377,+49 40 4377316,einkauf@auenfels-verpackung-hamburg-40229.example,heldout3
+H3V0217,Jeřabina Obaly s.r.o.,s.r.o.,U Dálnice,63,702 00,Ostrava,CZ,CZ22023852,CZ8372948246065889486781,+420 596 241346,nakup@jerabina-obaly-ostrava-40061.example,heldout3
+H3V0218,Cormorantfield Fasteners Corp.,Corp.,Theresa Valleys,130,48226,Detroit,US,42-0803986,,+1 313 1748398,purchasing@cormorantfield-fasteners-detroit-40174.example,heldout3
+H3V0219,Birkenstrom Lagertechnik GmbH,GmbH,Lindnerstr.,9,10115,Berlin,DE,DE901193093,DE63353275321969040763,+49 30 7342096,einkauf@birkenstrom-lagertechnik-berlin-40177.example,heldout3
+H3V0220,Erlenwerk Normteile AG,AG,Kruschwitzweg,180,3001,Bern,CH,CHE-399.218.882 MWST,CH7721045368880171934,+41 31 4841145,einkauf@erlenwerk-normteile-bern-40344.example,heldout3
+H3V0221,Pumpen Birkenhafen GmbH,GmbH,Krebsallee,118,70173,Stuttgart,DE,DE401442299,DE35912044713136959974,,einkauf@birkenhafen-pumpen-stuttgart-40003.example,heldout3
+H3V0222,Lärchenhof Schrauben GmbH,GmbH,Roggestraße,68,80331,München,DE,DE165179161,DE64282032776577112702,+49 89 6311036,einkauf@laerchenhof-schrauben-muenchen-40041.example,heldout3
+H3V0223,Leśnica Napędy Sp.j.,Sp.j.,Kaliska,3,00-001,Warszawa,PL,PL6246853769,PL15964145940725191567495234,+48 22 3412173,zakupy@lesnica-napedy-warszawa-40171.example,heldout3
+H3V0224,Heidebogen Antriebstechnik SE,SE,Bolanderplatz,24,50667,Köln,DE,DE944081400,DE98117752668875844471,+49 221 6598418,einkauf@heidebogen-antriebstechnik-koeln-40273.example,heldout3
+H3V0225,Normteile Lerchenfels GmbH & Co. KG,GmbH & Co. KG,Roggestr.,89,20095,Hamburg,DE,DE519609917,DE78987443682856624452,,einkauf@lerchenfels-normteile-hamburg-40046.example,heldout3
+H3V0226,Fernford Electric Motors,,Sierra Spurs,44,48226,Detroit,US,,,,,heldout3
+H3V0227,Lindenquarz Kunststofftechnik KG,KG,Judith-Mülichen-Straße,91,80331,München,DE,DE782400800,DE04684421579853287627,+49 89 9798400,einkauf@lindenquarz-kunststofftechnik-muenchen-40077.example,heldout3
+H3V0228,Waldkiesel Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Schmidtallee,73,01067,Dresden,DE,DE810803750,DE23929853799834352453,+49 351 3553764,einkauf@waldkiesel-antriebstechnik-dresden-40090.example,heldout3
+H3V0229,Stříbrník Těsnění s.r.o.,s.r.o.,Bazovského,163,301 00,Plzeň,CZ,CZ65467001,CZ2995666651206113759211,+420 377 788256,nakup@stribrnik-tesneni-plzen-40365.example,heldout3
+H3V0230,Nordföhre Gießerei AG,AG,Herrmannallee,149,20095,Hamburg,DE,DE395809440,DE27992345487826006112,+49 40 7359318,einkauf@nordfoehre-giesserei-hamburg-40341.example,heldout3
+H3V0231,Tannenquell Verpackung SE,SE,Edgar-Textor-Ring,52,89073,Ulm,DE,DE741941639,DE66907267965907565347,+49 731 2974587,einkauf@tannenquell-verpackung-ulm-40027.example,heldout3
+H3V0232,Lerchenfels Kunststofftechnik AG,AG,Täscheplatz,103,90402,Nürnberg,DE,DE224295685,DE28120586704369939666,+49 911 9265005,einkauf@lerchenfels-kunststofftechnik-nuernberg-40388.example,heldout3
+H3V0233,Aironara Guarnizioni S.p.A.,S.p.A.,Borgo Caccioppoli,124,35121,Padova,IT,IT25187181000,IT68A6561373870607049168392,+39 049 5828732,acquisti@aironara-guarnizioni-padova-40230.example,heldout3
+H3V0234,Strumyk Stal Sp.j.,Sp.j.,Lwowska,68,31-001,Kraków,PL,PL7780786125,PL26081662280973700365910105,+48 12 2038368,zakupy@strumyk-stal-krakow-40359.example,heldout3
+H3V0235,Föhrenblick Verpackung KG,KG,Wilmsallee,140,89073,Ulm,DE,DE767894791,DE08257441521690000482,+49 731 3614342,einkauf@foehrenblick-verpackung-ulm-40332.example,heldout3
+H3V0236,Silverfen Seals Inc.,Inc.,Emily Hills,20,10001,New York,US,69-2945931,,+1 212 4393055,purchasing@silverfen-seals-new-york-40396.example,heldout3
+H3V0237,Feldquarz Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Denis-Seifert-Straße,144,10115,Berlin,DE,DE205833973,DE18307706744041650948,,einkauf@feldquarz-kunststofftechnik-berlin-40019.example,heldout3
+H3V0238,Kamenný Obaly a.s.,a.s.,Dělostřelecká,89,301 00,Plzeň,CZ,CZ16098811,CZ2148344584613866765348,+420 377 020169,nakup@kamenny-obaly-plzen-40015.example,heldout3
+H3V0239,Hainbrücke Dichtungstechnik AG,AG,Binnerstr.,180,9000,St. Gallen,CH,CHE-344.120.843 MWST,CH4533195433823527743,+41 71 8173240,einkauf@hainbruecke-dichtungstechnik-st-gallen-40334.example,heldout3
+H3V0240,Hirschquell Dichtungstechnik GmbH,GmbH,Nadin-Wieloch-Weg,14,90402,Nürnberg,DE,DE890806278,DE11466584366586294591,+49 911 1630966,einkauf@hirschquell-dichtungstechnik-nuernberg-40117.example,heldout3
+H3V0241,Tannenquell Verpackung SE,SE,Edgar-Textor-Ring,52,89073,Ulm,DE,DE741941639,DE66907267965907565347,+49 731 4965268,einkauf@tannenquell-verpackung-ulm-40027.example,heldout3
+H3V0242,Windbruch Dichtungstechnik SE,SE,Krebsallee,12,75172,Pforzheim,DE,DE976692893,DE96211971563591717084,+49 7231 9318027,einkauf@windbruch-dichtungstechnik-pforzheim-40261.example,heldout3
+H3V0243,Birkenhafen Pumpenbau AG,AG,Kallertweg,49,72764,Reutlingen,DE,DE932058797,DE83143307016755259953,,einkauf@birkenhafen-pumpenbau-reutlingen-40001.example,heldout3
+H3V0244,Lesina Těsnění a.s.,a.s.,U Nového Dvora,118,110 00,Praha,CZ,CZ68950314,CZ5295967971129656086321,+420 2 06368977,nakup@lesina-tesneni-praha-40215.example,heldout3
+H3V0245,Vrbový Ocel s.r.o.,s.r.o.,Na Viničních Horách,36,301 00,Plzeň,CZ,CZ84400986,CZ2709548631027962572947,+420 377 050696,nakup@vrbovy-ocel-plzen-40217.example,heldout3
+H3V0246,Lerchenfels Antriebstechnik GmbH,GmbH,Wendestraße,112,50667,Köln,DE,DE405175478,DE36669620789793780439,+49 221 7180238,einkauf@lerchenfels-antriebstechnik-koeln-40092.example,heldout3
+H3V0247,Zinnquell Präzisionsguss KG,KG,Ullrich-Liebelt-Allee,151,72764,Reutlingen,DE,DE310021147,DE12817372248196449614,+49 7121 6721972,einkauf@zinnquell-praezisionsguss-reutlingen-40030.example,heldout3
+H3V0248,Moorbogen Normteile SE,SE,Wendestraße,135,28195,Bremen,DE,DE740019806,DE75345196642866406391,,einkauf@moorbogen-normteile-bremen-40013.example,heldout3
+H3V0249,Wiesenquarz Lagertechnik GmbH,GmbH,Huhnallee,95,3001,Bern,CH,CHE-554.277.508 MWST,CH1779274390913880935,+41 31 4841145,einkauf@wiesenquarz-lagertechnik-bern-40362.example,heldout3
+H3V0250,Otterhain Verpackung SE,SE,Eckbauerstr.,40,04109,Leipzig,DE,DE359118062,DE07028620960077231430,+49 341 7756051,einkauf@otterhain-verpackung-leipzig-40034.example,heldout3
+H3V0251,Stahlhandel Birkenstrom SE,SE,Junckenstr.,95,01067,Dresden,DE,DE774322941,DE04242162685587060593,,einkauf@birkenstrom-stahlhandel-dresden-40049.example,heldout3
+H3V0252,Habichtstal Normteile SE,SE,Nuray-Misicher-Platz,95,75172,Pforzheim,DE,DE513730038,DE86895578479476785912,+49 7231 1530751,einkauf@habichtstal-normteile-pforzheim-40149.example,heldout3
+H3V0253,Hirschquell Kunststofftechnik AG,AG,Holstenallee,120,90402,Nürnberg,DE,DE904981721,DE60870603424125310759,+49 911 2969814,einkauf@hirschquell-kunststofftechnik-nuernberg-40233.example,heldout3
+H3V0254,Föhrenblick Gießerei,,Vittorio-Thies-Ring,59,28195,Bremen,DE,,,,,heldout3
+H3V0255,Waldkiesel Kunststofftechnik AG,AG,Gerhild-Stroh-Gasse,56,1010,Wien,AT,ATU15793489,AT283502262801683190,+43 1 9288761,einkauf@waldkiesel-kunststofftechnik-wien-40349.example,heldout3
+H3V0256,Lärchenhof Lagertechnik AG,AG,Ulla-Hentschel-Platz,145,10115,Berlin,DE,DE892491749,DE88119626624268204490,+49 30 2344739,einkauf@laerchenhof-lagertechnik-berlin-40372.example,heldout3
+H3V0257,Otterhain Lagertechnik KG,KG,Magda-Textor-Weg,94,10115,Berlin,DE,DE282600970,DE75976896628128117309,+49 30 1095816,einkauf@otterhain-lagertechnik-berlin-40151.example,heldout3
+H3V0258,Drosselquell Kunststofftechnik GmbH,GmbH,Nuray-Misicher-Platz,106,75172,Pforzheim,DE,DE939715238,DE30224358003566695399,+49 7231 8095213,einkauf@drosselquell-kunststofftechnik-pforzheim-40222.example,heldout3
+H3V0259,Tannenquell Kunststofftechnik KG,KG,Schmidtallee,108,04109,Leipzig,DE,DE103939102,DE15507809869680630093,+49 341 7929078,einkauf@tannenquell-kunststofftechnik-leipzig-40023.example,heldout3
+H3V0260,Weidenfels Dichtungstechnik KG,KG,Weitzelplatz,160,28195,Bremen,DE,DE619136294,DE19510676646839892995,+49 421 6427429,einkauf@weidenfels-dichtungstechnik-bremen-40343.example,heldout3
+H3V0261,Föhrenblick Dichtungstechnik SE,SE,Nuray-Misicher-Platz,15,28195,Bremen,DE,DE592196288,DE49358456671831642523,+49 421 6718976,einkauf@foehrenblick-dichtungstechnik-bremen-40254.example,heldout3
+H3V0262,Silverfen Electric Motors Corp.,Corp.,Amy Village,156,10001,New York,US,11-8856575,,+1 212 6243819,purchasing@silverfen-electric-motors-new-york-40010.example,heldout3
+H3V0263,Kieselsteg Zerspanung GmbH & Co. KG,GmbH & Co. KG,Frederik-Flantz-Platz,119,01067,Dresden,DE,DE985460301,DE06878735257232082811,+49 351 6722133,einkauf@kieselsteg-zerspanung-dresden-40245.example,heldout3
+H3V0264,Finkenhorst Zerspanung SE,SE,Wilhelm-Staude-Gasse,154,10115,Berlin,DE,DE803806790,DE05096053191144157127,+49 30 7365293,einkauf@finkenhorst-zerspanung-berlin-40039.example,heldout3
+H3V0265,Habichtstal Zerspanung GmbH & Co. KG,GmbH & Co. KG,Ullrich-Liebelt-Allee,3,90402,Nürnberg,DE,DE308263361,DE43848919874797490082,+49 911 8565994,einkauf@habichtstal-zerspanung-nuernberg-40315.example,heldout3
+H3V0266,Pramínek Těsnění a.s.,a.s.,Plynárenská,165,602 00,Brno,CZ,CZ49469037,CZ2576750704020801515021,+420 545 994026,nakup@praminek-tesneni-brno-40036.example,heldout3
+H3V0267,Lindenquarz Gießerei GmbH & Co. KG,GmbH & Co. KG,Ullrich-Liebelt-Allee,131,89073,Ulm,DE,DE371087908,DE14458643880926791904,+49 731 9320984,einkauf@lindenquarz-giesserei-ulm-40319.example,heldout3
+H3V0268,Olšový Slévárna a.s.,a.s.,Jirčanská,89,110 00,Praha,CZ,CZ17830753,CZ7006478548050762341179,+420 2 06368977,nakup@olsovy-slevarna-praha-40042.example,heldout3
+H3V0269,Birkenstrom Schrauben AG,AG,Wilmsallee,94,8010,Graz,AT,ATU38965839,AT261777806513421002,+43 316 9816285,einkauf@birkenstrom-schrauben-graz-40384.example,heldout3
+H3V0270,Leszczyna Odlewnia,,Armii Krajowej,64,50-001,Wrocław,PL,,,+48 71 8449534,,heldout3
+H3V0271,Falkenried Kunststofftechnik KG,KG,Roggestraße,26,28195,Bremen,DE,DE825660199,DE93383460155963137376,+49 421 1941769,einkauf@falkenried-kunststofftechnik-bremen-40078.example,heldout3
+H3V0272,Jeřabina Těsnění a.s.,a.s.,Pelclova,153,702 00,Ostrava,CZ,CZ17460182,CZ9722604635422424998131,+420 596 241346,nakup@jerabina-tesneni-ostrava-40170.example,heldout3
+H3V0273,Nordföhre Zerspanung GmbH & Co. KG,GmbH & Co. KG,Wilmsallee,162,10115,Berlin,DE,DE708315468,DE94381193229503164485,+49 30 5447699,einkauf@nordfoehre-zerspanung-berlin-40269.example,heldout3
+H3V0274,Wrzosowy Napędy S.A.,S.A.,Hutnicza,179,31-001,Kraków,PL,PL9388815941,PL68337777837469824912226135,+48 12 7524492,zakupy@wrzosowy-napedy-krakow-40169.example,heldout3
+H3V0275,Haselquarz Antriebstechnik AG,AG,Herrmannallee,19,89073,Ulm,DE,DE525798804,DE94932357334895246249,+49 731 8061928,einkauf@haselquarz-antriebstechnik-ulm-40378.example,heldout3
+H3V0276,Kiefernfels Dichtungstechnik GmbH & Co. KG,GmbH & Co. KG,Ulla-Hentschel-Platz,74,89073,Ulm,DE,DE235913196,DE60715956264349833752,+49 731 8629977,einkauf@kiefernfels-dichtungstechnik-ulm-40382.example,heldout3
+H3V0277,Weidenfels Stahlhandel SE,SE,Magda-Textor-Weg,163,20095,Hamburg,DE,DE361096214,DE61346824293438260686,+49 40 7917603,einkauf@weidenfels-stahlhandel-hamburg-40322.example,heldout3
+H3V0278,Silverfen Steel Ltd.,Ltd.,Victoria Street,129,M1 1AD,Manchester,GB,GB819894138,GB65TEST86128804006584,+44 161 8642710,purchasing@silverfen-steel-manchester-40358.example,heldout3
+H3V0279,Nordföhre Elektromotoren GmbH,GmbH,Irmela-Textor-Straße,5,01067,Dresden,DE,DE258011514,DE77631325478362231910,+49 351 7591048,einkauf@nordfoehre-elektromotoren-dresden-40099.example,heldout3
+H3V0280,Falkenried Antriebstechnik KG,KG,Urszula-Killer-Platz,177,01067,Dresden,DE,DE992999291,DE37351655017027791023,+49 351 5054208,einkauf@falkenried-antriebstechnik-dresden-40053.example,heldout3
+H3V0281,Waldkiesel Gießerei AG,AG,Huhnallee,113,8001,Zürich,CH,CHE-566.491.584 MWST,CH7080620328686590058,+41 44 2873500,einkauf@waldkiesel-giesserei-zuerich-40210.example,heldout3
+H3V0282,Nordföhre SStahlhandel AG,AG,Geiselstr.,25,9000,St. Gallen,CH,,,,,heldout3
+H3V0283,Zinnquell Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Junckenstr.,161,72764,Reutlingen,DE,DE727052420,DE43033951149556713357,+49 7121 2543705,einkauf@zinnquell-antriebstechnik-reutlingen-40289.example,heldout3
+H3V0284,Graniptfad Elektromotoren GmbH,GmbH,Carlo-Liebelt-Straße,47,80331,München,DE,,,,,heldout3
+H3V0285,Steinwiese Lagertechnik G.m.b.H.,G.m.b.H.,Simone-Eberhardt-Str.,120,89073,Ulm,DE,DE733460273,DE70671900156421028675,,einkauf@steinwiese-lagertechnik-ulm-40005.example,heldout3
+H3V0286,Ruczaj Odlewnia Sp. z o.o.,Sp. z o.o.,Wybickiego,173,00-001,Warszawa,PL,PL7310469404,PL02603878251528254112709548,+48 22 2099724,zakupy@ruczaj-odlewnia-warszawa-40112.example,heldout3
+H3V0287,Kranichfurt Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Weitzelplatz,71,04109,Leipzig,DE,DE337614126,DE97494836191555528082,+49 341 2363746,einkauf@kranichfurt-praezisionsguss-leipzig-40206.example,heldout3
+H3V0288,Otterhain Zerspanung AG,AG,Leyla-Löffler-Platz,46,50667,Köln,DE,DE402005881,DE10354205876160063083,+49 221 8424771,einkauf@otterhain-zerspanung-koeln-40276.example,heldout3
+H3V0289,Słowik Opakowania Sp.j.,Sp.j.,Szafirowa,95,31-001,Kraków,PL,PL2013477461,PL65610637786551911164574421,+48 12 2012440,zakupy@slowik-opakowania-krakow-40045.example,heldout3
+H3V0290,Fliederhain Normteile GmbH,GmbH,Täscheplatz,9,50667,Köln,DE,DE463763072,DE95092166837145373650,+49 221 4819030,einkauf@fliederhain-normteile-koeln-40316.example,heldout3
+H3V0291,Modřín Slévárna s.r.o.,s.r.o.,Branišovská,62,301 00,Plzeň,CZ,CZ25270389,CZ2108715335152286596953,+420 377 020169,nakup@modrin-slevarna-plzen-40103.example,heldout3
+H3V0292,Kamienny Napędy S.A.,S.A.,Plażowa,110,00-001,Warszawa,PL,PL2630092559,PL41026781916452060532714194,+48 22 4361972,zakupy@kamienny-napedy-warszawa-40357.example,heldout3
+H3V0293,Ashbrook Packaging PLC,PLC,Church Lane,77,M1 1AD,Manchester,GB,GB319217940,GB43TEST49422801889181,+44 161 2903736,purchasing@ashbrook-packaging-manchester-40201.example,heldout3
+H3V0294,Auenfels Kunststofftechnik SE,SE,Täscheplatz,33,90402,Nürnberg,DE,DE344099168,DE71197219114547375197,+49 911 3004565,einkauf@auenfels-kunststofftechnik-nuernberg-40242.example,heldout3
+H3V0295,Heronbank Steel PLC,PLC,Park Avenue,1,S1 2HH,Sheffield,GB,GB895440570,GB58TEST64722767620277,+44 114 4315787,purchasing@heronbank-steel-sheffield-40109.example,heldout3
+H3V0296,Feldquarz Zerspanung SE,SE,Lidwina-Siering-Gasse,136,72764,Reutlingen,DE,DE427264939,DE15754832583897386274,+49 7121 6247706,einkauf@feldquarz-zerspanung-reutlingen-40161.example,heldout3
+H3V0297,Fichtnbogen Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Uli-Junken-Ring,29,28195,Bremen,DE,,,,,heldout3
+H3V0298,Słowik Opakowania Sp.j.,Sp.j.,Szafirowa,95,31-001,Kraków,PL,PL2013477461,PL65610637786551911164574421,+48 12 0200664,zakupy@slowik-opakowania-krakow-40045.example,heldout3
+H3V0299,Finkenhorst Elektromotoren AG,AG,Irmela-Textor-Straße,80,4051,Basel,CH,CHE-841.258.467 MWST,CH2240978616397697769,+41 61 1657400,einkauf@finkenhorst-elektromotoren-basel-40067.example,heldout3
+H3V0300,Habichtstal Lagertechnik GmbH,GmbH,Mansgasse,153,70173,Stuttgart,DE,DE878673972,DE19047901992309512179,+49 711 0487602,einkauf@habichtstal-lagertechnik-stuttgart-40294.example,heldout3
+H3V0301,Heronbank Packaging LLC,LLC,Rachel Fords,12,48226,Detroit,US,54-4225255,,+1 313 7301955,purchasing@heronbank-packaging-detroit-40064.example,heldout3
+H3V0302,Erlenwerk Kunststofftechnik Gesellschaft mit beschränkter Haftung,Gesellschaft mit beschränkter Haftung,Irmela-Textor-Str.,115,04109,Leipzig,DE,DE941240657,DE41055557911628743730,,einkauf@erlenwerk-kunststofftechnik-leipzig-40011.example,heldout3
+H3V0303,Fliederhain Zerspanung GmbH & Co. KG,GmbH & Co. KG,Schmidtallee,135,20095,Hamburg,DE,DE960877318,DE93724911157084563332,+49 40 2874542,einkauf@fliederhain-zerspanung-hamburg-40198.example,heldout3
+H3V0304,Birkenstrom Zerspanung GmbH,GmbH,Niemeiergasse,130,28195,Bremen,DE,DE490178333,DE87501115328520491317,+49 421 9823026,einkauf@birkenstrom-zerspanung-bremen-40330.example,heldout3
+H3V0305,Falkenried Präzisionsguss SE,SE,Denis-Seifert-Straße,9,75172,Pforzheim,DE,DE519467547,DE53891603108466949737,+49 7231 4027772,einkauf@falkenried-praezisionsguss-pforzheim-40178.example,heldout3
+H3V0306,Roverchiara Acciai S.r.l.,S.r.l.,Piazza Caironi,26,35121,Padova,IT,IT37825561006,IT17A5337911726317758831722,+39 049 8688239,acquisti@roverchiara-acciai-padova-40175.example,heldout3
+H3V0307,Kieselsteg Gießerei KG,KG,Frederik-Flantz-Platz,130,10115,Berlin,DE,DE649170403,DE16334152108143759874,+49 30 4947782,einkauf@kieselsteg-giesserei-berlin-40069.example,heldout3
+H3V0308,Quellensteg Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Nadin-Wieloch-Weg,145,72764,Reutlingen,DE,DE321897109,DE03644142592402186217,+49 7121 4409248,einkauf@quellensteg-praezisionsguss-reutlingen-40116.example,heldout3
+H3V0309,Elderbridge Packaging PLC,PLC,Station Road,7,B1 1BB,Birmingham,GB,GB036100274,GB14TEST24064959892457,+44 121 8763494,purchasing@elderbridge-packaging-birmingham-40288.example,heldout3
+H3V0310,Leszczyna Odlewnia Sp. z o.o.,Sp. z o.o.,Armii Krajowej,64,50-001,Wrocław,PL,PL9665858106,PL72281241489523787655033261,+48 71 8618203,zakupy@leszczyna-odlewnia-wroclaw-40054.example,heldout3
+H3V0311,Drosselquell Zerspanung GmbH,GmbH,Cord-Scheel-Allee,5,72764,Reutlingen,DE,DE631201315,DE39182271596475029022,+49 7121 5292080,einkauf@drosselquell-zerspanung-reutlingen-40258.example,heldout3
+H3V0312,Brzozowy Stal Sp.j.,Sp.j.,Kaliska,10,00-001,Warszawa,PL,PL5684053525,PL57649714139180643964335605,+48 22 1995491,zakupy@brzozowy-stal-warszawa-40391.example,heldout3
+H3V0313,Zinnquell Normteile GmbH,GmbH,Wilhelm-Staude-Gasse,70,89073,Ulm,DE,DE495289095,DE05347868085937104153,+49 731 8070847,einkauf@zinnquell-normteile-ulm-40012.example,heldout3
+H3V0314,Lindenquarz Normteile KG,KG,Roggestraße,25,04109,Leipzig,DE,DE848199940,DE80230564216752364175,+49 341 5401578,einkauf@lindenquarz-normteile-leipzig-40093.example,heldout3
+H3V0315,Nordföhre Schrauben SE,SE,Lidwina-Siering-Gasse,29,90402,Nürnberg,DE,DE871725973,DE90751766695837548355,+49 911 9712885,einkauf@nordfoehre-schrauben-nuernberg-40133.example,heldout3
+H3V0316,Wierzbowy Napędy S.A.,S.A.,Widokowa,36,00-001,Warszawa,PL,PL1198836723,PL26619913578795326743501853,+48 22 2099724,zakupy@wierzbowy-napedy-warszawa-40158.example,heldout3
+H3V0317,Kiefernfels Verpackung KG,KG,Denis-Seifert-Straße,150,72764,Reutlingen,DE,DE998664795,DE82032220374426214520,+49 7121 4669779,einkauf@kiefernfels-verpackung-reutlingen-40271.example,heldout3
+H3V0318,Feldquarz Antriebstechnik KG,KG,Schomberplatz,91,70173,Stuttgart,DE,DE399582701,DE83347854440282782050,+49 711 5525764,einkauf@feldquarz-antriebstechnik-stuttgart-40088.example,heldout3
+H3V0319,PRAMÍNEK TĚSNĚNÍ A.S.,a.s.,Plynárenská,165,602 00,Brno,CZ,CZ49469037,CZ2576750704020801515021,+420 545 756351,nakup@praminek-tesneni-brno-40036.example,heldout3
+H3V0320,Feldquarz Dichtungstechnik AG,AG,Cord-Scheel-Allee,99,20095,Hamburg,DE,DE773271402,DE20455221706407391901,+49 40 5395188,einkauf@feldquarz-dichtungstechnik-hamburg-40221.example,heldout3
+H3V0321,Waldkiesel Schrauben KG,KG,Huhnallee,19,01067,Dresden,DE,DE759658567,DE84018812185049174862,+49 351 9966946,einkauf@waldkiesel-schrauben-dresden-40387.example,heldout3
+H3V0322,Granitpfad Zerspanung SE,SE,Frederik-Flantz-Platz,47,10115,Berlin,DE,DE452966833,DE11195924800088448041,+49 30 6756637,einkauf@granitpfad-zerspanung-berlin-40283.example,heldout3
+H3V0323,Fichtenbogen Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Uli-Junken-Ring,29,28195,Bremen,DE,DE267289421,DE86330094195952840004,+49 421 3140560,einkauf@fichtenbogen-stahlhandel-bremen-40051.example,heldout3
+H3V0324,Heidebogen Präzisionsguss KG,KG,Niemeiergasse,90,89073,Ulm,DE,DE184667040,DE15208723676815242880,+49 731 4004066,einkauf@heidebogen-praezisionsguss-ulm-40219.example,heldout3
+H3V0325,Lerchenfels Gießerei GmbH & Co. KG,GmbH & Co. KG,Vittorio-Thies-Ring,14,75172,Pforzheim,DE,DE143174895,DE65891661714033067327,+49 7231 6991980,einkauf@lerchenfels-giesserei-pforzheim-40331.example,heldout3
+H3V0326,Cloverbank Seals LLC,LLC,Stewart Terrace,46,10001,New York,US,30-4100715,,+1 212 6243819,purchasing@cloverbank-seals-new-york-40143.example,heldout3
+H3V0327,Ruczaj Elementy Złączne S.A.,S.A.,Sienkiewicza,7,50-001,Wrocław,PL,PL4655384035,PL65068405318176944568648842,+48 71 8393391,zakupy@ruczaj-elementy-zlaczne-wroclaw-40179.example,heldout3
+H3V0328,Roverchiara Guarnizioni,,Borgo Tina,65,35121,Padova,IT,,,,,heldout3
+H3V0329,Hainbrücke Lagertechnik GmbH,GmbH,Schmidtallee,140,5020,Salzburg,AT,ATU62777392,AT164821699730688711,+43 662 5302055,einkauf@hainbruecke-lagertechnik-salzburg-40052.example,heldout3
+H3V0330,Weidenfels Elektromotoren KG,KG,Wendestr.,122,10115,Berlin,DE,DE384345002,DE90903798351908353269,+49 30 8209389,einkauf@weidenfels-elektromotoren-berlin-40022.example,heldout3
+H3V0331,Moorbogen Elektromotoren GmbH & Co. KG,GmbH & Co. KG,Luzie-Mitschke-Allee,35,90402,Nürnberg,DE,DE911776952,DE49584446428015867138,+49 911 8664058,einkauf@moorbogen-elektromotoren-nuernberg-40074.example,heldout3
+H3V0332,Fichtenbogen Normteile,,Binnerstr.,138,10115,Berlin,DE,,,+49 30 0625639,,heldout3
+H3V0333,Birkenstrom Dichtungstechnik KG,KG,Kuhlplatz,53,20095,Hamburg,DE,DE922623711,DE72291985642245835884,+49 40 0705751,einkauf@birkenstrom-dichtungstechnik-hamburg-40165.example,heldout3
+H3V0334,Cormorantfield Packaging Ltd.,Ltd.,Bridge Street,149,LS1 1UR,Leeds,GB,GB249334138,GB54TEST90544368195591,+44 113 4526523,purchasing@cormorantfield-packaging-leeds-40126.example,heldout3
+H3V0335,Reiherfeld Zerspanung KG,KG,Mansgasse,44,28195,Bremen,DE,DE197993967,DE47382552649451043959,+49 421 5225690,einkauf@reiherfeld-zerspanung-bremen-40397.example,heldout3
+H3V0336,Habichtstal Schrauben KG,KG,Wendestraße,7,75172,Pforzheim,DE,DE746499974,DE66510146581237985613,+49 7231 8646022,einkauf@habichtstal-schrauben-pforzheim-40031.example,heldout3
+H3V0337,Heidebogeen Schrauben GmbH,GmbH,Nadin-Wieloch-Weg,12,01067,Dresden,DE,,,+49 351 1933850,,heldout3
+H3V0338,Nordfoehre Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Neureuthergasse,22,75172,Pforzheim,DE,DE110986520,DE04783953086988485417,,einkauf@nordfoehre-kunststofftechnik-pforzheim-40038.example,heldout3
+H3V0339,Habichtstal Verpackung GmbH,GmbH,Schmidtallee,138,90402,Nürnberg,DE,DE817961281,DE29573848093232003607,+49 911 8664058,einkauf@habichtstal-verpackung-nuernberg-40084.example,heldout3
+H3V0340,Willowcrag Packaging,,Victoria Street,116,B1 1BB,Birmingham,GB,,,,,heldout3
+H3V0341,Moorbogen Antriebstechnik SE,SE,Bolanderplatz,115,72764,Reutlingen,DE,DE975845281,DE96081239287412914789,+49 7121 4677281,einkauf@moorbogen-antriebstechnik-reutlingen-40180.example,heldout3
+H3V0342,Betullara Guarnizioni S.r.l.,S.r.l.,Borgo Vattimo,113,35121,Padova,IT,IT45931861004,IT17A2720038526803482778637,+39 049 6790151,acquisti@betullara-guarnizioni-padova-40262.example,heldout3
+H3V0343,Kiefernfels Zerspanung GmbH & Co. KG,GmbH & Co. KG,Kuhlplatz,116,28195,Bremen,DE,DE326149086,DE67883802482589335747,+49 421 8372668,einkauf@kiefernfels-zerspanung-bremen-40106.example,heldout3
+H3V0344,Windbruch Stahlhandel GmbH,GmbH,Magda-Textor-Weg,66,89073,Ulm,DE,DE490082337,DE14309038357932503196,+49 731 1635885,einkauf@windbruch-stahlhandel-ulm-40017.example,heldout3
+H3V0345,Fliederhain Gießerei AG,AG,Geiselstr.,13,72764,Reutlingen,DE,DE439324002,DE40077127276228502835,+49 7121 5147726,einkauf@fliederhain-giesserei-reutlingen-40208.example,heldout3
+H3V0346,Silberweide Zerspanung SE,SE,Kuhlplatz,17,28195,Bremen,DE,DE825946090,DE29424463622430638476,+49 421 2674391,einkauf@silberweide-zerspanung-bremen-40194.example,heldout3
+H3V0347,Drosselquell Lagertechnik GmbH,GmbH,Holstenallee,170,10115,Berlin,DE,DE292881407,DE91231473705916353248,+49 30 9021430,einkauf@drosselquell-lagertechnik-berlin-40110.example,heldout3
+H3V0348,Weidenfels Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Leyla-Löffler-Platz,154,01067,Dresden,DE,DE543280038,DE40562206418999288843,+49 351 5054208,einkauf@weidenfels-antriebstechnik-dresden-40007.example,heldout3
+H3V0349,WINDBRUCH ANTRIEBSTECHNIK GMBH,GmbH,Leyla-Löffler-Platz,126,28195,Bremen,DE,DE953271606,DE78204114049342931145,+49 421 9963622,einkauf@windbruch-antriebstechnik-bremen-40033.example,heldout3
+H3V0350,Feldquarz Gießerei AG,AG,Wendestraße,158,10115,Berlin,DE,DE979536271,DE27047359462636012789,+49 30 3790098,einkauf@feldquarz-giesserei-berlin-40312.example,heldout3
+H3V0351,Feldquarz Schrauben GmbH,GmbH,Irmela-Textor-Straße,135,4051,Basel,CH,CHE-776.465.806 MWST,CH1687776245678913037,+41 61 1657400,einkauf@feldquarz-schrauben-basel-40209.example,heldout3
+H3V0352,Silberweide Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Cord-Scheel-Allee,120,50667,Köln,DE,DE822035950,DE09785480144734211715,+49 221 5920084,einkauf@silberweide-antriebstechnik-koeln-40264.example,heldout3
+H3V0353,Moorbogen Lagertechnik GmbH & Co. KG,GmbH & Co. KG,Industriestraße,165b,70173,Stuttgart,DE,,,+49 711 3429858,,heldout3
+H3V0354,Cedravia Cuscinetti S.p.A.,S.p.A.,Borgo Serraglio,72,40121,Bologna,IT,IT21179781006,IT43A8884517252793883604178,+39 051 6226397,acquisti@cedravia-cuscinetti-bologna-40327.example,heldout3
+H3V0355,Kiefernfels Lagertechnik GmbH,GmbH,Lindnerstr.,65,9000,St. Gallen,CH,CHE-142.403.713 MWST,CH2859757466142713924,+41 71 1716898,einkauf@kiefernfels-lagertechnik-st-gallen-40202.example,heldout3
+H3V0356,Slévárna Olšový a.s.,a.s.,Jirčanská,89,110 00,Praha,CZ,CZ17830753,CZ7006478548050762341179,,nakup@olsovy-slevarna-praha-40042.example,heldout3
+H3V0357,Windbruch Antriebstechnik GmbH,GmbH,Leyla-Löffler-Platz,126,28195,Bremen,DE,DE953271606,DE78204114049342931145,+49 421 0627196,einkauf@windbruch-antriebstechnik-bremen-40033.example,heldout3
+H3V0358,Silberweide Präzisionsguss KG,KG,Aumannallee,27,75172,Pforzheim,DE,DE458172993,DE12642826112726536944,+49 7231 1328200,einkauf@silberweide-praezisionsguss-pforzheim-40159.example,heldout3
+H3V0359,Moorbogen Lagertechnik GmbH & Co. KG,GmbH & Co. KG,Magda-Textor-Weg,165,70173,Stuttgart,DE,DE995135457,DE12359091120143795025,+49 711 8455486,einkauf@moorbogen-lagertechnik-stuttgart-40057.example,heldout3
+H3V0360,ŻURAWIN OPAKOWANIA SP. Z O.O.,Sp. z o.o.,Norwida,170,50-001,Wrocław,PL,PL2228443912,PL11677297300564188486044443,,zakupy@zurawin-opakowania-wroclaw-40009.example,heldout3
+H3V0361,Wydrowy Opakowania Sp.j.,Sp.j.,Plażowa,61,31-001,Kraków,PL,PL8106736533,PL07090449570335182160272639,+48 12 0200664,zakupy@wydrowy-opakowania-krakow-40072.example,heldout3
+H3V0362,Pinecroft Packaging PLC,PLC,Industrial Road,172,LS1 1UR,Leeds,GB,GB627458584,GB90TEST28421602011704,+44 113 6564737,purchasing@pinecroft-packaging-leeds-40091.example,heldout3
+H3V0363,Heidebogen Schrauben GmbH,GmbH,Nadin-Wieloch-Weg,12,01067,Dresden,DE,DE825127759,DE26665232777815936880,+49 351 1075778,einkauf@heidebogen-schrauben-dresden-40059.example,heldout3
+H3V0364,Wiesenquarz Elektromotoren GmbH,GmbH,Junckenstr.,170,4020,Linz,AT,ATU32518932,AT349456364327787271,+43 732 5785928,einkauf@wiesenquarz-elektromotoren-linz-40082.example,heldout3
+H3V0365,Hirschquell Lagertechnik SE,SE,Gerhild-Stroh-Gasse,57,28195,Bremen,DE,DE584768427,DE73198867120800986260,+49 421 2299619,einkauf@hirschquell-lagertechnik-bremen-40181.example,heldout3
+H3V0366,Fichtenbogen Elektromotoren KG,KG,Huhnallee,117,28195,Bremen,DE,DE338173008,DE13436725462530134619,+49 421 9293701,einkauf@fichtenbogen-elektromotoren-bremen-40183.example,heldout3
+H3V0367,Pramínek Pohony a.s.,a.s.,Kadaňská,94,602 00,Brno,CZ,CZ76233332,CZ7770438664478059625331,+420 545 173428,nakup@praminek-pohony-brno-40234.example,heldout3
+H3V0368,Kieselsteg Normteile KG,KG,Kuhlplatz,75,90402,Nürnberg,DE,DE102736087,DE90734712841732004454,+49 911 8664058,einkauf@kieselsteg-normteile-nuernberg-40089.example,heldout3
+H3V0369,Drosselquell Elektromotoren GmbH,GmbH,Bolanderplatz,87,04109,Leipzig,DE,DE411435591,DE46373657730994869400,+49 341 0131213,einkauf@drosselquell-elektromotoren-leipzig-40063.example,heldout3
+H3V0370,Jastrząb Elementy Złączne Sp. z o.o.,Sp. z o.o.,Makowa,37,60-001,Poznań,PL,PL0897976961,PL89326387919129399104502664,+48 61 4523581,zakupy@jastrzab-elementy-zlaczne-poznan-40360.example,heldout3
+H3V0371,Weidenfels Schrauben SE,SE,Cord-Scheel-Allee,118,80331,München,DE,DE121053289,DE58638083440553357639,+49 89 4966617,einkauf@weidenfels-schrauben-muenchen-40399.example,heldout3
+H3V0372,Hainbrücke Lagertechnik GmbH,GmbH,Schmidtallee,140,5020,Salzburg,AT,ATU62777392,AT164821699730688711,+43 662 3116312,einkauf@hainbruecke-lagertechnik-salzburg-40052.example,heldout3
+H3V0373,Weidenfels Elektromotoren KG,KG,Wendestraße,122,10115,Berlin,DE,DE384345002,DE90903798351908353269,+49 30 9098565,einkauf@weidenfels-elektromotoren-berlin-40022.example,heldout3
+H3V0374,Fichtenbogen Normteile AG,AG,Binnerstr.,138,10115,Berlin,DE,DE492387543,DE73187185253823776801,+49 30 9098565,einkauf@fichtenbogen-normteile-berlin-40037.example,heldout3
+H3V0375,Antriebstechnik Falkenried KG,KG,Urszula-Killer-Platz,177,01067,Dresden,DE,DE992999291,DE37351655017027791023,,einkauf@falkenried-antriebstechnik-dresden-40053.example,heldout3
+H3V0376,Ghiaietto Imballaggi S.r.l.,S.r.l.,Canale Sophia,172,20121,Milano,IT,IT60106461001,IT40A3469367632334012266715,+39 02 7485407,acquisti@ghiaietto-imballaggi-milano-40290.example,heldout3
+H3V0377,Modrzew Stal S.A.,S.A.,Stroma,106,50-001,Wrocław,PL,PL3265088736,PL71292260283437616582885612,,zakupy@modrzew-stal-wroclaw-40047.example,heldout3
+H3V0378,Otterhain Präzisionsguss AG,AG,Junckenstr.,56,4051,Basel,CH,CHE-839.601.037 MWST,CH5558316054796054726,+41 61 4837158,einkauf@otterhain-praezisionsguss-basel-40235.example,heldout3
+H3V0379,Habichtstal Schrauben KG,KG,Wendestraße,7,75172,Pforzheim,DE,DE746499974,DE66510146581237985613,+49 7231 2093145,einkauf@habichtstal-schrauben-pforzheim-40031.example,heldout3
+H3V0380,Stříbrník Ložiska a.s.,a.s.,Pod Kostelem,38,702 00,Ostrava,CZ,CZ14326655,CZ9361608232577647476022,+420 596 010589,nakup@stribrnik-loziska-ostrava-40295.example,heldout3
+H3V0381,Cedarbrook Motion Ltd.,Ltd.,Station Road,124,B1 1BB,Birmingham,GB,GB501329666,GB98TEST72120417791374,+44 121 9777429,purchasing@cedarbrook-motion-birmingham-40100.example,heldout3
+H3V0382,Reiherfeld Elektromotoren AG,AG,Andree-Bien-Platz,158,50667,Köln,DE,DE545917950,DE10364137745992007477,+49 221 5674587,einkauf@reiherfeld-elektromotoren-koeln-40247.example,heldout3
+H3V0383,Fichtenbogen Gießerei GmbH,GmbH,Zoran-Hartmann-Ring,77,5020,Salzburg,AT,ATU51896550,AT155916600289093927,+43 662 3116312,einkauf@fichtenbogen-giesserei-salzburg-40024.example,heldout3
+H3V0384,Kormorán Ocel a.s.,a.s.,Kadaňská,173,702 00,Ostrava,CZ,CZ41759338,CZ0368049879228088431599,+420 596 164216,nakup@kormoran-ocel-ostrava-40212.example,heldout3
+H3V0385,Haselquarz Lagertechnik AG,AG,Wendestraße,164,70173,Stuttgart,DE,DE582191591,DE72893410859945667124,+49 711 8353125,einkauf@haselquarz-lagertechnik-stuttgart-40239.example,heldout3
+H3V0386,Windbruch Kunststofftechnik KG,KG,Binnerstr.,61,10115,Berlin,DE,DE488736746,DE05835865424086642232,+49 30 5573710,einkauf@windbruch-kunststofftechnik-berlin-40114.example,heldout3
+H3V0387,Tannenquell Gießerei AG,AG,Denis-Seifert-Straße,110,50667,Köln,DE,DE985227939,DE55150874273900044442,+49 221 9539855,einkauf@tannenquell-giesserei-koeln-40128.example,heldout3
+H3V0388,Finkenhorst Zerspanung,,Wilhelm-Staude-Gasse,154,10115,Berlin,DE,,,,,heldout3
+H3V0389,Acervalle Viteria S.r.l.,S.r.l.,Contrada Gemma,180,10121,Torino,IT,IT49019721007,IT02A0139836786782426313002,+39 011 3107187,acquisti@acervalle-viteria-torino-40353.example,heldout3
+H3V0390,Waldkiesel Elektromotoren KG,KG,Clara-Bauer-Ring,21,10115,Berlin,DE,DE788909396,DE68525759260748259080,+49 30 3288471,einkauf@waldkiesel-elektromotoren-berlin-40339.example,heldout3
+H3V0391,Pramnek Těsnění a.s.,a.s.,Plynárenská,165,602 00,Brno,CZ,,,,,heldout3
+H3V0392,Moorbogen Lagertechnik GmbH & Co. KG,GmbH & Co. KG,Magda-Textor-Weg,165,70173,Stuttgart,DE,DE995135457,DE12359091120143795025,+49 711 8455486,einkauf@moorbogen-lagertechnik-stuttgart-40057.example,heldout3
+H3V0393,Tannenquell Lagertechnik KG,KG,Reichmannstraße,7,28195,Bremen,DE,DE750134052,DE96493376864870316931,+49 421 9074938,einkauf@tannenquell-lagertechnik-bremen-40111.example,heldout3
+H3V0394,Erlenwerk Stahlhandel AG,AG,Riehlstraße,177,10115,Berlin,DE,DE120856256,DE91190919947444210142,+49 30 5155892,einkauf@erlenwerk-stahlhandel-berlin-40255.example,heldout3
+H3V0395,Moorbogen Stahlhandel AG,AG,Binnerstr.,139,28195,Bremen,DE,DE740330169,DE72428926443785490593,+49 421 0001940,einkauf@moorbogen-stahlhandel-bremen-40137.example,heldout3
+H3V0396,Meadowstone Castings PLC,PLC,Victoria Street,94,LS1 1UR,Leeds,GB,GB103164464,GB79TEST96288405207784,+44 113 2311485,purchasing@meadowstone-castings-leeds-40318.example,heldout3
+H3V0397,Ghiaietto Cuscinetti S.r.l.,S.r.l.,Strada Isabella,114,35121,Padova,IT,IT80798261006,IT43A1442939254881863600215,+39 049 2797286,acquisti@ghiaietto-cuscinetti-padova-40203.example,heldout3
+H3V0398,Wrzosowy Łożyska Sp.j.,Sp.j.,Szafirowa,89,60-001,Poznań,PL,PL2562629922,PL12375631459004316222548034,+48 61 2332183,zakupy@wrzosowy-lozyska-poznan-40168.example,heldout3
+H3V0399,Nordföhre Stahlhandel AG,AG,Geiselstr.,25,9000,St. Gallen,CH,CHE-766.200.877 MWST,CH3169306623729326395,+41 71 1716898,einkauf@nordfoehre-stahlhandel-st-gallen-40021.example,heldout3
+H3V0400,Föhrenblick Antriebstechnik GmbH,GmbH,Neureuthergasse,32,80331,München,DE,DE985646793,DE32206666919208881425,+49 89 6311036,einkauf@foehrenblick-antriebstechnik-muenchen-40062.example,heldout3
+H3V0401,Granitpfad Elektromotoren GmbH,GmbH,Carlo-Liebelt-Straße,47,80331,München,DE,DE878068988,DE57357826284939635039,+49 89 6311036,einkauf@granitpfad-elektromotoren-muenchen-40029.example,heldout3
+H3V0402,Heidebogen Elektromotoren SE,SE,Carlo-Liebelt-Straße,70,70173,Stuttgart,DE,DE236165219,DE15001537704871628019,+49 711 9277438,einkauf@heidebogen-elektromotoren-stuttgart-40274.example,heldout3
+H3V0403,Oakfen Packaging Corp.,Corp.,Wagner Glen,46,48226,Detroit,US,78-0698715,,+1 313 7301955,purchasing@oakfen-packaging-detroit-40135.example,heldout3
+H3V0404,Ashbrook Seals Corp.,Corp.,Dickson Summit,169,02108,Boston,US,32-7996080,,+1 617 9124555,purchasing@ashbrook-seals-boston-40214.example,heldout3
+H3V0405,Steinwiese Lagertechnik GmbH,GmbH,Simone-Eberhardt-Straße,120,89073,Ulm,DE,DE733460273,DE70671900156421028675,+49 731 8070847,einkauf@steinwiese-lagertechnik-ulm-40005.example,heldout3
+H3V0406,Heidebogen Zerspanung KG,KG,Binnerstr.,72,75172,Pforzheim,DE,DE222546309,DE29538826866248302384,+49 7231 8910920,einkauf@heidebogen-zerspanung-pforzheim-40123.example,heldout3
+H3V0407,FICHTENBOGEN STAHLHANDEL GMBH & CO. KG,GmbH & Co. KG,Uli-Junken-Ring,29,28195,Bremen,DE,DE267289421,DE86330094195952840004,+49 421 0699766,einkauf@fichtenbogen-stahlhandel-bremen-40051.example,heldout3
+H3V0408,Olchowy Stal Sp. z o.o.,Sp. z o.o.,Szczęśliwa,35,00-001,Warszawa,PL,PL5707349265,PL26802388597789325644302389,+48 22 9805896,zakupy@olchowy-stal-warszawa-40200.example,heldout3
+H3V0409,Tannenquell Stahlhandel SE,SE,Johan-Kramer-Ring,15,72764,Reutlingen,DE,DE504310730,DE93463657368493371486,+49 7121 9674685,einkauf@tannenquell-stahlhandel-reutlingen-40323.example,heldout3
+H3V0410,Erenwerk Kunststofftechnik GmbH,GmbH,Irmela-Textor-Straße,115,04109,Leipzig,DE,,,+49 341 9490286,,heldout3
+H3V0411,Kranichfurt Zerspanung GmbH,GmbH,Denis-Seifert-Straße,91,89073,Ulm,DE,DE280201738,DE78710585173375837717,+49 731 9081394,einkauf@kranichfurt-zerspanung-ulm-40390.example,heldout3
+H3V0412,Jedlový Pohony s.r.o.,s.r.o.,Nad Libří,127,602 00,Brno,CZ,CZ76904326,CZ5774122142166577894495,+420 545 861776,nakup@jedlovy-pohony-brno-40238.example,heldout3
+H3V0413,Reiherfeld Lagertechnik SE,SE,Clara-Bauer-Ring,110,01067,Dresden,DE,DE227767451,DE31887208370259114696,+49 351 2523934,einkauf@reiherfeld-lagertechnik-dresden-40246.example,heldout3
+H3V0414,Weidenfels Verpackung SE,SE,Binnerstr.,177,80331,München,DE,DE643894042,DE71560457922655075141,+49 89 1733228,einkauf@weidenfels-verpackung-muenchen-40113.example,heldout3
+H3V0415,Fichtenbogen Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Uli-Junken-Ring,29,28195,Bremen,DE,DE267289421,DE86330094195952840004,+49 421 3140560,einkauf@fichtenbogen-stahlhandel-bremen-40051.example,heldout3
+H3V0416,Słowik Opakwania Sp.j.,Sp.j.,Szafirowa,95,31-001,Kraków,PL,,,,,heldout3
+H3V0417,Erlenwerk Kunststofftechnik GmbH,GmbH,Irmela-Textor-Straße,115,04109,Leipzig,DE,DE941240657,DE41055557911628743730,+49 341 3975862,einkauf@erlenwerk-kunststofftechnik-leipzig-40011.example,heldout3
+H3V0418,Meadowstone Bearings PLC,PLC,Industrial Road,128,M1 1AD,Manchester,GB,GB862014831,GB65TEST23666234599890,+44 161 2903736,purchasing@meadowstone-bearings-manchester-40244.example,heldout3
+H3V0419,Hainbrücke Gießerei SE,SE,Herrmannallee,133,72764,Reutlingen,DE,DE162542579,DE20076624907407204850,+49 7121 0702445,einkauf@hainbruecke-giesserei-reutlingen-40223.example,heldout3
+H3V0420,Windbruch Verpackung AG,AG,Johan-Kramer-Ring,104,20095,Hamburg,DE,DE771768888,DE27355455218951235062,+49 40 0263644,einkauf@windbruch-verpackung-hamburg-40163.example,heldout3
+H3V0421,Silberweide Lagertechnik AG,AG,Niemeiergasse,58,01067,Dresden,DE,DE620197349,DE43825348939649093586,+49 351 4189518,einkauf@silberweide-lagertechnik-dresden-40081.example,heldout3
+H3V0422,Granitpfad Elektromotoren GmbH,GmbH,Carlo-Liebelt-Straße,47,80331,München,DE,DE878068988,DE57357826284939635039,+49 89 9126334,einkauf@granitpfad-elektromotoren-muenchen-40029.example,heldout3
+H3V0423,Lärchenhof Dichtungstechnik GmbH,GmbH,Leyla-Löffler-Platz,152,4051,Basel,CH,CHE-056.992.656 MWST,CH7953450897467870873,+41 61 9601151,einkauf@laerchenhof-dichtungstechnik-basel-40272.example,heldout3
+H3V0424,Falkenried Dichtungstechnik KG,KG,Weitzelplatz,13,75172,Pforzheim,DE,DE466431825,DE65263491725219796024,+49 7231 6824758,einkauf@falkenried-dichtungstechnik-pforzheim-40192.example,heldout3
+H3V0425,Hirschquell Elektromotoren GmbH & Co. KG,GmbH & Co. KG,Holstenallee,99,72764,Reutlingen,DE,DE160555203,DE26153557085180420579,+49 7121 4520861,einkauf@hirschquell-elektromotoren-reutlingen-40335.example,heldout3
+H3V0426,Jodłowy Napędy Sp. z o.o.,Sp. z o.o.,Krańcowa,4,50-001,Wrocław,PL,PL0531439237,PL10939068427294629859427050,+48 71 5335363,zakupy@jodlowy-napedy-wroclaw-40153.example,heldout3
+H3V0427,Elderbridge Steel LLC,LLC,Tanya Prairie,46,02108,Boston,US,89-3883211,,+1 617 9124555,purchasing@elderbridge-steel-boston-40282.example,heldout3
+H3V0428,Granitpfad Dichtungstechnik SE,SE,Louise-Rosemann-Gasse,111,80331,München,DE,DE349732158,DE32798620292352596125,+49 89 9796571,einkauf@granitpfad-dichtungstechnik-muenchen-40188.example,heldout3
+H3V0429,Frassineto Viteria S.p.A.,S.p.A.,Stretto Coriolano,3,10121,Torino,IT,IT46097621000,IT67A8095131504567842455116,+39 011 4959589,acquisti@frassineto-viteria-torino-40302.example,heldout3
+H3V0430,Lagertechnik Steinwiese GmbH,GmbH,Simone-Eberhardt-Str.,120,89073,Ulm,DE,DE733460273,DE70671900156421028675,+49 731 3327296,einkauf@steinwiese-lagertechnik-ulm-40005.example,heldout3
+H3V0431,HabichtstalSchrauben KG,KG,Wendestraße,7,75172,Pforzheim,DE,,,+49 7231 8646022,,heldout3
+H3V0432,Leszczyna Odelwnia Sp. z o.o.,Sp. z o.o.,Armii Krajowej,64,50-001,Wrocław,PL,,,,,heldout3
+H3V0433,Hainbrücke Antriebstechnik GmbH,GmbH,Vittorio-Thies-Ring,105,72764,Reutlingen,DE,DE940488245,DE62157180851652130153,+49 7121 8765490,einkauf@hainbruecke-antriebstechnik-reutlingen-40240.example,heldout3
+H3V0434,ZinnquellNormteile GmbH,GmbH,Wilhelm-Staude-Gasse,70,89073,Ulm,DE,,,,,heldout3
+H3V0435,Lerchenfels Verpackung KG,KG,Ullrich-Liebelt-Allee,165,01067,Dresden,DE,DE456237158,DE64036676405850737209,+49 351 4301133,einkauf@lerchenfels-verpackung-dresden-40333.example,heldout3
+H3V0436,Otterhain Normteile GmbH,GmbH,Luzie-Mitschke-Allee,108,5020,Salzburg,AT,ATU74056380,AT506136067219855223,+43 662 3116312,einkauf@otterhain-normteile-salzburg-40142.example,heldout3
+H3V0437,Habichtstal Kunststofftechnik SE,SE,Bohnbachstr.,2,20095,Hamburg,DE,DE423245238,DE58408688019532194510,+49 40 8600415,einkauf@habichtstal-kunststofftechnik-hamburg-40167.example,heldout3
+H3V0438,Sokolik Stal Sp. z o.o.,Sp. z o.o.,Wrocławska,33,50-001,Wrocław,PL,PL6527224427,PL25058873049214281787743797,+48 71 3287144,zakupy@sokolik-stal-wroclaw-40107.example,heldout3
+H3V0439,Habichtstal Stahlhandel AG,AG,Schomberplatz,125,70173,Stuttgart,DE,DE626049228,DE54260742180260074506,+49 711 5954827,einkauf@habichtstal-stahlhandel-stuttgart-40224.example,heldout3
+H3V0440,Reedhaven Bearings Ltd.,Ltd.,Industrial Road,99,B1 1BB,Birmingham,GB,GB360229229,GB13TEST71233352314112,+44 121 3709096,purchasing@reedhaven-bearings-birmingham-40197.example,heldout3
+H3V0441,Fliederhain Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Wilmsallee,62,80331,München,DE,DE130028797,DE52585981336510969538,+49 89 7072664,einkauf@fliederhain-praezisionsguss-muenchen-40073.example,heldout3
+H3V0442,Föhrenblick Lagertechnik SE,SE,Andree-Bien-Platz,155,04109,Leipzig,DE,DE163613554,DE67346291355876908935,+49 341 4626940,einkauf@foehrenblick-lagertechnik-leipzig-40162.example,heldout3
+H3V0443,Pinecroft Bearings Corp.,Corp.,Albert Road,35,02108,Boston,US,03-6890934,,+1 617 3017939,purchasing@pinecroft-bearings-boston-40394.example,heldout3
+H3V0444,Falkenrid Antriebstechnik KG,KG,Urszula-Killer-Platz,177,01067,Dresden,DE,,,+49 351 7458515,,heldout3
+H3V0445,Mapleford Motion Corp.,Corp.,Carr Valley,30,60601,Chicago,US,34-6315941,,+1 312 5359408,purchasing@mapleford-motion-chicago-40060.example,heldout3
+H3V0446,Roverchiara Guarnizioni S.r.l.,S.r.l.,Borgo Tina,65,35121,Padova,IT,IT00993791003,IT87A7245813828593369848289,+39 049 8785068,acquisti@roverchiara-guarnizioni-padova-40058.example,heldout3
+H3V0447,Waldkiesel Verpackung SE,SE,Urszula-Killer-Platz,150,28195,Bremen,DE,DE142991545,DE66810702321808852667,+49 421 8740719,einkauf@waldkiesel-verpackung-bremen-40102.example,heldout3
+H3V0448,Granitello Cuscinetti S.p.A.,S.p.A.,Incrocio Polani,29,10121,Torino,IT,IT84616361006,IT42A1054758288051114485856,+39 011 7207628,acquisti@granitello-cuscinetti-torino-40145.example,heldout3
+H3V0449,Schrauben Habichtstal KG,KG,Wendestr.,7,75172,Pforzheim,DE,DE746499974,DE66510146581237985613,,einkauf@habichtstal-schrauben-pforzheim-40031.example,heldout3
+H3V0450,Stal Modrzew S.A.,S.A.,Stroma,106,50-001,Wrocław,PL,PL3265088736,PL71292260283437616582885612,+48 71 8429685,zakupy@modrzew-stal-wroclaw-40047.example,heldout3
+H3V0451,Fliederhain Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Clara-Bauer-Ring,89,90402,Nürnberg,DE,DE152037505,DE32416621888176404820,+49 911 9551185,einkauf@fliederhain-stahlhandel-nuernberg-40227.example,heldout3
+H3V0452,Drosselquell Stahlhandel SE,SE,Schomberplatz,86,70173,Stuttgart,DE,DE933751374,DE26812444961287410752,+49 711 1259589,einkauf@drosselquell-stahlhandel-stuttgart-40370.example,heldout3
+H3V0453,Willowcrag Packaging Ltd.,Ltd.,Victoria Street,116,B1 1BB,Birmingham,GB,GB887738315,GB17TEST00941194324653,+44 121 9777429,purchasing@willowcrag-packaging-birmingham-40040.example,heldout3
+H3V0454,Nocciolara Guarnizioni S.r.l.,S.r.l.,Contrada Fittipaldi,63,10121,Torino,IT,IT67412411000,IT98A4185066150654135684298,+39 011 3626598,acquisti@nocciolara-guarnizioni-torino-40243.example,heldout3
+H3V0455,Cloverbank Fasteners Ltd.,Ltd.,Victoria Street,170,LS1 1UR,Leeds,GB,GB934054416,GB44TEST72179026758799,+44 113 5431172,purchasing@cloverbank-fasteners-leeds-40259.example,heldout3
+H3V0456,Finkenhorst Verpackung GmbH,GmbH,Lindnerstr.,96,75172,Pforzheim,DE,DE670302574,DE33028917812979384097,+49 7231 1313089,einkauf@finkenhorst-verpackung-pforzheim-40066.example,heldout3
+H3V0457,Nordföhre Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Neureuthergasse,22,75172,Pforzheim,DE,DE110986520,DE04783953086988485417,+49 7231 8646022,einkauf@nordfoehre-kunststofftechnik-pforzheim-40038.example,heldout3
+H3V0458,Nordföhre Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Magda-Textor-Weg,164,72764,Reutlingen,DE,DE986093414,DE53307871797153972668,+49 7121 4440280,einkauf@nordfoehre-praezisionsguss-reutlingen-40393.example,heldout3
+H3V0459,Nocciolara Viteria S.p.A.,S.p.A.,Stretto Ramazzotti,37,20121,Milano,IT,IT88936561005,IT87A4123584186861657848733,+39 02 7128279,acquisti@nocciolara-viteria-milano-40150.example,heldout3
+H3V0460,Larchfield Motion Inc.,Inc.,Anderson Inlet,158,02108,Boston,US,69-3498674,,+1 617 7433333,purchasing@larchfield-motion-boston-40284.example,heldout3
+H3V0461,Stahlhandel Windbruch GmbH,GmbH,Magda-Textor-Weg,66,89073,Ulm,DE,DE490082337,DE14309038357932503196,,einkauf@windbruch-stahlhandel-ulm-40017.example,heldout3
+H3V0462,Hainbrücke Zerspanung AG,AG,Neureuthergasse,108,8010,Graz,AT,ATU95284405,AT025492509745330213,+43 316 9816285,einkauf@hainbruecke-zerspanung-graz-40257.example,heldout3
+H3V0463,Líska Obaly s.r.o.,s.r.o.,Na Srážku,89,602 00,Brno,CZ,CZ48790427,CZ3372104640604988980632,+420 545 607194,nakup@liska-obaly-brno-40199.example,heldout3
+H3V0464,Weidenfels Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Industriestraße,154b,01067,Dresden,DE,,,,,heldout3
+H3V0465,Krzemień Łożyska S.A.,S.A.,Widokowa,46,60-001,Poznań,PL,PL7110449868,PL12622637440148240661589129,+48 61 2332183,zakupy@krzemien-lozyska-poznan-40146.example,heldout3
+H3V0466,Corniolara Fonderia S.r.l.,S.r.l.,Incrocio Polani,116,40121,Bologna,IT,IT57585621006,IT29A0950157511505998681942,+39 051 9741373,acquisti@corniolara-fonderia-bologna-40340.example,heldout3
+H3V0467,Lindenquarz Schrauben SE,SE,Binnerstr.,119,10115,Berlin,DE,DE375850424,DE05601382505851656025,+49 30 5180870,einkauf@lindenquarz-schrauben-berlin-40336.example,heldout3
+H3V0468,Wiesenquarz Gießerei GmbH,GmbH,Weitzelplatz,23,04109,Leipzig,DE,DE230778270,DE28625059714497383491,+49 341 9149813,einkauf@wiesenquarz-giesserei-leipzig-40226.example,heldout3
+H3V0469,OLŠOVÝ SLÉVÁRNA A.S.,a.s.,Jirčanská,89,110 00,Praha,CZ,CZ17830753,CZ7006478548050762341179,+420 2 77859510,nakup@olsovy-slevarna-praha-40042.example,heldout3
+H3V0470,Reedhaven Packaging Inc.,Inc.,Aguilar Drive,141,60601,Chicago,US,24-5398221,,+1 312 4299638,purchasing@reedhaven-packaging-chicago-40253.example,heldout3
+H3V0471,Lindenquarz Präzisionsguss AG,AG,Kuhlplatz,136,80331,München,DE,DE885096723,DE44275029648100172662,+49 89 8106377,einkauf@lindenquarz-praezisionsguss-muenchen-40265.example,heldout3
+H3V0472,Cannevalle Guarnizioni S.r.l.,S.r.l.,Piazza Iannelli,54,20121,Milano,IT,IT09526981007,IT47A3760153357957163976496,+39 02 7128279,acquisti@cannevalle-guarnizioni-milano-40095.example,heldout3
+H3V0473,Kiefernfels Elektromotoren KG,KG,Magda-Textor-Weg,175,75172,Pforzheim,DE,DE269878727,DE21289877870001417723,+49 7231 9656745,einkauf@kiefernfels-elektromotoren-pforzheim-40204.example,heldout3
+H3V0474,Zedernhain Zerspanung GmbH,GmbH,Vittorio-Thies-Ring,98,1010,Wien,AT,ATU01647833,AT419520556510381372,+43 1 3378411,einkauf@zedernhain-zerspanung-wien-40355.example,heldout3
+H3V0475,Żurawin Opakowania Sp. z o.o.,Sp. z o.o.,Norwida,170,50-001,Wrocław,PL,PL2228443912,PL11677297300564188486044443,+48 71 3858656,zakupy@zurawin-opakowania-wroclaw-40009.example,heldout3
+H3V0476,Pramínek Těsnění a.s.,a.s.,Plynárenská,165,602 00,Brno,CZ,CZ49469037,CZ2576750704020801515021,+420 545 994026,nakup@praminek-tesneni-brno-40036.example,heldout3
+H3V0477,MOORBOGEN LAGERTECHNIK GMBH & CO. KG,GmbH & Co. KG,Magda-Textor-Weg,165,70173,Stuttgart,DE,DE995135457,DE12359091120143795025,,einkauf@moorbogen-lagertechnik-stuttgart-40057.example,heldout3
+H3V0478,Otterbridge Motion Ltd.,Ltd.,Victoria Street,111,LS1 1UR,Leeds,GB,GB291416093,GB61TEST61957185313817,+44 113 6564737,purchasing@otterbridge-motion-leeds-40065.example,heldout3
+H3V0479,Wiesenquarz Zerspanung KG,KG,Andree-Bien-Platz,173,50667,Köln,DE,DE935943777,DE06296062868994886324,+49 221 0522430,einkauf@wiesenquarz-zerspanung-koeln-40256.example,heldout3
+H3V0480,Olšový Slévárna a.s.,a.s.,Jirčanská,89,110 00,Praha,CZ,CZ17830753,CZ7006478548050762341179,+420 2 06368977,nakup@olsovy-slevarna-praha-40042.example,heldout3
+H3V0481,Lindenquarz Verpackung GmbH,GmbH,Wendestraße,89,50667,Köln,DE,DE857711436,DE17559102117826697109,+49 221 2046932,einkauf@lindenquarz-verpackung-koeln-40260.example,heldout3
+H3V0482,WINDBRUCH ANTRIEBSTECHNIK GMBH,GmbH,Leyla-Löffler-Platz,126,28195,Bremen,DE,DE953271606,DE78204114049342931145,,einkauf@windbruch-antriebstechnik-bremen-40033.example,heldout3
+H3V0483,Heidebogen Schrauben,,Nadin-Wieloch-Weg,12,01067,Dresden,DE,,,,,heldout3
+H3V0484,Kunststofftechnik Nordföhre GmbH & Co. KG,GmbH & Co. KG,Neureuthergasse,22,75172,Pforzheim,DE,DE110986520,DE04783953086988485417,+49 7231 0784375,einkauf@nordfoehre-kunststofftechnik-pforzheim-40038.example,heldout3
+H3V0485,Granitpfad Normteile GmbH,GmbH,Leyla-Löffler-Platz,35,8001,Zürich,CH,CHE-715.173.847 MWST,CH4979074378204417732,+41 44 2873500,einkauf@granitpfad-normteile-zuerich-40176.example,heldout3
+H3V0486,Reiherfeld Schrauben GmbH,GmbH,Riehlstraße,160,72764,Reutlingen,DE,DE307198552,DE28225678623661481630,+49 7121 0466507,einkauf@reiherfeld-schrauben-reutlingen-40280.example,heldout3
+H3V0487,Lerchenfels Schrauben AG,AG,Carlo-Liebelt-Straße,175,20095,Hamburg,DE,DE962912546,DE10200825651715527348,+49 40 7385734,einkauf@lerchenfels-schrauben-hamburg-40218.example,heldout3
+H3V0488,Waldkiesel Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Geiselstr.,79,20095,Hamburg,DE,DE711485315,DE06511621387708191835,+49 40 2297503,einkauf@waldkiesel-praezisionsguss-hamburg-40301.example,heldout3
+H3V0489,Reiherfeld Dichtungstechnik AG,AG,Eckbauerstr.,121,1010,Wien,AT,ATU40388567,AT294675913735260014,+43 1 9288761,einkauf@reiherfeld-dichtungstechnik-wien-40252.example,heldout3
+H3V0490,Otterhain Kunststofftechnik GmbH,GmbH,Gerhild-Stroh-Gasse,39,5020,Salzburg,AT,ATU58995092,AT528081141841036832,+43 662 1191120,einkauf@otterhain-kunststofftechnik-salzburg-40268.example,heldout3
+H3V0491,Polanka Napędy S.A.,S.A.,Grottgera,127,31-001,Kraków,PL,PL6261873026,PL51613473411032301353894055,+48 12 6948961,zakupy@polanka-napedy-krakow-40101.example,heldout3
+H3V0492,Reiherfeld Normteile GmbH & Co. KG,GmbH & Co. KG,Zoran-Hartmann-Ring,150,90402,Nürnberg,DE,DE933479488,DE61999713384160469504,+49 911 5686939,einkauf@reiherfeld-normteile-nuernberg-40119.example,heldout3
+H3V0493,Habichtstal Dichtungstechnik KG,KG,Kallertweg,166,28195,Bremen,DE,DE733059720,DE40349931425082971422,+49 421 0440173,einkauf@habichtstal-dichtungstechnik-bremen-40136.example,heldout3
+H3V0494,Falkenried Antriebstechnik KG,KG,Urszula-Killer-Platz,177,01067,Dresden,DE,DE992999291,DE37351655017027791023,+49 351 5054208,einkauf@falkenried-antriebstechnik-dresden-40053.example,heldout3
+H3V0495,Fichtenbogen Normteile AG,AG,Binnerstr.,138,10115,Berlin,DE,DE492387543,DE73187185253823776801,,einkauf@fichtenbogen-normteile-berlin-40037.example,heldout3
+H3V0496,Feldquarz Elektromotoren GmbH,GmbH,Kallertweg,73,70173,Stuttgart,DE,DE800581477,DE15335389283629683820,+49 711 8941674,einkauf@feldquarz-elektromotoren-stuttgart-40125.example,heldout3
+H3V0497,Weidenfels Elektromotoren KG,KG,Wendestr.,122,10115,Berlin,DE,DE384345002,DE90903798351908353269,,einkauf@weidenfels-elektromotoren-berlin-40022.example,heldout3
+H3V0498,Hainbruecke Lagertechnik G.m.b.H.,G.m.b.H.,Schmidtallee,140,5020,Salzburg,AT,ATU62777392,AT164821699730688711,,einkauf@hainbruecke-lagertechnik-salzburg-40052.example,heldout3
+H3V0499,Roverchiara Guarnizioni S.r.l.,S.r.l.,Borgo Tina,65,35121,Padova,IT,IT00993791003,IT87A7245813828593369848289,+39 049 3629825,acquisti@roverchiara-guarnizioni-padova-40058.example,heldout3
+H3V0500,Modrzew Stal S.A.,S.A.,Stroma,106,50-001,Wrocław,PL,PL3265088736,PL71292260283437616582885612,+48 71 3858656,zakupy@modrzew-stal-wroclaw-40047.example,heldout3
+H3V0501,Líska Spojovací Materiál s.r.o.,s.r.o.,Evropská,168,702 00,Ostrava,CZ,CZ20083823,CZ7549705492001676975199,+420 596 466135,nakup@liska-spojovaci-material-ostrava-40236.example,heldout3
+H3V0502,Birkenstrom Verpackung SE,SE,Leonore-Fröhlich-Ring,97,75172,Pforzheim,DE,DE937152265,DE32298821266075197995,+49 7231 2867246,einkauf@birkenstrom-verpackung-pforzheim-40305.example,heldout3
+H3V0503,Haselquarz Schrauben SE,SE,Cord-Scheel-Allee,122,28195,Bremen,DE,DE417795047,DE12611551647092476424,+49 421 7832234,einkauf@haselquarz-schrauben-bremen-40337.example,heldout3
+H3V0504,Erlenwerk Lagertechnik SE,SE,Lidwina-Siering-Gasse,86,50667,Köln,DE,DE891694212,DE09311842708392270575,+49 221 1648053,einkauf@erlenwerk-lagertechnik-koeln-40299.example,heldout3
+H3V0505,Hainbrücke Elektromotoren AG,AG,Denis-Seifert-Straße,35,90402,Nürnberg,DE,DE779893236,DE75142197033579229949,+49 911 6909159,einkauf@hainbruecke-elektromotoren-nuernberg-40185.example,heldout3
+H3V0506,Alderford Motion Ltd.,Ltd.,Station Road,114,LS1 1UR,Leeds,GB,GB480037513,GB39TEST72537593889712,+44 113 4319300,purchasing@alderford-motion-leeds-40389.example,heldout3
+H3V0507,Aironara Imballaggi S.r.l.,S.r.l.,Vicolo Carolina,150,10121,Torino,IT,IT42198651004,IT52A2627501515011326623703,+39 011 7207628,acquisti@aironara-imballaggi-torino-40108.example,heldout3
+H3V0508,Kranichfurt Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Müllergasse,169,10115,Berlin,DE,DE643235467,DE79538031245914969628,+49 30 9571547,einkauf@kranichfurt-antriebstechnik-berlin-40350.example,heldout3
+H3V0509,Haselquarz Zerspanung AG,AG,Ulla-Hentschel-Platz,5,90402,Nürnberg,DE,DE425919528,DE44620322685185717248,+49 911 0246843,einkauf@haselquarz-zerspanung-nuernberg-40281.example,heldout3
+H3V0510,Fichtenbogen Giesserei G.m.b.H.,G.m.b.H.,Zoran-Hartmann-Ring,77,5020,Salzburg,AT,ATU51896550,AT155916600289093927,,einkauf@fichtenbogen-giesserei-salzburg-40024.example,heldout3
+H3V0511,Jeżyna Stal Sp. z o.o.,Sp. z o.o.,Szafirowa,146,31-001,Kraków,PL,PL9747065518,PL08631026964938703893367527,+48 12 2623268,zakupy@jezyna-stal-krakow-40172.example,heldout3

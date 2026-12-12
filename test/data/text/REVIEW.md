@@ -1,12 +1,52 @@
 # Text fixture review samples and checks
 
-Current corpus: 30 payload files. Original fixtures retain seed **20261211**;
-notes heldout2 uses **20261219**, matching heldout2 uses **20261221**. Review
+Current corpus: 37 payload files. Original fixtures retain seed **20261211**;
+notes heldout2 uses **20261219**, matching heldout2 uses **20261221**,
+and matching heldout3 uses **20261223**. Review
 samples use **20261212** for original data, **20261220** for heldout2 notes and
-**20261222** for heldout2 matching. Each payload has 20 complete samples (all rows for
+**20261222** for heldout2 matching and **20261224** for heldout3. Each payload has 20 complete samples (all rows for
 smaller sidecars); the existing long-note sample is retained as well.
 
-## Fresh matching heldout2 validation
+## Fresh matching heldout3 validation
+
+- Reserved for one GTE-multilingual-base gate; the owner reports that heldout2
+  matching has already been used by e5 models and BGE-large. Earlier review
+  sections below record historical validation, not current gate availability.
+- 600 requests: 310 DE / 290 EN; 540 matched / 60 no-match; exactly **91 DE→EN**
+  and **71 EN→DE**, preserving the original joint proportions. There are 594
+  descriptions with consistent gold and 259 shared catalogue targets. Request
+  entities, normalized descriptions and all missing tuples are disjoint from
+  validation, heldout and heldout2. Matched catalogue entities remain shared.
+- 511 vendor records / 400 entities; 60 duplicate groups (15%), 111 extra rows.
+  New authored company roots preserve the existing trade/legal/noise conventions.
+  Birkenhafen and Steinwiese supply six hard-negative entities in two groups.
+  Entity IDs and normalized observed company names are disjoint from all earlier
+  splits; case, punctuation, NFC and German transliteration are checked.
+- 1,000 GLEIF entities; **154 pairs: 32 aliases, 45 renames, 77 negatives**.
+  All distinct source positives are included; alias positives span at least 30
+  entities. Labels and token overlap recompute from the frozen source. Both
+  endpoints are fresh and negative endpoints share no normalized source name.
+- GLEIF retrieval **2026-12-12**, golden copy **08:00 UTC**. Pinned primary DE
+  pages 26–40 plus otherNames=GmbH pages 1–30, 200/page, sort=lei: 45 full pages,
+  one timestamp, unique LEIs per query. Corporate and prior LEI/name exclusions
+  precede the quota: first 30 alias-bearing LEIs, then 970 primary-pool LEIs.
+  This source-only quota was needed because the primary range had two aliases.
+  It changes the alias/rename mix and does not imply a representative population.
+  CC0 projected SHA-256:
+  `6b657be8d27b0faecb11e83734af80f0b7bd5ec9aa056e46507cbebd6a8c2cbb`.
+- `check.sql` passes, including all earlier checks plus heldout3 exclusions,
+  explicit ≥90 DE→EN and ≥30 alias floors, source/label/schema checks, and the
+  material/GLEIF ID, material literal-token/marker and vendor-phone shortcut
+  guards. No candidate-model scoring is part of these assertions.
+- Two complete offline regenerations have identical SHA-256 across all 37
+  payloads. The 29 pre-existing payloads other than `columns.csv` stay unchanged;
+  the role manifest grows from 221 to 270 rows. Both manifests verify; all
+  payloads remain below 2 MB. `examples.sql` supplies the review samples below.
+- Generation was blind: no embedding/matching model outputs were read or run,
+  and neither `bench/text` nor `spike/` was accessed. The seed-20261224 review
+  samples were selected without model feedback. No model evaluation is recorded.
+
+## Fresh matching heldout2 validation (historical)
 
 - 600 material requests: 310 DE / 290 EN; 540 matched, 60 no-match;
   162 cross-language rows (91 DE / 71 EN), preserving the full original
@@ -972,4 +1012,174 @@ H2G0164,254900H4QK3CQ5GCK447,254900SFT1994L5ZEB47,Gutmenschen GmbH,AVMP Holding 
 H2G0184,254900LQY394AN7MJF04,254900T9HKMZ6Z3V1Z04,Finanzen.net Group GmbH,MK Enterprises Holding GmbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.14285714285714285
 H2G0076,254900G0R42H4SDE7B45,254900NUOUKOOSDBUE46,CFC BETEILIGUNGSGESELLSCHAFT MBH,MyHammer GmbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.0
 H2G0091,254900NTER7GVR75JG63,254900NTER7GVR75JG63,Citadel FlexPower GmbH,fentus 206. GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout2,rename,0.2
+```
+
+## Heldout3 matching review samples
+
+### materials_messy_heldout3.csv (20 rows, or all if smaller)
+
+```csv
+record_id,language,description,material_no,entity_id,split,cross_language
+H3M0391,EN,"Workshop reorder: DN100 Ball valve (Brass), PN25; list as a separate line",MAT-0228,H3M-868c5dc0541ec92eb01a24f80ba0fd6f75b1346b949468213824b29227f14f38,heldout3,false
+H3M0344,DE,"Geschweißßtes Rohr, Werkstoffangabe Kohlenstoffstahl, Nennmaß DN80, Spezifikation 2,0 mm Wand, L=6000 mm; Bereitstellung im Lager",MAT-0257,H3M-9804cceb6f4d533cf265d90d7c190d057906665e3fd675f9f52303e686caaabd,heldout3,false
+H3M0506,EN,"Add to purchase list: Stainless steel / Seamless pipe / 4.0 mm wall, L=6000 mm / DN25; stage in stores",MAT-0282,H3M-ebb06b32f1460d5c010c97c81b3e412e7d9d90b8b70a98c1fc1a8173c89fc10b,heldout3,false
+H3M0047,EN,Add to purchase list: Aluminium / Electric motor / 400 V B14 6-pole / 2.2 kW; verify technical details,MAT-0192,H3M-ddf933410d215cc8974c484080fdd63aadd619426483231d8b2cb60d2ba84f04,heldout3,false
+H3M0005,EN,Please source for maintenance: Shaft seal; required standard DIN 3760; 110x125x7 mm; construction material NBR; verify technical details,MAT-0136,H3M-854fc1698d10f600917cae13aebe017a9ff589809f471cfea1621bea2faf4454,heldout3,false
+H3M0100,DE,"Nachbestellung Werkstatt: DN65 Kugelhahn (Messing), PN25; Bereitstellung im Lager",MAT-0226,H3M-11ea10a7d50f1926fcacaf3b005e8b291948a66fa5a1f76905a223b587a6bfe1,heldout3,true
+H3M0076,EN,"Gat valve, material grade Cast iron, nominal size DN80, specification PN10; stage in stores",MAT-0207,H3M-880254667e8022b70678434fea1bcdcf610c2f7a8cccab62373d6aa596a70dfc,heldout3,false
+H3M0287,EN,Please source for maintenance: Bearing; required standard DIN 625; 6000-2RS; construction material Bearing steel,MAT-0050,H3M-c666a5bd8fd4430b2eb36f38dafcc4a5e605c6ecee9bf31bad0bc5c612024617,heldout3,true
+H3M0326,EN,"Workshop reorder: 4 kW Electrci motor (Aluminium), 400 V B3 4-pole",MAT-0164,H3M-14c519a095a4c1a0eb522e74ab9652fc29b536c4c8986abd5b4c4674779d408b,heldout3,true
+H3M0444,EN,"Add to purchase list: Carbon steel / Welded pipe / 4.0 mm wall, L=6000 mm / DN150; stage in stores",MAT-0289,H3M-5f876a88eb65cd54af32171f9e9c6198d7b64ad3b190062f042a871a183bbdea,heldout3,false
+H3M0048,EN,Please source for maintenance: Shaft seal; required standard DIN 3760; 105x120x7 mm; construction material FKM; verify technical details,MAT-0134,H3M-bd02eb281ee6caa6094089ec52c904c12975ba8b99fd9aff8fa7468e4e36625a,heldout3,true
+H3M0433,EN,"Workshop reorder: 15 kW elec motor (Aluminium), 230 V B3 2-pole; stage in stores",MAT-0158,H3M-34c268f3c2651db4165f831efb8a1cec8ede94fe804db08252fcf0d0ca1ba7c6,heldout3,true
+H3M0469,DE,"Elektrommotor, Werkstoffangabe Aluminium, Nennmaß 4 kW, Spezifikation 400 V B14 6-polig; Bereitstellung im Lager",MAT-0194,H3M-f78c2ae5f67e78e6e23b6523a857a58111f93ecbff9d3463529effe5e8afe3bb,heldout3,false
+H3M0545,EN,"Workshop reorder: 6209-C3 Bearing (Bearing steel), DIN 625",MAT-0091,H3M-5644c8d49ffa762a73afdb07b6ee527ff05a140850d5277e9e720b4c1b2d39e7,heldout3,false
+H3M0427,DE,"Nachbestellung Werkstatt: 11 kW E.-Motor (Aluminium), 230 V B3 2-polig; technische Daten abgleichen",MAT-0157,H3M-3cb203950163c3e66a7ce225b8a0ed38ee79c522056939eeee3b76d2892e7367,heldout3,true
+H3M0164,EN,"Add to purchase list: Stainless steel / Weldde pipe / 2.6 mm wall, L=6000 mm / DN15; list as a separate line",NULL,H3M-dcccdca266ad78155840aa1101bed474ed8e962440d5b60689c88ed565de7182,heldout3,false
+H3M0377,EN,"High-perssure pump, material grade Stainless steel, nominal size DN32, specification PN40 S1; stage in stores",MAT-0003,H3M-e05a24a4bc4747be1ba089770d3ade31e09de18a4488aba4a39ca0243349da03,heldout3,false
+H3M0360,EN,"Indutsrial pump, material grade Stainless steel, nominal size DN32, specification PN16 X1; list as a separate line",MAT-0034,H3M-f43525f40816af9f880d381dc0b844af782a2e33a8755f1bff01c1ec7d18ee7f,heldout3,false
+H3M0517,EN,"Please source for maintenance: Seaamless pipe; required standard 4.0 mm wall, L=6000 mm; DN65; construction material Stainless steel; list as a separate line",MAT-0286,H3M-952b49e05bc61856121cfd9f09e8b1ef27225261741dd32c632108b66966c9d0,heldout3,false
+H3M0440,EN,"O-ring gasket, material grade EPDM, nominal size 110x3 mm, specification ISO 3601; verify technical details",MAT-0141,H3M-d492af2c13f2df88a04bb6352ffdfde511efd9a54c3166b258f88a21de6bc8bb,heldout3,false
+```
+
+### materials_cases_heldout3.csv (20 rows, or all if smaller)
+
+```csv
+record_id,product_en,substance_en,dimension,spec,family
+H3M0470,Water pump,Cast iron,DN65,PN16 S1,matched
+H3M0529,Process pump,Cast iron,DN100,PN16 S1,matched
+H3M0596,Gate valve,Cast iron,DN150,PN25,matched
+H3M0232,Industrial pump,Stainless steel,DN50,PN16 S1,matched
+H3M0300,Electric motor,Aluminium,0.75 kW,230 V B3 2-pole,matched
+H3M0066,Electric motor,Aluminium,22 kW,230 V B3 2-pole,matched
+H3M0570,Electric motor,Aluminium,4 kW,230 V B3 2-pole,matched
+H3M0136,Gate valve,Brass,DN25,PN16,recombined
+H3M0096,High-pressure pump,Stainless steel,DN80,PN40 S1,matched
+H3M0544,Gate valve,Cast iron,DN20,PN40,matched
+H3M0285,Bearing,Bearing steel,6205-C3,DIN 625,matched
+H3M0583,Electric motor,Aluminium,1.1 kW,400 V B14 6-pole,matched
+H3M0177,Ball valve,Brass,DN15,PN63,matched
+H3M0506,Seamless pipe,Stainless steel,DN25,"4.0 mm wall, L=6000 mm",matched
+H3M0425,Welded pipe,Carbon steel,DN20,"2.6 mm wall, L=6000 mm",matched
+H3M0338,Water pump,Cast iron,DN32,PN16 S1,matched
+H3M0489,Electric motor,Aluminium,0.75 kW,230 V B3 2-pole,matched
+H3M0127,High-pressure pump,Stainless steel,DN65,PN40 S1,matched
+H3M0161,Process pump,Stainless steel,DN65,PN16 X1,matched
+H3M0026,Welded pipe,Carbon steel,DN32,"2.6 mm wall, L=6000 mm",matched
+```
+
+### vendors_heldout3.csv (20 rows, or all if smaller)
+
+```csv
+record_id,name,legal_form,street,house_no,postal_code,city,country,vat,iban,phone,email,split
+H3V0156,Silberweide Elektromotoren SE,SE,Zoran-Hartmann-Ring,180,89073,Ulm,DE,DE406916143,DE49067314532741931095,+49 731 9516710,einkauf@silberweide-elektromotoren-ulm-40381.example,heldout3
+H3V0333,Birkenstrom Dichtungstechnik KG,KG,Kuhlplatz,53,20095,Hamburg,DE,DE922623711,DE72291985642245835884,+49 40 0705751,einkauf@birkenstrom-dichtungstechnik-hamburg-40165.example,heldout3
+H3V0405,Steinwiese Lagertechnik GmbH,GmbH,"Simone-Eberhardt-Straße",120,89073,Ulm,DE,DE733460273,DE70671900156421028675,+49 731 8070847,einkauf@steinwiese-lagertechnik-ulm-40005.example,heldout3
+H3V0456,Finkenhorst Verpackung GmbH,GmbH,Lindnerstr.,96,75172,Pforzheim,DE,DE670302574,DE33028917812979384097,+49 7231 1313089,einkauf@finkenhorst-verpackung-pforzheim-40066.example,heldout3
+H3V0265,Habichtstal Zerspanung GmbH & Co. KG,GmbH & Co. KG,Ullrich-Liebelt-Allee,3,90402,"Nürnberg",DE,DE308263361,DE43848919874797490082,+49 911 8565994,einkauf@habichtstal-zerspanung-nuernberg-40315.example,heldout3
+H3V0372,"Hainbrücke Lagertechnik GmbH",GmbH,Schmidtallee,140,5020,Salzburg,AT,ATU62777392,AT164821699730688711,+43 662 3116312,einkauf@hainbruecke-lagertechnik-salzburg-40052.example,heldout3
+H3V0385,Haselquarz Lagertechnik AG,AG,"Wendestraße",164,70173,Stuttgart,DE,DE582191591,DE72893410859945667124,+49 711 8353125,einkauf@haselquarz-lagertechnik-stuttgart-40239.example,heldout3
+H3V0089,Cormorantfield Castings Inc.,Inc.,Sara Freeway,143,60601,Chicago,US,20-8835095,NULL,+1 312 5359408,purchasing@cormorantfield-castings-chicago-40160.example,heldout3
+H3V0285,Steinwiese Lagertechnik G.m.b.H.,G.m.b.H.,Simone-Eberhardt-Str.,120,89073,Ulm,DE,DE733460273,DE70671900156421028675,NULL,einkauf@steinwiese-lagertechnik-ulm-40005.example,heldout3
+H3V0072,OTTERHAIN VERPACKUNG SE,SE,Eckbauerstr.,40,04109,Leipzig,DE,DE359118062,DE07028620960077231430,NULL,einkauf@otterhain-verpackung-leipzig-40034.example,heldout3
+H3V0314,Lindenquarz Normteile KG,KG,"Roggestraße",25,04109,Leipzig,DE,DE848199940,DE80230564216752364175,+49 341 5401578,einkauf@lindenquarz-normteile-leipzig-40093.example,heldout3
+H3V0259,Tannenquell Kunststofftechnik KG,KG,Schmidtallee,108,04109,Leipzig,DE,DE103939102,DE15507809869680630093,+49 341 7929078,einkauf@tannenquell-kunststofftechnik-leipzig-40023.example,heldout3
+H3V0292,"Kamienny Napędy S.A.",S.A.,"Plażowa",110,00-001,Warszawa,PL,PL2630092559,PL41026781916452060532714194,+48 22 4361972,zakupy@kamienny-napedy-warszawa-40357.example,heldout3
+H3V0079,"Lärchenhof Kunststofftechnik KG",KG,"Wendestraße",62,90402,"Nürnberg",DE,DE146414715,DE94531264651797689649,+49 911 7486332,einkauf@laerchenhof-kunststofftechnik-nuernberg-40127.example,heldout3
+H3V0122,Reedhaven Motion Inc.,Inc.,Jennifer Ford,31,10001,New York,US,21-8221198,NULL,+1 212 9361548,purchasing@reedhaven-motion-new-york-40251.example,heldout3
+H3V0382,Reiherfeld Elektromotoren AG,AG,Andree-Bien-Platz,158,50667,"Köln",DE,DE545917950,DE10364137745992007477,+49 221 5674587,einkauf@reiherfeld-elektromotoren-koeln-40247.example,heldout3
+H3V0229,"Stříbrník Těsnění s.r.o.",s.r.o.,"Bazovského",163,301 00,"Plzeň",CZ,CZ65467001,CZ2995666651206113759211,+420 377 788256,nakup@stribrnik-tesneni-plzen-40365.example,heldout3
+H3V0031,"Drosselquell Gießerei KG",KG,Cord-Scheel-Allee,20,10115,Berlin,DE,DE697535935,DE54232176097359723463,+49 30 9679148,einkauf@drosselquell-giesserei-berlin-40296.example,heldout3
+H3V0470,Reedhaven Packaging Inc.,Inc.,Aguilar Drive,141,60601,Chicago,US,24-5398221,NULL,+1 312 4299638,purchasing@reedhaven-packaging-chicago-40253.example,heldout3
+H3V0172,Lindenquarz Dichtungstechnik AG,AG,Kallertweg,114,1010,Wien,AT,ATU57795185,AT626042403310861152,+43 1 9288761,einkauf@lindenquarz-dichtungstechnik-wien-40105.example,heldout3
+```
+
+### vendors_heldout3_truth.csv (20 rows, or all if smaller)
+
+```csv
+record_id,entity_id
+H3V0215,H3V-e3ebdaa66786eed76f3dad88f942231375229566857c88b91c4498a072c2dc36
+H3V0407,H3V-e09a3b3eef1e3a664f3fddbdf92208d8223db888f8151e191f9083de7684c15b
+H3V0070,H3V-05a47ca7d2ed3fe60eb564ecbe09e7d46f9ee4f8235c0abf1d8b24dd62446685
+H3V0507,H3V-9c358e10a003af28b7c2c4fe705cbd2ac03f4cafc5fa4542880aa0d41c965690
+H3V0286,H3V-ec3cac8bbcb45c586f3ee11a297519b14bf16a315fdf3b874c0948e9951ffe8f
+H3V0441,H3V-dc31dd2131f7614267d89fbfbabfdb084ab7f5194f818dd1f2f49f6ffea9f425
+H3V0281,H3V-aafdaab3152c07bbc6d2154d836e84051b9b432c815e2cd6a7b40f8e7ee255d3
+H3V0380,H3V-5dabd8859906689a401bfb2681a81466bac268b31e7f95ebc4ba0c7d44d5508a
+H3V0036,H3V-ac4e54fc3840212d777ef632b2e176edc449914c91930ee694a83283de5635da
+H3V0410,H3V-3b8e935e8c7cc58f6c90815e538f335716c67740657ff334dd4e2be96b4c20c5
+H3V0140,H3V-d2a125b2ac2a1265524700fe843586da3b0fc9333328911de9b09bb8d4b40e1d
+H3V0414,H3V-c4fa62ef130b605ec5c1ef73cfc50b30eee34b35963adbca6761a19da855eb15
+H3V0472,H3V-9813e977723613c2f71c26fde064f77f2b6a573e1546aba3ae1d5ebae0cb4b3d
+H3V0008,H3V-526987668586eead64d79daaf486d82d40c2276a335a4e7316781fc0ac9471ee
+H3V0103,H3V-8199c3eb69ccaecb1c5262a42f5987d8704b6f7ad708dca598bdbaf5a1b28bc6
+H3V0087,H3V-0dea83e52656c7cdacce71f4d9da9a932499768ab0284d60e059ac4ea26b3044
+H3V0175,H3V-d9665502ca32285c411c049caf61e1a962391cf7802433f7323d6fe0f1d5ddb5
+H3V0390,H3V-51d522bb884c08123942fa6e2d436dc0feb9e33003e43d41508f5dd917a8b6cf
+H3V0256,H3V-5c9b976a332508e36f2f0b68e5c7a0f4e4ed93de0be94e9d422eef349b3ba00d
+H3V0269,H3V-21089a4b2ecf35c05839f9edb8ecbef5f0cd5def3b39ab62c64d77d73531d18c
+```
+
+### vendors_heldout3_hard_negatives.csv (20 rows, or all if smaller)
+
+```csv
+group_id,kind,entity_id,split
+heldout3-near-name,near-name,H3V-d02d78e4d560dfda2deefe7077f8e36a95473ba188742350e572366cfffc4c6e,heldout3
+heldout3-same-name-other-city,same-name-other-city,H3V-87f83b208a2ccfb0943aa46c86bf3079e173250323f14e2b3a8c0f305c6b7a6f,heldout3
+heldout3-near-name,near-name,H3V-b993c8014a9a736ee31cb4d3369778bed3c20b1e72bb27e5ebe4f9b68afd418b,heldout3
+heldout3-near-name,near-name,H3V-81e97dada7651b5524c6976058450b4e2db09d67f0be50240694aecfc6869c11,heldout3
+heldout3-same-name-other-city,same-name-other-city,H3V-c8ffd9e7200fe83422673a8129884b5add4798ab4c99a4c2fd50b569c5d5f20c,heldout3
+heldout3-near-name,near-name,H3V-4948963369b682612d22b081bdc92c13d23fb921cdd44e50f45d7e86b4b52022,heldout3
+```
+
+### gleif_de_sample_heldout3.csv (20 rows, or all if smaller)
+
+```csv
+lei,legal_name,legal_address,city,postal_code,split
+39120011WU8NLO9F6047,Atrium Investment GmbH,Hof Redingsdorf 4,"Süsel",23701,heldout3
+3912000QGXBPNV0N5P26,Hartenstein Dachdecker GmbH,"Burgstädter Str. 14",Limbach-Oberfrohna,09212,heldout3
+3912000QHT92ITWUTH39,"Arbeitsgemeinschaft für Arbeitssicherheit, Arbeitsmedizin, betrieblicher Umweltschutz, Gesellschaft mit beschränkter Haftung, - AfA - GmbH","Lise-Meitner-Straße 7",Bargteheide,22941,heldout3
+3912000WIN4TIXFRWQ61,Sauer - Rink Bau GmbH,Wasserwiesen 3,Rosenheim,83026,heldout3
+3912000IZMCCTRVMFY30,"SL Immobilien Fenskestraße GmbH",Genthiner Str 3,Berlin,10785,heldout3
+3912000UKL95URMY9T21,Reiner Vogel GmbH,"Langenthaler Straße 42",Berg,92348,heldout3
+3912000UVKMH86FVUK97,Aguila Capital GmbH,Am Homberg 2b,Wesel,46487,heldout3
+39120010UKCIOS02K832,"BAW Unternehmensschulung Gesellschaft mit beschränkter Haftung","Schubertstraße 3",Zwickau,08058,heldout3
+3912000XBENXZ3TUI124,YMOS AG,"Feldstraße 12",Obertshausen,63179,heldout3
+3912000SK7DD3NHIUE77,HIT-DLT-SEC GmbH,"Weberstraße 7",Salach,73084,heldout3
+2549006FE08L27079W94,"IKORN Vermögensverwaltung GmbH",Am Steinhof 36,Reinfeld,23858,heldout3
+3912000HLWBOTGJTWY06,Nominacher Ventures GmbH,Hauptstrasse 37,Forstern,85659,heldout3
+3912000MO69XNH8QSS36,"VAG Vermögensverwaltung GmbH",Zum Wingertsgrund 7,Rodgau,63110,heldout3
+3912000MQNOGW2VUA197,Lux Immobilienverwaltung GmbH,"Görlitzer Straße 5","Waghäusel",68753,heldout3
+3912000LIUS7R8QNI675,UNICconsult Strategieentwicklung GmbH,"Weender-Landstraße 3-5","Göttingen",37073,heldout3
+3912000LW1UE1F2MDY43,Metzka GmbH Galvano- u. Industrieanlagen,"Allersberger Straße 42, Ortsteil Schwand",Schwanstetten,90596,heldout3
+391200102EAWGJO2OQ43,Ackermann Assekuranzservice GmbH,"Mühlfeldstr. 33",Satteldorf,74589,heldout3
+3912000UPCIB7W8GZD52,CECARA PE Beteiligungs GmbH,Langenweg 55,Oldenburg (Oldb),26125,heldout3
+3912000KSGGRF1F00915,Gartencenter Rosenkranz GmbH,Am Roten Berg 2,Eisenberg,07607,heldout3
+39120010ICS704QIJ425,Majestic Home Entertainment GmbH,Bavariafilmplatz 3,"Grünwald",82031,heldout3
+```
+
+### gleif_de_pairs_heldout3.csv (20 rows, or all if smaller)
+
+```csv
+pair_id,lei,other_lei,legal_name,variant_name,name_type,is_match,is_rename,split,pair_kind,token_overlap
+H3G0034,3912000U7NFNXAATCR05,3912000U7NFNXAATCR05,ReEnReal GmbH,"UM – Immobilien – u. Wohnbaugesellschaft mbH",PREVIOUS_LEGAL_NAME,true,true,heldout3,rename,0.0
+H3G0115,549300MPZJ010VHGEO37,3912000Q1IJUUP7AKN81,"ALUMINIUM NORF GESELLSCHAFT MIT BESCHRÄNKTER HAFTUNG",STATERA GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.0
+H3G0020,2549007WN3XBLJVOZW39,2549007WN3XBLJVOZW39,"Scherer & Söhne GmbH",Davids GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout3,rename,0.25
+H3G0081,2549007BUTP227WMNT88,2549007BUTP227WMNT88,"WP Westermann GmbH Wirtschaftsprüfungsgesellschaft Steuerberatungsgesellschaft",WP WESTERMANN GMBH WIRTSCHAFTSPRUEFUNGSGESELLSCHAFT STEUERBERATUNGSGESELLSCHAFT,TRADING_OR_OPERATING_NAME,true,false,heldout3,alias,0.6666666666666666
+H3G0071,3912000SM5JE507MCW20,3912000SM5JE507MCW20,CampusRuhr Immobilien GmbH,"CampusRuhr Immobilien UG (haftungsbeschränkt)",PREVIOUS_LEGAL_NAME,true,true,heldout3,rename,0.4
+H3G0091,3912000TGDPEM0YP9E66,3912000TGDPEM0YP9E66,DFH Makler GmbH,Alexander Kratschmayr Vermittlungs GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout3,rename,0.16666666666666666
+H3G0093,549300F23U4VP3XNDE22,549300F23U4VP3XNDE22,"BÖCKL INTERNATIONAL REAL ESTATE GMBH",BOECKL INTERNATIONAL REAL ESTATE GMBH,TRADING_OR_OPERATING_NAME,true,false,heldout3,alias,0.6666666666666666
+H3G0090,875500V319Z81T3ZNB64,875500V319Z81T3ZNB64,"EKO-Objekteinrichtungen Gesellschaft mit beschränkter Haftung",EKO Objekteinrichtungen GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout3,alias,0.2857142857142857
+H3G0092,3912001125988R9YA204,3912001125988R9YA204,Novatec Germany GmbH,Novatec Sicherheit und Logistik GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout3,rename,0.3333333333333333
+H3G0072,3912000QZ0ATNFFLI925,3912000PQGTUXFBY2B07,"Dipl.-Kfm. Klaus Pasch Vermögensverwaltungsgesellschaft mbH",Frech GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.0
+H3G0050,25490062HOJDA8M2ZX52,3912000LEBHW151RF813,"FY Vermögensverwaltung GmbH",IQ-TEC IT-/Netzwerkmanagement GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.14285714285714285
+H3G0007,3912000XCXB2VVW9D380,3912000XCXB2VVW9D380,"Klaiber Tax Services GmbH Wirtschaftsprüfungsgesellschaft",Klaiber GmbH Steuerberatungsgesellschaft,PREVIOUS_LEGAL_NAME,true,true,heldout3,rename,0.3333333333333333
+H3G0129,8945009JIEE18QPSA902,8945009JIEE18QPSA902,"zaldor Gesellschaft für Finanzplanung mbH",zaldor GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout3,alias,0.16666666666666666
+H3G0089,3912000TEF0DGJ2KA958,3912000U86SFWV0XNO42,"SELECT GmbH Unternehmen für Personaldienstleistungen",Jimdo International GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.14285714285714285
+H3G0128,3912000XJKWFDY3TIS39,3912000XJKWFDY3TIS39,Trend Finanzanalysen GmbH,B & M Publikations GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout3,rename,0.16666666666666666
+H3G0054,3912000L2HCYLUL5RF52,3912000NTACVBEJDPC28,uhb Software GmbH,VENSYS Elektrotechnik GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.2
+H3G0041,549300NXY93GDZV7Q437,3912000JCZ8T5DNEQA72,"L.R. Prüfung & Steuern GmbH Wirtschaftsprüfungsgesellschaft",Elektro-Pelkmann-GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.125
+H3G0149,875500V319Z81T3ZNB64,3912000MUVUUKH0A4834,"EKO-Objekteinrichtungen Gesellschaft mit beschränkter Haftung",ASG EnergieInvest GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.0
+H3G0137,3912000JCDSTO2UHNN24,3912000OBNMQFIG85276,"Röcker Capital GmbH",SElf Holding GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.2
+H3G0132,3912000J78JPKFIJSJ51,3912000L2F1355OHQO63,WM Cap GmbH,Barbara Nietzsch Holding GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.16666666666666666
 ```

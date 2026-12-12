@@ -326,7 +326,8 @@ reports the new split and unit audit without scoring any model on heldout2.
 helpers retain their original fixed seed 20261211; fresh vendor IDs start at
 30000. There are no new runtime packages, learned models, or network calls in
 offline generation. These files were authored without accessing `bench/text`
-or reading/running model outputs. Reserve the new data for one final gate.
+or reading/running model outputs. The owner has since used this matching gate
+with e5 models and BGE-large; the next reserved gate is heldout3 below.
 
 Seven payloads are added: two material request/case files, three vendor
 observation/truth/hard-negative files, and two GLEIF reference/pair files.
@@ -381,3 +382,59 @@ both manifests, and revise the pinned integrity counts/hash/date as needed.
 The initial two complete offline regenerations matched across all 30 payloads;
 all 22 pre-existing data payloads remained byte-identical, with only the shared
 `columns.csv` manifest extended.
+
+## Reserved heldout3 materials, vendors and GLEIF
+
+`generate.sql` loads `materials_heldout3.sql`, `vendors_heldout3.sql` and
+`gleif_heldout3.sql` after heldout2, reusing `match_heldout2_macros.sql` unchanged.
+Choice seed **20261223**, review seed **20261224**, vendor ID range 40000–40399.
+`vocab/heldout3_vendor_roots.csv` contains authored synthetic company roots (MIT);
+existing trade/legal-form/noise/VAT/phone helpers retain their seeds. Neither
+model outputs nor files under `bench/text` or `spike/` were read. The new split
+is reserved for one GTE-multilingual-base gate, not tuning.
+
+See the [heldout3 fixture contract](../../test/data/text/README.md#reserved-heldout3-matching-gate)
+for counts, exact material proportions, the shared-catalogue exception and the
+GLEIF alias quota. There are 600 requests (91 DE→EN), 511 vendor observations /
+400 entities (15% duplicate groups), and 1,000 GLEIF references / 154 pairs
+(32 aliases, 45 renames, 77 negatives). All new request/vendor entities and
+normalized surfaces, missing tuples, GLEIF LEIs and source names are checked
+against validation, heldout **and heldout2**, not just the immediately prior split.
+
+`check_match_heldout3.sql`, included in `check.sql`, mirrors the heldout2 structural
+and shortcut guards, adds explicit denominator floors and pins source counts,
+URLs, timestamp and SHA-256. `roles.sql`, `examples.sql` and `summary.sql` include
+the new schemas; review samples are 20 complete rows per payload (all six hard
+negative rows), selected independently of the generation seed. All 37 payloads
+match over two complete offline regenerations, with the 29 older payloads other
+than `columns.csv` unchanged. The two manifests include all new payload/source
+files. No C++ or extension API changes, build or candidate-model run is required.
+
+### Intentional GLEIF heldout3 refresh
+
+`fetch_gleif_heldout3.sql` pins DE pages 26–40 plus alias-enrichment pages 1–30
+with `filter[entity.otherNames]=GmbH`; both use 200 records/page and `sort=lei`.
+It requires all 45 full pages, unique LEIs within each query, and one golden-copy
+timestamp. Overlap between the queries is deduplicated. After excluding all
+older LEIs and normalized source names, the first 30 alias-bearing LEIs enter
+the sample; 970 more come from the unfiltered primary pool in LEI order.
+This documented source-type quota supplies a usable alias denominator.
+Only the existing corporate allowlist and fields are exported. No raw pages or
+contact/officer fields are committed. The initial fetch was **2026-12-12**,
+golden copy **08:00 UTC**; the CC0 provenance JSON records the projected hash.
+
+```sh
+duckdb -no-agent < tools/text_fixtures/fetch_gleif_heldout3.sql
+```
+
+As for heldout2, curl may fetch the exact URLs first. For the initial download,
+the 15 primary pages were saved as `/tmp/match-heldout3-gleif-page-N.json` and
+the 30 supplemental pages as `/tmp/match-heldout3-names-N.json`. Replay them with:
+
+```sh
+duckdb -no-agent -cmd "SET VARIABLE gleif_heldout3_input=list_transform(range(26,41),lambda i:'/tmp/match-heldout3-gleif-page-'||i||'.json'); SET VARIABLE gleif_heldout3_alias_input=list_transform(range(1,31),lambda i:'/tmp/match-heldout3-names-'||i||'.json');" < tools/text_fixtures/fetch_gleif_heldout3.sql
+```
+
+An intentional refresh may change source bytes; revise the pinned integrity
+counts/hash/date, both SHA256SUMS manifests and the review together. Normal
+regeneration is fully offline and only replays the committed projected snapshot.
