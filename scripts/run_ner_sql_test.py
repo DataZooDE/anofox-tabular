@@ -5,6 +5,7 @@ The override is injected after LOAD in a temporary test, never into production
 settings defaults or the checked-in SQL assertions. Run one fresh process per file.
 """
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -32,9 +33,13 @@ if not base and re.search(r'^require-env ANOFOX_TEST_NER_MODEL_BASE_URL$', sourc
          f"LOAD '{extension}'; SELECT current_setting('anofox_ner_model_base_url');"],
         text=True, encoding='utf-8', env=env, cwd=ROOT,
     ).strip()
+    if not base:
+        # Empty setting selects the generated registry's pinned model family.
+        revision = json.loads((ROOT / 'tools/export_ner/manifest.json').read_text())['hf_revision']
+        base = f'https://huggingface.co/datazoo/anofox-ner-models/resolve/{revision}/'
 if base:
     env['ANOFOX_TEST_NER_MODEL_BASE_URL'] = base
-    setup = "\n\nstatement ok\nSET anofox_ner_model_base_url = '" + base.replace("'", "''") + "';"
+    setup = "\n\nstatement ok\nSET anofox_tab_text_model_base_url = '" + base.replace("'", "''") + "';"
     source, count = re.subn(r'(?m)^LOAD anofox_tabular;?$', lambda m: m[0] + setup, source, count=1)
     if count != 1:
         raise SystemExit('NER test must LOAD anofox_tabular once before using the model')

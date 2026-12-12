@@ -75,6 +75,7 @@ ORDER BY function_name;
 | Anomaly detection | [08-anomaly-detection.md](08-anomaly-detection.md) | table |
 | Diffing | [09-diffing.md](09-diffing.md) | table |
 | Profiling | [10-profiling.md](10-profiling.md) | table |
+| Local text models | [12-text.md](12-text.md) | table, runtime status and provisioning; no table SQL |
 | Integration contract | [11-integration-contract.md](11-integration-contract.md) | scalar, tags |
 
 ## Parameters

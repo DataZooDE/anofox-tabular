@@ -1,0 +1,71 @@
+# Run with scripts/run_ner_sql_test.py --offline and a verified file:// mirror.
+require anofox_tabular
+
+require-env NER_AVAILABLE
+
+require-env ANOFOX_TEST_NER_OFFLINE
+
+require-env ANOFOX_TEST_NER_MODEL_BASE_URL
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+query T
+SELECT status FROM text_model_status() WHERE model = 'distilbert-en';
+----
+not_downloaded
+
+query TTT
+SELECT model, task, status FROM text_download_model('distilbert-en');
+----
+distilbert-en	ner	ready
+
+query T
+SELECT status FROM text_model_status() WHERE model = 'distilbert-en';
+----
+ready
+
+# Idempotent verification, also through the canonical name.
+query T
+SELECT status FROM anofox_tab_text_download_model('distilbert-en');
+----
+ready
+
+query T
+SELECT current_setting('anofox_ner_auto_download');
+----
+false
+
+# Selecting a different model after a failed load updates the active catalog row.
+statement ok
+SET anofox_ner_device = 'GPU';
+
+statement ok
+SET anofox_ner_required = true;
+
+statement error
+SELECT pii_detect('John Smith works at Microsoft in Seattle.');
+----
+ggml backend: device 'GPU' is not supported
+
+statement ok
+SET anofox_tab_text_ner_model = 'distilbert-en';
+
+query T
+SELECT model FROM text_model_status() WHERE active;
+----
+distilbert-en
+
+statement ok
+SET anofox_ner_device = 'CPU';
+
+statement ok
+SET anofox_tab_text_model_base_url = 'file:///missing-text-mirror/';
+
+statement error
+SELECT * FROM text_download_model('distilbert-multi');
+----
+text_download_model:

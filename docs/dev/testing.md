@@ -80,10 +80,9 @@ registered file hashes and sizes. Corpus files have a separate cache keyed by OS
 and `bench/ner/corpus.py`; vcpkg and compiler caches are separate from model data.
 
 By default the extension downloads from
-`https://huggingface.co/datazoo/anofox-ner-models/resolve/<rev>/` (currently `main`;
-the initial upload and immutable revision pin are separate work). Until those
-assets are published, set the repository Actions variable
-`ANOFOX_TEST_NER_MODEL_BASE_URL` to a reachable mirror of the same manifest payload.
+`https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/`,
+an immutable mirror commit rather than `main`. For an alternate mirror, set the
+repository Actions variable `ANOFOX_TEST_NER_MODEL_BASE_URL` to the same manifest payload.
 The helpers inject it as `anofox_ner_model_base_url` without changing production
 defaults. Locally it may be a `file://` mirror. An unset override uses Hugging Face;
 missing assets fail the job rather than skip inference. The benchmark disables
@@ -225,3 +224,36 @@ uv run pytest tests/test_loader.py tests/test_utils.py -v
 
 - [Building](building.md)
 - [Architecture](architecture.md)
+
+Shared text runtime SQL contracts are in `test/sql/anofox_text_*.test`. Run the
+explicit-download test in an empty home with a verified local mirror:
+
+```bash
+ANOFOX_TEST_NER_MODEL_BASE_URL=file:///home/jr/.cache/anofox-ner-models/ \
+NER_AVAILABLE=1 DATAZOO_DISABLE_TELEMETRY=1 uv run --no-project \
+  scripts/run_ner_sql_test.py --offline test/sql/anofox_text_download.test
+```
+
+`[text-runtime]` tests the registry, output shapes and concurrent calls with temporary
+output specifications (`[text-spec-lifetime]` isolates that lifetime regression).
+`[text-pool]` uses the real
+NER weights with a renamed graph output to exercise generalized executor leasing.
+Set `ANOFOX_TEST_NER_MODEL_DIR` to the verified mirror for that test.
+The docs checker accepts the `text` requires-key (`ANOFOX_TEXT_AVAILABLE=1`) for
+explicit provisioning examples; ordinary status examples run without model assets.
+
+### Shared text runtime review regressions
+
+`python/tests/test_text_runtime_review.py`, `python/tests/test_text_transport_review.py`
+and `test/sql/anofox_text_review.test` cover caller-scoped settings, external-access
+restrictions, bounded transfers, repair and size-only status. TLS transport tests
+use a local HTTPS server and require permission to bind a loopback socket; a skip
+means those redirect/cancellation cases were not verified in that environment.
+`test/cpp/test_text_runtime.cpp` covers segment IDs, fixed executor budgets, registry
+invariants and concurrent alias writes. Run the pool cases under AddressSanitizer
+as well as the release test runner.
+
+The authoritative runtime throughput comparison is
+`bench/ner/results/text_runtime_lane_r_quiet_ab.json`: interleaved baseline/candidate
+runs at 4 and 16 threads on an idle host. Its verdict records every failed gate;
+contention-affected historical results are superseded, not waivers.

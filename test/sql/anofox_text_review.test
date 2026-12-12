@@ -1,0 +1,42 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement error
+SET anofox_tab_text_model_base_url = 'http://example.test/';
+----
+https://
+
+statement error
+SET anofox_ner_model_base_url = 'gopher://example.test/';
+----
+https://
+
+statement error
+SET anofox_tab_text_model_base_url = NULL;
+----
+anofox_tab_text_model_base_url
+
+statement error
+SET anofox_tab_text_cache_size = -1;
+----
+anofox_tab_text_cache_size
+
+statement error
+SET anofox_tab_text_auto_download = NULL;
+----
+anofox_tab_text_auto_download
+
+statement error
+SET anofox_tab_text_ner_model = NULL;
+----
+anofox_tab_text_ner_model
+
+statement ok
+SET enable_external_access = false;
+
+statement error
+SELECT * FROM text_download_model('distilbert-en');
+----
+enable_external_access

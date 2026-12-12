@@ -190,7 +190,7 @@ def run_smoke_test(extension_path: str, duckdb_version: str, arch: str) -> None:
         proc = _run_sql(
             duckdb_bin,
             f"LOAD {EXTENSION_NAME};\n"
-            "SET anofox_ner_auto_download = false;\n"
+            "SET anofox_tab_text_auto_download = false;\n"
             "SELECT backend FROM anofox_ner_status();",
             home,
         )

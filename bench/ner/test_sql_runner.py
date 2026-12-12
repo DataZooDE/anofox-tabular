@@ -39,7 +39,7 @@ def test_runner_preserves_cache_or_isolates_home(monkeypatch, keep_home, offline
         else:
             assert env.get('HOME') == os.environ.get('HOME')
             assert env['ANOFOX_TEST_NER_MODEL_BASE_URL'] == compiled_default
-            assert f"SET anofox_ner_model_base_url = '{compiled_default}';" in source
+            assert f"SET anofox_tab_text_model_base_url = '{compiled_default}';" in source
         return subprocess.CompletedProcess(command, 0, 'All tests passed (1 assertion in 1 test case)')
 
     monkeypatch.setattr(subprocess, 'run', fake_run)

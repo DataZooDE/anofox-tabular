@@ -262,7 +262,7 @@ bert-multi
 statement error
 SET anofox_ner_model = 'xlm-roberta-multi';
 ----
-Unsupported NER model
+unsupported NER model
 
 query T
 SELECT current_setting('anofox_ner_model');
@@ -274,25 +274,25 @@ bert-multi
 statement error
 SET anofox_ner_model = 'invalid-model';
 ----
-Unsupported NER model: invalid-model. Valid models: distilbert-en, distilbert-multi, bert-multi
+anofox_ner_model: unsupported NER model 'invalid-model'. Available models: distilbert-en, distilbert-multi, bert-multi
 
 # 22b. The setting description lists every model with its languages, size and licence
 query T
 SELECT description FROM duckdb_settings() WHERE name = 'anofox_ner_model';
 ----
-NER model to use: distilbert-en (en, 66 MB, Apache-2.0); distilbert-multi (ar de en es fr it lv nl pt zh, 135 MB, AFL-3.0); bert-multi (ar de en es fr it lv nl pt zh, 178 MB, AFL-3.0); must be set before the model is first loaded
+NER model to use: distilbert-en (en, 63 MB, Apache-2.0); distilbert-multi (ar de en es fr it lv nl pt zh, 118 MB, AFL-3.0); bert-multi (ar de en es fr it lv nl pt zh, 161 MB, AFL-3.0); resolved from the caller
 
 # 23. SET to 'DISTILBERT-EN' (wrong case) - throws (case-sensitive validation)
 statement error
 SET anofox_ner_model = 'DISTILBERT-EN';
 ----
-Unsupported NER model
+unsupported NER model
 
 # 24. SET to '' (empty string) - throws (not a valid model name)
 statement error
 SET anofox_ner_model = '';
 ----
-Unsupported NER model
+unsupported NER model
 
 # 25. SET to NULL - throws InvalidInputException
 statement error

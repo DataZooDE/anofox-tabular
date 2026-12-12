@@ -90,7 +90,7 @@ SET anofox_ner_required = true;
 statement error
 SELECT pii_mask('Rückruf bitte an Sabine Weiß, Filiale Graz');
 ----
-anofox_ner_required is true but the NER model is not available (status NOT_DOWNLOADED: NER model not downloaded: anofox_ner_auto_download is false. SET anofox_ner_auto_download = true to download it from Hugging Face
+anofox_ner_required is true but the NER model is not available (status NOT_DOWNLOADED: NER model not downloaded: anofox_tab_text_auto_download is false. SET anofox_tab_text_auto_download = true to download it from Hugging Face
 
 statement error
 SELECT column_name, pii_type FROM pii_scan_table('crm_contacts');

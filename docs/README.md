@@ -35,6 +35,7 @@ One page per module. Each function has its signature, parameters, output columns
 | [08 Anomaly detection](api/08-anomaly-detection.md) | Isolation Forest, DBSCAN, OutlierTree, `id_column` |
 | [09 Diffing](api/09-diffing.md) | `diff_joindiff`, `diff_hashdiff`, `diff_schema` |
 | [10 Profiling](api/10-profiling.md) | `profile_table`, `profile_summary`, `profile_correlations` |
+| [12 Local text models](api/12-text.md) | Model status, verified downloads and shared settings |
 | [11 Integration contract](api/11-integration-contract.md) | Output schemas shared with other anofox extensions |
 
 ## Reference

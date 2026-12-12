@@ -1,0 +1,167 @@
+# Shared text settings and deprecated aliases, no models or network required.
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query TTI
+SELECT current_setting('anofox_tab_text_ner_model'), current_setting('anofox_tab_text_auto_download'), current_setting('anofox_tab_text_cache_size');
+----
+bert-multi	true	10000
+
+query T
+SELECT current_setting('anofox_tab_text_model_base_url') = current_setting('anofox_ner_model_base_url');
+----
+true
+
+query TTT
+SELECT current_setting('anofox_tab_text_embed_model'), current_setting('anofox_tab_text_match_model'), current_setting('anofox_tab_text_extract_model');
+----
+NULL	NULL	NULL
+
+statement ok
+SET enable_logging = true;
+
+statement ok
+SET logging_level = 'warning';
+
+statement ok
+SET anofox_ner_cache_size = 17;
+
+query II
+SELECT current_setting('anofox_tab_text_cache_size'), current_setting('anofox_ner_cache_size');
+----
+17	17
+
+query I
+SELECT count(*) FROM duckdb_logs() WHERE log_level = 'WARNING' AND message LIKE '%anofox_ner_cache_size%deprecated%anofox_tab_text_cache_size%';
+----
+1
+
+statement ok
+SET anofox_tab_text_cache_size = 23;
+
+query II
+SELECT current_setting('anofox_tab_text_cache_size'), current_setting('anofox_ner_cache_size');
+----
+23	23
+
+statement ok
+SET anofox_ner_auto_download = false;
+
+query TT
+SELECT current_setting('anofox_tab_text_auto_download'), current_setting('anofox_ner_auto_download');
+----
+false	false
+
+statement ok
+SET anofox_tab_text_auto_download = true;
+
+query TT
+SELECT current_setting('anofox_tab_text_auto_download'), current_setting('anofox_ner_auto_download');
+----
+true	true
+
+statement ok
+SET anofox_ner_model = 'bert-multi';
+
+query T
+SELECT current_setting('anofox_tab_text_ner_model');
+----
+bert-multi
+
+statement ok
+SET anofox_tab_text_ner_model = 'bert-multi';
+
+statement ok
+SET anofox_ner_model_base_url = 'file:///tmp/text-mirror/';
+
+query T
+SELECT current_setting('anofox_tab_text_model_base_url');
+----
+file:///tmp/text-mirror/
+
+statement ok
+SET anofox_tab_text_model_base_url = 'file:///tmp/text-mirror-2/';
+
+query T
+SELECT current_setting('anofox_ner_model_base_url');
+----
+file:///tmp/text-mirror-2/
+
+query I
+SELECT count(*) FROM duckdb_logs() WHERE log_level = 'WARNING' AND message LIKE '%deprecated%anofox_tab_text_%';
+----
+4
+
+statement ok
+RESET anofox_tab_text_model_base_url;
+
+statement ok
+RESET anofox_ner_cache_size;
+
+# A promoted deprecation warning must reject the SET before changing NER state.
+statement ok
+SET enable_logging = true;
+
+statement ok
+SET warnings_as_errors = true;
+
+statement error
+SET anofox_ner_model = 'distilbert-en';
+----
+anofox_ner_model is deprecated; use anofox_tab_text_ner_model instead
+
+query TTT
+SELECT current_setting('anofox_ner_model'), current_setting('anofox_tab_text_ner_model'),
+       model = 'bert-multi'
+FROM text_model_status() WHERE active AND task = 'ner';
+----
+bert-multi	bert-multi	true
+
+statement ok
+SET warnings_as_errors = false;
+
+query TII
+SELECT current_setting('anofox_tab_text_model_base_url') = current_setting('anofox_ner_model_base_url'), current_setting('anofox_ner_cache_size'), current_setting('anofox_tab_text_cache_size');
+----
+true	10000	10000
+
+statement error
+SET anofox_tab_text_cache_size = -1;
+----
+cannot be negative
+
+statement error
+SET anofox_tab_text_auto_download = NULL;
+----
+cannot be NULL
+
+statement ok
+SET enable_logging = false;
+
+# Global and session values must not split an alias pair, including RESET.
+statement ok
+SET GLOBAL anofox_tab_text_cache_size = 31;
+
+statement ok
+SET SESSION anofox_ner_cache_size = 19;
+
+query T
+SELECT current_setting('anofox_tab_text_cache_size') = current_setting('anofox_ner_cache_size');
+----
+true
+
+statement ok
+RESET anofox_tab_text_cache_size;
+
+query T
+SELECT current_setting('anofox_tab_text_cache_size') = current_setting('anofox_ner_cache_size');
+----
+true
+
+statement ok
+RESET GLOBAL anofox_ner_cache_size;
+
+statement ok
+RESET anofox_ner_cache_size;

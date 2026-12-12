@@ -129,6 +129,7 @@ CALL_RE = re.compile(r"(?<![A-Za-z0-9_.])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\s*\(")
 REQUIRE_KINDS = {
     "postal": ("SKIP-ENV", "POSTAL_AVAILABLE"),
     "ner": ("SKIP-ENV", "ANOFOX_NER_AVAILABLE"),
+    "text": ("SKIP-ENV", "ANOFOX_TEXT_AVAILABLE"),
     "network": ("SKIP-NETWORK", "ANOFOX_DOCS_NETWORK"),
 }
 STATUSES = ["PASS", "FAIL", "EXPECTED-ERROR", "SYNOPSIS", "NO-RUN", "SKIP-NETWORK", "SKIP-ENV", "SKIP-VERSION", "STALE"]
@@ -252,7 +253,7 @@ def load_requires(path):
                 continue
             parts = line.split("\t")
             if len(parts) != 3 or parts[2] not in REQUIRE_KINDS:
-                print(f"ERROR: bad requires.txt line (want file<TAB>first line<TAB>postal|ner|network): {line}",
+                print(f"ERROR: bad requires.txt line (want file<TAB>first line<TAB>postal|ner|text|network): {line}",
                       file=sys.stderr)
                 sys.exit(2)
             requires[f"{parts[0]}\t{parts[1]}"] = parts[2]

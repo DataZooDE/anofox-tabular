@@ -1,0 +1,41 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query TT rowsort
+SELECT model, task FROM text_model_status();
+----
+bert-multi	ner
+distilbert-en	ner
+distilbert-multi	ner
+
+query I
+SELECT count(*) FROM anofox_tab_text_model_status() WHERE status IN ('ready', 'not_downloaded', 'not_available') AND backend = 'ggml' AND size_mb > 0 AND len(languages) > 0;
+----
+3
+
+query I
+SELECT count(*) FROM text_model_status() WHERE active AND model = current_setting('anofox_tab_text_ner_model');
+----
+1
+
+query T
+SELECT ends_with(replace(path, chr(92), '/'), '/anofox/ner/bert-multi/2/model.q8_0.safetensors') FROM text_model_status() WHERE model = 'bert-multi';
+----
+true
+
+query T
+SELECT t.path = n.model_path AND t.backend = n.backend FROM text_model_status() t, anofox_ner_status() n WHERE t.active;
+----
+true
+
+statement error
+SELECT * FROM text_download_model('missing-model');
+----
+text_download_model: unknown model 'missing-model'. Available models: distilbert-en, distilbert-multi, bert-multi
+
+statement error
+SELECT * FROM anofox_tab_text_download_model(NULL);
+----
+text_download_model: model cannot be NULL

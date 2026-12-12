@@ -1,3 +1,4 @@
+#include "anofox_text_runtime.hpp"
 #define DUCKDB_EXTENSION_MAIN
 
 #include "anofox_tabular_extension.hpp"
@@ -150,6 +151,7 @@ void LoadInternal(ExtensionLoader &loader) {
 	RegisterVATOptions(loader);
 	RegisterVATFunctions(loader);
 	anofox::RegisterNEROptions(loader);
+	anofox::RegisterTextFunctions(loader);
 	anofox::RegisterPIIOptions(loader);
 	anofox::RegisterPIIFunctions(loader);
 

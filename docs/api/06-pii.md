@@ -1152,8 +1152,19 @@ On a build with ggml, after the model has been loaded, it reports `true`, `LOADE
 
 ## NER model
 
+The settings `anofox_ner_model`, `anofox_ner_model_base_url`, `anofox_ner_auto_download`
+and `anofox_ner_cache_size` below are deprecated aliases of `anofox_tab_text_ner_model`,
+`anofox_tab_text_model_base_url`, `anofox_tab_text_auto_download` and
+`anofox_tab_text_cache_size`. Setting an alias warns and synchronizes the replacement;
+NER predictions, default model, cache capacity and cache paths are preserved; the
+base URL default is now empty, resolving to the same pinned family mirror. Prefer the replacement
+names in new queries. `anofox_ner_device` and `anofox_ner_required` remain NER-specific.
+If DuckDB promotes warnings to errors, deprecated settings fail before changing NER state.
+Use [text model management](12-text.md) to inspect every model or explicitly download one
+with automatic downloads disabled. The existing `anofox_ner_status()` schema is unchanged.
+
 `NAME`, `ORGANIZATION`, `LOCATION` and `MISC` are found by a NER model that runs on the ggml CPU backend.
-`anofox_ner_model` selects it:
+`anofox_tab_text_ner_model` selects it:
 
 | Model | Languages | Entity types | Download | Licence | Hugging Face repository |
 |-------|-----------|--------------|----------|---------|-------------------------|
@@ -1175,9 +1186,14 @@ mean it holds no names.
 SELECT pii_mask('Mit freundlichen Grüßen Jürgen Schäfer, Allianz Versicherungs-AG, München');
 -- Mit freundlichen Grüßen [NAME], [ORGANIZATION], [LOCATION]
 
--- English-only model (66 MB, also tags MISC): set it before the first detection of the process
-SET anofox_ner_model = 'distilbert-en';
+-- English-only model (66 MB, also tags MISC): select it for this connection
+SET anofox_tab_text_ner_model = 'distilbert-en';
 ```
+
+File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
+(including encoded leading separators) are rejected at SET and transfer time.
+Query interruption also cancels waits for another connection to load or download
+the same model. Downloads fail closed if curl cannot enforce the security limits.
 
 - **Language.** `bert-multi` covers German and the other languages of the table. The English
   `distilbert-en` finds names and places in other languages only partly: on German free text it
@@ -1185,30 +1201,36 @@ SET anofox_ner_model = 'distilbert-en';
   letters, 24 of them German) `bert-multi` finds 93% of the person names at a precision of
   0.94, `distilbert-en` 65% at 0.55; on the German texts alone 87% at 1.00 against 55% at 0.38.
   Review NER results anyway, and do not rely on them alone.
-- **Choosing the model.** Set `anofox_ner_model` before the first detection that needs the
-  model. Once the model is loaded, switching to another one is an error (`anofox_ner_model
-  cannot be changed after the NER model has been loaded`) until the process restarts.
+- **Choosing the model.** `anofox_tab_text_ner_model` selects the caller's model.
+  Different connections may use different models simultaneously. Switching selection
+  takes effect next statement; immutable resources are cached by model ID and revision.
 - **Runtime.** A bounded ggml executor pool runs length-bucketed batches of up to 32
   windows (at most 256 tokens each). Total native execution threads are capped by
-  DuckDB's `threads` setting and available physical cores; `SET threads=1` means one
+  the first loading caller's `threads` setting and available physical cores;
+  `SET threads=1` before that first load means one
   native thread. Large caller batches split across idle executors; concurrent
   callers can combine partial batches. At most 1024 padded token slots are assigned
   across executors at once. Packed q8_0 projections and q6_K word embeddings share
   one prepared copy backed by mapped safetensors; each executor owns its activation
   arena. Graphs and tensor maps are embedded. Compiled graphs cache by shape and
-  bind the current token IDs and masks for every call. Thread-setting changes drain
-  the preceding execution configuration before starting the new one.
+  bind the current token IDs and masks for every call. The pool budget stays fixed after loading; later thread-setting changes do not
+  rebuild it.
   Benchmark results for the previous OpenVINO backend remain in `bench/ner/results/` and are
   not measurements of this backend. The [benchmark runner](../../bench/ner/README.md#windows-and-macos)
   collects ggml candidates on Linux x64, macOS arm64 and Windows x64 in the same JSON schema.
 - **Download.** The first detection that needs a model downloads `model.q8_0.safetensors`,
   `vocab.txt` and `config.json` into `~/.duckdb/extensions/anofox/ner/<model>/2/`. Every file is
-  checked against the registry size and SHA-256 before atomic rename; corrupt files are removed.
-  `anofox_ner_model_base_url` defaults to
+  checked against the registry size and SHA-256 before atomic rename; corrupt files are repaired in the same download call.
+  `anofox_tab_text_model_base_url` defaults to empty (per-family), resolving for NER to
   `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/`, a pinned commit of
   [datazoo/anofox-ner-models](https://huggingface.co/datazoo/anofox-ner-models). A mirror or
   `file:///absolute/path/to/anofox-ner-models/` with the same layout works too. Legacy ONNX folders are ignored and left untouched.
-- **Offline use.** `SET anofox_ner_auto_download = false` turns the download off. NER detection
+- **Access and inspection.** Both download paths require `enable_external_access=true`.
+  Cached verified models remain usable when it is false. Transfers permit HTTPS/file,
+  at most five HTTPS redirects and 1.2× the registry size; interruption cancels them.
+  `text_model_status()` checks existence and exact sizes only. Loading and downloading
+  verify SHA-256, so same-size corruption can report ready but fail loading.
+- **Offline use.** `SET anofox_tab_text_auto_download = false` turns the download off. NER detection
   is then skipped, the status becomes `NOT_DOWNLOADED`, `NAME` falls back to the name dictionary,
   and the pattern-based types keep working. `pii_scan_table` then reports
   `scanned (NER unavailable)` or `no_match (NER unavailable)` (see [`pii_scan_table`](#pii_scan_table)). To install the model by hand, place
@@ -1224,7 +1246,7 @@ SET anofox_ner_model = 'distilbert-en';
   [Configuration: NER](../reference/configuration.md#ner)). A load that fails, for example
   `SET anofox_ner_device = 'GPU'` on ggml, leaves the status `FAILED` with
   `ggml backend: device 'GPU' is not supported; use AUTO or CPU`, and
-  detection falls back as above. `SET anofox_ner_device` or `SET anofox_ner_model` afterwards
+  detection falls back as above. `SET anofox_ner_device` or `SET anofox_tab_text_ner_model` afterwards
   clears the failure, so the next detection loads the model again:
 
   ```sql no-run
@@ -1277,7 +1299,7 @@ SET anofox_ner_model = 'distilbert-en';
 Pattern-based detection is fast: plain regular expressions and checksums. NER is not: each
 distinct text runs through the model, which takes in the order of tens of milliseconds per row on
 a CPU, so a scan of a million free-text rows takes hours. Results are cached per distinct text
-(`anofox_ner_cache_size`), which helps only for repeated values. Values without any word (ids,
+(`anofox_tab_text_cache_size`), which helps only for repeated values. Values without any word (ids,
 hashes, numbers) skip the model, and so do values whose letters all lie inside pattern matches
 (an email or phone column): the model could only tag text inside those matches, and pattern
 matches win over NER spans anyway. Texts longer than 256 tokens take one model run per window.
@@ -1298,11 +1320,11 @@ need it, or on a sample first.
 | `anofox_pii_default_mask_strategy` | The strategy of `pii_redact_column(value)` and of `masked_value` in `pii_audit_table`; `none` is rejected |
 | `anofox_pii_min_confidence` | Minimum confidence of a match; dictionary name matches have 0.5, pattern matches 1.0 |
 | `anofox_pii_deep_validation` | Validate detected phone numbers with the built-in phone module. A match is dropped only when the module can judge the number and finds its length impossible: a number with `+CC` (or the default region's international prefix) for that country, a national number for `anofox_tab_phonenumber_default_region`. A national number in another country's format, such as `0171 1234567` with the default region `US`, cannot be judged and stays a match. A US number without `+` (`212-555-0123`, `1 (212) 555-0123`) is judged as the `+1` number it is, whatever the default region. |
-| `anofox_ner_auto_download` | Download the NER model on first use |
-| `anofox_ner_model_base_url` | Verified artifact source, including `file://` mirrors; see [NER configuration](../reference/configuration.md#ner) |
-| `anofox_ner_model` | The NER model: `distilbert-en`, `distilbert-multi` or `bert-multi` (see [NER model](#ner-model)); set it before the model is loaded |
+| `anofox_tab_text_auto_download` | Download the NER model on first use |
+| `anofox_tab_text_model_base_url` | Verified artifact source, including `file://` mirrors; see [NER configuration](../reference/configuration.md#ner) |
+| `anofox_tab_text_ner_model` | The NER model: `distilbert-en`, `distilbert-multi` or `bert-multi` (see [NER model](#ner-model)); set it before the model is loaded |
 | `anofox_ner_device` | `AUTO`/`CPU` run on CPU; legacy device values remain accepted at SET but fail at load; setting it retries a failed load |
-| `anofox_ner_cache_size` | LRU cache size for NER results; 0 disables it |
+| `anofox_tab_text_cache_size` | LRU cache size for NER results; 0 disables it |
 | `anofox_ner_required` | `true`: a detection that needs the NER model raises an error when the model is not available, instead of falling back to the name dictionary (see [NER model](#ner-model)) |
 
 Types, defaults and details are in [Configuration: PII](../reference/configuration.md#pii).
