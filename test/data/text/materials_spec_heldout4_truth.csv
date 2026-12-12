@@ -1,0 +1,481 @@
+record_id,kind,notation,rendered_dimension,rendered_spec,extra_text,omitted_field
+H4M1261,reformatted,decimal_style,"2,2 kW",400 V B3 4-pole,"",""
+H4M1262,reformatted,unit_spacing,"2,2kW",400 V B5 4-polig,"",""
+H4M1263,omitted,omit_spec,135x150x7 mm,"","",spec
+H4M1264,extra_number,quantity,DN65,PN16 X1,; quantity: 40,""
+H4M1265,omitted,omit_spec,50x3 mm,"","",spec
+H4M1266,omitted,omit_spec,60x75x7 mm,"","",spec
+H4M1267,extra_number,quantity,2.2 kW,690 V B3 4-pole,; quantity: 32,""
+H4M1268,omitted,omit_spec,6006-2RS,"","",spec
+H4M1269,equivalent,pressure_bar,DN65,16 bar,"",""
+H4M1270,reformatted,dn_space,DN 80,PN16 S1,"",""
+H4M1271,omitted,omit_spec,DN32,"","",spec
+H4M1272,reformatted,unit_spacing,"5,5kW",400 V B5 4-polig,"",""
+H4M1273,equivalent,pressure_bar,DN40,40 bar X1,"",""
+H4M1274,extra_number,quantity,DN150,"2.6 mm wall, L=6000 mm",; quantity: 41,""
+H4M1275,extra_number,quantity,DN40,"3,2 mm Wand, L=6000 mm",; Menge: 7,""
+H4M1276,reformatted,dn_space,DN 15,PN10,"",""
+H4M1277,equivalent,metric_length,DN50,"3.2 mm wall, L=6.0 m","",""
+H4M1278,equivalent,metric_length,DN40,"3.2 mm wall, L=6.0 m","",""
+H4M1279,omitted,omit_spec,6206-C3,"","",spec
+H4M1280,equivalent,metric_length,DN15,"5.0 mm wall, L=6.0 m","",""
+H4M1281,extra_number,date,DN150,"4,0 mm Wand, L=6000 mm",; Abrufdatum: 2027-04-22,""
+H4M1282,equivalent,pressure_bar,DN32,25 bar,"",""
+H4M1283,extra_number,date,DN40,"2.0 mm wall, L=6000 mm",; call-off date: 2027-05-18,""
+H4M1284,omitted,omit_spec,DN125,"","",spec
+H4M1285,extra_number,date,20x3 mm,ISO 3601,; call-off date: 2027-05-01,""
+H4M1286,extra_number,position,40x55x7 mm,DIN 3760,; Position: 36,""
+H4M1287,extra_number,date,20x35x7 mm,DIN 3760,; Abrufdatum: 2027-04-04,""
+H4M1288,equivalent,nominal_inch,NPS 3/4 in,PN40,"",""
+H4M1289,reformatted,unit_spacing,"1,1kW",690 V B3 4-polig,"",""
+H4M1290,extra_number,position,15 kW,230 V B3 2-polig,; Position: 60,""
+H4M1291,extra_number,position,DN65,PN16 X1,; line number: 67,""
+H4M1292,extra_number,position,3 kW,400 V B5 4-pole,; line number: 19,""
+H4M1293,reformatted,decimal_style,0.75 kW,400 V B3 4-polig,"",""
+H4M1294,equivalent,pressure_bar,DN50,16 bar,"",""
+H4M1295,omitted,omit_spec,6001-C3,"","",spec
+H4M1296,reformatted,dn_space,DN 40,PN25,"",""
+H4M1297,reformatted,dn_hyphen,DN-25,"2,6 mm Wand, L=6000 mm","",""
+H4M1298,reformatted,decimal_style,"2,2 kW",400 V B5 4-pole,"",""
+H4M1299,extra_number,date,DN32,PN16,; Abrufdatum: 2027-06-26,""
+H4M1300,omitted,omit_spec,110x3 mm,"","",spec
+H4M1301,reformatted,dn_space,DN 65,PN16 X1,"",""
+H4M1302,reformatted,dn_space,DN 100,"2,0 mm Wand, L=6000 mm","",""
+H4M1303,reformatted,unit_spacing,"5,5kW",690 V B3 4-polig,"",""
+H4M1304,omitted,omit_spec,6205-2RS,"","",spec
+H4M1305,reformatted,dn_space,DN 40,PN16 X1,"",""
+H4M1306,omitted,omit_spec,DN32,"","",spec
+H4M1307,reformatted,decimal_style,"0,75 kW",690 V B3 4-pole,"",""
+H4M1308,extra_number,date,22 kW,400 V B3 4-pole,; call-off date: 2027-05-28,""
+H4M1309,equivalent,nominal_inch,NPS 1/2 in,PN25,"",""
+H4M1310,omitted,omit_spec,DN40,"","",spec
+H4M1311,omitted,omit_spec,65x80x7 mm,"","",spec
+H4M1312,equivalent,metric_length,DN32,"5.0 mm wall, L=6.0 m","",""
+H4M1313,extra_number,quantity,80x95x7 mm,DIN 3760,; quantity: 40,""
+H4M1314,extra_number,date,65x3 mm,ISO 3601,; call-off date: 2027-04-27,""
+H4M1315,reformatted,dn_hyphen,DN-32,PN40 S1,"",""
+H4M1316,reformatted,pn_space,DN40,PN 25,"",""
+H4M1317,equivalent,nominal_inch,NPS 1 1/2 in,PN25,"",""
+H4M1318,reformatted,dn_hyphen,DN-50,PN40,"",""
+H4M1319,extra_number,quantity,6303-C3,DIN 625,; Menge: 30,""
+H4M1320,reformatted,dimension_separators,45 x 60 x 7 mm,DIN 3760,"",""
+H4M1321,extra_number,date,DN80,"2.6 mm wall, L=6000 mm",; call-off date: 2027-06-13,""
+H4M1322,extra_number,quantity,6003-C3,DIN 625,; Menge: 34,""
+H4M1323,reformatted,dn_hyphen,DN-150,PN16 S1,"",""
+H4M1324,extra_number,quantity,DN100,"3.2 mm wall, L=6000 mm",; quantity: 45,""
+H4M1325,equivalent,pressure_bar,DN32,16 bar,"",""
+H4M1326,reformatted,dimension_separators,25 × 3 mm,ISO 3601,"",""
+H4M1327,omitted,omit_spec,6203-C3,"","",spec
+H4M1328,extra_number,date,DN150,"2.6 mm wall, L=6000 mm",; call-off date: 2027-05-02,""
+H4M1329,reformatted,unit_spacing,"7,5kW",400 V B14 6-polig,"",""
+H4M1330,equivalent,metric_length,DN80,"2,0 mm Wand, L=6,0 m","",""
+H4M1331,reformatted,dimension_separators,135 × 150 × 7 mm,DIN 3760,"",""
+H4M1332,equivalent,pressure_bar,DN80,40 bar S1,"",""
+H4M1333,extra_number,quantity,140x155x7 mm,DIN 3760,; quantity: 4,""
+H4M1334,omitted,omit_spec,6301-C3,"","",spec
+H4M1335,omitted,omit_spec,DN80,"","",spec
+H4M1336,extra_number,position,DN40,PN25,; Position: 98,""
+H4M1337,omitted,omit_spec,6003-C3,"","",spec
+H4M1338,reformatted,pn_space,DN150,PN 16,"",""
+H4M1339,omitted,omit_spec,DN80,"","",spec
+H4M1340,reformatted,decimal_style,1.1 kW,400 V B14 6-polig,"",""
+H4M1341,reformatted,decimal_style,5.5 kW,400 V B3 4-polig,"",""
+H4M1342,omitted,omit_spec,65x3 mm,"","",spec
+H4M1343,omitted,omit_spec,DN100,"","",spec
+H4M1344,equivalent,metric_length,DN25,"5,0 mm Wand, L=6,0 m","",""
+H4M1345,equivalent,metric_length,DN20,"3.2 mm wall, L=6.0 m","",""
+H4M1346,extra_number,position,2.2 kW,690 V B3 4-pole,; line number: 84,""
+H4M1347,omitted,omit_spec,6207-C3,"","",spec
+H4M1348,extra_number,date,DN40,PN16 S1,; Abrufdatum: 2027-04-01,""
+H4M1349,omitted,omit_spec,20x35x7 mm,"","",spec
+H4M1350,reformatted,pn_space,DN125,PN 16 S1,"",""
+H4M1351,equivalent,nominal_inch,NPS 2 in,"5,0 mm Wand, L=6000 mm","",""
+H4M1352,equivalent,metric_length,DN15,"3.2 mm wall, L=6.0 m","",""
+H4M1353,extra_number,quantity,DN50,"2,6 mm Wand, L=6000 mm",; Menge: 9,""
+H4M1354,omitted,omit_spec,6208-2RS,"","",spec
+H4M1355,extra_number,position,DN150,"5.0 mm wall, L=6000 mm",; line number: 36,""
+H4M1356,equivalent,nominal_inch,NPS 3/4 in,"5,0 mm Wand, L=6000 mm","",""
+H4M1357,omitted,omit_spec,30x3 mm,"","",spec
+H4M1358,equivalent,nominal_inch,NPS 1/2 in,"2,0 mm Wand, L=6000 mm","",""
+H4M1359,reformatted,pn_space,DN20,PN 16,"",""
+H4M1360,extra_number,date,DN20,PN25,; Abrufdatum: 2027-06-13,""
+H4M1361,equivalent,metric_length,DN25,"3.2 mm wall, L=6.0 m","",""
+H4M1362,reformatted,dn_space,DN 150,PN40,"",""
+H4M1363,omitted,omit_spec,6306-C3,"","",spec
+H4M1364,extra_number,quantity,6306-C3,DIN 625,; quantity: 10,""
+H4M1365,omitted,omit_spec,120x135x7 mm,"","",spec
+H4M1366,omitted,omit_spec,6202-2RS,"","",spec
+H4M1367,omitted,omit_spec,DN150,"","",spec
+H4M1368,extra_number,date,DN50,PN10,; Abrufdatum: 2027-06-10,""
+H4M1369,equivalent,nominal_inch,NPS 1 in,"2.6 mm wall, L=6000 mm","",""
+H4M1370,reformatted,dn_hyphen,DN-15,PN40,"",""
+H4M1371,extra_number,quantity,DN80,"2.6 mm wall, L=6000 mm",; quantity: 27,""
+H4M1372,extra_number,position,DN50,"2.0 mm wall, L=6000 mm",; line number: 76,""
+H4M1373,equivalent,nominal_inch,NPS 2 1/2 in,PN63,"",""
+H4M1374,equivalent,metric_length,DN65,"2,6 mm Wand, L=6,0 m","",""
+H4M1375,reformatted,decimal_style,2.2 kW,230 V B3 2-polig,"",""
+H4M1376,extra_number,date,DN150,"5.0 mm wall, L=6000 mm",; call-off date: 2027-06-05,""
+H4M1377,equivalent,pressure_bar,DN15,40 bar,"",""
+H4M1378,reformatted,dn_space,DN 15,PN25,"",""
+H4M1379,extra_number,position,6205-2RS,DIN 625,; Position: 40,""
+H4M1380,omitted,omit_spec,DN125,"","",spec
+H4M1381,extra_number,position,DN100,PN10,; Position: 85,""
+H4M1382,reformatted,unit_spacing,15kW,230 V B3 2-pole,"",""
+H4M1383,extra_number,position,11 kW,400 V B5 4-polig,; Position: 50,""
+H4M1384,equivalent,metric_length,DN150,"2,0 mm Wand, L=6,0 m","",""
+H4M1385,equivalent,pressure_bar,DN40,16 bar,"",""
+H4M1386,equivalent,nominal_inch,NPS 2 in,PN63,"",""
+H4M1387,omitted,omit_spec,140x155x7 mm,"","",spec
+H4M1388,reformatted,unit_spacing,7.5kW,230 V B3 2-pole,"",""
+H4M1389,omitted,omit_spec,85x3 mm,"","",spec
+H4M1390,extra_number,position,DN15,PN16,; line number: 81,""
+H4M1391,reformatted,dn_space,DN 80,"2.0 mm wall, L=6000 mm","",""
+H4M1392,extra_number,position,6003-2RS,DIN 625,; line number: 78,""
+H4M1393,equivalent,metric_length,DN32,"4.0 mm wall, L=6.0 m","",""
+H4M1394,reformatted,dimension_separators,60 x 3 mm,ISO 3601,"",""
+H4M1395,equivalent,pressure_bar,DN32,40 bar X1,"",""
+H4M1396,extra_number,quantity,DN25,"5,0 mm Wand, L=6000 mm",; Menge: 40,""
+H4M1397,equivalent,nominal_inch,NPS 1 in,PN63,"",""
+H4M1398,extra_number,position,DN40,PN63,; Position: 75,""
+H4M1399,reformatted,dimension_separators,40 x 55 x 7 mm,DIN 3760,"",""
+H4M1400,extra_number,date,3 kW,400 V B5 4-pole,; call-off date: 2027-06-29,""
+H4M1401,reformatted,dn_hyphen,DN-32,PN16,"",""
+H4M1402,reformatted,dimension_separators,35 × 50 × 7 mm,DIN 3760,"",""
+H4M1403,reformatted,pn_space,DN40,PN 16 S1,"",""
+H4M1404,omitted,omit_spec,DN50,"","",spec
+H4M1405,reformatted,dimension_separators,85 x 3 mm,ISO 3601,"",""
+H4M1406,reformatted,dn_hyphen,DN-150,"5.0 mm wall, L=6000 mm","",""
+H4M1407,reformatted,decimal_style,"1,1 kW",400 V B3 4-pole,"",""
+H4M1408,omitted,omit_spec,6004-2RS,"","",spec
+H4M1409,equivalent,metric_length,DN40,"4.0 mm wall, L=6.0 m","",""
+H4M1410,reformatted,pn_space,DN40,PN 16,"",""
+H4M1411,extra_number,position,105x120x7 mm,DIN 3760,; line number: 18,""
+H4M1412,extra_number,position,DN80,PN16 S1,; Position: 12,""
+H4M1413,reformatted,dn_hyphen,DN-150,"2,6 mm Wand, L=6000 mm","",""
+H4M1414,omitted,omit_spec,40x3 mm,"","",spec
+H4M1415,extra_number,date,7.5 kW,690 V B3 4-pole,; call-off date: 2027-05-14,""
+H4M1416,extra_number,date,1.1 kW,400 V B14 6-pole,; call-off date: 2027-06-07,""
+H4M1417,equivalent,pressure_bar,DN32,10 bar,"",""
+H4M1418,equivalent,metric_length,DN15,"4,0 mm Wand, L=6,0 m","",""
+H4M1419,extra_number,date,22 kW,400 V B3 4-polig,; Abrufdatum: 2027-05-13,""
+H4M1420,extra_number,date,11 kW,400 V B5 4-polig,; Abrufdatum: 2027-05-31,""
+H4M1421,omitted,omit_spec,80x95x7 mm,"","",spec
+H4M1422,equivalent,metric_length,DN32,"2,0 mm Wand, L=6,0 m","",""
+H4M1423,extra_number,position,6306-2RS,DIN 625,; line number: 46,""
+H4M1424,reformatted,decimal_style,"7,5 kW",400 V B5 4-pole,"",""
+H4M1425,extra_number,date,6205-2RS,DIN 625,; Abrufdatum: 2027-05-12,""
+H4M1426,omitted,omit_spec,DN40,"","",spec
+H4M1427,equivalent,nominal_inch,NPS 3 in,PN40,"",""
+H4M1428,omitted,omit_spec,DN150,"","",spec
+H4M1429,reformatted,pn_space,DN40,PN 25,"",""
+H4M1430,omitted,omit_spec,6001-2RS,"","",spec
+H4M1431,equivalent,pressure_bar,DN40,16 bar S1,"",""
+H4M1432,omitted,omit_spec,DN32,"","",spec
+H4M1433,extra_number,position,120x3 mm,ISO 3601,; Position: 30,""
+H4M1434,reformatted,dn_hyphen,DN-40,PN63,"",""
+H4M1435,equivalent,nominal_inch,NPS 3/4 in,"2.0 mm wall, L=6000 mm","",""
+H4M1436,equivalent,pressure_bar,DN150,16 bar S1,"",""
+H4M1437,reformatted,decimal_style,2.2 kW,690 V B3 4-polig,"",""
+H4M1438,extra_number,date,DN100,PN40,; call-off date: 2027-05-11,""
+H4M1439,reformatted,dimension_separators,15 × 3 mm,ISO 3601,"",""
+H4M1440,reformatted,dn_space,DN 150,PN16 S1,"",""
+H4M1441,equivalent,pressure_bar,DN100,63 bar,"",""
+H4M1442,reformatted,dimension_separators,90 × 105 × 7 mm,DIN 3760,"",""
+H4M1443,equivalent,metric_length,DN50,"4.0 mm wall, L=6.0 m","",""
+H4M1444,omitted,omit_spec,DN80,"","",spec
+H4M1445,omitted,omit_spec,95x3 mm,"","",spec
+H4M1446,reformatted,decimal_style,"5,5 kW",230 V B3 2-pole,"",""
+H4M1447,extra_number,date,DN32,PN16 S1,; call-off date: 2027-04-29,""
+H4M1448,reformatted,dn_hyphen,DN-40,"2.0 mm wall, L=6000 mm","",""
+H4M1449,equivalent,pressure_bar,DN40,63 bar,"",""
+H4M1450,extra_number,quantity,6306-2RS,DIN 625,; Menge: 16,""
+H4M1451,equivalent,nominal_inch,NPS 1 in,PN25,"",""
+H4M1452,reformatted,unit_spacing,15kW,690 V B3 4-pole,"",""
+H4M1453,equivalent,nominal_inch,NPS 3 in,"3,2 mm Wand, L=6000 mm","",""
+H4M1454,extra_number,quantity,1.1 kW,400 V B3 4-pole,; quantity: 7,""
+H4M1455,reformatted,dn_space,DN 50,PN16 S1,"",""
+H4M1456,omitted,omit_spec,75x90x7 mm,"","",spec
+H4M1457,equivalent,nominal_inch,NPS 2 1/2 in,PN40,"",""
+H4M1458,reformatted,decimal_style,7.5 kW,400 V B3 4-polig,"",""
+H4M1459,reformatted,decimal_style,"1,1 kW",690 V B3 4-pole,"",""
+H4M1460,omitted,omit_spec,35x50x7 mm,"","",spec
+H4M1461,equivalent,pressure_bar,DN50,16 bar S1,"",""
+H4M1462,equivalent,metric_length,DN80,"4,0 mm Wand, L=6,0 m","",""
+H4M1463,equivalent,nominal_inch,NPS 6 in,PN16,"",""
+H4M1464,reformatted,decimal_style,0.75 kW,400 V B14 6-polig,"",""
+H4M1465,extra_number,date,DN125,PN16 S1,; call-off date: 2027-05-02,""
+H4M1466,equivalent,metric_length,DN80,"2.0 mm wall, L=6.0 m","",""
+H4M1467,equivalent,metric_length,DN80,"4.0 mm wall, L=6.0 m","",""
+H4M1468,omitted,omit_spec,40x55x7 mm,"","",spec
+H4M1469,omitted,omit_spec,45x60x7 mm,"","",spec
+H4M1470,extra_number,quantity,20x3 mm,ISO 3601,; quantity: 47,""
+H4M1471,equivalent,nominal_inch,NPS 4 in,"5,0 mm Wand, L=6000 mm","",""
+H4M1472,omitted,omit_spec,DN32,"","",spec
+H4M1473,omitted,omit_spec,6210-C3,"","",spec
+H4M1474,reformatted,unit_spacing,85x3mm,ISO 3601,"",""
+H4M1475,omitted,omit_spec,105x120x7 mm,"","",spec
+H4M1476,equivalent,pressure_bar,DN32,16 bar X1,"",""
+H4M1477,omitted,omit_spec,25x3 mm,"","",spec
+H4M1478,equivalent,nominal_inch,NPS 2 in,PN40,"",""
+H4M1479,extra_number,date,50x65x7 mm,DIN 3760,; call-off date: 2027-05-25,""
+H4M1480,omitted,omit_spec,6305-C3,"","",spec
+H4M1481,reformatted,pn_space,DN40,PN 16 X1,"",""
+H4M1482,equivalent,nominal_inch,NPS 1/2 in,"2.6 mm wall, L=6000 mm","",""
+H4M1483,reformatted,unit_spacing,125x140x7mm,DIN 3760,"",""
+H4M1484,omitted,omit_spec,140x155x7 mm,"","",spec
+H4M1485,omitted,omit_spec,130x3 mm,"","",spec
+H4M1486,equivalent,metric_length,DN40,"3,2 mm Wand, L=6,0 m","",""
+H4M1487,omitted,omit_spec,6207-2RS,"","",spec
+H4M1488,omitted,omit_spec,30x45x7 mm,"","",spec
+H4M1489,reformatted,pn_space,DN80,PN 16 X1,"",""
+H4M1490,omitted,omit_spec,DN100,"","",spec
+H4M1491,omitted,omit_spec,6301-2RS,"","",spec
+H4M1492,equivalent,pressure_bar,DN80,16 bar S1,"",""
+H4M1493,extra_number,quantity,DN32,PN10,; quantity: 5,""
+H4M1494,omitted,omit_spec,DN65,"","",spec
+H4M1495,extra_number,quantity,DN65,PN16 S1,; quantity: 47,""
+H4M1496,omitted,omit_spec,6004-C3,"","",spec
+H4M1497,extra_number,quantity,DN100,PN40,; quantity: 9,""
+H4M1498,extra_number,quantity,DN40,PN16 X1,; Menge: 11,""
+H4M1499,reformatted,dn_space,DN 40,PN16,"",""
+H4M1500,extra_number,date,DN32,PN10,; call-off date: 2027-06-15,""
+H4M1501,omitted,omit_spec,6306-2RS,"","",spec
+H4M1502,omitted,omit_spec,DN80,"","",spec
+H4M1503,reformatted,unit_spacing,40x3mm,ISO 3601,"",""
+H4M1504,extra_number,quantity,"5,5 kW",690 V B3 4-polig,; Menge: 49,""
+H4M1505,reformatted,pn_space,DN32,PN 40 X1,"",""
+H4M1506,extra_number,position,DN125,PN16 S1,; line number: 90,""
+H4M1507,equivalent,metric_length,DN32,"4,0 mm Wand, L=6,0 m","",""
+H4M1508,reformatted,unit_spacing,90x3mm,ISO 3601,"",""
+H4M1509,reformatted,dn_hyphen,DN-150,"5,0 mm Wand, L=6000 mm","",""
+H4M1510,extra_number,quantity,DN20,PN16,; Menge: 7,""
+H4M1511,extra_number,quantity,20x3 mm,ISO 3601,; Menge: 45,""
+H4M1512,omitted,omit_spec,DN50,"","",spec
+H4M1513,equivalent,pressure_bar,DN25,25 bar,"",""
+H4M1514,reformatted,dimension_separators,55 × 70 × 7 mm,DIN 3760,"",""
+H4M1515,equivalent,metric_length,DN32,"3,2 mm Wand, L=6,0 m","",""
+H4M1516,extra_number,date,80x95x7 mm,DIN 3760,; call-off date: 2027-05-18,""
+H4M1517,reformatted,dimension_separators,115 × 130 × 7 mm,DIN 3760,"",""
+H4M1518,extra_number,date,DN40,PN40 X1,; Abrufdatum: 2027-04-08,""
+H4M1519,reformatted,unit_spacing,10x3mm,ISO 3601,"",""
+H4M1520,omitted,omit_spec,DN40,"","",spec
+H4M1521,extra_number,position,DN100,PN63,; line number: 36,""
+H4M1522,omitted,omit_spec,65x80x7 mm,"","",spec
+H4M1523,omitted,omit_spec,10x3 mm,"","",spec
+H4M1524,reformatted,dimension_separators,110 × 125 × 7 mm,DIN 3760,"",""
+H4M1525,extra_number,date,4 kW,400 V B5 4-polig,; Abrufdatum: 2027-04-11,""
+H4M1526,equivalent,pressure_bar,DN150,16 bar S1,"",""
+H4M1527,reformatted,unit_spacing,4kW,690 V B3 4-pole,"",""
+H4M1528,equivalent,nominal_inch,NPS 6 in,"3,2 mm Wand, L=6000 mm","",""
+H4M1529,equivalent,nominal_inch,NPS 3 in,"2,0 mm Wand, L=6000 mm","",""
+H4M1530,omitted,omit_spec,6307-2RS,"","",spec
+H4M1531,omitted,omit_spec,6209-2RS,"","",spec
+H4M1532,equivalent,pressure_bar,DN20,10 bar,"",""
+H4M1533,omitted,omit_spec,DN40,"","",spec
+H4M1534,omitted,omit_spec,6306-2RS,"","",spec
+H4M1535,reformatted,pn_space,DN50,PN 40,"",""
+H4M1536,equivalent,metric_length,DN80,"2.6 mm wall, L=6.0 m","",""
+H4M1537,omitted,omit_spec,6304-2RS,"","",spec
+H4M1538,equivalent,nominal_inch,NPS 2 1/2 in,PN25,"",""
+H4M1539,omitted,omit_spec,6002-C3,"","",spec
+H4M1540,equivalent,nominal_inch,NPS 6 in,PN10,"",""
+H4M1541,equivalent,nominal_inch,NPS 2 1/2 in,"4,0 mm Wand, L=6000 mm","",""
+H4M1542,extra_number,date,DN15,"4,0 mm Wand, L=6000 mm",; Abrufdatum: 2027-05-17,""
+H4M1543,reformatted,dimension_separators,80 x 3 mm,ISO 3601,"",""
+H4M1544,equivalent,metric_length,DN80,"5,0 mm Wand, L=6,0 m","",""
+H4M1545,equivalent,pressure_bar,DN65,16 bar X1,"",""
+H4M1546,reformatted,decimal_style,0.75 kW,230 V B3 2-polig,"",""
+H4M1547,reformatted,pn_space,DN32,PN 16 X1,"",""
+H4M1548,omitted,omit_spec,50x65x7 mm,"","",spec
+H4M1549,extra_number,date,DN65,PN16 X1,; call-off date: 2027-05-22,""
+H4M1550,equivalent,nominal_inch,NPS 2 1/2 in,"2,6 mm Wand, L=6000 mm","",""
+H4M1551,reformatted,unit_spacing,20x3mm,ISO 3601,"",""
+H4M1552,equivalent,metric_length,DN25,"4,0 mm Wand, L=6,0 m","",""
+H4M1553,equivalent,metric_length,DN100,"4,0 mm Wand, L=6,0 m","",""
+H4M1554,omitted,omit_spec,20x35x7 mm,"","",spec
+H4M1555,reformatted,dimension_separators,110 × 125 × 7 mm,DIN 3760,"",""
+H4M1556,reformatted,dn_space,DN 32,"5,0 mm Wand, L=6000 mm","",""
+H4M1557,omitted,omit_spec,DN50,"","",spec
+H4M1558,equivalent,nominal_inch,NPS 4 in,PN25,"",""
+H4M1559,omitted,omit_spec,6208-C3,"","",spec
+H4M1560,reformatted,dn_hyphen,DN-150,PN63,"",""
+H4M1561,equivalent,metric_length,DN50,"2.0 mm wall, L=6.0 m","",""
+H4M1562,equivalent,nominal_inch,NPS 2 in,"3.2 mm wall, L=6000 mm","",""
+H4M1563,extra_number,position,DN20,"3.2 mm wall, L=6000 mm",; line number: 85,""
+H4M1564,omitted,omit_spec,DN125,"","",spec
+H4M1565,extra_number,quantity,DN65,"5,0 mm Wand, L=6000 mm",; Menge: 47,""
+H4M1566,extra_number,quantity,6002-C3,DIN 625,; Menge: 11,""
+H4M1567,equivalent,metric_length,DN65,"2.6 mm wall, L=6.0 m","",""
+H4M1568,reformatted,dimension_separators,10 × 3 mm,ISO 3601,"",""
+H4M1569,equivalent,pressure_bar,DN15,16 bar,"",""
+H4M1570,omitted,omit_spec,DN32,"","",spec
+H4M1571,equivalent,pressure_bar,DN40,10 bar,"",""
+H4M1572,extra_number,position,DN20,"4.0 mm wall, L=6000 mm",; line number: 71,""
+H4M1573,equivalent,pressure_bar,DN65,16 bar S1,"",""
+H4M1574,omitted,omit_spec,50x65x7 mm,"","",spec
+H4M1575,reformatted,pn_space,DN20,PN 40,"",""
+H4M1576,reformatted,dn_hyphen,DN-15,PN25,"",""
+H4M1577,equivalent,pressure_bar,DN125,16 bar S1,"",""
+H4M1578,reformatted,dn_space,DN 20,"2.6 mm wall, L=6000 mm","",""
+H4M1579,equivalent,pressure_bar,DN100,10 bar,"",""
+H4M1580,reformatted,pn_space,DN150,PN 16 S1,"",""
+H4M1581,omitted,omit_spec,DN125,"","",spec
+H4M1582,extra_number,quantity,DN80,PN63,; quantity: 17,""
+H4M1583,reformatted,dn_hyphen,DN-65,PN25,"",""
+H4M1584,omitted,omit_spec,DN125,"","",spec
+H4M1585,omitted,omit_spec,55x70x7 mm,"","",spec
+H4M1586,omitted,omit_spec,6303-C3,"","",spec
+H4M1587,reformatted,unit_spacing,11kW,400 V B3 4-pole,"",""
+H4M1588,extra_number,quantity,DN32,PN16 S1,; quantity: 31,""
+H4M1589,extra_number,position,55x70x7 mm,DIN 3760,; Position: 68,""
+H4M1590,omitted,omit_spec,6204-C3,"","",spec
+H4M1591,omitted,omit_spec,6202-C3,"","",spec
+H4M1592,omitted,omit_spec,35x3 mm,"","",spec
+H4M1593,omitted,omit_spec,100x3 mm,"","",spec
+H4M1594,extra_number,quantity,DN80,PN16,; Menge: 47,""
+H4M1595,reformatted,dn_space,DN 40,"4,0 mm Wand, L=6000 mm","",""
+H4M1596,reformatted,decimal_style,"0,75 kW",400 V B5 4-pole,"",""
+H4M1597,equivalent,pressure_bar,DN80,25 bar,"",""
+H4M1598,reformatted,unit_spacing,75x3mm,ISO 3601,"",""
+H4M1599,reformatted,pn_space,DN65,PN 16 S1,"",""
+H4M1600,omitted,omit_spec,70x3 mm,"","",spec
+H4M1601,reformatted,dimension_separators,55 x 3 mm,ISO 3601,"",""
+H4M1602,equivalent,nominal_inch,NPS 2 1/2 in,PN16,"",""
+H4M1603,omitted,omit_spec,6003-2RS,"","",spec
+H4M1604,extra_number,quantity,22 kW,400 V B5 4-polig,; Menge: 21,""
+H4M1605,equivalent,nominal_inch,NPS 1 1/4 in,PN16,"",""
+H4M1606,extra_number,quantity,DN80,PN10,; Menge: 4,""
+H4M1607,reformatted,pn_space,DN25,PN 10,"",""
+H4M1608,extra_number,date,140x155x7 mm,DIN 3760,; Abrufdatum: 2027-05-11,""
+H4M1609,omitted,omit_spec,20x3 mm,"","",spec
+H4M1610,equivalent,nominal_inch,NPS 4 in,PN10,"",""
+H4M1611,reformatted,dimension_separators,65 × 3 mm,ISO 3601,"",""
+H4M1612,omitted,omit_spec,6002-2RS,"","",spec
+H4M1613,reformatted,dimension_separators,45 x 3 mm,ISO 3601,"",""
+H4M1614,extra_number,quantity,DN150,PN40 S1,; Menge: 29,""
+H4M1615,reformatted,dn_hyphen,DN-15,PN40,"",""
+H4M1616,extra_number,date,95x110x7 mm,DIN 3760,; Abrufdatum: 2027-04-26,""
+H4M1617,extra_number,position,110x125x7 mm,DIN 3760,; Position: 79,""
+H4M1618,extra_number,position,DN65,PN16 X1,; line number: 17,""
+H4M1619,extra_number,position,10x3 mm,ISO 3601,; Position: 99,""
+H4M1620,equivalent,nominal_inch,NPS 2 1/2 in,"2,0 mm Wand, L=6000 mm","",""
+H4M1621,omitted,omit_spec,115x130x7 mm,"","",spec
+H4M1622,equivalent,nominal_inch,NPS 4 in,"5.0 mm wall, L=6000 mm","",""
+H4M1623,equivalent,pressure_bar,DN40,40 bar,"",""
+H4M1624,omitted,omit_spec,130x145x7 mm,"","",spec
+H4M1625,omitted,omit_spec,6305-C3,"","",spec
+H4M1626,extra_number,position,6209-C3,DIN 625,; Position: 30,""
+H4M1627,extra_number,quantity,70x3 mm,ISO 3601,; quantity: 28,""
+H4M1628,omitted,omit_spec,6002-2RS,"","",spec
+H4M1629,equivalent,pressure_bar,DN80,16 bar S1,"",""
+H4M1630,omitted,omit_spec,95x110x7 mm,"","",spec
+H4M1631,extra_number,quantity,7.5 kW,690 V B3 4-pole,; quantity: 14,""
+H4M1632,extra_number,position,DN65,PN25,; Position: 60,""
+H4M1633,omitted,omit_spec,6201-2RS,"","",spec
+H4M1634,omitted,omit_spec,DN100,"","",spec
+H4M1635,extra_number,quantity,6202-C3,DIN 625,; quantity: 6,""
+H4M1636,omitted,omit_spec,80x95x7 mm,"","",spec
+H4M1637,reformatted,dn_space,DN 32,PN16 X1,"",""
+H4M1638,reformatted,dn_space,DN 50,"5,0 mm Wand, L=6000 mm","",""
+H4M1639,equivalent,pressure_bar,DN32,40 bar S1,"",""
+H4M1640,omitted,omit_spec,6206-C3,"","",spec
+H4M1641,reformatted,dn_hyphen,DN-100,"5,0 mm Wand, L=6000 mm","",""
+H4M1642,equivalent,pressure_bar,DN40,40 bar S1,"",""
+H4M1643,omitted,omit_spec,6205-C3,"","",spec
+H4M1644,extra_number,position,DN40,PN10,; line number: 94,""
+H4M1645,equivalent,metric_length,DN15,"2.6 mm wall, L=6.0 m","",""
+H4M1646,omitted,omit_spec,25x40x7 mm,"","",spec
+H4M1647,extra_number,quantity,6207-2RS,DIN 625,; quantity: 30,""
+H4M1648,equivalent,nominal_inch,NPS 1/2 in,"5.0 mm wall, L=6000 mm","",""
+H4M1649,equivalent,metric_length,DN20,"5,0 mm Wand, L=6,0 m","",""
+H4M1650,extra_number,position,4 kW,690 V B3 4-polig,; Position: 79,""
+H4M1651,omitted,omit_spec,DN40,"","",spec
+H4M1652,equivalent,pressure_bar,DN15,25 bar,"",""
+H4M1653,equivalent,nominal_inch,NPS 1 1/4 in,PN25,"",""
+H4M1654,extra_number,date,DN50,PN16 S1,; Abrufdatum: 2027-05-13,""
+H4M1655,extra_number,position,6305-C3,DIN 625,; line number: 89,""
+H4M1656,reformatted,dn_hyphen,DN-50,"2,0 mm Wand, L=6000 mm","",""
+H4M1657,reformatted,decimal_style,1.1 kW,230 V B3 2-polig,"",""
+H4M1658,equivalent,metric_length,DN25,"5.0 mm wall, L=6.0 m","",""
+H4M1659,equivalent,pressure_bar,DN25,10 bar,"",""
+H4M1660,omitted,omit_spec,105x3 mm,"","",spec
+H4M1661,omitted,omit_spec,90x105x7 mm,"","",spec
+H4M1662,omitted,omit_spec,115x3 mm,"","",spec
+H4M1663,omitted,omit_spec,80x3 mm,"","",spec
+H4M1664,omitted,omit_spec,6206-2RS,"","",spec
+H4M1665,omitted,omit_spec,DN80,"","",spec
+H4M1666,extra_number,date,DN25,PN25,; Abrufdatum: 2027-04-06,""
+H4M1667,equivalent,nominal_inch,NPS 1 1/4 in,"3.2 mm wall, L=6000 mm","",""
+H4M1668,omitted,omit_spec,6207-2RS,"","",spec
+H4M1669,equivalent,metric_length,DN100,"2,6 mm Wand, L=6,0 m","",""
+H4M1670,omitted,omit_spec,DN80,"","",spec
+H4M1671,extra_number,position,DN150,"3,2 mm Wand, L=6000 mm",; Position: 64,""
+H4M1672,reformatted,dn_hyphen,DN-80,PN16 S1,"",""
+H4M1673,equivalent,metric_length,DN20,"3,2 mm Wand, L=6,0 m","",""
+H4M1674,equivalent,pressure_bar,DN65,25 bar,"",""
+H4M1675,equivalent,metric_length,DN150,"3,2 mm Wand, L=6,0 m","",""
+H4M1676,extra_number,date,DN125,PN16 S1,; Abrufdatum: 2027-04-09,""
+H4M1677,reformatted,pn_space,DN80,PN 40,"",""
+H4M1678,equivalent,pressure_bar,DN50,16 bar X1,"",""
+H4M1679,reformatted,dimension_separators,30 × 45 × 7 mm,DIN 3760,"",""
+H4M1680,extra_number,position,DN50,PN40,; Position: 36,""
+H4M1681,omitted,omit_spec,45x3 mm,"","",spec
+H4M1682,omitted,omit_spec,DN80,"","",spec
+H4M1683,extra_number,quantity,DN50,"3,2 mm Wand, L=6000 mm",; Menge: 25,""
+H4M1684,equivalent,metric_length,DN25,"3,2 mm Wand, L=6,0 m","",""
+H4M1685,equivalent,metric_length,DN32,"2.0 mm wall, L=6.0 m","",""
+H4M1686,reformatted,dn_space,DN 32,PN25,"",""
+H4M1687,extra_number,quantity,2.2 kW,230 V B3 2-pole,; quantity: 31,""
+H4M1688,equivalent,pressure_bar,DN20,25 bar,"",""
+H4M1689,extra_number,position,6000-C3,DIN 625,; line number: 68,""
+H4M1690,reformatted,decimal_style,2.2 kW,400 V B5 4-polig,"",""
+H4M1691,equivalent,nominal_inch,NPS 2 1/2 in,"5.0 mm wall, L=6000 mm","",""
+H4M1692,extra_number,date,6202-C3,DIN 625,; call-off date: 2027-05-23,""
+H4M1693,extra_number,position,6204-2RS,DIN 625,; Position: 29,""
+H4M1694,equivalent,metric_length,DN50,"2,6 mm Wand, L=6,0 m","",""
+H4M1695,omitted,omit_spec,DN150,"","",spec
+H4M1696,extra_number,position,110x3 mm,ISO 3601,; Position: 58,""
+H4M1697,extra_number,position,1.1 kW,400 V B5 4-pole,; line number: 26,""
+H4M1698,equivalent,pressure_bar,DN50,40 bar,"",""
+H4M1699,extra_number,quantity,DN80,"2,6 mm Wand, L=6000 mm",; Menge: 34,""
+H4M1700,omitted,omit_spec,6205-2RS,"","",spec
+H4M1701,reformatted,dn_space,DN 25,PN10,"",""
+H4M1702,extra_number,date,DN32,PN16 S1,; Abrufdatum: 2027-05-06,""
+H4M1703,equivalent,nominal_inch,NPS 4 in,"4,0 mm Wand, L=6000 mm","",""
+H4M1704,extra_number,quantity,DN80,PN40 S1,; Menge: 39,""
+H4M1705,equivalent,pressure_bar,DN40,16 bar X1,"",""
+H4M1706,reformatted,pn_space,DN20,PN 25,"",""
+H4M1707,extra_number,quantity,DN40,PN16,; Menge: 35,""
+H4M1708,reformatted,unit_spacing,120x3mm,ISO 3601,"",""
+H4M1709,omitted,omit_spec,6302-2RS,"","",spec
+H4M1710,extra_number,position,125x3 mm,ISO 3601,; line number: 89,""
+H4M1711,reformatted,unit_spacing,"7,5kW",690 V B3 4-polig,"",""
+H4M1712,equivalent,pressure_bar,DN65,16 bar S1,"",""
+H4M1713,omitted,omit_spec,DN32,"","",spec
+H4M1714,reformatted,unit_spacing,22kW,400 V B5 4-polig,"",""
+H4M1715,equivalent,nominal_inch,NPS 4 in,PN16,"",""
+H4M1716,equivalent,nominal_inch,NPS 4 in,"2.0 mm wall, L=6000 mm","",""
+H4M1717,reformatted,dn_hyphen,DN-150,"2.6 mm wall, L=6000 mm","",""
+H4M1718,extra_number,position,"7,5 kW",400 V B3 4-polig,; Position: 50,""
+H4M1719,omitted,omit_spec,DN150,"","",spec
+H4M1720,omitted,omit_spec,DN150,"","",spec
+H4M1721,reformatted,dn_hyphen,DN-50,PN16 X1,"",""
+H4M1722,reformatted,decimal_style,"5,5 kW",400 V B5 4-pole,"",""
+H4M1723,extra_number,date,6003-2RS,DIN 625,; call-off date: 2027-04-19,""
+H4M1724,extra_number,date,DN32,PN16 X1,; Abrufdatum: 2027-05-18,""
+H4M1725,omitted,omit_spec,DN100,"","",spec
+H4M1726,extra_number,date,DN32,PN40 X1,; Abrufdatum: 2027-05-24,""
+H4M1727,equivalent,metric_length,DN65,"5.0 mm wall, L=6.0 m","",""
+H4M1728,extra_number,date,2.2 kW,690 V B3 4-pole,; call-off date: 2027-04-13,""
+H4M1729,equivalent,metric_length,DN20,"2.6 mm wall, L=6.0 m","",""
+H4M1730,omitted,omit_spec,95x110x7 mm,"","",spec
+H4M1731,equivalent,nominal_inch,NPS 1 1/2 in,PN63,"",""
+H4M1732,reformatted,decimal_style,"5,5 kW",690 V B3 4-pole,"",""
+H4M1733,omitted,omit_spec,85x100x7 mm,"","",spec
+H4M1734,extra_number,position,DN150,"2.6 mm wall, L=6000 mm",; line number: 34,""
+H4M1735,equivalent,pressure_bar,DN100,16 bar S1,"",""
+H4M1736,reformatted,pn_space,DN50,PN 16 X1,"",""
+H4M1737,equivalent,metric_length,DN150,"4,0 mm Wand, L=6,0 m","",""
+H4M1738,reformatted,dimension_separators,60 x 3 mm,ISO 3601,"",""
+H4M1739,reformatted,dn_space,DN 65,"2.6 mm wall, L=6000 mm","",""
+H4M1740,reformatted,pn_space,DN40,PN 16 X1,"",""

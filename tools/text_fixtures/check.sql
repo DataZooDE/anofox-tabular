@@ -1,5 +1,6 @@
 -- Run from the repository root with DuckDB 2.0.1; no extension under test needed.
 .bail on
+SET threads=4;
 CREATE OR REPLACE MACRO assert_ok(condition, message, observed := NULL) AS
     CASE WHEN coalesce(condition, false) THEN true ELSE error(message||'; observed='||coalesce(observed::VARCHAR,condition::VARCHAR,'NULL')) END;
 SELECT assert_ok(version() = 'v2.0.1', 'Use pinned DuckDB v2.0.1');
@@ -20,7 +21,7 @@ CREATE TEMP VIEW gleif AS SELECT * FROM read_csv('test/data/text/gleif_de_sample
 CREATE TEMP VIEW gleif_pairs AS SELECT * FROM read_csv('test/data/text/gleif_de_pairs.csv',all_varchar=true);
 CREATE TEMP VIEW febrl AS SELECT * FROM read_csv('test/data/text/febrl1.csv',all_varchar=true);
 
-SELECT assert_ok(count(*)=37 AND max(size)<=2000000 AND min(size)>0,'nonempty fixtures, each <= 2 MB',struct_pack(files:=count(*),max_bytes:=max(size),min_bytes:=min(size)))
+SELECT assert_ok(count(*)=45 AND max(size)<=2000000 AND min(size)>0,'nonempty fixtures, each <= 2 MB',struct_pack(files:=count(*),max_bytes:=max(size),min_bytes:=min(size)))
 FROM read_blob(['test/data/text/*.csv','test/data/text/*.jsonl']);
 SELECT assert_ok(count(*)=count(DISTINCT record_id),'unique vendor record IDs',count(*)) FROM vendors;
 SELECT assert_ok(count(*)=count(DISTINCT record_id) AND count(DISTINCT entity_id)=620
@@ -87,4 +88,5 @@ SELECT assert_ok(count(*)=500 AND min(n)=2 AND max(n)=2,'Febrl complete duplicat
 .read tools/text_fixtures/check_heldout2.sql
 .read tools/text_fixtures/check_match_heldout2.sql
 .read tools/text_fixtures/check_match_heldout3.sql
+.read tools/text_fixtures/check_match_heldout4.sql
 SELECT 'All fixture assertions passed' status;

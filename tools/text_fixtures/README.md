@@ -385,6 +385,8 @@ all 22 pre-existing data payloads remained byte-identical, with only the shared
 
 ## Reserved heldout3 materials, vendors and GLEIF
 
+**Historical:** heldout3 matching has now been used; heldout4 is the next gate.
+
 `generate.sql` loads `materials_heldout3.sql`, `vendors_heldout3.sql` and
 `gleif_heldout3.sql` after heldout2, reusing `match_heldout2_macros.sql` unchanged.
 Choice seed **20261223**, review seed **20261224**, vendor ID range 40000–40399.
@@ -438,3 +440,110 @@ duckdb -no-agent -cmd "SET VARIABLE gleif_heldout3_input=list_transform(range(26
 An intentional refresh may change source bytes; revise the pinned integrity
 counts/hash/date, both SHA256SUMS manifests and the review together. Normal
 regeneration is fully offline and only replays the committed projected snapshot.
+
+## Reserved heldout4 matching split
+
+The original 1,260 requests are frozen. A separately reported 480-row messy-specification amendment is described below.
+
+`generate.sql` now loads `materials_heldout4.sql`, `vendors_heldout4.sql` and
+`gleif_heldout4.sql`. Choice seed **20261227**, review seed **20261228**, vendor
+IDs 50000–50399. Neither development-set seed is used. Generation is SQL-only,
+one thread; integrity and audit commands use at most four threads. No model
+output/report or spike worktree was accessed, and no embeddings/rerankers ran.
+Heldout2 and heldout3 matching are consumed; heldout4 is reserved for the next
+combined embedding/reranking cross-language gate, not tuning.
+
+The [heldout4 fixture contract](../../test/data/text/README.md#reserved-heldout4-matching-gate)
+records schemas, exact counts, construction-noise statistics and all provenance.
+There are 1,260 requests: four matched groups of 300 plus 30 no-matches per
+language. Each cross-language direction covers its 100 eligible keys three times;
+each same-language group covers 200 keys once or twice. Report unique keys beside
+query counts: repeated targets are not independent. Catalogue bytes stay frozen.
+
+New templates/suffixes retain heldout3's four noise choices and field orders.
+`materials_noise_audit.sql` reconstructs selector choices from each frozen ID
+permutation and reports Unicode token lengths, visible typo rates, field
+reordering and non-product-first shares for every split. Bounds were fixed before
+measuring heldout4 (≤3 mean tokens and ≤5 percentage points of rate shift versus
+heldout3). It is a construction audit, not model scoring or an equal-difficulty
+claim. Authored vendor roots are in `vocab/heldout4_vendor_roots.csv` (MIT):
+400 entities, 521 observations, exactly 60 duplicate groups and two hard-negative
+groups. GLEIF has 1,000 fresh entities and 148 balanced pairs (30 aliases,
+44 renames, 74 negatives).
+
+`check.sql` includes `check_match_heldout4.sql` and
+`check_materials_heldout4.sql`, covering all earlier splits, exact cohorts,
+eligible-key balance, fresh wording, construction consistency, ≥30 alias entities,
+provenance, exact schemas/roles and existing shortcut guards. The small material
+contract accepts `mh4` and `catalogue` views, enabling in-memory red/green probes:
+old 600-row inputs, a missing request, wrong direction and target concentration
+must fail, while the actual heldout4 files pass. Reused wording also failed before
+correction. Two final regenerations match all 44 payloads. All 36 earlier data payloads and all earlier sources retain their hashes;
+only the shared column-role manifest is extended. `columns.csv` has 319 rows; prior column roles remain unchanged.
+
+### Intentional GLEIF heldout4 refresh
+
+`fetch_gleif_heldout4.sql` pins DE pages **41–50**, 200/page, `sort=lei`, and
+alias-enrichment pages **1–30**, 200/page, `filter[entity.otherNames]=GmbH`,
+**`sort=-lei`**. It requires forty full pages, unique LEIs per query and one golden
+copy. Raw query pools can overlap; projected selection excludes all earlier LEIs
+and normalized legal/other names. The same corporate allowlist/field projection
+is used as heldout3. Select the first 30 eligible alias-bearing LEIs, then fill
+970 from the primary pool. No model feedback enters this quota.
+
+Retrieval **2026-12-12**, golden copy **08:00 UTC**, CC0-1.0. Full URLs, selection
+and projected SHA-256 are in `sources/gleif_heldout4_provenance.json` and the
+source manifest. Normal generation is offline. Intentional refresh command:
+
+```sh
+duckdb -no-agent < tools/text_fixtures/fetch_gleif_heldout4.sql
+```
+
+The initial fetch used curl with at most four concurrent requests and those exact
+URLs, saving primary pages as `/tmp/heldout4-primary-N.json` and supplemental pages
+as `/tmp/heldout4-alias-N.json`. The SQL local-page adapter is:
+
+```sh
+duckdb -no-agent -cmd "SET VARIABLE gleif_heldout4_input=list_transform(range(41,51),lambda i:'/tmp/heldout4-primary-'||i||'.json'); SET VARIABLE gleif_heldout4_alias_input=list_transform(range(1,31),lambda i:'/tmp/heldout4-alias-'||i||'.json');" < tools/text_fixtures/fetch_gleif_heldout4.sql
+```
+
+Refreshes may change bytes; update pinned checks, provenance, both manifests and
+review samples together. No raw API pages are committed. No extension behavior,
+API or runtime code changed, so no extension build or model evaluation is needed.
+
+## Heldout4 messy-specification amendment
+
+`materials_heldout4.sql` retains its original generator and appends the output of
+`materials_spec_heldout4.sql`. Original request/case headers and all 1,260 rows
+remain exact byte prefixes, pinned by SHA-256 in `check_materials_spec_heldout4.sql`.
+New seed **20261229**, review seed **20261230**, IDs H4M1261–H4M1740. There are
+120 new rows per matched directional cohort, 30 per kind in each cohort:
+reformatted values, equivalent notation, unique-key specification omission,
+and a labelled irrelevant quantity/position/date. Every row receives one kind.
+
+`materials_spec_heldout4_truth.csv` holds kind/notation/rendered fields/omission
+as seven label-only columns; request and canonical case schemas are unchanged.
+`materials_spec_macros.sql` contains the finite DN/NPS lookup, independent
+normalizers and amendment renderer. Checks bind the audit fields to actual
+input text, then prove normalized values equal canonical truth. Omission is
+restricted to the `spec` field where product/material/dimension match exactly
+one entry across the complete catalogue. Full details, the nominal-size source,
+subtype quotas, group/key denominators and separate construction statistics are
+in the [fixture amendment contract](../../test/data/text/README.md#heldout4-amendment-messy-specifications).
+
+The original group remains 1,260 rows (300 per matched cohort + 60 no-match).
+The new group is 480 matched rows, with 78 EN→DE, 77 DE→EN, 88 same-language EN
+and 85 same-language DE unique keys. Never pool either group in reports.
+`materials_noise_audit.sql` now groups by split and `audit_group`; summary and
+review queries distinguish the groups too. Original means/rates are unchanged.
+New-group mean length is 15.606 Unicode tokens, visible typo rate 26.67%.
+
+Red/green probes cover the missing amendment, wrong DN, incorrect metric
+conversion (including fractional-millimetre rounding loss) and an ambiguous
+omission. The mutation probes alter both input text and its audit fields to
+exercise semantic equality independently. Two final offline regenerations
+match all 45 payloads; all 41 pre-amendment payloads other than the two appended
+material files and extended role manifest retain their hashes. Sources are
+unchanged; `columns.csv` has 326 rows. No embedding/reranking inference or model
+reports were used. No commits/pushes/uploads. The known intermittent crossing
+check in `check_revised.sql:107` is untouched and remains enabled as before.

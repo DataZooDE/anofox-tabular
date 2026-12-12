@@ -184,5 +184,8 @@ TO 'test/data/text/materials_cases.csv' (HEADER);
 .read tools/text_fixtures/materials_heldout3.sql
 .read tools/text_fixtures/vendors_heldout3.sql
 .read tools/text_fixtures/gleif_heldout3.sql
+.read tools/text_fixtures/materials_heldout4.sql
+.read tools/text_fixtures/vendors_heldout4.sql
+.read tools/text_fixtures/gleif_heldout4.sql
 .read tools/text_fixtures/roles.sql
 SELECT 'Fixtures generated; run tools/text_fixtures/check.sql' status;

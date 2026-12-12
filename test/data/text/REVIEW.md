@@ -1,6 +1,6 @@
 # Text fixture review samples and checks
 
-Current corpus: 37 payload files. Original fixtures retain seed **20261211**;
+Historical corpus before heldout4: 37 payload files. See the heldout4 amendment review below for the current 45-file corpus and separately reported groups. Original fixtures retain seed **20261211**;
 notes heldout2 uses **20261219**, matching heldout2 uses **20261221**,
 and matching heldout3 uses **20261223**. Review
 samples use **20261212** for original data, **20261220** for heldout2 notes and
@@ -1182,4 +1182,473 @@ H3G0041,549300NXY93GDZV7Q437,3912000JCZ8T5DNEQA72,"L.R. Prüfung & Steuern GmbH 
 H3G0149,875500V319Z81T3ZNB64,3912000MUVUUKH0A4834,"EKO-Objekteinrichtungen Gesellschaft mit beschränkter Haftung",ASG EnergieInvest GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.0
 H3G0137,3912000JCDSTO2UHNN24,3912000OBNMQFIG85276,"Röcker Capital GmbH",SElf Holding GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.2
 H3G0132,3912000J78JPKFIJSJ51,3912000L2F1355OHQO63,WM Cap GmbH,Barbara Nietzsch Holding GmbH,SAMPLED_NEGATIVE,false,false,heldout3,negative,0.16666666666666666
+```
+
+## Heldout4 blind fixture review
+
+Heldout2 and heldout3 matching have both been used. **Heldout4 is the next blind
+gate for the owner-selected cross-language approach, covering embeddings and
+reranking together.** It is not a tuning split. Generation used no model outputs,
+embeddings or rerankers; no model reports or files under `bench/text`, `spike/`
+or `../anofox-tabular-text-spike/` were opened. Existing deterministic fixture
+shortcut assertions remain integrity guards, not candidate-model evaluation.
+
+Choice seed **20261227**, independent review seed **20261228**. Neither reserved
+development seed is used. SQL-only generation retains the heldout3 schemas and
+noise helpers. `generate.sql` runs with one thread; checks and audit/review commands
+use at most four. The material catalogue is unchanged and its SHA-256 is pinned.
+
+| Material cohort | Requests | Unique catalogue keys | Requests per key |
+|---|---:|---:|---:|
+| EN→DE | 300 | 100 | Exactly 3 |
+| DE→EN | 300 | 100 | Exactly 3 |
+| Same-language EN | 300 | 200 | 100 keys once, 100 keys twice |
+| Same-language DE | 300 | 200 | 100 keys once, 100 keys twice |
+| No match | 60 | — | 30 EN, 30 DE; 60 fresh missing tuples |
+
+A seeded ordering of each eligible key set is cycled evenly. All eligible keys
+are covered, and per-key multiplicity differs by at most one within a cohort.
+The 1,200 matched requests share all 300 catalogue keys overall. **A direction's
+300 queries are not 300 independent target entities**: cross-language directions
+have only 100 unique keys each; same-language groups have 200 each. Report query
+and unique-key denominators together. Material entity IDs identify new requests,
+not new catalogue entities. All normalized query surfaces and no-match component
+tuples are disjoint from validation, heldout, heldout2 and heldout3.
+
+### Construction strength audit
+
+The four heldout3 noise choices are unchanged: typo, German transliteration,
+selected product abbreviations, and unchanged product, each selected with
+probability 1/4 by the fixed hash helper. The same typo operation/position helper
+and four field layouts are used. Only request templates and three nonempty
+suffixes per language were authored afresh; absence of a suffix remains the fourth
+choice. New wording is checked against every earlier material request after
+NFC/case/punctuation normalization. One reused phrase was caught by the red check
+and replaced by a new phrase of the same token length before freezing.
+
+`materials_noise_audit.sql` reconstructs each original ID permutation and selector.
+Tokens are Unicode letter/digit runs counted with multiplicity, not model tokens.
+Typos count selected operations that visibly changed the product. Reordered fields
+means a departure from product/dimension/substance/specification order; all four
+heldout2/3/4 layouts do so. The non-product-first share additionally distinguishes
+layout mix. These are construction statistics, not difficulty or model scores.
+
+| Split | Requests | Mean / median tokens | p10–p90 tokens | Typos | Reordered fields | Non-product-first |
+|---|---:|---:|---:|---:|---:|---:|
+| validation | 309 | 9.091 / 9 | 6–13 | 22.01% | 77.67% | 53.07% |
+| heldout | 291 | 9.326 / 9 | 6–13 | 28.52% | 72.51% | 48.11% |
+| heldout2 | 600 | 13.398 / 13 | 10–18 | 23.83% | 100.00% | 54.33% |
+| heldout3 | 600 | 14.438 / 14 | 10–20 | 23.33% | 100.00% | 49.17% |
+| heldout4 | 1260 | 14.979 / 15 | 10–20 | 25.40% | 100.00% | 50.48% |
+
+Heldout4 versus heldout3: mean length **+0.541 tokens**, median **+1**, identical
+p10–p90 **10–20**, typo share **+2.07 percentage points**, and non-product-first
+share **+1.31 points**. Predeclared integrity bounds allow at most three tokens of
+mean shift and five percentage points of typo/layout-rate shift; both pass.
+No corruption was added or removed to make the gate easier or harder, and no
+model result informed generation. These checks cannot establish equal model
+performance or difficulty; the cohort proportions and target coverage intentionally
+changed, and the original splits have shorter phrasing.
+
+### Vendors and GLEIF
+
+Vendors have **400 new entities / 521 observations**, with 60 duplicate groups
+(15%) and 121 extra observations (1–3 per duplicated entity). Authored roots in
+`vocab/heldout4_vendor_roots.csv` are MIT. Buchenstrom Pumpen/Pumpenbau and
+Felsenrain Lagertechnik supply six hard-negative entities in two groups. Existing
+country, address, legal-form, phone, identifier and duplicate-noise conventions
+are retained. Entity IDs and normalized observed company names are disjoint from
+all earlier matching splits, including German transliteration.
+
+GLEIF has **1,000 new corporate LEIs / 148 pairs: 30 aliases, 44 renames,
+74 negatives**. The alias cohort spans at least 30 different entities: 26 trading
+or operating names and four alternative-language legal names. All distinct source
+positive names are included with one sampled negative each. `pair_kind`,
+`is_rename` and set-Jaccard `token_overlap` have the unchanged heldout3 meanings
+and remain labels. Use the same 74-negative pool for each positive stratum.
+Both endpoints resolve to the fresh reference. LEIs and normalized legal/other
+name surfaces are excluded against all three previous source snapshots.
+Negative pairs have distinct LEIs, no shared normalized source name, and a shared
+city or legal form; they do not imply unrelated corporate groups.
+
+The pinned primary query is DE legal address, **pages 41–50**, 200/page, `sort=lei`.
+The alias-enrichment query adds `filter[entity.otherNames]=GmbH`, **pages 1–30**,
+200/page, **`sort=-lei`**. Forty full pages, one golden-copy timestamp and unique
+LEIs within each query are required. The queries may overlap each other or older
+raw fetch ranges; the **selected snapshot** excludes all earlier entities/names.
+After the DE/GENERAL/2HBR-or-6QQB allowlist and exclusions, choose the first 30
+alias-bearing LEIs from the combined pool, then 970 primary-pool LEIs in sorted
+order. This source-only quota is not population-representative.
+
+Retrieval date **2026-12-12**, golden copy **2026-12-12 08:00 UTC**, license **CC0-1.0**.
+[Provenance](../../../tools/text_fixtures/sources/gleif_heldout4_provenance.json)
+records all URLs, selection, timestamp and projected-source SHA-256:
+`a4a5dd271ccc4b5d613b9a4a2391e453515235880bfd5a8cffc4847571f51905`.
+Only the existing corporate field allowlist is saved; no raw API pages or
+contact/officer fields are committed. Offline regeneration never refetches.
+
+### Verification
+
+`check.sql` includes `check_match_heldout4.sql` and the reusable material cohort
+contract `check_materials_heldout4.sql`. Checks cover exact quotas, all eligible
+keys and balanced multiplicity, every earlier-split exclusion, fresh wording,
+noise consistency, exact schemas/roles, GLEIF provenance and labels, shortcut
+guards and the 2 MB per-payload cap. Red probes rejected the old 600-row split,
+a missing request, a flipped directional label, uneven target reuse and reused
+wording; the corrected fixtures pass with `check.sql` exit 0.
+
+Two final complete offline regenerations are byte-identical across all **44
+payloads**. All **36 earlier payloads** retain their hashes; only the required
+shared `columns.csv` manifest changes, extending 270 to 319 rows without changing
+any earlier column role. All earlier source hashes remain unchanged. Both
+SHA256SUMS manifests verify. Review samples use seed 20261228 and contain 20
+complete rows per new payload (all six hard-negative rows). No extension API or
+runtime code changed; no build, inference or model evaluation was performed.
+
+### Heldout4 review samples (seed 20261228)
+
+#### materials_messy_heldout4.csv (20 rows, or all if smaller)
+
+```csv
+record_id,language,description,material_no,entity_id,split,cross_language
+H4M0577,DE,"Für die nächste Reparatur: Wellendichtring; vereinbarte Norm DIN 3760; 40x55x7 mm; hergestellt aus EPDM; im Lieferschein aufführen",MAT-0108,H4M-0215c617a819d790ea06c43ac388b0dbb0125db343c6228684743244d602961e,heldout4,false
+H4M0800,EN,"Seamless pipe, specified substance Stainless steel, listed measurements DN100, technical standard 5.0 mm wall, L=6000 mm; confirm dimensional requirements",MAT-0298,H4M-7a454c6df48a03032fc0b40454abf21680818b71555f8184055b765f4a361a6a,heldout4,false
+H4M0608,EN,Purchase for next repair: Aluminium / Electric motor / 690 V B3 4-pole / 11 kW,MAT-0187,H4M-e5c13d3b01f13e73d06567e969c7edbd15c9b860a86a4a8be6e30694c1f05f99,heldout4,false
+H4M0224,DE,"Hochdruckpumpe, vorgesehenes Material Edelstahl, Baugröße DN125, Normangabe PN40 S1; im Lieferschein aufführen",MAT-0027,H4M-a081a92cac93f94b39b51ae9de6f8cc3fcfdff16a6c3875325f30858c6e006c0,heldout4,false
+H4M0100,DE,"Für die nächste Reparatur: Rillenkugellager; vereinbarte Norm DIN 625; 6004-C3; hergestellt aus Wälzlagerstahl; Angaben vorab prüfen",MAT-0079,H4M-31e27b53dc1f01ba87b9274d6e136900e1851c57f8b9f047d96052b88fa6d1f4,heldout4,true
+H4M0466,EN,Needed for scheduled servicing: O-ring gasket; agreed specification ISO 3601; 85x3 mm; fabricated from FKM; confirm dimensional requirements,MAT-0131,H4M-64b1e8dc4e84889c2eb8ed3a384df19faf8eb182d925e6f17a0b451c61965116,heldout4,true
+H4M0412,EN,Purchase for next repair: FKM / O-ring gasket / ISO 3601 / 115x3 mm,MAT-0143,H4M-3a47024250d818bf674f3c718719eb229452e2bfa5c952b0dac13d163ed7a0ab,heldout4,true
+H4M0843,DE,"Für die nächste Reparatur: Nahtloses Rohr; vereinbarte Norm 5,0 mm Wand, L=6000 mm; DN40; hergestellt aus Edelstahl; Angaben vorab prüfen",MAT-0294,H4M-96b5df9355992302cf1ff2a68112d920bf06d08f648f429c44044494b3aefd3c,heldout4,false
+H4M0524,EN,"Purchase for next repair: Stainless steel / Seamless pipe / 2.6 mm wall, L=6000 mm / DN100; confirm dimensional requirements",MAT-0268,H4M-c16ada8e3c314a0bde0a80c87d47819b66cfae9be4e82984af642e91f59a95ae,heldout4,false
+H4M0395,DE,"Für die nächste Reparatur: Rillenkugellager; vereinbarte Norm DIN 625; 6000-2RS; hergestellt aus Wälzlagerstahl; Angaben vorab prüfen",MAT-0050,H4M-666b38543b90d52a5feae5cb169f584819354332bca917ce28cfc5cb4270cff3,heldout4,false
+H4M1238,EN,"Stores replenishment: DN25 Seamless pipe (Stainless steel), 4.0 mm wall, L=6000 mm; show on delivery docket",MAT-0282,H4M-6e45ddda267b2f7fed7c5d11fe2465ca3cf4d46e08e30cbf99e82404d96325d2,heldout4,false
+H4M0020,EN,"Gat valve, specified substance Cast iron, listed measurements DN150, technical standard PN25; show on delivery docket",MAT-0229,H4M-9169d9a667c1d4fba0469d1d7c76510741289851ca97539e915aa8e8a7a27dc9,heldout4,false
+H4M0567,DE,"Werkstattbedarf nach Liste: 11 kW E.-Motor (Aluminium), 230 V B3 2-polig; für Abholung bereitlegen",MAT-0157,H4M-610baaea3551a2085ee92df553b27aaeb6d059d1992f9f42689e0f2c2042ddc0,heldout4,true
+H4M0796,EN,Needed for scheduled servicing: Electric motor; agreed specification 230 V B3 2-pole; 2.2 kW; fabricated from Aluminium,MAT-0152,H4M-8145562da817bed317e4ea41da71000368256c463e51ba56c4951d6e9d30eb8b,heldout4,true
+H4M0234,DE,"Rillen-Kugellager, vorgesehenes Material Wälzlagerstahl, Baugröße 6206-2RS, Normangabe DIN 625; Angaben vorab prüfen",MAT-0063,H4M-bcf2ef1956633fa72d0a833437a1313d2f745875960dda574e889418c4d7cd96,heldout4,false
+H4M1259,DE,"Industriiepumpe, vorgesehenes Material Edelstahl, Baugröße DN65, Normangabe PN16 X1; im Lieferschein aufführen",MAT-0046,H4M-e5dc65c72f197e3a30bc8ebf4e832114537440eaa4969840b15a3de05da32f5c,heldout4,true
+H4M0249,DE,"Kguelhahn, vorgesehenes Material Messing, Baugröße DN15, Normangabe PN16; für Abholung bereitlegen",MAT-0210,H4M-2b13a51835bdac4107b13d63098aa73ba37b8564df658e31098e1c115c2e4668,heldout4,false
+H4M0998,DE,"Für die nächste Reparatur: Elektromotor; vereinbarte Norm 400 V B3 4-polig; 3 kW; hergestellt aus Aluminium",MAT-0163,H4M-57f3ca18e236f58022c72303daa672674d6b2c427230c4a23f2c4e7c430c74f0,heldout4,true
+H4M0609,EN,Needed for scheduled servicing: High-perssure pump; agreed specification PN40 X1; DN32; fabricated from Stainless steel; confirm dimensional requirements,MAT-0035,H4M-445e7011726b317e9ddf9c4d5ae1776ffd423825b7f746a2d946de369bd2f55c,heldout4,true
+H4M0050,DE,"Bitte für Revision bestellen: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6305-C3; für Abholung bereitlegen",MAT-0097,H4M-9c9533ed337dcedb21591fe55b250d45450fabb70cafd8260743b6c6b95aa8ce,heldout4,true
+```
+
+#### materials_cases_heldout4.csv (20 rows, or all if smaller)
+
+```csv
+record_id,product_en,substance_en,dimension,spec,family
+H4M0334,Seamless pipe,Stainless steel,DN100,"4.0 mm wall, L=6000 mm",matched
+H4M0833,Electric motor,Aluminium,22 kW,400 V B3 4-pole,matched
+H4M0359,Welded pipe,Carbon steel,DN50,"4.0 mm wall, L=6000 mm",matched
+H4M1076,Shaft seal,EPDM,130x145x7 mm,DIN 3760,matched
+H4M0911,Bearing,Bearing steel,6301-C3,DIN 625,matched
+H4M0389,Water pump,Stainless steel,DN50,PN16 X1,matched
+H4M0207,Shaft seal,FKM,120x135x7 mm,DIN 3760,matched
+H4M0546,Shaft seal,NBR,110x125x7 mm,DIN 3760,matched
+H4M0185,O-ring gasket,NBR,120x3 mm,ISO 3601,matched
+H4M0748,High-pressure pump,Cast iron,DN32,PN40 S1,recombined
+H4M0657,Ball valve,Brass,DN15,PN63,matched
+H4M0763,Ball valve,Cast iron,DN20,PN63,recombined
+H4M0954,Ball valve,Brass,DN100,PN16,matched
+H4M0229,Electric motor,Aluminium,22 kW,400 V B14 6-pole,matched
+H4M0562,High-pressure pump,Stainless steel,DN50,PN40 S1,matched
+H4M1117,Seamless pipe,Carbon steel,DN50,"3.2 mm wall, L=6000 mm",recombined
+H4M0285,Welded pipe,Carbon steel,DN80,"5.0 mm wall, L=6000 mm",matched
+H4M0839,Seamless pipe,Stainless steel,DN15,"2.6 mm wall, L=6000 mm",matched
+H4M0675,Welded pipe,Carbon steel,DN150,"4.0 mm wall, L=6000 mm",matched
+H4M0322,Ball valve,Brass,DN65,PN16,matched
+```
+
+#### vendors_heldout4.csv (20 rows, or all if smaller)
+
+```csv
+record_id,name,legal_form,street,house_no,postal_code,city,country,vat,iban,phone,email,split
+H4V0470,Buchenstrom Pumpenbau AG,AG,Bolanderplatz,160,72764,Reutlingen,DE,DE539222839,DE37723869853121567236,+49 7121 7635809,einkauf@buchenstrom-pumpenbau-reutlingen-50001.example,heldout4
+H4V0329,Bachsilber Antriebstechnik KG,KG,"Carlo-Liebelt-Straße",19,90402,"Nürnberg",DE,DE367112650,DE49357040463034107049,+49 911 3438440,einkauf@bachsilber-antriebstechnik-nuernberg-50170.example,heldout4
+H4V0410,Eisvogelgrund Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Louise-Rosemann-Gasse,71,90402,"Nürnberg",DE,DE715741400,DE42890833504974341716,+49 911 6003840,einkauf@eisvogelgrund-antriebstechnik-nuernberg-50350.example,heldout4
+H4V0103,Tordara Motori Elettrici S.r.l.,S.r.l.,Contrada Fittipaldi,113,10121,Torino,IT,IT43740541008,IT85A0642148295069323121906,+39 011 0130506,acquisti@tordara-motori-elettrici-torino-50239.example,heldout4
+H4V0160,Fasanensteg Normteile KG,KG,"Müllergasse",26,20095,Hamburg,DE,DE743046899,DE17174956146740642127,+49 40 2906523,einkauf@fasanensteg-normteile-hamburg-50207.example,heldout4
+H4V0152,Ebereschenfurt Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Andree-Bien-Platz,46,20095,Hamburg,DE,DE372215164,DE46512869786994194145,+49 40 2032057,einkauf@ebereschenfurt-stahlhandel-hamburg-50358.example,heldout4
+H4V0064,Perkozowy Odlewnia S.A.,S.A.,Wojciecha,153,50-001,"Wrocław",PL,PL5696614165,PL82088615767625128027709905,+48 71 9746825,zakupy@perkozowy-odlewnia-wroclaw-50320.example,heldout4
+H4V0342,Nussbaumried Schrauben AG,AG,Simone-Eberhardt-Str.,72,75172,Pforzheim,DE,DE560921136,DE63915083233521517595,+49 7231 4447837,einkauf@nussbaumried-schrauben-pforzheim-50057.example,heldout4
+H4V0083,"Buchenrain Gießerei GmbH & Co. KG",GmbH & Co. KG,Ulla-Hentschel-Platz,109,20095,Hamburg,DE,DE280166926,DE51133169928989978520,+49 40 0699766,einkauf@buchenrain-giesserei-hamburg-50051.example,heldout4
+H4V0341,Kornblumensteg Normteile G.m.b.H.,G.m.b.H.,Simone-Eberhardt-Str.,154,3001,Bern,CH,CHE-529.601.538 MWST,CH8058292887422965542,+41 31 8057075,einkauf@kornblumensteg-normteile-bern-50015.example,heldout4
+H4V0224,Eisvogelgrund Stahlhandel,NULL,Wilhelm-Staude-Gasse,78,4051,Basel,CH,NULL,NULL,+41 61 7756051,NULL,heldout4
+H4V0108,Fasanensteg Kunststofftechnik KG,KG,"Industriestraße",123b,80331,"München",DE,NULL,NULL,NULL,NULL,heldout4
+H4V0302,"Stehlíkov Ocel a.s.",a.s.,"U Šesté Baterie",4,301 00,"Plzeň",CZ,NULL,NULL,NULL,NULL,heldout4
+H4V0274,"Spechtengrund Gießerei GmbH",GmbH,Andree-Bien-Platz,50,8010,Graz,AT,ATU51498080,AT137374826229004232,+43 316 1353818,einkauf@spechtengrund-giesserei-graz-50238.example,heldout4
+H4V0353,Felsensilber Zerspanung AG,AG,Bohnbachstr.,76,4051,Basel,CH,CHE-197.671.703 MWST,CH3563442339057747039,+41 61 7756051,einkauf@felsensilber-zerspanung-basel-50076.example,heldout4
+H4V0040,Kornblumensteg Lagertechnik AG,AG,Holstenallee,129,80331,"München",DE,DE675289457,DE85285576412567683903,NULL,einkauf@kornblumensteg-lagertechnik-muenchen-50020.example,heldout4
+H4V0369,Ginsterbogen Zerspanung GmbH & Co. KG,GmbH & Co. KG,"Wenzel-Bähr-Allee",50,01067,Dresden,DE,DE598340976,DE15554540165584108751,+49 351 8173406,einkauf@ginsterbogen-zerspanung-dresden-50332.example,heldout4
+H4V0171,Pumpen Buchenstrom GmbH,GmbH,Cord-Scheel-Allee,131,89073,Ulm,DE,DE594938570,DE43121520072422959313,+49 731 3447265,einkauf@buchenstrom-pumpen-ulm-50002.example,heldout4
+H4V0415,Kleebogen Lagertechnik AG,AG,Wilmsallee,57,72764,Reutlingen,DE,DE477127306,DE20318327401552132762,+49 7121 9322345,einkauf@kleebogen-lagertechnik-reutlingen-50138.example,heldout4
+H4V0481,Mardergrund Dichtungstechnik GmbH & Co. KG,GmbH & Co. KG,"Denis-Seifert-Straße",162,10115,Berlin,DE,DE631261681,DE82034247070786671827,+49 30 0037291,einkauf@mardergrund-dichtungstechnik-berlin-50109.example,heldout4
+```
+
+#### vendors_heldout4_truth.csv (20 rows, or all if smaller)
+
+```csv
+record_id,entity_id
+H4V0174,H4V-4ce0b4e478ce69da58af9f3d55abfc8bbd5f906f6caa7a3b8d2f7c4dee2df50d
+H4V0409,H4V-abdd1f23e5fcc43bf9d0a81bd954ea2e386d56eff1bf68376b4ddd24c751f50c
+H4V0082,H4V-db448f0d84f7630db614a7a70264abec42714867ca5b9b1719fdd8de49009a47
+H4V0309,H4V-bebe78cc54ceb633cedcd3f622b862106c789c8f25efc1efde0d94d107dfc1b7
+H4V0276,H4V-87a53779094f0567029024503f2a3967091a494795564d128f291bdb001f8ba9
+H4V0363,H4V-c2a533860f8105cc243b0eaaed2dea64764ec87d7b400802bd6fd36c7016fd4f
+H4V0439,H4V-e4e6c19cd28997af16e151e8540ff19164fecdaad3ec6b87defcf89625cb5679
+H4V0200,H4V-f6e5b0b802939b2469810084124073594519b4c56fe5504bf24167aa52287cfb
+H4V0272,H4V-5a9466f77cd17bcf16d9df590204ee5783c596e1036373a3831c200b24b63a4c
+H4V0367,H4V-1645f0268dd3642741ee3419ee837a226f3207fc39ca68623b6e2d8330f8a327
+H4V0041,H4V-ba3283662f9fa62fe4996d39a52b71e85c8de192b6ee558c883202cd2588a7ef
+H4V0105,H4V-2cfd3f02fd9e13f738b8699939ed09deafa6c5b85ac8df4949e50877e00a8f7b
+H4V0509,H4V-bc9fdbad1cc2a6173887784995a072f498b4042203c263277ec80c03495213e0
+H4V0299,H4V-659c95ef4003bb30de777a98c0cf3bc6d7743fd77d6e585709a06cdf94e7c359
+H4V0371,H4V-ae3d021338292413b064ce46ce5695c8195823da0bcd2f5ca21102dd5c43ad94
+H4V0438,H4V-f28b5c7286a76168752edaec226c38bdd7cb31d03646a8f27cf83cc9c5c3ead3
+H4V0296,H4V-24798f32b5baf96126490a95580b44331f1a6629e3c702003c03fe5cbf29a5ce
+H4V0408,H4V-fbd3ea0e2d766b87634951ea3c8dbbc614450e6b5d262b09ea98f239632d18ed
+H4V0451,H4V-1f099b9a6a229c0453716ccf17307936e999d7f1a1860646f45adbaa65669020
+H4V0177,H4V-2e663f5c658eb1170e991b7f74349f837e66e79b5696ab2b9feb88fe9da054ae
+```
+
+#### vendors_heldout4_hard_negatives.csv (20 rows, or all if smaller)
+
+```csv
+group_id,kind,entity_id,split
+heldout4-near-name,near-name,H4V-32e92e7b2423ab9891e1c796a1769a262bfa039bf29b7bc4be573d68f5deeaaa,heldout4
+heldout4-same-name-other-city,same-name-other-city,H4V-bec075f2b8b3855d871f61ec32ca37f6392b0a85012828bf220bb9767392df22,heldout4
+heldout4-near-name,near-name,H4V-60734f174b2035e5b2ba85fef8c648cc0cb18c5995b419d3cd1c025c5b09d0c7,heldout4
+heldout4-near-name,near-name,H4V-d066c2778ffdb1a902b8362cfed1a49ec8530ae9c2674b5cd2a18a0263032d95,heldout4
+heldout4-same-name-other-city,same-name-other-city,H4V-4b4b5c4f8809b2d8a281022f1bff4edeb7061479fab99d998acc9373ce5586d6,heldout4
+heldout4-near-name,near-name,H4V-e65ed87e1d992863200b107e645efc23999f91fe9540eec697381383daecf983,heldout4
+```
+
+#### gleif_de_sample_heldout4.csv (20 rows, or all if smaller)
+
+```csv
+lei,legal_name,legal_address,city,postal_code,split
+39120020ZIUDBEO3YL04,JORATEC GmbH,"Hoheneichstraße 15-17",Keltern,75210,heldout4
+39120021KJ0AS0KN4Z43,ISW Industrielle Sensorsysteme Wichmann GmbH,Farmers Ring 1,"Kölln-Reisiek",25337,heldout4
+3912001UH4ZRHNFA7E12,"Diako Wohn- und Seniorenzentrum Käthe-Kollwitz gemeinnützige GmbH","Schlegelstraße 1",Jena,07747,heldout4
+3912001N87WOCZTTIX76,"BURGHOF Kultur- und Veranstaltungsgesellschaft mbH Lörrach",Herrenstr. 5,"Lörrach",79539,heldout4
+3912001PDRZ2OQ7M5Z02,Specht Immobilien GmbH,"Kattrepelsbrücke 1",Hamburg,20095,heldout4
+3912001VLTEB18LS8Z32,Quarzsandwerk Mittelhessen GmbH,An der L3475 Aussenliegend,"Gießen",35396,heldout4
+391200287RCTZEMPOB29,PaLuK GmbH,Eichenstr. 5,Bexbach,66450,heldout4
+3912001UQ5MTEECGHG53,Chancenkapital Beteiligungs-GmbH,Zeppelinring 27-29,"Biberach an der Riß",88400,heldout4
+3912001RSHKIKSCHBX46,Ikarus Berlin GmbH,Wilhelm-Kabus-Str. 40,Berlin,10829,heldout4
+9845000AB504E9648C69,Akustikbau Haydn & Oberneder GmbH,"Waldstraße 22",Salzweg,94121,heldout4
+3912001SKRSX0YV3I298,"Michael Akay Vermögensverwaltung GmbH","Leopoldstraße 17",Pforzheim,75172,heldout4
+3912001V6EQWVW78F279,Dautermann Ingenieure GmbH,"Behringstraße 11a",Planegg,82152,heldout4
+3912001PFMF3YDW7Z888,imbus AG,Kleinseebacher Str. 9,"Möhrendorf",91096,heldout4
+39120023TBPC6D3S3I49,"Institut für wirtschaftliche Bildung und Beratung GmbH","Andreäweg 7",Calw,75365,heldout4
+3912001ZDYYPIVNYA011,Zimmer GmbH,Im Salmenkopf 5,Rheinau,77866,heldout4
+391200262FMCTS1L2Q06,Moser Hoch- u. Tiefbau GmbH,Schulstr. 40,Obernheim,72364,heldout4
+3912001R0DG52EZKOG55,"Gebrüder Dietz & Partner Informatik GmbH",Lottbeker Feld 18,Hamburg,22359,heldout4
+3912001QEGQUW4R6L735,CW Holding GmbH,Am Kaiserkai 69,Hamburg,20457,heldout4
+3912001ZRU0A6PYM5O61,BIC - Borchardt Immobilien und Ingenieur Consulting GmbH,"Friedrich-Bender-Straße 13","Königstein im Taunus",61462,heldout4
+3912001WI5RS5YQNFW65,"NeXtWind Komplementär GmbH","Kantstraße 164",Berlin,10623,heldout4
+```
+
+#### gleif_de_pairs_heldout4.csv (20 rows, or all if smaller)
+
+```csv
+pair_id,lei,other_lei,legal_name,variant_name,name_type,is_match,is_rename,split,pair_kind,token_overlap
+H4G0024,39120027KRYMCJZGAE41,39120027KRYMCJZGAE41,"Vermögensverwaltung Löwenstraße GmbH",Zenker Zahntechnik GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.2
+H4G0136,3912001XYJ1MZ7AQKW50,3912001XYJ1MZ7AQKW50,DMG MORI Europe Holding GmbH,DMG MORI GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.6
+H4G0057,98450027E81U4BBFC377,894500TJSL81NHQUMM90,Crv Investments GmbH,Lohmann Kfz.- und Nutzfahrzeugservice Betriebsgesellschaft gmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.125
+H4G0090,9845000AB504E9648C69,39120027T5VE021VXB05,Akustikbau Haydn & Oberneder GmbH,xo media GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0148,98450048C456394D1T36,98450048C456394D1T36,"KWS Kölle GmbH Werkzeugbau - Sonderfertigung","KWS K. Kölle GmbH - Werkzeugbau - Sonderfertigung",TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.8333333333333334
+H4G0095,98450058E36B679DDE16,3912001W8FEWZTDVET77,Christiansen Holding GmbH,conuno GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.25
+H4G0046,3912001RW5ENRUF1WP93,3912001N7WN0DPFCPL41,Einrichten & Mehr Nester GmbH,"SALVATOR Vermögensverwaltungsgesellschaft mbH",SAMPLED_NEGATIVE,false,false,heldout4,negative,0.0
+H4G0085,967600KXE7EKJIWOCB31,967600KXE7EKJIWOCB31,360 Holding GmbH,"360° Holding GmbH",TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,1.0
+H4G0045,9845002F647B60AEFA94,9845002F647B60AEFA94,Apsara GmbH,LBU Industriepark Mitte Apsara GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.4
+H4G0089,3912001UH4ZRHNFA7E12,39120021JJYOWV0LP356,"Diako Wohn- und Seniorenzentrum Käthe-Kollwitz gemeinnützige GmbH","Zentrum für Digitale Entwicklung GmbH",SAMPLED_NEGATIVE,false,false,heldout4,negative,0.08333333333333333
+H4G0038,39120024NTIHPF1UYU76,39120024NTIHPF1UYU76,SAT Reisewelten GmbH,"Günstiger Reisen Reisebüro GmbH",PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.16666666666666666
+H4G0042,9845005E5A3FEA5C5542,9845005E5A3FEA5C5542,Commify Germany GmbH,GOYYA Verwaltungs GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.2
+H4G0012,98450041EAEA5A4DEE53,98450041EAEA5A4DEE53,ALMG Wohnprojekte in Kreuzberg GmbH,"ELOA Vierzigste Vermögensverwaltung GmbH",ALTERNATIVE_LANGUAGE_LEGAL_NAME,true,false,heldout4,alias,0.125
+H4G0022,894500AW0GCVBVNREE22,894500AW0GCVBVNREE22,Clitoria Nature,Clitoria Nature GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout4,alias,0.6666666666666666
+H4G0023,9845002CAB56CC7AEC91,3912001S4V3OVWIS6B44,MQ Holding GmbH,sysProfiler Technology GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.2
+H4G0114,3912001UH4ZRHNFA7E12,3912001UH4ZRHNFA7E12,"Diako Wohn- und Seniorenzentrum Käthe-Kollwitz gemeinnützige GmbH","DO Wohn- und Seniorenzentrum Käthe-Kollwitz gemeinnützige GmbH",PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.7777777777777778
+H4G0026,3912001NGAV1TOHI8F70,39120026GEU27ACGD137,IDG Communications Media GmbH,MM Unternehmensberatung GmbH,SAMPLED_NEGATIVE,false,false,heldout4,negative,0.16666666666666666
+H4G0120,98450042C2C7DDE98977,98450042C2C7DDE98977,Dr. Schutz GmbH,"Chema - Chemie Dr. Schutz Gesellschaft mit beschränkter Haftung",PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.2222222222222222
+H4G0084,39120028YKX598CZRC20,39120028YKX598CZRC20,PSG Finance GmbH,GK Management- und Beteiligungs GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.14285714285714285
+H4G0001,3912001XX3MMNB0HJE45,3912001XX3MMNB0HJE45,Quercus Futuri Capital GmbH,Orchideenterrassen GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout4,rename,0.2
+```
+
+## Heldout4 amendment review: messy specifications
+
+Materials now contain **1,740 requests in two separate groups**. Never pool their
+reported results or denominators:
+
+| Group | EN→DE | DE→EN | Same-language EN | Same-language DE | No match |
+|---|---:|---:|---:|---:|---:|
+| Original | 300 (100 keys) | 300 (100 keys) | 300 (200 keys) | 300 (200 keys) | 60 |
+| Messy specification | 120 (78 keys) | 120 (77 keys) | 120 (88 keys) | 120 (85 keys) | 0 |
+
+The original **1,260 requests and case rows remain byte-identical** as the first
+rows of their existing CSVs, including unchanged headers. The original request
+prefix is 269,200 bytes, SHA-256
+`39c577a63180c7fc99244e9e357f54f9b5e99c0825aa7240e4fc34038a8cdfaf`;
+the case prefix is 73,159 bytes, SHA-256
+`9a123a4909334152d9bf5df477ec9caa6703eb37cb10af331c6bbbe8616aaeb6`.
+Both are asserted directly in SQL. Appended IDs are `H4M1261`–`H4M1740`, shuffled
+with new choice seed **20261229**; review seed **20261230**. The first 1,260 IDs
+and seed 20261227 are unchanged. Shared catalogue targets remain intentional;
+repeated keys are not independent observations. Vendor/GLEIF payloads and all
+external sources are unchanged.
+
+Every appended request receives **exactly one kind**, with **30 per kind per
+directional group**, hence 120 of each kind. Kind/notation/omission and rendered
+specification fields live only in `materials_spec_heldout4_truth.csv` (480 rows,
+seven label-only columns); they never enter the request input schema. The existing
+cases file appends ordinary canonical matched tuples without changing its schema.
+
+| Kind | Construction | Fixed subtypes per direction |
+|---|---|---|
+| `reformatted` | Same numerical values with different spelling/spacing | 5 each: `DN 50`, `DN-50`, opposite decimal style, `PN 16`, spaced `x`/`×` dimensions, removed space before units |
+| `equivalent` | Equivalent nominal notation or exact unit conversion | 10 each: PN→nominal bar shorthand, DN→NPS inches, millimetre length→metres |
+| `omitted` | Entire specification field omitted, including its connector | 30; product + material + dimension uniquely identify the gold entry |
+| `extra_number` | One labelled, irrelevant quantity, position, or date | 10 of each; dimensions/specification are unchanged |
+
+Formatting/equivalence changes exactly one of the displayed dimension or
+specification fields. Product-name typo/transliteration/abbreviation choices,
+field layouts and suffixes retain the original noise conventions, with the new
+seed. Omitted specifications have no placeholder. Extra numbers are explicitly
+labelled as quantity/position/date, outside the specification fields.
+
+The finite DN↔NPS table follows the [Service Metal nominal-size reference](https://servicemetal.net/wp-content/uploads/pdfs/NPS-DN-and-Pressure-Class-PN.pdf):
+DN15/20/25/32/40/50/65/80/100/125/150 map respectively to NPS
+1/2, 3/4, 1, 1 1/4, 1 1/2, 2, 2 1/2, 3, 4, 5, 6 inches. This is a nominal-size
+lookup for valve/pipe entries, not multiplication by 25.4 or a measured diameter.
+PN→bar is this fixture's purchasing shorthand for the nominal-pressure field,
+not a design/operating-pressure guarantee. Actual length examples use the existing
+catalogue's `L=6000 mm` as `L=6.0 m` / `L=6,0 m`; no 600 mm catalogue entry is
+invented. Independent normalization probes also verify `0,6 m = 600 mm` and reject
+`0,6 m = 6000 mm` and fractional-millimetre rounding loss.
+
+### Semantic checks and separate noise audit
+
+`check_match_heldout4.sql` invokes `check_materials_spec_heldout4.sql`. It first
+binds the truth fields to the actual input by reconstructing the complete
+rendered request. It then independently normalizes the dimension and specification
+values and compares them with canonical catalogue truth. Formatting/notation
+changes therefore cannot hide altered numbers in an unverified sidecar. Omission
+checks count **all 300 catalogue entries**, not just the language-eligible keys:
+all 120 rows retain exactly one candidate, and that candidate is the gold key.
+The checks also enforce one edit kind, exact subtype quotas, label-only audit
+roles, original byte prefixes and exact-surface separation from the original
+group. Punctuation normalization can intentionally collapse a reformatted request
+onto an original surface; these remain distinct input bytes with consistent gold.
+
+`materials_noise_audit.sql`, `summary.sql` and `examples.sql` always distinguish
+`original` and `messy_specification`. The historical five-split comparison above
+continues to describe the original group only.
+
+| Heldout4 group | Rows | Mean / median tokens | p10–p90 | Visible typos | Reordered fields | Non-product-first |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 1,260 | 14.979 / 15 | 10–20 | 25.40% | 100% | 50.48% |
+| Messy specification | 480 | 15.606 / 15 | 10–22 | 26.67% | 100% | 52.71% |
+
+These are source-text construction statistics, not embedding/reranking scores.
+The amendment intentionally adds specification noise; its kind cohorts have
+91 / 94 / 101 / 97 unique targets for equivalent / extra-number / omitted /
+reformatted respectively. See the summary for per-kind directional denominators.
+
+### Amendment validation
+
+Red first: the new cardinality assertion rejected the unamended 1,260-row data.
+Further in-memory mutation probes reject a wrong DN, a tenfold length error,
+fractional-millimetre loss, and an ambiguous omitted-spec motor. The value-error
+probes update both the audit fields and the actual rendered input coherently,
+so normalization—not a mismatched sidecar—must detect them. Valid data passes.
+
+Two final regenerations match across **45 payloads**. All earlier non-material
+payloads and all sources retain their hashes; only the two material files are
+appended and `columns.csv` grows from 319 to **326** rows. All prior roles remain
+unchanged. Both manifests verify and every payload remains below 2 MB. Original
+row bytes are independently checked against the pre-amendment copies. No models,
+model results, commits, pushes or uploads were used; at most four threads.
+
+The pre-existing intermittent window-crossing assertion in
+`check_revised.sql:107` is **unchanged**, with no bypass, retry-until-pass loop,
+or altered execution setting added for it. It remains part of the full check.
+
+### Amendment review samples (seed 20261230; original samples remain unchanged above)
+
+#### materials_messy_heldout4.csv messy-specification group (20 rows)
+
+```csv
+record_id,language,description,material_no,entity_id,split,cross_language
+H4M1395,DE,"Werkstattbedarf nach Liste: DN32 Hochdruckpumpe (Edelstahl), 40 bar X1",MAT-0035,H4M-1f3bf79a4f45e8478be6390b93ca88229011c1ea68bba7c8b86aaa8d6f3282f9,heldout4,false
+H4M1735,EN,"Stores replenishment: DN100 Process pump (Cast iron), 16 bar S1; show on delivery docket",MAT-0020,H4M-2c533c330fb3a3ab3fdd1d68dfc137ee5673ac0a6e440e80bb36b65c89bf0a51,heldout4,true
+H4M1680,DE,"Absperrschieber, vorgesehenes Material Grauguss, Baugröße DN50, Normangabe PN40; im Lieferschein aufführen; Position: 36",MAT-0235,H4M-146b7fb9ff8666803fec2e16b2cd910d90d8f4089e47fa13969707b9611b6c77,heldout4,true
+H4M1268,DE,"Für die nächste Reparatur: Rillenkugellager; 6006-2RS; hergestellt aus Wälzlagerstahl; im Lieferschein aufführen",MAT-0056,H4M-c483fbbc7338df8028a0fd4dd034625c9bb43470cc54a245d3c3a916e75103e2,heldout4,false
+H4M1546,DE,"Werkstattbedarf nach Liste: 0.75 kW Elektromotor (Aluminium), 230 V B3 2-polig; Angaben vorab prüfen",MAT-0150,H4M-852f4ce3c4bee6325e27b8faaa16ec954f7345fdafbe36e33007941d08784e5d,heldout4,false
+H4M1320,DE,"Wellendichtring, vorgesehenes Material FKM, Baugröße 45 x 60 x 7 mm, Normangabe DIN 3760; für Abholung bereitlegen",MAT-0110,H4M-e915f0aa9c6d0c0a00ee9425d4b1ff4861a0b49e556c57ebe97264d0206904f1,heldout4,false
+H4M1473,DE,"Rillenkugellager, vorgesehenes Material Wälzlagerstahl, Baugröße 6210-C3; im Lieferschein aufführen",MAT-0092,H4M-7bac27620410d76f487692d8e6496c54ca588c9efa7b1a8571a9b7b4a55faad9,heldout4,false
+H4M1299,DE,"Bitte für Revision bestellen: Grauguss / Absperrcshieber / PN16 / DN32; Angaben vorab prüfen; Abrufdatum: 2027-06-26",MAT-0213,H4M-443e89247e3909a3ce4e2b7c520d60db0d810ca61095616261294c362dc9d4b6,heldout4,false
+H4M1686,DE,"Absperrschieber, vorgesehenes Material Grauguss, Baugröße DN 32, Normangabe PN25",MAT-0223,H4M-72cf29c0842287e27aeae56f962424594b544c99918d42d0942592ab8e4b6bf7,heldout4,true
+H4M1577,EN,Purchase for next repair: Stainless steel / Industrial pump / 16 bar S1 / DN125; hold for workshop collection,MAT-0026,H4M-a0a3572ad380a67e1bd7217b831cd40166fa84cddf130f3d21da083be43ee5e0,heldout4,true
+H4M1660,DE,"O-iRng, vorgesehenes Material NBR, Baugröße 105x3 mm; im Lieferschein aufführen",MAT-0139,H4M-3cb3535fc1f431548d386b50f20a61acad0a75d42aae195864cc6bc8bf79833d,heldout4,true
+H4M1640,EN,Stores replenishment: 6206-C3 Bearing (Bearing steel),MAT-0088,H4M-c3ce7a3d0a86b1b528e476dd3b751f0c1c1b79ea29802209f3c8b78faf957094,heldout4,false
+H4M1357,DE,"Bitte für Revision bestellen: NBR / O-Ring / 30x3 mm; für Abholung bereitlegen",MAT-0109,H4M-141901e33c0547d06d0782b6c79a7660bb41eea0c2335314387f97e591a5f898,heldout4,true
+H4M1346,EN,Needed for scheduled servicing: Electric motor; agreed specification 690 V B3 4-pole; 2.2 kW; fabricated from Aluminium; line number: 84,MAT-0182,H4M-1a8a06ea7c474197a782984074ad83cfaacda7d63d59547dc46af85211efd45c,heldout4,true
+H4M1714,DE,"Elektromotor, vorgesehenes Material Aluminium, Baugröße 22kW, Normangabe 400 V B5 4-polig; für Abholung bereitlegen",MAT-0179,H4M-ac4e84e1dd8543444f66263839d714aa1a41b091132bf058e77d518215f5fe92,heldout4,false
+H4M1418,DE,"Für die nächste Reparatur: Nahtloses Rohr; vereinbarte Norm 4,0 mm Wand, L=6,0 m; DN15; hergestellt aus Edelstahl; für Abholung bereitlegen",MAT-0280,H4M-14ed9b6aa41886b736aacdb06862c6c3c72dd4fad59f552ed6d27c43c0214fc1,heldout4,true
+H4M1536,EN,"Purchase for next repair: Carbon steel / Welded pipe / 2.6 mm wall, L=6.0 m / DN80; show on delivery docket",MAT-0267,H4M-7c39159e72ae6a0feb261acadad9bc14c23885ae0a013287fd98198bd05cafbf,heldout4,false
+H4M1726,DE,"Hochdruckpumpe, vorgesehenes Material Edelstahl, Baugröße DN32, Normangabe PN40 X1; für Abholung bereitlegen; Abrufdatum: 2027-05-24",MAT-0035,H4M-cb380add1e2d2910ea329e28460f7f966480b830e4ff6127f88df0fdb22c0b46,heldout4,false
+H4M1397,EN,"Stores replenishment: NPS 1 in Ball valve (Brass), PN63",MAT-0242,H4M-dbe2ec67fd1c67b1ee7260be329ab6c4291fd4fd34a6dddbc67fd08562fc1962,heldout4,true
+H4M1709,DE,"Rillenkkugellager, vorgesehenes Material Wälzlagerstahl, Baugröße 6302-2RS",MAT-0069,H4M-fd21b4a885d1ea80851e6b38fceeb9bbbcf5d167324d90daee0d43158636f920,heldout4,false
+```
+
+#### materials_cases_heldout4.csv messy-specification group (20 rows)
+
+```csv
+record_id,product_en,substance_en,dimension,spec,family
+H4M1382,Electric motor,Aluminium,15 kW,230 V B3 2-pole,matched
+H4M1640,Bearing,Bearing steel,6206-C3,DIN 625,matched
+H4M1299,Gate valve,Cast iron,DN32,PN16,matched
+H4M1539,Bearing,Bearing steel,6002-C3,DIN 625,matched
+H4M1451,Ball valve,Brass,DN25,PN25,matched
+H4M1311,Shaft seal,NBR,65x80x7 mm,DIN 3760,matched
+H4M1430,Bearing,Bearing steel,6001-2RS,DIN 625,matched
+H4M1711,Electric motor,Aluminium,7.5 kW,690 V B3 4-pole,matched
+H4M1472,Process pump,Stainless steel,DN32,PN16 X1,matched
+H4M1404,Water pump,Stainless steel,DN50,PN16 X1,matched
+H4M1421,Shaft seal,NBR,80x95x7 mm,DIN 3760,matched
+H4M1623,Ball valve,Brass,DN40,PN40,matched
+H4M1599,Process pump,Cast iron,DN65,PN16 S1,matched
+H4M1560,Gate valve,Cast iron,DN150,PN63,matched
+H4M1301,Water pump,Stainless steel,DN65,PN16 X1,matched
+H4M1655,Bearing,Bearing steel,6305-C3,DIN 625,matched
+H4M1727,Seamless pipe,Stainless steel,DN65,"5.0 mm wall, L=6000 mm",matched
+H4M1296,Ball valve,Brass,DN40,PN25,matched
+H4M1362,Gate valve,Cast iron,DN150,PN40,matched
+H4M1549,Process pump,Stainless steel,DN65,PN16 X1,matched
+```
+
+#### materials_spec_heldout4_truth.csv (20 rows)
+
+```csv
+record_id,kind,notation,rendered_dimension,rendered_spec,extra_text,omitted_field
+H4M1604,extra_number,quantity,22 kW,400 V B5 4-polig,; Menge: 21,NULL
+H4M1630,omitted,omit_spec,95x110x7 mm,NULL,NULL,spec
+H4M1349,omitted,omit_spec,20x35x7 mm,NULL,NULL,spec
+H4M1536,equivalent,metric_length,DN80,"2.6 mm wall, L=6.0 m",NULL,NULL
+H4M1464,reformatted,decimal_style,0.75 kW,400 V B14 6-polig,NULL,NULL
+H4M1616,extra_number,date,95x110x7 mm,DIN 3760,; Abrufdatum: 2027-04-26,NULL
+H4M1277,equivalent,metric_length,DN50,"3.2 mm wall, L=6.0 m",NULL,NULL
+H4M1497,extra_number,quantity,DN100,PN40,; quantity: 9,NULL
+H4M1571,equivalent,pressure_bar,DN40,10 bar,NULL,NULL
+H4M1611,reformatted,dimension_separators,"65 × 3 mm",ISO 3601,NULL,NULL
+H4M1299,extra_number,date,DN32,PN16,; Abrufdatum: 2027-06-26,NULL
+H4M1636,omitted,omit_spec,80x95x7 mm,NULL,NULL,spec
+H4M1468,omitted,omit_spec,40x55x7 mm,NULL,NULL,spec
+H4M1578,reformatted,dn_space,DN 20,"2.6 mm wall, L=6000 mm",NULL,NULL
+H4M1590,omitted,omit_spec,6204-C3,NULL,NULL,spec
+H4M1612,omitted,omit_spec,6002-2RS,NULL,NULL,spec
+H4M1512,omitted,omit_spec,DN50,NULL,NULL,spec
+H4M1408,omitted,omit_spec,6004-2RS,NULL,NULL,spec
+H4M1322,extra_number,quantity,6003-C3,DIN 625,; Menge: 34,NULL
+H4M1602,equivalent,nominal_inch,NPS 2 1/2 in,PN16,NULL,NULL
 ```
