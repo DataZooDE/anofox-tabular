@@ -8,7 +8,7 @@ TEST_CASE("test/cpp/text_embed_contract", "[text-embed]") {
 	CHECK(Prefix("query: Müller", Kind::Query) == "query: query: Müller");
 	CHECK(ParseKind("query") == Kind::Query);
 	CHECK(ParseKind("passage") == Kind::Passage);
-	CHECK_THROWS(ParseKind("Query"));
+	CHECK(ParseKind("Query") == Kind::Query);
 	CHECK_THROWS(Prefix("x", static_cast<Kind>(7)));
 	std::vector<std::optional<std::vector<int64_t>>> rows = {
 	    {std::vector<int64_t> {0, 5, 2}}, std::nullopt, {std::vector<int64_t> {0, 2}}};
@@ -211,7 +211,6 @@ TEST_CASE("test/cpp/text_embed_buckets", "[text-embed][embed-phase2]") {
 	auto many = Buckets(std::vector<std::optional<std::vector<int64_t>>>(65, std::vector<int64_t>(17, 2)), 1);
 	CHECK(many.size() == 3);
 	CHECK(GetModelSpec("multilingual-e5-small").dimension == 384);
-	CHECK(GetModelSpec("multilingual-e5-base").dimension == 768);
 	CHECK_THROWS(GetModelSpec("bert-multi"));
 }
 
@@ -236,13 +235,14 @@ TEST_CASE("test/cpp/text_embed_shared_pool_invariance", "[text-embed][embed-phas
 	}
 	auto weight_mode = std::getenv("ANOFOX_TEXT_EMBED_MODE");
 	double minimum = 1;
-	std::vector<std::optional<Vector>> baseline;
+	std::vector<std::optional<Vector>> baseline, exact_batch_baseline;
 	for (int threads : {1, 4, 16}) {
 		REQUIRE(!c.Query("SET threads=" + std::to_string(threads))->HasError());
 		duckdb::anofox::TextInterruptScope scope(c.context.get());
 		Embedder embed(root, model, weight_mode ? weight_mode : "f32");
 		auto single = embed.Embed(texts, Kind::Query, false);
 		auto batched = embed.Embed(texts, Kind::Query, true);
+        if (exact_batch_baseline.empty()) exact_batch_baseline=batched;
 		if (baseline.empty())
 			baseline = single;
 		auto shuffled = texts;
@@ -259,6 +259,8 @@ TEST_CASE("test/cpp/text_embed_shared_pool_invariance", "[text-embed][embed-phas
 			CHECK(embed_test::Cosine(*batched[i], *single[i]) >= .99999);
 			CHECK(embed_test::Cosine(*batched[i], *baseline[i]) >= .99999);
 			CHECK(embed_test::Cosine(*batched[i], *reversed[i]) >= .99999);
+            CHECK(*batched[i] == *reversed[i]);
+            CHECK(*batched[i] == *exact_batch_baseline[i]);
 		}
 		std::vector<std::optional<Vector>> chunked;
 		for (size_t i = 0; i < texts.size(); i += 3) {
@@ -276,33 +278,6 @@ TEST_CASE("test/cpp/text_embed_shared_pool_invariance", "[text-embed][embed-phas
 	          << " minimum cosine=" << minimum << std::endl;
 }
 
-TEST_CASE("test/cpp/text_embed_base_st_parity", "[text-embed][embed-phase2-parity]") {
-	auto assets = std::getenv("ANOFOX_TEXT_EMBED_BASE_FIXTURES");
-	if (!assets) {
-		WARN("SKIP E5-base ST parity: set ANOFOX_TEXT_EMBED_BASE_FIXTURES");
-		return;
-	}
-	embed_test::Document goldens(std::string(ANOFOX_TEXT_EMBED_TEST_DATA) + "/e5-base.json");
-	auto records = goldens.root()["records"];
-	REQUIRE(records.size() == 8);
-	duckdb::DuckDB db(nullptr);
-	duckdb::Connection c(db);
-	REQUIRE(!c.Query("SET threads=4")->HasError());
-	duckdb::anofox::TextInterruptScope scope(c.context.get());
-	for (const auto &mode : {"f32", "q8"}) {
-		Embedder embed(assets, "multilingual-e5-base", mode);
-		for (size_t r = 0; r < records.size(); ++r) {
-			auto rec = records[r];
-			auto kind = ParseKind(rec["kind"].str());
-			auto text = rec["text"].str();
-			CHECK(Tokenize(embed.Tokenizer(), text, kind, true, 250002).value() == rec["ids"].ints());
-			auto v = embed.Embed({text}, kind)[0];
-			REQUIRE(v);
-			CHECK(v->size() == 768);
-			CHECK(embed_test::Cosine(*v, rec["normalized"].floats()) >= (std::string(mode) == "f32" ? .999 : .995));
-		}
-	}
-}
 TEST_CASE("bench/text/embed_phase2", "[.][embed-phase2-evaluate]") {
 	auto assets = std::getenv("ANOFOX_TEXT_EMBED_FIXTURES"), input = std::getenv("ANOFOX_TEXT_EMBED_GOLDENS"),
 	     name = std::getenv("ANOFOX_TEXT_EMBED_MODEL"), mode = std::getenv("ANOFOX_TEXT_EMBED_MODE"),
@@ -345,7 +320,8 @@ TEST_CASE("bench/text/embed_phase2", "[.][embed-phase2-evaluate]") {
 		REQUIRE(vectors[r]);
 		auto cosine = embed_test::Cosine(*vectors[r], records[r]["normalized"].floats());
 		minimum = std::min(minimum, cosine);
-		REQUIRE(cosine >= (std::string(mode) == "f32" ? .999 : .995));
+		// Preserve every prediction on a parity failure; a one-shot evaluation must remain reportable.
+		CHECK(cosine >= (std::string(mode) == "f32" ? .999 : .995));
 		if (r)
 			out << ",";
 		out << "{\"record_id\":" << embed_test::Quote(records[r]["record_id"].str()) << ",\"normalized\":";
@@ -389,4 +365,53 @@ TEST_CASE("bench/text/embed_buckets", "[.][embed-phase2-benchmark]") {
 	std::cout << "BENCHMARK requested_threads=" << requested
 	          << " execution_threads=" << embed.Runtime().ExecutionThreadCount() << " composition=" << composition
 	          << " seconds=" << seconds << " records/s=" << 192 / seconds << std::endl;
+}
+
+TEST_CASE("test/cpp/text_embed_byte_limit", "[text-embed][embed-review]") {
+    for (const std::string unit : {std::string("ü"),std::string("📦")}) {
+        std::string text;
+        while(text.size()<MAX_INPUT_BYTES+4)text+=unit;
+        for (auto kind : {Kind::Query,Kind::Passage}) {
+            bool truncated=false;
+            auto value=BoundedPrefix(text,kind,true,truncated);
+            CHECK(truncated);CHECK(value.size()<=MAX_INPUT_BYTES);
+            CHECK((value.size()-Prefix("",kind).size())%unit.size()==0);
+            CHECK_THROWS(BoundedPrefix(text,kind,false,truncated));
+            auto exact=text.substr(0,MAX_INPUT_BYTES-Prefix("",kind).size());
+            // Construct a complete-codepoint boundary at or immediately below the cap.
+            exact.resize(exact.size()-exact.size()%unit.size());
+            CHECK(BoundedPrefix(exact,kind,false,truncated)==Prefix(exact,kind));
+            CHECK_FALSE(truncated);
+        }
+    }
+}
+
+#include <future>
+#include <atomic>
+TEST_CASE("test/cpp/text_embed_cold_load_interrupt", "[text-embed][embed-review]") {
+    duckdb::DuckDB db(nullptr);
+    duckdb::Connection waiting(db);
+    auto metadata=*duckdb::anofox::FindTextModel("multilingual-e5-small");
+    metadata.name="embed-cold-interrupt-test";
+    std::promise<void> entered,release;
+    auto released=release.get_future();
+    auto first=std::async(std::launch::async,[&] {
+        AcquireEmbedder(metadata,[&] { entered.set_value();released.wait();return std::shared_ptr<Embedder>(); });
+    });
+    entered.get_future().wait();
+    std::atomic<bool> second_entered {false};
+    auto second=std::async(std::launch::async,[&] {
+        duckdb::anofox::TextInterruptScope scope(waiting.context.get());
+        second_entered=true;
+        try { AcquireEmbedder(metadata,[]{ return std::shared_ptr<Embedder>(); }); }
+        catch(const duckdb::InterruptException &) { return true; }
+        return false;
+    });
+    while(!second_entered)std::this_thread::yield();
+    waiting.Interrupt();
+    const auto ready=second.wait_for(std::chrono::seconds(2));
+    release.set_value(); // Always unblock the loader, including a failed assertion.
+    first.get();
+    CHECK(ready==std::future_status::ready);
+    CHECK(second.get());
 }

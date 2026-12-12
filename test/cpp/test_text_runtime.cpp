@@ -6,7 +6,7 @@ using namespace duckdb::anofox;
 
 TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
     const auto &models = GetTextModels();
-    REQUIRE(models.size() == 5);
+    REQUIRE(models.size() == 4);
     for (const auto &model : models) {
         CAPTURE(model.name);
         if (model.task == "embed") { REQUIRE(model.licence == "MIT"); REQUIRE(!model.files.empty()); continue; }

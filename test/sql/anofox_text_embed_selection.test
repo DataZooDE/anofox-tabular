@@ -11,16 +11,15 @@ multilingual-e5-small
 query TTT rowsort
 SELECT model, task, active FROM text_model_status() WHERE task = 'embed';
 ----
-multilingual-e5-base	embed	false
 multilingual-e5-small	embed	true
 
 statement ok
-SET anofox_tab_text_embed_model = 'multilingual-e5-base';
+SET anofox_tab_text_embed_model = 'multilingual-e5-small';
 
 query T
 SELECT model FROM text_model_status() WHERE task='embed' AND active;
 ----
-multilingual-e5-base
+multilingual-e5-small
 
 statement error
 SET anofox_tab_text_embed_model = 'bert-multi';
@@ -41,12 +40,12 @@ SELECT typeof(text_embed(NULL));
 FLOAT[384]
 
 statement ok
-SET anofox_tab_text_embed_model='multilingual-e5-base';
+SET anofox_tab_text_embed_model='multilingual-e5-small';
 
 query T
 SELECT typeof(anofox_tab_text_embed(NULL));
 ----
-FLOAT[768]
+FLOAT[384]
 
 query T
 SELECT text_embed(NULL) IS NULL;
@@ -83,6 +82,6 @@ SELECT typeof(text_embed(NULL, model := 'multilingual-e5-small'));
 FLOAT[384]
 
 statement error
-SELECT text_embed('x', 'query', t.m) FROM (VALUES ('multilingual-e5-small'),('multilingual-e5-base')) t(m);
+SELECT text_embed('x', 'query', t.m) FROM (VALUES ('multilingual-e5-small'),('multilingual-e5-small')) t(m);
 ----
 must be constant

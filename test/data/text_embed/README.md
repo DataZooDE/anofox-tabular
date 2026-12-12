@@ -15,10 +15,3 @@ text. No held-out query or GLEIF pair is used to tune these parity tests.
 Regenerate with `uv run --frozen --project tools/export_text/e5 python
 tools/export_text/e5/reference.py --source "$E5_STAGE/source" --output
 "$E5_STAGE/e5.json"` and compare against this file before replacing it.
-
-`e5-base.json` adds eight synthetic EN/DE query/passage cases (400218 bytes),
-including empty input, Unicode and 512-token truncation. It uses the pinned base
-revision and Sentence Transformers 5.1.2 fp32 eager as its oracle. Its pooled and
-normalized vectors have 768 dimensions. The two files total 843060 bytes (<1 MB).
-Regenerate with `phase2_reference.py --model base --source <verified-base-source>
---output <golden.json>` without a validation argument. No evaluation rows are read.

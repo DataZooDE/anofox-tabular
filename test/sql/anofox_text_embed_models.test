@@ -39,7 +39,7 @@ statement ok
 PREPARE small_bound AS SELECT typeof(text_embed(NULL));
 
 statement ok
-SET anofox_tab_text_embed_model='multilingual-e5-base';
+SET anofox_tab_text_embed_model='multilingual-e5-small';
 
 query T
 EXECUTE small_bound;
@@ -49,7 +49,7 @@ FLOAT[384]
 query T
 SELECT typeof(text_embed('Müller GmbH'));
 ----
-FLOAT[768]
+FLOAT[384]
 
 query T
 SELECT abs(array_inner_product(v,v)-1)<0.00001 FROM (SELECT text_embed('Edelstahlschraube M10', 'query') v);
@@ -60,3 +60,47 @@ query T
 SELECT typeof(text_embed('', model := 'multilingual-e5-small'));
 ----
 FLOAT[384]
+
+# Same composition: exact row-order and thread-count independence.
+statement ok
+SET threads=1;
+
+statement ok
+CREATE TEMP TABLE determinism_input AS SELECT i, CASE WHEN i%2=0 THEN 'Müller GmbH' ELSE 'steel screw M10' END t FROM range(33) x(i);
+
+statement ok
+CREATE TEMP TABLE forward_vectors AS SELECT i, text_embed(t) v FROM determinism_input ORDER BY i;
+
+statement ok
+SET threads=16;
+
+query T
+SELECT bool_and(a.v=b.v) FROM forward_vectors a JOIN (SELECT i, text_embed(t) v FROM (SELECT * FROM determinism_input ORDER BY i DESC)) b USING(i);
+----
+true
+
+# Different batch compositions: cosine guarantee, not exact vector identity.
+query T
+SELECT min(array_cosine_similarity(v,text_embed('Müller GmbH'))) >= 0.99999 FROM forward_vectors WHERE i%2=0;
+----
+true
+
+query T
+SELECT abs(array_inner_product(v,v)-1)<0.00001 FROM (SELECT text_embed(repeat('ü',32768)) v);
+----
+true
+
+query T
+SELECT array_cosine_similarity(text_embed(repeat('📦',16384)),text_embed(repeat('📦',16385))) >= 0.99999;
+----
+true
+
+statement error
+SELECT text_embed(repeat('ü',32768), truncate := false);
+----
+text_embed: input exceeds byte limit with truncate=false
+
+statement error
+SELECT text_embed(repeat('steel ',600), truncate := false);
+----
+text_embed: input exceeds 512 tokens with truncate=false
