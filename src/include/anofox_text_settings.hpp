@@ -6,6 +6,8 @@
 #include "duckdb_compat.hpp"
 #include "duckdb_compat/logging.hpp"
 #include "anofox_trace.hpp"
+#include "duckdb/main/client_context_state.hpp"
+#include <condition_variable>
 
 namespace duckdb {
 namespace anofox {
@@ -14,13 +16,41 @@ inline void WarnDeprecatedTextSetting(ClientContext &context, const std::string 
                                      const std::string &replacement) {
     const auto message = deprecated + " is deprecated; use " + replacement + " instead";
     AnofoxTrace(AnofoxLogLevel::Warn, "text: " + message);
-    // warnings_as_errors may throw: warn before changing either the manager or
-    // SQL settings so a rejected legacy SET cannot leave hidden state changed.
+    // warnings_as_errors may throw: warn before changing SQL settings so a
+    // rejected legacy SET cannot leave either alias changed.
     DUCKDB_LOG_WARNING(context, message);
+}
+
+// DuckDB writes the originating index AFTER OnSet returns. Keep GLOBAL
+// writers serialized until statement/query completion, covering both writes.
+// This gate is not a thread-owned mutex: DuckDB may finish on another worker.
+class TextAliasWriteState : public ClientContextState {
+public:
+    void Acquire() {
+        std::unique_lock<std::mutex> lock(Mutex());
+        Changed().wait(lock, [this] { return Owner() == nullptr || Owner() == this; });
+        Owner() = this;
+    }
+    void QueryEnd(ClientContext &, optional_ptr<ErrorData>) override { Release(); }
+    void StatementEnd(ClientContext &) { Release(); } // 2.0 multi-statement queries
+    ~TextAliasWriteState() override { Release(); }
+private:
+    static std::mutex &Mutex() { static std::mutex mutex; return mutex; }
+    static std::condition_variable &Changed() { static std::condition_variable cv; return cv; }
+    static TextAliasWriteState *&Owner() { static TextAliasWriteState *owner = nullptr; return owner; }
+    void Release() {
+        std::lock_guard<std::mutex> lock(Mutex());
+        if (Owner() == this) { Owner() = nullptr; Changed().notify_all(); }
+    }
+};
+inline void GuardTextAliasWrite(ClientContext &context, SetScope scope) {
+    if (scope == SetScope::GLOBAL)
+        context.registered_state->GetOrCreate<TextAliasWriteState>("anofox.text.alias.write")->Acquire();
 }
 
 inline void SyncTextSetting(ClientContext &context, SetScope scope, const Value &value,
                             const std::string &other) {
+    GuardTextAliasWrite(context, scope);
     auto &config = DBConfig::GetConfig(context);
     ExtensionOption option;
     if (!config.TryGetExtensionOption(duckdb_compat::IdentifierType(other), option)) {
@@ -33,20 +63,23 @@ inline void SyncTextSetting(ClientContext &context, SetScope scope, const Value 
 
 namespace text_setting_compat {
 // DuckDB 2.0 RESET clears a session setting rather than storing its default.
-// Detect the optional info API by shape, so v1.5.6 keeps its own RESET semantics.
+// SFINAE selects the info/RESET hook on v2.0.1. v1.5.6 has no info hook
+// and passes its default value through the ordinary setter on RESET.
 template <class BASE>
 struct AliasInfo : BASE {
     set_option_callback_t callback;
     std::string other;
     AliasInfo(set_option_callback_t cb, std::string name) : callback(cb), other(std::move(name)) {}
     void OnSet(ClientContext &context, SetScope scope, Value &parameter, bool reset) const override {
+        GuardTextAliasWrite(context, scope);
         if (!reset) {
             callback(context, scope, parameter);
             return;
         }
         auto &config = DBConfig::GetConfig(context);
         ExtensionOption option;
-        config.TryGetExtensionOption(duckdb_compat::IdentifierType(other), option);
+        if (!config.TryGetExtensionOption(duckdb_compat::IdentifierType(other), option))
+            throw InternalException("Missing text setting alias: " + other);
         auto effective = parameter;
         if (scope != SetScope::GLOBAL) {
             config.user_settings.TryGetSetting(option.setting_index.GetIndex(), effective);

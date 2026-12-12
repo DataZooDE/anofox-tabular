@@ -36,10 +36,7 @@ unique_ptr<FunctionData> TextDownloadBind(ClientContext &context, TableFunctionB
     }
     auto data = make_uniq<TextModelBindData>();
     data->model = model; // immutable registry also fixes the revision for this bind
-    Value base;
-    duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_model_base_url", base);
-    data->base = StringValue::Get(base);
-    if (data->base == TEXT_MODEL_BASE_URL) data->base = model->base_url;
+    RequireTextExternalAccess(context, "text_download_model");
     names = {"model", "task", "path", "size_mb", "status"};
     types = {LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR,
              LogicalTypeId::DOUBLE, LogicalTypeId::VARCHAR};
@@ -61,22 +58,14 @@ std::string ModelStatus(const TextModelMetadata &model) {
     if (!TextRuntimeUnavailableReason().empty()) return "not_available";
     const auto directory = TextModelDir(model);
     if (directory.empty()) return "not_downloaded";
-    for (const auto &file : model.files) {
-        try {
-            if (!std::filesystem::is_regular_file(directory / file.name) ||
-                !VerifyArtifact((directory / file.name).string(), file).empty()) return "not_downloaded";
-        } catch (const std::filesystem::filesystem_error &) {
-            return "not_downloaded";
-        }
-    }
-    return "ready";
+    // Status is metadata-only. Full hashes are verified at load and download.
+    return TextModelAssetsOnDisk(model, directory) ? "ready" : "not_downloaded";
 }
 
 void TextStatusFunction(ClientContext &context, TableFunctionInput &input, DataChunk &output) {
     TextInterruptScope interrupt(&context);
     auto &offset = input.global_state->Cast<TextModelState>().offset;
     const auto &models = GetTextModels();
-    const auto snapshot = NERModelManager::Instance().GetStatusSnapshot();
     idx_t row = 0;
     while (offset < models.size() && row < STANDARD_VECTOR_SIZE) {
         const auto &model = models[offset++];
@@ -91,8 +80,7 @@ void TextStatusFunction(ClientContext &context, TableFunctionInput &input, DataC
         output.data[6].SetValue(row, Value("ggml"));
         Value selected;
         const auto setting = "anofox_tab_text_" + model.task + "_model";
-        const bool active = model.task == "ner" ? model.name == snapshot.selected_model_name :
-            (duckdb_compat::TryGetContextSetting(context, setting, selected) && !selected.IsNull() &&
+        const bool active = (duckdb_compat::TryGetContextSetting(context, setting, selected) && !selected.IsNull() &&
              StringValue::Get(selected) == model.name);
         output.data[7].SetValue(row, Value::BOOLEAN(active));
         ++row;
@@ -111,12 +99,14 @@ void TextDownloadFunction(ClientContext &context, TableFunctionInput &input, Dat
         throw InvalidInputException("text_download_model: not available on " + DuckDB::Platform() + ": " + unavailable);
     }
     try {
-        const auto error = DownloadTextModel(model, TextModelDir(model), data.base);
+        RequireTextExternalAccess(context, "text_download_model");
+        Value base;
+        duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_model_base_url", base);
+        const auto error = DownloadTextModel(model, TextModelDir(model), StringValue::Get(base));
         if (!error.empty()) throw InvalidInputException("text_download_model: " + error);
     } catch (const std::filesystem::filesystem_error &e) {
         throw InvalidInputException("text_download_model: " + std::string(e.what()));
     }
-    if (model.task == "ner") NERModelManager::Instance().RequestReload("text_download_model provisioned assets");
     output.data[0].SetValue(0, Value(model.name));
     output.data[1].SetValue(0, Value(model.task));
     output.data[2].SetValue(0, Value(ModelPath(model)));
@@ -129,7 +119,7 @@ void TextDownloadFunction(ClientContext &context, TableFunctionInput &input, Dat
 
 void RegisterTextFunctions(ExtensionLoader &loader) {
     FunctionDescription status;
-    status.description = "List registered local text models, verified cache state and the active task selections; never downloads.";
+    status.description = "List registered local text models, cache presence and sizes and the active task selections; never downloads.";
     status.examples = {"SELECT * FROM text_model_status();"};
     RegisterTableFunctionWithAlias(loader,
         TableFunction("anofox_tab_text_model_status", {}, DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, TextStatusFunction),

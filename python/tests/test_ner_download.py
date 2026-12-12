@@ -2,7 +2,7 @@
 NER download opt-out (#110) and the ggml v2 artifact/cache contract.
 
 Each case runs the extension in a subprocess with HOME pointing at an empty
-directory: the NER model manager is a process-wide singleton, and the model
+directory: loaded models are cached process-wide, and the model
 directory is derived from HOME.
 """
 
@@ -62,7 +62,7 @@ def test_auto_download_off_never_downloads(ner_ext, tmp_path):
 
     assert not (tmp_path / ".duckdb").exists(), "nothing may be written below HOME"
     assert result["status"] == "NOT_DOWNLOADED"
-    assert "anofox_ner_auto_download" in result["message"]
+    assert "anofox_tab_text_auto_download" in result["message"]
     # the pattern recognizers still work
     assert "[EMAIL]" in result["masked"]
 
@@ -249,7 +249,7 @@ def test_ggml_ignores_legacy_onnx_cache(ext_path, tmp_path):
     result = run_ggml_download(ext_path, home, model,
                                (tmp_path / "missing source").as_uri() + "/",
                                auto_download=False)
-    assert result["error"] and "anofox_ner_auto_download" in result["error"], result
+    assert result["error"] and "anofox_tab_text_auto_download" in result["error"], result
     assert result["status"]["model_status"] == "NOT_DOWNLOADED", result
     assert Path(result["status"]["model_path"]) == legacy / FORMAT_VERSION / PAYLOAD[0]
     assert {p.name for p in legacy.iterdir()} == set(sentinels)

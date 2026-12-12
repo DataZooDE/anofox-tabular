@@ -61,11 +61,9 @@ SELECT pii_count('John at Microsoft in Berlin speaks German') >= 4;
 ----
 true
 
-# Once loaded, the model cannot be switched
-statement error
+# Selection can change after loading.
+statement ok
 SET anofox_ner_model = 'bert-multi';
-----
-anofox_ner_model cannot be changed after the NER model has been loaded (currently 'distilbert-en')
 
 statement ok
 SET anofox_tab_trace_level = 'info';

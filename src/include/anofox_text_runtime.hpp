@@ -34,7 +34,7 @@ struct TextModelMetadata {
     std::vector<TextArtifact> files;
 };
 
-inline constexpr const char *TEXT_MODEL_BASE_URL =
+inline constexpr const char *NER_MODEL_FAMILY_BASE_URL =
     "https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/";
 const std::vector<TextModelMetadata> &GetTextModels();
 const TextModelMetadata *FindTextModel(const std::string &name);
@@ -43,7 +43,7 @@ std::filesystem::path TextModelDir(const TextModelMetadata &model);
 bool TextModelAssetsOnDisk(const TextModelMetadata &model, const std::filesystem::path &directory);
 std::string VerifyArtifact(const std::string &path, const TextArtifact &artifact);
 std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const TextArtifact &artifact);
-// An empty base or the default setting uses the model family's pinned revision. Explicit calls bypass
+// An empty base uses the model family's pinned revision. Explicit calls bypass
 // auto_download. Returns an error without publishing any unverified file.
 std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,
                               const std::string &base, std::function<void(const std::string &)> progress = {});
@@ -57,6 +57,8 @@ public:
     TextInterruptScope(const TextInterruptScope &) = delete;
     TextInterruptScope &operator=(const TextInterruptScope &) = delete;
     static void Check();
+    static ClientContext *Context();
+    static bool IsInterrupted() noexcept;
     static int ThreadBudget();
 private:
     ClientContext *previous_;
@@ -96,7 +98,8 @@ public:
     // Synchronous: every submitted job is drained before returning or throwing.
     // Queued jobs share an owned immutable copy of the output specification.
     std::vector<float> RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
-                               size_t tokens, bool tokenTypes, const TextOutputSpec &output);
+                               size_t tokens, bool tokenTypes, const TextOutputSpec &output,
+                               const std::vector<int64_t> *segmentIds = nullptr);
     int ExecutionThreadCount() const;
     int PeakExecutionThreadCount() const;
     size_t CompileCount() const;
@@ -105,6 +108,11 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
+// All filesystem failures return messages; cancellation throws InterruptException.
+bool IsTextModelURL(const std::string &url);
+std::string ResolveModelBase(const TextModelMetadata &model, const std::string &overrideBase);
+void RequireTextExternalAccess(ClientContext &context, const std::string &operation);
+void ValidateTextModel(const TextModelMetadata &model);
 void RegisterTextFunctions(ExtensionLoader &loader);
 } // namespace anofox
 } // namespace duckdb

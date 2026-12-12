@@ -10,6 +10,8 @@ uv run --no-project scripts/generate_ner_registry.py --models ~/.cache/anofox-ne
 import argparse
 import hashlib
 import json
+import re
+from pathlib import PurePosixPath
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +28,17 @@ def generate(manifest, directory, repository):
     names += sorted(set(manifest['models']) - set(names))
     for model in names:
         entry = manifest['models'][model]
+        fmt = str(entry.get('format', '2'))
+        for component in (model, fmt):
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', component):
+                raise ValueError(f'{model}: invalid model or format path component')
+        payload = entry.get('runtime_files', PAYLOAD)
+        if not payload:
+            raise ValueError(f'{model}: runtime_files cannot be empty')
+        for name in payload:
+            if (not isinstance(name, str) or not name or '\\' in name or ':' in name or
+                    PurePosixPath(name).is_absolute() or any(p in ('..', '.', '') for p in name.split('/'))):
+                raise ValueError(f'{model}: invalid artifact path {name!r}')
         task = entry.get('task', 'ner')
         if task not in ('ner', 'embed', 'match', 'extract'):
             raise ValueError(f'{model}: unsupported task {task}')
@@ -35,7 +48,6 @@ def generate(manifest, directory, repository):
         base = entry.get('base_url', f'https://huggingface.co/{repository}/resolve/{revision}/')
         if f'/resolve/{revision}/' not in base:
             raise ValueError(f'{model}: base_url must pin the manifest revision')
-        payload = entry.get('runtime_files', PAYLOAD)
         for name in payload:
             data = (directory / model / name).read_bytes()
             info = entry['files'][name]
@@ -47,7 +59,7 @@ def generate(manifest, directory, repository):
             raise ValueError(f'{model}: unsupported tensor map')
         labels = [config['id2label'][str(i)] for i in range(len(config['id2label']))] if task == 'ner' else []
         languages = entry.get('languages', ['en'] if model == 'distilbert-en' else 'ar de en es fr it lv nl pt zh'.split())
-        budget = dict(zip(NER_MODELS, (66, 135, 178))).get(model, sum(entry['files'][n]['size'] for n in payload) // 1048576)
+        budget = (sum(entry['files'][n]['size'] for n in payload) + 1048575) // 1048576
         def strings(values):
             return '{' + ', '.join(json.dumps(v) for v in values) + '}'
         fields = [model, task, revision, str(entry.get('format', '2')), base, entry['license']]

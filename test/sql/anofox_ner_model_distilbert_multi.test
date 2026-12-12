@@ -92,11 +92,9 @@ SELECT id, pii_mask(txt) FROM (VALUES
 2	Bonjour Madame [NAME], votre dossier a été transmis à notre [ORGANIZATION]. Cordialement, [NAME]
 3	La clienta [NAME] llamó desde [LOCATION] para reclamar un cargo de [ORGANIZATION].
 
-# Once loaded, the model cannot be switched: compiled model and tokenizer are immutable
-statement error
+# Selection is scoped to the caller; loaded models remain reusable.
+statement ok
 SET anofox_ner_model = 'distilbert-en';
-----
-anofox_ner_model cannot be changed after the NER model has been loaded (currently 'distilbert-multi')
 
 # Setting the loaded model again is a no-op
 statement ok

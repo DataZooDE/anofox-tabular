@@ -33,7 +33,10 @@ std::vector<float> NERGgmlModel::RunBatch(const std::vector<int64_t> &ids, const
     for (auto length : lengths) {
         if (length < 2 || length > tokens) throw std::runtime_error("Invalid ggml NER sequence length");
     }
-    return impl_->RunBatch(ids, lengths, tokens, tokenTypes, {"logits", {-1, -2, static_cast<int64_t>(labels)}});
+    // NER is single-sequence; pair adapters supply their own segment IDs.
+    const std::vector<int64_t> segments(tokenTypes ? ids.size() : 0, 0);
+    return impl_->RunBatch(ids, lengths, tokens, tokenTypes, {"logits", {-1, -2, static_cast<int64_t>(labels)}},
+                           tokenTypes ? &segments : nullptr);
 }
 } // namespace anofox
 } // namespace duckdb

@@ -55,14 +55,11 @@ true
 statement ok
 SET anofox_ner_model = 'bert-multi';
 
-# Switching to a different model after load is rejected (issue #56): compiled
-# model and tokenizer are immutable once loaded
-statement error
+# Switching selects another immutable model for this connection.
+statement ok
 SET anofox_ner_model = 'distilbert-en';
-----
-anofox_ner_model cannot be changed after the NER model has been loaded (currently 'bert-multi')
 
 query T
 SELECT current_setting('anofox_ner_model');
 ----
-bert-multi
+distilbert-en

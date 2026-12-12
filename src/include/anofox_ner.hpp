@@ -71,7 +71,7 @@ public:
         std::lock_guard<std::mutex> lock(mutex_);
 
         if (capacity_ == 0) {
-            // Cache disabled (e.g. SET anofox_ner_cache_size = 0). This must
+            // Cache disabled (e.g. SET anofox_tab_text_cache_size = 0). This must
             // be checked under the lock: callers cannot rely on a Capacity()
             // pre-check because another thread may shrink the capacity in
             // between (issue #50).
@@ -171,7 +171,7 @@ enum class NERStatus {
     LOADED,              // Ready for inference
     FAILED,              // Download/load failed
     NOT_AVAILABLE,       // ggml not compiled in
-    NOT_DOWNLOADED       // Assets missing and anofox_ner_auto_download is off
+    NOT_DOWNLOADED       // Assets missing and anofox_tab_text_auto_download is off
 };
 
 /**
@@ -229,8 +229,8 @@ private:
 constexpr size_t NER_MAX_SEQ_LENGTH = 512;
 
 /**
- * NER model used unless anofox_ner_model selects another one (the model
- * registry is GetSupportedModels() in anofox_ner.cpp).
+ * NER model used unless anofox_tab_text_ner_model selects another one (the model
+ * registry is GetTextModels() in anofox_text_runtime.cpp).
  */
 constexpr const char *NER_DEFAULT_MODEL = "bert-multi";
 
@@ -733,7 +733,7 @@ struct NERStatusSnapshot {
 };
 
 /**
- * Singleton ggml NER Model Manager
+ * Caller-scoped ggml NER adapter with shared immutable model resources
  *
  * Responsibilities:
  * - Lazy-load pre-trained model on first use
@@ -742,7 +742,7 @@ struct NERStatusSnapshot {
  * - Provide entity extraction interface using ggml
  *
  * Thread safety: the tokenizer and loaded model are immutable after LOADED.
- * Tokenization returns values; GgmlExecutor serializes inference internally.
+ * Tokenization returns values; GgmlExecutor schedules inference on a fixed-budget pool.
  */
 class NERModelManager {
 public:
@@ -824,7 +824,7 @@ public:
      * raises an error instead of falling back to the name dictionary
      */
     void SetRequired(bool required) { required_.store(required); }
-    bool IsRequired() const { return required_.load(); }
+    bool IsRequired() const;
 
     /**
      * Load the model if not done yet and throw an InvalidInputException
@@ -872,11 +872,13 @@ public:
     double GetModelSizeMB() const;
 
 private:
-    NERModelManager();
+    explicit NERModelManager(const std::string &name = NER_DEFAULT_MODEL);
     // Benchmark-only replay links the production BIO/PII path without replacing
     // inference or exposing a SQL hook. Defined in bench/ner/reference_replay.cpp.
     friend class NERReferenceReplay;
+public:
     ~NERModelManager() = default;
+private:
     NERModelManager(const NERModelManager&) = delete;
     NERModelManager& operator=(const NERModelManager&) = delete;
 
@@ -925,14 +927,15 @@ private:
     void SetStatusMessage(const std::string &message);
 
     /**
-     * Compute the default on-disk model path (no member state accessed)
+     * Compute the on-disk path of this adapter's immutable model selection
      */
-    static std::string DefaultModelPath();
+    std::string DefaultModelPath() const;
+    LRUCache<std::string, std::vector<NEREntity>> *ResultCache() const;
 
     std::atomic<NERStatus> status_{NERStatus::NOT_LOADED};
     std::atomic<bool> auto_download_{true};
     std::atomic<bool> required_{false};
-    std::atomic<uint64_t> max_batch_size_{0};
+    std::shared_ptr<std::atomic<uint64_t>> max_batch_size_ = std::make_shared<std::atomic<uint64_t>>(0);
     std::mutex init_lock_;
 
     // Guards status_message_, model_path_, current_model_name_ and
@@ -940,6 +943,7 @@ private:
     // loader thread updates them (issue #50)
     mutable std::mutex state_mutex_;
     std::string status_message_;
+    uint64_t selection_revision_ = 0;
     std::string model_path_;
     std::string device_name_ = "AUTO";
 
@@ -949,7 +953,7 @@ private:
 
     // Tokenizer (WordPiece for DistilBERT, SentencePiece for XLM-RoBERTa);
     // immutable after LoadModel() publishes NERStatus::LOADED
-    std::unique_ptr<ITokenizer> tokenizer_;
+    std::shared_ptr<ITokenizer> tokenizer_;
     std::string current_model_name_;  // Track which model is loaded (guarded by state_mutex_)
 
     // Maximum sequence length of the loaded model (from ModelMetadata);

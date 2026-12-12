@@ -33,6 +33,11 @@
 #endif
 
 #include "duckdb.hpp"
+#include "duckdb_compat.hpp"
+#include <regex>
+#ifdef _WIN32
+#include <io.h>
+#endif
 #include "duckdb/parallel/task_scheduler.hpp"
 #include "anofox_curl_ca.hpp"
 #include <openssl/evp.h>
@@ -42,10 +47,6 @@
 #include <iomanip>
 #include <random>
 #include <cstdio>
-
-static size_t WriteDataToFile(void *ptr, size_t size, size_t nmemb, FILE *stream) {
-    return fwrite(ptr, 1, size * nmemb, stream);
-}
 
 namespace duckdb {
 namespace anofox {
@@ -74,7 +75,10 @@ using CurlHandle = std::unique_ptr<CURL, CurlDeleter>;
 
 // Hash in bounded chunks: verifying a model never allocates another weight buffer.
 std::string VerifyArtifact(const std::string &path, const TextArtifact &artifact) {
-    if (std::filesystem::file_size(path) != artifact.size) return "Size mismatch for " + artifact.name;
+    std::error_code ec;
+    const auto size = std::filesystem::file_size(path, ec);
+    if (ec) return "Cannot stat " + artifact.name + ": " + ec.message();
+    if (size != artifact.size) return "Size mismatch for " + artifact.name;
     std::ifstream file(path, std::ios::binary);
     std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> hash(EVP_MD_CTX_new(), EVP_MD_CTX_free);
     if (!file || !hash || EVP_DigestInit_ex(hash.get(), EVP_sha256(), nullptr) != 1) {
@@ -94,7 +98,47 @@ std::string VerifyArtifact(const std::string &path, const TextArtifact &artifact
     return hex.str() == artifact.sha256 ? "" : "SHA256 mismatch for " + artifact.name;
 }
 
+bool IsTextModelURL(const std::string &url) {
+    return url.rfind("https://", 0) == 0 || url.rfind("file://", 0) == 0;
+}
+
+std::string ResolveModelBase(const TextModelMetadata &model, const std::string &overrideBase) {
+    auto base = overrideBase.empty() ? model.base_url : overrideBase;
+    if (!IsTextModelURL(base)) throw InvalidInputException("text: model base must use https:// or file://");
+    if (base.back() != '/') base += '/';
+    return base;
+}
+
+void RequireTextExternalAccess(ClientContext &context, const std::string &operation) {
+    // Both supported DuckDB lines expose this setting through the context API;
+    // its internal DBConfig field layout is deliberately not depended on.
+    Value enabled;
+    if (!duckdb_compat::TryGetContextSetting(context, "enable_external_access", enabled) ||
+        enabled.IsNull() || !BooleanValue::Get(enabled)) {
+        throw PermissionException(operation + ": enable_external_access is false");
+    }
+}
+
+namespace {
+struct TransferState { FILE *file; uint64_t limit; uint64_t written = 0; bool oversized = false; };
+size_t WriteModelData(void *data, size_t size, size_t count, void *opaque) {
+    auto &state = *static_cast<TransferState *>(opaque);
+    if (size && count > SIZE_MAX / size) return 0;
+    const auto bytes = size * count;
+    if (bytes > state.limit - state.written) { state.oversized = true; return 0; }
+    const auto written = fwrite(data, 1, bytes, state.file);
+    state.written += written;
+    return written;
+}
+int TransferProgress(void *, curl_off_t, curl_off_t, curl_off_t, curl_off_t) noexcept {
+    return TextInterruptScope::IsInterrupted() ? 1 : 0;
+}
+}
+
 std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const TextArtifact &artifact) {
+    if (!IsTextModelURL(url)) return "text: model URL must use https:// or file://";
+    if (auto context = TextInterruptScope::Context()) RequireTextExternalAccess(*context, "text model download");
+    TextInterruptScope::Check();
     const std::string tmp = dest + ".tmp." + std::to_string(std::random_device{}()) + "." +
                             std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
     struct Cleanup {
@@ -106,49 +150,72 @@ std::string DownloadToFileAtomic(const std::string &url, const std::string &dest
         CurlHandle curl(curl_easy_init());
         if (!file || !curl) return "Cannot start download of " + artifact.name;
         curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
-        curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, WriteDataToFile);
-        curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, file.get());
+        const auto maxSize = artifact.size > uint64_t(INT64_MAX) / 6 * 5 ? uint64_t(INT64_MAX) :
+                             artifact.size + artifact.size / 5;
+        TransferState transfer {file.get(), maxSize};
+        curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, WriteModelData);
+        curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &transfer);
+        curl_easy_setopt(curl.get(), CURLOPT_PROTOCOLS_STR, "https,file");
+        curl_easy_setopt(curl.get(), CURLOPT_REDIR_PROTOCOLS_STR, "https");
+        curl_easy_setopt(curl.get(), CURLOPT_MAXREDIRS, 5L);
+        curl_easy_setopt(curl.get(), CURLOPT_MAXFILESIZE_LARGE, static_cast<curl_off_t>(maxSize));
+        curl_easy_setopt(curl.get(), CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(curl.get(), CURLOPT_XFERINFOFUNCTION, TransferProgress);
         curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
         curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, 30L);
         curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 600L);
         curl_easy_setopt(curl.get(), CURLOPT_FAILONERROR, 1L);
         curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYPEER, 1L);
         curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYHOST, 2L);
-        ConfigureCurlCaBundle(curl.get(), "ner");
+        ConfigureCurlCaBundle(curl.get(), "text");
         const auto result = curl_easy_perform(curl.get());
+        TextInterruptScope::Check();
+        if (transfer.oversized || result == CURLE_FILESIZE_EXCEEDED) return artifact.name + ": exceeds maximum download size";
         if (result != CURLE_OK) return artifact.name + ": " + curl_easy_strerror(result) + CurlCaErrorHint(result);
         if (fflush(file.get()) != 0 || ferror(file.get())) return "Cannot flush " + artifact.name;
+#ifdef _WIN32
+        if (_commit(_fileno(file.get())) != 0) return "Cannot sync " + artifact.name;
+#else
+        if (fsync(fileno(file.get())) != 0) return "Cannot sync " + artifact.name;
+#endif
     }
     auto error = VerifyArtifact(tmp, artifact);
     if (!error.empty()) return error;
-    std::filesystem::rename(tmp, dest);
+    std::error_code ec;
+    std::filesystem::rename(tmp, dest, ec);
+    if (ec && !VerifyArtifact(dest, artifact).empty()) return "Cannot publish " + artifact.name + ": " + ec.message();
     return "";
 }
 
 namespace {
 // The client context of the innermost TextInterruptScope of this thread (nullptr: none)
-thread_local ClientContext *ner_interrupt_context = nullptr;
+thread_local ClientContext *text_interrupt_context = nullptr;
 } // namespace
 
-TextInterruptScope::TextInterruptScope(ClientContext *context) : previous_(ner_interrupt_context) {
-    ner_interrupt_context = context;
+TextInterruptScope::TextInterruptScope(ClientContext *context) : previous_(text_interrupt_context) {
+    text_interrupt_context = context;
 }
 
 TextInterruptScope::~TextInterruptScope() {
-    ner_interrupt_context = previous_;
+    text_interrupt_context = previous_;
+}
+
+ClientContext *TextInterruptScope::Context() { return text_interrupt_context; }
+bool TextInterruptScope::IsInterrupted() noexcept {
+    return text_interrupt_context && text_interrupt_context->IsInterrupted();
 }
 
 int TextInterruptScope::ThreadBudget() {
     const auto cores = (std::max)(1, ::anofox::ggml_adapter::PhysicalCpuCores());
-    if (!ner_interrupt_context) return cores;
+    if (!text_interrupt_context) return cores;
     // NumberOfThreads() is int32_t on DuckDB v1.5.x and idx_t on 2.0.
-    const auto threads = static_cast<idx_t>(TaskScheduler::GetScheduler(*ner_interrupt_context).NumberOfThreads());
+    const auto threads = static_cast<idx_t>(TaskScheduler::GetScheduler(*text_interrupt_context).NumberOfThreads());
     return static_cast<int>((std::min)(static_cast<idx_t>(cores), (std::max)(idx_t(1), threads)));
 }
 
 void TextInterruptScope::Check() {
-    if (ner_interrupt_context && ner_interrupt_context->IsInterrupted()) {
-        AnofoxTrace(AnofoxLogLevel::Debug, "ner: query interrupted, stopping inference");
+    if (text_interrupt_context && text_interrupt_context->IsInterrupted()) {
+        AnofoxTrace(AnofoxLogLevel::Debug, "text: query interrupted, stopping inference");
         throw InterruptException();
     }
 }
@@ -172,7 +239,20 @@ std::string TextModelNames(const std::string &task) {
     return names;
 }
 
+void ValidateTextModel(const TextModelMetadata &model) {
+    static const std::regex component("[A-Za-z0-9][A-Za-z0-9._-]*");
+    if (!std::regex_match(model.name, component) || !std::regex_match(model.format, component) || model.files.empty())
+        throw InternalException("text: invalid model registry entry: " + model.name);
+    for (const auto &file : model.files) {
+        if (file.name.empty() || file.name.find('\\') != std::string::npos || file.name.find(':') != std::string::npos ||
+            std::filesystem::path(file.name).is_absolute()) throw InternalException("text: invalid artifact path");
+        for (const auto &part : std::filesystem::path(file.name))
+            if (part == ".." || part == ".") throw InternalException("text: invalid artifact path");
+    }
+}
+
 std::filesystem::path TextModelDir(const TextModelMetadata &model) {
+    ValidateTextModel(model);
 #ifdef _WIN32
     const char *home = std::getenv("USERPROFILE");
 #else
@@ -184,7 +264,12 @@ std::filesystem::path TextModelDir(const TextModelMetadata &model) {
 }
 
 bool TextModelAssetsOnDisk(const TextModelMetadata &model, const std::filesystem::path &directory) {
-    for (const auto &file : model.files) if (!std::filesystem::is_regular_file(directory / file.name)) return false;
+    ValidateTextModel(model);
+    std::error_code ec;
+    for (const auto &file : model.files) {
+        if (!std::filesystem::is_regular_file(directory / file.name, ec) || ec ||
+            std::filesystem::file_size(directory / file.name, ec) != file.size || ec) return false;
+    }
     return true;
 }
 
@@ -207,19 +292,24 @@ std::string DownloadTextModel(const TextModelMetadata &model, const std::filesys
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
     if (directory.empty()) return "Cannot determine model directory (HOME/USERPROFILE not set)";
-    auto base = (overrideBase.empty() || overrideBase == TEXT_MODEL_BASE_URL) ? model.base_url : overrideBase;
-    if (base.empty() || base.back() != '/') base += '/';
+    ValidateTextModel(model);
+    if (!IsTextModelURL(overrideBase.empty() ? model.base_url : overrideBase)) return "text: model base must use https:// or file://";
+    auto base = ResolveModelBase(model, overrideBase);
+    std::error_code ec;
     for (const auto &artifact : model.files) {
         TextInterruptScope::Check();
         const auto path = (directory / artifact.name).string();
-        if (std::filesystem::exists(path)) {
+        if (std::filesystem::exists(path, ec)) {
             const auto error = VerifyArtifact(path, artifact);
             if (error.empty()) continue;
-            std::filesystem::remove(path);
-            AnofoxTrace(AnofoxLogLevel::Error, "text: " + error);
-            return error;
+            if (auto context = TextInterruptScope::Context()) RequireTextExternalAccess(*context, "text model repair");
+            if (!std::filesystem::remove(path, ec) || ec) return "Cannot remove " + artifact.name + ": " + ec.message();
+            AnofoxTrace(AnofoxLogLevel::Warn, "text: " + error + "; repairing " + model.name);
         }
-        std::filesystem::create_directories(directory);
+        if (ec) return "Cannot inspect " + artifact.name + ": " + ec.message();
+        if (auto context = TextInterruptScope::Context()) RequireTextExternalAccess(*context, "text model download");
+        std::filesystem::create_directories(std::filesystem::path(path).parent_path(), ec);
+        if (ec) return "Cannot create model directory: " + ec.message();
         if (progress) progress(artifact.name);
         AnofoxTrace(AnofoxLogLevel::Info, "text: Downloading verified artifact " + model.name + "/" + artifact.name);
         const auto error = DownloadToFileAtomic(base + model.name + "/" + artifact.name, path, artifact);
@@ -276,30 +366,30 @@ using Doc = std::unique_ptr<yyjson_doc, DocFree>;
 Doc Parse(const char *data, size_t size) {
     Doc doc(yyjson_read(data, size, 0));
     if (!doc || !yyjson_is_obj(yyjson_doc_get_root(doc.get()))) {
-        throw std::runtime_error("NER artifact is not a JSON object");
+        throw std::runtime_error("Text model artifact is not a JSON object");
     }
     return doc;
 }
 yyjson_val *Field(yyjson_val *object, const std::string &key) {
     auto val = yyjson_obj_get(object, key.c_str());
-    if (!val) throw std::runtime_error("NER artifact missing field: " + key);
+    if (!val) throw std::runtime_error("Text model artifact missing field: " + key);
     return val;
 }
 std::string Text(yyjson_val *val) {
-    if (!yyjson_is_str(val)) throw std::runtime_error("NER artifact expected string");
+    if (!yyjson_is_str(val)) throw std::runtime_error("Text model artifact expected string");
     return std::string(yyjson_get_str(val), yyjson_get_len(val));
 }
 bool Boolean(yyjson_val *val) {
-    if (!yyjson_is_bool(val)) throw std::runtime_error("NER artifact expected boolean");
+    if (!yyjson_is_bool(val)) throw std::runtime_error("Text model artifact expected boolean");
     return yyjson_get_bool(val);
 }
 std::vector<int64_t> Shape(yyjson_val *val) {
-    if (!yyjson_is_arr(val)) throw std::runtime_error("NER artifact expected integer array");
+    if (!yyjson_is_arr(val)) throw std::runtime_error("Text model artifact expected integer array");
     std::vector<int64_t> result;
     for (size_t i = 0; i < yyjson_arr_size(val); ++i) {
         auto item = yyjson_arr_get(val, i);
         if (!yyjson_is_int(item) || yyjson_get_sint(item) < 0) {
-            throw std::runtime_error("NER artifact invalid dimension or offset");
+            throw std::runtime_error("Text model artifact invalid dimension or offset");
         }
         result.push_back(yyjson_get_sint(item));
     }
@@ -315,22 +405,22 @@ public:
             const auto wide = std::filesystem::path(path).wstring();
             file_ = CreateFileW(wide.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
                                 FILE_ATTRIBUTE_NORMAL, nullptr);
-            if (file_ == INVALID_HANDLE_VALUE) throw std::runtime_error("Cannot open NER weights: " + path);
+            if (file_ == INVALID_HANDLE_VALUE) throw std::runtime_error("Cannot open text model weights: " + path);
             LARGE_INTEGER length;
-            if (!GetFileSizeEx(file_, &length) || length.QuadPart < 8) throw std::runtime_error("Invalid NER weights size");
+            if (!GetFileSizeEx(file_, &length) || length.QuadPart < 8) throw std::runtime_error("Invalid text model weights size");
             size_ = static_cast<size_t>(length.QuadPart);
             mapping_ = CreateFileMappingW(file_, nullptr, PAGE_READONLY, 0, 0, nullptr);
-            if (!mapping_) throw std::runtime_error("Cannot map NER weights: " + path);
+            if (!mapping_) throw std::runtime_error("Cannot map text model weights: " + path);
             data_ = static_cast<const uint8_t *>(MapViewOfFile(mapping_, FILE_MAP_READ, 0, 0, 0));
-            if (!data_) throw std::runtime_error("Cannot map NER weights: " + path);
+            if (!data_) throw std::runtime_error("Cannot map text model weights: " + path);
 #else
             fd_ = open(path.c_str(), O_RDONLY);
-            if (fd_ < 0) throw std::runtime_error("Cannot open NER weights: " + path);
+            if (fd_ < 0) throw std::runtime_error("Cannot open text model weights: " + path);
             struct stat st {};
-            if (fstat(fd_, &st) || st.st_size < 8) throw std::runtime_error("Invalid NER weights size");
+            if (fstat(fd_, &st) || st.st_size < 8) throw std::runtime_error("Invalid text model weights size");
             size_ = static_cast<size_t>(st.st_size);
             void *mapped = mmap(nullptr, size_, PROT_READ, MAP_PRIVATE, fd_, 0);
-            if (mapped == MAP_FAILED) throw std::runtime_error("Cannot map NER weights: " + path);
+            if (mapped == MAP_FAILED) throw std::runtime_error("Cannot map text model weights: " + path);
             data_ = static_cast<const uint8_t *>(mapped);
 #endif
         } catch (...) {
@@ -376,7 +466,7 @@ struct TextGgmlModel::Impl {
     ::anofox::onnxread::Graph graph;
     using Executor = ::anofox::ggml_adapter::GgmlExecutor;
     struct Job {
-        std::vector<int64_t> ids;
+        std::vector<int64_t> ids, segments;
         std::vector<size_t> lengths;
         size_t tokens;
         // A coalescing waiter can retain a job after another worker completes
@@ -387,11 +477,9 @@ struct TextGgmlModel::Impl {
         std::chrono::steady_clock::time_point submitted = std::chrono::steady_clock::now();
         explicit Job(const std::shared_ptr<const TextOutputSpec> &spec) : output(spec) {}
     };
-    // Admission epochs prevent settings changes from mixing thread budgets.
-    // Every admitted caller releases its lease after its queued work completes.
-    std::mutex admissionMutex, queueMutex;
-    std::condition_variable admissionChanged, queueChanged;
-    size_t callers = 0;
+    // The pool is initialized once at load; callers only publish owned jobs.
+    std::mutex queueMutex;
+    std::condition_variable queueChanged;
     int budget = 0, intraThreads = 1;
     std::atomic<int> executionThreads {0}, activeThreads {0}, peakThreads {0};
     bool stopping = false;
@@ -414,9 +502,7 @@ struct TextGgmlModel::Impl {
         executors.clear();
     }
 
-    void Configure(int requested) {
-        if (budget == requested) return;
-        Stop(); // no admitted callers; old workers finish before the new budget starts
+    void InitializePool(int requested) {
         budget = requested;
         intraThreads = budget >= 8 ? 2 : 1;
         const int slots = (std::min)(4, budget / intraThreads);
@@ -431,7 +517,7 @@ struct TextGgmlModel::Impl {
             budget = 0;
             throw;
         }
-        AnofoxTrace(AnofoxLogLevel::Debug, "ner: execution budget=" + std::to_string(budget) +
+        AnofoxTrace(AnofoxLogLevel::Debug, "text: execution budget=" + std::to_string(budget) +
                     " executors=" + std::to_string(slots) + " threads_each=" + std::to_string(intraThreads));
     }
 
@@ -495,7 +581,7 @@ struct TextGgmlModel::Impl {
                     // Vocabulary IDs (<2^24) and binary masks are exactly representable.
                     // HostTensors binds runtime data; int_inputs would fold values and recompile.
                     for (auto id : job->ids) {
-                        if (id < 0 || id >= (1 << 24)) throw std::runtime_error("Invalid NER token ID");
+                        if (id < 0 || id >= (1 << 24)) throw std::runtime_error("Invalid text model token ID");
                         ids.data.push_back(static_cast<float>(id));
                     }
                     for (auto length : job->lengths) {
@@ -504,7 +590,15 @@ struct TextGgmlModel::Impl {
                         valid += length;
                     }
                 }
-                if (first.tokenTypes) inputs["token_type_ids"] = {shape, std::vector<float>(rows * first.tokens, 0.0f)};
+                if (first.tokenTypes) {
+                    auto &segments = inputs["token_type_ids"];
+                    segments.shape = shape;
+                    segments.data.reserve(rows * first.tokens);
+                    for (const auto &job : jobs) {
+                        if (job->segments.empty()) segments.data.insert(segments.data.end(), job->ids.size(), 0.0f);
+                        else for (auto segment : job->segments) segments.data.push_back(static_cast<float>(segment));
+                    }
+                }
                 const auto before = NERProfileEnabled() ? executor.CompileCount() : 0;
                 auto outputs = executor.Run(inputs, {});
                 auto &logits = outputs.at(first.output->name);
@@ -547,7 +641,7 @@ struct TextGgmlModel::Impl {
          std::function<void(size_t)> observer)
         : weights(path), maxTokens(resources.max_tokens), recordBatch(std::move(observer)) {
         const uint16_t endian = 1;
-        if (*reinterpret_cast<const uint8_t *>(&endian) != 1) throw std::runtime_error("NER requires little-endian weights");
+        if (*reinterpret_cast<const uint8_t *>(&endian) != 1) throw std::runtime_error("Text runtime requires little-endian weights");
         uint64_t headerSize = 0;
         for (size_t i = 0; i < 8; ++i) headerSize |= uint64_t(weights.Data()[i]) << (8 * i);
         if (headerSize > weights.Size() - 8 || headerSize > 100 * 1024 * 1024) {
@@ -556,7 +650,7 @@ struct TextGgmlModel::Impl {
         dataOffset = 8 + static_cast<size_t>(headerSize);
         header = Parse(reinterpret_cast<const char *>(weights.Data() + 8), headerSize);
         if (Text(Field(Field(yyjson_doc_get_root(header.get()), "__metadata__"), "format")) != resources.weights_format) {
-            throw std::runtime_error("Unsupported NER safetensors format");
+            throw std::runtime_error("Unsupported text model safetensors format");
         }
         if (!resources.graph || !resources.tensor_map || maxTokens == 0) {
             throw std::runtime_error("Missing text model resources: " + model);
@@ -567,7 +661,7 @@ struct TextGgmlModel::Impl {
         auto version = Field(root, "format_version");
         if (!yyjson_is_int(version) || yyjson_get_sint(version) != 2 ||
             yyjson_obj_size(Field(root, "initializers")) != graph.initializers.size()) {
-            throw std::runtime_error("Invalid NER tensor map format/count");
+            throw std::runtime_error("Invalid text model tensor map format/count");
         }
         // Validate every initializer before the executor can read any weight.
         std::vector<std::pair<size_t, size_t>> ranges;
@@ -580,7 +674,7 @@ struct TextGgmlModel::Impl {
         }
         std::sort(ranges.begin(), ranges.end());
         for (size_t i = 1; i < ranges.size(); ++i) {
-            if (ranges[i].first < ranges[i - 1].second) throw std::runtime_error("Overlapping NER weight ranges");
+            if (ranges[i].first < ranges[i - 1].second) throw std::runtime_error("Overlapping text model weight ranges");
         }
         ::anofox::ggml_adapter::GgmlExecutorConfig config;
         config.threads = 1; // weight owner never executes; siblings own bounded native pools
@@ -591,10 +685,10 @@ struct TextGgmlModel::Impl {
         config.weights = [this](const std::string &name, const std::vector<int64_t> &dims) { return Lookup(name, dims); };
         weightsOwner = std::make_unique<Executor>(graph, config);
         weightsOwner->PreloadWeights();
-        AnofoxTrace(AnofoxLogLevel::Info, "ner: ggml loaded " + model + " with " + std::to_string(config.threads) +
+        AnofoxTrace(AnofoxLogLevel::Info, "text: ggml loaded " + model + " with " + std::to_string(config.threads) +
                     " weight-owner thread, shared packed q8_0/q6_K weights (" +
                     std::to_string(weightsOwner->ResidentWeightBytes()) + " bytes)");
-        Configure(TextInterruptScope::ThreadBudget());
+        InitializePool(TextInterruptScope::ThreadBudget());
     }
 
     ::anofox::ggml_adapter::ExternalWeight Lookup(const std::string &name, const std::vector<int64_t> &dims) const {
@@ -610,7 +704,7 @@ struct TextGgmlModel::Impl {
         const bool transposed = Boolean(Field(meta, "transposed"));
         if (Shape(Field(meta, "logical_shape")) != dims || Shape(Field(entry, "logical_shape")) != dims ||
             Text(Field(entry, "ggml_type")) != type || Boolean(Field(entry, "transposed")) != transposed) {
-            throw std::runtime_error(name + ": NER weight metadata mismatch");
+            throw std::runtime_error(name + ": text model weight metadata mismatch");
         }
         size_t count = 1;
         for (auto dim : dims) {
@@ -634,7 +728,7 @@ struct TextGgmlModel::Impl {
             if (dims.size() != 2 || (type == "q6_K" && transposed) ||
                 static_cast<size_t>(dims[transposed ? 0 : 1]) % block || count % block || count / block > SIZE_MAX / packed ||
                 dtype != "U8" || length != count / block * packed || shape != std::vector<int64_t>{static_cast<int64_t>(length)}) {
-                throw std::runtime_error(name + ": invalid packed NER tensor");
+                throw std::runtime_error(name + ": invalid packed text model tensor");
             }
             weight.weight_type = type == "q6_K" ? WeightType::Q6_K : WeightType::Q8_0;
             weight.bytes = bytes;
@@ -642,7 +736,7 @@ struct TextGgmlModel::Impl {
         } else {
             if (type != "f32" || dtype != "F32" || transposed || count > SIZE_MAX / 4 || length != count * 4 ||
                 reinterpret_cast<uintptr_t>(bytes) % alignof(float) || shape != dims) {
-                throw std::runtime_error(name + ": invalid float NER tensor");
+                throw std::runtime_error(name + ": invalid float text model tensor");
             }
             weight.data = reinterpret_cast<const float *>(bytes);
         }
@@ -652,7 +746,10 @@ struct TextGgmlModel::Impl {
 
 TextGgmlModel::TextGgmlModel(const std::string &model, const std::string &weights, const TextModelResources &resources,
                          std::function<void(size_t)> recordBatch)
-    : impl_(std::make_unique<Impl>(model, weights, resources, std::move(recordBatch))) {}
+    try : impl_(std::make_unique<Impl>(model, weights, resources, std::move(recordBatch))) {}
+    catch (const std::exception &error) {
+        throw std::runtime_error("text model '" + model + "': " + error.what());
+    }
 TextGgmlModel::~TextGgmlModel() = default;
 
 int TextGgmlModel::ExecutionThreadCount() const {
@@ -664,44 +761,31 @@ int TextGgmlModel::PeakExecutionThreadCount() const {
 }
 
 size_t TextGgmlModel::CompileCount() const {
-    std::lock_guard<std::mutex> lock(impl_->admissionMutex);
     size_t count = 0;
     for (const auto &executor : impl_->executors) count += executor->CompileCount();
     return count;
 }
 
 std::vector<float> TextGgmlModel::RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
-                                        size_t tokens, bool tokenTypes, const TextOutputSpec &output) {
+                                        size_t tokens, bool tokenTypes, const TextOutputSpec &output,
+                                        const std::vector<int64_t> *segmentIds) {
     using namespace ::anofox::ggml_adapter;
     TextInterruptScope::Check();
     const size_t batch = lengths.size();
     OutputElements(output, batch, tokens);
     if (batch == 0 || batch > 32 || tokens == 0 || tokens > impl_->maxTokens || tokens > SIZE_MAX / batch ||
         ids.size() != batch * tokens) {
-        throw std::runtime_error("Invalid ggml NER batch dimensions");
+        throw std::runtime_error("Invalid ggml text model batch dimensions");
     }
     for (auto length : lengths) {
-        if (length == 0 || length > tokens) throw std::runtime_error("Invalid ggml NER sequence length");
+        if (length == 0 || length > tokens) throw std::runtime_error("Invalid ggml text model sequence length");
     }
     const auto outputSpec = std::make_shared<const TextOutputSpec>(output);
-    {
-        std::unique_lock<std::mutex> lock(impl_->admissionMutex);
-        const auto requested = TextInterruptScope::ThreadBudget();
-        while (impl_->callers && impl_->budget != requested) {
-            impl_->admissionChanged.wait_for(lock, std::chrono::milliseconds(10));
-            TextInterruptScope::Check();
-        }
-        impl_->Configure(requested);
-        ++impl_->callers;
+    if (segmentIds && (!tokenTypes || segmentIds->size() != ids.size() ||
+        !std::all_of(segmentIds->begin(), segmentIds->end(), [](int64_t id) { return id >= 0 && id < (1 << 24); }))) {
+        throw std::runtime_error("Invalid text model segment IDs");
     }
-    struct Lease {
-        Impl &impl;
-        ~Lease() {
-            std::lock_guard<std::mutex> lock(impl.admissionMutex);
-            --impl.callers;
-            impl.admissionChanged.notify_all();
-        }
-    } lease {*impl_};
+    // Executors and their budget are fixed at construction, independent of callers.
     std::vector<std::future<std::vector<float>>> results;
     std::list<std::shared_ptr<Impl::Job>> submitted;
     const auto limit = impl_->BatchLimit(tokens);
@@ -710,6 +794,7 @@ std::vector<float> TextGgmlModel::RunBatch(const std::vector<int64_t> &ids, cons
         auto job = std::make_shared<Impl::Job>(outputSpec);
         job->ids.assign(ids.begin() + row * tokens, ids.begin() + end * tokens);
         job->lengths.assign(lengths.begin() + row, lengths.begin() + end);
+        if (segmentIds) job->segments.assign(segmentIds->begin() + row * tokens, segmentIds->begin() + end * tokens);
         job->tokens = tokens;
         job->tokenTypes = tokenTypes;
         results.push_back(job->promise.get_future());
@@ -723,8 +808,7 @@ std::vector<float> TextGgmlModel::RunBatch(const std::vector<int64_t> &ids, cons
     impl_->queueChanged.notify_all();
     std::vector<float> logits;
     std::exception_ptr error;
-    // Drain every submitted job before releasing the configuration lease, even
-    // on failure. No worker holds caller buffers or a DuckDB client context.
+    // Drain every submitted job before returning, even on failure. No worker holds caller buffers or a DuckDB client context.
     for (auto &result : results) {
         try {
             auto part = result.get();
