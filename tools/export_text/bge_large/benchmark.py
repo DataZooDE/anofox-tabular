@@ -65,38 +65,35 @@ def child_cpu(pid):
         return (int(fields[11])+int(fields[12]))/os.sysconf('SC_CLK_TCK')
     except FileNotFoundError:return None
 
-def run_quiet(command, env, log, max_wait=3600):
-    deadline=time.monotonic()+max_wait
-    while time.monotonic()<deadline:
-        before=busy();start=time.monotonic();time.sleep(10)
-        ambient=(busy()-before)/(time.monotonic()-start);load=os.getloadavg()
-        if ambient>2 or load[0]>4:
-            print(f'Waiting for quiet host: ambient={ambient:.2f} cores, load1={load[0]:.2f}',flush=True)
-            continue
-        start=time.monotonic();before=busy();last_cpu=0.
-        with log.open('w') as stream:
-            proc=subprocess.Popen(command,env=env,stdout=stream,stderr=subprocess.STDOUT)
-            while proc.poll() is None:
-                current=child_cpu(proc.pid)
-                if current is not None:last_cpu=current
-                time.sleep(.25)
-        wall=time.monotonic()-start
-        background=max(0,(busy()-before-last_cpu)/wall)
-        if proc.returncode:raise RuntimeError(f'Benchmark failed; see {log}')
-        if background>2:
-            print(f'Discarding contended run: background={background:.2f} cores',flush=True)
-            continue
-        return dict(load_before=list(load),ambient_cores_before=ambient,background_cores_during=background,wall_seconds=wall,criterion='10s ambient <=2 busy cores and load1 <=4; mean background during run <=2 cores')
-    raise TimeoutError('Host did not become quiet; no throughput claim')
+def run_below_load(command, env, log):
+    """Owner policy: start only below load1=4; record a skip otherwise."""
+    load=os.getloadavg()
+    if load[0]>=4:
+        return dict(skipped=True,reason='host load1 is not below 4',load_before=list(load))
+    before=busy();start=time.monotonic();last_cpu=0.
+    with log.open('w') as stream:
+        proc=subprocess.Popen(command,env=env,stdout=stream,stderr=subprocess.STDOUT)
+        while proc.poll() is None:
+            current=child_cpu(proc.pid)
+            if current is not None:last_cpu=current
+            time.sleep(.25)
+    wall=time.monotonic()-start
+    if proc.returncode:raise RuntimeError(f'Benchmark failed; see {log}')
+    return dict(skipped=False,load_before=list(load),load_after=list(os.getloadavg()),
+        background_cores_during=max(0,(busy()-before-last_cpu)/wall),wall_seconds=wall,
+        criterion='owner instruction: host load1 <4 before launching; otherwise skip')
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['prepare','hf','run']);p.add_argument('--output',type=Path,required=True);p.add_argument('--source',type=Path);p.add_argument('--assets',type=Path);p.add_argument('--hf',type=Path);p.add_argument('--ranks',type=Path);p.add_argument('--fixture',type=Path);p.add_argument('--threads',type=int,default=4);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['prepare','hf','run']);p.add_argument('--output',type=Path,required=True);p.add_argument('--source',type=Path);p.add_argument('--assets',type=Path);p.add_argument('--hf',type=Path);p.add_argument('--ranks',type=Path);p.add_argument('--fixture',type=Path);p.add_argument('--threads',type=int,default=4);p.add_argument('--decision',type=Path);a=p.parse_args()
     if a.action=='prepare':
         a.output.mkdir(parents=True,exist_ok=True);prepare(a.hf,a.ranks,a.output);return
     if a.action=='hf':hf_worker(a.source,a.fixture,a.output,a.threads);return
+    if not a.decision:raise ValueError('--decision is required for benchmarks')
+    decision=json.loads(a.decision.read_text())
+    modes=('f32','q8_vocab','hf') if decision['accepted'] else ('f32','hf')
     results=[]
     cpu=next(line.split(':',1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name'))
-    for mode in ('f32','q8','hf'):
+    for mode in modes:
         for threads in (4,16):
             for k in (10,50):
                 output=a.output/f'{mode}-{threads}-k{k}.json';fixture=a.output/f'k{k}.json'
@@ -105,9 +102,12 @@ def main():
                 else:
                     env.update(ANOFOX_TEXT_MATCH_FIXTURES=str(a.assets),ANOFOX_TEXT_MATCH_GOLDENS=str(fixture),ANOFOX_TEXT_MATCH_OUTPUT=str(output),ANOFOX_TEXT_MATCH_THREADS=str(threads),ANOFOX_TEXT_MATCH_MODE=mode)
                     command=[str(ROOT/'build/release/test/unittest'),'[text-match-benchmark]']
-                host=run_quiet(command,env,output.with_suffix('.log'))
-                measured=json.loads(output.read_text());n=len(json.loads(fixture.read_text())['queries']);median=statistics.median(measured['seconds'])/n
-                result=dict(engine=mode,threads=threads,k=k,seconds_per_row=median,pairs_per_second=k/median,host=host,**measured);results.append(result)
+                host=run_below_load(command,env,output.with_suffix('.log'))
+                result=dict(engine=mode,threads=threads,k=k,host=host)
+                if not host['skipped']:
+                    measured=json.loads(output.read_text());n=len(json.loads(fixture.read_text())['queries']);median=statistics.median(measured['seconds'])/n
+                    result.update(seconds_per_row=median,pairs_per_second=k/median,**measured)
+                results.append(result)
                 write(a.output/'results.json',dict(cpu=cpu,logical_cpus=os.cpu_count(),pytorch_attention='eager',indicative=True,batch_size=8,warmups=2,repeats=5,scope='pretokenized reranking only; excludes model load, E5 retrieval and SQL',results=results))
-                print(f'{mode} threads={threads} k={k}: {median:.4f}s/row',flush=True)
+                print(f"{mode} threads={threads} k={k}: " + ('SKIP: load1 >=4' if host['skipped'] else f"{result['seconds_per_row']:.4f}s/row"),flush=True)
 if __name__=='__main__':main()

@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstring>
 #include <fstream>
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <sstream>
@@ -110,6 +111,53 @@ inline std::string Quote(const std::string &s) {
 	yyjson_mut_doc_free(d);
 	return out;
 }
+inline void SyncCheckpoint(const std::filesystem::path &path, bool directory = false) {
+#ifndef _WIN32
+	int fd = open(path.string().c_str(), O_RDONLY | (directory ? O_DIRECTORY : 0));
+	Need(fd >= 0, "checkpoint sync open");
+	const int status = fsync(fd);
+	close(fd);
+	Need(status == 0, "checkpoint sync");
+#endif
+}
+inline void SaveCheckpoint(const std::filesystem::path &path, const std::vector<std::string> &ids,
+                           const std::vector<double> &scores, const std::vector<double> &logits) {
+	Need(!std::filesystem::exists(path), "refusing to overwrite completed checkpoint");
+	Need(ids.size() == scores.size() && ids.size() == logits.size(), "checkpoint shape");
+	auto temporary = path.string() + ".tmp";
+	{
+		std::ofstream out(temporary);
+		Need(out.good(), "checkpoint write");
+		out.precision(17);
+		out << "{\"records\":[";
+		for (size_t i = 0; i < ids.size(); ++i) {
+			if (i)
+				out << ',';
+			out << "{\"id\":" << Quote(ids[i]) << ",\"score\":" << scores[i] << ",\"logit\":" << logits[i] << '}';
+		}
+		out << "]}\n";
+		out.flush();
+		Need(out.good(), "checkpoint flush");
+	}
+	SyncCheckpoint(temporary);
+	std::filesystem::rename(temporary, path);
+	SyncCheckpoint(path.parent_path(), true);
+}
+inline std::vector<std::pair<double, double>> ReadCheckpoint(const std::filesystem::path &path,
+                                                             const std::vector<std::string> &ids) {
+	Document saved(path.string());
+	auto records = saved.root()["records"];
+	Need(records.size() == ids.size(), "checkpoint count mismatch");
+	std::vector<std::pair<double, double>> values;
+	for (size_t i = 0; i < ids.size(); ++i) {
+		Need(records[i]["id"].str() == ids[i], "checkpoint ID mismatch");
+		auto score = records[i]["score"].number(), logit = records[i]["logit"].number();
+		Need(std::isfinite(score) && std::isfinite(logit) && std::abs(score - Score(float(logit))) < 1e-12,
+		     "invalid saved score");
+		values.emplace_back(score, logit);
+	}
+	return values;
+}
 struct Weights {
 	const uint8_t *data = nullptr;
 	size_t size = 0, base = 0;
@@ -207,11 +255,12 @@ inline adapter::GgmlRunOptions Inputs(const Batch &b) {
 	return o;
 }
 struct Result {
-	size_t pairs = 0, rankings = 0;
+	size_t pairs = 0, rankings = 0, inferred_pairs = 0;
 	double max_logit_error = 0, max_score_error = 0;
 };
 inline Result Run(const std::string &directory, const std::string &goldens, const std::string &output,
-                  size_t batch_size = 8, const std::string &mode = "f32", int threads = 4) {
+                  size_t batch_size = 8, const std::string &mode = "f32", int threads = 4,
+                  const std::string &checkpoint_directory = "") {
 	Need(batch_size > 0 && batch_size <= 64, "invalid batch size");
 	Document mapping(directory + "/" + mode + ".map.json");
 	Weights weights(directory + "/" + mode + ".safetensors");
@@ -239,33 +288,60 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 		       records[stop]["limit"].integer() == first["limit"].integer() &&
 		       records[stop]["policy"].str() == first["policy"].str())
 			++stop;
-		std::vector<Pair> pairs;
+		std::vector<std::string> ids;
 		for (size_t i = start; i < stop; ++i)
-			pairs.push_back({records[i]["a"].str(), records[i]["b"].str()});
-		auto policy = first["policy"].str() == "half" ? Truncation::Half : Truncation::LongestFirst;
-		Need(first["policy"].str() == "half" || first["policy"].str() == "longest_first", "unknown policy");
-		auto b = Prepare(tokenizer, pairs, size_t(first["limit"].integer()), true, policy);
-		for (size_t i = start; i < stop; ++i) {
-			auto encoding = records[i]["encoding"];
-			auto ids = encoding["input_ids"].ints();
-			Need(ids.size() <= b.sequence_length, "reference longer than batch row");
-			auto mask = encoding["attention_mask"].ints();
-			auto types = encoding["token_type_ids"].ints();
-			Need(ids.size() == mask.size() && ids.size() == types.size(), "reference encoding shape");
-			size_t offset = (i - start) * b.sequence_length;
-			for (size_t j = 0; j < b.sequence_length; ++j) {
-				Need(b.input_ids[offset + j] == (j < ids.size() ? ids[j] : 1),
-				     "token ID mismatch: " + records[i]["id"].str());
-				Need(b.attention_mask[offset + j] == (j < mask.size() ? mask[j] : 0), "mask mismatch");
-				Need(b.segment_ids[offset + j] == (j < types.size() ? types[j] : 0), "segment ID mismatch");
+			ids.push_back(records[i]["id"].str());
+		auto checkpoint = std::filesystem::path(checkpoint_directory) / (std::to_string(start) + ".json");
+		if (!checkpoint_directory.empty() && !std::filesystem::exists(checkpoint) &&
+		    std::filesystem::exists(checkpoint.string() + ".tmp")) {
+			ReadCheckpoint(checkpoint.string() + ".tmp", ids); // Partial/invalid batches stop recovery.
+			SyncCheckpoint(checkpoint.string() + ".tmp");
+			std::filesystem::rename(checkpoint.string() + ".tmp", checkpoint);
+			SyncCheckpoint(checkpoint.parent_path(), true);
+		}
+		if (!checkpoint_directory.empty() && std::filesystem::exists(checkpoint)) {
+			auto restored = ReadCheckpoint(checkpoint, ids);
+			for (size_t i = start; i < stop; ++i) {
+				scores[i] = restored[i - start].first;
+				logits[i] = restored[i - start].second;
+			}
+		} else {
+			std::vector<Pair> pairs;
+			for (size_t i = start; i < stop; ++i)
+				pairs.push_back({records[i]["a"].str(), records[i]["b"].str()});
+			auto policy = first["policy"].str() == "half" ? Truncation::Half : Truncation::LongestFirst;
+			Need(first["policy"].str() == "half" || first["policy"].str() == "longest_first", "unknown policy");
+			auto b = Prepare(tokenizer, pairs, size_t(first["limit"].integer()), true, policy);
+			for (size_t i = start; i < stop; ++i) {
+				auto encoding = records[i]["encoding"];
+				auto ids = encoding["input_ids"].ints();
+				Need(ids.size() <= b.sequence_length, "reference longer than batch row");
+				auto mask = encoding["attention_mask"].ints();
+				auto types = encoding["token_type_ids"].ints();
+				Need(ids.size() == mask.size() && ids.size() == types.size(), "reference encoding shape");
+				size_t offset = (i - start) * b.sequence_length;
+				for (size_t j = 0; j < b.sequence_length; ++j) {
+					Need(b.input_ids[offset + j] == (j < ids.size() ? ids[j] : 1),
+					     "token ID mismatch: " + records[i]["id"].str());
+					Need(b.attention_mask[offset + j] == (j < mask.size() ? mask[j] : 0), "mask mismatch");
+					Need(b.segment_ids[offset + j] == (j < types.size() ? types[j] : 0), "segment ID mismatch");
+				}
+			}
+			auto values = executor.Run({}, Inputs(b));
+			const auto &raw = values.at("logits");
+			auto decoded = Scores(b, raw.data, raw.shape);
+			for (size_t i = start; i < stop; ++i) {
+				scores[i] = *decoded[i - start];
+				logits[i] = raw.data[i - start];
+			}
+			result.inferred_pairs += stop - start;
+			if (!checkpoint_directory.empty()) {
+				std::filesystem::create_directories(checkpoint_directory);
+				SaveCheckpoint(checkpoint, ids, std::vector<double>(scores.begin() + start, scores.begin() + stop),
+				               std::vector<double>(logits.begin() + start, logits.begin() + stop));
 			}
 		}
-		auto values = executor.Run({}, Inputs(b));
-		const auto &raw = values.at("logits");
-		auto decoded = Scores(b, raw.data, raw.shape);
 		for (size_t i = start; i < stop; ++i) {
-			scores[i] = *decoded[i - start];
-			logits[i] = raw.data[i - start];
 			result.max_logit_error =
 			    std::max(result.max_logit_error, std::abs(logits[i] - records[i]["logit"].number()));
 			result.max_score_error =
@@ -296,8 +372,9 @@ inline Result Run(const std::string &directory, const std::string &goldens, cons
 		std::ofstream out(output);
 		Need(out.good(), "cannot write predictions");
 		out.precision(17);
-		out << "{\"max_score_error\":" << result.max_score_error << ",\"max_logit_error\":" << result.max_logit_error
-		    << ",\"rankings\":" << result.rankings << ",\"records\":[";
+		out << "{\"inferred_pairs\":" << result.inferred_pairs << ",\"max_score_error\":" << result.max_score_error
+		    << ",\"max_logit_error\":" << result.max_logit_error << ",\"rankings\":" << result.rankings
+		    << ",\"records\":[";
 		for (size_t i = 0; i < records.size(); ++i) {
 			if (i)
 				out << ",";

@@ -48,12 +48,61 @@ owner gates, country-derived language cohorts, diagnostics and HF agreement.
 It never reads the mixed-split original fixture files. GLEIF positive aliases use
 the same 88 negatives as the rename diagnostic, exactly as the spike harness.
 
-`benchmark.py prepare` creates two validation workloads (first EN and DE query),
-for k=10 and k=50, in batches of eight. `benchmark.py run` compares ggml fp32,
-Linear-and-vocabulary q8 and PyTorch at 4/16 threads, with two warmups and five repeats.
-It waits for 10 seconds with ambient CPU ≤2 busy cores and load1 ≤4, and rejects
-runs whose mean background activity exceeds two cores. Results are indicative,
-pretokenized reranking costs, excluding E5 retrieval, SQL and model loading.
-Per-process Linux VmHWM records peak RSS. Output includes host load observations.
+## Frozen-gate heldout2 follow-up
 
-No heldout/heldout2 evaluation is authorized before the owner's freeze commit.
+Commit `195f67e` freezes the model floors. `assessment.py` verifies that the full
+model gate object still matches that commit; only the status text may change.
+`vocab_q8.py --assets STAGING` creates `q8_vocab.safetensors` and its map/manifest,
+quantizing just the word-embedding Gather table. All Linear weights remain fp32.
+The small parity set rejected this candidate; the interrupted full validation
+run must not be restarted. The recorded validation-only decision in
+`bench/text/vocab-q8-decision.json` precedes heldout2 access.
+
+The owner has authorized one heldout2 evaluation after that decision. The workflow
+uses `prepare_once.py` for explicitly named source files, `once_reference.py
+candidates` for pinned E5-small HF fp32 top-50 retrieval, `once_reference.py hf`
+for the BGE fp32 oracle, and `once_ggml.py` for the shipped precision. Exclusive first-start markers and process locks identify one evaluation.
+Hash-pinned, atomically published batch files save raw scores/vectors incrementally.
+On resume, completed batches are read without inference; changed plans are rejected.
+Every attempt is logged, including resumption before any saved score. Complete
+temporary batches are recovered; malformed partial checkpoints stop recovery. `heldout_report.py` evaluates
+saved outputs, writes `bench/text/match-heldout2.json` and `bench/text/heldout2.md`,
+and changes only the gates status. Re-rendering saved results is not new inference.
+Only explicitly named heldout2 inputs and the shared unlabelled catalogue are authorized.
+No tuning, original-heldout or heldout3 access is authorized.
+
+The future default embedder is GTE-multilingual-base; this frozen evaluation still
+uses E5-small. Candidate recall@50 is reported separately for every material cohort.
+The pair construction, E5 input feed and GLEIF overlap definitions are checked
+against the validation snapshot before heldout2 access.
+
+For the final throughput request, `benchmark.py run --decision DECISION ...`
+uses the owner's load policy: start only if load1 <4, otherwise record a skip.
+There is no ambient two-core requirement or retry loop in this follow-up. It
+benchmarks fp32 and PyTorch, adding vocabulary q8 only if accepted. Workloads
+remain the two validation queries, never heldout2. `render_benchmark.py` reports
+cost/RSS or an explicit skip for every thread-count/k combination.
+
+
+Vocabulary-only q8_0 is rejected by the frozen parity gate: small-set score error
+0.003142832546 exceeds the frozen 0.001 limit. Fp32 remains the only shipped
+precision. The interrupted full q8 validation run will not be restarted. This
+decision was recorded before heldout2 access. Throughput is deferred by owner
+instruction while other builds run.
+
+The heldout2 report includes sample counts and descriptive 95% Wilson intervals
+for material proportions, and DeLong normal intervals for AUC. AUC intervals
+assume independent pairs, are not adjusted for shared entities, and do not change
+the frozen point-estimate pass/fail rules.
+
+Throughput is deferred. Once separately authorized on a quiet host, the exact
+command for the prepared validation workloads (fp32/HF, 4/16 threads, k=10/50) is:
+
+```bash
+uv run --offline --project tools/export_text/bge_large \
+  tools/export_text/bge_large/benchmark.py run \
+  --source "$HOME/.cache/anofox-text-bge-large/source" \
+  --assets "$HOME/.cache/anofox-text-bge-large/stage-a" \
+  --output "$HOME/.cache/anofox-text-bge-large/benchmark" \
+  --decision bench/text/vocab-q8-decision.json
+```

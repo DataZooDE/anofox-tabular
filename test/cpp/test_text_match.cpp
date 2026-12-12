@@ -91,7 +91,8 @@ TEST_CASE("bench/text/match", "[.][text-match-evaluate]") {
 	auto threads = std::getenv("ANOFOX_TEXT_MATCH_THREADS");
 	auto batch = std::getenv("ANOFOX_TEXT_MATCH_BATCH");
 	match_test::Run(assets, goldens, output, batch ? std::stoul(batch) : 8, mode ? mode : "f32",
-	                threads ? std::stoi(threads) : 4);
+	                threads ? std::stoi(threads) : 4,
+	                std::getenv("ANOFOX_TEXT_MATCH_CHECKPOINTS") ? std::getenv("ANOFOX_TEXT_MATCH_CHECKPOINTS") : "");
 }
 TEST_CASE("bench/text/match_throughput", "[.][text-match-benchmark]") {
 	auto assets = std::getenv("ANOFOX_TEXT_MATCH_FIXTURES");
@@ -103,4 +104,25 @@ TEST_CASE("bench/text/match_throughput", "[.][text-match-benchmark]") {
 	auto mode = std::getenv("ANOFOX_TEXT_MATCH_MODE");
 	auto threads = std::getenv("ANOFOX_TEXT_MATCH_THREADS");
 	match_test::Benchmark(assets, fixture, output, mode ? mode : "f32", threads ? std::stoi(threads) : 4);
+}
+
+TEST_CASE("test/cpp/text_match_checkpoint_contract", "[text-match]") {
+	auto root = std::filesystem::temp_directory_path() /
+	            ("match-checkpoint-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+	std::filesystem::create_directories(root);
+	struct Cleanup {
+		std::filesystem::path path;
+		~Cleanup() {
+			std::error_code ec;
+			std::filesystem::remove_all(path, ec);
+		}
+	} cleanup {root};
+	auto path = root / "0.json";
+	match_test::SaveCheckpoint(path, {"pair"}, {Score(0.25f)}, {0.25});
+	auto values = match_test::ReadCheckpoint(path, {"pair"});
+	REQUIRE(values.size() == 1);
+	CHECK(values[0].first == Score(0.25f));
+	CHECK(values[0].second == 0.25);
+	CHECK_THROWS(match_test::SaveCheckpoint(path, {"pair"}, {0.5}, {0.0}));
+	CHECK_THROWS(match_test::ReadCheckpoint(path, {"wrong"}));
 }
