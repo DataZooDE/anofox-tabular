@@ -3,7 +3,7 @@
 Internal test inputs for embedding, matching, extraction, dedupe, catalogue
 mapping and semantic column typing. Generated with plain **DuckDB 2.0.1**,
 original seed **20261211**, notes heldout2 seed **20261219**, matching heldout2
-seed **20261221**; no extension
+seed **20261221**, matching heldout3 seed **20261223**; no extension
 binary or model inference is required.
 Read CSVs with `all_varchar=true` to preserve leading zeros in postcodes and SAP
 material numbers. Empty fields mean NULL. Files are UTF-8 with LF endings.
@@ -21,18 +21,20 @@ duckdb -no-agent < tools/text_fixtures/examples.sql
 regeneration and online refresh. [REVIEW.md](REVIEW.md) contains complete
 20-row hash samples per payload, all rows for smaller sidecars, and 20 extra
 long-note samples. Review seeds are **20261212** for original fixtures,
-**20261220** for heldout2 notes and **20261222** for heldout2 matching.
+**20261220** for heldout2 notes, **20261222** for heldout2 matching and
+**20261224** for heldout3 matching.
 
 ## Files, licenses and gold
 
 Every file below regenerates with `generate.sql`. Synthetic output and ordering
-use seed 20261211 (notes heldout2: 20261219; matching heldout2: 20261221,
+use seed 20261211 (notes heldout2: 20261219; matching heldout2: 20261221; matching heldout3: 20261223,
 with existing seed-20261211 vocabulary/identifier helpers). External snapshots replay pinned bytes: original GLEIF was fetched
 2026-12-11 (golden copy 08:00 UTC); Febrl comes from recordlinkage 0.16 revision
 `b93d97641952f8c85106be5794ca93b1f1298fbc`. Snapshot sampling has no random seed;
 ID/split/negative-pair construction uses the same fixed generator seed.
-Fresh GLEIF was fetched **2026-12-12**, golden copy **00:00 UTC**.
-All **30 payload files** are below 2 MB; largest: **813,693 bytes**.
+Heldout2 GLEIF was fetched **2026-12-12**, golden copy **00:00 UTC**;
+heldout3 was fetched **2026-12-12**, golden copy **08:00 UTC**.
+All **37 payload files** are below 2 MB; largest: **813,693 bytes**.
 
 | File | Rows | Source and license | Gold / duplicate counts |
 |---|---:|---|---|
@@ -65,7 +67,14 @@ All **30 payload files** are below 2 MB; largest: **813,693 bytes**.
 | gleif_de_pairs_heldout2.csv | 248 | Fresh GLEIF aliases + sampled negatives, CC0-1.0 | 95 renames, 29 aliases, 124 negatives; pair_kind and token_overlap audit labels |
 | febrl1.csv | 1,000 | Synthetic dataset1, BSD-3-Clause + ANU notice | 500 entities, exactly two observations each; opaque IDs |
 | febrl1_truth.csv | 1,000 | Febrl source membership, same notices | Complete record_id → entity_id |
-| columns.csv | 221 | Generated schema-role registry, MIT | input / label / metadata for every payload column except this manifest itself |
+| materials_messy_heldout3.csv | 600 | Fresh SQL request templates, MIT | 540 matched, 60 NULL; 259 shared targets; 91 DE→EN / 71 EN→DE queries |
+| materials_cases_heldout3.csv | 600 | Synthetic specification truth, MIT | 60 missing tuples disjoint from all earlier splits; label-only audit |
+| vendors_heldout3.csv | 511 | Authored company roots + DataZoo/Faker conventions + SQL, MIT | 400 new entities; 60 (15%) with 1–3 extra variants; 111 extra observations |
+| vendors_heldout3_truth.csv | 511 | Synthetic entity registry, MIT | Complete record_id → entity_id |
+| vendors_heldout3_hard_negatives.csv | 6 | Authored challenge groups, MIT | Four near-name and two same-name/different-city entities |
+| gleif_de_sample_heldout3.csv | 1,000 | Fresh pinned GLEIF snapshot, CC0-1.0 | New LEIs and legal/other-name surfaces; aliases excluded from reference |
+| gleif_de_pairs_heldout3.csv | 154 | GLEIF source names + sampled negatives, CC0-1.0 | 32 aliases, 45 renames, 77 negatives; same schema as heldout2 |
+| columns.csv | 270 | Generated schema-role registry, MIT | input / label / metadata for every payload column except this manifest itself |
 
 ## Inputs, splits and leakage
 
@@ -91,8 +100,9 @@ validation **notes**, not a union of unrelated fixture tasks.
 ### Reserved heldout2 matching gate
 
 The seven new matching payloads are **blind-generated**, without reading or
-running embedding/match models or accessing `bench/text`. Reserve them for a
-single final gate after selecting models on the earlier splits. They are
+running embedding/match models or accessing `bench/text`. The owner reports
+that this matching gate has since been used by e5 models and BGE-large; use
+heldout3 for the next one-time gate. They are
 separate files with `split='heldout2'`; the earlier data and the material
 catalogue remain byte-identical. `columns.csv` is extended to classify every
 new column. Sidecars, `pair_kind`, and `token_overlap` are labels, never inputs.
@@ -148,7 +158,7 @@ rule and projected-snapshot SHA-256
 `8ddf88b584fab0f680f75b6ed8cac665034c01fa212fca2f065540839fec65a8`.
 `check.sql` invokes `check_match_heldout2.sql` for disjointness, source/label
 integrity, exact proportions, frozen catalogue bytes, and shortcut guards.
-Two complete offline regenerations produce identical hashes for all 30 payloads.
+At heldout2 creation, two complete offline regenerations matched all 30 then-current payloads.
 
 <!-- Split table is refreshed from summary.sql. -->
 
@@ -164,18 +174,22 @@ Two complete offline regenerations produce identical hashes for all 30 payloads.
 | gleif_de_pairs           | heldout    | 138  | und=138                            |
 | gleif_de_pairs           | validation | 176  | und=176                            |
 | gleif_de_pairs_heldout2  | heldout2   | 248  | und=248                            |
+| gleif_de_pairs_heldout3  | heldout3   | 154  | und=154                            |
 | gleif_de_sample          | heldout    | 496  | und=496                            |
 | gleif_de_sample          | validation | 504  | und=504                            |
 | gleif_de_sample_heldout2 | heldout2   | 1000 | und=1000                           |
+| gleif_de_sample_heldout3 | heldout3   | 1000 | und=1000                           |
 | materials_messy          | heldout    | 291  | DE=134, EN=157                     |
 | materials_messy          | validation | 309  | DE=176, EN=133                     |
 | materials_messy_heldout2 | heldout2   | 600  | DE=310, EN=290                     |
+| materials_messy_heldout3 | heldout3   | 600  | DE=310, EN=290                     |
 | order_notes              | heldout    | 230  | DE=108, EN=122                     |
 | order_notes              | validation | 210  | DE=100, EN=110                     |
 | order_notes_heldout2     | heldout2   | 220  | DE=98, EN=122                      |
 | vendors                  | heldout    | 413  | CS=40, DE=267, EN=59, IT=26, PL=21 |
 | vendors                  | validation | 400  | CS=24, DE=290, EN=51, IT=23, PL=12 |
 | vendors_heldout2         | heldout2   | 517  | CS=27, DE=360, EN=63, IT=42, PL=25 |
+| vendors_heldout3         | heldout3   | 511  | CS=32, DE=355, EN=52, IT=30, PL=42 |
 
 Vendor/customer language follows country: DE/AT/CH→DE, GB/US→EN, CZ→CS,
 PL→PL, IT→IT. For customers it describes note lead-ins; industrial product
@@ -276,7 +290,7 @@ types per split, source leakage, original-byte spans, locale consistency,
 customer schemas and late/cross-window gold. Assertion failures print observed
 values; `summary.sql` derives the assertion-call count from current SQL source.
 
-Two full regenerations match SHA-256 for all 30 payloads. Reproducibility was
+Two full regenerations match SHA-256 for all 37 payloads. Reproducibility was
 executed on Linux amd64; other platforms should compare against the manifest.
 Optional extension VAT validation requires a built extension and is separate
 from the plain-SQL suite. No extension API or public SQL function changed.
@@ -358,3 +372,60 @@ When notes heldout2 was added in PR #158, the original 20 data payloads
 remained byte-identical. The two note payload sizes are **444,785** and
 **51,439** bytes. Both retain MIT licensing for authored
 synthetic content, with the existing Apache-2.0 tokenizer vocabulary notice.
+
+## Reserved heldout3 matching gate
+
+Heldout3 is reserved for **one gate of GTE-multilingual-base**, selected by the
+owner before this data was created. No candidate-model output was read or run;
+no files under `bench/text` or `spike/` were accessed. Review samples and
+structural/shortcut assertions are the only diagnostics used in construction.
+The original validation, heldout and heldout2 payloads remain frozen (the shared
+`columns.csv` gains the new schemas). Do not use heldout3 for tuning.
+
+The seven new files mirror heldout2 schemas and seed conventions, using choice
+seed **20261223** and independent review seed **20261224**. Materials retain the
+exact language × match × cross-language table above: 310 DE / 290 EN, 10% no-match,
+**91 DE→EN** and **71 EN→DE**. There are 594 distinct descriptions and 259 matched
+catalogue targets. As in heldout2, **request entities are new; catalogue entities
+are shared**. All normalized query surfaces and 60 missing specification tuples
+are disjoint from validation, heldout and heldout2. Missing tuples recombine
+familiar components; the frozen catalogue SHA-256 is asserted.
+
+Vendors retain 400 entities and exactly 15% duplicate groups, with 1–3 extra
+observations each. Fresh authored company roots avoid exhausting the finite
+original surname combinations. Birkenhafen Pumpen/Pumpenbau and Steinwiese
+Lagertechnik supply the two hard-negative groups. All observed company-name
+surfaces and entity IDs are checked against every earlier matching split,
+including NFC, German transliteration, case and punctuation normalization.
+Trade/legal-form, address and identifier conventions remain shared.
+
+GLEIF retains 1,000 corporate references and balanced positives/negatives:
+**32 aliases, 45 renames and 77 negatives**. At least 30 different entities have
+alias positives. Alias/rename labels and set-Jaccard `token_overlap` have exactly
+the heldout2 semantics; evaluate each positive stratum with the same 77-negative
+pool. Audit fields and LEIs are not model inputs. Both endpoints resolve in the
+new reference, and all LEIs and normalized legal/other-name surfaces are disjoint
+from both older sources. Negatives share a city or legal form, with no shared
+normalized name surface; distinct LEIs do not imply unrelated corporate groups.
+
+The primary pinned query uses DE pages **26–40**, 200 records/page, `sort=lei`.
+That range alone had too few aliases. A second pinned query adds
+`filter[entity.otherNames]=GmbH`, pages **1–30**, also 200/page and `sort=lei`.
+After the same corporate allowlist and prior-entity/name exclusions, select the
+first **30 alias-bearing entities by LEI** from the combined pool, then fill
+**970** from the primary pool in LEI order. Include all distinct source names
+and one negative per positive. This explicit source-only quota changes the
+alias/rename mixture; the result is not representative of German corporations.
+The 45 pages have one golden copy (**2026-12-12 08:00 UTC**); retrieval date is
+**2026-12-12**. The projected source is CC0 under the existing notice. Its SHA-256
+is `6b657be8d27b0faecb11e83734af80f0b7bd5ec9aa056e46507cbebd6a8c2cbb`;
+[provenance](../../../tools/text_fixtures/sources/gleif_heldout3_provenance.json)
+records all URLs, selection, date and hash. Offline generation never refetches.
+
+`check.sql` includes `check_match_heldout3.sql`: all earlier-split exclusions,
+quotas, provenance, truth/schema checks and numeric-ID, unigram, marker-regex and
+phone-only shortcut guards. It asserts **DE→EN ≥90** and **aliases ≥30** explicitly.
+Two complete regenerations match across all 37 payloads; the 29 earlier payloads
+other than the extended role manifest remain byte-identical. Both SHA256SUMS
+manifests verify. No extension build or model evaluation is needed for these
+internal fixture changes.

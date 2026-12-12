@@ -69,3 +69,19 @@ SELECT * FROM read_csv('test/data/text/vendors_heldout2_hard_negatives.csv',all_
 SELECT * FROM read_csv('test/data/text/gleif_de_sample_heldout2.csv',all_varchar=true) ORDER BY hash(20261222::BIGINT,"lei","legal_name","legal_address","city","postal_code","split"),"lei","legal_name","legal_address","city","postal_code","split" LIMIT 20;
 .print gleif_de_pairs_heldout2.csv (20 rows, or all if smaller)
 SELECT * FROM read_csv('test/data/text/gleif_de_pairs_heldout2.csv',all_varchar=true) ORDER BY hash(20261222::BIGINT,"pair_id","lei","other_lei","legal_name","variant_name","name_type","is_match","is_rename","split","pair_kind","token_overlap"),"pair_id","lei","other_lei","legal_name","variant_name","name_type","is_match","is_rename","split","pair_kind","token_overlap" LIMIT 20;
+
+-- Fresh matching split review: independent seed 20261224; no model outputs.
+.print materials_messy_heldout3.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/materials_messy_heldout3.csv',all_varchar=true) ORDER BY hash(20261224::BIGINT,"record_id","language","description","material_no","entity_id","split","cross_language"),"record_id","language","description","material_no","entity_id","split","cross_language" LIMIT 20;
+.print materials_cases_heldout3.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/materials_cases_heldout3.csv',all_varchar=true) ORDER BY hash(20261224::BIGINT,"record_id","product_en","substance_en","dimension","spec","family"),"record_id","product_en","substance_en","dimension","spec","family" LIMIT 20;
+.print vendors_heldout3.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/vendors_heldout3.csv',all_varchar=true) ORDER BY hash(20261224::BIGINT,"record_id","name","legal_form","street","house_no","postal_code","city","country","vat","iban","phone","email","split"),"record_id","name","legal_form","street","house_no","postal_code","city","country","vat","iban","phone","email","split" LIMIT 20;
+.print vendors_heldout3_truth.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/vendors_heldout3_truth.csv',all_varchar=true) ORDER BY hash(20261224::BIGINT,"record_id","entity_id"),"record_id","entity_id" LIMIT 20;
+.print vendors_heldout3_hard_negatives.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/vendors_heldout3_hard_negatives.csv',all_varchar=true) ORDER BY hash(20261224::BIGINT,"group_id","kind","entity_id","split"),"group_id","kind","entity_id","split" LIMIT 20;
+.print gleif_de_sample_heldout3.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/gleif_de_sample_heldout3.csv',all_varchar=true) ORDER BY hash(20261224::BIGINT,"lei","legal_name","legal_address","city","postal_code","split"),"lei","legal_name","legal_address","city","postal_code","split" LIMIT 20;
+.print gleif_de_pairs_heldout3.csv (20 rows, or all if smaller)
+SELECT * FROM read_csv('test/data/text/gleif_de_pairs_heldout3.csv',all_varchar=true) ORDER BY hash(20261224::BIGINT,"pair_id","lei","other_lei","legal_name","variant_name","name_type","is_match","is_rename","split","pair_kind","token_overlap"),"pair_id","lei","other_lei","legal_name","variant_name","name_type","is_match","is_rename","split","pair_kind","token_overlap" LIMIT 20;
