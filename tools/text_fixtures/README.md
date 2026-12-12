@@ -166,7 +166,7 @@ examples. Do not silently replace golden snapshots while running tests.
 ## Revised fixture design: locale, split, Unicode and long inputs
 
 The current outputs and exact counts are documented in
-[`test/data/text/README.md`](../../test/data/text/README.md). There are 23 payload files, including three held-out customer schemas,
+[`test/data/text/README.md`](../../test/data/text/README.md). There are 30 payload files, including three held-out customer schemas,
 truth/role sidecars and `order_notes_windows.jsonl`. `summary.sql` reports row counts by split and
 language; `examples.sql` includes both customer schemas and window audits.
 
@@ -317,3 +317,67 @@ The independent `check_tokenizer_parity.py` now checks both note/window pairs,
 No `bench/text` or GLiNER2 tooling was consulted for the new vocabulary or
 phrasing. Heldout2 review sampling uses seed **20261220**. The summary script
 reports the new split and unit audit without scoring any model on heldout2.
+
+## Reserved heldout2 materials, vendors and GLEIF
+
+`generate.sql` also loads `match_heldout2_macros.sql`, `materials_heldout2.sql`,
+`vendors_heldout2.sql` and `gleif_heldout2.sql`. The new choice seed is
+**20261221**, review seed **20261222**. Shared vocabulary, typo, VAT and phone
+helpers retain their original fixed seed 20261211; fresh vendor IDs start at
+30000. There are no new runtime packages, learned models, or network calls in
+offline generation. These files were authored without accessing `bench/text`
+or reading/running model outputs. Reserve the new data for one final gate.
+
+Seven payloads are added: two material request/case files, three vendor
+observation/truth/hard-negative files, and two GLEIF reference/pair files.
+See the [fixture README](../../test/data/text/README.md#reserved-heldout2-matching-gate)
+for exact counts, schemas, strata and the catalogue-sharing exception. Every
+old catalogue key had already been queried: **material matched target entities
+cannot be disjoint** while retaining the same catalogue. New IDs identify
+requests; checks enforce fresh normalized query surfaces and missing tuples,
+and pin the catalogue bytes. Vendor entities/company-name surfaces and GLEIF
+LEIs/legal/other-name surfaces are disjoint from both earlier splits.
+
+`check_match_heldout2.sql`, included in `check.sql`, validates source provenance,
+both pair endpoints, alias/rename truth and set-Jaccard token overlap. It extends
+the numeric-ID, literal-token, marker-regex and phone shortcut guards. These
+are deterministic integrity checks, not candidate-model evaluation. The normal
+role-manifest checks cover all new schemas and keep audit fields out of inputs.
+`examples.sql` includes 20 seeded complete rows for each new payload (all six
+rows for the hard-negative sidecar); `summary.sql` adds counts and descriptive
+token-overlap ranges without evaluating a model on heldout2.
+
+### Intentional GLEIF heldout2 refresh
+
+`fetch_gleif_heldout2.sql` follows `fetch_gleif.sql` with a separate output path.
+The pinned query is DE legal address, 200 records/page, pages 11–25, `sort=lei`.
+It requires all 3,000 unique page records and a single golden-copy timestamp,
+projects only corporate fields, excludes every prior source LEI and normalized
+legal/other name, and selects the first 1,000 eligible LEIs. The frozen source
+was retrieved **2026-12-12**, golden copy **2026-12-12 00:00 UTC** (the API
+spells this `2026-12-12 01:00:00+01`). Its CC0 provenance file contains the
+exact URLs and projected-snapshot SHA-256; `sources/SHA256SUMS` covers both.
+Refreshing the online API may change bytes and requires an intentional review;
+normal regeneration replays the checked-in snapshot only.
+
+```sh
+duckdb -no-agent < tools/text_fixtures/fetch_gleif_heldout2.sql
+```
+
+The initial fetch used curl with the same pinned URLs, then this local-page
+adapter. No raw API pages or officer/contact fields are committed:
+
+```sh
+for page in $(seq 11 25); do
+  curl -fLsS --retry 3 "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=DE&page%5Bsize%5D=200&page%5Bnumber%5D=${page}&sort=lei" \
+    -o "/tmp/match-heldout2-gleif-page-${page}.json"
+done
+duckdb -no-agent -cmd "SET VARIABLE gleif_heldout2_input=['/tmp/match-heldout2-gleif-page-*.json'];" \
+  < tools/text_fixtures/fetch_gleif_heldout2.sql
+```
+
+After a refresh, review the source, regenerate offline, update provenance and
+both manifests, and revise the pinned integrity counts/hash/date as needed.
+The initial two complete offline regenerations matched across all 30 payloads;
+all 22 pre-existing data payloads remained byte-identical, with only the shared
+`columns.csv` manifest extended.
