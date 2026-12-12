@@ -51,8 +51,38 @@ small set, SQL regression, candidate rejection and reproducibility check.
 Material evaluation covers the spike's 279 matched queries. Its 30 no-match queries
 are excluded; no catalogue rejection threshold is calibrated in this phase.
 
-Quiet-host throughput, peak RSS and k=10/k=50 per-row costs remain pending at this
-report checkpoint. Ambient activity has stayed above the benchmark's two-core
-limit, with additional contention bursts. No timing is accepted under the owner's
-quiet-host-only requirement. The runner waits automatically; after all 12 accepted
-measurements, `render_benchmark.py` writes the cost/RSS table and raw observations.
+Throughput, peak RSS and k=10/k=50 per-row costs are deferred by owner instruction while other builds run. The prepared runner checks load1 <4 and records a skip otherwise; no throughput claim is made.
+
+Vocabulary-only q8_0 is rejected by the frozen parity gate: small-set score error
+0.003142832546 exceeds the frozen 0.001 limit. Fp32 remains the only shipped
+precision. The interrupted full q8 validation run will not be restarted. This
+decision was recorded before heldout2 access. Throughput is deferred by owner
+instruction while other builds run.
+
+Incremental evaluation now saves raw HF scores, E5 vectors and ggml logits in
+atomic, fsynced batch checkpoints. Resume attempts are logged and bound to input,
+model and executable hashes. Completed pairs are restored without inference.
+The split has no catalogue of its own; queries run against the shared
+`materials_catalogue.csv`.
+
+Heldout2 verdict: **FAIL** ([full floor table and diagnostics](../../bench/text/heldout2.md),
+[machine-readable evidence](../../bench/text/match-heldout2.json)). BGE-large ggml
+fp32 and HF have exactly equal quality metrics. Both fail EN→DE top-1 at
+37/71 = 0.5211267606 (95% Wilson CI 0.4068599735–0.6332247609; floor
+0.5466666667) and DE→EN at 50/91 = 0.5494505495 (CI
+0.4472928937–0.6476023147; floor 0.70). All remaining quality floors pass;
+DE top-1 is exactly 0.85.
+
+Score parity passes: maximum absolute score error 0.0000402116273 versus 0.001
+(raw-logit error 0.000413417816). Strict complete-ranking identity **fails**:
+538/540 lists match. The differences occur at ranks 42/43 and 23/24; all 540
+top-1 candidates match HF. No tolerance or tie-breaking change was made.
+
+E5-small candidate recall@50 is 1.0 for EN (n=260), 0.9928571429 for DE (n=280),
+1.0 for EN→DE (n=71), and 0.9780219780 for DE→EN (n=91). Overall it is
+0.9962962963 (n=540). The frozen evaluation excludes 60 no-match queries.
+GLEIF alias AUC is 1.0; diagnostic rename/all-pairs AUC is 0.7829371817 /
+0.8337018730. Counts and token-overlap diagnostics are in the full report.
+
+Throughput and per-row costs remain unmeasured in this follow-up. The prepared
+quiet-host command is documented in the [export README](../../tools/export_text/bge_large/README.md).

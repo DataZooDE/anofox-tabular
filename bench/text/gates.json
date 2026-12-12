@@ -1,6 +1,6 @@
 {
   "text_match": {
-    "status": "owner_decided; pending owner freeze commit before held-out",
+    "status": "frozen in 195f67e; vocabulary-only q8_0 rejected by frozen parity gate on validation; heldout2 evaluated once: FAIL; shipped precision fp32; E5-small HF fp32 top-50; two cross-language floors and complete-ranking parity failed",
     "models": {
       "bge-reranker-large": {
         "revision": "55611d7bca2a7133960a6d3b71e083071bbfc312",

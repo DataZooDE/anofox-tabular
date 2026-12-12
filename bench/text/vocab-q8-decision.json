@@ -1,0 +1,18 @@
+{
+  "recorded_at": "2026-12-12T16:32:04.246582+00:00",
+  "freeze_commit": "195f67e",
+  "split": "validation",
+  "heldout2_accessed": false,
+  "decision": "fp32",
+  "accepted": false,
+  "parity_pass": false,
+  "all_gates_pass": false,
+  "parity": {
+    "max_score_error": 0.003142832546,
+    "limit": 0.001,
+    "rankings": 2,
+    "expected_rankings": 2
+  },
+  "reason": "Vocabulary-only q8_0 rejected by the frozen score-parity gate: 0.003142832546 exceeds 0.001; fp32 is the only shipped precision.",
+  "validation_floor_evaluation": "Interrupted by reboot; not restarted, per owner instruction."
+}
