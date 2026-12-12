@@ -238,6 +238,39 @@ TEST_CASE("test/cpp/text_review_repair", "[text-runtime][text-review]") {
     REQUIRE(DownloadToFileAtomic("gopher://127.0.0.1:1/",(dest/"other").string(),model.files.front()).find("https://")!=std::string::npos);
 }
 
+TEST_CASE("test/cpp/text_recheck_repair_permission", "[text-runtime][text-recheck]") {
+    IdentityFixture fixture;
+    auto model = GetTextModels().front();
+    model.files = {{"payload", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", 3}};
+    const auto dest = fixture.path.parent_path() / (fixture.path.filename().string() + "-denied");
+    struct Cleanup { std::filesystem::path path; ~Cleanup() { std::error_code ec; std::filesystem::remove_all(path, ec); } } cleanup{dest};
+    std::filesystem::create_directories(dest);
+    { std::ofstream file(dest / "payload"); file << "bad"; }
+    duckdb::DuckDB db(nullptr);
+    duckdb::Connection connection(db);
+    REQUIRE_FALSE(connection.Query("SET enable_external_access=false")->HasError());
+    TextInterruptScope scope(connection.context.get());
+    REQUIRE_THROWS_AS(DownloadTextModel(model, dest, "file:///missing/"), duckdb::PermissionException);
+    REQUIRE(std::filesystem::exists(dest / "payload"));
+    std::ifstream file(dest / "payload");
+    std::string contents((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    REQUIRE(contents == "bad");
+}
+
+TEST_CASE("test/cpp/text_recheck_file_authority", "[text-runtime][text-recheck]") {
+    REQUIRE(IsTextModelURL("file:///local/model/"));
+    REQUIRE(IsTextModelURL("file://localhost/local/model/"));
+    REQUIRE(IsTextModelURL("file://LOCALHOST/C:/models/"));
+    for (const auto &url : {"file://otherhost/share/", "file://127.0.0.2/share/",
+                           "file://user@localhost/share/", "file://localhost:445/share/",
+                           "file:////otherhost/share/", "file:///%2fotherhost/share/",
+                           "file://localhost/%5cotherhost/share/"}) {
+        CHECK_FALSE(IsTextModelURL(url));
+        CHECK(DownloadToFileAtomic(url, "/missing/text-recheck-artifact", {"payload", "", 3})
+              .find("localhost") != std::string::npos);
+    }
+}
+
 namespace {
 template<class OPTION = duckdb::ExtensionOption>
 auto MissingAlias(duckdb::ClientContext &context, int) -> decltype(std::declval<OPTION>().info, void()) {
