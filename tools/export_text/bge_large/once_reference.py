@@ -11,7 +11,7 @@ from reference import write,sha,load,feed,sigmoid
 from checkpoint import Checkpoints
 from assessment import frozen_floors
 
-def candidates(source,directory):
+def candidates(source,directory,expected_split='heldout2'):
     if (directory/'e5.complete.json').exists():raise FileExistsError('Candidates already complete; use the saved results')
     pins=json.loads(Path(__file__).with_name('e5_reference_source.json').read_text())
     assert pins['revision']==frozen_floors()['material']['embedder_revision']
@@ -20,6 +20,7 @@ def candidates(source,directory):
     store=Checkpoints(directory,'e5',dict(inputs_sha256=sha(directory/'inputs.json'),source=pins,batch_size=16))
     torch.set_num_threads(4);torch.set_num_interop_threads(1)
     data=json.loads((directory/'inputs.json').read_text())
+    assert data['split']==expected_split
     feed=data['embedding_feed'];model=None
     tokenizer=AutoTokenizer.from_pretrained(source,local_files_only=True)
     vectors=[]
@@ -53,16 +54,16 @@ def candidates(source,directory):
             text=candidate['canonical_'+lang.lower()] or candidate['canonical_'+('de' if lang=='EN' else 'en')]
             records.append(dict(task='materials',id=query['record_id']+':'+key,a=query['description'],b=text,
                 label=int(key==query['material_no']),cohort=lang,group='material:'+query['record_id'],limit=512,
-                policy='half',cross_language=query['cross_language']=='true',candidate=key))
+                policy='half',cross_language=query['cross_language']=='true',candidate=key,**({'material_group':query['material_group']} if 'material_group' in query else {})))
     write(directory/'e5-rankings.json',ranks)
-    write(directory/'pairs.json',dict(split='heldout2',records=records))
+    write(directory/'pairs.json',dict(split=expected_split,records=records))
     write(directory/'e5.complete.json',dict(records=len(feed),queries=len(ranks),pairs=len(records),
         source_files={p.name:sha(p) for p in source.iterdir() if p.name in ('model.safetensors','config.json','tokenizer.json')}))
     print('E5 candidates complete',len(ranks),'queries;',len(records),'BGE pairs',flush=True)
 
-def hf(source,directory):
+def hf(source,directory,expected_split='heldout2'):
     if (directory/'hf-bge.complete.json').exists():raise FileExistsError('HF evaluation already complete; use the saved scores')
-    inputs=json.loads((directory/'pairs.json').read_text());assert inputs['split']=='heldout2'
+    inputs=json.loads((directory/'pairs.json').read_text());assert inputs['split']==expected_split
     store=Checkpoints(directory,'hf-bge',dict(inputs_sha256=sha(directory/'pairs.json'),source_pins=sha(Path(__file__).with_name('source.json')),batch_size=16))
     model=None;records=[]
     for i in range(0,len(inputs['records']),16):
@@ -78,7 +79,7 @@ def hf(source,directory):
         records.extend(batch)
         if i%256==0:print('HF pairs',len(records),'/',len(inputs['records']),flush=True)
     store.close()
-    write(directory/'hf.json',dict(split='heldout2',records=records))
+    write(directory/'hf.json',dict(split=expected_split,records=records))
     write(directory/'hf-bge.complete.json',dict(records=len(records),sha256=sha(directory/'hf.json')))
 
 def main():

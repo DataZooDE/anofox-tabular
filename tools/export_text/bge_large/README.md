@@ -106,3 +106,38 @@ uv run --offline --project tools/export_text/bge_large \
   --output "$HOME/.cache/anofox-text-bge-large/benchmark" \
   --decision bench/text/vocab-q8-decision.json
 ```
+
+## Proposed v2 gate: closed until freeze and separate go
+
+The product is an optional ~2.24 GB download for vendor/company names and
+same-language comparisons. Catalogue mapping does not use it. The material
+candidate workflow is a diagnostic evaluation only. Cross-language first-hit
+accuracy was 52% / 55% on heldout2; its FAIL and original floors are immutable.
+
+`once_v2.py` provides `prepare`, `candidates`, `hf`, `ggml`, and `report` stages.
+Every stage requires `--freeze-commit COMMIT --authorize-once`; use that flag only
+following the owner's separate go. The committed `text_match_v2` object must match
+the worktree exactly before any evaluation input is opened. Do not invoke this
+workflow while the reserved split is closed. Source files are explicitly named,
+never discovered by glob. `prepare` requires `--catalogue`, `--materials`,
+`--cases`, `--vendors`, `--truth`, `--hard`, `--gleif`, and `--directory`.
+Subsequent stages reuse that directory; `candidates` needs the E5 `--source`,
+`hf` the BGE `--source`, and `ggml` the fp32 `--assets`. Results are written to
+`report-v2.json` and `report-v2.md` in staging; no existing gate or historical report is overwritten.
+
+`cases.kind` supplies labels by `record_id`, never model text. The proposed gate
+lists accepted original/messy-specification spellings; unknown or duplicate cases
+fail closed. Same-language means `cross_language=false`; cross-language metrics
+are reported for each group and direction, with no cross-language floor. The
+candidate feed, E5 HF fp32 top-50 retrieval, pair encoding, maximum of both orders
+for identity pairs, and GLEIF negative reuse remain unchanged. No-match material
+queries remain excluded. E5/HF use four inference threads and ggml uses eight.
+Completed batches resume without inference; final completed scoring cannot restart.
+
+The native evaluator retains its historical strict ranking assertion and exit
+code for audit. The v2 report separately checks score error ≤0.001, the same
+first hit for every query, and every inverted candidate pair's HF gap ≤0.002.
+This is not a transitive tie bucket. Even a near tie may not change the first hit.
+`gate_v2.py` is pure and tested with synthetic fixtures. The saved-heldout2 replay
+in `bench/text/match-v2-swap-rule-test.json` is **software-test evidence only**,
+with zero inference; it is not a new heldout2 verdict.

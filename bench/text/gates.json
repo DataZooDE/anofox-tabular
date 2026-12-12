@@ -44,5 +44,62 @@
         }
       }
     }
+  },
+  "text_match_v2": {
+    "status": "proposed; frozen by commit before heldout4",
+    "split": "heldout4",
+    "runs": 1,
+    "reference": "HF fp32",
+    "backend": "ggml",
+    "model": "bge-reranker-large",
+    "revision": "55611d7bca2a7133960a6d3b71e083071bbfc312",
+    "precision": "fp32",
+    "max_threads": 8,
+    "vendor": {
+      "auc_min": 0.95,
+      "cohorts": "overall and every existing cohort with both classes present"
+    },
+    "gleif": {
+      "alias_auc_min": 0.95,
+      "rename_auc": "reported only",
+      "all_pairs_auc": "reported only",
+      "zero_overlap_counts": "reported only"
+    },
+    "material": {
+      "embedder": "intfloat/multilingual-e5-small",
+      "embedder_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "candidate_precision": "HF fp32",
+      "top_k": 50,
+      "same_language_top1_min": {
+        "original": {
+          "EN": 0.95,
+          "DE": 0.95
+        },
+        "messy_specification": {
+          "EN": 0.83,
+          "DE": 0.85
+        }
+      },
+      "messy_floor_basis": "lower 95% bounds from development data, owner specified",
+      "kind_groups": {
+        "original": "original",
+        "messy_specification": "messy_specification",
+        "messy_spec": "messy_specification",
+        "messy-specification": "messy_specification",
+        "messy": "messy_specification"
+      },
+      "group_source": "cases.kind joined by record_id; never model input; unknown kinds fail closed",
+      "same_language_filter": "cross_language=false",
+      "cross_language": "both directions and both groups reported only",
+      "candidate_recall": "reported only",
+      "no_match": "excluded as before",
+      "purpose": "evaluation diagnostic; catalogue mapping does not use this model"
+    },
+    "parity": {
+      "max_score_error": 0.001,
+      "same_first_hit_every_query": true,
+      "max_hf_score_gap_for_swaps": 0.002,
+      "rule": "every inverted candidate pair; inclusive gap bound; first hit unchanged even within tolerance"
+    }
   }
 }
