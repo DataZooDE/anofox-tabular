@@ -9,6 +9,7 @@ namespace anofox {
 namespace text_embed {
 constexpr size_t DIMENSION = 384;
 constexpr size_t MAX_TOKENS = 512;
+constexpr size_t MAX_INPUT_BYTES = 64 * 1024;
 constexpr int64_t VOCABULARY_ROWS = 250037;
 using Vector = std::vector<float>;
 struct ModelSpec {
@@ -23,10 +24,11 @@ size_t BucketLength(size_t length);
 enum class Kind { Passage, Query };
 Kind ParseKind(const std::string &kind);
 std::string Prefix(const std::string &text, Kind kind);
+std::string BoundedPrefix(const std::string &text, Kind kind, bool truncate, bool &truncated);
 //! Null rows are omitted from inference; empty text is encoded with its prefix.
 std::optional<std::vector<int64_t>> Tokenize(const UnigramTokenizer &tokenizer, const std::optional<std::string> &text,
                                              Kind kind = Kind::Passage, bool truncate = true,
-                                             int64_t vocabulary_rows = VOCABULARY_ROWS);
+                                             int64_t vocabulary_rows = VOCABULARY_ROWS, bool *truncated = nullptr);
 struct Batch {
 	size_t rows = 0, columns = 0;
 	std::vector<size_t> source_rows;
@@ -45,7 +47,7 @@ class Embedder {
 public:
 	Embedder(const std::string &directory, const std::string &model, const std::string &format = "f32");
 	std::vector<std::optional<Vector>> Embed(const std::vector<std::optional<std::string>> &texts,
-	                                         Kind kind = Kind::Passage, bool bucketed = true);
+	                                         Kind kind = Kind::Passage, bool bucketed = true, bool truncate = true);
 	const ModelSpec &Spec() const {
 		return spec_;
 	}
@@ -61,6 +63,9 @@ private:
 	UnigramTokenizer tokenizer_;
 	std::unique_ptr<TextGgmlModel> runtime_;
 };
+// Shares only successfully initialized resources; failed/cancelled loads remain retryable.
+std::shared_ptr<Embedder> AcquireEmbedder(const TextModelMetadata &metadata,
+                                          const std::function<std::shared_ptr<Embedder>()> &loader);
 void RegisterEmbedOptions(ExtensionLoader &loader);
 void RegisterEmbedFunctions(ExtensionLoader &loader);
 } // namespace text_embed

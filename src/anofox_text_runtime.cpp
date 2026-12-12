@@ -323,6 +323,10 @@ std::unique_lock<std::mutex> LockInterruptibly(std::mutex &mutex) {
     return lock;
 }
 
+std::string TextModelProvisioningHint(const TextModelMetadata &model) {
+    return "Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('" + model.name + "')";
+}
+
 std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,
                               const std::string &overrideBase, std::function<void(const std::string &)> progress) {
     // Serializes provisioning only. Inference and executor admission never take
@@ -338,7 +342,7 @@ std::string DownloadTextModel(const TextModelMetadata &model, const std::filesys
             if (!VerifyArtifact((directory / artifact.name).string(), artifact).empty()) { verified = false; break; }
         }
         if (verified) return "";
-        return "text: model has no published mirror; set anofox_tab_text_model_base_url to a verified file:// or https:// mirror";
+        return "model has no published mirror. " + TextModelProvisioningHint(model);
     }
     if (!IsTextModelURL(overrideBase.empty() ? model.base_url : overrideBase)) return "text: model base must use https:// or file:// with an empty host or localhost; UNC paths are not allowed";
     auto base = ResolveModelBase(model, overrideBase);

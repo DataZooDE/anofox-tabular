@@ -35,7 +35,10 @@ unique_ptr<FunctionData> TextDownloadBind(ClientContext &context, TableFunctionB
     }
     auto data = make_uniq<TextModelBindData>();
     data->model = model; // immutable registry also fixes the revision for this bind
-    RequireTextExternalAccess(context, "text_download_model");
+    Value base;
+    duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_model_base_url", base);
+    if (!model->base_url.empty() || !StringValue::Get(base).empty())
+        RequireTextExternalAccess(context, "text_download_model");
     names = {"model", "task", "path", "size_mb", "status"};
     types = {LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR,
              LogicalTypeId::DOUBLE, LogicalTypeId::VARCHAR};
@@ -98,9 +101,10 @@ void TextDownloadFunction(ClientContext &context, TableFunctionInput &input, Dat
         throw InvalidInputException("text_download_model: not available on " + DuckDB::Platform() + ": " + unavailable);
     }
     try {
-        RequireTextExternalAccess(context, "text_download_model");
         Value base;
         duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_model_base_url", base);
+        if (!model.base_url.empty() || !StringValue::Get(base).empty())
+            RequireTextExternalAccess(context, "text_download_model");
         const auto error = DownloadTextModel(model, TextModelDir(model), StringValue::Get(base));
         if (!error.empty()) throw InvalidInputException("text_download_model: " + error);
     } catch (const std::filesystem::filesystem_error &e) {

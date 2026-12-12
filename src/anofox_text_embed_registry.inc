@@ -11,15 +11,4 @@ static const std::vector<TextModelMetadata> EMBED_MODELS = {
         {"MODEL_CARD.md", "0c0ec68a91eb0ea2614f8994569d35d316877df10fd56e40b4a923b8f4872687", 1466ULL},
         {"UPSTREAM_CARD.md", "0038de97aee16258cecbad7ffda4b4febd6953e747a00e0ddbc8e6ed241e9c1c", 497538ULL},
     }},
-    {"multilingual-e5-base", "embed", "d128750597153bb5987e10b1c3493a34e5a4502a", "e5-f32-v1", "", "MIT", {"en", "de", "multilingual"}, 1075, {}, true, {
-        {"f32.safetensors", "09a7365a30f1fa0b7273442e5595dcc0c3343a5be037d4eed4fc71ef8958af53", 1109857880ULL},
-        {"graph.onnx", "c642b26a1bcb6cb54ff03c4b39a88df4846f962dbb8212afd07cba161c7a8f2f", 195188ULL},
-        {"f32.map.json", "5eff866a048bc1fb5f1a87e7503e36a7ac28ace5bd1376289176a54851e45a59", 41168ULL},
-        {"tokenizer.json", "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626", 17082660ULL},
-        {"config.json", "9dab198f24c8c0879e481cf7822005d5ecbceedbacb390ffafa594e28d31bac4", 694ULL},
-        {"LICENSE", "904dc4d8749877f1dba1cda48200d2462dccbeb7c134d5e4ef6fa75e0198c8fe", 1104ULL},
-        {"NOTICE", "2d653c1598a1548b60a176e53c9c7a154299ccc4049627243563fee52d549876", 662ULL},
-        {"MODEL_CARD.md", "9e67b723093d687efecc1a403e9f9a63af47a5cab31a65eaf4eaf496a8692e2d", 372ULL},
-        {"UPSTREAM_CARD.md", "9d129cb0b912b55c7b5378f976a9c35ae4796c80466b659ad63930d8ca090fca", 179345ULL},
-    }},
 };

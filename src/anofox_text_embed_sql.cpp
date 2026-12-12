@@ -4,6 +4,14 @@
 #include "duckdb/execution/expression_executor.hpp"
 #include "duckdb/planner/expression/bound_function_expression.hpp"
 #include <mutex>
+// This shared header imports ArrayVector on both supported DuckDB lines. Avoid
+// __has_include picking up an unrelated system DuckDB header on 1.5.6.
+#include "duckdb/function/cast/variant/array_to_variant.hpp"
+#include <map>
+#include <tuple>
+#include <array>
+#include <algorithm>
+#include "anofox_trace.hpp"
 
 namespace duckdb {
 namespace anofox {
@@ -29,6 +37,7 @@ template <class FN>
 auto Defaults(FN &fn, int) -> decltype(fn.GetSignature().GetParameter(1).SetDefaultValue(Value("passage")), void()) {
 	fn.GetSignature().GetParameter(1).SetDefaultValue(Value("passage"));
 	fn.GetSignature().GetParameter(2).SetDefaultValue(Value(LogicalTypeId::VARCHAR));
+	fn.GetSignature().GetParameter(3).SetDefaultValue(Value::BOOLEAN(true));
 }
 template <class FN>
 void Defaults(FN &, long) {
@@ -41,24 +50,20 @@ template <class FN>
 bool HasDefaults(FN &, long) {
 	return false;
 }
-struct Loaded {
-	std::mutex mutex;
-	std::shared_ptr<Embedder> model;
-};
 struct EmbedBind : FunctionData {
 	std::string model;
 	Kind kind = Kind::Passage;
-	std::shared_ptr<Loaded> loaded = std::make_shared<Loaded>();
+	bool truncate = true;
 	unique_ptr<FunctionData> Copy() const override {
 		auto copy = make_uniq<EmbedBind>();
 		copy->model = model;
 		copy->kind = kind;
-		copy->loaded = loaded;
+		copy->truncate = truncate;
 		return std::move(copy);
 	}
 	bool Equals(const FunctionData &other) const override {
 		auto &o = other.Cast<EmbedBind>();
-		return model == o.model && kind == o.kind;
+		return model == o.model && kind == o.kind && truncate == o.truncate;
 	}
 };
 void SetEmbedModel(ClientContext &, SetScope, Value &value) {
@@ -70,30 +75,52 @@ void SetEmbedModel(ClientContext &, SetScope, Value &value) {
 		throw InvalidInputException(e.what());
 	}
 }
-std::string Constant(ClientContext &context, Expression &expression) {
+Value Constant(ClientContext &context, Expression &expression, const std::string &name, bool nullable = false) {
 	if (!expression.IsFoldable())
-		throw BinderException("text_embed: kind and model must be constant");
+		throw BinderException("text_embed: " + name + " must be constant");
 	auto value = ExpressionExecutor::EvaluateScalar(context, expression);
-	if (value.IsNull())
-		throw BinderException("text_embed: kind and model cannot be NULL");
-	return StringValue::Get(value);
+	if (!nullable && value.IsNull())
+		throw BinderException("text_embed: " + name + " cannot be NULL");
+	return value;
 }
 template <class FUNCTION>
-unique_ptr<FunctionData> BindImpl(ClientContext &context, FUNCTION &function, vector<unique_ptr<Expression>> &args) {
+unique_ptr<FunctionData> BindImpl(ClientContext &context, FUNCTION &function, vector<unique_ptr<Expression>> &args,
+                                  bool native_named_args) {
 	auto data = make_uniq<EmbedBind>();
 	Value setting;
 	duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_embed_model", setting);
 	data->model = StringValue::Get(setting);
-	if (args.size() > 2) {
-		if (!args[2]->IsFoldable())
-			throw BinderException("text_embed: model must be constant");
-		if (!ExpressionExecutor::EvaluateScalar(context, *args[2]).IsNull())
-			data->model = Constant(context, *args[2]);
+	std::array<int, 4> slots {{0, -1, -1, -1}};
+	for (size_t i = 1; i < args.size(); ++i) {
+		size_t slot = i;
+		// DuckDB 1.5 binds scalar named arguments by position. Recover their parsed aliases.
+		if (!native_named_args && !args[i]->GetAlias().empty()) {
+			const auto &alias = args[i]->GetAlias();
+			if (alias == "kind")
+				slot = 1;
+			else if (alias == "model")
+				slot = 2;
+			else if (alias == "truncate")
+				slot = 3;
+			else if (args[i]->IsFoldable())
+				throw BinderException("text_embed: unknown named argument '" + alias + "'");
+		}
+		if (slot >= slots.size() || slots[slot] >= 0)
+			throw BinderException("text_embed: duplicate or misplaced named argument");
+		slots[slot] = static_cast<int>(i);
+	}
+	if (slots[2] >= 0) {
+		auto value = Constant(context, *args[slots[2]], "model", true);
+		if (!value.IsNull())
+			data->model = StringValue::Get(value);
 	}
 	try {
 		const auto &spec = GetModelSpec(data->model);
-		if (args.size() > 1)
-			data->kind = ParseKind(Constant(context, *args[1]));
+		if (slots[1] >= 0)
+			data->kind = ParseKind(StringValue::Get(Constant(context, *args[slots[1]], "kind")));
+		if (slots[3] >= 0)
+			data->truncate =
+			    BooleanValue::Get(Constant(context, *args[slots[3]], "truncate").DefaultCastAs(LogicalTypeId::BOOLEAN));
 		ReturnType(function, LogicalType::ARRAY(LogicalTypeId::FLOAT, spec.dimension), 0);
 	} catch (const std::invalid_argument &e) {
 		throw BinderException(e.what());
@@ -103,102 +130,130 @@ unique_ptr<FunctionData> BindImpl(ClientContext &context, FUNCTION &function, ve
 struct Bind {
 	static unique_ptr<FunctionData> Call(ClientContext &context, ScalarFunction &fn,
 	                                     vector<unique_ptr<Expression>> &args) {
-		return BindImpl(context, fn, args);
+		return BindImpl(context, fn, args, false);
 	}
 	template <class INPUT>
 	static unique_ptr<FunctionData> Call(INPUT &input) {
-		return BindImpl(input.GetClientContext(), input.GetBoundFunction(), input.GetArguments());
+		return BindImpl(input.GetClientContext(), input.GetBoundFunction(), input.GetArguments(), true);
 	}
 };
+template <class FN>
+auto SetBind(FN &fn, int) -> decltype(fn.GetSignature(), void()) {
+	fn.SetBindCallback(&Bind::Call);
+}
+template <class FN>
+auto SetBind(FN &fn, long) -> decltype((void)fn.bind) {
+	fn.bind = &Bind::Call;
+}
+template <class FN>
+auto SetNulls(FN &fn, int) -> decltype(fn.SetNullHandling(FunctionNullHandling::SPECIAL_HANDLING), void()) {
+	fn.SetNullHandling(FunctionNullHandling::SPECIAL_HANDLING);
+}
+template <class FN>
+auto SetNulls(FN &fn, long) -> decltype(fn.null_handling = FunctionNullHandling::SPECIAL_HANDLING, void()) {
+	fn.null_handling = FunctionNullHandling::SPECIAL_HANDLING;
+}
 std::shared_ptr<Embedder> Load(ClientContext &context, const EmbedBind &data) {
-	std::lock_guard<std::mutex> lock(data.loaded->mutex);
-	if (data.loaded->model)
-		return data.loaded->model;
 	const auto *meta = FindTextModel(data.model);
 	if (!meta || meta->task != "embed")
-		throw InvalidInputException("text_embed: model is not registered");
-	const auto unavailable = TextRuntimeUnavailableReason();
-	if (!unavailable.empty())
-		throw InvalidInputException("text_embed: " + unavailable);
-	auto directory = TextModelDir(*meta);
-	bool verified = !directory.empty();
-	for (const auto &file : meta->files) {
-		if (!verified || !VerifyArtifact((directory / file.name).string(), file).empty()) {
-			verified = false;
-			break;
-		}
-	}
-	if (!verified) {
+		throw InvalidInputException("text_embed: unknown model '" + data.model +
+		                            "'. Available models: multilingual-e5-small");
+	return AcquireEmbedder(*meta, [&]() {
+		const auto unavailable = TextRuntimeUnavailableReason();
+		if (!unavailable.empty())
+			throw InvalidInputException("text_embed: " + unavailable);
+		auto directory = TextModelDir(*meta);
 		Value automatic, base;
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_auto_download", automatic);
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_model_base_url", base);
-		if (!BooleanValue::Get(automatic))
-			throw InvalidInputException("text_embed: missing or corrupt model; call text_download_model('" +
-			                            data.model + "')");
-		RequireTextExternalAccess(context, "text_embed model provisioning");
-		auto error = DownloadTextModel(*meta, directory, StringValue::Get(base));
-		if (!error.empty())
-			throw InvalidInputException("text_embed: " + error);
-	}
-	try {
-		data.loaded->model = std::make_shared<Embedder>(directory.string(), data.model);
-	} catch (const std::exception &e) {
-		throw InvalidInputException("text_embed: " + std::string(e.what()));
-	}
-	return data.loaded->model;
+		if (BooleanValue::Get(automatic)) {
+			// DownloadTextModel verifies each existing artifact once and checks mirror availability
+			// before requiring external access for any missing/corrupt artifact.
+			auto error = DownloadTextModel(*meta, directory, StringValue::Get(base));
+			if (!error.empty())
+				throw InvalidInputException("text_embed: " + error);
+		} else {
+			for (const auto &file : meta->files) {
+				TextInterruptScope::Check();
+				if (!VerifyArtifact((directory / file.name).string(), file).empty())
+					throw InvalidInputException("text_embed: " + TextModelProvisioningHint(*meta));
+			}
+		}
+		auto model = std::make_shared<Embedder>(directory.string(), data.model);
+		AnofoxTrace(AnofoxLogLevel::Info,
+		            "text_embed: process cache loaded " + meta->name + "@" + meta->revision + "/" + meta->format);
+		return model;
+	});
 }
 void Execute(DataChunk &args, ExpressionState &state, duckdb::Vector &result) {
 	auto &data = Data(state.expr.Cast<BoundFunctionExpression>(), 0)->Cast<EmbedBind>();
 	auto &context = state.GetContext();
 	TextInterruptScope scope(&context);
-	std::vector<std::optional<std::string>> texts;
-	bool any = false;
-	for (idx_t i = 0; i < args.size(); ++i) {
-		auto value = args.data[0].GetValue(i);
-		if (value.IsNull())
-			texts.emplace_back(std::nullopt);
-		else {
-			texts.emplace_back(StringValue::Get(value));
-			any = true;
+	try {
+		UnifiedVectorFormat input;
+		args.data[0].ToUnifiedFormat(args.size(), input);
+		const auto strings = UnifiedVectorFormat::GetData<string_t>(input);
+		std::vector<std::optional<std::string>> texts;
+		texts.reserve(args.size());
+		bool any = false;
+		for (idx_t row = 0; row < args.size(); ++row) {
+			const auto index = input.sel->get_index(row);
+			if (!input.validity.RowIsValid(index))
+				texts.emplace_back(std::nullopt);
+			else {
+				texts.emplace_back(strings[index].GetString());
+				any = true;
+			}
 		}
-	}
-	std::vector<std::optional<Vector>> embeddings(texts.size());
-	if (any)
-		embeddings = Load(context, data)->Embed(texts, data.kind);
-	for (idx_t i = 0; i < args.size(); ++i) {
-		if (!embeddings[i]) {
-			result.SetValue(i, Value(result.GetType()));
-			continue;
+		std::vector<std::optional<Vector>> embeddings(texts.size());
+		if (any)
+			embeddings = Load(context, data)->Embed(texts, data.kind, true, data.truncate);
+		result.SetVectorType(VectorType::FLAT_VECTOR);
+		auto &child = ArrayVector::GetEntry(result);
+		child.SetVectorType(VectorType::FLAT_VECTOR);
+		auto output = duckdb_compat::FlatData<float>(child);
+		const auto dimension = GetModelSpec(data.model).dimension;
+		for (idx_t row = 0; row < args.size(); ++row) {
+			FlatVector::SetNull(result, row, !embeddings[row]);
+			if (embeddings[row])
+				std::copy(embeddings[row]->begin(), embeddings[row]->end(), output + row * dimension);
 		}
-		vector<Value> values;
-		for (auto v : *embeddings[i])
-			values.push_back(Value::FLOAT(v));
-		result.SetValue(i, Value::ARRAY(LogicalTypeId::FLOAT, std::move(values)));
+	} catch (const duckdb::Exception &) {
+		throw;
+	} catch (const std::exception &e) {
+		std::string message = e.what();
+		for (const std::string prefix : {"text_embed: ", "unigram_tokenizer: ", "text: "}) {
+			if (message.rfind(prefix, 0) == 0)
+				message.erase(0, prefix.size());
+		}
+		throw InvalidInputException("text_embed: " + message);
 	}
 }
 } // namespace
 void RegisterEmbedOptions(ExtensionLoader &loader) {
 	auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
-	config.AddExtensionOption("anofox_tab_text_embed_model",
-	                          "Embedding model: multilingual-e5-small (384), multilingual-e5-base (768)",
+	config.AddExtensionOption("anofox_tab_text_embed_model", "Embedding model: multilingual-e5-small (384)",
 	                          LogicalTypeId::VARCHAR, Value("multilingual-e5-small"), SetEmbedModel);
 }
 void RegisterEmbedFunctions(ExtensionLoader &loader) {
 	ScalarFunctionSet functions("anofox_tab_text_embed");
-	for (size_t arity = 1; arity <= 3; ++arity) {
-		ScalarFunction fn("anofox_tab_text_embed", vector<LogicalType>(arity, LogicalTypeId::VARCHAR),
-		                  LogicalType::ARRAY(LogicalTypeId::FLOAT, 384), Execute);
-		if (arity < 3 && HasDefaults(fn, 0))
+	for (size_t arity = 1; arity <= 4; ++arity) {
+		vector<LogicalType> types(arity, LogicalTypeId::VARCHAR);
+		ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
+		if (arity == 4 && HasDefaults(probe, 0))
+			types[3] = LogicalTypeId::BOOLEAN;
+		ScalarFunction fn("anofox_tab_text_embed", types, LogicalType::ARRAY(LogicalTypeId::FLOAT, 384), Execute);
+		if (arity < 4 && HasDefaults(fn, 0))
 			continue;
-		fn.SetBindCallback(&Bind::Call);
-		fn.SetNullHandling(FunctionNullHandling::SPECIAL_HANDLING);
-		duckdb_compat::NameArguments(fn, {"text", "kind", "model"});
-		if (arity == 3)
+		SetBind(fn, 0);
+		SetNulls(fn, 0);
+		duckdb_compat::NameArguments(fn, {"text", "kind", "model", "truncate"});
+		if (arity == 4)
 			Defaults(fn, 0);
 		functions.AddFunction(fn);
 	}
 	FunctionDescription desc;
-	desc.parameter_names = {"text", "kind", "model"};
+	desc.parameter_names = {"text", "kind", "model", "truncate"};
 	desc.description = "L2-normalized local E5 embedding; query/passage prefix, mask mean, 512-token truncation. NULL "
 	                   "propagates; empty text is embedded.";
 	RegisterScalarFunctionSetWithAlias(loader, functions, "text_embed", {std::move(desc)});

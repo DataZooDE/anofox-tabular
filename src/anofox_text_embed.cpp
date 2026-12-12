@@ -6,6 +6,9 @@
 #include <stdexcept>
 #include <fstream>
 #include <map>
+#include <mutex>
+#include <tuple>
+#include "duckdb/common/string_util.hpp"
 
 namespace duckdb {
 namespace anofox {
@@ -42,9 +45,9 @@ void Check(const Batch &b) {
 }
 } // namespace
 Kind ParseKind(const std::string &kind) {
-	if (kind == "query")
+	if (StringUtil::Lower(kind) == "query")
 		return Kind::Query;
-	if (kind == "passage")
+	if (StringUtil::Lower(kind) == "passage")
 		return Kind::Passage;
 	throw std::invalid_argument("text_embed: kind must be 'query' or 'passage'");
 }
@@ -52,21 +55,36 @@ std::string Prefix(const std::string &text, Kind kind) {
 	Need(kind == Kind::Passage || kind == Kind::Query, "invalid kind");
 	return (kind == Kind::Query ? "query: " : "passage: ") + text;
 }
+std::string BoundedPrefix(const std::string &text, Kind kind, bool truncate, bool &truncated) {
+	const auto prefix = Prefix("", kind);
+	size_t bytes = std::min(text.size(), MAX_INPUT_BYTES - prefix.size());
+	truncated = bytes < text.size();
+	Need(truncate || !truncated, "input exceeds byte limit with truncate=false");
+	// Move back from a continuation byte so the retained prefix ends before its code point.
+	if (truncated)
+		while (bytes && (static_cast<unsigned char>(text[bytes]) & 0xC0) == 0x80)
+			--bytes;
+	return prefix + text.substr(0, bytes);
+}
 std::optional<std::vector<int64_t>> Tokenize(const UnigramTokenizer &tokenizer, const std::optional<std::string> &text,
-                                             Kind kind, bool truncate, int64_t vocabulary_rows) {
+                                             Kind kind, bool truncate, int64_t vocabulary_rows, bool *truncated) {
 	Need(kind == Kind::Passage || kind == Kind::Query, "invalid kind");
 	if (!text)
 		return std::nullopt;
 	Need(tokenizer.IsLoaded(), "tokenizer is not loaded");
 	Need(tokenizer.MaxTokenId() < vocabulary_rows, "tokenizer exceeds embedding vocabulary");
 	// One sentinel token beyond the budget detects truncation without retaining an unbounded token list.
-	auto tokens = tokenizer.Encode(Prefix(*text, kind), MAX_TOKENS + 1);
+	bool was_truncated = false;
+	auto bounded = BoundedPrefix(*text, kind, truncate, was_truncated);
+	auto tokens = tokenizer.Encode(bounded, MAX_TOKENS + 1);
 	if (tokens.ids.size() > MAX_TOKENS) {
 		Need(truncate, "input exceeds 512 tokens with truncate=false");
-		AnofoxTrace(AnofoxLogLevel::Debug, "text_embed: truncating prefixed input to 512 tokens");
+		was_truncated = true;
 		tokens.ids.resize(MAX_TOKENS);
 		tokens.ids.back() = tokenizer.SequenceEndTokenId();
 	}
+	if (truncated)
+		*truncated = was_truncated;
 	return tokens.ids;
 }
 Batch Layout(const std::vector<std::optional<std::vector<int64_t>>> &rows, int64_t pad_id) {
@@ -105,7 +123,7 @@ Batch Row(const Batch &batch, size_t row) {
 }
 std::vector<Vector> MeanPool(const std::vector<float> &hidden, const Batch &batch, size_t dimension) {
 	Check(batch);
-	Need(dimension == 384 || dimension == 768, "unsupported embedding dimension");
+	Need(dimension == DIMENSION, "unsupported embedding dimension");
 	Need(batch.input_ids.size() <= std::numeric_limits<size_t>::max() / dimension, "hidden shape overflow");
 	Need(hidden.size() == batch.input_ids.size() * dimension, "hidden tensor must match [B,T,model_dimension]");
 	std::vector<Vector> out(batch.rows, Vector(dimension));
@@ -153,12 +171,9 @@ std::vector<std::optional<Vector>> Restore(const Batch &batch, const std::vector
 }
 const ModelSpec &GetModelSpec(const std::string &name) {
 	static const ModelSpec small {"multilingual-e5-small", 384, 250037, "614241f622f53c4eeff9890bdc4f31cfecc418b3"};
-	static const ModelSpec base {"multilingual-e5-base", 768, 250002, "d128750597153bb5987e10b1c3493a34e5a4502a"};
 	if (name == small.name)
 		return small;
-	if (name == base.name)
-		return base;
-	throw std::invalid_argument("text_embed: unknown embed model '" + name + "'");
+	throw std::invalid_argument("text_embed: unknown model '" + name + "'. Available models: multilingual-e5-small");
 }
 size_t BucketLength(size_t length) {
 	Need(length > 0 && length <= MAX_TOKENS, "invalid token count");
@@ -203,6 +218,27 @@ std::string ReadResource(const std::string &path) {
 	return std::string(std::istreambuf_iterator<char>(in), {});
 }
 } // namespace
+std::shared_ptr<Embedder> AcquireEmbedder(const TextModelMetadata &metadata,
+                                          const std::function<std::shared_ptr<Embedder>()> &loader) {
+	struct Entry {
+		std::mutex mutex;
+		std::shared_ptr<Embedder> model;
+	};
+	static std::mutex mutex;
+	static std::map<std::tuple<std::string, std::string, std::string>, std::shared_ptr<Entry>> entries;
+	std::shared_ptr<Entry> entry;
+	{
+		auto guard = LockInterruptibly(mutex);
+		auto &slot = entries[{metadata.name, metadata.revision, metadata.format}];
+		if (!slot)
+			slot = std::make_shared<Entry>();
+		entry = slot;
+	}
+	auto guard = LockInterruptibly(entry->mutex);
+	if (!entry->model)
+		entry->model = loader();
+	return entry->model;
+}
 Embedder::Embedder(const std::string &directory, const std::string &model, const std::string &format)
     : spec_(GetModelSpec(model)) {
 	Need(format == "f32" || format == "q8", "unknown weight format");
@@ -210,17 +246,23 @@ Embedder::Embedder(const std::string &directory, const std::string &model, const
 	Need(tokenizer_.MaxTokenId() < spec_.vocabulary_rows, "tokenizer exceeds model vocabulary");
 	auto graph = ReadResource(directory + "/graph.onnx"),
 	     mapping = ReadResource(directory + "/" + format + ".map.json");
-	TextModelResources resources {graph.data(), graph.size(), mapping.data(), mapping.size(), "anofox-ner-weights-v2",
-	                              512,          false,        false};
+	TextModelResources resources {
+	    graph.data(), graph.size(), mapping.data(), mapping.size(), "anofox-ner-weights-v2", 512, false, true};
 	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format + ".safetensors", resources);
 }
 std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::optional<std::string>> &texts, Kind kind,
-                                                   bool bucketed) {
+                                                   bool bucketed, bool truncate) {
 	std::vector<std::optional<std::vector<int64_t>>> tokens;
+	size_t truncated_rows = 0;
 	for (const auto &text : texts) {
 		TextInterruptScope::Check();
-		tokens.push_back(Tokenize(tokenizer_, text, kind, true, spec_.vocabulary_rows));
+		bool truncated = false;
+		tokens.push_back(Tokenize(tokenizer_, text, kind, truncate, spec_.vocabulary_rows, &truncated));
+		truncated_rows += truncated;
 	}
+	if (truncated_rows)
+		AnofoxTrace(AnofoxLogLevel::Info, "text_embed: truncated " + std::to_string(truncated_rows) +
+		                                      " row(s) in chunk to byte/token limits");
 	std::vector<Batch> batches;
 	if (bucketed)
 		batches = Buckets(tokens, tokenizer_.PaddingTokenId());
