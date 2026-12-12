@@ -6,8 +6,15 @@ using namespace duckdb::anofox;
 
 TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
     const auto &models = GetTextModels();
-    REQUIRE(models.size() == 3);
+    REQUIRE(models.size() == 4);
+    const auto *match=FindTextModel("bge-reranker-large");
+    REQUIRE(match);
+    CHECK(match->task == "match");
+    CHECK(match->revision == "55611d7bca2a7133960a6d3b71e083071bbfc312");
+    CHECK(match->format == "fp32-v1");
+    CHECK(TextModelNames("match") == "bge-reranker-large");
     for (const auto &model : models) {
+        if(model.task != "ner") continue;
         CAPTURE(model.name);
         REQUIRE(model.task == "ner");
         REQUIRE(model.revision == "bb5d15af973cc2870c71599b4ef86c03543bb6af");
@@ -230,6 +237,12 @@ TEST_CASE("test/cpp/text_review_repair", "[text-runtime][text-review]") {
     {std::ofstream f(dest/"payload"); f<<"bad";}
     REQUIRE(DownloadTextModel(model,dest,"file://"+mirror.string()).empty());
     REQUIRE(VerifyArtifact((dest/"payload").string(),model.files.front()).empty());
+    // Locally staged task artifacts have no published mirror yet. A fully
+    // verified cache needs no URL; a missing file must report the absent mirror.
+    model.base_url.clear();
+    REQUIRE(DownloadTextModel(model,dest,"").empty());
+    REQUIRE(DownloadTextModel(model,std::filesystem::path(root)/"missing","").find("No published artifact base") != std::string::npos);
+
     {std::ofstream f(mirror/model.name/"payload"); f << std::string(4096, 'x');}
     REQUIRE(DownloadToFileAtomic("file://"+(mirror/model.name/"payload").string(), (dest/"oversized").string(),
                                 model.files.front()).find("maximum download size") != std::string::npos);

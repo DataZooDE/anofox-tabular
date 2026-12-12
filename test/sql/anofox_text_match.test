@@ -1,0 +1,56 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query I
+SELECT count(*) FROM text_model_status() WHERE task='match' AND model='bge-reranker-large';
+----
+1
+
+query T
+SELECT current_setting('anofox_tab_text_match_model');
+----
+bge-reranker-large
+
+statement ok
+SET anofox_tab_text_auto_download=false
+
+query II
+SELECT text_match_score(NULL, 'candidate') IS NULL, anofox_tab_text_match_score('record', NULL) IS NULL;
+----
+true	true
+
+statement error
+SELECT text_match_score('a','b','unknown');
+----
+text_match_score: unknown match model
+
+statement error
+SELECT text_match_score('a','b','bert-multi');
+----
+text_match_score: unknown match model
+
+statement error
+SELECT text_match_score('a','b',NULL);
+----
+text_match_score: model cannot be NULL
+
+statement error
+SELECT text_match_score('a','b',x) FROM (VALUES ('bge-reranker-large'), ('other')) t(x);
+----
+text_match_score: model must be constant
+
+statement error
+SET anofox_tab_text_match_model='mmarco';
+----
+text_match_score: unknown match model
+
+# Model I/O must not be evaluated by constant folding or EXPLAIN.
+query I
+SELECT bool_and(has_side_effects) FROM duckdb_functions() WHERE function_name='text_match_score';
+----
+true
+
+statement ok
+EXPLAIN SELECT text_match_score('record','candidate');
