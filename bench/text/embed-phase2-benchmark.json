@@ -1,0 +1,13 @@
+{
+  "indicative": true,
+  "load_before": [
+    34.40771484375,
+    31.44189453125,
+    23.06591796875
+  ],
+  "model": "multilingual-e5-small",
+  "runs": [],
+  "skip_reason": "Host not quiet: another unittest process consumes about 15 CPU cores; concurrent builds were also observed during validation.",
+  "status": "skipped",
+  "workload": "64 synthetic EN/DE material texts; 2 warmups + 3 measured repetitions; includes tokenizer and pooling"
+}

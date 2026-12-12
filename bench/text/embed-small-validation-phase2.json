@@ -1,0 +1,265 @@
+{
+  "metrics": {
+    "f32": {
+      "gleif": {
+        "all": {
+          "auc": 0.7088068181818182,
+          "negative": 88,
+          "positive": 88
+        },
+        "other_alias": {
+          "auc": 0.8875,
+          "negative": 88,
+          "positive": 10
+        },
+        "rename": {
+          "auc": 0.6858974358974359,
+          "negative": 88,
+          "positive": 78
+        }
+      },
+      "materials": {
+        "DE": {
+          "n": 160,
+          "recall_at_1": 0.38125,
+          "recall_at_10": 0.6625,
+          "recall_at_50": 1.0
+        },
+        "DE_to_EN": {
+          "n": 50,
+          "recall_at_1": 0.14,
+          "recall_at_10": 0.3,
+          "recall_at_50": 1.0
+        },
+        "EN": {
+          "n": 119,
+          "recall_at_1": 0.4957983193277311,
+          "recall_at_10": 0.7815126050420168,
+          "recall_at_50": 1.0
+        },
+        "EN_to_DE": {
+          "n": 30,
+          "recall_at_1": 0.0,
+          "recall_at_10": 0.13333333333333333,
+          "recall_at_50": 1.0
+        },
+        "all": {
+          "n": 279,
+          "recall_at_1": 0.43010752688172044,
+          "recall_at_10": 0.7132616487455197,
+          "recall_at_50": 1.0
+        },
+        "cross_language": {
+          "n": 80,
+          "recall_at_1": 0.0875,
+          "recall_at_10": 0.2375,
+          "recall_at_50": 1.0
+        },
+        "excluded_no_match": 30
+      },
+      "minimum_cosine": 1,
+      "records": 1361,
+      "vendors": {
+        "DE": {
+          "n": 113,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        },
+        "EN": {
+          "n": 14,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        },
+        "all": {
+          "n": 143,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        },
+        "other": {
+          "n": 16,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        }
+      }
+    },
+    "q8": {
+      "gleif": {
+        "all": {
+          "auc": 0.7091942148760331,
+          "negative": 88,
+          "positive": 88
+        },
+        "other_alias": {
+          "auc": 0.8875,
+          "negative": 88,
+          "positive": 10
+        },
+        "rename": {
+          "auc": 0.6863344988344988,
+          "negative": 88,
+          "positive": 78
+        }
+      },
+      "materials": {
+        "DE": {
+          "n": 160,
+          "recall_at_1": 0.38125,
+          "recall_at_10": 0.6625,
+          "recall_at_50": 1.0
+        },
+        "DE_to_EN": {
+          "n": 50,
+          "recall_at_1": 0.14,
+          "recall_at_10": 0.3,
+          "recall_at_50": 1.0
+        },
+        "EN": {
+          "n": 119,
+          "recall_at_1": 0.4957983193277311,
+          "recall_at_10": 0.7815126050420168,
+          "recall_at_50": 1.0
+        },
+        "EN_to_DE": {
+          "n": 30,
+          "recall_at_1": 0.0,
+          "recall_at_10": 0.13333333333333333,
+          "recall_at_50": 1.0
+        },
+        "all": {
+          "n": 279,
+          "recall_at_1": 0.43010752688172044,
+          "recall_at_10": 0.7132616487455197,
+          "recall_at_50": 1.0
+        },
+        "cross_language": {
+          "n": 80,
+          "recall_at_1": 0.0875,
+          "recall_at_10": 0.2375,
+          "recall_at_50": 1.0
+        },
+        "excluded_no_match": 30
+      },
+      "minimum_cosine": 0.999997135912,
+      "records": 1361,
+      "vendors": {
+        "DE": {
+          "n": 113,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        },
+        "EN": {
+          "n": 14,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        },
+        "all": {
+          "n": 143,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        },
+        "other": {
+          "n": 16,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        }
+      }
+    },
+    "st": {
+      "gleif": {
+        "all": {
+          "auc": 0.7088068181818182,
+          "negative": 88,
+          "positive": 88
+        },
+        "other_alias": {
+          "auc": 0.8875,
+          "negative": 88,
+          "positive": 10
+        },
+        "rename": {
+          "auc": 0.6858974358974359,
+          "negative": 88,
+          "positive": 78
+        }
+      },
+      "materials": {
+        "DE": {
+          "n": 160,
+          "recall_at_1": 0.38125,
+          "recall_at_10": 0.6625,
+          "recall_at_50": 1.0
+        },
+        "DE_to_EN": {
+          "n": 50,
+          "recall_at_1": 0.14,
+          "recall_at_10": 0.3,
+          "recall_at_50": 1.0
+        },
+        "EN": {
+          "n": 119,
+          "recall_at_1": 0.4957983193277311,
+          "recall_at_10": 0.7815126050420168,
+          "recall_at_50": 1.0
+        },
+        "EN_to_DE": {
+          "n": 30,
+          "recall_at_1": 0.0,
+          "recall_at_10": 0.13333333333333333,
+          "recall_at_50": 1.0
+        },
+        "all": {
+          "n": 279,
+          "recall_at_1": 0.43010752688172044,
+          "recall_at_10": 0.7132616487455197,
+          "recall_at_50": 1.0
+        },
+        "cross_language": {
+          "n": 80,
+          "recall_at_1": 0.0875,
+          "recall_at_10": 0.2375,
+          "recall_at_50": 1.0
+        },
+        "excluded_no_match": 30
+      },
+      "minimum_cosine": 1.0,
+      "records": 1361,
+      "vendors": {
+        "DE": {
+          "n": 113,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        },
+        "EN": {
+          "n": 14,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        },
+        "all": {
+          "n": 143,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        },
+        "other": {
+          "n": 16,
+          "recall_at_1": 1.0,
+          "recall_at_10": 1.0,
+          "recall_at_50": 1.0
+        }
+      }
+    }
+  },
+  "model": "multilingual-e5-small",
+  "reference_sha256": "d7e73bb422464255513d1f048a8f5af5f86152b730f8c8bfdd89a2799d35c179",
+  "split": "validation"
+}

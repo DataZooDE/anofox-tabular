@@ -1,0 +1,230 @@
+{
+  "f32": {
+    "gleif": {
+      "all": {
+        "auc": 0.6985927326191976,
+        "negative": 69,
+        "positive": 69
+      },
+      "other_alias": {
+        "auc": 0.7224080267558528,
+        "negative": 69,
+        "positive": 13
+      },
+      "rename": {
+        "auc": 0.693064182194617,
+        "negative": 69,
+        "positive": 56
+      }
+    },
+    "materials": {
+      "DE": {
+        "n": 120,
+        "recall_at_1": 0.425,
+        "recall_at_10": 0.7166666666666667
+      },
+      "DE_to_EN": {
+        "n": 41,
+        "recall_at_1": 0.0975609756097561,
+        "recall_at_10": 0.2926829268292683
+      },
+      "EN": {
+        "n": 141,
+        "recall_at_1": 0.6453900709219859,
+        "recall_at_10": 0.8226950354609929
+      },
+      "EN_to_DE": {
+        "n": 41,
+        "recall_at_1": 0.1951219512195122,
+        "recall_at_10": 0.4146341463414634
+      },
+      "all": {
+        "n": 261,
+        "recall_at_1": 0.5440613026819924,
+        "recall_at_10": 0.7739463601532567
+      },
+      "cross_language": {
+        "n": 82,
+        "recall_at_1": 0.14634146341463414,
+        "recall_at_10": 0.35365853658536583
+      },
+      "excluded_no_match": 30
+    },
+    "minimum_cosine": 1,
+    "records": 1280,
+    "vendors": {
+      "DE": {
+        "n": 95,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      },
+      "EN": {
+        "n": 19,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      },
+      "all": {
+        "n": 143,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      },
+      "other": {
+        "n": 29,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      }
+    }
+  },
+  "hf": {
+    "gleif": {
+      "all": {
+        "auc": 0.6985927326191976,
+        "negative": 69,
+        "positive": 69
+      },
+      "other_alias": {
+        "auc": 0.7224080267558528,
+        "negative": 69,
+        "positive": 13
+      },
+      "rename": {
+        "auc": 0.693064182194617,
+        "negative": 69,
+        "positive": 56
+      }
+    },
+    "materials": {
+      "DE": {
+        "n": 120,
+        "recall_at_1": 0.425,
+        "recall_at_10": 0.7166666666666667
+      },
+      "DE_to_EN": {
+        "n": 41,
+        "recall_at_1": 0.0975609756097561,
+        "recall_at_10": 0.2926829268292683
+      },
+      "EN": {
+        "n": 141,
+        "recall_at_1": 0.6453900709219859,
+        "recall_at_10": 0.8226950354609929
+      },
+      "EN_to_DE": {
+        "n": 41,
+        "recall_at_1": 0.1951219512195122,
+        "recall_at_10": 0.4146341463414634
+      },
+      "all": {
+        "n": 261,
+        "recall_at_1": 0.5440613026819924,
+        "recall_at_10": 0.7739463601532567
+      },
+      "cross_language": {
+        "n": 82,
+        "recall_at_1": 0.14634146341463414,
+        "recall_at_10": 0.35365853658536583
+      },
+      "excluded_no_match": 30
+    },
+    "minimum_cosine": 1.0,
+    "records": 1280,
+    "vendors": {
+      "DE": {
+        "n": 95,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      },
+      "EN": {
+        "n": 19,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      },
+      "all": {
+        "n": 143,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      },
+      "other": {
+        "n": 29,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      }
+    }
+  },
+  "q8": {
+    "gleif": {
+      "all": {
+        "auc": 0.6988027725267801,
+        "negative": 69,
+        "positive": 69
+      },
+      "other_alias": {
+        "auc": 0.7235228539576366,
+        "negative": 69,
+        "positive": 13
+      },
+      "rename": {
+        "auc": 0.693064182194617,
+        "negative": 69,
+        "positive": 56
+      }
+    },
+    "materials": {
+      "DE": {
+        "n": 120,
+        "recall_at_1": 0.425,
+        "recall_at_10": 0.7166666666666667
+      },
+      "DE_to_EN": {
+        "n": 41,
+        "recall_at_1": 0.0975609756097561,
+        "recall_at_10": 0.2926829268292683
+      },
+      "EN": {
+        "n": 141,
+        "recall_at_1": 0.6453900709219859,
+        "recall_at_10": 0.8226950354609929
+      },
+      "EN_to_DE": {
+        "n": 41,
+        "recall_at_1": 0.1951219512195122,
+        "recall_at_10": 0.4146341463414634
+      },
+      "all": {
+        "n": 261,
+        "recall_at_1": 0.5440613026819924,
+        "recall_at_10": 0.7739463601532567
+      },
+      "cross_language": {
+        "n": 82,
+        "recall_at_1": 0.14634146341463414,
+        "recall_at_10": 0.35365853658536583
+      },
+      "excluded_no_match": 30
+    },
+    "minimum_cosine": 0.999997447,
+    "records": 1280,
+    "vendors": {
+      "DE": {
+        "n": 95,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      },
+      "EN": {
+        "n": 19,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      },
+      "all": {
+        "n": 143,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      },
+      "other": {
+        "n": 29,
+        "recall_at_1": 1.0,
+        "recall_at_10": 1.0
+      }
+    }
+  }
+}

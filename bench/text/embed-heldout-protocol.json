@@ -1,0 +1,75 @@
+{
+  "artifacts_sha256": "f830ead2cd12f06c82933d2cb5c95191a556b27edf7a114e48e1fc98bbc143d5",
+  "completed": true,
+  "frozen_text_embed_gates": {
+    "catalogue": "one row per key; canonical_en | canonical_de, NULL parts skipped",
+    "data_sha256": {
+      "gleif_de_pairs.csv": "90a38b33272549e886d2a69fb87cca2d7c0f4556ebb88f152d35447f0c310b94",
+      "materials_catalogue.csv": "fb6f40244ef24dcddaab2247d6ae9074443ea2705648aa4c95c46bd486905722",
+      "materials_messy.csv": "b8ad5808223566632df9f53318d8649b8a21d4b576c80321cafcaf62c6fd534a",
+      "vendors.csv": "e871e63b352b39fe9b8bb2e33f8ee424e9127dff557bcc0ac03691b61f48d9d1",
+      "vendors_truth.csv": "c9b8772d91337b92be30feff33ef3e270275bf938dd6d74a5e935d5e8fa9cd51"
+    },
+    "derivation": "floor(100*(validation_HF_metric - 0.02))/100, lower bound 0; all nonempty cohorts",
+    "floors": {
+      "gleif.all.auc": 0.68,
+      "gleif.other_alias.auc": 0.86,
+      "gleif.rename.auc": 0.66,
+      "materials.DE.recall_at_1": 0.36,
+      "materials.DE.recall_at_10": 0.64,
+      "materials.DE_to_EN.recall_at_1": 0.12,
+      "materials.DE_to_EN.recall_at_10": 0.28,
+      "materials.EN.recall_at_1": 0.47,
+      "materials.EN.recall_at_10": 0.76,
+      "materials.EN_to_DE.recall_at_1": 0,
+      "materials.EN_to_DE.recall_at_10": 0.11,
+      "materials.all.recall_at_1": 0.41,
+      "materials.all.recall_at_10": 0.69,
+      "materials.cross_language.recall_at_1": 0.06,
+      "materials.cross_language.recall_at_10": 0.21,
+      "vendors.DE.recall_at_1": 0.98,
+      "vendors.DE.recall_at_10": 0.98,
+      "vendors.EN.recall_at_1": 0.98,
+      "vendors.EN.recall_at_10": 0.98,
+      "vendors.all.recall_at_1": 0.98,
+      "vendors.all.recall_at_10": 0.98,
+      "vendors.other.recall_at_1": 0.98,
+      "vendors.other.recall_at_10": 0.98
+    },
+    "fp32_cosine_min": 0.999,
+    "gleif": "passage both sides; all negatives reused for rename/other_alias strata; language und",
+    "no_match": "excluded from retrieval denominator; no acceptance threshold in phase 1",
+    "protocol_version": 1,
+    "q6_status": "unsupported width 384; q8 vocabulary-only fallback",
+    "q8_cosine_min": 0.995,
+    "q8_recall_at_10_max_drop": 0.005,
+    "validation_sha256": "1ab17f20761a00757fb65b49b3da563a8e16b6c17bb6f11f8b90add7b109a5f8",
+    "vendor_block": "country",
+    "vendor_features": [
+      "name",
+      "street",
+      "house_no",
+      "postal_code",
+      "city"
+    ],
+    "vendor_recall": "any other record with same entity; duplicate-bearing queries only"
+  },
+  "gates_sha256": "b52a6a7ee8b59f9c069184ee1145d06cedd48ce9ff3f48428bc39bf1f7754de1",
+  "predictions": {
+    "heldout-f32": "074b77ce786ab5dfa87d520a9db1fb8e49a68c86d7612bf2d87c9cf3753163ea",
+    "heldout-hf": "1786b236cafc206b506925ba337a5f436c39fbf22cd15eb12656e1fa8dcfe555",
+    "heldout-q8": "6873ddb88b276857002dfc3ce2dce7e6f538686d6cc156164af361e773023c9f",
+    "validation-f32": "c889dfe5c0c993cac350e5af04155148b0a40d01a3e9beceebf73b1995dccccc",
+    "validation-hf": "8e8c7ec7a2439246989d38acf736bb6de87fd7811cbcf89942813daabfcaa904",
+    "validation-q8": "a0ecf67c12b7ca3222ecf95de1a10104aa19ba2aeaba64aa00080b1c97141e7a"
+  },
+  "runner_sha256": "645b517ee6b7fd4232b8b98bf8d4ac496f93a2abd434a27f992213aae064f7b7",
+  "source_sha256": "490b2304ea387951de1f6bb43d1407818dad82cd1110f754256997848b85d3cc",
+  "tool_sha256": {
+    "download.py": "e5964cbb373b1783f7e48c3981d10151b71e25cf5942cbc605c99c9ad1f1f031",
+    "e5_common.py": "d9c61e056c51bd933e8d4e1f7d87099154f68db055b55b7b8673450339ef45cf",
+    "evaluate.py": "490b2304ea387951de1f6bb43d1407818dad82cd1110f754256997848b85d3cc",
+    "export.py": "96d505a5635c12c0782894801a8e8fd656044972c034ff2dbfa0d2e56207c14b",
+    "reference.py": "d425d24fa7a931978c775bcdcce8a7616a9d03904bb2c5f4a0daa31fa4b69f83"
+  }
+}
