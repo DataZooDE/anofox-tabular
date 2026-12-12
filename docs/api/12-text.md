@@ -18,10 +18,12 @@ Returns every registered model, including the three existing NER models.
 | `size_mb` | `DOUBLE` | Sum of registered artifact bytes divided by 1024², including missing files |
 | `languages` | `VARCHAR[]` | Model languages |
 | `backend` | `VARCHAR` | `ggml` |
-| `active` | `BOOLEAN` | Selected model for its task; does not imply weights are loaded |
+| `active` | `BOOLEAN` | Selected model in the caller's context for its task; does not imply weights are loaded |
 
-`ready` means all registered artifacts verify on disk. Missing or corrupt artifacts
-report `not_downloaded`; inspecting status never downloads or removes files. A platform
+`ready` means every registered artifact exists with its exact registry size. Status
+checks do not hash file contents: same-size corruption can still report `ready`.
+Full SHA-256 verification happens when loading or downloading a model. Missing files
+or size mismatches report `not_downloaded`; inspecting status never downloads or removes files. A platform
 without the backend reports `not_available`. Status inspection does not load model weights.
 
 ```sql
@@ -39,11 +41,17 @@ NER still reports `NOT_LOADED` until the first inference.
 Canonical name: `anofox_tab_text_download_model`. Table function:
 `text_download_model(model VARCHAR)` returns `model VARCHAR, task VARCHAR, path VARCHAR,
 size_mb DOUBLE, status VARCHAR`. The model argument is constant and resolved at bind time.
-The mirror setting is also captured at bind time.
+The mirror and access settings are read from the caller at execution time; the model
+ID and artifact revision remain fixed at bind time.
 
 The call downloads and verifies one model even when `anofox_tab_text_auto_download` is
-false. Existing valid files are verified and reused. A corrupt file is removed and the
-call fails; call again to download a verified replacement. Success returns `ready`.
+false. Existing valid files are verified and reused. A corrupt file is replaced within the same call. The temporary file is flushed and
+synced before atomic publication; unsuccessful transfers clean it up. Success returns `ready`.
+Both explicit and automatic transfers require `enable_external_access=true`, including
+`file://` mirrors. A denial raises `PermissionException` naming that setting; already
+cached verified models can load with external access disabled. Transfers allow only
+`https://` and `file://`, follow at most five redirects (HTTPS only), and cap each
+transfer at 1.2 times its registered size. Query interruption cancels transfers.
 The path and size use the same definitions as `text_model_status()`.
 
 ```sql
@@ -66,3 +74,19 @@ auto-download and cache-size names are deprecated aliases with synchronized valu
 
 Embedding, matching and extraction functions are supplied by their respective task modules;
 this runtime page does not introduce those functions.
+
+## Runtime adapter contract
+
+The process cache shares successfully loaded models by model ID and artifact revision.
+Each connection selects its own model and keeps its own NER failure state and typed
+result cache. Changing a model selection takes effect on the next statement and can
+reuse an already-loaded model. Settings retain DuckDB SESSION/GLOBAL scope, including
+synchronized deprecated aliases; concurrent GLOBAL alias writes are serialized through
+statement completion.
+
+The executor budget is fixed when the shared model first loads, using that caller's
+`threads` capped by physical cores. Later callers reuse that budget; changing `threads`
+does not rebuild the pool. Independent model revisions have independent pools.
+The batch API accepts optional segment IDs with the same flattened shape as token IDs;
+IDs are copied before queueing and retained through coalescing. NER supplies zero
+segment IDs; paired-text adapters can supply nonzero second-sequence IDs.

@@ -268,7 +268,6 @@ assistants; for in-repo work load them with `claude --plugin-dir ./plugins/anofo
 | `anofox-tabular-anomaly` | Isolation Forest, DBSCAN, OutlierTree | `plugins/anofox-tabular/skills/anofox-tabular-anomaly/SKILL.md` |
 | `anofox-tabular-pii` | PII detection, masking, table scans, NER | `plugins/anofox-tabular/skills/anofox-tabular-pii/SKILL.md` |
 | `anofox-tabular-text` | Model status, downloads and shared settings | `plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md` |
-| `anofox-tabular-text` | Model status, downloads and shared settings | `plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md` |
 | `anofox-tabular-master-data` | Email, phone, VAT, postal, money | `plugins/anofox-tabular/skills/anofox-tabular-master-data/SKILL.md` |
 | `anofox-tabular-diff` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` | `plugins/anofox-tabular/skills/anofox-tabular-diff/SKILL.md` |
 | `anofox-tabular-profiling` | `profile_table`, `profile_summary`, `profile_correlations` | `plugins/anofox-tabular/skills/anofox-tabular-profiling/SKILL.md` |

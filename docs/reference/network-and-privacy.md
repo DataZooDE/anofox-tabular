@@ -17,7 +17,7 @@ configured with a hosted decide model.
 
 | Feature | What it fetches or sends | When | Opt out |
 |---------|--------------------------|------|---------|
-| PII name, organization and location detection (NER) | The NER model chosen with `anofox_ner_model` (178 MB for the default `bert-multi`, 135 MB for `distilbert-multi`, 66 MB for `distilbert-en`), from Hugging Face, into `~/.duckdb/extensions/anofox/ner/<model>/` | First NER-based detection, e.g. the first `pii_detect` call on text, when the model is not on disk | `SET anofox_ner_auto_download = false`: NER detection is skipped (status `NOT_DOWNLOADED`), the pattern recognizers keep working |
+| PII name, organization and location detection (NER) | The NER model chosen with `anofox_tab_text_ner_model` (178 MB for the default `bert-multi`, 135 MB for `distilbert-multi`, 66 MB for `distilbert-en`), from Hugging Face, into `~/.duckdb/extensions/anofox/ner/<model>/` | First NER-based detection, e.g. the first `pii_detect` call on text, when the model is not on disk | `SET anofox_tab_text_auto_download = false`: NER detection is skipped (status `NOT_DOWNLOADED`), the pattern recognizers keep working |
 | Postal address data | libpostal data, about 500 MB, from `public-read-libpostal-data.s3.amazonaws.com`, into `anofox_tab_postal_data_path` (default `~/.duckdb/extensions/libpostal`) | `postal_load_data()`, or the first `postal_parse_address` / `postal_expand_address` call when the data is missing | `SET anofox_tab_postal_auto_download = false`: a postal call raises an error instead of downloading; only `postal_load_data()` downloads |
 | Email modes `dns` and `smtp` | DNS MX query for the domain; for `smtp` also a TCP connection to the mail host (port 25 by default) | `email_validate` / `email_is_valid` with mode `dns` or `smtp` | Use mode `regex`, the default |
 | Semantic profiling (`profile_semantic_types`) | Sampled distinct values, the fixed question and labels, only with a hosted decide model and `allow_remote := true` | Unresolved VARCHAR samples; never during binding | Keep `allow_remote := false` (default); `use_decide := false` runs only local validators |
@@ -36,7 +36,7 @@ while queries execute; full enforcement needs an atomic local-only or pinned-mod
 To run without any network access, set these before you use the PII or email functions:
 
 ```sql
-SET anofox_ner_auto_download = false;
+SET anofox_tab_text_auto_download = false;
 SET anofox_tab_postal_auto_download = false;
 SET anofox_telemetry_enabled = false;
 SET anofox_tab_email_default_validation = 'regex';
@@ -62,7 +62,7 @@ With NER off, the pattern-based PII types (email, phone, IBAN, credit card, SSN 
 work as before:
 
 ```sql
-SET anofox_ner_auto_download = false;
+SET anofox_tab_text_auto_download = false;
 SELECT pii_mask('Mail jane@example.com, IBAN DE89370400440532013000') AS masked;
 ```
 
@@ -82,12 +82,25 @@ The model is only used for the NER-based PII types: `NAME`, `ORGANIZATION`, `LOC
 [`anofox_ner_status()`](../api/06-pii.md#anofox_ner_status).
 
 NER runs on the bundled ggml CPU backend, including Linux x64, macOS arm64 and Windows x64.
-The model source is configurable with `anofox_ner_model_base_url`, including `file://` mirrors.
-Three verified files are cached under `~/.duckdb/extensions/anofox/ner/<model>/2/`:
-`model.q8_0.safetensors`, `vocab.txt` and `config.json`. SHA-256 mismatches fail loading and
-remove the corrupt file. Old ONNX cache directories are ignored and left untouched.
-The default Hugging Face repository is pending publication; use the local exported artifacts
-until upload. `anofox_ner_auto_download = false` prevents downloads, including from local mirrors.
+The source is selected from the caller's `anofox_tab_text_model_base_url`; an empty
+value uses the registry's pinned model-family revision. NER resolves to
+`https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/`.
+Only `https://` and `file://` are accepted. Transfers permit at most five redirects,
+all to HTTPS, and at most 1.2 times the registered file size. Cancellation interrupts
+a stalled transfer and cleans temporary files.
+
+Both automatic and explicit downloads require `enable_external_access=true`, including
+local mirrors. Already-cached verified models can load with external access disabled.
+`anofox_tab_text_auto_download=false` stops automatic provisioning;
+`text_download_model(model)` remains the explicit route when external access permits it.
+
+Three files remain cached under `~/.duckdb/extensions/anofox/ner/<model>/2/`:
+`model.q8_0.safetensors`, `vocab.txt` and `config.json`. Loading and downloading verify
+size and SHA-256. Explicit provisioning repairs corrupt files in one call, syncing
+the replacement before atomic rename. `text_model_status()` only checks existence
+and exact sizes; it does not prove content integrity. Old ONNX cache directories are
+ignored and left untouched. Model selection and mirror settings are caller-scoped;
+immutable loaded resources are shared by model ID and revision.
 
 ## Telemetry
 

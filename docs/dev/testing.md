@@ -241,3 +241,19 @@ NER weights with a renamed graph output to exercise generalized executor leasing
 Set `ANOFOX_TEST_NER_MODEL_DIR` to the verified mirror for that test.
 The docs checker accepts the `text` requires-key (`ANOFOX_TEXT_AVAILABLE=1`) for
 explicit provisioning examples; ordinary status examples run without model assets.
+
+### Shared text runtime review regressions
+
+`python/tests/test_text_runtime_review.py`, `python/tests/test_text_transport_review.py`
+and `test/sql/anofox_text_review.test` cover caller-scoped settings, external-access
+restrictions, bounded transfers, repair and size-only status. TLS transport tests
+use a local HTTPS server and require permission to bind a loopback socket; a skip
+means those redirect/cancellation cases were not verified in that environment.
+`test/cpp/test_text_runtime.cpp` covers segment IDs, fixed executor budgets, registry
+invariants and concurrent alias writes. Run the pool cases under AddressSanitizer
+as well as the release test runner.
+
+The authoritative runtime throughput comparison is
+`bench/ner/results/text_runtime_lane_r_quiet_ab.json`: interleaved baseline/candidate
+runs at 4 and 16 threads on an idle host. Its verdict records every failed gate;
+contention-affected historical results are superseded, not waivers.

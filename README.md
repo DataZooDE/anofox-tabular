@@ -92,8 +92,8 @@ The default Hugging Face model repository is pending publication; use the local 
 until it is available. `anofox_ner_status()` reports `backend = 'ggml'` and
 `max_batch_size`, the largest successfully executed native batch in windows (at most 32).
 NER shares weights across a bounded executor pool. Its total active native threads
-never exceed DuckDB's `threads` setting or the available physical cores;
-`SET threads=1` uses one native thread. Large batches can use multiple executors,
+are fixed at first load from that caller's `threads` setting and physical cores;
+`SET threads=1` before first load uses one native thread. Later changes do not resize the loaded pool. Large batches can use multiple executors,
 and concurrent callers can combine partial batches.
 
 ### Python
@@ -185,8 +185,8 @@ Expected output:
 ```
 
 The first PII call downloads the NER model used for names, organizations and locations
-(`bert-multi`, ~178 MB, for German, English and eight other languages; `anofox_ner_model`
-selects the smaller English-only `distilbert-en` instead). Run `SET anofox_ner_auto_download = false;` first to skip it; the pattern-based
+(`bert-multi`, ~169 MB, for German, English and eight other languages; `anofox_tab_text_ner_model`
+selects the smaller English-only `distilbert-en` instead). Run `SET anofox_tab_text_auto_download = false;` first to skip it; the pattern-based
 types (email, credit card, IBAN, …) work without it, and the output above is the same.
 
 To try the Python example scripts, see [`examples/README.md`](examples/README.md).
@@ -251,6 +251,11 @@ Telemetry sends the extension and DuckDB version, the platform and per-function 
 never your data, table names or SQL. The environment variable also stops the event sent when
 the extension loads. Details: [Network and privacy](docs/reference/network-and-privacy.md) and
 [TELEMETRY.md](TELEMETRY.md).
+
+Text model downloads honor `enable_external_access`, including `file://` mirrors.
+Only HTTPS/file transfers and at most five HTTPS redirects are allowed; each transfer
+is capped at 1.2× the registry size and supports query interruption. Status inspection
+checks file sizes; load/download verify SHA-256. See [network and privacy](docs/reference/network-and-privacy.md).
 
 ## Python
 

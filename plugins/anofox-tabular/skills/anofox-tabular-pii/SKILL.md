@@ -47,7 +47,8 @@ models with `text_model_status()`; explicitly provision one with
 4. **Column lists are ONE comma-separated `VARCHAR`** (`'email, note'`), not a `VARCHAR[]`.
    Names are case-insensitive; an unknown name is a Binder Error listing the available columns.
    `id_column` of `pii_audit_table` is **named only** (`id_column := 'customer_id'`).
-5. **Settings are process-wide and read once per statement.** `anofox_pii_enabled_types` limits
+5. **PII recognition settings are process-wide and read once per statement.** NER model,
+   mirror, cache size, download policy, required and device settings are caller-scoped. `anofox_pii_enabled_types` limits
    every PII function (incl. scans). Empty = all types except `POSTAL_CODE`; add it with
    `'DEFAULT,POSTAL_CODE'`. An unknown type name fails at `SET` (`Unknown PII type: FOO`).
    `pii_mask_column` / `pii_mask_value` take an explicit type that overrides the setting.
@@ -66,7 +67,7 @@ models with `text_model_status()`; explicitly provision one with
    and keep it fixed while joining hashes.
 10. **Offsets are UTF-8 bytes** (`start_pos` 0-based, `end_pos` exclusive), not characters.
 11. **NER/offline:** first NER-needing detection downloads the verified format-2 model to
-    `~/.duckdb/extensions/anofox/ner/<model>/2/`. `SET anofox_ner_auto_download = false` → status
+    `~/.duckdb/extensions/anofox/ner/<model>/2/`. `SET anofox_tab_text_auto_download = false` → status
     `NOT_DOWNLOADED`, `NAME` falls back to a given-name dictionary (confidence 0.5),
     ORG/LOC/MISC are not found, scan status gets the suffix ` (NER unavailable)`. Without the
     model detection goes on silently unless `SET anofox_ner_required = true`. The ggml CPU
@@ -374,34 +375,37 @@ SELECT onnx_available, model_status, status_message FROM anofox_ner_status();
 
 ## NER model
 
-| `anofox_ner_model` | Languages | Entities | Download |
+| `anofox_tab_text_ner_model` | Languages | Entities | Download |
 |--------------------|-----------|----------|----------|
 | `bert-multi` (default) | de, en, fr, es, it, nl, pt, lv, ar, zh | PER, ORG, LOC | 169 MB |
 | `distilbert-multi` | as bert-multi | PER, ORG, LOC | 124 MB |
 | `distilbert-en` | English only | PER, ORG, LOC, MISC | 66 MB |
 
 - `backend` is `ggml`; `AUTO` and `CPU` run on CPU. Total active native threads
-  across the shared-weight executor pool are bounded by DuckDB `threads` and
-  available physical cores. `SET threads=1` means one native thread. Large batches
+  across the shared-weight executor pool are fixed at first load from the loading caller's DuckDB `threads` and
+  available physical cores. `SET threads=1` before first load means one native thread. Later changes do not resize the pool. Large batches
   split across executors; concurrent callers can combine partial batches.
   Legacy GPU/NPU/indexed/list device settings remain accepted at SET but fail on load with
   `ggml backend: device '<value>' is not supported; use AUTO or CPU`.
 - `max_batch_size` is the largest successful native batch in this process (windows,
   0 before inference, at most 32); cache hits do not increase it.
-- Source: `anofox_ner_model_base_url` defaults to
+- Source: `anofox_tab_text_model_base_url` defaults to empty (per-family), resolving for NER to
   `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/` (a pinned commit).
   A mirror or `file:///absolute/path/to/anofox-ner-models/` with the same layout works too.
   Cache: `~/.duckdb/extensions/anofox/ner/<model>/2/`, with `model.q8_0.safetensors`, `vocab.txt`
   and `config.json`. Downloads are SHA-256/size checked before atomic rename. Old ONNX folders
   are ignored and retained. The weights contain q8_0 projections and q6_K word embeddings;
   the graph and tensor map are embedded.
-- Set `anofox_ner_model` before the first NER detection; changing it after the model loaded is
-  an error until process restart. After `FAILED`/`NOT_DOWNLOADED`, setting `anofox_ner_model` or
-  `anofox_ner_device` retries the load.
+- `anofox_tab_text_ner_model` is caller-scoped and can change between statements.
+  Two connections can load different models. Immutable resources are shared by model
+  ID/revision; typed result caches and failures belong to the calling connection.
+  Both provisioning paths honor `enable_external_access`; `text_model_status()` checks
+  only sizes, while load/download verify hashes. Downloads repair corruption in one call.
+
 - Models are cased: lower-case names (`klaus fischer`) are not found. NER < 0.7 never reported.
   Pattern matches win over overlapping NER spans; NER spans widen to whole words; bare ISO
   country/currency codes (`DE`, `EUR`) are dropped.
-- Cost: batched CPU inference per distinct text/window (LRU cache `anofox_ner_cache_size`). Values with no
+- Cost: batched CPU inference per distinct text/window (LRU cache `anofox_tab_text_cache_size`). Values with no
   word, or whose letters all lie inside pattern matches, skip the model. Long texts are windowed
   (256 tokens, 64 overlap). For large scans, restrict `anofox_pii_enabled_types` to pattern
   types so no inference runs.
@@ -428,17 +432,17 @@ pii_mask('Mit freundlichen Grüßen Jürgen Schäfer, Allianz Versicherungs-AG, 
 | `anofox_pii_default_mask_strategy` | VARCHAR | `redact` | for `pii_redact_column(value)` and audit `masked_value`; `none` rejected; stored lower-case |
 | `anofox_pii_require_checksum` | BOOLEAN | `true` | `false`: report checksum-failing IBAN/card at 0.6 |
 | `anofox_pii_deep_validation` | BOOLEAN | `false` | drop phone matches whose length the phone module finds impossible |
-| `anofox_ner_auto_download` | BOOLEAN | `true` | `false`: never download; NER skipped (`NOT_DOWNLOADED`) |
-| `anofox_ner_model` | VARCHAR | `bert-multi` | `bert-multi`, `distilbert-multi`, `distilbert-en` |
+| `anofox_tab_text_auto_download` | BOOLEAN | `true` | `false`: never download; NER skipped (`NOT_DOWNLOADED`) |
+| `anofox_tab_text_ner_model` | VARCHAR | `bert-multi` | `bert-multi`, `distilbert-multi`, `distilbert-en` |
 | `anofox_ner_device` | VARCHAR | `AUTO` | `CPU`, `GPU`, `NPU`, `GPU.0`, `HETERO:GPU,CPU`, ...; stored upper-case |
-| `anofox_ner_cache_size` | BIGINT | `10000` | LRU entries for NER results; `0` disables |
+| `anofox_tab_text_cache_size` | BIGINT | `10000` | LRU entries for NER results; `0` disables |
 | `anofox_ner_required` | BOOLEAN | `false` | `true`: NER-needing detection raises when model unavailable |
 | `anofox_tab_phonenumber_default_region` | VARCHAR | `US` | region for national phone numbers in hashing / deep validation |
 
 Offline / fully pattern-based run:
 
 ```sql
-SET anofox_ner_auto_download = false;
+SET anofox_tab_text_auto_download = false;
 SET anofox_pii_enabled_types = 'EMAIL,PHONE,CREDIT_CARD,US_SSN,IBAN,IP_ADDRESS';
 SELECT pii_mask('Anna Schmidt, anna@example.com, server 10.0.0.7') AS masked;
 -- Anna Schmidt, [EMAIL], server [IP_ADDRESS]
@@ -449,13 +453,13 @@ RESET anofox_pii_enabled_types;
 
 ```sql no-run
 -- result depends on whether the model is on disk
-SET anofox_ner_auto_download = false;
+SET anofox_tab_text_auto_download = false;
 SET anofox_ner_required = true;
 SELECT pii_mask('Ticket from Anna Schmidt');
 ```
 
 ```text
-Invalid Input Error: anofox_ner_required is true but the NER model is not available (status NOT_DOWNLOADED: NER model not downloaded: anofox_ner_auto_download is false.
+Invalid Input Error: anofox_ner_required is true but the NER model is not available (status NOT_DOWNLOADED: NER model not downloaded: anofox_tab_text_auto_download is false.
 ```
 
 (Only when the model is not on disk; detections of pattern-only types are not affected.)
@@ -501,7 +505,7 @@ FROM crm_contacts;
 -- 6. record the effective settings next to the export, then reset
 SELECT current_setting('anofox_pii_require_checksum') AS require_checksum,
        current_setting('anofox_pii_enabled_types')    AS enabled_types,
-       current_setting('anofox_ner_model')            AS ner_model;
+       current_setting('anofox_tab_text_ner_model')            AS ner_model;
 RESET anofox_pii_require_checksum;
 RESET anofox_pii_min_confidence;
 RESET anofox_tab_phonenumber_default_region;

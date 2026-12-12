@@ -17,20 +17,21 @@ Load `anofox_tabular` before calling these functions. Every short name has an
 identical canonical name with the `anofox_tab_` prefix.
 
 - `text_model_status()` returns `model, task, status, path, size_mb, languages, backend, active`.
-  One row per registered model, including NER. Status is `ready` (all files verified),
-  `not_downloaded` (missing or corrupt) or `not_available` (unsupported platform).
-  `active` means selected, not loaded. Inspection never downloads anything.
+  One row per registered model, including NER. Status is `ready` (files present at exact registry sizes),
+  `not_downloaded` (missing or wrong-sized) or `not_available` (unsupported platform).
+  `active` means selected in the caller's context, not loaded. Inspection never downloads anything.
 - `text_download_model(model VARCHAR)` returns `model, task, path, size_mb, status`.
-  It verifies existing files and downloads missing files even with auto-download off.
+  It verifies SHA-256, repairs corrupt files in one call and downloads missing files
+  even with auto-download off. Status does not hash; same-size corruption can report ready.
   The model is constant and resolved at bind time; unknown names raise a BinderException
   listing available models. Successful provisioning returns `ready`.
 - `path` is the primary weights file; `size_mb` is the total registered payload in MiB.
 - NER caches stay at `~/.duckdb/extensions/anofox/ner/<model>/2/`. New task models use
   `~/.duckdb/extensions/anofox/text/<model>/<format>/`.
-- The default mirror is pinned. An explicit `anofox_tab_text_model_base_url` accepts
+- The mirror setting defaults to empty, selecting the pinned model-family URL. An explicit `anofox_tab_text_model_base_url` accepts
   `https://` or `file://`; overrides still require the registered SHA-256 and sizes.
 - `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
-  10000 (zero disables the per-task LRU). NER selection defaults to `bert-multi` through
+  10000 (zero disables the per-connection, per-task LRU). NER selection defaults to `bert-multi` through
   `anofox_tab_text_ner_model`. Embed/match/extract selections are initially NULL pending
   model selection; this runtime does not add their inference functions.
   For these provisional NULL defaults, DuckDB's `RESET GLOBAL` leaves the option
@@ -54,3 +55,10 @@ SET anofox_tab_text_auto_download = false;
 SELECT model, task, status FROM text_download_model('bert-multi');
 RESET anofox_tab_text_auto_download;
 ```
+
+Both explicit and automatic transfers require `enable_external_access=true`, even for
+file mirrors; cached verified models still load when false. Transfers allow HTTPS/file,
+five HTTPS-only redirects, a 1.2× registry-size cap and query interruption. Model
+selection, failures and result caches belong to the caller. Loaded resources are shared
+by model ID/revision. The first loader fixes the executor budget from `threads` and
+physical cores; later callers and thread changes do not resize the loaded pool.
