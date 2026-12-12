@@ -1,0 +1,505 @@
+{
+  "gleif_zero_overlap_counts": {
+    "all": {
+      "n": 176,
+      "zero_token_overlap": 17,
+      "zero_without_legal_form_tokens": 122
+    },
+    "rename": {
+      "n": 78,
+      "zero_token_overlap": 9,
+      "zero_without_legal_form_tokens": 36
+    },
+    "alias": {
+      "n": 10,
+      "zero_token_overlap": 0,
+      "zero_without_legal_form_tokens": 1
+    },
+    "negative": {
+      "n": 88,
+      "zero_token_overlap": 8,
+      "zero_without_legal_form_tokens": 85
+    }
+  },
+  "split": "validation",
+  "revision": "55611d7bca2a7133960a6d3b71e083071bbfc312",
+  "precision": "fp32",
+  "candidate_source": "spike HF fp32 E5-small exact cosine top50; ggml reranker",
+  "parity": {
+    "max_score_error": 5.695558564944303e-06,
+    "max_logit_error": 8.96453857421875e-05,
+    "identical_complete_rankings": 279,
+    "material_queries": 279,
+    "metrics_exactly_equal_hf": true
+  },
+  "metrics": {
+    "vendors": {
+      "all": {
+        "n": 1030,
+        "positive": 159,
+        "auc": 0.9959491367545437
+      },
+      "DE": {
+        "n": 776,
+        "positive": 129,
+        "auc": 0.9976396726693265
+      },
+      "EN": {
+        "n": 117,
+        "positive": 15,
+        "auc": 1.0
+      },
+      "other": {
+        "n": 137,
+        "positive": 15,
+        "auc": 0.9967213114754099
+      },
+      "country:AT": {
+        "n": 20,
+        "positive": 3,
+        "auc": 1.0
+      },
+      "country:AT/CH": {
+        "n": 4,
+        "positive": 0,
+        "auc": null
+      },
+      "country:AT/DE": {
+        "n": 44,
+        "positive": 0,
+        "auc": null
+      },
+      "country:CH": {
+        "n": 20,
+        "positive": 7,
+        "auc": 1.0
+      },
+      "country:CH/DE": {
+        "n": 39,
+        "positive": 0,
+        "auc": null
+      },
+      "country:CZ": {
+        "n": 57,
+        "positive": 8,
+        "auc": 0.9846938775510204
+      },
+      "country:DE": {
+        "n": 649,
+        "positive": 119,
+        "auc": 0.9970033296337403
+      },
+      "country:GB": {
+        "n": 48,
+        "positive": 2,
+        "auc": 1.0
+      },
+      "country:GB/US": {
+        "n": 1,
+        "positive": 0,
+        "auc": null
+      },
+      "country:IT": {
+        "n": 56,
+        "positive": 7,
+        "auc": 1.0
+      },
+      "country:PL": {
+        "n": 24,
+        "positive": 0,
+        "auc": null
+      },
+      "country:US": {
+        "n": 68,
+        "positive": 13,
+        "auc": 1.0
+      },
+      "language:CS": {
+        "n": 57,
+        "positive": 8,
+        "auc": 0.9846938775510204
+      },
+      "language:DE": {
+        "n": 776,
+        "positive": 129,
+        "auc": 0.9976396726693265
+      },
+      "language:EN": {
+        "n": 117,
+        "positive": 15,
+        "auc": 1.0
+      },
+      "language:IT": {
+        "n": 56,
+        "positive": 7,
+        "auc": 1.0
+      },
+      "language:PL": {
+        "n": 24,
+        "positive": 0,
+        "auc": null
+      }
+    },
+    "gleif": {
+      "all": {
+        "n": 176,
+        "positive": 88,
+        "auc": 0.8544679752066116
+      },
+      "und": {
+        "n": 176,
+        "positive": 88,
+        "auc": 0.8544679752066116
+      },
+      "rename": {
+        "n": 166,
+        "positive": 78,
+        "auc": 0.8365384615384616
+      },
+      "other_alias": {
+        "n": 98,
+        "positive": 10,
+        "auc": 0.9943181818181818
+      }
+    },
+    "materials": {
+      "all": {
+        "n": 279,
+        "top1": 0.899641577060932,
+        "candidate_recall": 1.0
+      },
+      "DE": {
+        "n": 160,
+        "top1": 0.90625,
+        "candidate_recall": 1.0
+      },
+      "EN": {
+        "n": 119,
+        "top1": 0.8907563025210085,
+        "candidate_recall": 1.0
+      },
+      "cross": {
+        "n": 80,
+        "top1": 0.6625,
+        "candidate_recall": 1.0
+      },
+      "EN_cross": {
+        "n": 30,
+        "top1": 0.5666666666666667,
+        "candidate_recall": 1.0
+      },
+      "DE_cross": {
+        "n": 50,
+        "top1": 0.72,
+        "candidate_recall": 1.0
+      }
+    }
+  },
+  "hf_metrics": {
+    "vendors": {
+      "all": {
+        "n": 1030,
+        "positive": 159,
+        "auc": 0.9959491367545437
+      },
+      "DE": {
+        "n": 776,
+        "positive": 129,
+        "auc": 0.9976396726693265
+      },
+      "EN": {
+        "n": 117,
+        "positive": 15,
+        "auc": 1.0
+      },
+      "other": {
+        "n": 137,
+        "positive": 15,
+        "auc": 0.9967213114754099
+      },
+      "country:AT": {
+        "n": 20,
+        "positive": 3,
+        "auc": 1.0
+      },
+      "country:AT/CH": {
+        "n": 4,
+        "positive": 0,
+        "auc": null
+      },
+      "country:AT/DE": {
+        "n": 44,
+        "positive": 0,
+        "auc": null
+      },
+      "country:CH": {
+        "n": 20,
+        "positive": 7,
+        "auc": 1.0
+      },
+      "country:CH/DE": {
+        "n": 39,
+        "positive": 0,
+        "auc": null
+      },
+      "country:CZ": {
+        "n": 57,
+        "positive": 8,
+        "auc": 0.9846938775510204
+      },
+      "country:DE": {
+        "n": 649,
+        "positive": 119,
+        "auc": 0.9970033296337403
+      },
+      "country:GB": {
+        "n": 48,
+        "positive": 2,
+        "auc": 1.0
+      },
+      "country:GB/US": {
+        "n": 1,
+        "positive": 0,
+        "auc": null
+      },
+      "country:IT": {
+        "n": 56,
+        "positive": 7,
+        "auc": 1.0
+      },
+      "country:PL": {
+        "n": 24,
+        "positive": 0,
+        "auc": null
+      },
+      "country:US": {
+        "n": 68,
+        "positive": 13,
+        "auc": 1.0
+      },
+      "language:CS": {
+        "n": 57,
+        "positive": 8,
+        "auc": 0.9846938775510204
+      },
+      "language:DE": {
+        "n": 776,
+        "positive": 129,
+        "auc": 0.9976396726693265
+      },
+      "language:EN": {
+        "n": 117,
+        "positive": 15,
+        "auc": 1.0
+      },
+      "language:IT": {
+        "n": 56,
+        "positive": 7,
+        "auc": 1.0
+      },
+      "language:PL": {
+        "n": 24,
+        "positive": 0,
+        "auc": null
+      }
+    },
+    "gleif": {
+      "all": {
+        "n": 176,
+        "positive": 88,
+        "auc": 0.8544679752066116
+      },
+      "und": {
+        "n": 176,
+        "positive": 88,
+        "auc": 0.8544679752066116
+      },
+      "rename": {
+        "n": 166,
+        "positive": 78,
+        "auc": 0.8365384615384616
+      },
+      "other_alias": {
+        "n": 98,
+        "positive": 10,
+        "auc": 0.9943181818181818
+      }
+    },
+    "materials": {
+      "all": {
+        "n": 279,
+        "top1": 0.899641577060932,
+        "candidate_recall": 1.0
+      },
+      "DE": {
+        "n": 160,
+        "top1": 0.90625,
+        "candidate_recall": 1.0
+      },
+      "EN": {
+        "n": 119,
+        "top1": 0.8907563025210085,
+        "candidate_recall": 1.0
+      },
+      "cross": {
+        "n": 80,
+        "top1": 0.6625,
+        "candidate_recall": 1.0
+      },
+      "EN_cross": {
+        "n": 30,
+        "top1": 0.5666666666666667,
+        "candidate_recall": 1.0
+      },
+      "DE_cross": {
+        "n": 50,
+        "top1": 0.72,
+        "candidate_recall": 1.0
+      }
+    }
+  },
+  "gates": [
+    {
+      "metric": "material.EN.recall50",
+      "value": 1.0,
+      "floor": 0.98,
+      "passed": true
+    },
+    {
+      "metric": "material.EN.top1",
+      "value": 0.8907563025210085,
+      "floor": 0.85,
+      "passed": true
+    },
+    {
+      "metric": "material.DE.recall50",
+      "value": 1.0,
+      "floor": 0.98,
+      "passed": true
+    },
+    {
+      "metric": "material.DE.top1",
+      "value": 0.90625,
+      "floor": 0.85,
+      "passed": true
+    },
+    {
+      "metric": "material.EN_to_DE.top1",
+      "value": 0.5666666666666667,
+      "floor": 0.5466666667,
+      "passed": true
+    },
+    {
+      "metric": "material.DE_to_EN.top1",
+      "value": 0.72,
+      "floor": 0.7,
+      "passed": true
+    },
+    {
+      "metric": "gleif.alias.auc",
+      "value": 0.9943181818181818,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.all.auc",
+      "value": 0.9959491367545437,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.DE.auc",
+      "value": 0.9976396726693265,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.EN.auc",
+      "value": 1.0,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.other.auc",
+      "value": 0.9967213114754099,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.country:AT.auc",
+      "value": 1.0,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.country:CH.auc",
+      "value": 1.0,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.country:CZ.auc",
+      "value": 0.9846938775510204,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.country:DE.auc",
+      "value": 0.9970033296337403,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.country:GB.auc",
+      "value": 1.0,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.country:IT.auc",
+      "value": 1.0,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.country:US.auc",
+      "value": 1.0,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.language:CS.auc",
+      "value": 0.9846938775510204,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.language:DE.auc",
+      "value": 0.9976396726693265,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.language:EN.auc",
+      "value": 1.0,
+      "floor": 0.95,
+      "passed": true
+    },
+    {
+      "metric": "vendor.language:IT.auc",
+      "value": 1.0,
+      "floor": 0.95,
+      "passed": true
+    }
+  ],
+  "unavailable_auc_cohorts": [
+    "country:AT/CH",
+    "country:AT/DE",
+    "country:CH/DE",
+    "country:GB/US",
+    "country:PL",
+    "language:PL"
+  ],
+  "all_gates_pass": true,
+  "heldout": "not opened or scored"
+}

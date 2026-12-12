@@ -1,0 +1,10 @@
+{
+  "candidate_generator": "e5_small fp32 spike vectors, exact cosine top50, stable key ties",
+  "files": {
+    "inputs.json": "303e80fe71f0e2bda34003c1935f6fe153fc1a5e85a58330346d8086a5922805",
+    "results/bge_large/logits.npy": "f73cd6d73a1b3dacdb4fb105a1bd199676594d3c441415c0d26c05ea3d0c6109",
+    "results/e5_small/rankings.json": "570880974a94d7f1a2f761958f65a2af784d7e19c253654a27c74221d66ba476",
+    "union.json": "a6fc58dcecee49621607774ebb216aeff3bd478ad59c03b32ada104326b8569e"
+  },
+  "split": "validation"
+}

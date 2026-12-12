@@ -1,0 +1,38 @@
+{
+  "model": "bge-reranker-large",
+  "revision": "55611d7bca2a7133960a6d3b71e083071bbfc312",
+  "goldens_sha256": "3b007eb851788b438cb50cb98e0f07bd43cd7eff3f020e914774825d21c4a0b4",
+  "limit": 0.001,
+  "fp32": [
+    {
+      "batch_size": 1,
+      "pairs": 44,
+      "identical_rankings": 2,
+      "max_score_error": 4.10044e-06,
+      "max_logit_error": 1.77026e-05
+    },
+    {
+      "batch_size": 3,
+      "pairs": 44,
+      "identical_rankings": 2,
+      "max_score_error": 4.39037e-06,
+      "max_logit_error": 1.89543e-05
+    }
+  ],
+  "fp32_values_rounded_from_test_log": true,
+  "q8": {
+    "max_score_error": 0.027597349531408133,
+    "max_logit_error": 0.19742131233215332,
+    "rankings": 1
+  },
+  "q8_layout": "Q8_0 compatible Linear matrices and word-embedding Gather; remaining tensors fp32",
+  "q8_verdict": "rejected: numerical and complete-ranking parity fail",
+  "q6_K": "not evaluated in BGE-only phase 2",
+  "export_reproducibility": "two independent exports: identical manifests and all artifact SHA-256 values",
+  "sql_runtime": {
+    "pairs": 32,
+    "max_score_error": 2.2088574249679027e-06,
+    "cached_external_access_disabled_error": 2.320866864923693e-08,
+    "limit": 0.001
+  }
+}

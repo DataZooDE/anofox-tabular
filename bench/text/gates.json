@@ -1,0 +1,48 @@
+{
+  "text_match": {
+    "status": "owner_decided; pending owner freeze commit before held-out",
+    "models": {
+      "bge-reranker-large": {
+        "revision": "55611d7bca2a7133960a6d3b71e083071bbfc312",
+        "default": true,
+        "precision": "fp32",
+        "fp32_score_max_error": 0.001,
+        "identical_rankings_on_parity_set": true,
+        "q8_requires_same_gates": true,
+        "material": {
+          "embedder": "intfloat/multilingual-e5-small",
+          "embedder_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+          "top_k": 50,
+          "rerank": true,
+          "EN": {
+            "candidate_recall_min": 0.98,
+            "end_to_end_top1_min": 0.85
+          },
+          "DE": {
+            "candidate_recall_min": 0.98,
+            "end_to_end_top1_min": 0.85
+          },
+          "EN_to_DE": {
+            "end_to_end_top1_min": 0.5466666667,
+            "derivation": "17/30 - 0.02, owner-specified decimal"
+          },
+          "DE_to_EN": {
+            "end_to_end_top1_min": 0.7,
+            "derivation": "36/50 - 0.02"
+          }
+        },
+        "gleif": {
+          "alias_auc_min": 0.95,
+          "rename_auc": "diagnostic",
+          "all_pairs_auc": "diagnostic",
+          "zero_overlap_counts": "diagnostic"
+        },
+        "vendor": {
+          "overall_auc_min": 0.95,
+          "available_country_cohort_auc_min": 0.95,
+          "available_language_cohort_auc_min": 0.95
+        }
+      }
+    }
+  }
+}
