@@ -10,6 +10,7 @@
 #include "anofox_ggml_adapter/cpu_support.hpp"
 #include "yyjson.hpp"
 
+#include <cctype>
 #include <algorithm>
 #include <cmath>
 #include <condition_variable>
@@ -101,6 +102,12 @@ std::string VerifyArtifact(const std::string &path, const TextArtifact &artifact
 bool IsTextModelURL(const std::string &url) {
     if (url.rfind("https://", 0) == 0) return true;
     if (url.rfind("file://", 0) != 0) return false;
+    // A Windows drive-letter path (file://C:/... or file://C:\...) names a local
+    // file, not a host; a separator must follow so C:otherhost stays rejected.
+    const auto isSep = [](char c) { return c == '/' || c == '\\'; };
+    if (url.size() > 10 && std::isalpha(static_cast<unsigned char>(url[7])) && url[8] == ':' && isSep(url[9])) {
+        return !isSep(url[10]);
+    }
     const auto path = url.find('/', 7);
     if (path == std::string::npos) return false;
     auto host = url.substr(7, path - 7);

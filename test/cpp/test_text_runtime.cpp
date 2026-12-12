@@ -261,7 +261,12 @@ TEST_CASE("test/cpp/text_recheck_file_authority", "[text-runtime][text-recheck]"
     REQUIRE(IsTextModelURL("file:///local/model/"));
     REQUIRE(IsTextModelURL("file://localhost/local/model/"));
     REQUIRE(IsTextModelURL("file://LOCALHOST/C:/models/"));
-    for (const auto &url : {"file://otherhost/share/", "file://127.0.0.2/share/",
+    // Windows drive-letter paths, as std::filesystem renders them, are local.
+    REQUIRE(IsTextModelURL("file://C:/models/"));
+    REQUIRE(IsTextModelURL("file://d:\\a\\mirror/model/payload"));
+    REQUIRE(IsTextModelURL("file:///C:/models/"));
+    for (const auto &url : {"file://otherhost/share/", "file://127.0.0.2/share/", "file://C:otherhost/share/",
+                           "file://C:\\\\otherhost\\share/", "file://C://otherhost/share/",
                            "file://user@localhost/share/", "file://localhost:445/share/",
                            "file:////otherhost/share/", "file:///%2fotherhost/share/",
                            "file://localhost/%5cotherhost/share/"}) {
