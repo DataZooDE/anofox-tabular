@@ -274,7 +274,13 @@ overrides the base for every task and accepts `https://` or a `file://` mirror d
 Files retain their registered size and SHA-256 requirements under an override.
 
 `anofox_tab_text_ner_model` defaults to `bert-multi`; `anofox_tab_text_match_model`
-defaults to the only match model, `bge-reranker-large` (fp32). Embed and extract
+defaults to the only match model, `bge-reranker-large` (fp32). This selects the
+separate optional ~2.24 GB model for vendor/company names and same-language text;
+it does not load it when setting the option, and catalogue mapping does not use it.
+It is weak across languages (first hit right for 52% EN→DE and 55% DE→EN).
+Long inputs retain 254 tokens per side after a combined 64 KiB byte guard; order
+matters, so identity checks use `greatest(text_match_score(a,b), text_match_score(b,a))`.
+Embed and extract
 selections remain NULL. BGE has no published default artifact mirror in this phase;
 use a verified local export or an explicit mirror. `anofox_tab_text_cache_size` is
 the NER result LRU capacity, default 10000; zero disables caching. Matching currently

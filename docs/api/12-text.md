@@ -110,8 +110,11 @@ The result is the sigmoid of the model's single fp32 logit: a relevance score in
 [0, 1], **not a calibrated probability** of entity identity. Scores are ordered:
 put the record first and its candidate second. Symmetry is not assumed. Either
 NULL input returns NULL without inference; empty strings are encoded normally.
-Each side gets at most 254 tokens, followed by the XLM-R pair template
-`<s> A </s></s> B </s>`, within the 512-token window. Truncation is traced.
+Long inputs retain the first 254 content tokens per side; unused budget on one
+side is not transferred to the other. The XLM-R pair template is
+`<s> A </s></s> B </s>`, within the 512-token window. Truncation is traced at debug
+level. Inputs exceeding 64 KiB of combined UTF-8 bytes are rejected before token
+truncation; invalid UTF-8 is also rejected.
 The pure C++ layer also supports rejecting truncation; the SQL signature currently
 always truncates. It does not expose a `truncate` argument yet.
 
@@ -130,8 +133,19 @@ Matching loads verified fp32 weights per bound expression; copied bind data shar
 that model. Matching currently has no result LRU. Model load and hash verification
 are first-use costs, separate from steady-state inference.
 
-The planned `text_map_to_catalogue` interface exposes `top_k := 50` and
-`rerank := true|false`. With reranking, E5-small selects candidates and this same
-BGE model chooses the top result. The mapping table function is not introduced by
-this scalar implementation. Validation and inference-cost evidence are recorded
-in [the match report](../dev/text-match.md).
+BGE-large is a separate, optional ~2.24 GB fp32 model download for vendor and
+company names and same-language text. Catalogue mapping does not use it.
+Do not use it to pick the best match across languages: in our evaluation the right
+entry came first for only 52% of English queries against German entries and 55% of
+German queries against English entries.
+
+For identity checks, score both orders and take their maximum. This makes the
+combined score symmetric; it does not turn it into a calibrated probability.
+
+```sql no-run
+-- Requires the optional BGE model.
+SELECT greatest(text_match_score('Müller GmbH', 'Mueller GmbH'),
+                text_match_score('Mueller GmbH', 'Müller GmbH')) AS identity_score;
+```
+
+See [the match report](../dev/text-match.md) for validation and limitations.

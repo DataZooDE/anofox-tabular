@@ -1,6 +1,12 @@
 # BGE-large text matching
 
-The sole/default reranker is `BAAI/bge-reranker-large`, revision
+Current product scope: separate optional ~2.24 GB BGE-large fp32 download for
+vendor/company names and same-language text. Catalogue mapping does not use it.
+Cross-language first hits were 52% and 55% on heldout2; that verdict remains FAIL.
+The material candidate experiments below are historical evaluation evidence,
+not the mapping product design.
+
+The sole/default optional match model is `BAAI/bge-reranker-large`, revision
 `55611d7bca2a7133960a6d3b71e083071bbfc312` (MIT), using fp32 weights.
 The runtime delta through `521fd6a` (PR #159) was applied onto the lane's `45bc608`
 base, retaining the fixture update and local match work. No commits or uploads.
@@ -26,13 +32,12 @@ zero-overlap counts are diagnostic. All floors pass; see [the validation gate ta
 Across 16,362 validation pairs the maximum score error is 5.69556e-6 and raw-logit
 error 8.96454e-5. All 279 complete material rankings match HF. Every reported
 quality metric is exactly equal to the spike reference.
-No held-out rows are opened or scored; the owner's freeze commit is still required.
+These validation numbers predate the freeze; the immutable heldout2 FAIL is reported below.
 
 See [export instructions](../../tools/export_text/bge_large/README.md) and
 [SQL contract](../api/12-text.md#text_match_score). The pure layer supports rejecting
-truncation; the SQL signature does not yet expose that option. The mapping design's
-general symmetry proposal also needs reconciliation with the owner's ordered
-spike harness before implementing mapping SQL (`top_k := 50`, `rerank := true|false`).
+truncation; SQL always keeps the first 254 tokens per side. Catalogue mapping
+does not use BGE-large. Identity checks use the maximum of the two argument orders.
 
 
 Validation material top-1: EN 106/119 (89.08%), DE 145/160 (90.625%), EN→DE
@@ -86,3 +91,11 @@ GLEIF alias AUC is 1.0; diagnostic rename/all-pairs AUC is 0.7829371817 /
 
 Throughput and per-row costs remain unmeasured in this follow-up. The prepared
 quiet-host command is documented in the [export README](../../tools/export_text/bge_large/README.md).
+
+
+The separately proposed `text_match_v2` gate scopes acceptance to names and
+same-language text. Its reserved split remains closed until a freeze commit and
+separate owner go. The saved-heldout2 swap-rule replay is a software test only:
+540/540 first hits match; both inversions have HF gaps below 0.002. It does not
+replace the heldout2 FAIL or apply new quality floors to that split. Evidence:
+[swap-rule software test](../../bench/text/match-v2-swap-rule-test.json).

@@ -51,12 +51,12 @@ first-class, and so is matching across the two languages.
   collide with input columns.
 
 **Determinism**
-- Results do not depend on row order, batch size, the thread count, or whether the cache is on.
+- Exact floating-point scores may vary slightly with batch size or backend. The proposed match v2 parity gate requires score error ≤1e-3 and identical first hits; lower candidates may swap only when their HF score gap is ≤0.002.
 - Every tie is broken by the documented key.
 
 **Long inputs**
 - `text_embed` and `text_match_score` truncate to the model's token window. Pairs give each side half of the budget,
-  and the trace logs the truncation. `truncate := false` raises an error instead.
+  and debug tracing logs truncation. Match SQL always keeps the first 254 content tokens per side, with no budget transfer; it has no `truncate` argument. The pure C++ layer can reject truncation. Inputs over 64 KiB combined UTF-8 bytes or invalid UTF-8 are rejected before token truncation.
 - `text_extract` uses overlapping windows, as NER does, and its spans keep the original UTF-8 byte offsets.
 
 ## Scalar functions
@@ -76,8 +76,7 @@ first-class, and so is matching across the two languages.
 - A cross-encoder relevance **score** in [0, 1]. It is not a calibrated probability that a and b are the same entity.
   Thresholds are chosen per task; the docs show calibration with anofox_similarity.
 - If either input is NULL, the result is NULL.
-- The order of a and b matters for raw scores: the record goes first, the candidate second. The table functions
-  symmetrize the score.
+- The order of a and b matters. Identity checks use `greatest(text_match_score(a,b), text_match_score(b,a))`. Catalogue mapping does not call this model.
 
 ### `text_extract(text VARCHAR, labels VARCHAR[] [, threshold := 0.5, model := VARCHAR]) → LIST(STRUCT(type, text, start_pos BIGINT, end_pos BIGINT, confidence DOUBLE))`
 
@@ -123,7 +122,7 @@ first-class, and so is matching across the two languages.
 - Supported and benchmarked up to 100k rows per block on 16 GB.
 - Interrupts are checked between batches.
 
-### `text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR, catalogue_id_column VARCHAR, catalogue_text_column VARCHAR [, top_k := 50, rerank := true, min_score := NULL, embed_model := , match_model := ])`
+### `text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR, catalogue_id_column VARCHAR, catalogue_text_column VARCHAR [, top_k := 50, min_score := NULL, embed_model := ])`
 
 **Output columns**
 - Every input column.
@@ -134,7 +133,7 @@ first-class, and so is matching across the two languages.
 **Behaviour**
 1. The catalogue is embedded once with `kind = 'passage'`; NULL catalogue texts are left out.
 2. Candidates are distinct by key. `top_k` is capped at the catalogue size.
-3. With `rerank`, the candidates are re-scored by the cross-encoder.
+3. Rank by embedding similarity. Catalogue mapping does not use BGE-large or the match-model setting.
 4. Ties are broken by the smaller key.
 
 **`match_id`**
@@ -210,7 +209,7 @@ holds up to 3 values.
 | Setting | Default | Meaning |
 |---|---|---|
 | `anofox_tab_text_embed_model` | chosen embedder | Model for `text_embed`, blocking and mapping |
-| `anofox_tab_text_match_model` | `bge-reranker-large` | Only model for `text_match_score` and reranking |
+| `anofox_tab_text_match_model` | `bge-reranker-large` | Optional name/same-language model for `text_match_score`; not catalogue mapping |
 | `anofox_tab_text_extract_model` | chosen span model | Model for `text_extract` |
 | `anofox_tab_text_ner_model` | as today | Replaces `anofox_ner_model` |
 | `anofox_tab_text_model_base_url` | pinned mirror commit per model family | Download base for all text models, NER included: an `https://` resolve base or a `file://` directory |
@@ -312,16 +311,20 @@ the models are chosen, and recorded in `bench/text/gates.json` before any held-o
 - an issue in anofox-similarity about `embed_text`.
 
 
-### Lane B owner decision (phase 2)
+### Lane B owner decision (#162)
 
-The sole reranker is `BAAI/bge-reranker-large`, revision
-`55611d7bca2a7133960a6d3b71e083071bbfc312`, MIT. Matching returns the sigmoid of
-its raw logit as DOUBLE, consistent with the [0, 1] score contract above.
-Material validation uses E5-small top-50 candidates followed by ordered BGE scores,
-matching the spike harness. This differs from the general table-function symmetry
-proposal above; resolve that proposal before implementing mapping SQL. The mapping
-interface exposes `top_k` (default 50) and `rerank` (default true).
-The pure match layer supports `truncate=false`; exposing that option in SQL remains
-an API question, since the scalar signature above only specifies a model argument.
-Model-specific owner floors are in `bench/text/gates.json`. Held-out evaluation
-requires the owner's freeze commit and has not been run in phase 2.
+BGE-large is a separate, optional ~2.24 GB fp32 model download for vendor and
+company names and same-language text. Catalogue mapping does not use it.
+It is not suitable for first-hit selection across languages: heldout2 top-1 was
+52% EN→DE and 55% DE→EN. The heldout2 verdict remains **FAIL**; its floors are unchanged.
+
+The pinned model is `BAAI/bge-reranker-large@55611d7bca2a7133960a6d3b71e083071bbfc312`
+(MIT). The scalar returns sigmoid(raw logit) as DOUBLE. Only fp32 ships; q8 failed
+parity. Selection defaults to this model, but its weights are a separate optional
+download. Catalogue mapping uses embeddings and does not use BGE or a match-model
+setting. Material top-50 experiments are evaluation diagnostics, not the mapping API.
+
+The original `text_match` gate and heldout2 FAIL remain immutable. Proposed
+`text_match_v2` in `bench/text/gates.json` narrows the acceptance scope to names and
+same-language text, with cross-language results reported only. The reserved split
+stays closed until the owner commits the gates and gives a separate go.

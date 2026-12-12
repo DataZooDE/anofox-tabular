@@ -74,7 +74,9 @@ sigmoid(fp32 BGE-large logit), a relevance score rather than a calibrated probab
 The constant model argument overrides `anofox_tab_text_match_model`; invalid,
 NULL, nonconstant or wrong-task model arguments fail at bind time. Either NULL text
 returns NULL; empty text is valid. Order matters: record first, candidate second.
-Each side is truncated to 254 tokens within the 512-token XLM-R pair window.
+Long inputs retain the first 254 tokens per side, without transferring unused
+budget, within the 512-token XLM-R pair window. Inputs over 64 KiB combined UTF-8
+bytes and invalid UTF-8 raise errors before token truncation.
 There is no SQL `truncate` option yet. Matching has no result LRU in this phase.
 BGE artifacts have no published default mirror yet: provision the pinned export
 locally or configure a verified mirror. Only fp32 is accepted; q8 failed parity.
@@ -84,5 +86,17 @@ SET anofox_tab_text_match_model = 'bge-reranker-large';
 SELECT text_match_score(NULL, 'candidate') IS NULL;
 ```
 
-The planned mapping interface uses `top_k := 50`, `rerank := true|false` and the
-same BGE default. `text_map_to_catalogue` is not supplied by this scalar change.
+BGE-large is a separate, optional ~2.24 GB fp32 model download for vendor and
+company names and same-language text. Catalogue mapping does not use it.
+Do not use it to pick the best match across languages: in our evaluation the right
+entry came first for only 52% of English queries against German entries and 55% of
+German queries against English entries.
+
+For identity checks, score both orders and take their maximum. This makes the
+combined score symmetric; it does not turn it into a calibrated probability.
+
+```sql no-run
+-- Requires the optional BGE model.
+SELECT greatest(text_match_score('Müller GmbH', 'Mueller GmbH'),
+                text_match_score('Mueller GmbH', 'Müller GmbH')) AS identity_score;
+```

@@ -418,8 +418,13 @@ Built on:
   module
 
 
-`text_match_score(a, b [, model])` returns a DOUBLE relevance score using the only
-match model, `bge-reranker-large` (fp32). `anofox_tab_text_match_model` defaults to
-that model. Either NULL input gives NULL; order matters and each side is truncated
-to 254 tokens. BGE artifacts are locally staged pending publication; see
-[text matching and provisioning](docs/api/12-text.md#text_match_score).
+`text_match_score(a, b [, model])` returns a DOUBLE relevance score using the
+optional `bge-reranker-large` fp32 download (~2.24 GB), selected by
+`anofox_tab_text_match_model`. Use it for vendor/company names and same-language
+text. Catalogue mapping does not use it, and it is weak across languages: the right
+entry came first for only 52% (EN→DE) and 55% (DE→EN) of the queries in our
+evaluation. Either NULL input gives NULL.
+Long inputs retain the first 254 tokens per side (a combined 64 KiB byte guard
+applies); order matters. For identity checks use
+`greatest(text_match_score(a,b), text_match_score(b,a))`. See
+[text matching and optional provisioning](docs/api/12-text.md#text_match_score).

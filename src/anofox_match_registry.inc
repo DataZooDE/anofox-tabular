@@ -6,7 +6,7 @@ static const TextModelMetadata MATCH_MODEL = {
         {"f32.map.json", "fe2a359594b5cc2bccc6039c85ba5e6539dfd99cb078503f9c7dc7d9b6eeaabb", 86575ULL},
         {"tokenizer.json", "9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e", 17098107ULL},
         {"config.json", "25dda0319f57e9de243c32eb7ecefa0768271afac6b5d8a94ba7f779198ab102", 801ULL},
-        {"MODEL_CARD.md", "ad0589c189995866ef68d89860f892336616844da7f41edd60b70de76a5bacf6", 820ULL},
+        {"MODEL_CARD.md", "d5910fe761a7d1cee14c51dc5f6f9fb5bf43d76fb37fd2e92539babbe94863a6", 1388ULL},
         {"UPSTREAM_MODEL_CARD.md", "21e23fa63b74a594ce5aa91f70c133ad2cd81baa21168362bbbc634c8c183066", 34046ULL},
         {"LICENSE", "8e318bf1245d801ffe93917d1674a039ae947b206bdba0b73b271190c5ef1f58", 1101ULL},
         {"NOTICE", "a7a423674b237fea045e8d7799086a562b7232fe3c1562214b6ab78446a11b1c", 394ULL},
