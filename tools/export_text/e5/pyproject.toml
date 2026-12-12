@@ -1,0 +1,22 @@
+[project]
+name = "anofox-export-e5"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch==2.15.0",
+    "transformers==4.57.6",
+    "tokenizers==0.22.1",
+    "onnx==1.17.0",
+    "safetensors==0.7.0",
+    "numpy==2.5.5",
+    "huggingface-hub==0.36.2",
+    "sentencepiece==0.2.1",
+    "pytest==9.0.2",
+    "sentence-transformers==5.1.2",
+]
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

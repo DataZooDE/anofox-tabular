@@ -1,0 +1,11 @@
+intfloat/multilingual-e5-small
+Source revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+The pinned Hugging Face model card declares MIT. The checkpoint repository
+contains no separate LICENSE or NOTICE. LICENSE preserves the Microsoft MIT
+notice from the upstream unilm project (https://github.com/microsoft/unilm),
+whose e5 directory is linked by the model card. This is not a new copyright
+claim or a complete training-data provenance audit.
+
+The export uses the shared Anofox ggml q8_0 packer (MIT); ggml is MIT.
+Only the word-embedding table is quantized in the optional q8 candidate.
+No external service is contacted during inference. No model is uploaded.

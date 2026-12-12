@@ -88,6 +88,9 @@ struct TextModelResources {
     size_t tensor_map_size;
     std::string weights_format;
     size_t max_tokens;
+    // NER retains automatic q8 projections; task exports can preserve fp32.
+    bool quantize_f32_weights = true;
+    bool exact_batch_invariance = true;
 };
 
 // Owns mapped safetensors, parsed immutable graph and Fork-based executor pool.
