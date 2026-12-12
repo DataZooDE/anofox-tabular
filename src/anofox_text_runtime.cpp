@@ -99,12 +99,27 @@ std::string VerifyArtifact(const std::string &path, const TextArtifact &artifact
 }
 
 bool IsTextModelURL(const std::string &url) {
-    return url.rfind("https://", 0) == 0 || url.rfind("file://", 0) == 0;
+    if (url.rfind("https://", 0) == 0) return true;
+    if (url.rfind("file://", 0) != 0) return false;
+    const auto path = url.find('/', 7);
+    if (path == std::string::npos) return false;
+    auto host = url.substr(7, path - 7);
+    std::transform(host.begin(), host.end(), host.begin(), [](unsigned char c) {
+        return c >= 'A' && c <= 'Z' ? char(c + ('a' - 'A')) : char(c);
+    });
+    if (!host.empty() && host != "localhost") return false;
+    // A hostless UNC path can still trigger SMB on Windows, including when
+    // curl decodes the leading separator. Only local filesystem paths qualify.
+    const auto next = path + 1;
+    if (next < url.size() && (url[next] == '/' || url[next] == '\\')) return false;
+    if (url.compare(next, 3, "%2f") == 0 || url.compare(next, 3, "%2F") == 0 ||
+        url.compare(next, 3, "%5c") == 0 || url.compare(next, 3, "%5C") == 0) return false;
+    return true;
 }
 
 std::string ResolveModelBase(const TextModelMetadata &model, const std::string &overrideBase) {
     auto base = overrideBase.empty() ? model.base_url : overrideBase;
-    if (!IsTextModelURL(base)) throw InvalidInputException("text: model base must use https:// or file://");
+    if (!IsTextModelURL(base)) throw InvalidInputException("text: model base must use https:// or file:// with an empty host or localhost; UNC paths are not allowed");
     if (base.back() != '/') base += '/';
     return base;
 }
@@ -136,7 +151,7 @@ int TransferProgress(void *, curl_off_t, curl_off_t, curl_off_t, curl_off_t) noe
 }
 
 std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const TextArtifact &artifact) {
-    if (!IsTextModelURL(url)) return "text: model URL must use https:// or file://";
+    if (!IsTextModelURL(url)) return "text: model URL must use https:// or file:// with an empty host or localhost; UNC paths are not allowed";
     if (auto context = TextInterruptScope::Context()) RequireTextExternalAccess(*context, "text model download");
     TextInterruptScope::Check();
     const std::string tmp = dest + ".tmp." + std::to_string(std::random_device{}()) + "." +
@@ -155,10 +170,12 @@ std::string DownloadToFileAtomic(const std::string &url, const std::string &dest
         TransferState transfer {file.get(), maxSize};
         curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, WriteModelData);
         curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &transfer);
-        curl_easy_setopt(curl.get(), CURLOPT_PROTOCOLS_STR, "https,file");
-        curl_easy_setopt(curl.get(), CURLOPT_REDIR_PROTOCOLS_STR, "https");
-        curl_easy_setopt(curl.get(), CURLOPT_MAXREDIRS, 5L);
-        curl_easy_setopt(curl.get(), CURLOPT_MAXFILESIZE_LARGE, static_cast<curl_off_t>(maxSize));
+        if (curl_easy_setopt(curl.get(), CURLOPT_PROTOCOLS_STR, "https,file") != CURLE_OK ||
+            curl_easy_setopt(curl.get(), CURLOPT_REDIR_PROTOCOLS_STR, "https") != CURLE_OK ||
+            curl_easy_setopt(curl.get(), CURLOPT_MAXREDIRS, 5L) != CURLE_OK ||
+            curl_easy_setopt(curl.get(), CURLOPT_MAXFILESIZE_LARGE, static_cast<curl_off_t>(maxSize)) != CURLE_OK) {
+            return "Cannot configure secure download of " + artifact.name;
+        }
         curl_easy_setopt(curl.get(), CURLOPT_NOPROGRESS, 0L);
         curl_easy_setopt(curl.get(), CURLOPT_XFERINFOFUNCTION, TransferProgress);
         curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
@@ -281,19 +298,25 @@ std::string TextRuntimeUnavailableReason() {
 #endif
 }
 
+std::unique_lock<std::mutex> LockInterruptibly(std::mutex &mutex) {
+    std::unique_lock<std::mutex> lock(mutex, std::defer_lock);
+    while (!lock.try_lock()) {
+        TextInterruptScope::Check();
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    TextInterruptScope::Check();
+    return lock;
+}
+
 std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,
                               const std::string &overrideBase, std::function<void(const std::string &)> progress) {
     // Serializes provisioning only. Inference and executor admission never take
     // this lock. Atomic rename also protects readers in other processes.
     static std::mutex downloadMutex;
-    std::unique_lock<std::mutex> lock(downloadMutex, std::defer_lock);
-    while (!lock.try_lock()) {
-        TextInterruptScope::Check();
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    }
+    auto lock = LockInterruptibly(downloadMutex);
     if (directory.empty()) return "Cannot determine model directory (HOME/USERPROFILE not set)";
     ValidateTextModel(model);
-    if (!IsTextModelURL(overrideBase.empty() ? model.base_url : overrideBase)) return "text: model base must use https:// or file://";
+    if (!IsTextModelURL(overrideBase.empty() ? model.base_url : overrideBase)) return "text: model base must use https:// or file:// with an empty host or localhost; UNC paths are not allowed";
     auto base = ResolveModelBase(model, overrideBase);
     std::error_code ec;
     for (const auto &artifact : model.files) {

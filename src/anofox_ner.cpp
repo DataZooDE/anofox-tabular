@@ -523,7 +523,7 @@ void NERModelManager::LoadModel() {
             return;
         }
         auto entry = LoadedEntry(*metadata);
-        std::lock_guard<std::mutex> loadGuard(entry->mutex);
+        auto loadGuard = LockInterruptibly(entry->mutex);
         labels_ = metadata->labels;
         use_token_type_ids_ = metadata->uses_token_type_ids;
         if (entry->model) {
@@ -1188,7 +1188,7 @@ void ValidateTextValue(Value &parameter, const std::string &name, const std::str
         throw InvalidInputException(name + ": unsupported NER model '" + StringValue::Get(parameter) +
                                     "'. Available models: " + GetValidModelNames());
     if (kind == "base" && !StringValue::Get(parameter).empty() && !IsTextModelURL(StringValue::Get(parameter)))
-        throw InvalidInputException(name + " must use https:// or file:// (empty selects the pinned model family)");
+        throw InvalidInputException(name + " must use https:// or file:// with an empty host or localhost; UNC paths are not allowed (empty selects the pinned model family)");
 }
 #define TEXT_SETTERS(SUFFIX, CANONICAL, ALIAS, KIND) \
 void SetText##SUFFIX##Option(ClientContext &context, SetScope scope, Value &parameter) { \

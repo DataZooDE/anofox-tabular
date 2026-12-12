@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -63,6 +64,9 @@ public:
 private:
     ClientContext *previous_;
 };
+
+// Acquires a runtime lock while honoring the current caller interrupt scope.
+std::unique_lock<std::mutex> LockInterruptibly(std::mutex &mutex);
 
 // Batch must be the leading dimension (-1); -2 substitutes token length.
 // All remaining dimensions are positive constants. Supports [B,T,L], [B,D],
