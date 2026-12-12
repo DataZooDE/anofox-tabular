@@ -1,0 +1,518 @@
+record_id,name,legal_form,street,house_no,postal_code,city,country,vat,iban,phone,email,split
+H2V0001,Rogers Electric Motors PLC,PLC,Park Avenue,75,LS1 1UR,Leeds,GB,GB203240779,GB13TEST12671094642719,+44 113 9647970,purchasing@rogers-electric-motors-leeds-30229.example,heldout2
+H2V0002,Caspar Schrauben AG,AG,Kruschwitzweg,2,90402,Nürnberg,DE,DE934929285,DE04549278964824430262,+49 911 7810855,einkauf@caspar-schrauben-nuernberg-30115.example,heldout2
+H2V0003,Süßebier Dichtungstechnik GmbH,GmbH,Huhnallee,161,20095,Hamburg,DE,DE870153745,DE74029457981757542556,+49 40 8154067,einkauf@suessebier-dichtungstechnik-hamburg-30258.example,heldout2
+H2V0004,Seidel Präzisionsguss KG,KG,Carlo-Liebelt-Straße,93,01067,Dresden,DE,DE944071176,DE02597665518491542262,+49 351 5858547,einkauf@seidel-praezisionsguss-dresden-30273.example,heldout2
+H2V0005,Piacentini Viteria S.p.A.,S.p.A.,Borgo Impastato,112,10121,Torino,IT,IT63548771003,IT92A8170825655478126084018,+39 011 4800463,acquisti@piacentini-viteria-torino-30250.example,heldout2
+H2V0006,Pasolini Imballaggi S.p.A.,S.p.A.,Strada Marcella,127,40121,Bologna,IT,IT37638621005,IT74A2182621817109138293113,,acquisti@pasolini-imballaggi-bologna-30054.example,heldout2
+H2V0007,Hande Lagertechnik AG,AG,Täscheplatz,118,90402,Nürnberg,DE,DE446989004,DE92163562963312691504,+49 911 2326368,einkauf@hande-lagertechnik-nuernberg-30148.example,heldout2
+H2V0008,Zorbach Stahlhandel SE,SE,Junckenstr.,30,80331,München,DE,DE833405703,DE97476362014441094245,+49 89 8306054,einkauf@zorbach-stahlhandel-muenchen-30242.example,heldout2
+H2V0009,Czenczek Elementy Złączne Sp.j.,Sp.j.,Wrocławska,141,50-001,Wrocław,PL,PL4405198490,PL82541680787218194816179601,,zakupy@czenczek-elementy-zlaczne-wroclaw-30010.example,heldout2
+H2V0010,Seidel Antriebstechnik,,Andree-Bien-Platz,80,04109,Leipzig,DE,,,,,heldout2
+H2V0011,Ullrich Zerspanung SE,SE,Schomberplatz,5,04109,Leipzig,DE,DE122495965,DE03876278012590934304,,einkauf@ullrich-zerspanung-leipzig-30044.example,heldout2
+H2V0012,Eichenquell Pumpenbau AG,AG,Irmela-Textor-Straße,156,72764,Reutlingen,DE,DE446064426,DE57555112932172262030,+49 7121 1899400,einkauf@eichenquell-pumpenbau-reutlingen-30001.example,heldout2
+H2V0013,Fischer Steel LLC,LLC,Melissa Cliff,104,60601,Chicago,US,43-1601964,,+1 312 0549171,purchasing@fischer-steel-chicago-30308.example,heldout2
+H2V0014,Dussen van Gießerei GmbH,GmbH,Reichmannstraße,41,4020,Linz,AT,ATU19294029,AT851011595997403264,+43 732 1009873,einkauf@dussen-van-giesserei-linz-30033.example,heldout2
+H2V0015,Koch Dichtungstechnik GmbH,GmbH,Müllergasse,98,9000,St. Gallen,CH,CHE-340.490.665 MWST,CH0995383343110408823,+41 71 5587783,einkauf@koch-dichtungstechnik-st-gallen-30193.example,heldout2
+H2V0016,Battisti Motori Elettrici S.p.A.,S.p.A.,Borgo Serraglio,150,40121,Bologna,IT,IT74359241002,IT37A1200847726893567733854,+39 051 4539848,acquisti@battisti-motori-elettrici-bologna-30245.example,heldout2
+H2V0017,Eichenquell Pumpen Gesellschaft mit beschränkter Haftung,Gesellschaft mit beschränkter Haftung,Kuhlplatz,176,72764,Reutlingen,DE,DE972011710,DE61933855458794760796,,einkauf@eichenquell-pumpen-reutlingen-30000.example,heldout2
+H2V0018,Dusssen van Antriebstechnik SE,SE,Riehlstraße,80,89073,Ulm,DE,,,,,heldout2
+H2V0019,Nette Zerspanung KG,KG,Binnerstr.,55,04109,Leipzig,DE,DE814885677,DE52375298152350432208,+49 341 3367770,einkauf@nette-zerspanung-leipzig-30235.example,heldout2
+H2V0020,Yates Motion LLC,LLC,Stewart Terrace,171,48226,Detroit,US,02-6692819,,+1 313 0150142,purchasing@yates-motion-detroit-30389.example,heldout2
+H2V0021,Reising Dichtungstechnik GmbH & Co. KG,GmbH & Co. KG,Lindnerstr.,119,72764,Reutlingen,DE,DE633066326,DE95455986374015872947,+49 7121 3116468,einkauf@reising-dichtungstechnik-reutlingen-30094.example,heldout2
+H2V0022,Trub Kunststofftechnik KG,KG,Ullrichplatz,148,72764,Reutlingen,DE,DE351827584,DE51778050878323291277,+49 7121 4387364,einkauf@trub-kunststofftechnik-reutlingen-30168.example,heldout2
+H2V0023,Woods Seals Corp.,Corp.,White Greens,47,10001,New York,US,55-7234122,,+1 212 6012272,purchasing@woods-seals-new-york-30059.example,heldout2
+H2V0024,Hornig Präzisionsguss SE,SE,Müllergasse,170,04109,Leipzig,DE,DE597110107,DE22849407940668194244,+49 341 0765835,einkauf@hornig-praezisionsguss-leipzig-30141.example,heldout2
+H2V0025,Sýkorová Obaly a.s.,a.s.,Pod Kostelem,40,602 00,Brno,CZ,CZ67355501,CZ0260323377935303150155,+420 545 931416,nakup@sykorova-obaly-brno-30208.example,heldout2
+H2V0026,Meister Gießerei GmbH,GmbH,Industriestraße,76b,10115,Berlin,DE,,,,,heldout2
+H2V0027,Jopich Lagertechnik GmbH & Co. KG,GmbH & Co. KG,Leonore-Fröhlich-Ring,61,10115,Berlin,DE,DE560972659,DE90595368235718440771,+49 30 4984409,einkauf@jopich-lagertechnik-berlin-30139.example,heldout2
+H2V0028,Hofmann Lagertechnik GmbH,GmbH,Judith-Mülichen-Straße,151,89073,Ulm,DE,DE886446806,DE45391343063642150772,+49 731 1129314,einkauf@hofmann-lagertechnik-ulm-30347.example,heldout2
+H2V0029,Wiek Elektromotoren AG,AG,Kallertweg,138,28195,Bremen,DE,DE333003283,DE16071467971937113770,+49 421 4596719,einkauf@wiek-elektromotoren-bremen-30014.example,heldout2
+H2V0030,Davids Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Clara-Bauer-Ring,74,89073,Ulm,DE,DE785883688,DE16907613743756847013,+49 731 8400063,einkauf@davids-kunststofftechnik-ulm-30062.example,heldout2
+H2V0031,Weimer Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Frederik-Flantz-Platz,132,80331,München,DE,DE518084487,DE13796684768394696416,+49 89 6363805,einkauf@weimer-praezisionsguss-muenchen-30265.example,heldout2
+H2V0032,Spieß Zerspanung GmbH,GmbH,Krebsallee,73,28195,Bremen,DE,DE839689112,DE38519568050050231309,+49 421 0091650,einkauf@spiess-zerspanung-bremen-30108.example,heldout2
+H2V0033,Gröttner Lagertechnik,,Vittorio-Thies-Ring,134,90402,Nürnberg,DE,,,+49 911 2816035,,heldout2
+H2V0034,Woods Seals Corp.,Corp.,Industrial Road,47b,10001,New York,US,,,+1 212 1075778,,heldout2
+H2V0035,WIEK LAGERTECHNIK GMBH,GmbH,Schmidtallee,95,90402,Nürnberg,DE,DE674990177,DE15180354422573800978,+49 911 2816035,einkauf@wiek-lagertechnik-nuernberg-30011.example,heldout2
+H2V0036,Contarini Fonderia S.r.l.,S.r.l.,Contrada Fittipaldi,154,35121,Padova,IT,IT29950191006,IT63A3617373068468641597468,+39 049 2637833,acquisti@contarini-fonderia-padova-30177.example,heldout2
+H2V0037,Wiek Elektromotoren AG,AG,Kallertweg,138,28195,Bremen,DE,DE333003283,DE16071467971937113770,+49 421 8741591,einkauf@wiek-elektromotoren-bremen-30014.example,heldout2
+H2V0038,Löffler Antriebstechnik AG,AG,Lidwina-Siering-Gasse,174,01067,Dresden,DE,DE581468642,DE05574878614278726946,+49 351 0948855,einkauf@loeffler-antriebstechnik-dresden-30294.example,heldout2
+H2V0039,Ullmann Normteile KG,KG,Industriestraße,93b,20095,Hamburg,DE,,,,,heldout2
+H2V0040,Spieß Verpackung AG,AG,Weitzelplatz,162,72764,Reutlingen,DE,DE773598546,DE42198977884134676601,+49 7121 2023754,einkauf@spiess-verpackung-reutlingen-30283.example,heldout2
+H2V0041,Čermák Obaly s.r.o.,s.r.o.,Hradecká,81,110 00,Praha,CZ,CZ29302838,CZ8536619393242673691509,+420 2 31858565,nakup@cermak-obaly-praha-30161.example,heldout2
+H2V0042,Anderson Packaging Ltd.,Ltd.,Victoria Street,102,LS1 1UR,Leeds,GB,GB473898454,GB29TEST23923974376268,+44 113 5906874,purchasing@anderson-packaging-leeds-30164.example,heldout2
+H2V0043,Dussen van Gießerei Gesellschaft mit beschränkter Haftung,Gesellschaft mit beschränkter Haftung,Reichmannstr.,41,4020,Linz,AT,ATU19294029,AT851011595997403264,+43 732 9221854,einkauf@dussen-van-giesserei-linz-30033.example,heldout2
+H2V0044,Sýkorová Spojovací Materiál a.s.,a.s.,Šachovská,121,602 00,Brno,CZ,CZ25978039,CZ2702860590165560181876,+420 545 763680,nakup@sykorova-spojovaci-material-brno-30396.example,heldout2
+H2V0045,Seidel Verpackung KG,KG,Nadin-Wieloch-Weg,102,01067,Dresden,DE,DE895273745,DE12449483506369650493,+49 351 7521531,einkauf@seidel-verpackung-dresden-30249.example,heldout2
+H2V0046,Engler Opakowania S.A.,S.A.,Skargi,115,00-001,Warszawa,PL,PL6373428716,PL70933488113379712860364596,+48 22 8903702,zakupy@engler-opakowania-warszawa-30178.example,heldout2
+H2V0047,Mühle Kunststofftechnik KG,KG,Aumannallee,148,50667,Köln,DE,DE874386292,DE52618946021444330358,+49 221 8405136,einkauf@muehle-kunststofftechnik-koeln-30356.example,heldout2
+H2V0048,Briggs Seals Corp.,Corp.,Sara Freeway,57,02108,Boston,US,49-4781319,,+1 617 4046896,purchasing@briggs-seals-boston-30090.example,heldout2
+H2V0049,Gorlitz Giesserei AG,AG,Andree-Bien-Platz,110,90402,Nürnberg,DE,DE207000122,DE57392042597174272658,,einkauf@gorlitz-giesserei-nuernberg-30041.example,heldout2
+H2V0050,Bearings Yates Ltd.,Ltd.,Church Lane,153,LS1 1UR,Leeds,GB,GB633459873,GB22TEST44436113986964,,purchasing@yates-bearings-leeds-30034.example,heldout2
+H2V0051,Röhrdanz Verpackung KG,KG,Zoran-Hartmann-Ring,110,89073,Ulm,DE,DE175384785,DE73215144781070907331,+49 731 4025314,einkauf@roehrdanz-verpackung-ulm-30110.example,heldout2
+H2V0052,Radisch Verpackung GmbH & Co. KG,GmbH & Co. KG,Else-Fliegner-Platz,172,80331,München,DE,DE920334397,DE79263000136152933143,+49 89 4903605,einkauf@radisch-verpackung-muenchen-30366.example,heldout2
+H2V0053,Grant Seals Ltd.,Ltd.,Station Road,174,M1 1AD,Manchester,GB,GB924949987,GB10TEST20334139624098,+44 161 4534823,purchasing@grant-seals-manchester-30149.example,heldout2
+H2V0054,Gröttner Präzisionsguss GmbH,GmbH,Wilhelm-Staude-Gasse,148,04109,Leipzig,DE,DE661758867,DE37241509670055263305,+49 341 5401071,einkauf@groettner-praezisionsguss-leipzig-30358.example,heldout2
+H2V0055,Eichenquell Pumpenbau AG,AG,Irmela-Textor-Str.,156,72764,Reutlingen,DE,DE446064426,DE57555112932172262030,+49 7121 4024056,einkauf@eichenquell-pumpenbau-reutlingen-30001.example,heldout2
+H2V0056,Atzler Dichtungstechnik GmbH,GmbH,Schomberplatz,171,80331,München,DE,DE260750355,DE95494402757967681052,+49 89 6366661,einkauf@atzler-dichtungstechnik-muenchen-30299.example,heldout2
+H2V0057,Noack Verpackung SE,SE,Krebsallee,123,50667,Köln,DE,DE238142940,DE35015795260608447855,+49 221 9472500,einkauf@noack-verpackung-koeln-30083.example,heldout2
+H2V0058,Agazzi Cuscinetti S.p.A.,S.p.A.,Strada Granatelli,134,20121,Milano,IT,IT03360091007,IT23A3141841508752328917551,+39 02 2209695,acquisti@agazzi-cuscinetti-milano-30151.example,heldout2
+H2V0059,Röhrdanz Dichtungstechnnik AG,AG,Nadin-Wieloch-Weg,132,80331,München,DE,,,,,heldout2
+H2V0060,Radisch Schrauben AG,AG,Ulla-Hentschel-Platz,163,72764,Reutlingen,DE,DE140533487,DE41458605190385331156,,einkauf@radisch-schrauben-reutlingen-30028.example,heldout2
+H2V0061,Röhrdanz Zerspanung AG,AG,Aumannallee,52,01067,Dresden,DE,DE834337214,DE23728179208023747686,+49 351 1900458,einkauf@roehrdanz-zerspanung-dresden-30192.example,heldout2
+H2V0062,Kaul Kunststofftechnik GmbH,GmbH,Edgar-Textor-Ring,28,28195,Bremen,DE,DE250406854,DE66720176004079993697,+49 421 2432244,einkauf@kaul-kunststofftechnik-bremen-30085.example,heldout2
+H2V0063,Löffler Stahlhandel KG,KG,Reichmannstraße,174,50667,Köln,DE,DE857986520,DE05856951880653508786,+49 221 9613795,einkauf@loeffler-stahlhandel-koeln-30196.example,heldout2
+H2V0064,Röhrdanz Antriebstechnik GmbH,GmbH,Riehlstraße,132,4020,Linz,AT,ATU87127724,AT024324796628768753,+43 732 1009873,einkauf@roehrdanz-antriebstechnik-linz-30103.example,heldout2
+H2V0065,Hendriks Elektromotoren AG,AG,Ullrich-Liebelt-Allee,93,89073,Ulm,DE,DE396136950,DE85788995837327992024,+49 731 5033102,einkauf@hendriks-elektromotoren-ulm-30222.example,heldout2
+H2V0066,Rogers Packaging Inc.,Inc.,Anderson Inlet,132,48226,Detroit,US,56-6771522,,+1 313 7209893,purchasing@rogers-packaging-detroit-30220.example,heldout2
+H2V0067,Tintzmann Elektromotoren SE,SE,Frederik-Flantz-Platz,133,50667,Köln,DE,DE924589142,DE90690691424639535848,,einkauf@tintzmann-elektromotoren-koeln-30030.example,heldout2
+H2V0068,Walencik Elementy Złączne Sp. z o.o.,Sp. z o.o.,Wojciecha,55,60-001,Poznań,PL,PL4651444970,PL30539294654178973728389958,+48 61 5365878,zakupy@walencik-elementy-zlaczne-poznan-30135.example,heldout2
+H2V0069,Reising Elektromotoren AG,AG,Louise-Rosemann-Gasse,70,04109,Leipzig,DE,DE872863925,DE13383807562046657060,+49 341 9869194,einkauf@reising-elektromotoren-leipzig-30248.example,heldout2
+H2V0070,Strickland Seals PLC,PLC,Church Lane,53,B1 1BB,Birmingham,GB,GB211526045,GB16TEST36237947522513,+44 121 2063779,purchasing@strickland-seals-birmingham-30343.example,heldout2
+H2V0071,Stumpf Normteile KG,KG,Aumannallee,71,90402,Nürnberg,DE,DE130002772,DE81116437332032070354,+49 911 0459553,einkauf@stumpf-normteile-nuernberg-30174.example,heldout2
+H2V0072,Noack Lagertechnik AG,AG,Niemeiergasse,31,20095,Hamburg,DE,DE318143268,DE06337804320579795542,,einkauf@noack-lagertechnik-hamburg-30017.example,heldout2
+H2V0073,Gröttner Lagertechnik,,Vittorio-Thies-Ring,134,90402,Nürnberg,DE,,,,,heldout2
+H2V0074,Iacobucci Cuscinetti S.r.l.,S.r.l.,Canale Sophia,39,20121,Milano,IT,IT05843371005,IT35A8660699789667849386646,+39 02 8400659,acquisti@iacobucci-cuscinetti-milano-30244.example,heldout2
+H2V0075,Schenk Normteile GmbH,GmbH,Gerhild-Stroh-Gasse,16,9000,St. Gallen,CH,CHE-570.811.058 MWST,CH8447265571138446504,+41 71 1082185,einkauf@schenk-normteile-st-gallen-30231.example,heldout2
+H2V0076,Henk Gießerei AG,AG,Ullrichplatz,180,50667,Köln,DE,DE232286619,DE58777159293789721309,+49 221 5651877,einkauf@henk-giesserei-koeln-30336.example,heldout2
+H2V0077,Plath Dichtungstechnik KG,KG,Nuray-Misicher-Platz,67,72764,Reutlingen,DE,DE452858016,DE18440929803486191343,+49 7121 9812964,einkauf@plath-dichtungstechnik-reutlingen-30109.example,heldout2
+H2V0078,Salz Gießerei AG,AG,Denis-Seifert-Straße,25,10115,Berlin,DE,DE857773995,DE27611790143287808106,+49 30 4886108,einkauf@salz-giesserei-berlin-30072.example,heldout2
+H2V0079,Wiek Lagertechnik Gesellschaft mit beschränkter Haftung,Gesellschaft mit beschränkter Haftung,Schmidtallee,95,90402,Nürnberg,DE,DE674990177,DE15180354422573800978,,einkauf@wiek-lagertechnik-nuernberg-30011.example,heldout2
+H2V0080,Gröttner Zerspanung GmbH,GmbH,Roggestraße,132,89073,Ulm,DE,DE307641799,DE74153079881387251009,+49 731 0587647,einkauf@groettner-zerspanung-ulm-30206.example,heldout2
+H2V0081,Niemeier Lagertechnik GmbH,GmbH,Kruschwitzweg,127,80331,München,DE,DE175992862,DE22904966895752906877,+49 89 6737708,einkauf@niemeier-lagertechnik-muenchen-30285.example,heldout2
+H2V0082,Plath Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Ullrichplatz,115,90402,Nürnberg,DE,DE676643240,DE83072383410088632173,+49 911 7284885,einkauf@plath-kunststofftechnik-nuernberg-30153.example,heldout2
+H2V0083,Yates Bearings Ltd.,Ltd.,Church Lane,153,LS1 1UR,Leeds,GB,GB633459873,GB22TEST44436113986964,+44 113 5112812,purchasing@yates-bearings-leeds-30034.example,heldout2
+H2V0084,Heinrich Dichtungstechnik KG,KG,Vittorio-Thies-Ring,153,01067,Dresden,DE,DE667376060,DE19918803735402444341,,einkauf@heinrich-dichtungstechnik-dresden-30024.example,heldout2
+H2V0085,Hofmann Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Krebsallee,95,01067,Dresden,DE,DE494735474,DE82841284434149015551,+49 351 9488784,einkauf@hofmann-kunststofftechnik-dresden-30016.example,heldout2
+H2V0086,Trub Normteile GmbH,GmbH,Wilmsallee,115,4051,Basel,CH,CHE-905.985.460 MWST,CH7679317397594704805,+41 61 0500389,einkauf@trub-normteile-basel-30031.example,heldout2
+H2V0087,Hofmann Zerspanung SE,SE,Leyla-Löffler-Platz,116,20095,Hamburg,DE,DE561501989,DE87058063118895660441,+49 40 5569834,einkauf@hofmann-zerspanung-hamburg-30194.example,heldout2
+H2V0088,Nugnes Viteria S.r.l.,S.r.l.,Piazza Fernanda,18,35121,Padova,IT,IT27465121005,IT87A9424196744691443735895,+39 049 4314438,acquisti@nugnes-viteria-padova-30061.example,heldout2
+H2V0089,Schenk Antriebstechnik GmbH,GmbH,Junckenstr.,27,8001,Zürich,CH,CHE-163.177.250 MWST,CH1978148471907067233,+41 44 5070883,einkauf@schenk-antriebstechnik-zuerich-30269.example,heldout2
+H2V0090,Mülichen Antriebstechnik AG,AG,Leonore-Fröhlich-Ring,36,8001,Zürich,CH,CHE-186.888.964 MWST,CH4358264712888047527,+41 44 2641699,einkauf@muelichen-antriebstechnik-zuerich-30163.example,heldout2
+H2V0091,Heinrich Elektroomotoren GmbH,GmbH,Schmidtallee,94,50667,Köln,DE,,,,,heldout2
+H2V0092,Wiek Schrauben SE,SE,Else-Fliegner-Platz,110,90402,Nürnberg,DE,DE190171454,DE15087638111280534453,+49 911 6201791,einkauf@wiek-schrauben-nuernberg-30049.example,heldout2
+H2V0093,Dussen van Dichtungstechnik AG,AG,Simone-Eberhardt-Straße,95,90402,Nürnberg,DE,DE938269686,DE91601893295692269141,+49 911 1885309,einkauf@dussen-van-dichtungstechnik-nuernberg-30056.example,heldout2
+H2V0094,Žáková Obaly s.r.o.,s.r.o.,Staňkovka,136,110 00,Praha,CZ,CZ69640939,CZ6358833945041004325892,+420 2 74743396,nakup@zakova-obaly-praha-30344.example,heldout2
+H2V0095,Grabara Łożyska Sp. z o.o.,Sp. z o.o.,Konstytucji 3 Maja,86,31-001,Kraków,PL,PL5642451913,PL65145300200667912036243557,+48 12 2545232,zakupy@grabara-lozyska-krakow-30058.example,heldout2
+H2V0096,Slaz Verpackung GmbH & Co. KG,GmbH & Co. KG,Binnerstr.,97,20095,Hamburg,DE,,,,,heldout2
+H2V0097,Wesack Kunststofftechnik,,Edgar-Textor-Ring,143,90402,Nürnberg,DE,,,+49 911 8162701,,heldout2
+H2V0098,Caspar Normteile GmbH,GmbH,Carlo-Liebelt-Straße,149,28195,Bremen,DE,DE305012424,DE87414548407778087764,+49 421 7766665,einkauf@caspar-normteile-bremen-30292.example,heldout2
+H2V0099,Schrauben Radisch AG,AG,Ulla-Hentschel-Platz,163,72764,Reutlingen,DE,DE140533487,DE41458605190385331156,+49 7121 9460420,einkauf@radisch-schrauben-reutlingen-30028.example,heldout2
+H2V0100,Atzler Elektromotoren KG,KG,Junckenstr.,149,20095,Hamburg,DE,DE771919993,DE11314515727295624056,+49 40 3835583,einkauf@atzler-elektromotoren-hamburg-30203.example,heldout2
+H2V0101,Hande Antriebstechnik GmbH,GmbH,Roggestraße,33,3001,Bern,CH,CHE-848.798.789 MWST,CH4934005232294746326,+41 31 2592100,einkauf@hande-antriebstechnik-bern-30170.example,heldout2
+H2V0102,Dudczak Opakowania Sp.j.,Sp.j.,Chełmońskiego,69,31-001,Kraków,PL,PL1626744937,PL44746838116267909408754838,+48 12 2545232,zakupy@dudczak-opakowania-krakow-30331.example,heldout2
+H2V0103,Rogner Schrauben SE,SE,Riehlstraße,21,89073,Ulm,DE,DE239952727,DE04911769045047319233,+49 731 9168830,einkauf@rogner-schrauben-ulm-30088.example,heldout2
+H2V0104,Mülichen Kunststofftechnik GmbH,GmbH,Weitzelplatz,40,8001,Zürich,CH,CHE-101.264.331 MWST,CH9183302892848380620,+41 44 8535806,einkauf@muelichen-kunststofftechnik-zuerich-30296.example,heldout2
+H2V0105,Henk Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Wendestraße,47,72764,Reutlingen,DE,DE568824631,DE53984800539606996032,+49 7121 2602615,einkauf@henk-stahlhandel-reutlingen-30189.example,heldout2
+H2V0106,Ullrich Gießerei KG,KG,Lindnerstr.,21,28195,Bremen,DE,DE850778035,DE24236582451553891598,+49 421 0116499,einkauf@ullrich-giesserei-bremen-30132.example,heldout2
+H2V0107,Henk Normteile AG,AG,Leyla-Löffler-Platz,20,9000,St. Gallen,CH,CHE-305.567.031 MWST,CH7267759404702287507,+41 71 9268383,einkauf@henk-normteile-st-gallen-30327.example,heldout2
+H2V0108,Elektromotoren Röhricht GmbH,GmbH,Binnerstr.,140,70173,Stuttgart,DE,DE715033100,DE32207489681895567239,,einkauf@roehricht-elektromotoren-stuttgart-30007.example,heldout2
+H2V0109,Löffler Präzisionsguss AG,AG,Riehlstraße,170,89073,Ulm,DE,DE656377233,DE80924066744498853285,+49 731 8689240,einkauf@loeffler-praezisionsguss-ulm-30143.example,heldout2
+H2V0110,Stewart Castings Inc.,Inc.,Amy Village,158,60601,Chicago,US,06-6367685,,+1 312 4512482,purchasing@stewart-castings-chicago-30186.example,heldout2
+H2V0111,Flussbogen Lagertechnik GmbH,GmbH,Weitzelplatz,90,72764,Reutlingen,DE,DE675467790,DE27227502030601870361,+49 7121 1899400,einkauf@flussbogen-lagertechnik-reutlingen-30004.example,heldout2
+H2V0112,Wesack Kunststofftechnik GmbH,GmbH,Edgar-Textor-Ring,143,90402,Nürnberg,DE,DE514520402,DE40979903681549199636,+49 911 2816035,einkauf@wesack-kunststofftechnik-nuernberg-30022.example,heldout2
+H2V0113,Hendriks Zerspanung AG,AG,Wilmsallee,179,90402,Nürnberg,DE,DE741108572,DE06610373998750456359,+49 911 3764040,einkauf@hendriks-zerspanung-nuernberg-30392.example,heldout2
+H2V0114,Gorlitz Antriebstechnik AG,AG,Luzie-Mitschke-Allee,149,8001,Zürich,CH,CHE-945.680.582 MWST,CH2253567983683287612,+41 44 7306853,einkauf@gorlitz-antriebstechnik-zuerich-30340.example,heldout2
+H2V0115,Brodowicz Uszczelnienia Sp. z o.o.,Sp. z o.o.,Armii Krajowej,61,31-001,Kraków,PL,PL1570065669,PL67152912311525539685043758,+48 12 6344445,zakupy@brodowicz-uszczelnienia-krakow-30382.example,heldout2
+H2V0116,Trub Normteile G.m.b.H.,G.m.b.H.,Wilmsallee,115,4051,Basel,CH,CHE-905.985.460 MWST,CH7679317397594704805,+41 61 3029824,einkauf@trub-normteile-basel-30031.example,heldout2
+H2V0117,Tucker Seals Corp.,Corp.,Huynh Cove,94,48226,Detroit,US,12-3270693,,+1 313 3060288,purchasing@tucker-seals-detroit-30199.example,heldout2
+H2V0118,Weimer Schrauben KG,KG,Krebsallee,82,75172,Pforzheim,DE,DE296186222,DE68890422145771958866,+49 7231 8127962,einkauf@weimer-schrauben-pforzheim-30315.example,heldout2
+H2V0119,Riccati Guarnizioni S.r.l.,S.r.l.,Canale Puccio,167,10121,Torino,IT,IT08334161000,IT88A2667132854871925216098,+39 011 5702264,acquisti@riccati-guarnizioni-torino-30341.example,heldout2
+H2V0120,Wiek Schrauben SE,SE,Industriestraße,110b,90402,Nürnberg,DE,,,+49 911 6768509,,heldout2
+H2V0121,Łożyska Grabara Sp. z o.o.,Sp. z o.o.,Konstytucji 3 Maja,86,31-001,Kraków,PL,PL5642451913,PL65145300200667912036243557,+48 12 8785068,zakupy@grabara-lozyska-krakow-30058.example,heldout2
+H2V0122,Gonzales Castings Ltd.,Ltd.,Victoria Street,31,S1 2HH,Sheffield,GB,GB313688210,GB23TEST82929936879715,+44 114 4679128,purchasing@gonzales-castings-sheffield-30134.example,heldout2
+H2V0123,Reyes Motion LLC,LLC,Nicole Burg,33,02108,Boston,US,63-2340654,,+1 617 4046896,purchasing@reyes-motion-boston-30278.example,heldout2
+H2V0124,Atzler Präzisionsguss AG,AG,Lindnerstr.,10,04109,Leipzig,DE,DE915595596,DE30707701393139382407,+49 341 5006980,einkauf@atzler-praezisionsguss-leipzig-30092.example,heldout2
+H2V0125,Pruschke Kunststofftechnik KG,KG,Heinzring,149,28195,Bremen,DE,DE833571006,DE40173523740121196556,+49 421 4317875,einkauf@pruschke-kunststofftechnik-bremen-30240.example,heldout2
+H2V0126,Dusssen van Antriebstechnik SE,SE,Riehlstraße,80,89073,Ulm,DE,,,+49 731 5566468,,heldout2
+H2V0127,Freeman Fasteners Ltd.,Ltd.,Victoria Street,101,M1 1AD,Manchester,GB,GB970243466,GB19TEST30625169475089,+44 161 2738226,purchasing@freeman-fasteners-manchester-30374.example,heldout2
+H2V0128,Kuropatwa Łożyska S.A.,S.A.,Jodłowa,130,60-001,Poznań,PL,PL8479527101,PL40337670659390791511283254,+48 61 3254227,zakupy@kuropatwa-lozyska-poznan-30397.example,heldout2
+H2V0129,Schacht Dichtungstechnik SE,SE,Irmela-Textor-Straße,61,70173,Stuttgart,DE,DE832397613,DE53984965762519830550,+49 711 5085736,einkauf@schacht-dichtungstechnik-stuttgart-30146.example,heldout2
+H2V0130,Dussen van Elektromotoren AG,AG,Bohnbachstr.,14,8001,Zürich,CH,CHE-805.520.581 MWST,CH3518729492285909402,+41 44 5636932,einkauf@dussen-van-elektromotoren-zuerich-30385.example,heldout2
+H2V0131,Meadows Packaging PLC,PLC,High Street,98,M1 1AD,Manchester,GB,GB582079109,GB26TEST79025462993573,+44 161 4534823,purchasing@meadows-packaging-manchester-30038.example,heldout2
+H2V0132,Bondaruk Stal Sp. z o.o.,Sp. z o.o.,Chabrowa,45,00-001,Warszawa,PL,PL6171528142,PL77400424687489227791020137,+48 22 8903702,zakupy@bondaruk-stal-warszawa-30346.example,heldout2
+H2V0133,Noack Stahlhandel GmbH,GmbH,Magda-Textor-Weg,132,01067,Dresden,DE,DE627275780,DE61958005074492343619,+49 351 9635887,einkauf@noack-stahlhandel-dresden-30081.example,heldout2
+H2V0134,Schacht Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Reichmannstraße,130,20095,Hamburg,DE,DE381637647,DE77236217289729062452,+49 40 6889274,einkauf@schacht-antriebstechnik-hamburg-30302.example,heldout2
+H2V0135,Jäkel Normteile GmbH,GmbH,Weitzelplatz,106,70173,Stuttgart,DE,DE676934698,DE31031364630419629090,+49 711 4661318,einkauf@jaekel-normteile-stuttgart-30243.example,heldout2
+H2V0136,Hermann Elektromotoren KG,KG,Cord-Scheel-Allee,102,10115,Berlin,DE,DE479273394,DE25737208488806275239,+49 30 2972554,einkauf@hermann-elektromotoren-berlin-30144.example,heldout2
+H2V0137,Anderson Motion Corp.,Corp.,Nicole Burg,166,10001,New York,US,97-9837804,,+1 212 6012272,purchasing@anderson-motion-new-york-30093.example,heldout2
+H2V0138,Seidel Stahlhandel AG,AG,Cord-Scheel-Allee,148,50667,Köln,DE,DE193025987,DE64020006792849445376,+49 221 8691037,einkauf@seidel-stahlhandel-koeln-30364.example,heldout2
+H2V0139,RADISCH SCHRAUBEN AG,AG,Ulla-Hentschel-Platz,163,72764,Reutlingen,DE,DE140533487,DE41458605190385331156,+49 7121 7285629,einkauf@radisch-schrauben-reutlingen-30028.example,heldout2
+H2V0140,Costalonga Acciai S.r.l.,S.r.l.,Stretto Coriolano,125,10121,Torino,IT,IT80539231003,IT76A4708018845988184501116,+39 011 8952018,acquisti@costalonga-acciai-torino-30375.example,heldout2
+H2V0141,Elektromotoren Tintzmann SE,SE,Frederik-Flantz-Platz,133,50667,Köln,DE,DE924589142,DE90690691424639535848,+49 221 6721972,einkauf@tintzmann-elektromotoren-koeln-30030.example,heldout2
+H2V0142,Eco Cuscinetti S.p.A.,S.p.A.,Vicolo Giancarlo,144,35121,Padova,IT,IT29249651000,IT80A7572005395027147736593,+39 049 3942069,acquisti@eco-cuscinetti-padova-30388.example,heldout2
+H2V0143,Pasolini Imballaggi S.p.A.,S.p.A.,Strada Marcella,127,40121,Bologna,IT,IT37638621005,IT74A2182621817109138293113,+39 051 1046394,acquisti@pasolini-imballaggi-bologna-30054.example,heldout2
+H2V0144,Röhricht Stahlhandel AG,AG,Wenzel-Bähr-Allee,20,28195,Bremen,DE,DE106987978,DE10154368017291665103,+49 421 9334785,einkauf@roehricht-stahlhandel-bremen-30128.example,heldout2
+H2V0145,Seidel Antriebstechnik AG,AG,Andree-Bien-Platz,80,04109,Leipzig,DE,DE436333922,DE97900841707171347477,+49 341 2734579,einkauf@seidel-antriebstechnik-leipzig-30027.example,heldout2
+H2V0146,Ullrich Zerspanung SE,SE,Schomberplatz,5,04109,Leipzig,DE,DE122495965,DE03876278012590934304,+49 341 1625377,einkauf@ullrich-zerspanung-leipzig-30044.example,heldout2
+H2V0147,Wesack Lagertechnik AG,AG,Ullrich-Liebelt-Allee,134,50667,Köln,DE,DE738369554,DE96935615773631674490,+49 221 1383529,einkauf@wesack-lagertechnik-koeln-30232.example,heldout2
+H2V0148,Ullrich Normteile GmbH & Co. KG,GmbH & Co. KG,Schomberplatz,104,28195,Bremen,DE,DE284877951,DE04398664108964369846,+49 421 9596056,einkauf@ullrich-normteile-bremen-30351.example,heldout2
+H2V0149,Eichenquuell Pumpenbau AG,AG,Irmela-Textor-Straße,156,72764,Reutlingen,DE,,,,,heldout2
+H2V0150,Heinrich Normteile GmbH & Co. KG,GmbH & Co. KG,Clara-Bauer-Ring,82,10115,Berlin,DE,DE584010432,DE83160087596175182805,+49 30 9536969,einkauf@heinrich-normteile-berlin-30106.example,heldout2
+H2V0151,Czenczek Elementy Złączne Sp.j.,Sp.j.,Wrocławska,141,50-001,Wrocław,PL,PL4405198490,PL82541680787218194816179601,+48 71 8668546,zakupy@czenczek-elementy-zlaczne-wroclaw-30010.example,heldout2
+H2V0152,Dussen van ießerei GmbH,GmbH,Reichmannstraße,41,4020,Linz,AT,,,,,heldout2
+H2V0153,Rogner Zerspanung AG,AG,Eckbauerstr.,48,4020,Linz,AT,ATU06504576,AT581469948349717114,+43 732 8947025,einkauf@rogner-zerspanung-linz-30270.example,heldout2
+H2V0154,Dussen van Antriebstechnik SE,SE,Riehlstraße,80,89073,Ulm,DE,DE932966159,DE95615881514210543782,+49 731 5566468,einkauf@dussen-van-antriebstechnik-ulm-30009.example,heldout2
+H2V0155,Gorlitz Gießerei AG,AG,Industriestraße,110b,90402,Nürnberg,DE,,,+49 911 1599743,,heldout2
+H2V0156,YATES BEARINGS LTD.,Ltd.,Church Lane,153,LS1 1UR,Leeds,GB,GB633459873,GB22TEST44436113986964,+44 113 4833532,purchasing@yates-bearings-leeds-30034.example,heldout2
+H2V0157,Eichenquell Pumpen GmbH,GmbH,Kuhlplatz,176,72764,Reutlingen,DE,DE972011710,DE61933855458794760796,+49 7121 1899400,einkauf@eichenquell-pumpen-reutlingen-30000.example,heldout2
+H2V0158,Schenk Zerspanung KG,KG,Else-Fliegner-Platz,44,90402,Nürnberg,DE,DE437630665,DE93015768192238084103,+49 911 8918162,einkauf@schenk-zerspanung-nuernberg-30123.example,heldout2
+H2V0159,Woods Seals Corp.,Corp.,White Greens,47,10001,New York,US,55-7234122,,,purchasing@woods-seals-new-york-30059.example,heldout2
+H2V0160,Rogner Präzisionsguss AG,AG,Gerhild-Stroh-Gasse,30,89073,Ulm,DE,DE113754467,DE72095062235384591800,+49 731 4035804,einkauf@rogner-praezisionsguss-ulm-30353.example,heldout2
+H2V0161,Meister Gießerei GmbH,GmbH,Krebsallee,76,10115,Berlin,DE,DE251890303,DE24593010040719555598,+49 30 6008874,einkauf@meister-giesserei-berlin-30043.example,heldout2
+H2V0162,Kabus Kunststofftechnik AG,AG,Aumannallee,46,10115,Berlin,DE,DE873057894,DE98417419287751980905,+49 30 6180387,einkauf@kabus-kunststofftechnik-berlin-30334.example,heldout2
+H2V0163,Strickland Motion Corp.,Corp.,Sara Freeway,65,02108,Boston,US,22-8557388,,+1 617 4046896,purchasing@strickland-motion-boston-30252.example,heldout2
+H2V0164,Wiek Dichtungstechnik GmbH,GmbH,Magda-Textor-Weg,25,50667,Köln,DE,DE742909452,DE21440506981114410237,+49 221 8933394,einkauf@wiek-dichtungstechnik-koeln-30215.example,heldout2
+H2V0165,Riccati Fonderia S.r.l.,S.r.l.,Borgo Laureano,80,10121,Torino,IT,IT77356951002,IT87A5784165879317474133239,+39 011 6413613,acquisti@riccati-fonderia-torino-30307.example,heldout2
+H2V0166,Ullmann Normteile KG,KG,Industriestraße,93b,20095,Hamburg,DE,,,+49 40 9510941,,heldout2
+H2V0167,Wiek Elektromotoren,,Kallertweg,138,28195,Bremen,DE,,,,,heldout2
+H2V0168,Gröttner Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Clara-Bauer-Ring,111,50667,Köln,DE,DE106836464,DE65180770846843327280,+49 221 2717246,einkauf@groettner-stahlhandel-koeln-30326.example,heldout2
+H2V0169,Gießerei Meister GmbH,GmbH,Krebsallee,76,10115,Berlin,DE,DE251890303,DE24593010040719555598,+49 30 7180238,einkauf@meister-giesserei-berlin-30043.example,heldout2
+H2V0170,Tschentscher Schrauben GmbH & Co. KG,GmbH & Co. KG,Roggestraße,107,89073,Ulm,DE,DE969640571,DE42419880673385251214,+49 731 3748665,einkauf@tschentscher-schrauben-ulm-30191.example,heldout2
+H2V0171,Gröttner Verpackung GmbH,GmbH,Neureuthergasse,177,72764,Reutlingen,DE,DE873583089,DE24062904870564844729,+49 7121 8568040,einkauf@groettner-verpackung-reutlingen-30352.example,heldout2
+H2V0172,Jäkel Zerspanung AG,AG,Denis-Seifert-Straße,11,9000,St. Gallen,CH,CHE-579.359.304 MWST,CH4339226473593390741,+41 71 5756346,einkauf@jaekel-zerspanung-st-gallen-30152.example,heldout2
+H2V0173,Ullmann Normteile KG,KG,Clara-Bauer-Ring,93,20095,Hamburg,DE,DE763810746,DE60132281531612490237,+49 40 4489789,einkauf@ullmann-normteile-hamburg-30055.example,heldout2
+H2V0174,Wiek Gießerei KG,KG,Huhnallee,9,01067,Dresden,DE,DE502128210,DE86283023506336807495,+49 351 9488784,einkauf@wiek-giesserei-dresden-30060.example,heldout2
+H2V0175,Hartung Präzisionsguss GmbH,GmbH,Irmela-Textor-Straße,43,50667,Köln,DE,DE965473385,DE50507932684782220613,+49 221 0205339,einkauf@hartung-praezisionsguss-koeln-30247.example,heldout2
+H2V0176,Jäkel Dichtungstechnik GmbH,GmbH,Ullrichplatz,108,5020,Salzburg,AT,ATU53459724,AT442075722512699273,+43 662 4888248,einkauf@jaekel-dichtungstechnik-salzburg-30380.example,heldout2
+H2V0177,Spieß Stahlhandel GmbH,GmbH,Weitzelplatz,24,4020,Linz,AT,ATU05598450,AT507201962392290893,+43 732 7074765,einkauf@spiess-stahlhandel-linz-30335.example,heldout2
+H2V0178,Atzler Kunststofftechnik SE,SE,Reichmannstraße,56,20095,Hamburg,DE,DE210791442,DE25171729128836969939,+49 40 2059477,einkauf@atzler-kunststofftechnik-hamburg-30324.example,heldout2
+H2V0179,Yates Bearings Ltd.,Ltd.,Church Lane,153,LS1 1UR,Leeds,GB,GB633459873,GB22TEST44436113986964,+44 113 5112812,purchasing@yates-bearings-leeds-30034.example,heldout2
+H2V0180,Dussen van Antriebstechnik SE,SE,Riehlstr.,80,89073,Ulm,DE,DE932966159,DE95615881514210543782,+49 731 3858656,einkauf@dussen-van-antriebstechnik-ulm-30009.example,heldout2
+H2V0181,Gorlitz Gießerei AG,AG,Andree-Bien-Platz,110,90402,Nürnberg,DE,DE207000122,DE57392042597174272658,+49 911 6338462,einkauf@gorlitz-giesserei-nuernberg-30041.example,heldout2
+H2V0182,Pumpen Eichenquell GmbH,GmbH,Kuhlplatz,176,72764,Reutlingen,DE,DE972011710,DE61933855458794760796,+49 7121 1769133,einkauf@eichenquell-pumpen-reutlingen-30000.example,heldout2
+H2V0183,Allen Motion Ltd.,Ltd.,High Street,107,B1 1BB,Birmingham,GB,GB411505280,GB66TEST93699432475541,+44 121 5842383,purchasing@allen-motion-birmingham-30319.example,heldout2
+H2V0184,Hartung Antriebstechnik SE,SE,Heinzring,143,04109,Leipzig,DE,DE154898400,DE79367082083522023290,+49 341 1091606,einkauf@hartung-antriebstechnik-leipzig-30204.example,heldout2
+H2V0185,Pasolini Imballaggi S.p.A.,S.p.A.,Strada Marcella,127,40121,Bologna,IT,IT37638621005,IT74A2182621817109138293113,+39 051 8618203,acquisti@pasolini-imballaggi-bologna-30054.example,heldout2
+H2V0186,Grein Groth Kunststofftechnik AG,AG,Else-Fliegner-Platz,29,8001,Zürich,CH,CHE-082.083.947 MWST,CH8576560932312498043,+41 44 4764618,einkauf@grein-groth-kunststofftechnik-zuerich-30378.example,heldout2
+H2V0187,Ullrich Zerspanung SE,SE,Schomberplatz,5,04109,Leipzig,DE,DE122495965,DE03876278012590934304,+49 341 3128111,einkauf@ullrich-zerspanung-leipzig-30044.example,heldout2
+H2V0188,Agazzi Acciai S.p.A.,S.p.A.,Rotonda Arturo,173,20121,Milano,IT,IT51089721008,IT08A9228409165430396550014,+39 02 3039615,acquisti@agazzi-acciai-milano-30370.example,heldout2
+H2V0189,Stumpf Antriebstechnik AG,AG,Vittorio-Thies-Ring,95,10115,Berlin,DE,DE729152845,DE85788783994095066821,+49 30 6008874,einkauf@stumpf-antriebstechnik-berlin-30070.example,heldout2
+H2V0190,Ladeck Lagertechnik SE,SE,Denis-Seifert-Straße,56,80331,München,DE,DE510472146,DE18396641341134905824,+49 89 4417418,einkauf@ladeck-lagertechnik-muenchen-30113.example,heldout2
+H2V0191,Spieß Dichtungstechnik AG,AG,Irmela-Textor-Straße,144,04109,Leipzig,DE,DE757709566,DE56179303072816610585,+49 341 1506243,einkauf@spiess-dichtungstechnik-leipzig-30282.example,heldout2
+H2V0192,Radisch Schrauben AG,AG,Ulla-Hentschel-Platz,163,72764,Reutlingen,DE,DE140533487,DE41458605190385331156,+49 7121 9460420,einkauf@radisch-schrauben-reutlingen-30028.example,heldout2
+H2V0193,Röhrdanz Dichtungstechnik AG,AG,Nadin-Wieloch-Weg,132,80331,München,DE,DE262127782,DE61916749031050565951,+49 89 3062997,einkauf@roehrdanz-dichtungstechnik-muenchen-30012.example,heldout2
+H2V0194,Rivera Motion PLC,PLC,Church Lane,87,LS1 1UR,Leeds,GB,GB735873410,GB74TEST15780502336913,+44 113 4363477,purchasing@rivera-motion-leeds-30372.example,heldout2
+H2V0195,Holzapfel Stahlhandel AG,AG,Else-Fliegner-Platz,27,4051,Basel,CH,CHE-656.227.050 MWST,CH8621791073628515832,+41 61 0500389,einkauf@holzapfel-stahlhandel-basel-30207.example,heldout2
+H2V0196,Dominguez Seals PLC,PLC,Industrial Road,73,LS1 1UR,Leeds,GB,GB221385624,GB04TEST43615615002451,+44 113 8993824,purchasing@dominguez-seals-leeds-30260.example,heldout2
+H2V0197,Viola Cuscinetti S.r.l.,S.r.l.,Stretto Ramazzotti,71,35121,Padova,IT,IT34310851000,IT62A1303801131615248972390,+39 049 2784348,acquisti@viola-cuscinetti-padova-30167.example,heldout2
+H2V0198,Tintzmann Elektromotoren SE,SE,Frederik-Flantz-Platz,133,50667,Köln,DE,DE924589142,DE90690691424639535848,+49 221 8838449,einkauf@tintzmann-elektromotoren-koeln-30030.example,heldout2
+H2V0199,Mühle Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Herrmannallee,144,75172,Pforzheim,DE,DE901378061,DE17454640249023682330,+49 7231 9717253,einkauf@muehle-antriebstechnik-pforzheim-30210.example,heldout2
+H2V0200,Gröttner Lagertechnik KG,KG,Vittorio-Thies-Ring,134,90402,Nürnberg,DE,DE249208115,DE77041702391788371037,+49 911 2816035,einkauf@groettner-lagertechnik-nuernberg-30018.example,heldout2
+H2V0201,Valentová Ocel s.r.o.,s.r.o.,Ke Březině,64,602 00,Brno,CZ,CZ65366361,CZ2800327252842638340387,+420 545 931416,nakup@valentova-ocel-brno-30259.example,heldout2
+H2V0202,Noack Lagertechnik AG,AG,Niemeiergasse,31,20095,Hamburg,DE,DE318143268,DE06337804320579795542,+49 40 8777196,einkauf@noack-lagertechnik-hamburg-30017.example,heldout2
+H2V0203,Navarro Fasteners Ltd.,Ltd.,Industrial Road,102,M1 1AD,Manchester,GB,GB496247575,GB44TEST13525134767439,+44 161 5882878,purchasing@navarro-fasteners-manchester-30322.example,heldout2
+H2V0204,Wiek Lagertechnik GmbH,GmbH,Schmidtallee,95,90402,Nürnberg,DE,DE674990177,DE15180354422573800978,+49 911 2816035,einkauf@wiek-lagertechnik-nuernberg-30011.example,heldout2
+H2V0205,Gentilini Imballaggi S.r.l.,S.r.l.,Viale Trapanese,69,40121,Bologna,IT,IT65394491008,IT21A0161380356149540748496,+39 051 8667414,acquisti@gentilini-imballaggi-bologna-30393.example,heldout2
+H2V0206,Radisch Zerspanung GmbH,GmbH,Ullrich-Liebelt-Allee,35,20095,Hamburg,DE,DE931116633,DE42428221760520031552,+49 40 2522774,einkauf@radisch-zerspanung-hamburg-30226.example,heldout2
+H2V0207,Zorbach Elektromotoren SE,SE,Herrmannallee,167,50667,Köln,DE,DE317280030,DE46011204767504456652,+49 221 1042049,einkauf@zorbach-elektromotoren-koeln-30261.example,heldout2
+H2V0208,Meister Zerspanung AG,AG,Uli-Junken-Ring,151,10115,Berlin,DE,DE316094117,DE27242193177390222452,+49 30 3298370,einkauf@meister-zerspanung-berlin-30131.example,heldout2
+H2V0209,Grein Groth Lagertechnik AG,AG,Lidwina-Siering-Gasse,144,89073,Ulm,DE,DE767276899,DE83294061563741305244,+49 731 3753338,einkauf@grein-groth-lagertechnik-ulm-30089.example,heldout2
+H2V0210,Heinrich Dichtungstechnik KG,KG,Vittorio-Thies-Ring,153,01067,Dresden,DE,DE667376060,DE19918803735402444341,+49 351 9488784,einkauf@heinrich-dichtungstechnik-dresden-30024.example,heldout2
+H2V0211,Hofmannn Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Krebsallee,95,01067,Dresden,DE,,,,,heldout2
+H2V0212,Trub Normteile GmbH,GmbH,Industriestraße,115b,4051,Basel,CH,,,,,heldout2
+H2V0213,Davids Elektromotoren KG,KG,Kruschwitzweg,96,28195,Bremen,DE,DE461537717,DE19656908096667060380,+49 421 0199317,einkauf@davids-elektromotoren-bremen-30127.example,heldout2
+H2V0214,Grabara Łożyska,,Konstytucji 3 Maja,86,31-001,Kraków,PL,,,,,heldout2
+H2V0215,Heinrich Elektromotoren GmbH,GmbH,Schmidtallee,94,50667,Köln,DE,DE724422742,DE91139583944370043351,+49 221 8838449,einkauf@heinrich-elektromotoren-koeln-30008.example,heldout2
+H2V0216,Grein Groth Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Weitzelplatz,166,10115,Berlin,DE,DE964463577,DE52257288251030571817,+49 30 2266673,einkauf@grein-groth-praezisionsguss-berlin-30180.example,heldout2
+H2V0217,Werner Antriebstechnik SE,SE,Kruschwitzweg,39,04109,Leipzig,DE,DE523537967,DE58641529759469693577,+49 341 9345956,einkauf@werner-antriebstechnik-leipzig-30376.example,heldout2
+H2V0218,Dussen van Dichtungstechnik,,Simone-Eberhardt-Straße,95,90402,Nürnberg,DE,,,,,heldout2
+H2V0219,Perry Steel Inc.,Inc.,Jeffrey Shoals,1,10001,New York,US,11-4593347,,+1 212 6012272,purchasing@perry-steel-new-york-30276.example,heldout2
+H2V0220,Schrauben Wiek SE,SE,Else-Fliegner-Platz,110,90402,Nürnberg,DE,DE190171454,DE15087638111280534453,,einkauf@wiek-schrauben-nuernberg-30049.example,heldout2
+H2V0221,Nette Gießerei AG,AG,Wendestraße,76,8001,Zürich,CH,CHE-287.092.421 MWST,CH5752190990462928623,+41 44 2641699,einkauf@nette-giesserei-zuerich-30073.example,heldout2
+H2V0222,Radisch Antriebstechnik KG,KG,Bolanderplatz,143,75172,Pforzheim,DE,DE312837508,DE70800256089001277238,+49 7231 3575967,einkauf@radisch-antriebstechnik-pforzheim-30069.example,heldout2
+H2V0223,Salz Verpackung GmbH & Co. KG,GmbH & Co. KG,Binnerstr.,97,20095,Hamburg,DE,DE907445399,DE66526244861321653149,+49 40 8777196,einkauf@salz-verpackung-hamburg-30025.example,heldout2
+H2V0224,Ladeck Schrauben AG,AG,Roggestraße,153,89073,Ulm,DE,DE432880745,DE79810544243745628491,+49 731 7316219,einkauf@ladeck-schrauben-ulm-30205.example,heldout2
+H2V0225,Heinrich Zerspanung GmbH,GmbH,Senta-Kreusel-Weg,57,89073,Ulm,DE,DE990449860,DE38289513537068309912,+49 731 0139862,einkauf@heinrich-zerspanung-ulm-30286.example,heldout2
+H2V0226,Röhricht Elektromotoren GmbH,GmbH,Binnerstr.,140,70173,Stuttgart,DE,DE715033100,DE32207489681895567239,+49 711 6902974,einkauf@roehricht-elektromotoren-stuttgart-30007.example,heldout2
+H2V0227,Walton Seals PLC,PLC,High Street,60,B1 1BB,Birmingham,GB,GB547267970,GB89TEST93873364031637,+44 121 8020196,purchasing@walton-seals-birmingham-30328.example,heldout2
+H2V0228,Ladeck Verpackung GmbH,GmbH,Junckenstr.,25,4051,Basel,CH,CHE-745.795.650 MWST,CH2717047278679220589,+41 61 4179377,einkauf@ladeck-verpackung-basel-30362.example,heldout2
+H2V0229,Lagertechnik Flussbogen GmbH,GmbH,Weitzelplatz,90,72764,Reutlingen,DE,DE675467790,DE27227502030601870361,,einkauf@flussbogen-lagertechnik-reutlingen-30004.example,heldout2
+H2V0230,Wesack Kunststofftechnik Gesellschaft mit beschränkter Haftung,Gesellschaft mit beschränkter Haftung,Edgar-Textor-Ring,143,90402,Nürnberg,DE,DE514520402,DE40979903681549199636,,einkauf@wesack-kunststofftechnik-nuernberg-30022.example,heldout2
+H2V0231,Hansen Packaging Ltd.,Ltd.,Victoria Street,77,LS1 1UR,Leeds,GB,GB134659356,GB15TEST90295856541753,+44 113 3716697,purchasing@hansen-packaging-leeds-30386.example,heldout2
+H2V0232,Röhricht Elektromotoren,,Binnerstr.,140,70173,Stuttgart,DE,,,+49 711 5054208,,heldout2
+H2V0233,Nette Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Louise-Rosemann-Gasse,115,72764,Reutlingen,DE,DE238648748,DE82010460146407894849,+49 7121 3061191,einkauf@nette-kunststofftechnik-reutlingen-30310.example,heldout2
+H2V0234,Caldwell Seals Ltd.,Ltd.,Victoria Street,96,B1 1BB,Birmingham,GB,GB867946050,GB57TEST41607094629849,+44 121 1197860,purchasing@caldwell-seals-birmingham-30176.example,heldout2
+H2V0235,Ullrich Dichtungstechnik GmbH & Co. KG,GmbH & Co. KG,Uli-Junken-Ring,80,90402,Nürnberg,DE,DE366260045,DE22868769389288949728,+49 911 1361410,einkauf@ullrich-dichtungstechnik-nuernberg-30119.example,heldout2
+H2V0236,Pumpenbau Eichenquell AG,AG,Irmela-Textor-Str.,156,72764,Reutlingen,DE,DE446064426,DE57555112932172262030,+49 7121 1899400,einkauf@eichenquell-pumpenbau-reutlingen-30001.example,heldout2
+H2V0237,Heinrich Elektromotoren GmbH,GmbH,Industriestraße,94b,50667,Köln,DE,,,+49 221 8646022,,heldout2
+H2V0238,Gießerei van Dussen GmbH,GmbH,Reichmannstr.,41,4020,Linz,AT,ATU19294029,AT851011595997403264,+43 732 1009873,einkauf@dussen-van-giesserei-linz-30033.example,heldout2
+H2V0239,Röhricht Zerspanung GmbH,GmbH,Bohnbachstr.,32,80331,München,DE,DE234942823,DE31866826054224487922,+49 89 2616642,einkauf@roehricht-zerspanung-muenchen-30295.example,heldout2
+H2V0240,Weimer Gießerei SE,SE,Wilhelm-Staude-Gasse,61,90402,Nürnberg,DE,DE445760529,DE09717915401060937260,+49 911 2166449,einkauf@weimer-giesserei-nuernberg-30291.example,heldout2
+H2V0241,Röhricht Schrauben KG,KG,Johan-Kramer-Ring,169,75172,Pforzheim,DE,DE770088750,DE37931649409980573874,+49 7231 4887228,einkauf@roehricht-schrauben-pforzheim-30320.example,heldout2
+H2V0242,Lachmann Elektromotoren GmbH,GmbH,Denis-Seifert-Straße,135,28195,Bremen,DE,DE821048391,DE60845284662798332417,+49 421 9670262,einkauf@lachmann-elektromotoren-bremen-30305.example,heldout2
+H2V0243,Musil Pohony a.s.,a.s.,Evropská,149,301 00,Plzeň,CZ,CZ66914744,CZ9739047391493312936814,+420 377 014082,nakup@musil-pohony-plzen-30086.example,heldout2
+H2V0244,Hande Kunststofftechnik GmbH,GmbH,Binnerstr.,95,10115,Berlin,DE,DE963904509,DE29257273899244753915,+49 30 3455818,einkauf@hande-kunststofftechnik-berlin-30076.example,heldout2
+H2V0245,Grassi Cuscinetti S.r.l.,S.r.l.,Incrocio Dante,103,20121,Milano,IT,IT91725361009,IT63A2002788100899967880220,+39 02 6423723,acquisti@grassi-cuscinetti-milano-30303.example,heldout2
+H2V0246,Tschentscher Präzisionsguss AG,AG,Bolanderplatz,128,50667,Köln,DE,DE109124639,DE86113902239590751299,+49 221 6386687,einkauf@tschentscher-praezisionsguss-koeln-30263.example,heldout2
+H2V0247,Gröttner Lagertechnik KG,KG,Vittorio-Thies-Ring,134,90402,Nürnberg,DE,DE249208115,DE77041702391788371037,+49 911 6799335,einkauf@groettner-lagertechnik-nuernberg-30018.example,heldout2
+H2V0248,Nocak Lagertechnik AG,AG,Niemeiergasse,31,20095,Hamburg,DE,,,+49 40 1635885,,heldout2
+H2V0249,Woods Seals Corp.,Corp.,White Greens,47,10001,New York,US,55-7234122,,+1 212 6012272,purchasing@woods-seals-new-york-30059.example,heldout2
+H2V0250,Weik Lagertechnik GmbH,GmbH,Schmidtallee,95,90402,Nürnberg,DE,,,+49 911 3975862,,heldout2
+H2V0251,Zorbach Schrauben GmbH,GmbH,Kruschwitzweg,180,01067,Dresden,DE,DE792000622,DE95444658612623643010,+49 351 5483460,einkauf@zorbach-schrauben-dresden-30112.example,heldout2
+H2V0252,Wiek Elektromotoren AG,AG,Industriestraße,138b,28195,Bremen,DE,,,+49 421 4596719,,heldout2
+H2V0253,Meadwos Packaging PLC,PLC,High Street,98,M1 1AD,Manchester,GB,,,,,heldout2
+H2V0254,Ramos Seals,,Moore Village,26,48226,Detroit,US,,,,,heldout2
+H2V0255,Pitala Odlewnia S.A.,S.A.,Zielna,25,60-001,Poznań,PL,PL8320532719,PL55838987799951904680456319,+48 61 5365878,zakupy@pitala-odlewnia-poznan-30323.example,heldout2
+H2V0256,Moore Bearings Ltd.,Ltd.,Bridge Street,25,S1 2HH,Sheffield,GB,GB291325449,GB17TEST71423081481058,+44 114 4679128,purchasing@moore-bearings-sheffield-30257.example,heldout2
+H2V0257,Brown Electric Motors Inc.,Inc.,Dickson Summit,117,60601,Chicago,US,91-7332698,,+1 312 9825456,purchasing@brown-electric-motors-chicago-30311.example,heldout2
+H2V0258,Reyes Bearings Ltd.,Ltd.,Mill Road,107,LS1 1UR,Leeds,GB,GB010829521,GB94TEST95948457822562,+44 113 0256940,purchasing@reyes-bearings-leeds-30216.example,heldout2
+H2V0259,Hornig Verpackung GmbH,GmbH,Edgar-Textor-Ring,42,89073,Ulm,DE,DE833584497,DE71686024301877687077,+49 731 9621587,einkauf@hornig-verpackung-ulm-30091.example,heldout2
+H2V0260,Reising Antriebstechnik SE,SE,Geiselstr.,102,80331,München,DE,DE812191789,DE12531558652195957649,+49 89 3062997,einkauf@reising-antriebstechnik-muenchen-30063.example,heldout2
+H2V0261,Bachmann Präzisionsguss GmbH & Co. KG,GmbH & Co. KG,Kuhlplatz,55,70173,Stuttgart,DE,DE970193372,DE35779073892032436170,+49 711 0335914,einkauf@bachmann-praezisionsguss-stuttgart-30182.example,heldout2
+H2V0262,Jopich Präzisionsguss GmbH,GmbH,Krebsallee,66,5020,Salzburg,AT,ATU19469091,AT073112272843101843,+43 662 4888248,einkauf@jopich-praezisionsguss-salzburg-30095.example,heldout2
+H2V0263,Weimer Dichtungstechnik GmbH & Co. KG,GmbH & Co. KG,Wilmsallee,67,75172,Pforzheim,DE,DE403020727,DE54194129350490685896,+49 7231 8279960,einkauf@weimer-dichtungstechnik-pforzheim-30227.example,heldout2
+H2V0264,Doležalová Slévárna a.s.,a.s.,Podléšková,125,301 00,Plzeň,CZ,CZ76981789,CZ9218082091877184995948,+420 377 315438,nakup@dolezalova-slevarna-plzen-30348.example,heldout2
+H2V0265,Koch Gießerei GmbH,GmbH,Louise-Rosemann-Gasse,65,72764,Reutlingen,DE,DE823561606,DE07393901256259790434,+49 7121 3712850,einkauf@koch-giesserei-reutlingen-30284.example,heldout2
+H2V0266,Grein Groth Normteile SE,SE,Kruschwitzweg,118,10115,Berlin,DE,DE584719808,DE10439277918467310654,+49 30 3640041,einkauf@grein-groth-normteile-berlin-30280.example,heldout2
+H2V0267,Metz Elektromotoren AG,AG,Cord-Scheel-Allee,75,01067,Dresden,DE,DE274955156,DE73964397683239615014,+49 351 4116851,einkauf@metz-elektromotoren-dresden-30175.example,heldout2
+H2V0268,Grabara Stal Sp. z o.o.,Sp. z o.o.,Lwowska,28,50-001,Wrocław,PL,PL1853388724,PL70865000406956529237258256,+48 71 5490658,zakupy@grabara-stal-wroclaw-30390.example,heldout2
+H2V0269,Gorlitz Kunststofftechnik GmbH,GmbH,Weitzelplatz,13,4020,Linz,AT,ATU16840319,AT768511764574740649,+43 732 2201297,einkauf@gorlitz-kunststofftechnik-linz-30129.example,heldout2
+H2V0270,Mülichen Elektromotoren AG,AG,Herrmannallee,39,04109,Leipzig,DE,DE497375413,DE31951342349679730422,+49 341 2734579,einkauf@muelichen-elektromotoren-leipzig-30021.example,heldout2
+H2V0271,Wesack Verpackung AG,AG,Mansgasse,8,1010,Wien,AT,ATU28645179,AT060516302535927754,+43 1 0627196,einkauf@wesack-verpackung-wien-30013.example,heldout2
+H2V0272,Weimer Lagertechnik AG,AG,Nuray-Misicher-Platz,123,4051,Basel,CH,CHE-717.924.880 MWST,CH6012735279789205805,+41 61 6016160,einkauf@weimer-lagertechnik-basel-30339.example,heldout2
+H2V0273,Hande Schrauben AG,AG,Schomberplatz,60,04109,Leipzig,DE,DE587849809,DE51506303376682730959,+49 341 0713922,einkauf@hande-schrauben-leipzig-30217.example,heldout2
+H2V0274,Kaul Gießerei GmbH,GmbH,Roggestraße,73,8010,Graz,AT,ATU52901221,AT859317320130103464,+43 316 4446960,einkauf@kaul-giesserei-graz-30020.example,heldout2
+H2V0275,Sadlak Stal S.A.,S.A.,Zielna,21,60-001,Poznań,PL,PL7276499089,PL55708279193255118920024529,+48 61 5365878,zakupy@sadlak-stal-poznan-30042.example,heldout2
+H2V0276,Eichenquell Pumpen G.m.b.H.,G.m.b.H.,Mansgasse,67,89073,Ulm,DE,DE541818901,DE33625131014925582456,,einkauf@eichenquell-pumpen-ulm-30002.example,heldout2
+H2V0277,Koch Präzisionsguss GmbH,GmbH,Junckenstr.,31,04109,Leipzig,DE,DE834434077,DE18119889225250569432,+49 341 3048138,einkauf@koch-praezisionsguss-leipzig-30367.example,heldout2
+H2V0278,Koch Schrauben GmbH,GmbH,Irmela-Textor-Straße,147,9000,St. Gallen,CH,CHE-668.750.649 MWST,CH4244863591376187774,+41 71 5756346,einkauf@koch-schrauben-st-gallen-30075.example,heldout2
+H2V0279,Rossini Motori Elettrici S.p.A.,S.p.A.,Viale Trapanese,83,35121,Padova,IT,IT02432931000,IT33A6303843546627538276650,+39 049 4268772,acquisti@rossini-motori-elettrici-padova-30137.example,heldout2
+H2V0280,Sýkorová Ložiska s.r.o.,s.r.o.,Budapešťská,116,110 00,Praha,CZ,CZ62558323,CZ7047065751394833152223,+420 2 92922364,nakup@sykorova-loziska-praha-30321.example,heldout2
+H2V0281,Wiek Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Riehlstraße,6,50667,Köln,DE,DE557875006,DE90309180174175376083,+49 221 4909166,einkauf@wiek-kunststofftechnik-koeln-30325.example,heldout2
+H2V0282,DOSTÁLOVÁ SLÉVÁRNA S.R.O.,s.r.o.,Budapešťská,16,702 00,Ostrava,CZ,CZ67214312,CZ4797288512042633428109,,nakup@dostalova-slevarna-ostrava-30053.example,heldout2
+H2V0283,Röhricht Präzisionsguss AG,AG,Wilhelm-Staude-Gasse,153,10115,Berlin,DE,DE816911601,DE32525361483287582962,+49 30 3170707,einkauf@roehricht-praezisionsguss-berlin-30104.example,heldout2
+H2V0284,Slavík Ložiska,,Čelakovského Sady,86,602 00,Brno,CZ,,,,,heldout2
+H2V0285,Kabus Normteile GmbH,GmbH,Zoran-Hartmann-Ring,71,8010,Graz,AT,ATU25659748,AT921426819618749337,+43 316 3391598,einkauf@kabus-normteile-graz-30301.example,heldout2
+H2V0286,Tintzmann Dichtungstechnik GmbH & Co. KG,GmbH & Co. KG,Senta-Kreusel-Weg,131,72764,Reutlingen,DE,DE121503335,DE67162263114535937568,+49 7121 7928789,einkauf@tintzmann-dichtungstechnik-reutlingen-30368.example,heldout2
+H2V0287,Blažková Ložiska a.s.,a.s.,Anny Drabíkové,61,702 00,Ostrava,CZ,CZ66927498,CZ1642404770735155311763,+420 596 532835,nakup@blazkova-loziska-ostrava-30274.example,heldout2
+H2V0288,Muelichen Elektromotoren AG,AG,Herrmannallee,39,04109,Leipzig,DE,DE497375413,DE31951342349679730422,+49 341 1716898,einkauf@muelichen-elektromotoren-leipzig-30021.example,heldout2
+H2V0289,Wesack Verpackung AG,AG,Mansgasse,8,1010,Wien,AT,ATU28645179,AT060516302535927754,+43 1 8123382,einkauf@wesack-verpackung-wien-30013.example,heldout2
+H2V0290,Zorbach Gießerei KG,KG,Binnerstr.,6,89073,Ulm,DE,DE450594365,DE43558232763669661985,+49 731 6931656,einkauf@zorbach-giesserei-ulm-30314.example,heldout2
+H2V0291,Hendriks Stahlhandel KG,KG,Eckbauerstr.,119,04109,Leipzig,DE,DE320439610,DE40966942572514941965,+49 341 9258560,einkauf@hendriks-stahlhandel-leipzig-30211.example,heldout2
+H2V0292,Grein Groth Gießerei AG,AG,Mansgasse,164,28195,Bremen,DE,DE114604404,DE09623471805931643003,+49 421 1756247,einkauf@grein-groth-giesserei-bremen-30068.example,heldout2
+H2V0293,Radisch Elektromotoren,,Irmela-Textor-Straße,43,8010,Graz,AT,,,+43 316 4446960,,heldout2
+H2V0294,Stempin Opakowania Sp.j.,Sp.j.,Łabędzia,25,31-001,Kraków,PL,PL0298644230,PL40287923592600108842616280,+48 12 2545232,zakupy@stempin-opakowania-krakow-30158.example,heldout2
+H2V0295,Schenk Dichtungstechnik GmbH,GmbH,Ullrichplatz,162,70173,Stuttgart,DE,DE262374536,DE67627447586157837581,+49 711 6994619,einkauf@schenk-dichtungstechnik-stuttgart-30201.example,heldout2
+H2V0296,Zacco Guarnizioni S.p.A.,S.p.A.,Contrada Pasqual,80,10121,Torino,IT,IT90281051004,IT27A4109849096461678724165,+39 011 7374801,acquisti@zacco-guarnizioni-torino-30357.example,heldout2
+H2V0297,Süßebier Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Geiselstr.,128,04109,Leipzig,DE,DE467872435,DE58847091693583909655,+49 341 5018774,einkauf@suessebier-antriebstechnik-leipzig-30399.example,heldout2
+H2V0298,Aloisio Viteria S.r.l.,S.r.l.,Borgo Adelasia,29,10121,Torino,IT,IT37098481007,IT84A6963580175342432123935,,acquisti@aloisio-viteria-torino-30026.example,heldout2
+H2V0299,Hendriks Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Cord-Scheel-Allee,41,10115,Berlin,DE,DE443568442,DE54619543816335783501,+49 30 6008874,einkauf@hendriks-kunststofftechnik-berlin-30066.example,heldout2
+H2V0300,CUTULI MOTORI ELETTRICI S.R.L.,S.r.l.,Viale Lucchesi,33,35121,Padova,IT,IT61213001003,IT97A0337263549514592849065,+39 049 4314438,acquisti@cutuli-motori-elettrici-padova-30023.example,heldout2
+H2V0301,Hande Normteile AG,AG,Täscheplatz,166,9000,St. Gallen,CH,CHE-517.287.503 MWST,CH1053403475236640328,+41 71 0863615,einkauf@hande-normteile-st-gallen-30379.example,heldout2
+H2V0302,Reyes Steel PLC,PLC,Station Road,134,LS1 1UR,Leeds,GB,GB616462895,GB85TEST18385226451634,+44 113 5112812,purchasing@reyes-steel-leeds-30100.example,heldout2
+H2V0303,Hartung Dichtungstechnik KG,KG,Vittorio-Thies-Ring,113,89073,Ulm,DE,DE275975456,DE88181949617166115113,+49 731 7279147,einkauf@hartung-dichtungstechnik-ulm-30105.example,heldout2
+H2V0304,Klaja Uszczelnienia Sp.j.,Sp.j.,Lipca,84,50-001,Wrocław,PL,PL4425887212,PL80833722202796488968551247,+48 71 6709603,zakupy@klaja-uszczelnienia-wroclaw-30181.example,heldout2
+H2V0305,Šimková Těsnění s.r.o.,s.r.o.,Plynárenská,47,602 00,Brno,CZ,CZ18133533,CZ7865435967403408883715,+420 545 074130,nakup@simkova-tesneni-brno-30262.example,heldout2
+H2V0306,Gorlitz Schrauben KG,KG,Nuray-Misicher-Platz,11,01067,Dresden,DE,DE185226184,DE03865631117634664556,+49 351 6959723,einkauf@gorlitz-schrauben-dresden-30345.example,heldout2
+H2V0307,Löffler Elektromotoren KG,KG,Heinzring,162,75172,Pforzheim,DE,DE182786347,DE73127146796260814662,+49 7231 8567245,einkauf@loeffler-elektromotoren-pforzheim-30329.example,heldout2
+H2V0308,Salz Antriebstechnik GmbH & Co. KG,GmbH & Co. KG,Johan-Kramer-Ring,130,28195,Bremen,DE,DE245170853,DE62718988688323274097,+49 421 8755522,einkauf@salz-antriebstechnik-bremen-30377.example,heldout2
+H2V0309,Warmer Antriebstechnik AG,AG,Else-Fliegner-Platz,3,4020,Linz,AT,ATU34946397,AT136679228808025930,+43 732 4831515,einkauf@warmer-antriebstechnik-linz-30209.example,heldout2
+H2V0310,Nette Verpackung KG,KG,Kuhlplatz,119,04109,Leipzig,DE,DE779994122,DE05398920551323559675,+49 341 8209827,einkauf@nette-verpackung-leipzig-30179.example,heldout2
+H2V0311,Hiller Präzisionsguss AG,AG,Lidwina-Siering-Gasse,37,10115,Berlin,DE,DE682375621,DE37274984233046357737,+49 30 4402110,einkauf@hiller-praezisionsguss-berlin-30218.example,heldout2
+H2V0312,Kowalak Stal Sp. z o.o.,Sp. z o.o.,Górska,165,50-001,Wrocław,PL,PL8183903440,PL20475929477210811033249476,+48 71 8668546,zakupy@kowalak-stal-wroclaw-30101.example,heldout2
+H2V0313,Carrillo Electric Motors Ltd.,Ltd.,Bridge Street,39,M1 1AD,Manchester,GB,GB844798631,GB65TEST40435336317408,+44 161 8705499,purchasing@carrillo-electric-motors-manchester-30298.example,heldout2
+H2V0314,Eichenquell Pumpen GmbH,GmbH,Johan-Kramer-Ring,155,70173,Stuttgart,DE,DE556838882,DE47666123552829067158,+49 711 6902974,einkauf@eichenquell-pumpen-stuttgart-30003.example,heldout2
+H2V0315,Grant Fasteners,,Industrial Road,147,LS1 1UR,Leeds,GB,,,+44 113 7365293,,heldout2
+H2V0316,SLAVÍK LOŽISKA A.S.,a.s.,Čelakovského Sady,86,602 00,Brno,CZ,CZ62924435,CZ7830551920117278193362,+420 545 931416,nakup@slavik-loziska-brno-30019.example,heldout2
+H2V0317,Tintzmann Schrauben GmbH,GmbH,Bolanderplatz,160,75172,Pforzheim,DE,DE508172715,DE64313544560220533661,+49 7231 2238664,einkauf@tintzmann-schrauben-pforzheim-30349.example,heldout2
+H2V0318,Plath Gießerei,,Denis-Seifert-Straße,157,20095,Hamburg,DE,,,,,heldout2
+H2V0319,Bachmann Lagertechnik AG,AG,Roggestraße,172,50667,Köln,DE,DE434546568,DE76149980009527486402,,einkauf@bachmann-lagertechnik-koeln-30006.example,heldout2
+H2V0320,Metz Nortmeile AG,AG,Irmela-Textor-Straße,94,75172,Pforzheim,DE,,,,,heldout2
+H2V0321,Bejm Odlewnia Sp. z o.o.,Sp. z o.o.,Boczna,86,50-001,Wrocław,PL,PL7078659256,PL02968141204310621195229955,+48 71 3010217,zakupy@bejm-odlewnia-wroclaw-30157.example,heldout2
+H2V0322,Lachmann Verpackung AG,AG,Edgar-Textor-Ring,175,20095,Hamburg,DE,DE791517423,DE85796565647506909061,+49 40 8230551,einkauf@lachmann-verpackung-hamburg-30077.example,heldout2
+H2V0323,Heinrich Verpackung AG,AG,Wendestraße,118,90402,Nürnberg,DE,DE332557374,DE16038791091537725752,+49 911 3781556,einkauf@heinrich-verpackung-nuernberg-30121.example,heldout2
+H2V0324,Seidel Elektromotoren AG,AG,Clara-Bauer-Ring,10,04109,Leipzig,DE,DE775886381,DE11899637478780618042,+49 341 9777429,einkauf@seidel-elektromotoren-leipzig-30040.example,heldout2
+H2V0325,Ullrich Lagertechnik SE,SE,Judith-Mülichen-Straße,126,28195,Bremen,DE,DE238479411,DE62970296248626290168,+49 421 4596719,einkauf@ullrich-lagertechnik-bremen-30029.example,heldout2
+H2V0326,Gröttner Normteile AG,AG,Neureuthergasse,78,9000,St. Gallen,CH,CHE-857.977.846 MWST,CH2373261781003067165,+41 71 4552704,einkauf@groettner-normteile-st-gallen-30234.example,heldout2
+H2V0327,Čermáková Slévárna s.r.o.,s.r.o.,Závrchy,19,702 00,Ostrava,CZ,CZ19301723,CZ8599191169660272031358,+420 596 154705,nakup@cermakova-slevarna-ostrava-30184.example,heldout2
+H2V0328,Radisch Elektromotoren GmbH,GmbH,Industriestraße,43b,8010,Graz,AT,,,,,heldout2
+H2V0329,Dominguez Steel Ltd.,Ltd.,Station Road,153,B1 1BB,Birmingham,GB,GB831560006,GB52TEST16286087131102,+44 121 1197860,purchasing@dominguez-steel-birmingham-30237.example,heldout2
+H2V0330,Hartung Elektromotoren SE,SE,Neureuthergasse,119,01067,Dresden,DE,DE406352581,DE86516380907221189929,+49 351 8062242,einkauf@hartung-elektromotoren-dresden-30246.example,heldout2
+H2V0331,Bachmann Elektromotoren AG,AG,Wilhelm-Staude-Gasse,136,10115,Berlin,DE,DE438074782,DE54436831868117467174,+49 30 2303028,einkauf@bachmann-elektromotoren-berlin-30214.example,heldout2
+H2V0332,Pisano Cuscinetti S.r.l.,S.r.l.,Contrada Romolo,7,10121,Torino,IT,IT35241051008,IT23A0150151126911866881937,+39 011 4336687,acquisti@pisano-cuscinetti-torino-30057.example,heldout2
+H2V0333,Tucker Motion Corp.,Corp.,Allen Locks,134,60601,Chicago,US,53-5504752,,+1 312 4076087,purchasing@tucker-motion-chicago-30317.example,heldout2
+H2V0334,Werner Präzisionsguss AG,AG,Heinzring,60,50667,Köln,DE,DE793779733,DE18041770825862512771,+49 221 7710158,einkauf@werner-praezisionsguss-koeln-30116.example,heldout2
+H2V0335,Gorlitz Dichtungstechnik,,Bolanderplatz,62,89073,Ulm,DE,,,,,heldout2
+H2V0336,Woods Bearings Ltd.,Ltd.,High Street,112,M1 1AD,Manchester,GB,GB775520148,GB25TEST74614423904349,+44 161 1187710,purchasing@woods-bearings-manchester-30230.example,heldout2
+H2V0337,Reising Giesserei GmbH & Co. KG,GmbH & Co. KG,Wilhelm-Staude-Gasse,117,70173,Stuttgart,DE,DE903492819,DE22661859361812619113,,einkauf@reising-giesserei-stuttgart-30052.example,heldout2
+H2V0338,Wojak Opakowania Sp. z o.o.,Sp. z o.o.,Szpitalna,163,50-001,Wrocław,PL,PL6672670690,PL07718619423719500026085228,+48 71 8668546,zakupy@wojak-opakowania-wroclaw-30032.example,heldout2
+H2V0339,Hartung Zerspanung AG,AG,Clara-Bauer-Ring,27,75172,Pforzheim,DE,DE988434025,DE62001009250807014629,+49 7231 6928545,einkauf@hartung-zerspanung-pforzheim-30035.example,heldout2
+H2V0340,Plath Präzisionsguss KG,KG,Cord-Scheel-Allee,16,75172,Pforzheim,DE,DE127085883,DE38265054178471749942,,einkauf@plath-praezisionsguss-pforzheim-30037.example,heldout2
+H2V0341,FLUSSBOGEN LAGERTECHNIK GMBH,GmbH,Heinzring,104,89073,Ulm,DE,DE258321744,DE66430553753099791850,,einkauf@flussbogen-lagertechnik-ulm-30005.example,heldout2
+H2V0342,Elettrici Motori Cutuli S.r.l.,S.r.l.,Viale Lucchesi,33,35121,Padova,IT,IT61213001003,IT97A0337263549514592849065,,acquisti@cutuli-motori-elettrici-padova-30023.example,heldout2
+H2V0343,Musil Těsnění a.s.,a.s.,K Nádrži,84,301 00,Plzeň,CZ,CZ25237179,CZ4960114284513754697580,+420 377 778678,nakup@musil-tesneni-plzen-30359.example,heldout2
+H2V0344,Hiller Lagertechnik GmbH,GmbH,Gerhild-Stroh-Gasse,109,80331,München,DE,DE557976906,DE25561081727806988610,+49 89 1113351,einkauf@hiller-lagertechnik-muenchen-30254.example,heldout2
+H2V0345,Armellini Acciai S.r.l.,S.r.l.,Via Querini,120,40121,Bologna,IT,IT15526291008,IT91A0535876689796839406968,+39 051 1046394,acquisti@armellini-acciai-bologna-30138.example,heldout2
+H2V0346,Schrauben Pruschke KG,KG,Luzie-Mitschke-Allee,123,90402,Nürnberg,DE,DE561264882,DE86820217545702411282,,einkauf@pruschke-schrauben-nuernberg-30051.example,heldout2
+H2V0347,Hiller Gießerei GmbH,GmbH,Mansgasse,31,9000,St. Gallen,CH,CHE-118.488.677 MWST,CH0833592523347762985,+41 71 5756346,einkauf@hiller-giesserei-st-gallen-30064.example,heldout2
+H2V0348,Caspar Elektromotoren GmbH,GmbH,Schomberplatz,107,20095,Hamburg,DE,DE419751750,DE68119685238391658000,+49 40 8309131,einkauf@caspar-elektromotoren-hamburg-30200.example,heldout2
+H2V0349,Wojak Opakowania Sp. z o.o.,Sp. z o.o.,Szpitalna,163,50-001,Wrocław,PL,PL6672670690,PL07718619423719500026085228,+48 71 6900904,zakupy@wojak-opakowania-wroclaw-30032.example,heldout2
+H2V0350,Reyes Seals Corp.,Corp.,Elizabeth Knoll,60,10001,New York,US,49-0391020,,+1 212 5924126,purchasing@reyes-seals-new-york-30333.example,heldout2
+H2V0351,Vítková Těsnění a.s.,a.s.,Červenkova,21,702 00,Ostrava,CZ,CZ56252421,CZ8386633846300701080736,+420 596 154705,nakup@vitkova-tesneni-ostrava-30236.example,heldout2
+H2V0352,Ramos Seals,,Moore Village,26,48226,Detroit,US,,,+1 313 3060288,,heldout2
+H2V0353,Hartung Normteile AG,AG,Herrmannallee,85,8001,Zürich,CH,CHE-813.889.189 MWST,CH5389209627070069410,+41 44 2641699,einkauf@hartung-normteile-zuerich-30166.example,heldout2
+H2V0354,Henk Kunststofftechnik KG,KG,Uli-Junken-Ring,75,28195,Bremen,DE,DE983218554,DE08328811497640752879,+49 421 0513948,einkauf@henk-kunststofftechnik-bremen-30239.example,heldout2
+H2V0355,Kitzmann Verpackung KG,KG,Kuhlplatz,52,28195,Bremen,DE,DE602142411,DE71218919801593682767,,einkauf@kitzmann-verpackung-bremen-30045.example,heldout2
+H2V0356,Marino Cuscinetti S.r.l.,S.r.l.,Borgo Impastato,38,20121,Milano,IT,IT60622171001,IT06A9384378592873750520788,+39 02 2209695,acquisti@marino-cuscinetti-milano-30084.example,heldout2
+H2V0357,Röhrdanz Lagertechnik AG,AG,Lidwina-Siering-Gasse,6,72764,Reutlingen,DE,DE239644660,DE77361295466984012670,+49 7121 6907478,einkauf@roehrdanz-lagertechnik-reutlingen-30079.example,heldout2
+H2V0358,Szmuc Uszczelnienia Sp. z o.o.,Sp. z o.o.,Chełmońskiego,158,50-001,Wrocław,PL,PL2175940110,PL26929320252627194131150961,+48 71 7529592,zakupy@szmuc-uszczelnienia-wroclaw-30383.example,heldout2
+H2V0359,Filippelli Viteria S.p.A.,S.p.A.,Borgo Baldassare,135,35121,Padova,IT,IT18219821008,IT28A5617243496398999006061,+39 049 0947014,acquisti@filippelli-viteria-padova-30122.example,heldout2
+H2V0360,Blažková Těsnění s.r.o.,s.r.o.,K Nádrži,1,301 00,Plzeň,CZ,CZ31463703,CZ3469849676738272363879,+420 377 014082,nakup@blazkova-tesneni-plzen-30120.example,heldout2
+H2V0361,Werner Elektromotoren SE,SE,Riehlstraße,4,04109,Leipzig,DE,DE435963151,DE95764049582160767350,+49 341 9901377,einkauf@werner-elektromotoren-leipzig-30117.example,heldout2
+H2V0362,Pisano Cuscinetti S.r.l.,S.r.l.,Via Industria,7b,10121,Torino,IT,,,+39 011 8455486,,heldout2
+H2V0363,Warmer Verpackung KG,KG,Gerhild-Stroh-Gasse,92,89073,Ulm,DE,DE753517120,DE26573238488168838908,+49 731 8580632,einkauf@warmer-verpackung-ulm-30337.example,heldout2
+H2V0364,Werner Lagertechnik KG,KG,Andree-Bien-Platz,159,20095,Hamburg,DE,DE316605849,DE41187815527101017400,+49 40 4698647,einkauf@werner-lagertechnik-hamburg-30330.example,heldout2
+H2V0365,Kaul Präzisionsguss SE,SE,Andree-Bien-Platz,61,72764,Reutlingen,DE,DE109149565,DE85591998521799584064,+49 7121 1055459,einkauf@kaul-praezisionsguss-reutlingen-30046.example,heldout2
+H2V0366,Holzapfel Normteile AG,AG,Herrmannallee,164,80331,München,DE,DE508088494,DE56326284327055710305,+49 89 0740472,einkauf@holzapfel-normteile-muenchen-30223.example,heldout2
+H2V0367,Weimer Zerspanung SE,SE,Else-Fliegner-Platz,51,70173,Stuttgart,DE,DE504457287,DE49810557246699342692,+49 711 9500057,einkauf@weimer-zerspanung-stuttgart-30355.example,heldout2
+H2V0368,Tintzmann Zerspanung GmbH,GmbH,Cord-Scheel-Allee,148,70173,Stuttgart,DE,DE567915143,DE42623785750797941530,+49 711 1926638,einkauf@tintzmann-zerspanung-stuttgart-30267.example,heldout2
+H2V0369,Seidel Elektromotoren AG,AG,Clara-Bauer-Ring,10,04109,Leipzig,DE,DE775886381,DE11899637478780618042,+49 341 2734579,einkauf@seidel-elektromotoren-leipzig-30040.example,heldout2
+H2V0370,Shah Electric Motors Ltd.,Ltd.,Industrial Road,141,LS1 1UR,Leeds,GB,GB621627156,GB04TEST10327560380583,+44 113 1471280,purchasing@shah-electric-motors-leeds-30133.example,heldout2
+H2V0371,Ullrich Lagertechnik,,Judith-Mülichen-Straße,126,28195,Bremen,DE,,,+49 421 6311036,,heldout2
+H2V0372,Schacht Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Niemeiergasse,142,72764,Reutlingen,DE,DE167405045,DE62015398119937775082,+49 7121 6305113,einkauf@schacht-stahlhandel-reutlingen-30212.example,heldout2
+H2V0373,Freeman Bearings LLC,LLC,Wagner Glen,47,10001,New York,US,73-4626262,,+1 212 3968314,purchasing@freeman-bearings-new-york-30342.example,heldout2
+H2V0374,Carrillo Fasteners Ltd.,Ltd.,Bridge Street,177,B1 1BB,Birmingham,GB,GB758430645,GB62TEST84931902645896,+44 121 1197860,purchasing@carrillo-fasteners-birmingham-30160.example,heldout2
+H2V0375,Kaul Gießreei GmbH,GmbH,Roggestraße,73,8010,Graz,AT,,,,,heldout2
+H2V0376,Henk Zerspanung SE,SE,Kuhlplatz,149,20095,Hamburg,DE,DE679175293,DE14213443181620827400,+49 40 9630942,einkauf@henk-zerspanung-hamburg-30255.example,heldout2
+H2V0377,Grant Fasteners Ltd.,Ltd.,Industrial Road,147,LS1 1UR,Leeds,GB,GB401467458,GB07TEST22796970215949,+44 113 5112812,purchasing@grant-fasteners-leeds-30039.example,heldout2
+H2V0378,Dussen van Normteile SE,SE,Denis-Seifert-Straße,109,90402,Nürnberg,DE,DE838558521,DE35773213484079238440,+49 911 1683308,einkauf@dussen-van-normteile-nuernberg-30111.example,heldout2
+H2V0379,Szrama Opakowania Sp. z o.o.,Sp. z o.o.,Zamkowa,82,00-001,Warszawa,PL,PL1352420227,PL82979271993739048430376945,+48 22 8903702,zakupy@szrama-opakowania-warszawa-30188.example,heldout2
+H2V0380,Rogers Steel Inc.,Inc.,Jeffrey Shoals,70,60601,Chicago,US,00-3308652,,+1 312 4512482,purchasing@rogers-steel-chicago-30171.example,heldout2
+H2V0381,Ramos Seals LLC,LLC,Moore Village,26,48226,Detroit,US,29-6252531,,+1 313 3060288,purchasing@ramos-seals-detroit-30050.example,heldout2
+H2V0382,Schenk Präzisionsguss SE,SE,Krebsallee,143,01067,Dresden,DE,DE654033954,DE45593262733914341424,+49 351 2499383,einkauf@schenk-praezisionsguss-dresden-30219.example,heldout2
+H2V0383,Reising Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Müllergasse,159,50667,Köln,DE,DE757569498,DE15876645186786421664,+49 221 1407868,einkauf@reising-kunststofftechnik-koeln-30197.example,heldout2
+H2V0384,Kaul Lagertechnik GmbH,GmbH,Urszula-Killer-Platz,42,04109,Leipzig,DE,DE406147066,DE91008227010104485254,+49 341 7827587,einkauf@kaul-lagertechnik-leipzig-30098.example,heldout2
+H2V0385,Süßebier Gießerei AG,AG,Kuhlplatz,103,80331,München,DE,DE799421700,DE88333660422949148079,+49 89 3062997,einkauf@suessebier-giesserei-muenchen-30065.example,heldout2
+H2V0386,Piacentini Guarnizioni S.r.l.,S.r.l.,Via Flora,173,35121,Padova,IT,IT86986361003,IT36A8761324076574860420710,+39 049 8188510,acquisti@piacentini-guarnizioni-padova-30187.example,heldout2
+H2V0387,Hande Gießerei GmbH & Co. KG,GmbH & Co. KG,Wendestraße,7,28195,Bremen,DE,DE701511410,DE94041543482766128346,+49 421 5368925,einkauf@hande-giesserei-bremen-30312.example,heldout2
+H2V0388,Foà Acciai S.r.l.,S.r.l.,Vicolo Aurora,73,35121,Padova,IT,IT64125161006,IT53A7810423176229946037747,+39 049 8118075,acquisti@foa-acciai-padova-30281.example,heldout2
+H2V0389,Hiller Zerspanung GmbH,GmbH,Müllergasse,150,9000,St. Gallen,CH,CHE-670.448.561 MWST,CH4419730538239544782,+41 71 5656010,einkauf@hiller-zerspanung-st-gallen-30304.example,heldout2
+H2V0390,Caspar Kunststofftechnik GmbH,GmbH,Kruschwitzweg,132,4020,Linz,AT,ATU53746273,AT460414336797178265,+43 732 6342476,einkauf@caspar-kunststofftechnik-linz-30256.example,heldout2
+H2V0391,Salz Zerspanung KG,KG,Urszula-Killer-Platz,10,75172,Pforzheim,DE,DE604243022,DE37086332229370420352,+49 7231 4007543,einkauf@salz-zerspanung-pforzheim-30373.example,heldout2
+H2V0392,Barsanti Viteria S.p.A.,S.p.A.,Piazza Caironi,138,10121,Torino,IT,IT69269711003,IT46A7797198007273102450407,+39 011 4336687,acquisti@barsanti-viteria-torino-30080.example,heldout2
+H2V0393,Mülichen Elektromotoren,,Herrmannallee,39,04109,Leipzig,DE,,,,,heldout2
+H2V0394,Metz Schrauben AG,AG,Neureuthergasse,87,89073,Ulm,DE,DE715938743,DE31642836355157301479,+49 731 6661752,einkauf@metz-schrauben-ulm-30318.example,heldout2
+H2V0395,Schacht Schrauben SE,SE,Huhnallee,165,75172,Pforzheim,DE,DE871942575,DE08991022795823070555,+49 7231 3022274,einkauf@schacht-schrauben-pforzheim-30154.example,heldout2
+H2V0396,Houston Seals Inc.,Inc.,Tanya Prairie,70,48226,Detroit,US,62-7270017,,+1 313 0224080,purchasing@houston-seals-detroit-30221.example,heldout2
+H2V0397,Dostálová Slévárna s.r.o.,s.r.o.,Budapešťská,16,702 00,Ostrava,CZ,CZ67214312,CZ4797288512042633428109,+420 596 387354,nakup@dostalova-slevarna-ostrava-30053.example,heldout2
+H2V0398,Hornig Normteile GmbH,GmbH,Riehlstraße,58,4051,Basel,CH,CHE-423.745.267 MWST,CH2175940393441064403,+41 61 6428736,einkauf@hornig-normteile-basel-30398.example,heldout2
+H2V0399,Schenk Kunststofftechnik SE,SE,Heinzring,77,01067,Dresden,DE,DE135882473,DE32006983214355541399,+49 351 5489323,einkauf@schenk-kunststofftechnik-dresden-30202.example,heldout2
+H2V0400,Schacht Verpackung SE,SE,Heinzring,143,70173,Stuttgart,DE,DE557150451,DE30834900601035331244,+49 711 2399994,einkauf@schacht-verpackung-stuttgart-30387.example,heldout2
+H2V0401,Sadlak Stal S.A.,S.A.,Zielna,21,60-001,Poznań,PL,PL7276499089,PL55708279193255118920024529,,zakupy@sadlak-stal-poznan-30042.example,heldout2
+H2V0402,Zorbach Normteile GmbH & Co. KG,GmbH & Co. KG,Denis-Seifert-Straße,100,89073,Ulm,DE,DE593376666,DE50322001061194861663,+49 731 6147881,einkauf@zorbach-normteile-ulm-30238.example,heldout2
+H2V0403,Wall Seals Ltd.,Ltd.,Station Road,92,S1 2HH,Sheffield,GB,GB880174504,GB18TEST52109443290056,+44 114 4679128,purchasing@wall-seals-sheffield-30360.example,heldout2
+H2V0404,Grant FFasteners Ltd.,Ltd.,Industrial Road,147,LS1 1UR,Leeds,GB,,,+44 113 5112812,,heldout2
+H2V0405,Ložiska Slavík a.s.,a.s.,Čelakovského Sady,86,602 00,Brno,CZ,CZ62924435,CZ7830551920117278193362,+420 545 909856,nakup@slavik-loziska-brno-30019.example,heldout2
+H2V0406,Ladeck Gießerei KG,KG,Wenzel-Bähr-Allee,124,10115,Berlin,DE,DE374131367,DE57062385292358973190,+49 30 0660462,einkauf@ladeck-giesserei-berlin-30114.example,heldout2
+H2V0407,Hiller Verpackung AG,AG,Kruschwitzweg,4,89073,Ulm,DE,DE370631276,DE36559984641848062248,+49 731 2235084,einkauf@hiller-verpackung-ulm-30287.example,heldout2
+H2V0408,Dostálová Slévárna s.r.o.,s.r.o.,Budapešťská,16,702 00,Ostrava,CZ,CZ67214312,CZ4797288512042633428109,+420 596 154705,nakup@dostalova-slevarna-ostrava-30053.example,heldout2
+H2V0409,Kaul Elektromotoren AG,AG,Täscheplatz,92,4051,Basel,CH,CHE-002.069.330 MWST,CH7801513119599806348,+41 61 0500389,einkauf@kaul-elektromotoren-basel-30078.example,heldout2
+H2V0410,Eichenquell Pumpen GmbH,GmbH,Mansgasse,67,89073,Ulm,DE,DE541818901,DE33625131014925582456,+49 731 5566468,einkauf@eichenquell-pumpen-ulm-30002.example,heldout2
+H2V0411,Mülichen Verpackung SE,SE,Cord-Scheel-Allee,17,72764,Reutlingen,DE,DE944595132,DE27609121957685694584,+49 7121 9472739,einkauf@muelichen-verpackung-reutlingen-30266.example,heldout2
+H2V0412,Mülichen Dichtungstechnik GmbH,GmbH,Irmela-Textor-Straße,36,50667,Köln,DE,DE427586461,DE95231983979377441359,+49 221 4601067,einkauf@muelichen-dichtungstechnik-koeln-30288.example,heldout2
+H2V0413,Warmer Gießerei GmbH & Co. KG,GmbH & Co. KG,Ullrich-Liebelt-Allee,178,20095,Hamburg,DE,DE618220904,DE53034878623387058918,+49 40 4026526,einkauf@warmer-giesserei-hamburg-30159.example,heldout2
+H2V0414,Ullmann Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Täscheplatz,80,20095,Hamburg,DE,DE621214291,DE86829993107103781830,+49 40 8355746,einkauf@ullmann-kunststofftechnik-hamburg-30097.example,heldout2
+H2V0415,Trub Schrauben AG,AG,Riehlstraße,35,75172,Pforzheim,DE,DE826742058,DE94438957684480393857,+49 7231 8430325,einkauf@trub-schrauben-pforzheim-30369.example,heldout2
+H2V0416,Slavík Ložiska a.s.,a.s.,Čelakovského Sady,86,602 00,Brno,CZ,CZ62924435,CZ7830551920117278193362,+420 545 931416,nakup@slavik-loziska-brno-30019.example,heldout2
+H2V0417,Ladeck Stahlhandel AG,AG,Täscheplatz,161,3001,Bern,CH,CHE-199.046.314 MWST,CH1755019286986759269,+41 31 9710475,einkauf@ladeck-stahlhandel-bern-30391.example,heldout2
+H2V0418,Koch Verpackung KG,KG,Schmidtallee,119,04109,Leipzig,DE,DE996353479,DE80253423636093162243,+49 341 9493902,einkauf@koch-verpackung-leipzig-30190.example,heldout2
+H2V0419,Wesack Verpackung AG,AG,Mansgasse,8,1010,Wien,AT,ATU28645179,AT060516302535927754,,einkauf@wesack-verpackung-wien-30013.example,heldout2
+H2V0420,Schenk Stahlhandel SE,SE,Weitzelplatz,108,90402,Nürnberg,DE,DE494879541,DE13275062395260602264,+49 911 9180497,einkauf@schenk-stahlhandel-nuernberg-30279.example,heldout2
+H2V0421,Ullrich Lagertechnik,,Judith-Mülichen-Straße,126,28195,Bremen,DE,,,+49 421 4596719,,heldout2
+H2V0422,Fišer Spojovací Materiál a.s.,a.s.,Bazovského,18,110 00,Praha,CZ,CZ83546332,CZ2451132264151733227575,+420 2 39648309,nakup@fiser-spojovaci-material-praha-30332.example,heldout2
+H2V0423,Jopich Zerspanung SE,SE,Andree-Bien-Platz,121,72764,Reutlingen,DE,DE764801607,DE04255761558167175793,+49 7121 7033042,einkauf@jopich-zerspanung-reutlingen-30136.example,heldout2
+H2V0424,Pometta Fonderia S.r.l.,S.r.l.,Canale Zetticci,5,10121,Torino,IT,IT53422571009,IT61A5316823993218044109920,+39 011 0543400,acquisti@pometta-fonderia-torino-30395.example,heldout2
+H2V0425,Mühle Lagertechnik AG,AG,Leonore-Fröhlich-Ring,135,75172,Pforzheim,DE,DE828280134,DE91843713590104701934,+49 7231 7806005,einkauf@muehle-lagertechnik-pforzheim-30082.example,heldout2
+H2V0426,Warmer Kunststofftechnik GmbH,GmbH,Kuhlplatz,75,80331,München,DE,DE760997308,DE56977710319900565387,+49 89 5626314,einkauf@warmer-kunststofftechnik-muenchen-30300.example,heldout2
+H2V0427,Hornig Elektromotoren AG,AG,Kuhlplatz,112,89073,Ulm,DE,DE271063509,DE22195985784503287662,+49 731 4176965,einkauf@hornig-elektromotoren-ulm-30264.example,heldout2
+H2V0428,Nitek Uszczelnienia Sp. z o.o.,Sp. z o.o.,Sienkiewicza,62,31-001,Kraków,PL,PL3863985144,PL20042027979216247046940442,+48 12 3019314,zakupy@nitek-uszczelnienia-krakow-30363.example,heldout2
+H2V0429,PISANO CUSCINETTI S.R.L.,S.r.l.,Contrada Romolo,7,10121,Torino,IT,IT35241051008,IT23A0150151126911866881937,+39 011 4336687,acquisti@pisano-cuscinetti-torino-30057.example,heldout2
+H2V0430,Aloisio Viteria S.r.l.,S.r.l.,Borgo Adelasia,29,10121,Torino,IT,IT37098481007,IT84A6963580175342432123935,+39 011 4336687,acquisti@aloisio-viteria-torino-30026.example,heldout2
+H2V0431,Weinhage Lagertechnik GmbH,GmbH,Müllergasse,145,4020,Linz,AT,ATU73466233,AT337622201436872567,+43 732 1009873,einkauf@weinhage-lagertechnik-linz-30126.example,heldout2
+H2V0432,Ramos Seals LLC,LLC,Moore Village,26,48226,Detroit,US,29-6252531,,+1 313 3954160,purchasing@ramos-seals-detroit-30050.example,heldout2
+H2V0433,Mühle Verpackung AG,AG,Denis-Seifert-Straße,78,3001,Bern,CH,CHE-155.059.676 MWST,CH4120485208056590080,+41 31 9205889,einkauf@muehle-verpackung-bern-30394.example,heldout2
+H2V0434,Ramsey Castings Corp.,Corp.,Tammy Harbors,136,02108,Boston,US,85-7363522,,+1 617 0864998,purchasing@ramsey-castings-boston-30316.example,heldout2
+H2V0435,Werner Kunststofftechnik KG,KG,Nuray-Misicher-Platz,103,70173,Stuttgart,DE,DE303047639,DE34197320185296159545,+49 711 7201484,einkauf@werner-kunststofftechnik-stuttgart-30156.example,heldout2
+H2V0436,Nette Elektromotoren SE,SE,Lidwina-Siering-Gasse,155,89073,Ulm,DE,DE762942151,DE79581252591770828196,+49 731 0427806,einkauf@nette-elektromotoren-ulm-30169.example,heldout2
+H2V0437,Kitzmann Stahlhandel SE,SE,Weitzelplatz,133,75172,Pforzheim,DE,DE510653100,DE42911333002333235925,+49 7231 4738317,einkauf@kitzmann-stahlhandel-pforzheim-30233.example,heldout2
+H2V0438,Kaul Giesserei G.m.b.H.,G.m.b.H.,Roggestr.,73,8010,Graz,AT,ATU52901221,AT859317320130103464,+43 316 3998217,einkauf@kaul-giesserei-graz-30020.example,heldout2
+H2V0439,Plath Gießerei AG,AG,Denis-Seifert-Straße,157,20095,Hamburg,DE,DE871675282,DE15067680088587825185,+49 40 8777196,einkauf@plath-giesserei-hamburg-30048.example,heldout2
+H2V0440,Grein Groth Verpackung KG,KG,Luzie-Mitschke-Allee,25,04109,Leipzig,DE,DE784377911,DE46397666209627287012,+49 341 8080168,einkauf@grein-groth-verpackung-leipzig-30350.example,heldout2
+H2V0441,Eichenquell Pumpen,,Johan-Kramer-Ring,155,70173,Stuttgart,DE,,,,,heldout2
+H2V0442,Hiller Schrauben GmbH,GmbH,Uli-Junken-Ring,57,89073,Ulm,DE,DE722409706,DE65112288392032136954,+49 731 9407202,einkauf@hiller-schrauben-ulm-30272.example,heldout2
+H2V0443,Wesack Verpackung,,Mansgasse,8,1010,Wien,AT,,,+43 1 8123382,,heldout2
+H2V0444,Bachmann Lagertechnik AG,AG,Roggestraße,172,50667,Köln,DE,DE434546568,DE76149980009527486402,+49 221 8838449,einkauf@bachmann-lagertechnik-koeln-30006.example,heldout2
+H2V0445,Metz Normteile AG,AG,Irmela-Textor-Straße,94,75172,Pforzheim,DE,DE199206732,DE55946943891841188871,+49 7231 6928545,einkauf@metz-normteile-pforzheim-30047.example,heldout2
+H2V0446,Ullrich Lagertechnik SE,SE,Industriestraße,126b,28195,Bremen,DE,,,,,heldout2
+H2V0447,Caspar Stahlhandel SE,SE,Lidwina-Siering-Gasse,69,50667,Köln,DE,DE177130089,DE03141231983932246541,+49 221 1314441,einkauf@caspar-stahlhandel-koeln-30173.example,heldout2
+H2V0448,Radisch Elektromotoren GmbH,GmbH,Irmela-Textor-Straße,43,8010,Graz,AT,ATU00837522,AT394552309402301040,+43 316 4446960,einkauf@radisch-elektromotoren-graz-30015.example,heldout2
+H2V0449,Pruschke Normteile GmbH & Co. KG,GmbH & Co. KG,Cord-Scheel-Allee,145,28195,Bremen,DE,DE655335737,DE55884846209428378387,+49 421 6127714,einkauf@pruschke-normteile-bremen-30165.example,heldout2
+H2V0450,Gröttner Dichtungstechnik SE,SE,Zoran-Hartmann-Ring,147,90402,Nürnberg,DE,DE909073863,DE35952915634040781968,+49 911 1141153,einkauf@groettner-dichtungstechnik-nuernberg-30228.example,heldout2
+H2V0451,Rogner Antriebstechnik GmbH,GmbH,Vittorio-Thies-Ring,172,04109,Leipzig,DE,DE658606472,DE13733307962833096118,+49 341 3186578,einkauf@rogner-antriebstechnik-leipzig-30213.example,heldout2
+H2V0452,Washington Electric Motors Corp.,Corp.,Dana Greens,87,48226,Detroit,US,05-0830979,,+1 313 3060288,purchasing@washington-electric-motors-detroit-30099.example,heldout2
+H2V0453,Heinrich Schrauben KG,KG,Aumannallee,149,90402,Nürnberg,DE,DE974719924,DE14693825635079046731,+49 911 2362175,einkauf@heinrich-schrauben-nuernberg-30140.example,heldout2
+H2V0454,Niemeier Elektromotoren AG,AG,Krebsallee,16,4020,Linz,AT,ATU83835931,AT856736133926696754,+43 732 3245878,einkauf@niemeier-elektromotoren-linz-30145.example,heldout2
+H2V0455,Weimer Stahlhandel SE,SE,Cord-Scheel-Allee,179,90402,Nürnberg,DE,DE180051937,DE17273762373228183319,+49 911 8260573,einkauf@weimer-stahlhandel-nuernberg-30277.example,heldout2
+H2V0456,Reeves Electric Motors Corp.,Corp.,Jill Isle,76,60601,Chicago,US,15-0359751,,+1 312 4512482,purchasing@reeves-electric-motors-chicago-30251.example,heldout2
+H2V0457,Hornig Dichtungstechnik GmbH & Co. KG,GmbH & Co. KG,Luzie-Mitschke-Allee,171,75172,Pforzheim,DE,DE911011497,DE44439103891215328404,+49 7231 7580024,einkauf@hornig-dichtungstechnik-pforzheim-30118.example,heldout2
+H2V0458,Gorlitz Dichtungstechnik KG,KG,Bolanderplatz,62,89073,Ulm,DE,DE951741149,DE75433008192172750158,+49 731 0936041,einkauf@gorlitz-dichtungstechnik-ulm-30036.example,heldout2
+H2V0459,Hornig Lagertechnik SE,SE,Wilhelm-Staude-Gasse,34,10115,Berlin,DE,DE629035747,DE67612042897167341516,+49 30 0614104,einkauf@hornig-lagertechnik-berlin-30361.example,heldout2
+H2V0460,Pisano Cuscinetti S.r.l.,S.r.l.,Contrada Romolo,7,10121,Torino,IT,IT35241051008,IT23A0150151126911866881937,,acquisti@pisano-cuscinetti-torino-30057.example,heldout2
+H2V0461,Salz Stahlhandel GmbH & Co. KG,GmbH & Co. KG,Senta-Kreusel-Weg,27,20095,Hamburg,DE,DE156224142,DE10521517517588755702,+49 40 5027195,einkauf@salz-stahlhandel-hamburg-30225.example,heldout2
+H2V0462,Plath Präzisionsguss KG,KG,Cord-Scheel-Allee,16,75172,Pforzheim,DE,DE127085883,DE38265054178471749942,+49 7231 6928545,einkauf@plath-praezisionsguss-pforzheim-30037.example,heldout2
+H2V0463,Cutuli Motori Elettrici S.r.l.,S.r.l.,Viale Lucchesi,33,35121,Padova,IT,IT61213001003,IT97A0337263549514592849065,+39 049 4314438,acquisti@cutuli-motori-elettrici-padova-30023.example,heldout2
+H2V0464,Flussbogen Lagertechnik GmbH,GmbH,Heinzring,104,89073,Ulm,DE,DE258321744,DE66430553753099791850,+49 731 5566468,einkauf@flussbogen-lagertechnik-ulm-30005.example,heldout2
+H2V0465,Hartung Zerspanung AG,AG,Clara-Bauer-Ring,27,75172,Pforzheim,DE,DE988434025,DE62001009250807014629,,einkauf@hartung-zerspanung-pforzheim-30035.example,heldout2
+H2V0466,Wojak Opakowania Sp. z o.o.,Sp. z o.o.,Szpitalna,163,50-001,Wrocław,PL,PL6672670690,PL07718619423719500026085228,,zakupy@wojak-opakowania-wroclaw-30032.example,heldout2
+H2V0467,Nelson Castings Ltd.,Ltd.,Mill Road,13,LS1 1UR,Leeds,GB,GB967433097,GB22TEST02555566269052,+44 113 9120844,purchasing@nelson-castings-leeds-30172.example,heldout2
+H2V0468,Reising Gießerei GmbH & Co. KG,GmbH & Co. KG,Wilhelm-Staude-Gasse,117,70173,Stuttgart,DE,DE903492819,DE22661859361812619113,+49 711 6902974,einkauf@reising-giesserei-stuttgart-30052.example,heldout2
+H2V0469,Pruschke Schrauben KG,KG,Luzie-Mitschke-Allee,123,90402,Nürnberg,DE,DE561264882,DE86820217545702411282,+49 911 9588952,einkauf@pruschke-schrauben-nuernberg-30051.example,heldout2
+H2V0470,Hiller Normteile GmbH,GmbH,Wilhelm-Staude-Gasse,38,75172,Pforzheim,DE,DE570309250,DE32684846719086982744,+49 7231 6223024,einkauf@hiller-normteile-pforzheim-30384.example,heldout2
+H2V0471,Verpackung Kitzmann KG,KG,Kuhlplatz,52,28195,Bremen,DE,DE602142411,DE71218919801593682767,+49 421 0200664,einkauf@kitzmann-verpackung-bremen-30045.example,heldout2
+H2V0472,Štěpánek Pohony s.r.o.,s.r.o.,Mochovská,144,110 00,Praha,CZ,CZ31135927,CZ5641222526008150745539,+420 2 31858565,nakup@stepanek-pohony-praha-30130.example,heldout2
+H2V0473,Nette Lagertechnik KG,KG,Senta-Kreusel-Weg,17,70173,Stuttgart,DE,DE843839032,DE31722233913712434722,+49 711 5642051,einkauf@nette-lagertechnik-stuttgart-30195.example,heldout2
+H2V0474,Cutuli Motori Elettrici S.r.l.,S.r.l.,Viale Lucchesi,33,35121,Padova,IT,IT61213001003,IT97A0337263549514592849065,+39 049 3029139,acquisti@cutuli-motori-elettrici-padova-30023.example,heldout2
+H2V0475,Tintzmann Präzisionsguss GmbH,GmbH,Schmidtallee,37,8001,Zürich,CH,CHE-039.034.707 MWST,CH3799052554997995354,+41 44 6200728,einkauf@tintzmann-praezisionsguss-zuerich-30224.example,heldout2
+H2V0476,Zorbach Verpackung GmbH,GmbH,Holstenallee,100,50667,Köln,DE,DE965252842,DE68651687259680774532,+49 221 6090578,einkauf@zorbach-verpackung-koeln-30162.example,heldout2
+H2V0477,Kašpar Těsnění a.s.,a.s.,Podléšková,93,702 00,Ostrava,CZ,CZ64308952,CZ4505742841371250358450,+420 596 609518,nakup@kaspar-tesneni-ostrava-30293.example,heldout2
+H2V0478,Ullrich Elektromotoren GmbH,GmbH,Urszula-Killer-Platz,99,04109,Leipzig,DE,DE560973387,DE57714601250746250143,+49 341 6051823,einkauf@ullrich-elektromotoren-leipzig-30155.example,heldout2
+H2V0479,Ariosto Motori Elettrici S.r.l.,S.r.l.,Borgo Impastato,105,35121,Padova,IT,IT19095681003,IT75A9215379577970080667842,+39 049 4314438,acquisti@ariosto-motori-elettrici-padova-30102.example,heldout2
+H2V0480,Pruschke Präzisionsguss GmbH,GmbH,Edgar-Textor-Ring,165,72764,Reutlingen,DE,DE794259622,DE41219041031994608267,+49 7121 3919585,einkauf@pruschke-praezisionsguss-reutlingen-30142.example,heldout2
+H2V0481,Kitzmann Verpackung KG,KG,Kuhlplatz,52,28195,Bremen,DE,DE602142411,DE71218919801593682767,+49 421 4596719,einkauf@kitzmann-verpackung-bremen-30045.example,heldout2
+H2V0482,Orozco Packaging Ltd.,Ltd.,Mill Road,177,M1 1AD,Manchester,GB,GB287067566,GB67TEST23600070863382,+44 161 2624936,purchasing@orozco-packaging-manchester-30185.example,heldout2
+H2V0483,Ceravolo Imballaggi S.p.A.,S.p.A.,Via Mantegazza,163,40121,Bologna,IT,IT55448171003,IT32A0031803963048669549414,+39 051 1046394,acquisti@ceravolo-imballaggi-bologna-30074.example,heldout2
+H2V0484,Röhrdanz Normteile GmbH & Co. KG,GmbH & Co. KG,Wilhelm-Staude-Gasse,89,70173,Stuttgart,DE,DE920073618,DE08825064060379264999,+49 711 1796981,einkauf@roehrdanz-normteile-stuttgart-30271.example,heldout2
+H2V0485,Radisch Elektromotoren GmbH,GmbH,Industriestraße,43b,8010,Graz,AT,,,+43 316 0201690,,heldout2
+H2V0486,Garobbio Fonderia S.p.A.,S.p.A.,Piazza Barbara,142,10121,Torino,IT,IT75888361005,IT16A2995826933606278157676,+39 011 4991662,acquisti@garobbio-fonderia-torino-30198.example,heldout2
+H2V0487,Plath Lagertechnik AG,AG,Ullrichplatz,122,10115,Berlin,DE,DE415562746,DE76384543775584939186,+49 30 5277578,einkauf@plath-lagertechnik-berlin-30365.example,heldout2
+H2V0488,Sbarbaro Motori Elettrici S.r.l.,S.r.l.,Piazza Pennetta,92,20121,Milano,IT,IT62219911005,IT37A2815066149831890277155,+39 02 2209695,acquisti@sbarbaro-motori-elettrici-milano-30096.example,heldout2
+H2V0489,Röhricht Lagertechnik GmbH,GmbH,Senta-Kreusel-Weg,162,4020,Linz,AT,ATU69879232,AT688492351288015055,+43 732 3351268,einkauf@roehricht-lagertechnik-linz-30313.example,heldout2
+H2V0490,Caspar Zerspanung KG,KG,Wilmsallee,175,72764,Reutlingen,DE,DE276324770,DE69579072960309980442,+49 7121 6872498,einkauf@caspar-zerspanung-reutlingen-30268.example,heldout2
+H2V0491,Kovářová Obaly a.s.,a.s.,Plynárenská,124,110 00,Praha,CZ,CZ10062211,CZ5598564055079541263671,+420 2 31858565,nakup@kovarova-obaly-praha-30290.example,heldout2
+H2V0492,Gorlitz Dichtungstechnik KG,KG,Industriestraße,62b,89073,Ulm,DE,,,+49 731 9940264,,heldout2
+H2V0493,KaulP räzisionsguss SE,SE,Andree-Bien-Platz,61,72764,Reutlingen,DE,,,,,heldout2
+H2V0494,Hendriks Verpackung GmbH,GmbH,Edgar-Textor-Ring,81,8010,Graz,AT,ATU25124987,AT873916054533464567,+43 316 4446960,einkauf@hendriks-verpackung-graz-30125.example,heldout2
+H2V0495,Stumpf Präzisionsguss KG,KG,Wilhelm-Staude-Gasse,163,04109,Leipzig,DE,DE648511215,DE53689966279107708652,+49 341 7899285,einkauf@stumpf-praezisionsguss-leipzig-30087.example,heldout2
+H2V0496,Garibaldi Fonderia S.p.A.,S.p.A.,Canale Puccio,129,35121,Padova,IT,IT98448391007,IT83A6074612322572632227430,+39 049 9268303,acquisti@garibaldi-fonderia-padova-30306.example,heldout2
+H2V0497,Stumpf Elektromotoren AG,AG,Judith-Mülichen-Straße,1,50667,Köln,DE,DE141205227,DE24351572394625440523,+49 221 6306397,einkauf@stumpf-elektromotoren-koeln-30275.example,heldout2
+H2V0498,Weinhage Schrauben GmbH,GmbH,Täscheplatz,75,5020,Salzburg,AT,ATU78136713,AT717663359267928097,+43 662 4888248,einkauf@weinhage-schrauben-salzburg-30338.example,heldout2
+H2V0499,Caspar Verpackung GmbH & Co. KG,GmbH & Co. KG,Else-Fliegner-Platz,156,04109,Leipzig,DE,DE305805529,DE54600162663688062653,+49 341 1585691,einkauf@caspar-verpackung-leipzig-30107.example,heldout2
+H2V0500,Reising Präzisionsguss KG,KG,Neureuthergasse,37,72764,Reutlingen,DE,DE206818356,DE41619188113616805093,+49 7121 2444585,einkauf@reising-praezisionsguss-reutlingen-30381.example,heldout2
+H2V0501,Jopich Gießerei GmbH,GmbH,Wilhelm-Staude-Gasse,118,04109,Leipzig,DE,DE280711767,DE55401534128957501096,+49 341 2469530,einkauf@jopich-giesserei-leipzig-30067.example,heldout2
+H2V0502,Davids Verpackung KG,KG,Else-Fliegner-Platz,1,90402,Nürnberg,DE,DE984843558,DE77179497269918283565,+49 911 9459412,einkauf@davids-verpackung-nuernberg-30253.example,heldout2
+H2V0503,Seidel Elektromotoren AG,AG,Clara-Bauer-Ring,10,04109,Leipzig,DE,DE775886381,DE11899637478780618042,,einkauf@seidel-elektromotoren-leipzig-30040.example,heldout2
+H2V0504,Kolář Obaly s.r.o.,s.r.o.,U Nového Dvora,52,602 00,Brno,CZ,CZ30388431,CZ1304345163187043766493,+420 545 989624,nakup@kolar-obaly-brno-30297.example,heldout2
+H2V0505,Bachmann Antriebstechnik AG,AG,Gerhild-Stroh-Gasse,114,20095,Hamburg,DE,DE292717464,DE94257668497920056977,+49 40 4926996,einkauf@bachmann-antriebstechnik-hamburg-30124.example,heldout2
+H2V0506,Stewart Seals Ltd.,Ltd.,Park Avenue,30,S1 2HH,Sheffield,GB,GB267562886,GB52TEST78499093273567,+44 114 2966617,purchasing@stewart-seals-sheffield-30371.example,heldout2
+H2V0507,Moore Castings PLC,PLC,Park Avenue,98,M1 1AD,Manchester,GB,GB921498284,GB86TEST94553200618667,+44 161 4534823,purchasing@moore-castings-manchester-30071.example,heldout2
+H2V0508,Kaul Gießerei GmbH,GmbH,Roggestraße,73,8010,Graz,AT,ATU52901221,AT859317320130103464,+43 316 4446960,einkauf@kaul-giesserei-graz-30020.example,heldout2
+H2V0509,Plath Gießerei AG,AG,Denis-Seifert-Straße,157,20095,Hamburg,DE,DE871675282,DE15067680088587825185,+49 40 7643696,einkauf@plath-giesserei-hamburg-30048.example,heldout2
+H2V0510,Weimer Antriebstechnik AG,AG,Wilmsallee,157,3001,Bern,CH,CHE-455.722.220 MWST,CH6370933414050619399,+41 31 2592100,einkauf@weimer-antriebstechnik-bern-30289.example,heldout2
+H2V0511,Grant FFasteners Ltd.,Ltd.,Industrial Road,147,LS1 1UR,Leeds,GB,,,,,heldout2
+H2V0512,Warmer Präzisionsguss AG,AG,Krebsallee,71,3001,Bern,CH,CHE-102.142.213 MWST,CH5707918741276740120,+41 31 2592100,einkauf@warmer-praezisionsguss-bern-30354.example,heldout2
+H2V0513,Pavlíková Pohony s.r.o.,s.r.o.,Nad Libří,65,301 00,Plzeň,CZ,CZ55919430,CZ9121055152446945548367,+420 377 014082,nakup@pavlikova-pohony-plzen-30150.example,heldout2
+H2V0514,Süßebier Normteile SE,SE,Aumannallee,117,80331,München,DE,DE891513935,DE71650058708945244426,+49 89 4478567,einkauf@suessebier-normteile-muenchen-30183.example,heldout2
+H2V0515,Iacobucci Fonderia S.p.A.,S.p.A.,Canale Tomaselli,18,40121,Bologna,IT,IT15949931008,IT77A7528113630234475897985,+39 051 3157852,acquisti@iacobucci-fonderia-bologna-30241.example,heldout2
+H2V0516,Tschentscher Normteile KG,KG,Kruschwitzweg,149,50667,Köln,DE,DE528496727,DE70430021382652077018,+49 221 1809322,einkauf@tschentscher-normteile-koeln-30147.example,heldout2
+H2V0517,Kaul Antriebstechnik GmbH,GmbH,Bohnbachstr.,160,04109,Leipzig,DE,DE236945070,DE12184151737528187012,+49 341 8110839,einkauf@kaul-antriebstechnik-leipzig-30309.example,heldout2

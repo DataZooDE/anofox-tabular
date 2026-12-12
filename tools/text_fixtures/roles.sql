@@ -7,9 +7,10 @@ INSERT INTO fixture_columns SELECT 'order_notes_windows.jsonl',column_name FROM 
 INSERT INTO fixture_columns SELECT 'order_notes_heldout2.jsonl',column_name FROM (DESCRIBE SELECT * FROM read_json('test/data/text/order_notes_heldout2.jsonl'));
 INSERT INTO fixture_columns SELECT 'order_notes_heldout2_windows.jsonl',column_name FROM (DESCRIBE SELECT * FROM read_json('test/data/text/order_notes_heldout2_windows.jsonl'));
 COPY (SELECT file,column_name AS "column",CASE
- WHEN ends_with(file,'_truth.csv') OR file IN ('materials_cases.csv','vendors_hard_negatives.csv','order_notes_windows.jsonl','order_notes_heldout2_windows.jsonl') THEN 'label'
+ WHEN ends_with(file,'_truth.csv') OR file IN ('materials_cases.csv','materials_cases_heldout2.csv','vendors_hard_negatives.csv','vendors_heldout2_hard_negatives.csv','order_notes_windows.jsonl','order_notes_heldout2_windows.jsonl') THEN 'label'
  WHEN column_name IN ('record_id','pair_id','split','language','locale','country','is_long','unicode_form','template_id') AND file IN ('order_notes.jsonl','order_notes_heldout2.jsonl') THEN 'metadata'
  WHEN column_name IN ('record_id','pair_id','split','language') THEN 'metadata'
- WHEN column_name IN ('entity_id','material_no','cross_language','spans','is_match','is_rename','name_type','lei','other_lei') AND file NOT IN ('materials_catalogue.csv','gleif_de_sample.csv') THEN 'label'
+ WHEN column_name IN ('pair_kind','token_overlap') THEN 'label'
+ WHEN column_name IN ('entity_id','material_no','cross_language','spans','is_match','is_rename','name_type','lei','other_lei') AND file NOT IN ('materials_catalogue.csv','gleif_de_sample.csv','gleif_de_sample_heldout2.csv') THEN 'label'
  ELSE 'input' END role FROM fixture_columns ORDER BY file,column_name)
 TO 'test/data/text/columns.csv' (HEADER);

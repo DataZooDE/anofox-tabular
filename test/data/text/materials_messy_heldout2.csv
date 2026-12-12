@@ -1,0 +1,601 @@
+record_id,language,description,material_no,entity_id,split,cross_language
+H2M0001,DE,Für den Abruf: Wellendichting; Ausführung DIN 3760; 35x50x7 mm; Werkstoff NBR,MAT-0106,H2M-4bc7920b16fbe5dcc9fe2842a3195903ee0c3fe27fdc7779fd538bbde56fd3da,heldout2,true
+H2M0002,DE,Gesucht für Instandsetzung: Grauguss / Kugelhahn / PN63 / DN80; Teillieferung möglich,,H2M-36b90df4c1e5eec2380ec5f4c202aadcade00b1d0825920628e3681cbdf518b1,heldout2,false
+H2M0003,EN,"For the call-off: Seamless pipe; specification 3.2 mm wall, L=6000 mm; DN100; made of Stainless steel; partial shipment acceptable",MAT-0278,H2M-ccf69b1560fd4c9a1fa9e90c408ca5449312537f6c44aaf9722fb767611c08bd,heldout2,true
+H2M0004,EN,For the call-off: Bearing; specification DIN 625; 6206-2RS; made of Bearing steel,MAT-0063,H2M-98ed8eef419d835384e5f145d5cca96bae736f505200c0aa5cb2df89563bdc47,heldout2,false
+H2M0005,DE,"Rillenkugellager, Material Wälzlagerstahl, Abmessung 6201-C3, Vorgabe DIN 625; Versand nach Rücksprache",MAT-0083,H2M-f821dc6e5c3bf90de36b1d9b820cb0e829206432b919758a2e850dee879dc2d0,heldout2,false
+H2M0006,EN,"Required for overhaul: Carbon steel / Welded pipe / 4.0 mm wall, L=6000 mm / DN150",MAT-0289,H2M-6e123f0b90531bfc8632c07098a3a6c716e3e164bf2fb37270ada8cb4f8bc3e2,heldout2,false
+H2M0007,EN,"Requisition item: DN40 Indutsrial pump (Stainless steel), PN16 X1; arrange dispatch with buyer",MAT-0038,H2M-aa079a0584c2a40fc0365295f23af5294e99d1e68588f45c31b5867dea0c778c,heldout2,true
+H2M0008,DE,"Absperrschieber, Material Messing, Abmessung DN15, Vorgabe PN10; Maßangaben beachten",,H2M-d8bbe31958840c85f471f2737d2694491b0e3b48eaf9a2ceefbaa43dedb82e4f,heldout2,false
+H2M0009,DE,Gesucht für Instandsetzung: Edelstahl / Wasserpumpe / PN16 S1 / DN32; Versand nach Rücksprache,,H2M-e2a03e3ada4de517fa945ef88e55273c95ceeb213c8143950e041b39c25d9b86,heldout2,false
+H2M0010,EN,For the call-off: Waer pump; specification PN16 X1; DN32; made of Stainless steel; check stated dimensions,MAT-0033,H2M-7263e463c1c752561f62284647a567fad838dde50e2e263e5732ed54e3fee0be,heldout2,false
+H2M0011,EN,Required for overhaul: Aluminium / Electric motor / 690 V B3 4-pole / 11 kW; arrange dispatch with buyer,MAT-0187,H2M-7599deea47135ff2f13d7f54227e734a1abcdcdd2f9e99d633f3fde79e80f6cc,heldout2,false
+H2M0012,EN,"Requisition item: DN40 Balll valve (Brass), PN63; arrange dispatch with buyer",MAT-0244,H2M-04956dd64e3d135c9f6597fe490f689d296aa680bb4a7f566d28f2b44a5c2a80,heldout2,false
+H2M0013,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6306-C3,MAT-0098,H2M-aa13cd3bfeb4cb9a7c068d595c01dbf6833ab81fc57b5ddc94531cf6a8cdc245,heldout2,false
+H2M0014,DE,"Pos. laut Bedarfsmeldung: DN80 Wasserpumpe (Grauguss), PN16 S1; Maßangaben beachten",MAT-0017,H2M-3e77baac29fb7d3d1df7d82aec898117e2ba159d7aaa3bffcb65e4bc885bd3a2,heldout2,false
+H2M0015,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillen-Kugellager / DIN 625 / 6302-2RS; Teillieferung möglich,MAT-0069,H2M-58303592ae952c1d680dd4fa42ed59b72ce8ef43341fbe6d37473ba6b6b836c4,heldout2,false
+H2M0016,EN,"High-pressure pump, material Cast iron, size DN125, requirement PN40 X1",,H2M-81a6f71ac63b4dfdf82ae30c26fbdb30730b9369d4789f56ee821f006b19ab77,heldout2,false
+H2M0017,EN,"Gat valve, material Brass, size DN65, requirement PN63; partial shipment acceptable",,H2M-d195908a4579bfafcb68e7c73f87201517e33e9f96cff591e3e550ee2361e1e5,heldout2,false
+H2M0018,EN,Required for overhaul: Cast iron / Ball valve / PN40 / DN32; partial shipment acceptable,,H2M-f82a2ca840d72f5293d198e7f9a6b710430d58472703cf3d2dd6f236499c3675,heldout2,false
+H2M0019,EN,Required for overhaul: EPDM / O-ring gasket / ISO 3601 / 20x3 mm; arrange dispatch with buyer,MAT-0105,H2M-7d55aa89305d8300f971859aeb271e5fc58499bc3b411dd3953169a2d4e37118,heldout2,false
+H2M0020,DE,"Rillenkkugellager, Material Wälzlagerstahl, Abmessung 6210-2RS, Vorgabe DIN 625; Teillieferung möglich",MAT-0067,H2M-a81f82a95f85ad82a7ece8c8e4428ad0e262ae68fbc5228e3c605a90f8d741ac,heldout2,true
+H2M0021,EN,"Gate valve, material Cast iron, size DN20, requirement PN63; check stated dimensions",MAT-0241,H2M-63f7ef4750f02919d0842f002018ba860ed8232cb90985b52f74377d3870f8b2,heldout2,false
+H2M0022,DE,Für den Abruf: Industriiepumpe; Ausführung PN16 X1; DN50; Werkstoff Grauguss; Maßangaben beachten,,H2M-9e64c2db5401a5dce64025a9fe9749b5e6b9e6a8ee59da759e0a09166a93a255,heldout2,false
+H2M0023,DE,"Industriepumpe, Material Edelstahl, Abmessung DN40, Vorgabe PN16 X1; Maßangaben beachten",MAT-0038,H2M-64ea3da3ff3ab1312ea9fb1b29ecd52116cb05375ec9981377439f47a23d1df3,heldout2,false
+H2M0024,EN,For the call-off: Shaft seal; specification DIN 3760; 15x3 mm; made of NBR,,H2M-80e9682af77f1fcc168c61443a5146e43314941f118f299453df143769110fa0,heldout2,false
+H2M0025,DE,Für den Abruf: Rillen-Kugellager; Ausführung DIN 625; 6302-C3; Werkstoff Wälzlagerstahl; Versand nach Rücksprache,MAT-0094,H2M-2ae9be1062de0cfad0024ee464f4962d299cd96542b3e99dfed5505c781d441f,heldout2,true
+H2M0026,EN,"Requisition item: 15x3 mm O-ring gasket (NBR), ISO 3601; partial shipment acceptable",MAT-0103,H2M-faae1ea69ce2d098eb0568cfd7175bb94e533b75d27600de893a54f4f4ea1c2b,heldout2,false
+H2M0027,DE,Gesucht für Instandsetzung: EPDM / O-iRng / ISO 3601 / 50x3 mm; Teillieferung möglich,MAT-0117,H2M-9af410b1288c67aa997ec12439aa02d19c831e1fbd2db369ea4c41025cfc0154,heldout2,false
+H2M0028,DE,Gesucht für Instandsetzung: NBR / Wellendichtring / DIN 3760 / 20x35x7 mm; Teillieferung möglich,MAT-0100,H2M-04c3f578645516ee9e071f4504128d91ceb098125f4dc4eacee1e164514453ac,heldout2,true
+H2M0029,DE,"Pos. laut Bedarfsmeldung: DN40 Kugelhahn (Messing), PN25",MAT-0224,H2M-5ebb1cc2fa16bbc075cade1d8d6b3645ad6b6ed9b3597f06f1762a5898c23eb7,heldout2,false
+H2M0030,EN,For the call-off: Electrci motor; specification 400 V B14 6-pole; 11 kW; made of Aluminium; check stated dimensions,MAT-0197,H2M-c2d6bbfab664afc046d88b8e6b3500d3143e53f19ac94e81a858edcf475823b2,heldout2,true
+H2M0031,DE,"Gesucht für Instandsetzung: Kohlenstoffstahl / Geschweißtes Rohr / 3,2 mm Wand, L=6000 mm / DN20; Versand nach Rücksprache",MAT-0271,H2M-2808cd8ea8ab2d0b6867869dc8268db5afc63e9d3282860d2ed2a73255f92499,heldout2,true
+H2M0032,DE,Gesucht für Instandsetzung: Aluminium / E.-Motor / 400 V B5 4-polig / 11 kW; Versand nach Rücksprache,MAT-0177,H2M-16592a51fba19909514964aa3c1d900d87acad7758e802b225ba8ef8de5a85c4,heldout2,false
+H2M0033,EN,"O-ring gasket, material NBR, size 90x3 mm, requirement ISO 3601; arrange dispatch with buyer",MAT-0133,H2M-ea97039dc89c0fe29732fc5cee9dc170d79dcbe005aeb02ec05f4bd691b1d0a3,heldout2,false
+H2M0034,EN,For the call-off: Beariing; specification DIN 625; 6001-C3; made of Bearing steel; arrange dispatch with buyer,MAT-0076,H2M-95f4a05f02382cf791f42828273d1b6551a0d9cc34955a53b3b2c195266517eb,heldout2,false
+H2M0035,DE,"Elektromotor, Material Aluminium, Abmessung 5,5 kW, Vorgabe 690 V B3 4-polig; Versand nach Rücksprache",MAT-0185,H2M-b6458af13fe6174c7f379e33cef119ef7dc0ea66ed7126c3f7934447944d8764,heldout2,false
+H2M0036,EN,"Electric motor, material Aluminium, size 15 kW, requirement 400 V B3 4-pole; partial shipment acceptable",MAT-0168,H2M-cc0c0c36ecc8b0ebc3d219c360c48743f85b0f2f422c39213b3cc31b97e3833a,heldout2,false
+H2M0037,DE,Für den Abruf: O-Ring; Ausführung ISO 3601; 90x3 mm; Werkstoff NBR; Maßangaben beachten,MAT-0133,H2M-1cd1c412a844eeaeba720e73888b75af00ec8b231ca4b4a7c8a5c6e46ebcfc10,heldout2,true
+H2M0038,DE,Für den Abruf: Kugelhahn; Ausführung PN40; DN25; Werkstoff Messing; Versand nach Rücksprache,MAT-0232,H2M-d884759f1bd0b08fa52fdf6023970ac1e9b15e346cc61e444e9ed7832a5aa568,heldout2,true
+H2M0039,DE,Gesucht für Instandsetzung: NBR / O-Ring / ISO 3601 / 105x3 mm; Maßangaben beachten,MAT-0139,H2M-316c386482a7121d2511ed708e86fd19e500e1dd47fb2eb54ac03c343deb49dd,heldout2,true
+H2M0040,EN,"Required for overhaul: Stainless steel / Seamless pipe / 2.6 mm wall, L=6000 mm / DN25; partial shipment acceptable",MAT-0262,H2M-58ec0947e490c40f6fe160276c1ba0a100f22455009ab46262175504ceac2014,heldout2,false
+H2M0041,EN,"Bearing, material Bearing steel, size 6301-C3, requirement DIN 625",MAT-0093,H2M-b31054e4baf7acc26451941c596565078fec16ef66c095bc4585e33fa65dcbd9,heldout2,false
+H2M0042,DE,"Gesucht für Instandsetzung: Kohlenstoffstahl / Geschweißtes Rohr / 5,0 mm Wand, L=6000 mm / DN150; Versand nach Rücksprache",MAT-0299,H2M-aa16cbc06f47b91a2927661703f39908adb8163c54e7319b099517b0a6d5d5d8,heldout2,false
+H2M0043,EN,"Required for overhaul: Carbon steel / Weldde pipe / 4.0 mm wall, L=6000 mm / DN80; check stated dimensions",MAT-0287,H2M-fdc31d0e8d63a9d5a389d626fffb9f649e540a4d0088e913612579ff17a9a859,heldout2,true
+H2M0044,DE,"Gesucht für Instandsetzung: Aluminium / E.-Motor / 400 V B14 6-polig / 7,5 kW; Teillieferung möglich",MAT-0196,H2M-bfe1d660c820fb880271d2d190abedb0ddba0394d7b219f58b29c1262b212cea,heldout2,true
+H2M0045,EN,For the call-off: Bearing; specification DIN 625; 6204-C3; made of Bearing steel; partial shipment acceptable,MAT-0086,H2M-2e0a136ff5a55faca211a3b834e2e6dc975a75857f0eefd0edf86475d2208b6f,heldout2,true
+H2M0046,EN,For the call-off: Proces pump; specification PN16 X1; DN80; made of Stainless steel; check stated dimensions,MAT-0048,H2M-5c62256a80cc81e74fc4415bfb32a4d4b4b24788f37648fec06976dd2f215020,heldout2,false
+H2M0047,EN,Required for overhaul: Stainless steel / High-pressure pump / PN40 X1 / DN150; partial shipment acceptable,,H2M-3624dd00b8291fa999401271ae3b07948bbb06cbc6eec07063349efa75bc4513,heldout2,false
+H2M0048,DE,"Pos. laut Bedarfsmeldung: 95x3 mm O-iRng (EPDM), ISO 3601; Teillieferung möglich",MAT-0135,H2M-07cc6c03cbf584ef188b93c804e934d0558ee94aea2dfdb54b0099859673860b,heldout2,false
+H2M0049,DE,Gesucht für Instandsetzung: Messing / Absperrschieber / PN25 / DN65; Maßangaben beachten,,H2M-ef6ddf561619001f0c5111a504fc712832dab43d5d38a0d23e6f18da5a7ca71e,heldout2,false
+H2M0050,EN,Required for overhaul: Cast iron / Balll valve / PN16 / DN32; partial shipment acceptable,,H2M-d319b738d1466cd4ba4e70c59b8e284cbc5b6c66acdab42d801bb49e5f908493,heldout2,false
+H2M0051,DE,"Pos. laut Bedarfsmeldung: DN150 Geschweißtes Rohr (Kohlenstoffstahl), 2,0 mm Wand, L=6000 mm",MAT-0259,H2M-2eb3a9e8d589c7b405b1e6ecb1ea1ccda52dee4977eee1d72b7e1683c1166d33,heldout2,true
+H2M0052,DE,"Für den Abruf: Nahtloses Rohr; Ausführung 2,6 mm Wand, L=6000 mm; DN40; Werkstoff Edelstahl; Versand nach Rücksprache",MAT-0264,H2M-4c0100acdd179912b8d42ee32773ba01b734a5ae7f06e0c17b7a97fe8b3f85ad,heldout2,false
+H2M0053,DE,Für den Abruf: Wasserpmupe; Ausführung PN16 S1; DN80; Werkstoff Edelstahl; Maßangaben beachten,,H2M-ac0c284f5fbb0b73c08d59fc6324a72d661d27e28c4e8592798dea64e65aeb8b,heldout2,false
+H2M0054,DE,"Pos. laut Bedarfsmeldung: DN80 Industriepumpe (Edelstahl), PN16 S1",MAT-0018,H2M-8ee97069d855ee8931e58d18e698b656b33bd0a0ad48a5db8241be86ee484fc6,heldout2,false
+H2M0055,EN,"Requisition item: DN100 Seaamless pipe (Stainless steel), 3.2 mm wall, L=6000 mm; check stated dimensions",MAT-0278,H2M-329a0c7366fde3b648dc5cf92c9a99e9b1497df37bb1d216e911d0eea24a4f13,heldout2,true
+H2M0056,DE,Für den Abruf: Hochdruckpupe; Ausführung PN40 X1; DN40; Werkstoff Edelstahl,MAT-0039,H2M-8746c087ca5098e17cbcb09dfea057351e22eb40ace22a2a16f080a24881f841,heldout2,false
+H2M0057,EN,For the call-off: Beariing; specification DIN 625; 6204-C3; made of Bearing steel; arrange dispatch with buyer,MAT-0086,H2M-b75ec75ea599599be2307dcd08ad895d09c69fb45890ccf6605ac5f29e642db1,heldout2,true
+H2M0058,DE,"Pos. laut Bedarfsmeldung: DN100 Nahtloses Rohr (Edelstahl), 3,2 mm Wand, L=6000 mm; Maßangaben beachten",MAT-0278,H2M-1665dd88d40fedce0e8e67328af99a80765fa38665c64ae6e6ba769f1593b9e7,heldout2,false
+H2M0059,DE,"Gesucht für Instandsetzung: Edelstahl / Nathloses Rohr / 5,0 mm Wand, L=6000 mm / DN100",MAT-0298,H2M-553a24480af42fdee4d48475829c2c138537807a7bea75cc9439a197a62bf6f8,heldout2,true
+H2M0060,EN,Required for overhaul: Stainless steel / Water pump / PN16 X1 / DN65; partial shipment acceptable,MAT-0045,H2M-9e997adf237fb86d36d020134030f4af21641cfdd372d2e3670844c8aaa016bd,heldout2,false
+H2M0061,DE,"Elektromotor, Material Aluminium, Abmessung 0,75 kW, Vorgabe 400 V B5 4-polig; Versand nach Rücksprache",MAT-0170,H2M-5d62f02d4199a5d00ee72bcbb74c73eab6c26392429ebbbfdb48ea745f8aa6dd,heldout2,false
+H2M0062,EN,Required for overhaul: Cast iron / Balll valve / PN10 / DN150; arrange dispatch with buyer,,H2M-02d5c082d89c0774f163af165c8bb82e4d51f8051c4cf433c9515c36b5327d88,heldout2,false
+H2M0063,EN,"Industrial pump, material Stainless steel, size DN100, requirement PN16 S1; check stated dimensions",MAT-0022,H2M-af709967cdcbbe91e08af03636459ababb4f43acc4acaa3836b21f7b34c91620,heldout2,false
+H2M0064,DE,Für den Abruf: Kugelhahn; Ausführung PN16; DN100; Werkstoff Messing; Teillieferung möglich,MAT-0218,H2M-7ff2ddf6cdf053fddb98a738c668c88508dc2e9ddc6c7d3fc8357e0598ae2dd8,heldout2,false
+H2M0065,EN,"Electric motor, material Aluminium, size 0.75 kW, requirement 400 V B5 4-pole; check stated dimensions",MAT-0170,H2M-cc94e057013ba6e37b839a7fc9d5eb30f99bdc205c0ce2beecadd5758677856b,heldout2,true
+H2M0066,EN,"Requisition item: 4 kW Electric motor (Aluminium), 690 V B3 4-pole; arrange dispatch with buyer",MAT-0184,H2M-c5f29fa1f508ad4a6bed0e7128bea59969af144533595c0b5154dd0aa78c5048,heldout2,false
+H2M0067,EN,"Seamless pipe, material Stainless steel, size DN15, requirement 3.2 mm wall, L=6000 mm; partial shipment acceptable",MAT-0270,H2M-efcb4e84bad26d7fd9c7616c1d292ddb728b2d0ae08b213dfdd5c7a7b339732f,heldout2,false
+H2M0068,EN,"High-pressure pump, material Stainless steel, size DN50, requirement PN40 X1",MAT-0043,H2M-22727b4b3038a54c86204904c8e4b16fa1f0517e2f6f0a703061c3f874c3e466,heldout2,false
+H2M0069,DE,"Pos. laut Bedarfsmeldung: DN65 Prozesspumpe (Grauguss), PN16 S1",MAT-0012,H2M-f5f8e5b60414219330fc6abc87c20f6f5d9be140cfa008db7078bb414ed6a172,heldout2,false
+H2M0070,DE,"Gesucht für Instandsetzung: Edelstahl / Nahtloses Rohr / 2,0 mm Wand, L=6000 mm / DN65",MAT-0256,H2M-62d88cc19b3dc686a8138369d8b9d01788ac7b89159783ef0dff91591a8ce46c,heldout2,true
+H2M0071,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6307-2RS; Teillieferung möglich,MAT-0074,H2M-5fd49e5dff7c01af6eabfbf03fcb22bfc4b6aed5e91daf027376c1416d5c8db0,heldout2,false
+H2M0072,DE,"Hochdruckpupe, Material Edelstahl, Abmessung DN150, Vorgabe PN40 S1",MAT-0031,H2M-dd0d110fe1ed8344b2a7e2ead6517680c5c4e74c3f91f25050551c7539f229d1,heldout2,true
+H2M0073,EN,"Requisition item: 5.5 kW elec motor (Aluminium), 690 V B3 4-pole",MAT-0185,H2M-029b7ca91c4b078bf026d4debe90067d6a08884f183cf2e26c9ab7956abd4868,heldout2,true
+H2M0074,EN,"Requisition item: 75x3 mm O-ring gasket (NBR), ISO 3601",MAT-0127,H2M-f53958073128f7c6ee61a236db4356b27efb5662b131d98680772e89d98283b3,heldout2,false
+H2M0075,DE,Gesucht für Instandsetzung: Grauguss / Absperrschieber / PN16 / DN50; Versand nach Rücksprache,MAT-0215,H2M-361ed0536cd134b8f879cde8f79b53ca013a518cfffad85ffa4ddc85845e749b,heldout2,false
+H2M0076,DE,Für den Abruf: Hochdruckpumpe; Ausführung PN40 S1; DN40; Werkstoff Edelstahl; Maßangaben beachten,MAT-0007,H2M-76afa46127a2686c703cbf448f79c5a7f50e4d23f41ef0fc61dc29152ea77324,heldout2,true
+H2M0077,EN,For the call-off: elec motor; specification 400 V B3 4-pole; 0.75 kW; made of Aluminium,MAT-0160,H2M-1327638740b61d0716d91778b437f8df4cba9145b7cfc98add2933cb8043b03c,heldout2,false
+H2M0078,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6003-2RS; Maßangaben beachten,MAT-0053,H2M-5d06b6d12eecc185a32b62338f6f6d32b19dc00584e2012b55c62d36ce4e6d14,heldout2,false
+H2M0079,DE,Für den Abruf: Absperrschieber; Ausführung PN40; DN20; Werkstoff Grauguss,MAT-0231,H2M-eca17b64200297858a266423ad1c790ccb73bc3723d91ca7a1ac22eea4168614,heldout2,false
+H2M0080,EN,"Requisition item: DN25 Ball valve (Brass), PN40; check stated dimensions",MAT-0232,H2M-fe8879b81474f73261c5cd7a49a060b5d2a2b904e475845fb6afd82624f5c056,heldout2,false
+H2M0081,EN,For the call-off: Electric motor; specification 400 V B14 6-pole; 5.5 kW; made of Aluminium; check stated dimensions,MAT-0195,H2M-0815ceae117d91ff25360d98dbc8b5f83192fc70da0fbdf82c6a8415447ac2c2,heldout2,false
+H2M0082,DE,Gesucht für Instandsetzung: Grauguss / Absperrschieber / PN16 / DN150,MAT-0219,H2M-939fc9e2419f747329eb95bb882e20132d9033ceb48b8c990a7254faf42a9456,heldout2,false
+H2M0083,DE,"Pos. laut Bedarfsmeldung: 6005-2RS Rillenkugellager (Wälzlagerstahl), DIN 625; Teillieferung möglich",MAT-0055,H2M-9a5b277b1bea517183fe6d1e2a5f10ac6b3f464d4cb95e73f5a24c9dbc42c507,heldout2,true
+H2M0084,DE,"Pos. laut Bedarfsmeldung: 25x40x7 mm Wellendichtring (EPDM), DIN 3760; Teillieferung möglich",MAT-0102,H2M-34fa9d68df76c90c99be51dce613398d50aac12810bd252e068f7686c20820cb,heldout2,false
+H2M0085,DE,"Pos. laut Bedarfsmeldung: DN25 Nahtloses Rohr (Edelstahl), 5,0 mm Wand, L=6000 mm; Maßangaben beachten",MAT-0292,H2M-b154b3f378a9017857f09952b3071cbd64dab0e32d6f6b2c6121c7d935696d11,heldout2,true
+H2M0086,DE,"Pos. laut Bedarfsmeldung: DN50 Prozesspumpe (Grauguss), PN16 S1; Teillieferung möglich",MAT-0008,H2M-4aa3a76e6d97824a9dfcd8426355fe4b738b1f7e4133d5e9dafcdd5d0c506179,heldout2,false
+H2M0087,EN,"Requisition item: 15 kW Electrci motor (Aluminium), 690 V B3 4-pole; partial shipment acceptable",MAT-0188,H2M-ff32b17df82e0b54896197e4b7a075fe76ac3c80263e48b34f93761d79873f14,heldout2,true
+H2M0088,EN,"Requisition item: DN32 High-pressure pump (Stainless steel), PN40 X1; check stated dimensions",MAT-0035,H2M-3a2410864d5ce27f2ec2775d0d7c87c160cff104670fafc5a2f188c81f840e49,heldout2,true
+H2M0089,DE,Für den Abruf: Rillen-Kugellager; Ausführung DIN 625; 6209-C3; Werkstoff Wälzlagerstahl; Teillieferung möglich,MAT-0091,H2M-63f25fcbb7dafc9a0c85a3bd88fa91f1525fe93529e4c6b5630a8225230008a7,heldout2,true
+H2M0090,EN,Required for overhaul: Cast iron / Industrial pump / PN16 X1 / DN125; arrange dispatch with buyer,,H2M-78af0b41e0e1e06f8a08e497b8743d3f1e4c94b0cec372fb593b3e4f813a8761,heldout2,false
+H2M0091,EN,"Bearing, material Bearing steel, size 6207-C3, requirement DIN 625; check stated dimensions",MAT-0089,H2M-bcd7241d88356afc831843e81d337a8abd788de18e9db5ce3e9ba2756d864627,heldout2,true
+H2M0092,DE,"Pos. laut Bedarfsmeldung: DN32 Wasserpumpe (Edelstahl), PN16 X1; Versand nach Rücksprache",MAT-0033,H2M-1c1945c50fa7e53aa2d695e18cff034f868078db7a6de9ae86ed954cc7141b61,heldout2,false
+H2M0093,EN,Required for overhaul: Cast iron / Proces pump / PN16 S1 / DN65; arrange dispatch with buyer,MAT-0012,H2M-a075c55ef3bb4e1404f4833447e14320389aab9c7166e98075858d38ff9866e0,heldout2,false
+H2M0094,EN,"Requisition item: DN15 Seamless pipe (Stainless steel), 3.2 mm wall, L=6000 mm",MAT-0270,H2M-cb8ea60f2203b17b4324cb3b39f01034f4e30c1467dee47873aa112f507b6930,heldout2,false
+H2M0095,EN,For the call-off: Industrial pump; specification PN16 S1; DN65; made of Stainless steel; partial shipment acceptable,MAT-0014,H2M-c63df875ca1c2d37d90439bf952248237ff227d6080af5ac6249659425eab8bc,heldout2,true
+H2M0096,DE,Für den Abruf: Kugelhahn; Ausführung PN63; DN15; Werkstoff Messing; Maßangaben beachten,MAT-0240,H2M-18cb5c4602ea3dbfc31e1eb5facfef4d9f9c68e13d26c855fab93a9eeea1f3e8,heldout2,false
+H2M0097,DE,"Pos. laut Bedarfsmeldung: DN32 Wasserpumpe (Grauguss), PN16 S1; Maßangaben beachten",MAT-0001,H2M-488af0c8b4ace9e77bd8f977fd9de48ce070b30bae052ed020bcd9e5495e87ed,heldout2,true
+H2M0098,DE,Für den Abruf: Hochdruckpumpe; Ausführung PN40 X1; DN32; Werkstoff Edelstahl; Maßangaben beachten,MAT-0035,H2M-c05e68ac14cbac26535477ebb7fef3307eaaced32479c71195a95f2a9f2343e1,heldout2,false
+H2M0099,EN,"Welded pipe, material Carbon steel, size DN80, requirement 2.6 mm wall, L=6000 mm; arrange dispatch with buyer",MAT-0267,H2M-d37e75ff7c824d3fe74276e39ac211ab25a1621fee3ff19ea0993e4946f43e18,heldout2,false
+H2M0100,EN,Required for overhaul: EPDM / Shaft sal / DIN 3760 / 115x130x7 mm; partial shipment acceptable,MAT-0138,H2M-5602dd393b6a7c65f123eaecdb93dd374bdccb8d034ed3c027f388a24e2311ca,heldout2,false
+H2M0101,EN,"Bearing, material Bearing steel, size 6301-2RS, requirement DIN 625; partial shipment acceptable",MAT-0068,H2M-2e030702c7d7c83c4806b8956aa59a1f03728ee8ef530ebca8b2f7b60fa225dd,heldout2,true
+H2M0102,DE,Für den Abruf: Elektromotor; Ausführung 690 V B3 4-polig; 22 kW; Werkstoff Aluminium; Maßangaben beachten,MAT-0189,H2M-0f34d42ec3c3ac0a3433e3052175b8d6f697fb333e0b397a6922aa2cf59ff865,heldout2,false
+H2M0103,EN,"Proces pump, material Cast iron, size DN80, requirement PN16 S1",MAT-0016,H2M-42cdf659eba1dc2b43e25e8dc6033787dc49d02a2db4413ae728f86faf761807,heldout2,false
+H2M0104,DE,Für den Abruf: Wasserpmupe; Ausführung PN16 X1; DN65; Werkstoff Edelstahl; Versand nach Rücksprache,MAT-0045,H2M-58d3c23e02fae6ceee5646465e4ac12fc7c805f04c202b41da97b0406767b527,heldout2,false
+H2M0105,DE,Gesucht für Instandsetzung: Grauguss / Wasserpumpe / PN16 S1 / DN50; Teillieferung möglich,MAT-0009,H2M-a878256c302bb7097060624357ffab2d177f61301a3e0222e006cebf2d003845,heldout2,false
+H2M0106,DE,Gesucht für Instandsetzung: Messing / Kugelhahn / PN40 / DN65; Teillieferung möglich,MAT-0236,H2M-c9be04f6613637aeba9282a2706da9fd3764348eb1887cb778112d0043afe610,heldout2,false
+H2M0107,DE,Für den Abruf: Rillen-Kugellager; Ausführung DIN 625; 6206-2RS; Werkstoff Wälzlagerstahl; Teillieferung möglich,MAT-0063,H2M-4f4ca747f4a3164e05510f2986f253b6f7b8a25cb05257d15cb9bab049599cc5,heldout2,false
+H2M0108,DE,"Für den Abruf: Geschweißtes Rohr; Ausführung 2,0 mm Wand, L=6000 mm; DN150; Werkstoff Kohlenstoffstahl; Teillieferung möglich",MAT-0259,H2M-42b35db8a8d9a4a69b879b4e1af1654079de82816e7cae63895d4fa793f76d85,heldout2,true
+H2M0109,EN,"Beariing, material Bearing steel, size 6305-2RS, requirement DIN 625; check stated dimensions",MAT-0072,H2M-90d1a19fe94265d472b89304d9bd57bebd386fc4dca4a53a1f48705a8efa801f,heldout2,false
+H2M0110,DE,"Pos. laut Bedarfsmeldung: DN125 Wasserpumpe (Grauguss), PN16 S1; Maßangaben beachten",MAT-0025,H2M-9a424dcde6a7db1fa93191eef2827be4e6681e4556d5de7924e2d8c60cb5a78d,heldout2,true
+H2M0111,DE,"Gesucht für Instandsetzung: Aluminium / Elektrommotor / 400 V B14 6-polig / 2,2 kW; Maßangaben beachten",MAT-0192,H2M-1ebc456df03a60cc80d121ebdc910ead2993b194f8a7ec3bde2fea5576a6487b,heldout2,false
+H2M0112,DE,"Gesucht für Instandsetzung: Aluminium / E.-Motor / 230 V B3 2-polig / 5,5 kW; Teillieferung möglich",MAT-0155,H2M-163696a90ba6a4dd34afd4a4b96eed14dda3fea981c3a4fcff6f735741fdcc12,heldout2,false
+H2M0113,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6207-C3; Maßangaben beachten,MAT-0089,H2M-9d9e268e47e3e4311f49119b6494de61023017a578ad7db2c398de1600a51d5c,heldout2,false
+H2M0114,DE,Gesucht für Instandsetzung: Aluminium / Elektromotor / 400 V B3 4-polig / 4 kW,MAT-0164,H2M-b8155014cf4eaf9532bb613289ef9c4bc4ff8add2e2d59c47917bae34f5e71b3,heldout2,false
+H2M0115,DE,"Kugelhahn, Material Messing, Abmessung DN65, Vorgabe PN40",MAT-0236,H2M-b95794d1549b6d21bea5833a74d3d2ac3ab66c7afd640c9c611e7a57e08a7d7e,heldout2,false
+H2M0116,EN,"Bearing, material Bearing steel, size 6208-2RS, requirement DIN 625; partial shipment acceptable",MAT-0065,H2M-7a9dec54ac675bd730a6448e25c19cf6e76ffa1ec7dbe8e909905c41f9b9b430,heldout2,true
+H2M0117,EN,"Requisition item: DN20 Gate valve (Cast iron), PN16; check stated dimensions",MAT-0211,H2M-527ac24f9bc32bea3ec25b3785103715745b69b655dcc721834d42ac6d4d3e89,heldout2,false
+H2M0118,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6207-C3; Teillieferung möglich,MAT-0089,H2M-9dca8ab73123859656f8d0411c276546427879e15a5aeeae2c105d3666e5184f,heldout2,false
+H2M0119,DE,"O-Ring, Material EPDM, Abmessung 80x3 mm, Vorgabe ISO 3601; Versand nach Rücksprache",MAT-0129,H2M-c9e86156a8c3da4e51130e249c68ca42dfdce44607e90362ede15b74ec680e87,heldout2,false
+H2M0120,DE,Für den Abruf: Kugelhahn; Ausführung PN40; DN40; Werkstoff Messing; Versand nach Rücksprache,MAT-0234,H2M-8ca7164283f5918f0c51ce997f442d6c70380ea7da840c3ec89c5060d1b5abee,heldout2,false
+H2M0121,EN,For the call-off: Ball valve; specification PN10; DN25; made of Brass; arrange dispatch with buyer,MAT-0202,H2M-413bd88a528106db40436c17f6046edb23eb44314e5f8a314465955d2d0e7baa,heldout2,false
+H2M0122,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6210-C3; Versand nach Rücksprache,MAT-0092,H2M-fadeddbbb9142203713ce0936e54a98ed40657f9886e6c8ba366fb3422774f29,heldout2,false
+H2M0123,DE,"Rillenkugellager, Material Wälzlagerstahl, Abmessung 6306-2RS, Vorgabe DIN 625; Versand nach Rücksprache",MAT-0073,H2M-b4c44b612d3306b67df8858abce18101b9c2bf146cd5a14d43f1031a2183f99b,heldout2,true
+H2M0124,DE,"Pos. laut Bedarfsmeldung: DN100 Hochdruckpumpe (Edelstahl), PN40 S1; Maßangaben beachten",MAT-0023,H2M-e2ca76d9324366716a5a519be1140f01eb91c37316c540a49a17641007091487,heldout2,false
+H2M0125,DE,"Gesucht für Instandsetzung: Aluminium / Elektromotor / 230 V B3 2-polig / 5,5 kW; Maßangaben beachten",MAT-0155,H2M-d7cce243796de62e2a8e5ddf54f2af97989361ccf8a89654539a6cac493fd2c0,heldout2,false
+H2M0126,EN,"Requisition item: 110x3 mm O-ring gaket (EPDM), ISO 3601; arrange dispatch with buyer",MAT-0141,H2M-dbd84b2e2a72884ff8aca8819d22a1ab99471b6a1a869b2472ccc6180b2eda39,heldout2,false
+H2M0127,DE,Für den Abruf: Hochdruckpumpe; Ausführung PN40 X1; DN32; Werkstoff Edelstahl; Maßangaben beachten,MAT-0035,H2M-a05f468aaf1894cc4c0d8853b542cabadf326dac195e76c9e2c1092b3575aed5,heldout2,false
+H2M0128,EN,"Ball valve, material Brass, size DN65, requirement PN63",MAT-0246,H2M-7a9f5c9b23d2d2aa6901f7d9679ead1c51d5fb26fb3d828744f1b1c6a4ca4298,heldout2,false
+H2M0129,EN,"Requisition item: DN15 Seaamless pipe (Stainless steel), 3.2 mm wall, L=6000 mm; partial shipment acceptable",MAT-0270,H2M-ec6ebcc83f2f16afd5e05c16eda2b98dbe6ca3be95c76d59bf060adc7bcbfbfa,heldout2,false
+H2M0130,EN,Required for overhaul: Aluminium / Electric motor / 400 V B14 6-pole / 5.5 kW; arrange dispatch with buyer,MAT-0195,H2M-7e5617af0863f1d92a21111e0079599f3d5ea1e4713183296e2c3f3cd4d434e6,heldout2,false
+H2M0131,EN,For the call-off: Gate valve; specification PN25; DN50; made of Cast iron; arrange dispatch with buyer,MAT-0225,H2M-b0d419043600bb5d413157891fd0c4badaf64cde6fbd6107b42c2f962dbf1a0f,heldout2,false
+H2M0132,DE,Gesucht für Instandsetzung: NBR / Wellendichting / DIN 3760 / 80x95x7 mm,MAT-0124,H2M-80f4c4915a6835696f63e8ab03aa0cbefb9f8bced5e99fca005987964dbc72ad,heldout2,true
+H2M0133,EN,Required for overhaul: Brass / Gate valve / PN40 / DN65; check stated dimensions,,H2M-522ec08e2a3955a2be9e317d497befe136195b3813a9fa371ab18ddf92285d80,heldout2,false
+H2M0134,DE,"Nahtloses Rohr, Material Edelstahl, Abmessung DN40, Vorgabe 5,0 mm Wand, L=6000 mm",MAT-0294,H2M-b013ab51770780794928f91712b7c8b405f7f2ff753664a9940b75bc62959a8c,heldout2,false
+H2M0135,DE,"Elektromotor, Material Aluminium, Abmessung 22 kW, Vorgabe 400 V B3 4-polig",MAT-0169,H2M-464ed4a4c4d399d7bad32425d6873558de1a27bf218d886c084acca9d3d3d667,heldout2,true
+H2M0136,EN,"Bearing, material Bearing steel, size 6201-C3, requirement DIN 625",MAT-0083,H2M-ab14cee3a24bb48d0efcc26fdbbc5f372191069ccb6efe309ee049e51a402426,heldout2,true
+H2M0137,EN,"Required for overhaul: Stainless steel / Seaamless pipe / 3.2 mm wall, L=6000 mm / DN100; partial shipment acceptable",MAT-0278,H2M-f412ccf883c25784ada32c7c3c1ad3964e7597ac99e7437298d5a54261ab62fa,heldout2,true
+H2M0138,DE,"Für den Abruf: Elektromotor; Ausführung 400 V B14 6-polig; 1,1 kW; Werkstoff Aluminium",MAT-0191,H2M-6fe342c5bbe95ab6b3c3a81d22c40c987a377d70feda1d4ec0f86e8a932fb17f,heldout2,false
+H2M0139,DE,"Industriepumpe, Material Edelstahl, Abmessung DN65, Vorgabe PN16 S1; Maßangaben beachten",MAT-0014,H2M-ae9acb22009f66220c00f276741a95dfbc43f4696e04320fac72644f95d15004,heldout2,false
+H2M0140,DE,"Gesucht für Instandsetzung: Kohlenstoffstahl / Nahtloses Rohr / 2,6 mm Wand, L=6000 mm / DN20",,H2M-6e01851b939eaedb7f29277baeda09d83c75dc8716b24e7deec5fa88b73b7bcf,heldout2,false
+H2M0141,DE,"Pos. laut Bedarfsmeldung: DN100 Kugelhahn (Messing), PN63; Versand nach Rücksprache",MAT-0248,H2M-1443851c09c4e480eaf736de2725eca97d69477195a9ac1babffc46e11fb7941,heldout2,false
+H2M0142,DE,"Pos. laut Bedarfsmeldung: 6302-C3 Rillenkkugellager (Wälzlagerstahl), DIN 625",MAT-0094,H2M-6317a8cc967ee67717be7a038da71722f27f48d09362db2ca2f066a9b7fe635b,heldout2,true
+H2M0143,EN,"Water pump, material Cast iron, size DN100, requirement PN16 S1; partial shipment acceptable",MAT-0021,H2M-c12bc876b70beb2e1c8545f199717a6a4d9ec3293815bdeb259c2c48ee9377eb,heldout2,false
+H2M0144,EN,"Requisition item: DN100 Welded pipe (Stainless steel), 4.0 mm wall, L=6000 mm; check stated dimensions",,H2M-d6caefb136c6735669adf072d87a3ce1fcd16150219ff18e6418b14e14be6e51,heldout2,false
+H2M0145,EN,Required for overhaul: FKM / O-ring gasket / ISO 3601 / 70x3 mm; partial shipment acceptable,MAT-0125,H2M-d4534663c1fa8dbb55af480fc66292ebefa1bd11ca8aca8c3dcb19630493e44f,heldout2,true
+H2M0146,EN,"O-ring gaket, material NBR, size 110x125x7 mm, requirement ISO 3601",,H2M-88d42de8b8b9bf9c71e20c203c190d3acfd9deb8bfe8c19f37073686630b0168,heldout2,false
+H2M0147,EN,"For the call-off: Welded pipe; specification 4.0 mm wall, L=6000 mm; DN50; made of Carbon steel",MAT-0285,H2M-6404593af6c4b7c8f368f6e8891dd2032d89a915e031aa58f0a050e41a62b4eb,heldout2,false
+H2M0148,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkkugellager / DIN 625 / 6002-2RS; Maßangaben beachten,MAT-0052,H2M-8ec11b0c203987f1bbedb70b5edd942d10b416374be81533bfdea6732e8cb17c,heldout2,true
+H2M0149,DE,Für den Abruf: Prozesspumpe; Ausführung PN16 S1; DN65; Werkstoff Grauguss,MAT-0012,H2M-dd7db5c37492030d216f1eea1a210bd6842757203887703f5b324c6dd9436063,heldout2,false
+H2M0150,EN,"elec motor, material Aluminium, size 5.5 kW, requirement 400 V B14 6-pole; check stated dimensions",MAT-0195,H2M-a3abeaa3874fb7e0595852494803c8bcf6ed764d4df08cb65797c65db3715c50,heldout2,false
+H2M0151,DE,"Für den Abruf: Nahtloses Rohr; Ausführung 3,2 mm Wand, L=6000 mm; DN40; Werkstoff Edelstahl; Teillieferung möglich",MAT-0274,H2M-d2d272ff6bacac3a8070d4340ae16372e147142fe5902f720604cd0863bca036,heldout2,true
+H2M0152,DE,"Elektrommotor, Material Aluminium, Abmessung 0,75 kW, Vorgabe 400 V B14 6-polig",MAT-0190,H2M-e366626c4bfe8aa11497c2c56c31fb9616707f1f0c2a8cda390560728b44b8bb,heldout2,true
+H2M0153,EN,Required for overhaul: EPDM / Shaft seal / DIN 3760 / 80x3 mm; partial shipment acceptable,,H2M-d83d6bbe6278fabe7cbc3282513e533da5c284ac42017d55aed13512abe0ed15,heldout2,false
+H2M0154,EN,"Requisition item: 15x3 mm O-ring gasket (NBR), ISO 3601; check stated dimensions",MAT-0103,H2M-2eee5c2b24ddc25898173146c4a21942c294bf9c91f567fca878aa04ece99bca,heldout2,false
+H2M0155,EN,"Required for overhaul: Carbon steel / Welded pipe / 4.0 mm wall, L=6000 mm / DN32; check stated dimensions",MAT-0283,H2M-478d3820b8442094e85bd8a2050c6878bcfdeb8cc9ba4e3af8f35be6abe1b75d,heldout2,false
+H2M0156,DE,"Pos. laut Bedarfsmeldung: 6307-C3 Rillenkugellager (Wälzlagerstahl), DIN 625; Teillieferung möglich",MAT-0099,H2M-78d894d6274aa74695aaead299eb0bc5dedf4163ae98e5bcb15de837caa74b69,heldout2,false
+H2M0157,DE,"Geschweißtes Rohr, Material Kohlenstoffstahl, Abmessung DN50, Vorgabe 2,0 mm Wand, L=6000 mm",MAT-0255,H2M-fbcc3282a496d06c8a6cd751ee9fe8759a19368e19738513429f875d919d74e2,heldout2,false
+H2M0158,DE,"Gesucht für Instandsetzung: Kohlenstoffstahl / Geschweißtes Rohr / 2,6 mm Wand, L=6000 mm / DN80; Versand nach Rücksprache",MAT-0267,H2M-dbf8e30a8969f1584edc4d90421ffeef779831aaa7ab5b82e9f3f6c228d38c42,heldout2,false
+H2M0159,EN,For the call-off: Ball valve; specification PN25; DN100; made of Brass; arrange dispatch with buyer,MAT-0228,H2M-4ecfc09664d63ed94421391a824a4b82f8a810e70b688c0ca18956df21b75743,heldout2,false
+H2M0160,EN,"Shaft seal, material NBR, size 125x140x7 mm, requirement DIN 3760; arrange dispatch with buyer",MAT-0142,H2M-e50e64121832b3734c83d247a846b4044c9aede00730bd1696c7e0343f7eaa5a,heldout2,false
+H2M0161,EN,Required for overhaul: Cast iron / Process pump / PN16 X1 / DN32; check stated dimensions,,H2M-62345e4124684c3747df26a380d9ff0e9ee5b94b43863bdb3f416a59628655d0,heldout2,false
+H2M0162,EN,Required for overhaul: Cast iron / Industrial pump / PN16 X1 / DN100; check stated dimensions,,H2M-fbc68e50e9ce482dd43d5e1d1a0c363bc258c5b903252574aa175eadf2854d00,heldout2,false
+H2M0163,EN,"Gat valve, material Cast iron, size DN150, requirement PN16",MAT-0219,H2M-655fef5ee972aff57d9ecf8ee3f5026cad5aa19514682de61367b44a007debac,heldout2,false
+H2M0164,EN,Required for overhaul: Aluminium / Electric motor / 690 V B3 4-pole / 3 kW; arrange dispatch with buyer,MAT-0183,H2M-e9cd4bb3353f14b8e102b5579e478f3f7c4747aa5342dd3b85ae2a6312a7721e,heldout2,false
+H2M0165,DE,"Kugelhahn, Material Messing, Abmessung DN65, Vorgabe PN40; Maßangaben beachten",MAT-0236,H2M-711df2f9e8b9812c809ff45ecce546b80e6ca5b2067e2437366c90b445b23b02,heldout2,false
+H2M0166,EN,For the call-off: O-ring gasket; specification ISO 3601; 55x70x7 mm; made of EPDM; arrange dispatch with buyer,,H2M-c9fbe1946d75dcd3b1c904870ae91933d9673d1855b805280fe2d016c77e2499,heldout2,false
+H2M0167,EN,"Requisition item: 6206-C3 Bearing (Bearing steel), DIN 625; check stated dimensions",MAT-0088,H2M-fd4c5fb2c36e3d35393b637d26cd1560cbaa1495efd6d98b287306b42b942c5b,heldout2,false
+H2M0168,EN,"Requisition item: 6204-2RS Bearing (Bearing steel), DIN 625; partial shipment acceptable",MAT-0061,H2M-e0c6d31e69f55e1835eec908bd4ec855f8da7057e2218677759143b98f9591f2,heldout2,false
+H2M0169,DE,"Pos. laut Bedarfsmeldung: DN40 Prozesspumpe (Grauguss), PN16 X1; Versand nach Rücksprache",,H2M-d3c3076d85628462f8c1d0a2b96efee053b2005b80588c7a55489fab0ab6dffb,heldout2,false
+H2M0170,DE,"Elektrommotor, Material Aluminium, Abmessung 3 kW, Vorgabe 400 V B3 4-polig; Teillieferung möglich",MAT-0163,H2M-11e724f6a95a07312034a362947a8598ace5e9c8653154f94143a198a9a67561,heldout2,true
+H2M0171,DE,"Rillenkkugellager, Material Wälzlagerstahl, Abmessung 6005-C3, Vorgabe DIN 625",MAT-0080,H2M-a5422d6359075186cfb2dee4a2287855ce68399990e84fe78cfdf44c27c593d2,heldout2,false
+H2M0172,EN,"Electrci motor, material Aluminium, size 0.75 kW, requirement 230 V B3 2-pole; partial shipment acceptable",MAT-0150,H2M-b3fadf9919d9c01f7eb76716b5329d98ae9b7cee1202d6580a8ec1f5480fac04,heldout2,false
+H2M0173,EN,"Balll valve, material Cast iron, size DN80, requirement PN40; partial shipment acceptable",,H2M-8b4c4560bcb54d02bb90d9cbef69bf4888856f15691b5f6268de9f08e3508067,heldout2,false
+H2M0174,EN,"Requisition item: DN65 Proces pump (Stainless steel), PN16 X1; check stated dimensions",MAT-0044,H2M-7e39a73e1ffcadfbd5e9464a7506067c60552269d5d5b66d1159dbca984f0fb4,heldout2,true
+H2M0175,DE,"Nathloses Rohr, Material Kohlenstoffstahl, Abmessung DN32, Vorgabe 3,2 mm Wand, L=6000 mm; Maßangaben beachten",,H2M-7ac8627982d1ecb86a4c1aa4be51ee3b99f401ae9bd7edd9cdefa6f60d970492,heldout2,false
+H2M0176,DE,"Rillenkugellager, Material Wälzlagerstahl, Abmessung 6005-C3, Vorgabe DIN 625; Teillieferung möglich",MAT-0080,H2M-dfaefd544f2bd1b2a94a7ec565f36a2e3278590f95c668d3d51585b83e33398a,heldout2,false
+H2M0177,EN,"Beariing, material Bearing steel, size 6302-2RS, requirement DIN 625",MAT-0069,H2M-b6a3cf6921402af77fae35b10b49d9d311040f081c90aea61d17a47fed31a6cf,heldout2,false
+H2M0178,DE,"Wellendichtring, Material FKM, Abmessung 105x120x7 mm, Vorgabe DIN 3760; Versand nach Rücksprache",MAT-0134,H2M-e8876d2cff1dd790fd1fc5802788040a0664ca9f8dce7c80705bedadda3820d2,heldout2,false
+H2M0179,DE,"Gesucht für Instandsetzung: Aluminium / Elektromotor / 230 V B3 2-polig / 5,5 kW",MAT-0155,H2M-6444cd24b1c88b0a27b3aec7ec2402534892a4bba69e6b8a4196c8a89d06677d,heldout2,false
+H2M0180,DE,"Pos. laut Bedarfsmeldung: DN40 Industriepumpe (Edelstahl), PN16 X1; Teillieferung möglich",MAT-0038,H2M-b1259012772afc5a05423b4e42745fcdf4b877db2dfb94fa2436fa045513b872,heldout2,false
+H2M0181,EN,"Bearing, material Bearing steel, size 6301-C3, requirement DIN 625",MAT-0093,H2M-3aaac0a7817fd85b10104332c966a8429569996c353b5d07bb6d12463a829145,heldout2,false
+H2M0182,DE,"Absperrschieber, Material Grauguss, Abmessung DN32, Vorgabe PN16; Teillieferung möglich",MAT-0213,H2M-2a810788fcd96c9676fd00427290d25a95977ec226055a5f36b69c29b6139988,heldout2,false
+H2M0183,EN,For the call-off: Gate valve; specification PN10; DN32; made of Cast iron; arrange dispatch with buyer,MAT-0203,H2M-8f5ca1674652d85585764f6525ad2b35136fd01c5afd3ececa5f8318335e7a1f,heldout2,true
+H2M0184,DE,"Gesucht für Instandsetzung: Kohlenstoffstahl / Geschweißßtes Rohr / 2,6 mm Wand, L=6000 mm / DN32",MAT-0263,H2M-a72ecc3470509275bd90a124c9a36bb28cac3395701158713b756b9d47e20c40,heldout2,false
+H2M0185,DE,"Industriepumpe, Material Edelstahl, Abmessung DN150, Vorgabe PN16 S1",MAT-0030,H2M-50f4f4d0e7fa7057a652b93819a58edc151de503e2cd82658106437d25f1d660,heldout2,false
+H2M0186,DE,"Pos. laut Bedarfsmeldung: 3 kW Elektromotor (Aluminium), 690 V B3 4-polig",MAT-0183,H2M-f06e096f6b413d301cb6ddb41d066fa77305c6b7a46f26edd3ea69a290cfb351,heldout2,false
+H2M0187,EN,"Required for overhaul: Carbon steel / Welded pipe / 2.6 mm wall, L=6000 mm / DN80",MAT-0267,H2M-b1db2df8e5fa9a43434c95cc46b7b4aafed43b24bdfe0bb672d7164567b84b2c,heldout2,false
+H2M0188,EN,For the call-off: Electric motor; specification 230 V B3 2-pole; 2.2 kW; made of Aluminium; arrange dispatch with buyer,MAT-0152,H2M-3912e2b47ff2e8bebb611b97eba4bb0af29fa6a17008a67f012b064e621c77c0,heldout2,true
+H2M0189,EN,For the call-off: O-ring gasket; specification ISO 3601; 55x3 mm; made of FKM; partial shipment acceptable,MAT-0119,H2M-5174fc648df45b1e3693207d04379bf127e021b78d9a484e24ee55dd3542545b,heldout2,true
+H2M0190,EN,"For the call-off: Seamless pipe; specification 2.0 mm wall, L=6000 mm; DN25; made of Stainless steel; partial shipment acceptable",MAT-0252,H2M-2d5644c2f2298630ebdd3b5574a2ee1aad792b3b1f3b2474f8387883bbd8a1a0,heldout2,false
+H2M0191,EN,Required for overhaul: EPDM / Shaft sal / DIN 3760 / 70x85x7 mm; partial shipment acceptable,MAT-0120,H2M-547c88e871f9e3c6a98e78145eaf299e192d380f0e6bd80564a0611a1a3d524c,heldout2,false
+H2M0192,EN,"Requisition item: DN100 Seaamless pipe (Stainless steel), 3.2 mm wall, L=6000 mm",MAT-0278,H2M-fe764068ba73d31ba798767802870f8b999b42fbfeceaebb27870c7fb39751de,heldout2,true
+H2M0193,EN,"Requisition item: DN50 Welded pipe (Carbon steel), 2.6 mm wall, L=6000 mm; check stated dimensions",MAT-0265,H2M-30ff45999bf87eb6714e6dcafd8a2544f89f1fd484d8ec5a5c1a6183e638f770,heldout2,false
+H2M0194,EN,For the call-off: Bearing; specification DIN 625; 6307-2RS; made of Bearing steel; partial shipment acceptable,MAT-0074,H2M-f514cdb374dcd26e58762ed8f2059f4c00015ed0f22654a61493eae716a420ef,heldout2,true
+H2M0195,DE,Für den Abruf: Wellendichting; Ausführung DIN 3760; 85x100x7 mm; Werkstoff EPDM,MAT-0126,H2M-8dcec16812b492b637f82bdc9514582fa283beb9dce89e4d644bc481de728d7a,heldout2,false
+H2M0196,DE,"Gesucht für Instandsetzung: Edelstahl / Geschweisstes Rohr / 2,6 mm Wand, L=6000 mm / DN100; Maßangaben beachten",,H2M-2cb467f81dcbb3c791b3b19f5758973d39d304dbdcf9888a1f80c0c51ff57b88,heldout2,false
+H2M0197,DE,Gesucht für Instandsetzung: Grauguss / Wasserpumpe / PN16 S1 / DN40,MAT-0005,H2M-e8aee355b2fe498d1ab9eb9efd40476472b88a8b7355b7f28b92b1598c3f4da3,heldout2,false
+H2M0198,EN,"Requisition item: 130x145x7 mm Shaft seal (EPDM), DIN 3760; check stated dimensions",MAT-0144,H2M-e64e753f6cf60e4f8825f6458777e8a3802a19e1d97295b59dce5f51431ec3d9,heldout2,false
+H2M0199,EN,"Requisition item: DN40 High-pressure pump (Stainless steel), PN40 S1",MAT-0007,H2M-155f94fc39a755961d51b981d3eef8ee9bb38df672c82eb68cbe502613720a00,heldout2,false
+H2M0200,DE,"Pos. laut Bedarfsmeldung: 6201-2RS Rillenkugellager (Wälzlagerstahl), DIN 625; Versand nach Rücksprache",MAT-0058,H2M-d3bb9f91437775a00af1b46f662a73656bbfa1392568cabe9c9216d5a3b0853f,heldout2,true
+H2M0201,EN,"Balll valve, material Brass, size DN15, requirement PN16; partial shipment acceptable",MAT-0210,H2M-b76370eb9a6588035ea1ead6b8a3d8c568e033246249c933f5e372ab179a66c1,heldout2,false
+H2M0202,DE,"Pos. laut Bedarfsmeldung: 85x3 mm Wellendichtring (FKM), DIN 3760; Maßangaben beachten",,H2M-abbb187bc1b06bba0a5f31be95a22704eb59f9e01a2ee93de65f858d44725e1c,heldout2,false
+H2M0203,DE,"Für den Abruf: Geschweißßtes Rohr; Ausführung 2,0 mm Wand, L=6000 mm; DN150; Werkstoff Kohlenstoffstahl; Versand nach Rücksprache",MAT-0259,H2M-0d4e7d7143de558f218d69b88f438743937db5d9da44507bd7fbd31591fffa6b,heldout2,true
+H2M0204,DE,Für den Abruf: O-Ring; Ausführung ISO 3601; 110x3 mm; Werkstoff EPDM,MAT-0141,H2M-7fd381b279a11f5e64f5a5337062e10ce820ea84639551e2e4cfcfce725b613e,heldout2,false
+H2M0205,DE,Gesucht für Instandsetzung: EPDM / O-Ring / ISO 3601 / 95x3 mm; Versand nach Rücksprache,MAT-0135,H2M-e9d1f5e29ad13b7a6682867a1f893ef54d059805519d70652a22714b7e063147,heldout2,false
+H2M0206,EN,"Requisition item: 6303-C3 Bearing (Bearing steel), DIN 625; partial shipment acceptable",MAT-0095,H2M-bb4e01fdc579f0d982eb00bb0993379b8a8feeca986db9c2e02dbd76408cebc0,heldout2,true
+H2M0207,DE,"Gesucht für Instandsetzung: Aluminium / E.-Motor / 690 V B3 4-polig / 1,1 kW; Versand nach Rücksprache",MAT-0181,H2M-a3ff726e486e7a57a81b8546c35338cddcd07e418af977ac925f907a65747438,heldout2,true
+H2M0208,DE,Gesucht für Instandsetzung: EPDM / O-Ring / ISO 3601 / 65x3 mm; Teillieferung möglich,MAT-0123,H2M-9e6c24da85079f783371559a503c622176a0553a46f6b658315bbe023d2da12e,heldout2,false
+H2M0209,EN,"Requisition item: 6305-C3 Beariing (Bearing steel), DIN 625; arrange dispatch with buyer",MAT-0097,H2M-a7a9d5469cef67c565e7a9dd8510cad4c974fe99006e24982621a83bf1ea4333,heldout2,false
+H2M0210,EN,For the call-off: O-ring gasket; specification ISO 3601; 105x3 mm; made of NBR; arrange dispatch with buyer,MAT-0139,H2M-9880a8aa3563fb4ad313b072a438bd8ee9f3128c52e0b8dda7601d5387e37378,heldout2,false
+H2M0211,EN,For the call-off: High-pressure pump; specification PN40 S1; DN80; made of Cast iron; arrange dispatch with buyer,,H2M-1828b82a973490f5257abf5afbbb8866b51e5bd192b706f8ac813a24595ce2cf,heldout2,false
+H2M0212,DE,"Gesucht für Instandsetzung: Kohlenstoffstahl / Geschweißtes Rohr / 5,0 mm Wand, L=6000 mm / DN20; Versand nach Rücksprache",MAT-0291,H2M-da04897c5ccd3f3e6f15e68f0bb6dbe8a713ecd1a18968ca9c28d748ca80414e,heldout2,false
+H2M0213,DE,"Für den Abruf: Geschweisstes Rohr; Ausführung 4,0 mm Wand, L=6000 mm; DN32; Werkstoff Kohlenstoffstahl",MAT-0283,H2M-8934193f821017b956ad8cf6c0d9d561236a94b0d5a4830dfd19a2ebdee38f57,heldout2,true
+H2M0214,EN,"Requisition item: 6000-C3 Bearing (Bearing steel), DIN 625",MAT-0075,H2M-59e58592bd63241cccc46df9aab6c98678b37bdf8b7625f54f55be80009c87e1,heldout2,false
+H2M0215,EN,"Process pump, material Stainless steel, size DN100, requirement PN16 X1; check stated dimensions",,H2M-9640775269d60812cd5a2dc8d581571e35e86ea415271dc71e3fe304d6df1589,heldout2,false
+H2M0216,EN,Required for overhaul: Stainless steel / Industrial pump / PN16 X1 / DN50; arrange dispatch with buyer,MAT-0042,H2M-0b3dc974cc1dcbf82aba5e250c9acd71623f75c35fdab67b2964355005cf9bf7,heldout2,false
+H2M0217,DE,"Absperrschieber, Material Grauguss, Abmessung DN80, Vorgabe PN16; Teillieferung möglich",MAT-0217,H2M-a17f6242ebb76c7c24c36b2a9b5dd33f0146c281ebc0d53b92661254acae921a,heldout2,true
+H2M0218,DE,Für den Abruf: Absperrschieber; Ausführung PN25; DN150; Werkstoff Grauguss; Maßangaben beachten,MAT-0229,H2M-685f1b51b60367ae702699b5fb7c7f42a76c407409d7f10bc89a407f50050fd2,heldout2,true
+H2M0219,EN,"Requisition item: DN80 Welded pipe (Carbon steel), 5.0 mm wall, L=6000 mm",MAT-0297,H2M-1ded92a381759a0bc844ae158ecb6fc260c5b3f1ec1afca9419f6ee06e4a0b74,heldout2,false
+H2M0220,DE,Für den Abruf: Elektromotor; Ausführung 400 V B14 6-polig; 3 kW; Werkstoff Aluminium,MAT-0193,H2M-08ac8deefd022aaa364ba3aaf1d36805cb37f10fac9252562474173074bbfbb1,heldout2,true
+H2M0221,DE,"Pos. laut Bedarfsmeldung: 15 kW Elektromotor (Aluminium), 400 V B5 4-polig",MAT-0178,H2M-585c9cdcf4a30a1f41f4d90f4a372de101d3988fa9c7b7dfc561d852f797365f,heldout2,true
+H2M0222,EN,Required for overhaul: Cast iron / Gate valve / PN16 / DN32; check stated dimensions,MAT-0213,H2M-30b4eecefa6b0cdd31ee1cf56ef67cd5a08f164ac46bf40366d408012dae785f,heldout2,false
+H2M0223,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkkugellager / DIN 625 / 6302-2RS; Versand nach Rücksprache,MAT-0069,H2M-03d4000e18111203366a0abc7312cae7cc98794fbec557bfa9372b9ec1627d06,heldout2,false
+H2M0224,DE,"Wellendichtring, Material EPDM, Abmessung 40x55x7 mm, Vorgabe DIN 3760; Teillieferung möglich",MAT-0108,H2M-9791e64dc7f1d0399734f723f7143a2613950478ac640583037333ef6e89c90c,heldout2,false
+H2M0225,EN,"For the call-off: Seaamless pipe; specification 5.0 mm wall, L=6000 mm; DN15; made of Stainless steel; arrange dispatch with buyer",MAT-0290,H2M-5048b4e178b0a4d6ae225655348dad09b446f68686df1bb9b6570562dffb3a0a,heldout2,true
+H2M0226,EN,"Bearing, material Bearing steel, size 6202-2RS, requirement DIN 625; arrange dispatch with buyer",MAT-0059,H2M-2f70309004e349c2a1ef7b1e618bbf0b92ddabbfc42592345e03487672f8c3c2,heldout2,true
+H2M0227,EN,"Proces pump, material Cast iron, size DN32, requirement PN16 S1; arrange dispatch with buyer",MAT-0000,H2M-e6b7173bef413e1542f7bda0c222c0597cbd0d637b459cc36cca3cdf442338ff,heldout2,false
+H2M0228,EN,For the call-off: Bearing; specification DIN 625; 6005-C3; made of Bearing steel; check stated dimensions,MAT-0080,H2M-8de8666a0cbe7afdd1c395bafbbc141634bca8aa7ca303c82103d80cf2cdb8f5,heldout2,true
+H2M0229,DE,"Für den Abruf: Geschweisstes Rohr; Ausführung 2,0 mm Wand, L=6000 mm; DN50; Werkstoff Kohlenstoffstahl; Teillieferung möglich",MAT-0255,H2M-3529766541155117973cef054706e41af88d83f4d38ec3e68bb7a5889bf24b95,heldout2,false
+H2M0230,EN,"Water pump, material Cast iron, size DN100, requirement PN16 S1; check stated dimensions",MAT-0021,H2M-37d4c2d37ea18039685a42a220a2424d9e64e69eeb03892d7f05e001da7eb0d1,heldout2,false
+H2M0231,DE,"Rillenkugellager, Material Wälzlagerstahl, Abmessung 6001-C3, Vorgabe DIN 625; Maßangaben beachten",MAT-0076,H2M-b7335aa160017a2bf5d98d750904aaef8483446e0136a30efa8a848c1bc271de,heldout2,true
+H2M0232,EN,"O-ring gasket, material FKM, size 100x3 mm, requirement ISO 3601",MAT-0137,H2M-82937047677cb64974d885b645a59be3dea95048f3e8fa3f71bd2a0fb663ab01,heldout2,true
+H2M0233,DE,"Für den Abruf: Geschweisstes Rohr; Ausführung 5,0 mm Wand, L=6000 mm; DN80; Werkstoff Kohlenstoffstahl",MAT-0297,H2M-c4be2c705462bd0ef319a8635ae5638d29a370c82d26d3812ee449b4c5de1559,heldout2,false
+H2M0234,DE,"Pos. laut Bedarfsmeldung: DN50 Absperrschieber (Grauguss), PN16; Teillieferung möglich",MAT-0215,H2M-8986f1ad41d8f271a70596f26a8b2d9b72695feb8ba9e85e52f072971e363934,heldout2,false
+H2M0235,DE,"Pos. laut Bedarfsmeldung: 0,75 kW E.-Motor (Aluminium), 400 V B5 4-polig",MAT-0170,H2M-92ae48c9910f59fc991ba1aa57ffb389f37bd250a18d9e2b6b30229f477b97d0,heldout2,false
+H2M0236,DE,Gesucht für Instandsetzung: Aluminium / Elektromotor / 400 V B14 6-polig / 11 kW; Versand nach Rücksprache,MAT-0197,H2M-257cfb6d01d2536e3a0d8a56574b919e1954c36f056618d4b792f2097f1c61e4,heldout2,false
+H2M0237,DE,"O-Ring, Material FKM, Abmessung 130x3 mm, Vorgabe ISO 3601; Versand nach Rücksprache",MAT-0149,H2M-dd3a9688e0c73a55a5c36f07392e4fb6e8477248b5012b6a2c7514b9fe9c1256,heldout2,false
+H2M0238,DE,Für den Abruf: Wasserpumpe; Ausführung PN16 X1; DN65; Werkstoff Edelstahl; Versand nach Rücksprache,MAT-0045,H2M-d14c8abd6032c938b7cddd5a4928721facf45fc4de00c565d41596fa605b594a,heldout2,false
+H2M0239,DE,Gesucht für Instandsetzung: Edelstahl / Hochdruckpumpe / PN40 S1 / DN80; Maßangaben beachten,MAT-0019,H2M-adcf6db89d9dadf2c9034164d6e41a317e25c2bd510742b9f151df109ec845e8,heldout2,true
+H2M0240,DE,"Pos. laut Bedarfsmeldung: DN50 Geschweisstes Rohr (Kohlenstoffstahl), 2,6 mm Wand, L=6000 mm; Teillieferung möglich",MAT-0265,H2M-8fa2a41eb0229fbe03e89c3611289309ff93fc0b54ea1b606c492e56d37a94b0,heldout2,true
+H2M0241,EN,"Requisition item: DN15 Seaamless pipe (Stainless steel), 2.0 mm wall, L=6000 mm; check stated dimensions",MAT-0250,H2M-7cda2b9030908171d81f3738d881f044740aa4081b657c0dd239c5515b5ff071,heldout2,false
+H2M0242,EN,Required for overhaul: Cast iron / Process pump / PN16 S1 / DN125,MAT-0024,H2M-e3a193e9c999e9988825f12b04e6e0c5ce2de143994c6d7dde75578bbc53a212,heldout2,false
+H2M0243,DE,"Pos. laut Bedarfsmeldung: DN40 Kugelhahn (Messing), PN16; Versand nach Rücksprache",MAT-0214,H2M-1a2a681bc8630c4d0d9808172edb0aa9cabc875fe744194ea0bfc860d352ae01,heldout2,true
+H2M0244,EN,"Shaft seal, material NBR, size 35x50x7 mm, requirement DIN 3760; check stated dimensions",MAT-0106,H2M-0476d970a1db87c627562c5592d29364cbd1399a87cf0b00c2d0a7ca1180ba75,heldout2,false
+H2M0245,EN,Required for overhaul: Aluminium / elec motor / 400 V B5 4-pole / 11 kW; check stated dimensions,MAT-0177,H2M-640dbdabddeed16763bd3632275c79f3f2c8e8795adf6121c2499eb63a09a724,heldout2,false
+H2M0246,EN,"For the call-off: Welded pipe; specification 5.0 mm wall, L=6000 mm; DN150; made of Carbon steel",MAT-0299,H2M-7d7151e7b2aa4ce100aa3ab6ae0fdda5deadcbc026a862f43ca04a10b687fac9,heldout2,true
+H2M0247,DE,"Elektromotor, Material Aluminium, Abmessung 0,75 kW, Vorgabe 690 V B3 4-polig",MAT-0180,H2M-17a841042b013fd699ef3c7d0473d8caa1bba42ccdc6acbed6326dea79654325,heldout2,false
+H2M0248,EN,Required for overhaul: Bearing steel / Bearing / DIN 625 / 6205-C3; partial shipment acceptable,MAT-0087,H2M-a564a26106524afbaa626a6a9d1e2a7a3ebf11bda6c695a60f2b313c8698d344,heldout2,false
+H2M0249,DE,Gesucht für Instandsetzung: Aluminium / E.-Motor / 400 V B3 4-polig / 22 kW; Maßangaben beachten,MAT-0169,H2M-4b8577dcd3eb4b92a2ec39d6757301bd303fdc982270a2796274c5a17558267f,heldout2,true
+H2M0250,EN,"Requisition item: DN65 Water pump (Cast iron), PN16 S1; partial shipment acceptable",MAT-0013,H2M-74e2bbcee1263ef3661acbac63149b835030c3ab491ca35fb35f46c3925a0288,heldout2,false
+H2M0251,EN,"Weldde pipe, material Carbon steel, size DN50, requirement 4.0 mm wall, L=6000 mm; arrange dispatch with buyer",MAT-0285,H2M-4e5fddb1680b8ac2cf7eb9ccc175abf8ea9592713368416dae64808140e9b42e,heldout2,false
+H2M0252,DE,"Pos. laut Bedarfsmeldung: DN150 Hochdruckpupe (Grauguss), PN40 X1; Versand nach Rücksprache",,H2M-eb0308f13a2f1ec976085d00468bac6bbd7aa2b0599b7b3b3abc58e8ab07f369,heldout2,false
+H2M0253,EN,"Requisition item: 45x3 mm O-ring gasket (NBR), ISO 3601; check stated dimensions",MAT-0115,H2M-80949f848d84873c1952f3333070387cf1bcae2b628ae76a3fcd8f5d6b772dcf,heldout2,false
+H2M0254,DE,"Pos. laut Bedarfsmeldung: DN40 Wasserpumpe (Grauguss), PN16 S1; Teillieferung möglich",MAT-0005,H2M-da59770355c884e07700547beaf5f66a0e3b5556da75449a873fd04532b54ae7,heldout2,false
+H2M0255,DE,"Pos. laut Bedarfsmeldung: DN65 Kugelhahn (Messing), PN63; Versand nach Rücksprache",MAT-0246,H2M-abe152d38e200d866c0e47d28928142ffe752370d5858ad4544f708039674363,heldout2,false
+H2M0256,DE,Gesucht für Instandsetzung: Edelstahl / Hochdruckpumpe / PN40 S1 / DN40; Teillieferung möglich,MAT-0007,H2M-3c26a46ac39dd9e0ae023ff6e338c6fa3d18e1f92c0d54fc50a10af8bc28e229,heldout2,true
+H2M0257,EN,Required for overhaul: NBR / O-ring gaket / ISO 3601 / 50x65x7 mm,,H2M-d98c1507cc2348981436728f56030fcd317b1f358a897589751019c0bb6bb254,heldout2,false
+H2M0258,EN,"Gate valve, material Cast iron, size DN50, requirement PN40; partial shipment acceptable",MAT-0235,H2M-eaec3999cefb90e377f9a2f2f81878820c33b3151681e3789732f0277911fa2c,heldout2,false
+H2M0259,EN,For the call-off: Gate valve; specification PN16; DN32; made of Cast iron; check stated dimensions,MAT-0213,H2M-636ccb6172a1d93e6961d00364b8636fb8a8ceca0dde45319377ecd929fc3afb,heldout2,false
+H2M0260,DE,"Pos. laut Bedarfsmeldung: 0,75 kW Elektromotor (Aluminium), 400 V B5 4-polig; Maßangaben beachten",MAT-0170,H2M-163b3b8539acb86115e9afaf14630d901c2a9cfb9cd402d78258ba5ab8e1c813,heldout2,false
+H2M0261,EN,Required for overhaul: NBR / Shaft seal / DIN 3760 / 65x80x7 mm; partial shipment acceptable,MAT-0118,H2M-c9f4d7503ebdbc6746c9325e9c57195e97537f4d07808b6e56ea122f0db9b85a,heldout2,false
+H2M0262,DE,"Pos. laut Bedarfsmeldung: 95x3 mm O-Ring (EPDM), ISO 3601; Maßangaben beachten",MAT-0135,H2M-a8ddc00f5b685e15a549fcb46c93a0a2f802ea15490bc7bb90dba1164eb59176,heldout2,false
+H2M0263,EN,For the call-off: Bearing; specification DIN 625; 6305-2RS; made of Bearing steel; check stated dimensions,MAT-0072,H2M-d00fc04aaa04d7d8f89b39fbe5ff4b0e1dddfb15e29ac030e3b870857cb044b1,heldout2,false
+H2M0264,EN,Required for overhaul: NBR / Shaft seal / DIN 3760 / 65x80x7 mm; partial shipment acceptable,MAT-0118,H2M-6e7d7051008590fd50296645fb0dabdc8ff945904e0b107fe2d2d605d4f8df49,heldout2,false
+H2M0265,DE,Für den Abruf: Hochdruckpumpe; Ausführung PN40 S1; DN65; Werkstoff Edelstahl; Maßangaben beachten,MAT-0015,H2M-0dc24a1d7cb7503f3ba5c9c0492e085c184b0e4c385637bc5c9312a53b2cfada,heldout2,false
+H2M0266,EN,"O-ring gaket, material FKM, size 10x3 mm, requirement ISO 3601; partial shipment acceptable",MAT-0101,H2M-8473755056fb3dba69fc41dde58d21b4add9b07b2fcc4e6ae3c7ef0a17f833ee,heldout2,true
+H2M0267,EN,"Requisition item: 100x115x7 mm Shaft seal (EPDM), DIN 3760; partial shipment acceptable",MAT-0132,H2M-205ece799dd9551a6721cc014df08fe3f0d89dd542dedd32e9f9ca0da5a00b73,heldout2,false
+H2M0268,EN,"Required for overhaul: Carbon steel / Welded pipe / 2.0 mm wall, L=6000 mm / DN150; check stated dimensions",MAT-0259,H2M-e132619c1a395c5153ec1ca929e7959592326c987c7ee552232d19c654e1d73f,heldout2,false
+H2M0269,EN,Required for overhaul: Aluminium / Electric motor / 400 V B5 4-pole / 15 kW; arrange dispatch with buyer,MAT-0178,H2M-00fd515f299d969834020851d85fc86c4d871846c0dcdb43274ff43373004a1d,heldout2,false
+H2M0270,EN,Required for overhaul: Brass / Ball valve / PN10 / DN25,MAT-0202,H2M-34f6eed9d7e75b8321512fa546e17c28a5f56536d3e07dcb544693b02a803ae2,heldout2,false
+H2M0271,DE,Für den Abruf: Rillen-Kugellager; Ausführung DIN 625; 6201-2RS; Werkstoff Wälzlagerstahl; Maßangaben beachten,MAT-0058,H2M-d34a77d0c843b8fa1818fec4966e4d332bea7492228c897a9ec6d545ef96a7ba,heldout2,true
+H2M0272,DE,"Pos. laut Bedarfsmeldung: 55x70x7 mm Wellendichting (EPDM), DIN 3760; Maßangaben beachten",MAT-0114,H2M-9f6c385c3b697233d53864d5d601f9664159305312298b92a0b57deab4cc2008,heldout2,false
+H2M0273,EN,Required for overhaul: Cast iron / Proces pump / PN16 S1 / DN50,MAT-0008,H2M-5d87dabca92afaf890276cf5ec1928851fa5df086e2ac7deaab94e41e809caee,heldout2,true
+H2M0274,DE,"Pos. laut Bedarfsmeldung: DN125 Industriepumpe (Edelstahl), PN16 X1; Maßangaben beachten",,H2M-e75d1aee3c4deb9583b371673eb9fc4a479d2c51470f0ebbcd9875441e152f47,heldout2,false
+H2M0275,DE,"Für den Abruf: Nathloses Rohr; Ausführung 2,0 mm Wand, L=6000 mm; DN25; Werkstoff Edelstahl",MAT-0252,H2M-6d5c2a740d7b09a3f9dd9f5fa0f5f9868c86fe7c01762a13d2f02f6e09a5221d,heldout2,false
+H2M0276,EN,For the call-off: O-ring gasket; specification ISO 3601; 60x3 mm; made of NBR; arrange dispatch with buyer,MAT-0121,H2M-bd6487819b4073923742b5522cc8c9e90844f51104cd866c465676d9a8aab6c7,heldout2,false
+H2M0277,EN,"Requisition item: DN100 Gate valve (Brass), PN16; arrange dispatch with buyer",,H2M-6e1e4d6e5b13c9a3ca57294227581ad0f0c9a477c4675f3d18c16e0cb89b7c69,heldout2,false
+H2M0278,DE,Gesucht für Instandsetzung: Edelstahl / Prozesspumpe / PN16 X1 / DN80; Teillieferung möglich,MAT-0048,H2M-4c49a1ac292a7f7255abd557000f17c961d90a16348b629ba360a89b4b2fac4d,heldout2,false
+H2M0279,DE,"Gesucht für Instandsetzung: Kohlenstoffstahl / Geschweißtes Rohr / 5,0 mm Wand, L=6000 mm / DN80; Maßangaben beachten",MAT-0297,H2M-001f23b1ea9c2fdebd02e8a36125fda76c20b4e6cfe7220a23cffa49c2a76e9c,heldout2,false
+H2M0280,DE,Für den Abruf: Kugelhahn; Ausführung PN63; DN25; Werkstoff Messing; Versand nach Rücksprache,MAT-0242,H2M-5a5d7b50a83f2cad3553e5f53eadbc5352a41b91f8bf6f13502e4ca2084dc93d,heldout2,false
+H2M0281,DE,"Pos. laut Bedarfsmeldung: 1,1 kW Elektromotor (Aluminium), 230 V B3 2-polig; Versand nach Rücksprache",MAT-0151,H2M-38337711faa26563c1c642e60b287c0d602ce4835266b331b22f37ce644e9e2a,heldout2,true
+H2M0282,EN,"Ball valve, material Brass, size DN65, requirement PN10; arrange dispatch with buyer",MAT-0206,H2M-3d4c2c720c207de556be48b8fedf470caed5b159b55db9a7c26b1d4786a80fd3,heldout2,true
+H2M0283,EN,For the call-off: Beariing; specification DIN 625; 6002-2RS; made of Bearing steel,MAT-0052,H2M-d8c8c271bdeb73f0e3ddcee42371782cd1bba007142abf842a574e2fcf36c340,heldout2,false
+H2M0284,EN,"Required for overhaul: Carbon steel / Welded pipe / 3.2 mm wall, L=6000 mm / DN150",MAT-0279,H2M-213875143347a4f91c77f222f04a25ea8836ae181676478774bd87db59c2cc52,heldout2,false
+H2M0285,DE,"Gesucht für Instandsetzung: Edelstahl / Nahtloses Rohr / 2,0 mm Wand, L=6000 mm / DN100",MAT-0258,H2M-86971caa710794c1234a6754bee7b3bc63bd1809e13e918abb56802666a12702,heldout2,false
+H2M0286,DE,"Geschweisstes Rohr, Material Kohlenstoffstahl, Abmessung DN80, Vorgabe 4,0 mm Wand, L=6000 mm; Versand nach Rücksprache",MAT-0287,H2M-93a60f3ac4dd1f3586146b013bd3eccd148759a7afec1b13761d1a0592e01ca3,heldout2,false
+H2M0287,EN,For the call-off: Proces pump; specification PN16 X1; DN50; made of Stainless steel,MAT-0040,H2M-99d8bdc8f9cc89090ca0b5ee2e431840f539e5eef3c1b20554ea421a5cf20d00,heldout2,false
+H2M0288,DE,"Kugelhahn, Material Messing, Abmessung DN25, Vorgabe PN16; Maßangaben beachten",MAT-0212,H2M-5f571cba8ad5015bb2441e83fc897eab47a985c1fa722d78c164f6b70a8bdcc6,heldout2,false
+H2M0289,DE,"Elektromotor, Material Aluminium, Abmessung 1,1 kW, Vorgabe 230 V B3 2-polig",MAT-0151,H2M-00be9c3163eac1bd7214bde9a6f5ed95ca19c46c54eadf3cf85c9f3f1f91933c,heldout2,true
+H2M0290,EN,Required for overhaul: Aluminium / elec motor / 400 V B5 4-pole / 1.1 kW; check stated dimensions,MAT-0171,H2M-52418072087cefcb5c1f50586dc7289e927e7a14900f9ab904eab53a1e2e94b8,heldout2,false
+H2M0291,EN,"Requisition item: 0.75 kW Electric motor (Aluminium), 230 V B3 2-pole; arrange dispatch with buyer",MAT-0150,H2M-cb1a794ae1e61f0f8855d8000baf683b8263879029c817fc0d95ee6bc3277464,heldout2,false
+H2M0292,DE,"Gesucht für Instandsetzung: Edelstahl / Nathloses Rohr / 2,6 mm Wand, L=6000 mm / DN40; Versand nach Rücksprache",MAT-0264,H2M-1211148e9b1213c764d5dcf087ced96a02ef876516d78c4a57768b930fbb2a3b,heldout2,false
+H2M0293,EN,"Welded pipe, material Carbon steel, size DN32, requirement 2.0 mm wall, L=6000 mm; check stated dimensions",MAT-0253,H2M-3aa4d6bb8ed356e65f257665af3e7057ea744e8a1095f2fdc89ef427a9baf08a,heldout2,false
+H2M0294,EN,"Requisition item: DN20 Welded pipe (Carbon steel), 2.6 mm wall, L=6000 mm; partial shipment acceptable",MAT-0261,H2M-c78412e0ecd6fd0f7f4bb5310df5db4404fe757741579d8da1635e813d93b690,heldout2,false
+H2M0295,EN,"Requisition item: DN125 Process pump (Stainless steel), PN16 S1; check stated dimensions",,H2M-75b6dde9e53312fb8b5242216cf271652dfba808e0e37a0be10605acbfb248aa,heldout2,false
+H2M0296,EN,"Requisition item: DN65 Ball valve (Brass), PN16; arrange dispatch with buyer",MAT-0216,H2M-24467c91d046300e29e1fae3f8a2a9ec2137d8afa73d1ab236ee2c00dafb32b9,heldout2,false
+H2M0297,EN,"Requisition item: 6206-2RS Bearing (Bearing steel), DIN 625; partial shipment acceptable",MAT-0063,H2M-cd12992c9d739ed09fd8424910ca6821b078510708025a14b6cfff38fcc3073b,heldout2,false
+H2M0298,EN,For the call-off: Shaft seal; specification DIN 3760; 60x3 mm; made of NBR; check stated dimensions,,H2M-fdf7bbb42503891c885aef35844a7b54c21f9ef6b77d845b9f0d26c8cf344b34,heldout2,false
+H2M0299,EN,Required for overhaul: Cast iron / Gate valve / PN63 / DN32; partial shipment acceptable,MAT-0243,H2M-b0c51e1db608d8d1a707f6a329b01b7e187988fe5ac46b0be1d3680785099823,heldout2,false
+H2M0300,DE,Für den Abruf: Absperrschieber; Ausführung PN10; DN20; Werkstoff Grauguss; Teillieferung möglich,MAT-0201,H2M-8abf80f2f7fab0442a8b1754119035b17d94f8f4a305dd96f27e9671352ce01f,heldout2,false
+H2M0301,EN,For the call-off: Bearing; specification DIN 625; 6001-2RS; made of Bearing steel; arrange dispatch with buyer,MAT-0051,H2M-9d7183737669990319df3070a3c4bbbf1e57e592be7dfd4665b11c24e0f91bbc,heldout2,false
+H2M0302,EN,"Requisition item: 4 kW elec motor (Aluminium), 230 V B3 2-pole; check stated dimensions",MAT-0154,H2M-2cbd8611ee7ae98d49e01cc3d4ebabef55e692ea14b243285d6a81e50356967e,heldout2,false
+H2M0303,EN,For the call-off: Ball valve; specification PN25; DN65; made of Brass,MAT-0226,H2M-7f1242453096e37ca2021c1eb9c3ba4b166ccfd5b5afdd27693220a74bee170b,heldout2,false
+H2M0304,DE,Gesucht für Instandsetzung: Grauguss / Absperrschieber / PN25 / DN50; Teillieferung möglich,MAT-0225,H2M-9f0804311dfd0f11af0f6fa5bf7cb332384de4513e4232d936f76478b556c27e,heldout2,false
+H2M0305,EN,"Bearing, material Bearing steel, size 6210-2RS, requirement DIN 625; partial shipment acceptable",MAT-0067,H2M-fcd06cdb7d26dbf03ae23d97926fb4b56ee188ebbe5c6ccc26a1b33fe81294b7,heldout2,false
+H2M0306,DE,Gesucht für Instandsetzung: Aluminium / E.-Motor / 690 V B3 4-polig / 11 kW; Teillieferung möglich,MAT-0187,H2M-6f02a55ec57220c27ebd0ae1aa7a4b215c18df7a9798928586a65d92d791fe76,heldout2,true
+H2M0307,EN,Required for overhaul: Aluminium / Electric motor / 400 V B14 6-pole / 15 kW,MAT-0198,H2M-7f4b2854c05c38faadd8920139c593826eba277161a44e9d0eee204d1a2b3b1e,heldout2,false
+H2M0308,EN,Required for overhaul: Stainless steel / High-pressure pump / PN40 S1 / DN32; check stated dimensions,MAT-0003,H2M-51fdf879cfb3845b2f0865bd199a3cc560e5b5a34145a8cb53e8d3e6b165cd0e,heldout2,false
+H2M0309,DE,Für den Abruf: Industriepumpe; Ausführung PN16 X1; DN65; Werkstoff Edelstahl; Versand nach Rücksprache,MAT-0046,H2M-28f98904cc8d36c1d1551dae846520b7177aecf2d6521106917da5c9ad428ff4,heldout2,true
+H2M0310,DE,"Pos. laut Bedarfsmeldung: 115x130x7 mm Wellendichtring (EPDM), DIN 3760; Teillieferung möglich",MAT-0138,H2M-26a8ad907dacad905fde2fe5ce5591dc56b96ffda1d0bff80c5ae45e7683fee5,heldout2,false
+H2M0311,DE,"Pos. laut Bedarfsmeldung: DN100 Kguelhahn (Messing), PN25; Versand nach Rücksprache",MAT-0228,H2M-4980a4aaa3203f586041e509ecffb19920fd9f900e143a0cd0fc0b5dae9bba37,heldout2,false
+H2M0312,EN,Required for overhaul: Aluminium / elec motor / 400 V B5 4-pole / 5.5 kW; arrange dispatch with buyer,MAT-0175,H2M-9c62e7f2271f81021c95adcb14a63aedf6e72e92d902fa3349a4eb309b5c1ea9,heldout2,false
+H2M0313,EN,"Requisition item: 6001-C3 Bearing (Bearing steel), DIN 625; check stated dimensions",MAT-0076,H2M-e0b45cee96664883e3dd558ce550f454dee14f4c3ee2832f211c63ba0f4c7edf,heldout2,false
+H2M0314,DE,Für den Abruf: Kguelhahn; Ausführung PN40; DN15; Werkstoff Messing; Maßangaben beachten,MAT-0230,H2M-ce9f222761759d38e76e8659d6ea09467321d8443b20162a53201e573ba74734,heldout2,false
+H2M0315,EN,"Process pump, material Cast iron, size DN32, requirement PN16 S1; check stated dimensions",MAT-0000,H2M-32af40f26021059228f1437fc1bd74f26935f6b5c2c224626b041e47ebf18fef,heldout2,false
+H2M0316,EN,"Required for overhaul: Stainless steel / Seamless pipe / 5.0 mm wall, L=6000 mm / DN15; arrange dispatch with buyer",MAT-0290,H2M-d3f81973354d0f7618ef88f589cb33728380d84ab35dc45df9aa70cef4ab8e5c,heldout2,true
+H2M0317,DE,"Pos. laut Bedarfsmeldung: DN65 Industriepumpe (Edelstahl), PN16 X1; Versand nach Rücksprache",MAT-0046,H2M-da6bd535f1b1ad0f7ba66bb6b50e7d3f835db678dfd86307fc0f29d75987559c,heldout2,true
+H2M0318,EN,Required for overhaul: Cast iron / Water pump / PN16 S1 / DN125; partial shipment acceptable,MAT-0025,H2M-42397488b7cc37d718c1d10a114c3142aa3b5f2e4fda2bb3aaf35d9fb2995f68,heldout2,false
+H2M0319,DE,"Geschweißtes Rohr, Material Kohlenstoffstahl, Abmessung DN20, Vorgabe 4,0 mm Wand, L=6000 mm",MAT-0281,H2M-5f9e5be6f98ee3223e7ebf48720432dd568163ed1b0002d227a1045760413ec3,heldout2,false
+H2M0320,DE,"Rillen-Kugellager, Material Wälzlagerstahl, Abmessung 6200-C3, Vorgabe DIN 625; Versand nach Rücksprache",MAT-0082,H2M-208478763fc2ea180be24dc25dade46d41527248314f05f9663fe5b3a6a1c5aa,heldout2,true
+H2M0321,EN,Required for overhaul: Aluminium / Electrci motor / 400 V B14 6-pole / 1.1 kW; check stated dimensions,MAT-0191,H2M-85719ec68caf4ccc3b81214cca164eba036846b4d0e55d667942a322abb2c569,heldout2,true
+H2M0322,DE,"Gesucht für Instandsetzung: Edelstahl / Nathloses Rohr / 5,0 mm Wand, L=6000 mm / DN15",MAT-0290,H2M-1e56c26371a7f2f39919846b6ae34b9c26d67e1f2f04c8d554cef8b70d0c6ef3,heldout2,false
+H2M0323,DE,Gesucht für Instandsetzung: Grauguss / Absperrschieber / PN16 / DN32,MAT-0213,H2M-8da0f7eb1ddf70fd55846ebb5c7654d39448570821adb7aadb8a26c519c6e65b,heldout2,false
+H2M0324,DE,Gesucht für Instandsetzung: Grauguss / Kugelhahn / PN63 / DN50,,H2M-bac8fe88a16382bd7576be6a81cd0554476f120907a3af7aaf5c8fd2048cf3d9,heldout2,false
+H2M0325,EN,For the call-off: Shaft seal; specification DIN 3760; 80x95x7 mm; made of NBR; partial shipment acceptable,MAT-0124,H2M-2502b7010707a697ef6b262d7f36cf0010fbc30bd5fee91a67db06dc89ec1d91,heldout2,false
+H2M0326,DE,"Pos. laut Bedarfsmeldung: DN25 Kugelhahn (Messing), PN63; Teillieferung möglich",MAT-0242,H2M-1f8456fc8ca3d22869c73aa58ed4d03274463c99186014bfb6a117b13bcfb84e,heldout2,false
+H2M0327,EN,Required for overhaul: Cast iron / Water pump / PN16 S1 / DN65; arrange dispatch with buyer,MAT-0013,H2M-e4feb37d10ae15e4575c008d7993ef6761192b9da7b2e98e7428ffdb098d75f4,heldout2,false
+H2M0328,DE,"Geschweisstes Rohr, Material Kohlenstoffstahl, Abmessung DN150, Vorgabe 2,6 mm Wand, L=6000 mm; Versand nach Rücksprache",MAT-0269,H2M-bd9ac562f2cc6cf30f93650fed8f36499bf3e37f90f345d014c9bdc830f859f3,heldout2,false
+H2M0329,EN,"For the call-off: Welded pipe; specification 4.0 mm wall, L=6000 mm; DN20; made of Carbon steel",MAT-0281,H2M-2e9f7e7ab6f2e6812e038e45d5044a8ea62e8c174fd6487d9f5608a5f899905e,heldout2,true
+H2M0330,EN,"For the call-off: Weldde pipe; specification 2.0 mm wall, L=6000 mm; DN32; made of Carbon steel; arrange dispatch with buyer",MAT-0253,H2M-6233e4388fb323fa77835fec240ad149a78764d786b1535291a60c78178e73f9,heldout2,false
+H2M0331,DE,"Elektrommotor, Material Aluminium, Abmessung 11 kW, Vorgabe 400 V B14 6-polig; Maßangaben beachten",MAT-0197,H2M-643b522323622a77a6fbbc3ae78f7cb3ae326846341d462492d3cc0e583ae9ee,heldout2,false
+H2M0332,EN,"Ball valve, material Brass, size DN40, requirement PN10; arrange dispatch with buyer",MAT-0204,H2M-6d2e26e0e1b39a7c1e6ddfeb3d2d16992f241fefcd6057775f7aa484a37c7cc9,heldout2,false
+H2M0333,DE,"Für den Abruf: Nathloses Rohr; Ausführung 2,6 mm Wand, L=6000 mm; DN25; Werkstoff Edelstahl",MAT-0262,H2M-28c45d60bd4224503fa4044e3c9f84d47ad1e7a65fd2eca332f93f4b401d6a6d,heldout2,true
+H2M0334,DE,"Pos. laut Bedarfsmeldung: 20x3 mm O-Ring (EPDM), ISO 3601; Versand nach Rücksprache",MAT-0105,H2M-74c119a177ac96060afa8b693f7956bcdf96346fbec1d7fc7acc226013224d41,heldout2,false
+H2M0335,DE,"Kugelhahn, Material Messing, Abmessung DN65, Vorgabe PN63; Maßangaben beachten",MAT-0246,H2M-0669b315152e7da27d4d84d6e091b3fa30481e9684e13b3e48db758c22ced311,heldout2,false
+H2M0336,EN,"Requisition item: 11 kW Electrci motor (Aluminium), 400 V B14 6-pole; partial shipment acceptable",MAT-0197,H2M-d16ccc36a5516178ba0a9bce92d289e804ddc1ab361ba5b2b669337097ee5383,heldout2,true
+H2M0337,DE,"Pos. laut Bedarfsmeldung: 0,75 kW E.-Motor (Aluminium), 400 V B3 4-polig; Versand nach Rücksprache",MAT-0160,H2M-686458a2bd3a0112d92f0a7b3eefa3754c9c86d1fcb09ccc33f6fcc270c6d0cb,heldout2,true
+H2M0338,DE,Gesucht für Instandsetzung: Edelstahl / Prozespumpe / PN16 X1 / DN50,MAT-0040,H2M-7458bf47155c2e457068063d5ecfb6d3122d2c8ce938c0f7b91b64649fe7377d,heldout2,true
+H2M0339,DE,"Pos. laut Bedarfsmeldung: DN32 Geschweisstes Rohr (Kohlenstoffstahl), 3,2 mm Wand, L=6000 mm; Versand nach Rücksprache",MAT-0273,H2M-52324dede89e64acb465d66b144fdaa43fc5354bf619b90c1bdfca56b2f09cdf,heldout2,false
+H2M0340,DE,Gesucht für Instandsetzung: Edelstahl / Industriepumpe / PN16 X1 / DN50; Teillieferung möglich,MAT-0042,H2M-bd0d2d4e7e738c1118a2f044d3eaa40c44c4d0f2ea3c9ac1b773643ea4d6735f,heldout2,false
+H2M0341,EN,"For the call-off: Seamless pipe; specification 4.0 mm wall, L=6000 mm; DN25; made of Stainless steel; partial shipment acceptable",MAT-0282,H2M-17ed527f661c75e445d13e54b2036afa127e20c29ef758be2c4f620600a8a38a,heldout2,false
+H2M0342,DE,"Wasserpumpe, Material Grauguss, Abmessung DN125, Vorgabe PN16 X1; Teillieferung möglich",,H2M-e18232530bc04050564b7abf2de09cd5d682047fbb47c1039e75a3232083c6c2,heldout2,false
+H2M0343,EN,"Shaft seal, material NBR, size 95x110x7 mm, requirement DIN 3760; check stated dimensions",MAT-0130,H2M-85325f60a911cb3bbf72a8d873a1b889ef5ba8a82fd345d35a8f9d012af91de8,heldout2,false
+H2M0344,DE,"Geschweißßtes Rohr, Material Kohlenstoffstahl, Abmessung DN32, Vorgabe 2,6 mm Wand, L=6000 mm; Maßangaben beachten",MAT-0263,H2M-048c2c250cfd7ed27611d3411a2870e96dac777bf641ff1a40011ba7057b042f,heldout2,false
+H2M0345,DE,Für den Abruf: Kugelhahn; Ausführung PN40; DN100; Werkstoff Messing; Versand nach Rücksprache,MAT-0238,H2M-f943daa63a4893b9c57fd4ea8de40373e1f0a6ef0eed79a84ffe377ce83d34e2,heldout2,true
+H2M0346,EN,"Process pump, material Cast iron, size DN150, requirement PN16 S1; partial shipment acceptable",MAT-0028,H2M-ea75ab90998e8e554ace44f6209e799ce206db0e2f36fa7622adc31a422012d1,heldout2,false
+H2M0347,DE,"Nahtloses Rohr, Material Edelstahl, Abmessung DN15, Vorgabe 5,0 mm Wand, L=6000 mm; Maßangaben beachten",MAT-0290,H2M-75d51631daa2ce23ee5aa2bfa30885154da0bd6e2c2fd48f43c95a1a72fabefa,heldout2,false
+H2M0348,EN,Required for overhaul: Aluminium / Electric motor / 400 V B5 4-pole / 2.2 kW; partial shipment acceptable,MAT-0172,H2M-8fc1f87b253500bfe11fe79524116c51d95770fdf06f919244172db4c5ede755,heldout2,false
+H2M0349,EN,"Requisition item: DN150 Gat valve (Cast iron), PN10; arrange dispatch with buyer",MAT-0209,H2M-13ef1432816a76b942515dbd13eaa082ca16aac75f8ec5d31e59853122ee23fe,heldout2,true
+H2M0350,DE,"Industriepumpe, Material Edelstahl, Abmessung DN100, Vorgabe PN16 S1",MAT-0022,H2M-9bca5ee3ee755dbbf881ba560b91728e5902b17d7010f7607b52de5dcfce14ef,heldout2,true
+H2M0351,DE,"Rillenkkugellager, Material Wälzlagerstahl, Abmessung 6302-2RS, Vorgabe DIN 625; Maßangaben beachten",MAT-0069,H2M-f6084dd53269dba6d94e4ff78b41d0adf629c2ab1c9163062ba96e954528676a,heldout2,false
+H2M0352,DE,"Für den Abruf: Geschweißtes Rohr; Ausführung 3,2 mm Wand, L=6000 mm; DN32; Werkstoff Kohlenstoffstahl; Versand nach Rücksprache",MAT-0273,H2M-7f90959203ac5cdf015bf29ca5dd13ce2ad564aa718db863882191fa4506f91c,heldout2,false
+H2M0353,EN,"Balll valve, material Brass, size DN25, requirement PN25; partial shipment acceptable",MAT-0222,H2M-3a0ed3cc2546582dd57aa9e5b647c62178c99ed1e7530c54c44c635c0138dc50,heldout2,false
+H2M0354,DE,Für den Abruf: Elektrommotor; Ausführung 400 V B5 4-polig; 11 kW; Werkstoff Aluminium; Versand nach Rücksprache,MAT-0177,H2M-1f574e5546e5f02b829ffd26d09814c64b4d67d453fe9145944089da053f0e37,heldout2,false
+H2M0355,EN,"Ball valve, material Brass, size DN40, requirement PN40; check stated dimensions",MAT-0234,H2M-ec7f56ac659a1c8576709b73a318bef2c49fe988a0845f5c3a5928761718f05e,heldout2,false
+H2M0356,DE,"Für den Abruf: Geschweisstes Rohr; Ausführung 2,0 mm Wand, L=6000 mm; DN25; Werkstoff Edelstahl",,H2M-35578424687a243561ce9d6e8ad6f175a89db6d2d57ce81674f49bcc4220369f,heldout2,false
+H2M0357,DE,"Für den Abruf: Geschweißtes Rohr; Ausführung 4,0 mm Wand, L=6000 mm; DN65; Werkstoff Edelstahl; Teillieferung möglich",,H2M-959ce2ca1ef66821d7725e8722cd2e46915318caefbf09e042d67e9291c99083,heldout2,false
+H2M0358,DE,Gesucht für Instandsetzung: FKM / Wellendichtring / DIN 3760 / 30x45x7 mm; Teillieferung möglich,MAT-0104,H2M-ab3af0727827c5ff4c397d34c6625095e663aa120fda28d7533d74aa2857bc7b,heldout2,false
+H2M0359,EN,Required for overhaul: Bearing steel / Beariing / DIN 625 / 6208-2RS; partial shipment acceptable,MAT-0065,H2M-c32b9facd2a6b55c5c3453e9405182efd30bc49d0c93c327d5611d9fe170fbda,heldout2,true
+H2M0360,DE,"Nathloses Rohr, Material Edelstahl, Abmessung DN65, Vorgabe 2,6 mm Wand, L=6000 mm; Versand nach Rücksprache",MAT-0266,H2M-03541ac6d62d7ec30dae6888736e0c28e3e8a089ee03a93b44612ecd35c6157a,heldout2,false
+H2M0361,DE,"Pos. laut Bedarfsmeldung: DN100 Nahtloses Rohr (Edelstahl), 4,0 mm Wand, L=6000 mm; Maßangaben beachten",MAT-0288,H2M-be159f38e3fff892403a437b08142e422e7b28a7c07fff39c18ede4b5f90edc2,heldout2,false
+H2M0362,DE,"Gesucht für Instandsetzung: Aluminium / E.-Motor / 400 V B3 4-polig / 1,1 kW; Maßangaben beachten",MAT-0161,H2M-613ed34ff6dfb9b53e474fa68fe555a125f092a75950b0b456a2633b5406c438,heldout2,false
+H2M0363,DE,"Pos. laut Bedarfsmeldung: DN150 Geschweisstes Rohr (Kohlenstoffstahl), 2,6 mm Wand, L=6000 mm; Teillieferung möglich",MAT-0269,H2M-772e691b10d6a0f528b49c3a19481bb0560c76a20819bdae397c1fec1ee81693,heldout2,false
+H2M0364,EN,"Bearing, material Bearing steel, size 6305-C3, requirement DIN 625; check stated dimensions",MAT-0097,H2M-16fa0ef2b1316b523ed631589f092f082088afea91e236d1cd570373747a23c6,heldout2,false
+H2M0365,DE,"Pos. laut Bedarfsmeldung: 6302-C3 Rillenkkugellager (Wälzlagerstahl), DIN 625; Teillieferung möglich",MAT-0094,H2M-b35943ac171a148ab8e798fa91a617cd50abd774091c1871d61805d1b1287832,heldout2,true
+H2M0366,EN,"Shaft seal, material FKM, size 45x60x7 mm, requirement DIN 3760",MAT-0110,H2M-403026246f8d1290247c056638b29925f2f156d2c7fd24d925d9c4eb7dd7a436,heldout2,true
+H2M0367,DE,Für den Abruf: Rillen-Kugellager; Ausführung DIN 625; 6210-2RS; Werkstoff Wälzlagerstahl; Versand nach Rücksprache,MAT-0067,H2M-28696789bb2219f96564c0e843fdc5ccc0e758019795ad3983aca968992b8411,heldout2,true
+H2M0368,EN,"Electric motor, material Aluminium, size 1.1 kW, requirement 230 V B3 2-pole; partial shipment acceptable",MAT-0151,H2M-11c2deadff711d169b25392efff3c8cb90d36ea7c5fde8718097a526b28becfb,heldout2,false
+H2M0369,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6003-C3; Maßangaben beachten,MAT-0078,H2M-1911a51efb1d8f85fcb6835ae42b9b4b0f5bed71b566690a1f2194a4ea420a38,heldout2,false
+H2M0370,EN,"Shaft seal, material NBR, size 50x65x7 mm, requirement DIN 3760; partial shipment acceptable",MAT-0112,H2M-0d3131f7e17fec7fdb3b95fbe54cb63b82d06357a045133cf6a71b689ed780fb,heldout2,false
+H2M0371,EN,"Requisition item: DN32 Weldde pipe (Carbon steel), 4.0 mm wall, L=6000 mm; check stated dimensions",MAT-0283,H2M-551ece34daddbd3d34667973d447d16d8d5c11b4411888c732bc7b8ea3b5d337,heldout2,false
+H2M0372,DE,"Absperrcshieber, Material Grauguss, Abmessung DN32, Vorgabe PN25; Maßangaben beachten",MAT-0223,H2M-e90dea8398aac168e3134b7041e9d41f8524f665c08501f736dc8ec044b1223a,heldout2,true
+H2M0373,DE,Gesucht für Instandsetzung: FKM / Wellendichtring / DIN 3760 / 45x60x7 mm; Maßangaben beachten,MAT-0110,H2M-eee191b2cfe8c7365ffbdd3694024faa84058d39ec582b1cf132f612f6974b9d,heldout2,false
+H2M0374,EN,For the call-off: O-ring gasket; specification ISO 3601; 125x140x7 mm; made of NBR; arrange dispatch with buyer,,H2M-5024fa82e636715d6babbebed74637425b791d3d1f855b7a31778beeaadb01f3,heldout2,false
+H2M0375,EN,For the call-off: Electrci motor; specification 690 V B3 4-pole; 11 kW; made of Aluminium; check stated dimensions,MAT-0187,H2M-c4dc55ff9b3b0d0982abda3db40def3c21b4e05fdd6001380027df16a3664d7a,heldout2,false
+H2M0376,EN,"Ball valve, material Cast iron, size DN50, requirement PN40; arrange dispatch with buyer",,H2M-0f544ff59516d954f4625db66759dde02b334a1feb3cce6476999da30f5e5f9e,heldout2,false
+H2M0377,DE,Für den Abruf: Wellendichtring; Ausführung DIN 3760; 90x105x7 mm; Werkstoff FKM; Maßangaben beachten,MAT-0128,H2M-10a52c92ece40f68e14494627c07c6a40aaab63a777bed53bc3de0c7e411d2f0,heldout2,false
+H2M0378,DE,Gesucht für Instandsetzung: EPDM / O-Ring / ISO 3601 / 35x3 mm,MAT-0111,H2M-2073386f2488dc81558f33b5eef5383a70d7f88fa0192207bf647ad09fdec2d5,heldout2,false
+H2M0379,DE,"Geschweisstes Rohr, Material Edelstahl, Abmessung DN15, Vorgabe 2,0 mm Wand, L=6000 mm; Versand nach Rücksprache",,H2M-976c8f12902b024c7bc90589f563aff0c64fc6072ebf705d71ae4a88be5f5410,heldout2,false
+H2M0380,EN,For the call-off: O-ring gasket; specification ISO 3601; 100x3 mm; made of FKM,MAT-0137,H2M-bb5e4aec044aeefd2d91f9d2aed568bb7927be4165b48bca58f3b4e7d69ea0d1,heldout2,true
+H2M0381,EN,For the call-off: Electric motor; specification 690 V B3 4-pole; 22 kW; made of Aluminium; arrange dispatch with buyer,MAT-0189,H2M-19fd832ca5ca4209606461ac6abf5a00c8aa59d404992daf259cdb6252a94988,heldout2,false
+H2M0382,EN,"Seamless pipe, material Stainless steel, size DN15, requirement 4.0 mm wall, L=6000 mm; partial shipment acceptable",MAT-0280,H2M-82e7af6c37cbb2d2c3cbaed1a406f0deecef5ccfc4f3052627af4e6cff407a55,heldout2,false
+H2M0383,EN,Required for overhaul: Stainless steel / High-pressure pump / PN40 S1 / DN65; check stated dimensions,MAT-0015,H2M-d927113274e3ab69ca0cf3e249edf72bb36851b2a55276997dd4393a258e1384,heldout2,false
+H2M0384,EN,"Requisition item: 6203-2RS Bearing (Bearing steel), DIN 625; check stated dimensions",MAT-0060,H2M-06b7324d6d52ecccdf1e0c4841b30d42e64b555a7b413e836f7ac15c0fcdd5ac,heldout2,false
+H2M0385,EN,"Required for overhaul: Carbon steel / Weldde pipe / 2.6 mm wall, L=6000 mm / DN20",MAT-0261,H2M-15f643cf485ee2b79a559e6bb56cb70eb9ef9661dc5c2e5acf1f7b71c86dd6b5,heldout2,false
+H2M0386,EN,For the call-off: Electric motor; specification 690 V B3 4-pole; 0.75 kW; made of Aluminium; check stated dimensions,MAT-0180,H2M-a8be4864c9aafb06edebe65c24e188ff2df2ce6c7b8a19f67c3413115d795c64,heldout2,false
+H2M0387,EN,Required for overhaul: Stainless steel / Industrial pump / PN16 X1 / DN40; arrange dispatch with buyer,MAT-0038,H2M-35f186900c0a2592b6afd3a5596fd49eb1faa9915ef71f54c617ecfb95e62e6d,heldout2,true
+H2M0388,DE,Gesucht für Instandsetzung: FKM / O-Ring / ISO 3601 / 85x3 mm; Maßangaben beachten,MAT-0131,H2M-8914d443a43ef9da22120a5a15f755698eb9b4717ab6a790c446c710a91f0de5,heldout2,false
+H2M0389,EN,"Electric motor, material Aluminium, size 22 kW, requirement 690 V B3 4-pole",MAT-0189,H2M-d1d972a5509384691617705227409a4eb58d32b2c63909b0bc323a6c3412df96,heldout2,false
+H2M0390,DE,Gesucht für Instandsetzung: Edelstahl / Hochdruckpupe / PN40 S1 / DN125; Maßangaben beachten,MAT-0027,H2M-83c72ec224ba2f95eba4cfbb4e6ae6dca9ba7c98e7c642af562d62394f174012,heldout2,false
+H2M0391,DE,"Pos. laut Bedarfsmeldung: 95x3 mm O-Ring (EPDM), ISO 3601; Versand nach Rücksprache",MAT-0135,H2M-a9ee4fda7d47d471e9ce3b404e769ce969ce54d6af3e6c107a70e54273d9b3b2,heldout2,false
+H2M0392,EN,"For the call-off: Seamless pipe; specification 2.6 mm wall, L=6000 mm; DN80; made of Carbon steel; arrange dispatch with buyer",,H2M-d82e88eb40135cd447d4aa39eaf497494e84020ed2636858236fcec776ac7815,heldout2,false
+H2M0393,DE,"Pos. laut Bedarfsmeldung: 0,75 kW Elektromotor (Aluminium), 690 V B3 4-polig; Maßangaben beachten",MAT-0180,H2M-e5a574559c3efb84143a01e0ba4199011aa94891b9810d1a3c389c240fad99a0,heldout2,false
+H2M0394,EN,Required for overhaul: EPDM / Shaft seal / DIN 3760 / 70x85x7 mm,MAT-0120,H2M-cb582bed143726064058d066079223c4adb921cbe86b63319c5062064bdfd9f2,heldout2,false
+H2M0395,EN,"Bearing, material Bearing steel, size 6002-C3, requirement DIN 625; arrange dispatch with buyer",MAT-0077,H2M-67c9a18385dcfc165edc6c06f33b8996a96a56945e517b6deb78d2b829ef44ec,heldout2,true
+H2M0396,EN,Required for overhaul: Aluminium / elec motor / 690 V B3 4-pole / 5.5 kW; check stated dimensions,MAT-0185,H2M-e44d52c0c91d4161f0ce8ab78b269fec079b1effa6c5d5f07e3a7cf0165c5676,heldout2,true
+H2M0397,DE,"Pos. laut Bedarfsmeldung: 45x60x7 mm Wellendichting (FKM), DIN 3760; Teillieferung möglich",MAT-0110,H2M-7fe94a219ec6e4c8e0d5834b9bf3267a6822e37e50103f15ef51f6d780676fc3,heldout2,false
+H2M0398,DE,Für den Abruf: Absperrschieber; Ausführung PN25; DN150; Werkstoff Grauguss; Maßangaben beachten,MAT-0229,H2M-dbc9b5539c52359facf77dd83747af172ef74fd5158a5974004ad336828c5648,heldout2,true
+H2M0399,EN,Required for overhaul: Cast iron / Gat valve / PN16 / DN80; check stated dimensions,MAT-0217,H2M-0fdd86a01a2d2ef747d806d28588168d972482c5593adb4950bc14c48d8dba29,heldout2,false
+H2M0400,EN,"Requisition item: DN32 Gate valve (Cast iron), PN10; partial shipment acceptable",MAT-0203,H2M-aa44180bd8dca5ad4a348b772f5f64c1abc15ee41b4d70b202108a2ecfe1d3bc,heldout2,true
+H2M0401,EN,"Requisition item: 115x130x7 mm Shaft seal (EPDM), DIN 3760; partial shipment acceptable",MAT-0138,H2M-1ec222ca1558ce4bafcc33219e4f621546254498764e2710f5cd6d368e197739,heldout2,false
+H2M0402,DE,"Pos. laut Bedarfsmeldung: 3 kW Elektromotor (Aluminium), 230 V B3 2-polig",MAT-0153,H2M-3c573028fe61ebea31fd5ba6f2a58f76d5f6e101df467fad6bf68024e43b6d5f,heldout2,false
+H2M0403,DE,Gesucht für Instandsetzung: Messing / Kugelhahn / PN25 / DN25; Versand nach Rücksprache,MAT-0222,H2M-72fc3c40627abd9701efa5967a5abdc71ecc5253ec04e6218db6166361da0f64,heldout2,false
+H2M0404,EN,Required for overhaul: Brass / Ball valve / PN63 / DN65; partial shipment acceptable,MAT-0246,H2M-a62b0f36948d4de5f6d731c887d25c96383fa2fdb53ffc57f6749ebf33dc4b5a,heldout2,false
+H2M0405,DE,Gesucht für Instandsetzung: FKM / O-Ring / ISO 3601 / 40x3 mm; Maßangaben beachten,MAT-0113,H2M-b9079205645960fb57599e89a1632f39a0d48025973820846721a53aa674b408,heldout2,false
+H2M0406,DE,"Kguelhahn, Material Messing, Abmessung DN100, Vorgabe PN40; Teillieferung möglich",MAT-0238,H2M-85b3e247809e073d6266655e70e83f8a71bb8f9e92d23993bacf43da14f79645,heldout2,true
+H2M0407,DE,"Pos. laut Bedarfsmeldung: 0,75 kW E.-Motor (Aluminium), 690 V B3 4-polig; Teillieferung möglich",MAT-0180,H2M-eb92ddf9cc416fb92bb006f0581479eca345ec9047444d9b72665029204a758e,heldout2,false
+H2M0408,DE,Gesucht für Instandsetzung: Aluminium / Elektromotor / 230 V B3 2-polig / 4 kW; Maßangaben beachten,MAT-0154,H2M-d1b145ba81f08e328bfeedc82cb90c68283bdafe02fa6d764dd90688853ccba7,heldout2,true
+H2M0409,EN,"Ball valve, material Brass, size DN100, requirement PN40; arrange dispatch with buyer",MAT-0238,H2M-cc33af5b1411242fe4164cc2fcb0886464c94f23dc870f7851da13bf11eaf577,heldout2,false
+H2M0410,EN,For the call-off: Bearing; specification DIN 625; 6200-2RS; made of Bearing steel,MAT-0057,H2M-779a500844afca6bb7643c380ad8032f330fcc04f22171dcc8903b2d3624555c,heldout2,false
+H2M0411,DE,"Wasserpumpe, Material Grauguss, Abmessung DN50, Vorgabe PN16 S1; Maßangaben beachten",MAT-0009,H2M-f6cb406111b29ef935843a379c315a3ff49aea3e1af10a3adb9d6b493600a7ce,heldout2,false
+H2M0412,EN,"Required for overhaul: Stainless steel / Seaamless pipe / 2.0 mm wall, L=6000 mm / DN40; arrange dispatch with buyer",MAT-0254,H2M-9452f8ecb5007a4ba61b12376dc619b17de33b68ab7197c63f62a466d14038ee,heldout2,true
+H2M0413,EN,"Weldde pipe, material Carbon steel, size DN50, requirement 4.0 mm wall, L=6000 mm; check stated dimensions",MAT-0285,H2M-bc7658fc6fed4a24d18ddcc24e972f3d22471f581295b978f99aac7121c0365d,heldout2,false
+H2M0414,EN,Required for overhaul: Aluminium / Electric motor / 400 V B3 4-pole / 5.5 kW; check stated dimensions,MAT-0165,H2M-cb7f68896934f44973bd05d2d154485e33e958e235cce12e06c3253a47e599ed,heldout2,false
+H2M0415,EN,"High-pressure pump, material Stainless steel, size DN40, requirement PN40 X1; check stated dimensions",MAT-0039,H2M-87f8bac7b16a7d8e64316b9b96e73f465f943c12cd2578314239ab7c0a7fa5c2,heldout2,false
+H2M0416,EN,"Requisition item: 55x70x7 mm Shaft seal (EPDM), DIN 3760; check stated dimensions",MAT-0114,H2M-87d617edaf5e9c8e8011ea7ff9934b9d4e0b529e5e14619d7480c8acc67413f9,heldout2,false
+H2M0417,DE,"Pos. laut Bedarfsmeldung: DN32 Wasserpumpe (Grauguss), PN16 S1; Maßangaben beachten",MAT-0001,H2M-55e55bc18a7d62aaf362c84abcbacf6905d3a5bc4aad65abf4bb9b3508cee60d,heldout2,true
+H2M0418,DE,"Gesucht für Instandsetzung: Edelstahl / Nahtloses Rohr / 3,2 mm Wand, L=6000 mm / DN100",MAT-0278,H2M-d27715f92d96e11437340ae55bda9e30fab80cc94580d1eca1130be346505ff5,heldout2,false
+H2M0419,DE,"Absperrcshieber, Material Grauguss, Abmessung DN80, Vorgabe PN63; Teillieferung möglich",MAT-0247,H2M-7b5b6fc6c45340fe23ce54f0d892509ae42e92b799a2b673e6f2321074c7488e,heldout2,true
+H2M0420,DE,Gesucht für Instandsetzung: Grauguss / Absperrschieber / PN16 / DN32; Versand nach Rücksprache,MAT-0213,H2M-0e44d2b90ef2732b2f158f75ed6168f63e2268693145bbd98985ad1914e6bfbf,heldout2,false
+H2M0421,DE,Für den Abruf: Industriiepumpe; Ausführung PN16 S1; DN125; Werkstoff Edelstahl; Maßangaben beachten,MAT-0026,H2M-ba24c90f4867af12bae46b8e61749ca99f285e92f3d3ce1892b2507eb33f0794,heldout2,false
+H2M0422,DE,Gesucht für Instandsetzung: NBR / O-Ring / ISO 3601 / 75x3 mm,MAT-0127,H2M-4e249f7f32a9cc7e63d718a32942bea0a63200ba011660fbf96dd63a4a11a94e,heldout2,true
+H2M0423,EN,"Requisition item: 15 kW Electric motor (Aluminium), 230 V B3 2-pole; arrange dispatch with buyer",MAT-0158,H2M-32d28ef9dd0b494d5b91d2240c68bc7fc0bca8ae24ce6393e0c7708bc8f5d713,heldout2,true
+H2M0424,DE,"Rillenkkugellager, Material Wälzlagerstahl, Abmessung 6005-C3, Vorgabe DIN 625; Versand nach Rücksprache",MAT-0080,H2M-6228d197f2794623f63668da4aafe6b9023e29ebf8040a26fac2e3729deaf194,heldout2,false
+H2M0425,DE,"Geschweißtes Rohr, Material Edelstahl, Abmessung DN65, Vorgabe 2,6 mm Wand, L=6000 mm; Maßangaben beachten",,H2M-4821d895543a1e4e0e93cc697dfbceecce82e68b994adbf4baed15c19b33c6ca,heldout2,false
+H2M0426,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkkugellager / DIN 625 / 6207-2RS; Versand nach Rücksprache,MAT-0064,H2M-a0dd8002bb0197ad58fa5f68e1f8514904bddabecd96dc8dc7e4605fd373d70c,heldout2,true
+H2M0427,DE,Für den Abruf: O-Ring; Ausführung ISO 3601; 125x3 mm; Werkstoff EPDM; Versand nach Rücksprache,MAT-0147,H2M-df8aff044d6be3df84a56acba5be0290cace1e0b5176e2a4af4824b967d9c9e8,heldout2,false
+H2M0428,DE,Für den Abruf: Industriiepumpe; Ausführung PN16 X1; DN100; Werkstoff Edelstahl,,H2M-819c50f57dd2f59d339a8145e9ec83fb2244efdb0c7fb78d46676cf4798298e9,heldout2,false
+H2M0429,EN,For the call-off: Ball valve; specification PN63; DN15; made of Brass; check stated dimensions,MAT-0240,H2M-2d12f9c8e1debfe174bfcc6570de2754caddb23a2ba5f557e8c82626673b2da4,heldout2,false
+H2M0430,EN,"Requisition item: 6203-2RS Bearing (Bearing steel), DIN 625; partial shipment acceptable",MAT-0060,H2M-501e757af11e3a21ccddff0703d33ac1221a204bb08ff517ae21195914554ff7,heldout2,false
+H2M0431,DE,"Absperrschieber, Material Grauguss, Abmessung DN50, Vorgabe PN10",MAT-0205,H2M-05d0af04550aa73a80a0babfba10760d1ce510371efada02059227eda93f46cc,heldout2,true
+H2M0432,EN,Required for overhaul: Cast iron / Gate valve / PN16 / DN20; check stated dimensions,MAT-0211,H2M-d17945e91d4aa8ef1f61795509b44ccf85b1bca4f4686467d4de6ddd3e8dfde9,heldout2,false
+H2M0433,EN,"For the call-off: Weldde pipe; specification 2.6 mm wall, L=6000 mm; DN20; made of Carbon steel",MAT-0261,H2M-4859b2075a46dfaf7641c6d003d2c62eb2e08d736e57c6eb378eaa0dda95d694,heldout2,false
+H2M0434,EN,Required for overhaul: Bearing steel / Bearing / DIN 625 / 6201-2RS,MAT-0058,H2M-c4ac6f559549e0940c84639be346ac8b7910cafa0b902d529cf64330231b15d9,heldout2,false
+H2M0435,DE,"Gesucht für Instandsetzung: Aluminium / Elektrommotor / 690 V B3 4-polig / 1,1 kW; Teillieferung möglich",MAT-0181,H2M-c5b62786a6c293b6ede250fac1319f84c29ca996f4184c82f4e3368e458d799a,heldout2,true
+H2M0436,EN,"Requisition item: 4 kW Electric motor (Aluminium), 400 V B5 4-pole; partial shipment acceptable",MAT-0174,H2M-963275f7f7ef91d2acbfa49939d436738b8a1619ad374953ea5dbfa6b368084f,heldout2,false
+H2M0437,EN,"Requisition item: DN32 Seamless pipe (Carbon steel), 5.0 mm wall, L=6000 mm",,H2M-6228d02042785d8b7423b9128edfd0b87896bff5a28615bdf7ea579d9f778a70,heldout2,false
+H2M0438,EN,"Shaft seal, material EPDM, size 130x145x7 mm, requirement DIN 3760",MAT-0144,H2M-5ed56c343bf47fdc749b9df82433f71a669c655b93826aecb51692153951b3eb,heldout2,false
+H2M0439,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkkugellager / DIN 625 / 6210-C3; Teillieferung möglich,MAT-0092,H2M-91ff6aefd7261a71a24740c54e2416060514cb2f62b6dd5997688bc1ebe162e0,heldout2,false
+H2M0440,EN,Required for overhaul: Stainless steel / High-pressure pump / PN40 S1 / DN80; arrange dispatch with buyer,MAT-0019,H2M-be3b049a106e0bc381d477f90c87a88b9c2a74a2b9aff1b6a81ce6500a90bf57,heldout2,false
+H2M0441,EN,"Requisition item: DN80 Gate valve (Cast iron), PN16; check stated dimensions",MAT-0217,H2M-1c34fb66b60ace0ff1042aa517a926f48726ae13275d8cec785c4178a93e7a31,heldout2,false
+H2M0442,DE,Gesucht für Instandsetzung: Messing / Kugelhahn / PN40 / DN65; Maßangaben beachten,MAT-0236,H2M-615b71b5c95964dae5b6f3abf9178d7a2035282cc295ce7e98129776d708ea2c,heldout2,false
+H2M0443,DE,"Pos. laut Bedarfsmeldung: DN100 Nahtloses Rohr (Edelstahl), 4,0 mm Wand, L=6000 mm; Teillieferung möglich",MAT-0288,H2M-e4ffec29d8a095a81d2b35517054df7c74a9bd144f64696f03ed78bdc1c19a6d,heldout2,false
+H2M0444,EN,For the call-off: Shaft seal; specification DIN 3760; 130x145x7 mm; made of EPDM,MAT-0144,H2M-de0da13459dd2f64669e2623343d09eb9b33cebf1dd2e634e2df3d76d038fe5f,heldout2,false
+H2M0445,DE,"Pos. laut Bedarfsmeldung: 6209-C3 Rillenkkugellager (Wälzlagerstahl), DIN 625; Maßangaben beachten",MAT-0091,H2M-4e13ec0d96bda79b93cd603795602c52acbd4a2ea7da14d6924aa0ce78e61187,heldout2,true
+H2M0446,DE,"Pos. laut Bedarfsmeldung: 6001-2RS Rillen-Kugellager (Wälzlagerstahl), DIN 625; Maßangaben beachten",MAT-0051,H2M-3cd54b2a66139e277a440951178dc2f8ee7f1488ba87f7af25f2ad5d527d55fb,heldout2,false
+H2M0447,DE,Gesucht für Instandsetzung: NBR / O-Ring / ISO 3601 / 45x3 mm,MAT-0115,H2M-c59ee7323d492cb4948ae0a16fa0cb3aac14132072f3e7d097201dfbe0cabb16,heldout2,true
+H2M0448,DE,"Geschweisstes Rohr, Material Kohlenstoffstahl, Abmessung DN20, Vorgabe 5,0 mm Wand, L=6000 mm; Versand nach Rücksprache",MAT-0291,H2M-93b12ec743e4cba05e746bcf4d24df44d6ba4a58cc392f5999c3afca528646e4,heldout2,false
+H2M0449,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6307-C3; Maßangaben beachten,MAT-0099,H2M-44f228045877fd2620e33f5c794d01cd1d6c19f8b4faf405c578d2188b90132c,heldout2,false
+H2M0450,DE,"Pos. laut Bedarfsmeldung: DN150 Wasserpumpe (Grauguss), PN16 S1",MAT-0029,H2M-be2b8227b261b51e786d31fad9e99db166788678990967243b204416d3e0eaf9,heldout2,false
+H2M0451,DE,"Gesucht für Instandsetzung: Aluminium / Elektrommotor / 230 V B3 2-polig / 7,5 kW; Versand nach Rücksprache",MAT-0156,H2M-d3dbb4e7b950d1c8496a0d413b289e7303a95145b12ebd08ca20cf45c5224340,heldout2,false
+H2M0452,EN,"Bearing, material Bearing steel, size 6305-C3, requirement DIN 625; arrange dispatch with buyer",MAT-0097,H2M-583782985ff465eb59c47ad63664baa37958d2ccad0abc324bfdf092d11f162c,heldout2,false
+H2M0453,EN,"Requisition item: DN65 Water pump (Cast iron), PN16 S1; arrange dispatch with buyer",MAT-0013,H2M-e475f1054ba77f06ca2ad818bd43948e172df302c1285d13200b4edad20b4452,heldout2,false
+H2M0454,EN,For the call-off: Bearing; specification DIN 625; 6004-2RS; made of Bearing steel; check stated dimensions,MAT-0054,H2M-1a158162704dffa4c2d8343cee9b889a6fdbbc036ba228478cf41e4cc296ec99,heldout2,false
+H2M0455,EN,For the call-off: Industrial pump; specification PN16 S1; DN65; made of Cast iron; check stated dimensions,,H2M-6def59978d62c9688bba045bc8963c138522eddfb05f07ed4586a97086b23c91,heldout2,false
+H2M0456,EN,"Requisition item: 130x145x7 mm Shaft seal (EPDM), DIN 3760; arrange dispatch with buyer",MAT-0144,H2M-8aebf716347626f1b02900da2f2c4187458d264134ab3af30eb964d69548df3f,heldout2,false
+H2M0457,DE,"Elektrommotor, Material Aluminium, Abmessung 5,5 kW, Vorgabe 230 V B3 2-polig; Versand nach Rücksprache",MAT-0155,H2M-f507cd210d32ccad957d1268a03a3b6c23e12ed53d682ff538ee7e541da509e8,heldout2,false
+H2M0458,DE,"Pos. laut Bedarfsmeldung: DN80 Absperrschieber (Grauguss), PN10; Versand nach Rücksprache",MAT-0207,H2M-8d1249aa51239e3e10f085f674faf7709c344a4c51dcda627a992391f4876acd,heldout2,false
+H2M0459,DE,"Pos. laut Bedarfsmeldung: 125x3 mm O-Ring (EPDM), ISO 3601; Teillieferung möglich",MAT-0147,H2M-3620eb01d964215eb9bea67ee21fc478e620d2339f52cb5b5091bb14a153caba,heldout2,false
+H2M0460,EN,For the call-off: Bearing; specification DIN 625; 6303-2RS; made of Bearing steel,MAT-0070,H2M-62b3ac4db36dfe4f43f28b306b352ea98d590433b67e2826307b734f829f49a4,heldout2,false
+H2M0461,EN,"Electrci motor, material Aluminium, size 1.1 kW, requirement 230 V B3 2-pole; partial shipment acceptable",MAT-0151,H2M-a08b5b81275c0ecab65730d1d71cc43607869f9a933204a145305693e9155f2a,heldout2,false
+H2M0462,DE,"Pos. laut Bedarfsmeldung: DN32 Absperrcshieber (Grauguss), PN10; Maßangaben beachten",MAT-0203,H2M-bb6ba4cc7ba9041e7b824a1620986611470de924837e01e5fd8359b90bb4aa00,heldout2,false
+H2M0463,DE,Gesucht für Instandsetzung: EPDM / Wellendichting / DIN 3760 / 55x70x7 mm; Teillieferung möglich,MAT-0114,H2M-a035d0ac19abc253ce73aa8f0ca42e9919ca0507328abc5d8b70c21f84c15013,heldout2,false
+H2M0464,DE,Für den Abruf: Kugelhahn; Ausführung PN25; DN40; Werkstoff Messing; Teillieferung möglich,MAT-0224,H2M-643f2851d06af789fad260c6744ce2375b8a85844aa9f20cffac0a37bef4eb8a,heldout2,false
+H2M0465,EN,"Water pump, material Stainless steel, size DN65, requirement PN16 X1",MAT-0045,H2M-5312e780e3a915c3faf882ee925a2c4394eb5d59c48afa4d6e8bcc1f6d657b0b,heldout2,false
+H2M0466,DE,"Rillenkugellager, Material Wälzlagerstahl, Abmessung 6001-C3, Vorgabe DIN 625; Versand nach Rücksprache",MAT-0076,H2M-ad9f9346c4723556865392c8abb8ba7c83b988494bb808349440b40d619bc3af,heldout2,true
+H2M0467,EN,"Required for overhaul: Carbon steel / Welded pipe / 5.0 mm wall, L=6000 mm / DN80",MAT-0297,H2M-6825b151e2bd2ca9d315d7f717c5c8a4308f29983a5c5ebb6cdd7c40fe7d867c,heldout2,false
+H2M0468,EN,"Requisition item: DN150 Gate valve (Cast iron), PN10; arrange dispatch with buyer",MAT-0209,H2M-f0fb26b581bbccef16e4ec758e8ded75622dcd80b0467d16e958fa12fce3388e,heldout2,true
+H2M0469,DE,"Gesucht für Instandsetzung: Kohlenstoffstahl / Geschweisstes Rohr / 4,0 mm Wand, L=6000 mm / DN20; Versand nach Rücksprache",MAT-0281,H2M-83a0a2714f237efea80fe486efffafba5cb5526fe2096886f72cc0c9517d8f1a,heldout2,false
+H2M0470,DE,Für den Abruf: Rillen-Kugellager; Ausführung DIN 625; 6003-C3; Werkstoff Wälzlagerstahl,MAT-0078,H2M-d1d63f54856c96bfa10b963b14fdec5a10667f0c1e871e27d53084b6a7c61547,heldout2,false
+H2M0471,EN,"Balll valve, material Brass, size DN15, requirement PN40; check stated dimensions",MAT-0230,H2M-37f7fee5e8f1ab769f91abc829843915c1a28ca7f05b7214f01198cfc12bd979,heldout2,true
+H2M0472,EN,"Electrci motor, material Aluminium, size 2.2 kW, requirement 400 V B5 4-pole",MAT-0172,H2M-392f0acf9a2f5c450111e51b17d3aa3565e9195b1f0d3cc28b9c230d407e4ec2,heldout2,false
+H2M0473,DE,Gesucht für Instandsetzung: Grauguss / Absperrschieber / PN63 / DN50; Versand nach Rücksprache,MAT-0245,H2M-cc6595ffee43d6a447b323fc9cece4415403b5702ffc5df522cfd3169a41dcf0,heldout2,false
+H2M0474,EN,"Requisition item: DN40 Ball valve (Brass), PN40; partial shipment acceptable",MAT-0234,H2M-54e00e97d75c89dbba68b90cf91a0e8b292450c3953f44d8d144b452256e1ea2,heldout2,false
+H2M0475,EN,"Requisition item: DN65 Seamless pipe (Stainless steel), 3.2 mm wall, L=6000 mm; arrange dispatch with buyer",MAT-0276,H2M-2dec3e6b17a2e20405a6081b10d54c9df1755819f01dfe15e3930ea7c5033492,heldout2,false
+H2M0476,EN,Required for overhaul: Aluminium / Electrci motor / 230 V B3 2-pole / 0.75 kW; partial shipment acceptable,MAT-0150,H2M-c9bb6eafeba613afde1e713b605da038f399254e3b07dda15e9322128ab3d8ff,heldout2,false
+H2M0477,EN,"Requisition item: DN40 Balll valve (Brass), PN25; partial shipment acceptable",MAT-0224,H2M-e38529fb272703037b4dea30ebb4767fbca6403420e9be1fb0bd7c54bbcc7c03,heldout2,true
+H2M0478,DE,"Pos. laut Bedarfsmeldung: DN80 Industriepumpe (Edelstahl), PN16 S1; Teillieferung möglich",MAT-0018,H2M-4f1aa6c0982d25f69a2017fa019c61207d9f08c60ff9a2496d7044b1624bb8a9,heldout2,false
+H2M0479,EN,"For the call-off: Seaamless pipe; specification 2.6 mm wall, L=6000 mm; DN65; made of Stainless steel; arrange dispatch with buyer",MAT-0266,H2M-ebf6c8f6fa54427b0e702fbf5943b6a81833baaa7593607020d6d58bfde851ee,heldout2,true
+H2M0480,DE,"Nahtloses Rohr, Material Edelstahl, Abmessung DN15, Vorgabe 4,0 mm Wand, L=6000 mm; Maßangaben beachten",MAT-0280,H2M-26b965061102184857a845d107c2fa614946e383bb44d0a7b1416a2deffe0031,heldout2,true
+H2M0481,DE,"Pos. laut Bedarfsmeldung: 6203-C3 Rillenkugellager (Wälzlagerstahl), DIN 625; Teillieferung möglich",MAT-0085,H2M-3aedbf3099fa4c39dcaad7d655a6446fabb98418a33661eb88bc25a77fdadd2e,heldout2,true
+H2M0482,EN,"Gate valve, material Cast iron, size DN32, requirement PN25",MAT-0223,H2M-ca6ba937a3f71ca13626f2bf00a6e883ddc1746fb07ee64d0defb46944f099f4,heldout2,false
+H2M0483,DE,"Pos. laut Bedarfsmeldung: 11 kW Elektrommotor (Aluminium), 230 V B3 2-polig",MAT-0157,H2M-07e3f2e10e0e7f7a6398ff7f952f5974aebc76068f524d5a5d6c65cdbad244ad,heldout2,true
+H2M0484,EN,Required for overhaul: Stainless steel / High-perssure pump / PN40 X1 / DN32,MAT-0035,H2M-a771813e5d633bfe989326b5e66018458cbfa2a9a7d5441338dcc7047f067f76,heldout2,true
+H2M0485,EN,For the call-off: Shaft sal; specification DIN 3760; 40x55x7 mm; made of EPDM,MAT-0108,H2M-922ffa9b532647dd4924b005dc4dde8b78e3ce40f09b8eae7ee280faccca736e,heldout2,false
+H2M0486,EN,Required for overhaul: Bearing steel / Beariing / DIN 625 / 6205-C3,MAT-0087,H2M-96a3e0018f29d8c171ac1cfeddddab0f1d78712f808385dd42454cc846b59aed,heldout2,false
+H2M0487,EN,For the call-off: Electric motor; specification 400 V B14 6-pole; 7.5 kW; made of Aluminium,MAT-0196,H2M-c32bb111975e2ba7f0e6d682651fc1197f6d0cfb85b2a04bf6dbd7d725f6ca08,heldout2,false
+H2M0488,EN,For the call-off: elec motor; specification 230 V B3 2-pole; 7.5 kW; made of Aluminium; check stated dimensions,MAT-0156,H2M-85607a59e928fea6687d8a5666c430de9030b30e0c37d3cff94617ecf9cc4386,heldout2,false
+H2M0489,EN,For the call-off: Water pump; specification PN16 X1; DN50; made of Stainless steel; arrange dispatch with buyer,MAT-0041,H2M-0540f0ec72e616b0269e94f56f3a0882ad44f97c824430ca47fe5c643306f9b9,heldout2,true
+H2M0490,DE,"Pos. laut Bedarfsmeldung: DN100 Absperrschieber (Messing), PN63; Teillieferung möglich",,H2M-208fe561ff3bec596456716bc128019c5f76f10a50f4cc021ca9f60c3ebef294,heldout2,false
+H2M0491,DE,Für den Abruf: O-Ring; Ausführung ISO 3601; 45x3 mm; Werkstoff NBR,MAT-0115,H2M-df46936365f355b2a14270c1c90112101fe8c1105d4e04aeb697c5d1014c8277,heldout2,true
+H2M0492,EN,"Balll valve, material Brass, size DN25, requirement PN10; arrange dispatch with buyer",MAT-0202,H2M-7525c9814a37a63b07091a7de3e87d5fcd88ebe73823977db6d2583e012fd041,heldout2,false
+H2M0493,DE,Gesucht für Instandsetzung: FKM / Wellendichting / DIN 3760 / 90x105x7 mm; Maßangaben beachten,MAT-0128,H2M-380d0b46ec46171231f88140f8ecd28a7c71733d527f25a431bdb4b070b12d66,heldout2,false
+H2M0494,EN,Required for overhaul: Cast iron / Gate valve / PN16 / DN20,MAT-0211,H2M-bb1a5403d61bd3d940d1e452f32e565c2eba7fc90f20455345ae9d3e3113c4ee,heldout2,false
+H2M0495,DE,"Hochdruckpumpe, Material Edelstahl, Abmessung DN65, Vorgabe PN40 S1",MAT-0015,H2M-8b9f85700b0bd9915f94840dc2927280a1e65dfc86f9b254a1706a6088079391,heldout2,false
+H2M0496,EN,"Gate valve, material Cast iron, size DN20, requirement PN16; check stated dimensions",MAT-0211,H2M-e0c1b369f111a34720da7e00bc2b75f112492a19489222e6aa5271771d25f3d0,heldout2,false
+H2M0497,EN,"Requisition item: 85x3 mm O-ring gasket (FKM), ISO 3601; partial shipment acceptable",MAT-0131,H2M-43bf2e57552c6ad554de7ee371f8b78487e303e894c0d482c600732ca4a72c76,heldout2,true
+H2M0498,EN,Required for overhaul: Cast iron / Gat valve / PN40 / DN32; partial shipment acceptable,MAT-0233,H2M-f7020537b1e15b2cb31ca96e3aa7c06df91b8913b127ed8a8a94ff9beeb9e441,heldout2,true
+H2M0499,DE,"Pos. laut Bedarfsmeldung: 6001-2RS Rillen-Kugellager (Wälzlagerstahl), DIN 625",MAT-0051,H2M-4813c48411a2bc782331a5566fb731a49f1c3bdcfdfb23719e2bc92b9df95cfc,heldout2,false
+H2M0500,DE,"Elektromotor, Material Aluminium, Abmessung 1,1 kW, Vorgabe 400 V B5 4-polig",MAT-0171,H2M-6cc91b5873accb1effd99caac1eb0570e87c4f67d6e1cdcd56ba8a03dc842b33,heldout2,false
+H2M0501,EN,"Required for overhaul: Carbon steel / Welded pipe / 3.2 mm wall, L=6000 mm / DN150; partial shipment acceptable",MAT-0279,H2M-fa2af586f7c86394b6ee4890812f4de35953094486a667d3077bf29a93508f82,heldout2,false
+H2M0502,DE,Gesucht für Instandsetzung: Grauguss / Kguelhahn / PN63 / DN32; Maßangaben beachten,,H2M-4f128ff8e1ac0c702b467f0476fb3d85fadf4cb647d613ab4023b6a83cbefb33,heldout2,false
+H2M0503,DE,Gesucht für Instandsetzung: Grauguss / Kugelhahn / PN16 / DN50; Maßangaben beachten,,H2M-e5d838117cf54558c676d00b5829ea0f535cb13e312153b7dc587f5abf4ec0d9,heldout2,false
+H2M0504,EN,For the call-off: Shaft seal; specification DIN 3760; 75x90x7 mm; made of FKM; arrange dispatch with buyer,MAT-0122,H2M-f55be048b1541ce4a8d2080b922ff894b2df2e6af31d873eac8d71a55901337f,heldout2,true
+H2M0505,DE,"Gesucht für Instandsetzung: Aluminium / Elektromotor / 230 V B3 2-polig / 7,5 kW",MAT-0156,H2M-9aacaeac555107c5f5327da87ebe61ce751436ac3879e26bc2eca3d6e6252178,heldout2,false
+H2M0506,EN,"Weldde pipe, material Carbon steel, size DN20, requirement 3.2 mm wall, L=6000 mm; arrange dispatch with buyer",MAT-0271,H2M-fb8e4a35a056fbbb2114dc34e9f33515ca72ee9107b251116593a4084fda1764,heldout2,false
+H2M0507,DE,"Pos. laut Bedarfsmeldung: DN32 Geschweißßtes Rohr (Kohlenstoffstahl), 5,0 mm Wand, L=6000 mm; Maßangaben beachten",MAT-0293,H2M-658d7df3768db0759edbfb432a1ed71946d4bb137c3167691e54609cdf3e9da5,heldout2,false
+H2M0508,DE,"Wasserpumpe, Material Grauguss, Abmessung DN100, Vorgabe PN16 S1; Maßangaben beachten",MAT-0021,H2M-58fb2ae3f9d165032555e302fb616b778aedfad4004e51945e835a82d17bb062,heldout2,false
+H2M0509,DE,Für den Abruf: Wasserpumpe; Ausführung PN16 S1; DN65; Werkstoff Grauguss; Teillieferung möglich,MAT-0013,H2M-05ab279d872ac1b35257021b72487faf7b250844a34d2ab2a6fa8eaee87831cc,heldout2,true
+H2M0510,DE,"O-Ring, Material NBR, Abmessung 90x3 mm, Vorgabe ISO 3601; Maßangaben beachten",MAT-0133,H2M-06d78643097cb12462de7132db473b131c023134759d6d9a6f4645238850c58d,heldout2,true
+H2M0511,EN,Required for overhaul: Stainless steel / High-perssure pump / PN40 X1 / DN50; partial shipment acceptable,MAT-0043,H2M-ff934993ed856e3ff83b16447f7a5db8c5ab0052e0773ece5a6153c90bd94863,heldout2,false
+H2M0512,DE,Für den Abruf: Wellendichtring; Ausführung DIN 3760; 65x80x7 mm; Werkstoff NBR; Teillieferung möglich,MAT-0118,H2M-bd39eb85410dc43fa9396e0c7107b650dac21f281bfd2e020c4e8be7e6295df7,heldout2,true
+H2M0513,EN,"For the call-off: Welded pipe; specification 5.0 mm wall, L=6000 mm; DN150; made of Carbon steel; partial shipment acceptable",MAT-0299,H2M-340efb7ed6d24dc6dde875148364303f75bc79faad3f323eae080978b16af79e,heldout2,true
+H2M0514,DE,"Pos. laut Bedarfsmeldung: DN150 Geschweisstes Rohr (Kohlenstoffstahl), 3,2 mm Wand, L=6000 mm; Teillieferung möglich",MAT-0279,H2M-dea82f293bd19fbd9ced108234d67d810ef108800ae1a93fccb77b01f260d17d,heldout2,false
+H2M0515,DE,Gesucht für Instandsetzung: Grauguss / Prozesspumpe / PN16 S1 / DN80; Maßangaben beachten,MAT-0016,H2M-b8cc3f8c7fe0e9d57a07b89d9c1e552115cf55c928540bad2a882df946fd6566,heldout2,true
+H2M0516,DE,"Pos. laut Bedarfsmeldung: DN40 Geschweißtes Rohr (Edelstahl), 2,0 mm Wand, L=6000 mm; Maßangaben beachten",,H2M-51c291f2080cbf819922efcfefd67b48ab42588b865917f52421a0c128472529,heldout2,false
+H2M0517,DE,Gesucht für Instandsetzung: EPDM / O-Ring / ISO 3601 / 100x115x7 mm,,H2M-45fdd4430abf92692cd4e8cd1ba99b4d9362c1102cd3570a5d44cffa1e45df25,heldout2,false
+H2M0518,EN,Required for overhaul: Cast iron / Gate valve / PN16 / DN20; arrange dispatch with buyer,MAT-0211,H2M-281b73746a91696f4a786a2cdea60777f007a667b34e92f7ec157b989ac01514,heldout2,false
+H2M0519,DE,Für den Abruf: Kugelhahn; Ausführung PN10; DN100; Werkstoff Messing; Teillieferung möglich,MAT-0208,H2M-7fe83d9977879fe949230247549ad29a8843bcb3f86565fbf4ce3af34b23a315,heldout2,true
+H2M0520,DE,"Pos. laut Bedarfsmeldung: DN150 Nahtloses Rohr (Kohlenstoffstahl), 2,6 mm Wand, L=6000 mm; Maßangaben beachten",,H2M-52886bc4e508c034db76f17a03a24812f09d069e6c747876303b48549e1fd5e1,heldout2,false
+H2M0521,DE,"Pos. laut Bedarfsmeldung: 6207-2RS Rillenkugellager (Wälzlagerstahl), DIN 625; Teillieferung möglich",MAT-0064,H2M-56ea8ebaa4f4a9b0301601e3585bf344d3961f99df1cc88940a6589cff1f253c,heldout2,true
+H2M0522,DE,"Wellendichtring, Material NBR, Abmessung 35x50x7 mm, Vorgabe DIN 3760; Maßangaben beachten",MAT-0106,H2M-8c9e911a5e148e2d5525ea822cb4591b70831c77c828aa93cde6b492654fb718,heldout2,true
+H2M0523,EN,For the call-off: Ball valve; specification PN63; DN65; made of Brass,MAT-0246,H2M-229e4addeadeef22efb66f3e544e527dbe59680e7eec36f229b8723226a72727,heldout2,false
+H2M0524,EN,"Requisition item: 3 kW Electrci motor (Aluminium), 400 V B5 4-pole; partial shipment acceptable",MAT-0173,H2M-05f6f1e1696d2cf15308adad33722151c2a9d9505c1b77909cbec2282261211a,heldout2,true
+H2M0525,DE,"Pos. laut Bedarfsmeldung: 6002-C3 Rillen-Kugellager (Wälzlagerstahl), DIN 625; Teillieferung möglich",MAT-0077,H2M-05031d4befe6f489ec3ff4716bb5fb83127fdc74f6ad8f1d1995d54532593db1,heldout2,false
+H2M0526,DE,"Pos. laut Bedarfsmeldung: 20x35x7 mm Wellendichtring (NBR), DIN 3760; Versand nach Rücksprache",MAT-0100,H2M-384c955880e2f3d49e07edf68009d30e9a2c55d9a1d8577f1523405551f7749e,heldout2,true
+H2M0527,DE,"Pos. laut Bedarfsmeldung: DN32 Geschweisstes Rohr (Kohlenstoffstahl), 4,0 mm Wand, L=6000 mm; Versand nach Rücksprache",MAT-0283,H2M-72f9065a3208d81c8066b1fc39a12c657fb697b7503095253529ccf821db47ad,heldout2,true
+H2M0528,DE,Für den Abruf: Hochdruckpupe; Ausführung PN40 X1; DN32; Werkstoff Edelstahl; Maßangaben beachten,MAT-0035,H2M-9beb569e6d7a2b5379f67bf7297c7799676fcea45de86073f58abeaf3c6369b1,heldout2,false
+H2M0529,DE,"Pos. laut Bedarfsmeldung: DN25 Nathloses Rohr (Edelstahl), 4,0 mm Wand, L=6000 mm; Versand nach Rücksprache",MAT-0282,H2M-7ac93d88e22fdcb9637374d905ff1a86d3af4b543e134070efd31a854b4fdd69,heldout2,false
+H2M0530,EN,"Requisition item: DN65 Seamless pipe (Stainless steel), 4.0 mm wall, L=6000 mm; partial shipment acceptable",MAT-0286,H2M-f3255614c65877474efff055878e3cabed1a8bf205be15ea186a8437520cc03f,heldout2,false
+H2M0531,EN,"For the call-off: Weldde pipe; specification 5.0 mm wall, L=6000 mm; DN150; made of Carbon steel; check stated dimensions",MAT-0299,H2M-527c599ed98febfe18bd5d07439cd85abf8c238802a8dcbbb74993970bfffbad,heldout2,true
+H2M0532,EN,"Bearing, material Bearing steel, size 6200-2RS, requirement DIN 625; arrange dispatch with buyer",MAT-0057,H2M-4b7b0a0bf9cbdc8a044beb0221daea58b06a0c529c74025e611dac2e5a860f4b,heldout2,false
+H2M0533,EN,"Requisition item: 125x140x7 mm Shaft sal (NBR), DIN 3760; check stated dimensions",MAT-0142,H2M-5ad1a568c6e0c286ab29ea9ce5e3bdc947a617a352b9961084aa6dec8ba0b008,heldout2,false
+H2M0534,EN,Required for overhaul: Bearing steel / Bearing / DIN 625 / 6208-C3; partial shipment acceptable,MAT-0090,H2M-bd77b16b26a32955431910e992002d271a1028139d8b71910c3604d6efbe21a3,heldout2,false
+H2M0535,EN,"Requisition item: 6204-C3 Bearing (Bearing steel), DIN 625",MAT-0086,H2M-8c18578e743ce65e30a02a8689bb66f6b241ec0896d4ded5dc642c048bda1fec,heldout2,true
+H2M0536,DE,Für den Abruf: Industriiepumpe; Ausführung PN16 S1; DN65; Werkstoff Edelstahl; Maßangaben beachten,MAT-0014,H2M-5d188fc5ff5dcf1e0e6fe7df6aff2ea74ec03d0ad3d2b7bc255ccce1dd5393a9,heldout2,false
+H2M0537,DE,Gesucht für Instandsetzung: Aluminium / Elektromotor / 400 V B3 4-polig / 15 kW,MAT-0168,H2M-68bcfd229054b8ffd0d838c129ea915fed321cbcf1741185f23da7f45894cce3,heldout2,false
+H2M0538,EN,Required for overhaul: Aluminium / Electrci motor / 230 V B3 2-pole / 5.5 kW; check stated dimensions,MAT-0155,H2M-1057aac54cb95c636ea8158e9c3351e04d0e02b6f6755fc384131882d57ec505,heldout2,true
+H2M0539,DE,"Für den Abruf: Nahtloses Rohr; Ausführung 2,6 mm Wand, L=6000 mm; DN65; Werkstoff Edelstahl; Versand nach Rücksprache",MAT-0266,H2M-92fb2f6d5c636d5746d9951dafdacd0785f77c14373b7d38674ad5fb4c026521,heldout2,false
+H2M0540,DE,"O-Ring, Material FKM, Abmessung 55x3 mm, Vorgabe ISO 3601; Versand nach Rücksprache",MAT-0119,H2M-d38ed13a468256216ab58f0058736354cb6c717cc68191dcd4db4ad0bb9cddee,heldout2,false
+H2M0541,EN,"Gate valve, material Brass, size DN100, requirement PN40; partial shipment acceptable",,H2M-eb04be66a7044179a9aafabf18a0b167a61d751699fe9c5c38c564680619b092,heldout2,false
+H2M0542,EN,"Requisition item: DN65 Seamless pipe (Stainless steel), 2.6 mm wall, L=6000 mm; check stated dimensions",MAT-0266,H2M-0ed4d4fc5bf1a97be79e425160852e521425ec99b0d0f758ef6ccd69c52c05fd,heldout2,true
+H2M0543,DE,"Gesucht für Instandsetzung: Aluminium / Elektromotor / 400 V B3 4-polig / 2,2 kW; Teillieferung möglich",MAT-0162,H2M-119d361f3aa8e52212bb2dea0169323e34a151ceb59c8b54ea5dc569c1257e0d,heldout2,false
+H2M0544,DE,Für den Abruf: O-Ring; Ausführung ISO 3601; 30x3 mm; Werkstoff NBR; Maßangaben beachten,MAT-0109,H2M-cf9e4886df50c6d95bca58428252f5e0d74dc6058d2936ad4a9a170be400c0d9,heldout2,true
+H2M0545,EN,"Requisition item: 105x120x7 mm Shaft seal (FKM), DIN 3760; partial shipment acceptable",MAT-0134,H2M-b444c0fecf1acd94e2d45a06c58514452eb5ef5de899bc388cd4662f0bd888cd,heldout2,true
+H2M0546,EN,Required for overhaul: EPDM / Shaft sal / DIN 3760 / 130x145x7 mm; partial shipment acceptable,MAT-0144,H2M-65eaa3cf2f14cedadba427f3552c41a40894c98ad4d977fab9a07767517de92a,heldout2,false
+H2M0547,DE,Gesucht für Instandsetzung: FKM / O-iRng / ISO 3601 / 10x3 mm; Maßangaben beachten,MAT-0101,H2M-2b9ef0e6f2d7a5322de9603f6d19f0e9f2c558b2fdd813469f2c69891e0fa917,heldout2,false
+H2M0548,EN,For the call-off: Indutsrial pump; specification PN16 X1; DN80; made of Stainless steel; check stated dimensions,,H2M-02ef4a305d607a2638ff699ed2decf86ead73d9c3c74ea9d2b51f20d7bdde548,heldout2,false
+H2M0549,DE,Für den Abruf: Wellendichtring; Ausführung DIN 3760; 35x50x7 mm; Werkstoff NBR; Teillieferung möglich,MAT-0106,H2M-4c6f1b0bc256be82a56e464af6403f15698d2fb15ed083edc0f3e60529533bf8,heldout2,true
+H2M0550,EN,"Requisition item: 110x3 mm O-ring gasket (EPDM), ISO 3601",MAT-0141,H2M-2e398d975ecddacbf64b09a2e664577b112c0b022a61ebc03e4e426d6bdfc2d6,heldout2,false
+H2M0551,EN,Required for overhaul: Cast iron / Gate valve / PN10 / DN80; check stated dimensions,MAT-0207,H2M-e59e546b04f1f98f47c4f3ccfd8999b3f14d33e335bb215024e780ae3344427d,heldout2,false
+H2M0552,EN,"For the call-off: Seamless pipe; specification 2.6 mm wall, L=6000 mm; DN65; made of Stainless steel; partial shipment acceptable",MAT-0266,H2M-fa1ba3af4d2faf6e9621ee8fbedab8eccf53c2caa507205b611e1750c9ec87ed,heldout2,true
+H2M0553,DE,Gesucht für Instandsetzung: Messing / Kugelhahn / PN25 / DN100,MAT-0228,H2M-ec196355d20a6c6a5a293e5e6796c0cf78a2ce46a6a7b116f8e4726094830227,heldout2,false
+H2M0554,DE,Gesucht für Instandsetzung: FKM / O-Ring / ISO 3601 / 130x3 mm; Versand nach Rücksprache,MAT-0149,H2M-f71f8dee1d4660f6dbbb5eb7380b5e3d31e0f285355268a79b550c9f801feb20,heldout2,false
+H2M0555,DE,Gesucht für Instandsetzung: Grauguss / Absperrschieber / PN10 / DN150; Maßangaben beachten,MAT-0209,H2M-d4e7509d64e5466c80059e31bc3db590f6434ea4c4377bc6ad974e5095fd0724,heldout2,false
+H2M0556,DE,"Geschweisstes Rohr, Material Kohlenstoffstahl, Abmessung DN50, Vorgabe 5,0 mm Wand, L=6000 mm; Teillieferung möglich",MAT-0295,H2M-bd584edadd616b3cfb5c93e0c4dcab5af1606bda2c7a71d01e9c0d6f53cd9c65,heldout2,true
+H2M0557,DE,"Pos. laut Bedarfsmeldung: DN20 Geschweisstes Rohr (Kohlenstoffstahl), 2,6 mm Wand, L=6000 mm; Maßangaben beachten",MAT-0261,H2M-55bee43ffd61c1a111f4bc16bc621fa964a71e3b3d62b5cb0120901b6906b632,heldout2,false
+H2M0558,DE,Gesucht für Instandsetzung: NBR / Wellendichting / DIN 3760 / 140x155x7 mm; Versand nach Rücksprache,MAT-0148,H2M-b0c2d5e3ff9ad653569c234e26d44fd0da004df0da5fc5f28cef025567fc614a,heldout2,true
+H2M0559,EN,"Requisition item: DN15 Seamless pipe (Stainless steel), 4.0 mm wall, L=6000 mm",MAT-0280,H2M-ec135b761cf2d0330cacb9bbdf0884425921cbbf0c45a09239ba62da01d7074a,heldout2,false
+H2M0560,EN,"Requisition item: 95x3 mm Shaft seal (EPDM), DIN 3760; partial shipment acceptable",,H2M-451a126ff0754ad8955a5d8f0d94f2562bb8d55ea7693731232172f74793d7ee,heldout2,false
+H2M0561,DE,"Pos. laut Bedarfsmeldung: 0,75 kW Elektrommotor (Aluminium), 230 V B3 2-polig",MAT-0150,H2M-147dd78c303a0436d8cfb6435a86fe806ee29939c1c62508300592853c0361aa,heldout2,false
+H2M0562,EN,"Requisition item: 6200-C3 Beariing (Bearing steel), DIN 625; partial shipment acceptable",MAT-0082,H2M-9fe2b24b3388ed680c3766bfd1aa65975544630a90b4932b5d49ed9d9e49cbea,heldout2,false
+H2M0563,EN,For the call-off: Industrial pump; specification PN16 X1; DN40; made of Stainless steel; arrange dispatch with buyer,MAT-0038,H2M-1c28a38721cfb1189cff629aad0ba76cb221a7e65bc136c2bd53783b8c069fe6,heldout2,true
+H2M0564,DE,"Wellendichtring, Material EPDM, Abmessung 40x55x7 mm, Vorgabe DIN 3760; Versand nach Rücksprache",MAT-0108,H2M-95f043c10504821602edba3e36d510e066648d0d16ef48e6cd9d0b2871dfa7ce,heldout2,false
+H2M0565,DE,"Pos. laut Bedarfsmeldung: 25x40x7 mm Wellendichtring (EPDM), DIN 3760",MAT-0102,H2M-5cd27bd11ca073644f1740e4c0af114f02b6f5ba5b71d804ffe99ac444b1cf79,heldout2,false
+H2M0566,DE,Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkkugellager / DIN 625 / 6201-C3; Teillieferung möglich,MAT-0083,H2M-793523e7b42ea940d049c8b665225b2f3a6a5fb557a7057c374f98b9e7823f06,heldout2,false
+H2M0567,EN,"Requisition item: 11 kW Electric motor (Aluminium), 230 V B3 2-pole; partial shipment acceptable",MAT-0157,H2M-0f8a03bd53aaa9c2fc44243e619f1671ff48426f189faa4041de3e16a565bd2f,heldout2,false
+H2M0568,EN,"Proces pump, material Cast iron, size DN50, requirement PN16 S1",MAT-0008,H2M-f796605c692c03cc4746d9208eda42f3d9fde175c215eec1bf85c6295ebac655,heldout2,true
+H2M0569,EN,"O-ring gaket, material FKM, size 85x3 mm, requirement ISO 3601; arrange dispatch with buyer",MAT-0131,H2M-657df46e66c7cd71d9aa2a908903066294c611db5532f613e9c2d3cec22f1f10,heldout2,true
+H2M0570,DE,Für den Abruf: Kugelhahn; Ausführung PN10; DN25; Werkstoff Messing; Versand nach Rücksprache,MAT-0202,H2M-8e05bffdcace0985cbdf242e86a465b929b05eaf12a1c93e1b7a13866b05b34d,heldout2,true
+H2M0571,DE,"Nahtloses Rohr, Material Edelstahl, Abmessung DN40, Vorgabe 2,0 mm Wand, L=6000 mm; Teillieferung möglich",MAT-0254,H2M-2fc2824fb33442fd87e4ef2a3ee5a7d07b85ef3838ff354b3afb8812ac251cd3,heldout2,false
+H2M0572,DE,Für den Abruf: Kugelhahn; Ausführung PN25; DN50; Werkstoff Grauguss; Versand nach Rücksprache,,H2M-2dfa1c2f528cf29f360077646b136f282259194de65f2b90d88bcbaba3f660c5,heldout2,false
+H2M0573,DE,Für den Abruf: Prozesspumpe; Ausführung PN16 S1; DN40; Werkstoff Grauguss; Versand nach Rücksprache,MAT-0004,H2M-1bdba28f90bac76cd6e3da093e9687eb34c776b74ae0b7ced8372538c411369c,heldout2,true
+H2M0574,EN,"Requisition item: 6303-2RS Bearing (Bearing steel), DIN 625; check stated dimensions",MAT-0070,H2M-c3ba293f94ef765466aff1cc9d9c05772117001807875fb9da8bfaf213ab023f,heldout2,false
+H2M0575,DE,Für den Abruf: Kugelhahn; Ausführung PN16; DN40; Werkstoff Messing; Versand nach Rücksprache,MAT-0214,H2M-197f21e8e31155825e153131c5a56a7c56dec5cf29ae8134efdc90f866078836,heldout2,true
+H2M0576,EN,Required for overhaul: Cast iron / Proces pump / PN16 S1 / DN100; check stated dimensions,MAT-0020,H2M-ed6ab416438fe72fbce506880dde34d8e37f0ce9ec9cc6027ff87a722f8fe31e,heldout2,true
+H2M0577,EN,"Required for overhaul: Stainless steel / Seamless pipe / 5.0 mm wall, L=6000 mm / DN65; check stated dimensions",MAT-0296,H2M-d3870f538c30e76bb8756a80763800cae7e8cd7516c2560c75821ccca95da8f8,heldout2,true
+H2M0578,EN,"Requisition item: DN100 Ball valve (Brass), PN10; check stated dimensions",MAT-0208,H2M-f308a2776fc5fe6ae20066a64b6144459b3b2af9dbb75ca4d355ed991297c2d4,heldout2,false
+H2M0579,EN,For the call-off: Waer pump; specification PN16 S1; DN32; made of Cast iron; check stated dimensions,MAT-0001,H2M-e9e521040ddf737d6a48f3837fbe95065ed5eaaeacff13c614ac86fb0e29dde6,heldout2,false
+H2M0580,EN,"Water pump, material Stainless steel, size DN65, requirement PN16 X1; check stated dimensions",MAT-0045,H2M-48ad97e2e8c08a4e31fd9f41cf7c96915648c3083099778208e1435b7466ad2f,heldout2,false
+H2M0581,DE,Für den Abruf: Kugelhahn; Ausführung PN16; DN100; Werkstoff Messing; Teillieferung möglich,MAT-0218,H2M-f0cb1ee0ef176be6ae81351b943cecfa44caf8630f514465c36eac3ddf710e72,heldout2,false
+H2M0582,EN,Required for overhaul: FKM / Shaft seal / DIN 3760 / 75x90x7 mm; partial shipment acceptable,MAT-0122,H2M-14653abd6c26fac484fe41aaaaeb86f5672de81b33cca5f7ae8b8789c9da4155,heldout2,true
+H2M0583,EN,For the call-off: Gate valve; specification PN25; DN32; made of Cast iron; arrange dispatch with buyer,MAT-0223,H2M-9019986bcb9307c5b748b5004f4e67b286563f4798b08081a23ef34452e9f7a9,heldout2,false
+H2M0584,DE,"Für den Abruf: Nahtloses Rohr; Ausführung 3,2 mm Wand, L=6000 mm; DN25; Werkstoff Edelstahl; Maßangaben beachten",MAT-0272,H2M-4644b718ecbf2d1f6231e74c9a9fb7cc3a81b65bf849254e88046868edeed6ab,heldout2,false
+H2M0585,EN,"Bearing, material Bearing steel, size 6303-C3, requirement DIN 625; arrange dispatch with buyer",MAT-0095,H2M-6d6a768cdb9c69f87ed1c4c49e337e9d1c21010705e200e464b59aca1768c6bc,heldout2,true
+H2M0586,EN,"Electrci motor, material Aluminium, size 1.1 kW, requirement 400 V B5 4-pole; partial shipment acceptable",MAT-0171,H2M-d1a4fc530eefa2563e78c3c380fb029982b39a9f191b5c210fb0a62401c7077c,heldout2,false
+H2M0587,DE,"Pos. laut Bedarfsmeldung: 6200-2RS Rillenkugellager (Wälzlagerstahl), DIN 625; Maßangaben beachten",MAT-0057,H2M-ff350833bf576435c076304d2b34e54f4947b7e26cd7d2567c4f27921a1e39e7,heldout2,false
+H2M0588,DE,"Pos. laut Bedarfsmeldung: DN80 Nahtloses Rohr (Kohlenstoffstahl), 4,0 mm Wand, L=6000 mm",,H2M-9930292dab67c1ed6c11612965cc0af9aa33c66c8bc4c4eabf9d187355832d5a,heldout2,false
+H2M0589,DE,"Pos. laut Bedarfsmeldung: DN150 Nathloses Rohr (Kohlenstoffstahl), 4,0 mm Wand, L=6000 mm; Teillieferung möglich",,H2M-8f27d06c123cb7e9847c9325b156b4c8e3a5f63c70611ecc7b581dfeccdce62b,heldout2,false
+H2M0590,DE,Für den Abruf: Kugelhahn; Ausführung PN16; DN80; Werkstoff Grauguss; Teillieferung möglich,,H2M-7cf637df8959590c26c5dde2c00e3aa0108b2b96dee12aad36079ef4d7accbf4,heldout2,false
+H2M0591,EN,"Shaft seal, material NBR, size 80x95x7 mm, requirement DIN 3760; arrange dispatch with buyer",MAT-0124,H2M-be1894607bd3bf2756223f7e9919e06a050a15c9662644939da2cf1451aaecad,heldout2,false
+H2M0592,DE,"Pos. laut Bedarfsmeldung: DN80 Geschweißtes Rohr (Kohlenstoffstahl), 5,0 mm Wand, L=6000 mm",MAT-0297,H2M-eb5375095b6867f4abd0ea81358d276138f1bccb48f45dadfc4e9dfcde7ac84a,heldout2,false
+H2M0593,DE,"Wasserpumpe, Material Grauguss, Abmessung DN150, Vorgabe PN16 S1; Maßangaben beachten",MAT-0029,H2M-2c9a6513168622cdd524abd50bbdf84618e74654bdb8819c159c4683c47b7cd2,heldout2,false
+H2M0594,EN,Required for overhaul: NBR / O-ring gasket / ISO 3601 / 15x3 mm; check stated dimensions,MAT-0103,H2M-809ef68b39248744d0e6824059228329172bca87d0c308a38148b44860b141ec,heldout2,false
+H2M0595,EN,"Requisition item: 7.5 kW elec motor (Aluminium), 400 V B3 4-pole",MAT-0166,H2M-0048ec83be8dbb3fcfcb139db443987260bfff15780bf426f2dcb71e2f8338ac,heldout2,false
+H2M0596,DE,"Gesucht für Instandsetzung: Aluminium / Elektromotor / 690 V B3 4-polig / 2,2 kW",MAT-0182,H2M-4277113c9c01316d41cf261fa6d18022adc532231e5b04650dc483dc0a262611,heldout2,false
+H2M0597,DE,Gesucht für Instandsetzung: NBR / O-iRng / ISO 3601 / 105x3 mm; Versand nach Rücksprache,MAT-0139,H2M-a7c401a20ed581435dd10bc88c92800168f7f6d114cbb98d901bd25265584b56,heldout2,true
+H2M0598,DE,"Pos. laut Bedarfsmeldung: DN80 Absperrschieber (Grauguss), PN10",MAT-0207,H2M-ae951b94fbed6ad9f410d2f262e198622431ce8786a8a69d4203f6be13040b34,heldout2,false
+H2M0599,DE,Gesucht für Instandsetzung: Grauguss / Absperrschieber / PN63 / DN80; Versand nach Rücksprache,MAT-0247,H2M-641f3a0edea6bbe1858e532376125519b781778b2f316115a6fca9c1424c5c5b,heldout2,true
+H2M0600,DE,"Gesucht für Instandsetzung: Edelstahl / Nahtloses Rohr / 3,2 mm Wand, L=6000 mm / DN100",MAT-0278,H2M-7fb841e157ced7674d3702f6de58aeac1d7b00c0eff9459f40a667c0bab3046f,heldout2,false

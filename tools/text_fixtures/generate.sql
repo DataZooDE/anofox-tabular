@@ -177,5 +177,9 @@ TO 'test/data/text/materials_cases.csv' (HEADER);
 .read tools/text_fixtures/customers.sql
 
 .read tools/text_fixtures/snapshots.sql
+.read tools/text_fixtures/match_heldout2_macros.sql
+.read tools/text_fixtures/materials_heldout2.sql
+.read tools/text_fixtures/vendors_heldout2.sql
+.read tools/text_fixtures/gleif_heldout2.sql
 .read tools/text_fixtures/roles.sql
 SELECT 'Fixtures generated; run tools/text_fixtures/check.sql' status;
