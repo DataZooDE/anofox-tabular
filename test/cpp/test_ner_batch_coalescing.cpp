@@ -30,7 +30,7 @@ TEST_CASE("NER native threads respect the DuckDB thread budget", "[.][ner][ner-b
         REQUIRE(!connection.Query("SET threads=" + std::to_string(threads))->HasError());
         const auto output = model.RunBatch(ids, std::vector<size_t>(32, 2), 32, false, 9);
         REQUIRE(output.size() == 32 * 32 * 9);
-        REQUIRE(model.ExecutionThreadCount() <= duckdb::anofox::NERInterruptScope::ThreadBudget());
+        REQUIRE(model.ExecutionThreadCount() == 1);
         REQUIRE(model.PeakExecutionThreadCount() <= model.ExecutionThreadCount());
         REQUIRE(model.PeakExecutionThreadCount() >= 1);
         if (threads == 1) REQUIRE(model.ExecutionThreadCount() == 1);

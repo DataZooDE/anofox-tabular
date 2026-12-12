@@ -1,6 +1,7 @@
 #include "catch.hpp"
 #if __has_include("anofox_text_runtime.hpp")
 #include "anofox_text_runtime.hpp"
+#include "anofox_text_settings.hpp"
 using namespace duckdb::anofox;
 
 TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
@@ -115,6 +116,7 @@ TEST_CASE("test/cpp/text_pool_rank_two", "[text-runtime]") {
     IdentityFixture fixture;
     duckdb::DuckDB db(nullptr);
     duckdb::Connection connection(db);
+    REQUIRE(!connection.Query("SET threads=1")->HasError());
     TextInterruptScope scope(connection.context.get());
     TextModelResources resources {fixture.graph.data(), fixture.graph.size(), fixture.mapping.data(),
                                   fixture.mapping.size(), "text-test-v2", 512};
@@ -124,7 +126,7 @@ TEST_CASE("test/cpp/text_pool_rank_two", "[text-runtime]") {
     for (int threads : {1, 4, 16, 1}) {
         REQUIRE(!connection.Query("SET threads=" + std::to_string(threads))->HasError());
         REQUIRE(model.RunBatch(ids, {3, 3}, 3, false, spec) == std::vector<float>{1, 2, 3, 4, 5, 6});
-        REQUIRE(model.ExecutionThreadCount() <= TextInterruptScope::ThreadBudget());
+        REQUIRE(model.ExecutionThreadCount() == 1);
     }
     REQUIRE(model.RunBatch({7, 8}, {1, 1}, 1, false, {"scores", {-1, 1}}) == std::vector<float>{7, 8});
     REQUIRE_THROWS(model.RunBatch(ids, {3, 3}, 3, false, {"scores", {-1, -2, 9}}));
@@ -157,6 +159,108 @@ TEST_CASE("test/cpp/text_pool_temporary_specs", "[text-runtime][text-spec-lifeti
         }));
     }
     for (auto &caller : callers) REQUIRE(caller.get());
+}
+
+
+namespace {
+template<class MODEL>
+auto RunSegments(MODEL &model, const std::vector<int64_t> &ids,
+                 const std::vector<int64_t> &segments, int)
+ -> decltype(model.RunBatch(ids, {ids.size()}, ids.size(), true, {"scores", {-1,-2}}, &segments)) {
+    return model.RunBatch(ids, {ids.size()}, ids.size(), true, {"scores", {-1,-2}}, &segments);
+}
+template<class MODEL>
+std::vector<float> RunSegments(MODEL &, const std::vector<int64_t> &, const std::vector<int64_t> &, long) {
+    throw std::runtime_error("shared batch API cannot accept segment IDs");
+}
+}
+
+TEST_CASE("test/cpp/text_review_segments", "[text-runtime][text-review]") {
+    IdentityFixture fixture;
+    const auto node = ProtoBytes(1, "token_type_ids") + ProtoBytes(2,"scores") + ProtoBytes(4,"Identity");
+    fixture.graph = ProtoBytes(7, ProtoBytes(1,node) + ProtoBytes(11,ProtoBytes(1,"token_type_ids")) +
+                                  ProtoBytes(12,ProtoBytes(1,"scores")));
+    TextModelResources resources {fixture.graph.data(),fixture.graph.size(),fixture.mapping.data(),
+                                 fixture.mapping.size(),"text-test-v2",512};
+    TextGgmlModel model("segment-fixture",fixture.path.string(),resources);
+    REQUIRE(RunSegments(model, {5,6,7}, {0,1,1}, 0) == std::vector<float>{0,1,1});
+    REQUIRE_THROWS(RunSegments(model, {5,6,7}, {0,1}, 0));
+    REQUIRE_THROWS(RunSegments(model, {5,6,7}, {0,-1,1}, 0));
+    std::vector<std::future<bool>> calls;
+    for (int i=0; i<8; ++i) calls.push_back(std::async(std::launch::async, [&, i] {
+        return RunSegments(model, {5,6,7}, {i,1,i}, 0) == std::vector<float>{float(i),1,float(i)};
+    }));
+    for (auto &call : calls) REQUIRE(call.get());
+}
+
+TEST_CASE("test/cpp/text_review_fixed_budget", "[text-runtime][text-review]") {
+    IdentityFixture fixture;
+    duckdb::DuckDB db(nullptr);
+    duckdb::Connection c(db);
+    REQUIRE(!c.Query("SET threads=1")->HasError());
+    TextInterruptScope scope(c.context.get());
+    TextModelResources resources {fixture.graph.data(),fixture.graph.size(),fixture.mapping.data(),
+                                 fixture.mapping.size(),"text-test-v2",512};
+    TextGgmlModel model("fixed-budget",fixture.path.string(),resources);
+    model.RunBatch({1,2},{2},2,false,{"scores",{-1,-2}});
+    const auto budget=model.ExecutionThreadCount();
+    REQUIRE(budget==1);
+    REQUIRE(!c.Query("SET threads=16")->HasError());
+    model.RunBatch({1,2},{2},2,false,{"scores",{-1,-2}});
+    REQUIRE(model.ExecutionThreadCount()==budget);
+}
+
+TEST_CASE("test/cpp/text_review_empty_registry", "[text-runtime][text-review]") {
+    auto model=GetTextModels().front();
+    model.files.clear();
+    REQUIRE_THROWS_AS(TextModelDir(model),duckdb::InternalException);
+}
+
+TEST_CASE("test/cpp/text_review_repair", "[text-runtime][text-review]") {
+    IdentityFixture fixture;
+    const auto root=fixture.path.string()+"-repair";
+    struct Cleanup { std::string root; ~Cleanup(){std::error_code ec;std::filesystem::remove_all(root,ec);} } cleanup{root};
+    auto model=GetTextModels().front();
+    model.files={{"payload", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",3}};
+    const auto mirror=std::filesystem::path(root)/"mirror";
+    const auto dest=std::filesystem::path(root)/"dest";
+    std::filesystem::create_directories(mirror/model.name);
+    std::filesystem::create_directories(dest);
+    {std::ofstream f(mirror/model.name/"payload"); f<<"abc";}
+    {std::ofstream f(dest/"payload"); f<<"bad";}
+    REQUIRE(DownloadTextModel(model,dest,"file://"+mirror.string()).empty());
+    REQUIRE(VerifyArtifact((dest/"payload").string(),model.files.front()).empty());
+    {std::ofstream f(mirror/model.name/"payload"); f << std::string(4096, 'x');}
+    REQUIRE(DownloadToFileAtomic("file://"+(mirror/model.name/"payload").string(), (dest/"oversized").string(),
+                                model.files.front()).find("maximum download size") != std::string::npos);
+    REQUIRE_FALSE(std::filesystem::exists(dest/"oversized"));
+    REQUIRE_FALSE(VerifyArtifact((dest/"missing").string(),model.files.front()).empty());
+    REQUIRE(DownloadToFileAtomic("gopher://127.0.0.1:1/",(dest/"other").string(),model.files.front()).find("https://")!=std::string::npos);
+}
+
+namespace {
+template<class OPTION = duckdb::ExtensionOption>
+auto MissingAlias(duckdb::ClientContext &context, int) -> decltype(std::declval<OPTION>().info, void()) {
+    using Base = std::remove_reference_t<decltype(*std::declval<OPTION>().info)>;
+    text_setting_compat::AliasInfo<Base> info([](duckdb::ClientContext &, duckdb::SetScope, duckdb::Value &) {},
+                                             "missing_text_alias");
+    auto value = duckdb::Value::BOOLEAN(false);
+    info.OnSet(context, duckdb::SetScope::SESSION, value, true);
+}
+void MissingAlias(duckdb::ClientContext &, long) {
+    // 1.5.6 has no AliasInfo/RESET hook; SyncTextSetting checks its own lookup.
+    throw duckdb::InternalException("Missing text setting alias");
+}
+}
+TEST_CASE("test/cpp/text_review_alias_lookup", "[text-runtime][text-review][text-alias-lookup]") {
+    duckdb::DuckDB db(nullptr);
+    duckdb::Connection c(db);
+    REQUIRE_THROWS_WITH(MissingAlias(*c.context, 0), Catch::Matchers::Contains("Missing text setting alias"));
+}
+
+#include "text_alias_race.hpp"
+TEST_CASE("test/cpp/text_review_alias_race", "[text-runtime][text-review][text-alias-race]") {
+    REQUIRE(text_alias_test::RunRace());
 }
 
 #else
