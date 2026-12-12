@@ -52,5 +52,58 @@
       "city"
     ],
     "vendor_recall": "any other record with same entity; duplicate-bearing queries only"
+  },
+  "text_embed_gte": {
+    "batch_cosine_min": 0.99999,
+    "default": true,
+    "derivation": "lower endpoint of the two-sided 95% interval of the ggml fp32 validation metric: Wilson for recall, label-stratified percentile bootstrap (10000 draws, seed 20261212) for AUC; unrounded",
+    "evaluation": "one run on the heldout3 split, ggml fp32 with the HF reference alongside; every floor must hold (value >= floor)",
+    "floors": {
+      "gleif.all.auc": 0.6939533832644628,
+      "gleif.other_alias.auc": 0.959090909090909,
+      "gleif.rename.auc": 0.6574847027972027,
+      "materials.DE.recall_at_1": 0.38702904809919947,
+      "materials.DE.recall_at_10": 0.7042871956457765,
+      "materials.DE.recall_at_50": 0.9765538048284949,
+      "materials.DE_to_EN.recall_at_1": 0.09770192670234178,
+      "materials.DE_to_EN.recall_at_10": 0.44233441768578236,
+      "materials.DE_to_EN.recall_at_50": 0.9286524008666414,
+      "materials.EN.recall_at_1": 0.44845888861933086,
+      "materials.EN.recall_at_10": 0.7640500233011956,
+      "materials.EN.recall_at_50": 0.9687283197580606,
+      "materials.EN_to_DE.recall_at_1": 0.1418266331959632,
+      "materials.EN_to_DE.recall_at_10": 0.2737748557646652,
+      "materials.EN_to_DE.recall_at_50": 0.8864866068260312,
+      "materials.all.recall_at_1": 0.4364297915620789,
+      "materials.all.recall_at_10": 0.7522081623705993,
+      "materials.all.recall_at_50": 0.9864183318926756,
+      "materials.cross_language.recall_at_1": 0.13712386717696146,
+      "materials.cross_language.recall_at_10": 0.41695642649729947,
+      "materials.cross_language.recall_at_50": 0.9541818704644727,
+      "vendors.DE.recall_at_1": 0.9377552760143921,
+      "vendors.DE.recall_at_10": 0.967122467834048,
+      "vendors.DE.recall_at_50": 0.967122467834048,
+      "vendors.EN.recall_at_1": 0.7846891972623642,
+      "vendors.EN.recall_at_10": 0.7846891972623642,
+      "vendors.EN.recall_at_50": 0.7846891972623642,
+      "vendors.all.recall_at_1": 0.9504430359191713,
+      "vendors.all.recall_at_10": 0.9738394125777184,
+      "vendors.all.recall_at_50": 0.9738394125777184,
+      "vendors.other.recall_at_1": 0.8063923194655636,
+      "vendors.other.recall_at_10": 0.8063923194655636,
+      "vendors.other.recall_at_50": 0.8063923194655636
+    },
+    "fp32_cosine_min": 0.999,
+    "model": "gte-multilingual-base",
+    "paired_improvement": {
+      "baseline": "multilingual-e5-small ggml fp32 on the same heldout3 queries and catalogue",
+      "metric": "materials.DE_to_EN.recall_at_10",
+      "rule": "gte value strictly greater than the baseline value"
+    },
+    "q8_vocabulary": {
+      "rule": "scored in the same run; may ship only if it passes every floor, the paired improvement, cosine >= 0.999 against HF and a per-cohort recall@10 drop <= 0.005 against fp32"
+    },
+    "revision": "9bbca17d9273fd0d03d5725c7a4b0f6b45142062",
+    "status": "owner-approved floors, frozen by this commit; heldout3 not yet scored"
   }
 }
