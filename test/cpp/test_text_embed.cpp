@@ -356,6 +356,52 @@ TEST_CASE("bench/text/embed_phase2", "[.][embed-phase2-evaluate]") {
 	          << std::endl;
 }
 
+TEST_CASE("bench/text/embed_once_shard", "[.][embed-once-shard]") {
+	auto assets = std::getenv("ANOFOX_TEXT_EMBED_FIXTURES"), input = std::getenv("ANOFOX_TEXT_EMBED_GOLDENS"),
+	     name = std::getenv("ANOFOX_TEXT_EMBED_MODEL"), mode = std::getenv("ANOFOX_TEXT_EMBED_MODE"),
+	     output = std::getenv("ANOFOX_TEXT_EMBED_OUTPUT");
+	REQUIRE(assets); REQUIRE(input); REQUIRE(name); REQUIRE(mode); REQUIRE(output);
+	REQUIRE_FALSE(std::filesystem::exists(output));
+	embed_test::Document document(input);
+	auto records = document.root()["records"];
+	duckdb::DuckDB db(nullptr);
+	duckdb::Connection connection(db);
+	REQUIRE(!connection.Query("SET threads=4")->HasError());
+	duckdb::anofox::TextInterruptScope scope(connection.context.get());
+	Embedder embed(assets, name, mode);
+	std::vector<std::optional<Vector>> vectors(records.size());
+	for (auto kind : {Kind::Query, Kind::Passage}) {
+		std::vector<std::optional<std::string>> texts;
+		std::vector<size_t> indices;
+		for (size_t r = 0; r < records.size(); ++r) {
+			if (ParseKind(records[r]["kind"].str()) == kind) {
+				texts.push_back(records[r]["text"].str());
+				indices.push_back(r);
+			}
+		}
+		auto values = embed.Embed(texts, kind);
+		for (size_t i = 0; i < indices.size(); ++i) vectors[indices[i]] = std::move(values[i]);
+	}
+	std::ofstream out(output);
+	REQUIRE(out.good());
+	out.precision(12);
+	out << "{\"records\":[";
+	for (size_t r = 0; r < records.size(); ++r) {
+		REQUIRE(vectors[r]);
+		if (r) out << ",";
+		out << "{\"record_id\":" << embed_test::Quote(records[r]["record_id"].str()) << ",\"normalized\":";
+		embed_test::WriteVector(out, *vectors[r]);
+		auto ids = Tokenize(embed.Tokenizer(), records[r]["text"].str(), ParseKind(records[r]["kind"].str()),
+		                    true, embed.Spec().vocabulary_rows, nullptr, embed.Spec().uses_prefix).value();
+		out << ",\"ids\":[";
+		for (size_t i = 0; i < ids.size(); ++i) { if (i) out << ","; out << ids[i]; }
+		out << "]}";
+	}
+	out << "]}\n";
+	out.close();
+	REQUIRE(out.good());
+}
+
 TEST_CASE("bench/text/embed_buckets", "[.][embed-phase2-benchmark]") {
 	auto assets = std::getenv("ANOFOX_TEXT_EMBED_FIXTURES"), name = std::getenv("ANOFOX_TEXT_EMBED_MODEL"),
 	     requested = std::getenv("ANOFOX_TEXT_EMBED_THREADS"),

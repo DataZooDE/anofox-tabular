@@ -39,3 +39,10 @@ statement error
 SELECT * FROM anofox_tab_text_download_model(NULL);
 ----
 text_download_model: model cannot be NULL
+
+# NER and embeddings each have an active selection, independently.
+query II
+SELECT count(*) FILTER (WHERE task = 'ner'), count(*) FILTER (WHERE task = 'embed')
+FROM text_model_status() WHERE active;
+----
+1	1
