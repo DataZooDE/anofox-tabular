@@ -1,11 +1,56 @@
 # Text fixture review samples and checks
 
-Current corpus: 23 payload files. Existing fixtures retain seed **20261211**;
-heldout2 uses **20261219**. Review samples use **20261212** for existing data
-and **20261220** for heldout2. Each payload has 20 complete samples (all rows for
+Current corpus: 30 payload files. Original fixtures retain seed **20261211**;
+notes heldout2 uses **20261219**, matching heldout2 uses **20261221**. Review
+samples use **20261212** for original data, **20261220** for heldout2 notes and
+**20261222** for heldout2 matching. Each payload has 20 complete samples (all rows for
 smaller sidecars); the existing long-note sample is retained as well.
 
-## Fresh heldout2 validation
+## Fresh matching heldout2 validation
+
+- 600 material requests: 310 DE / 290 EN; 540 matched, 60 no-match;
+  162 cross-language rows (91 DE / 71 EN), preserving the full original
+  language/match/cross-language contingency table. There are 593 distinct
+  descriptions; repeated descriptions carry identical gold.
+- The same frozen catalogue is used, with 253 resampled target keys. All 300
+  keys were already queried before: **matched target entities are not new**.
+  New material entity IDs identify requests, not previously unseen products.
+  All normalized query surfaces and 60 missing tuples are disjoint from both
+  earlier splits; no fresh-target generalization claim is made.
+- 517 vendor records / 400 entities, with 60 duplicate groups (15%) and 117
+  extra observations. Six entities form two hard-negative groups. Company-name
+  surfaces and entity IDs are disjoint from both earlier splits; checks include
+  NFC, transliteration, case and punctuation. Generic trade/legal-form words,
+  street and city vocabulary remain shared.
+- 1,000 new GLEIF corporate entities; 248 pairs: **95 renames, 29 aliases,
+  124 negatives**. Both endpoints and all normalized source legal/other names
+  are absent from the prior source. Negative endpoints cannot share any source
+  name surface. Different LEIs label distinct legal entities, not unrelated
+  corporate groups. Each source positive has one sampled negative.
+- GLEIF retrieval: **2026-12-12**, golden copy **00:00 UTC**, DE query sorted
+  by LEI, 200 records/page, pages 11–25. The 3,000 downloaded records share one
+  golden-copy timestamp. After corporate and prior-entity/name exclusions, the
+  first 1,000 eligible LEIs are frozen under CC0. Projected source SHA-256:
+  `8ddf88b584fab0f680f75b6ed8cac665034c01fa212fca2f065540839fec65a8`.
+  Full URLs, retrieval date, selection and hash are in the new provenance JSON.
+- `pair_kind` distinguishes alias/rename/negative; `token_overlap` is set
+  Jaccard over NFC/lowercased Unicode alphanumeric tokens, retaining legal-form
+  words. Both are label-only audit columns. Observed overlap ranges are
+  0.20–0.80 for aliases, 0.00–0.75 for renames, 0.00–0.60 for negatives.
+  These are source-text statistics, not predictions or model scores.
+- `check.sql` passes, including all earlier assertions plus new source,
+  disjointness, schema-role, tuple, quota, alias/rename, token-overlap and
+  shortcut assertions. Material/GLEIF ID thresholds and modulo rules,
+  material marker/unigram rules and vendor phone-only rules are guarded.
+- Two complete offline regenerations have identical SHA-256 for all 30
+  payloads. All 22 earlier data payloads, including catalogue and notes,
+  are unchanged. Only the shared `columns.csv` is extended (172 → 221 rows).
+  Both payload/source manifests verify. All files remain below 2 MB.
+- No embedding or matching model was run or read, and `bench/text` was not
+  accessed. Review samples below are independent hash samples, not selected
+  by model behavior. Keep the new splits reserved for one final gate.
+
+## Notes heldout2 validation (PR #158)
 
 - 220 notes: 122 EN, 98 DE; 20 long, 20 empty-gold; 3,300 byte spans.
 - Fresh entities, template IDs, actual wording and city/postcode/street/product/
@@ -33,26 +78,32 @@ smaller sidecars); the existing long-note sample is retained as well.
 ## Current reproducible summary
 
 ### Split counts (rows; entity-level hashing is 50/50, not exact row quotas)
-|       fixture        |   split    | rows |          language_counts           |
-|----------------------|------------|-----:|------------------------------------|
-| customers_heldout    | heldout    | 80   | CS=8, DE=54, EN=12, IT=3, PL=3     |
-| customers_heldout_b  | heldout    | 60   | CS=4, DE=37, EN=10, IT=6, PL=3     |
-| customers_heldout_c  | heldout    | 60   | CS=4, DE=38, EN=8, IT=4, PL=6      |
-| customers_mixed      | heldout    | 75   | CS=7, DE=49, EN=11, IT=5, PL=3     |
-| customers_mixed      | validation | 75   | CS=4, DE=56, EN=9, IT=4, PL=2      |
-| febrl1               | heldout    | 512  | EN=512                             |
-| febrl1               | validation | 488  | EN=488                             |
-| gleif_de_pairs       | heldout    | 138  | und=138                            |
-| gleif_de_pairs       | validation | 176  | und=176                            |
-| gleif_de_sample      | heldout    | 496  | und=496                            |
-| gleif_de_sample      | validation | 504  | und=504                            |
-| materials_messy      | heldout    | 291  | DE=134, EN=157                     |
-| materials_messy      | validation | 309  | DE=176, EN=133                     |
-| order_notes          | heldout    | 230  | DE=108, EN=122                     |
-| order_notes          | validation | 210  | DE=100, EN=110                     |
-| order_notes_heldout2 | heldout2   | 220  | DE=98, EN=122                      |
-| vendors              | heldout    | 413  | CS=40, DE=267, EN=59, IT=26, PL=21 |
-| vendors              | validation | 400  | CS=24, DE=290, EN=51, IT=23, PL=12 |
+
+|         fixture          |   split    | rows |          language_counts           |
+|--------------------------|------------|-----:|------------------------------------|
+| customers_heldout        | heldout    | 80   | CS=8, DE=54, EN=12, IT=3, PL=3     |
+| customers_heldout_b      | heldout    | 60   | CS=4, DE=37, EN=10, IT=6, PL=3     |
+| customers_heldout_c      | heldout    | 60   | CS=4, DE=38, EN=8, IT=4, PL=6      |
+| customers_mixed          | heldout    | 75   | CS=7, DE=49, EN=11, IT=5, PL=3     |
+| customers_mixed          | validation | 75   | CS=4, DE=56, EN=9, IT=4, PL=2      |
+| febrl1                   | heldout    | 512  | EN=512                             |
+| febrl1                   | validation | 488  | EN=488                             |
+| gleif_de_pairs           | heldout    | 138  | und=138                            |
+| gleif_de_pairs           | validation | 176  | und=176                            |
+| gleif_de_pairs_heldout2  | heldout2   | 248  | und=248                            |
+| gleif_de_sample          | heldout    | 496  | und=496                            |
+| gleif_de_sample          | validation | 504  | und=504                            |
+| gleif_de_sample_heldout2 | heldout2   | 1000 | und=1000                           |
+| materials_messy          | heldout    | 291  | DE=134, EN=157                     |
+| materials_messy          | validation | 309  | DE=176, EN=133                     |
+| materials_messy_heldout2 | heldout2   | 600  | DE=310, EN=290                     |
+| order_notes              | heldout    | 230  | DE=108, EN=122                     |
+| order_notes              | validation | 210  | DE=100, EN=110                     |
+| order_notes_heldout2     | heldout2   | 220  | DE=98, EN=122                      |
+| vendors                  | heldout    | 413  | CS=40, DE=267, EN=59, IT=26, PL=21 |
+| vendors                  | validation | 400  | CS=24, DE=290, EN=51, IT=23, PL=12 |
+| vendors_heldout2         | heldout2   | 517  | CS=27, DE=360, EN=63, IT=42, PL=25 |
+
 ### Long-note boundary coverage
 | is_long | notes | min_tokens | max_tokens | crossing_spans | notes_with_crossings |
 |---------|------:|-----------:|-----------:|---------------:|---------------------:|
@@ -66,31 +117,40 @@ smaller sidecars); the existing long-note sample is retained as well.
 | validation | DE       | 50                  |
 | validation | EN       | 30                  |
 ### Fixture byte sizes (all payloads including role/truth sidecars)
-|                file                |  size  |
-|------------------------------------|-------:|
-| columns.csv                        | 6355   |
-| customers_heldout.csv              | 20137  |
-| customers_heldout_b.csv            | 17125  |
-| customers_heldout_b_truth.csv      | 294    |
-| customers_heldout_c.csv            | 16558  |
-| customers_heldout_c_truth.csv      | 282    |
-| customers_heldout_truth.csv        | 259    |
-| customers_mixed.csv                | 48362  |
-| customers_mixed_truth.csv          | 281    |
-| febrl1.csv                         | 95098  |
-| febrl1_truth.csv                   | 9800   |
-| gleif_de_pairs.csv                 | 45220  |
-| gleif_de_sample.csv                | 95839  |
-| materials_cases.csv                | 33477  |
-| materials_catalogue.csv            | 23213  |
-| materials_messy.csv                | 64472  |
-| order_notes.jsonl                  | 813693 |
-| order_notes_heldout2.jsonl         | 444785 |
-| order_notes_heldout2_windows.jsonl | 51439  |
-| order_notes_windows.jsonl          | 74406  |
-| vendors.csv                        | 138667 |
-| vendors_hard_negatives.csv         | 658    |
-| vendors_truth.csv                  | 9776   |
+
+|                file                 |  size  |
+|-------------------------------------|-------:|
+| columns.csv                         | 8434   |
+| customers_heldout.csv               | 20137  |
+| customers_heldout_b.csv             | 17125  |
+| customers_heldout_b_truth.csv       | 294    |
+| customers_heldout_c.csv             | 16558  |
+| customers_heldout_c_truth.csv       | 282    |
+| customers_heldout_truth.csv         | 259    |
+| customers_mixed.csv                 | 48362  |
+| customers_mixed_truth.csv           | 281    |
+| febrl1.csv                          | 95098  |
+| febrl1_truth.csv                    | 9800   |
+| gleif_de_pairs.csv                  | 45220  |
+| gleif_de_pairs_heldout2.csv         | 39683  |
+| gleif_de_sample.csv                 | 95839  |
+| gleif_de_sample_heldout2.csv        | 92211  |
+| materials_cases.csv                 | 33477  |
+| materials_cases_heldout2.csv        | 34900  |
+| materials_catalogue.csv             | 23213  |
+| materials_messy.csv                 | 64472  |
+| materials_messy_heldout2.csv        | 119034 |
+| order_notes.jsonl                   | 813693 |
+| order_notes_heldout2.jsonl          | 444785 |
+| order_notes_heldout2_windows.jsonl  | 51439  |
+| order_notes_windows.jsonl           | 74406  |
+| vendors.csv                         | 138667 |
+| vendors_hard_negatives.csv          | 658    |
+| vendors_heldout2.csv                | 90436  |
+| vendors_heldout2_hard_negatives.csv | 716    |
+| vendors_heldout2_truth.csv          | 39829  |
+| vendors_truth.csv                   | 9776   |
+
 ### Diagnostic shortcut baselines (not model scores)
 |          baseline           |   split    |     cohort     |  tp  |  fp  |  fn  |      precision      |       recall        |         f1          |
 |-----------------------------|------------|----------------|-----:|-----:|-----:|--------------------:|--------------------:|--------------------:|
@@ -125,9 +185,11 @@ smaller sidecars); the existing long-note sample is retained as well.
 | street        | 211   | 211    |
 | unit          | 541   | 541    |
 ### SQL assertion call count (derived from source)
+
 | assertion_calls |
 |----------------:|
-| 144             |
+| 196             |
+
 ### Heldout2 reference windows (tokenizer only, no model inference)
 | is_long | notes | min_tokens | max_tokens | crossing_spans | notes_with_crossings |
 |---------|------:|-----------:|-----------:|---------------:|---------------------:|
@@ -146,6 +208,9 @@ smaller sidecars); the existing long-note sample is retained as well.
 
 ```csv
 file,column,role
+vendors_heldout2.csv,vat,input
+vendors_heldout2.csv,street,input
+gleif_de_sample_heldout2.csv,lei,input
 materials_catalogue.csv,canonical_de,input
 customers_heldout.csv,entity_id,label
 order_notes_heldout2.jsonl,unicode_form,metadata
@@ -160,12 +225,9 @@ customers_heldout_b_truth.csv,column_name,label
 vendors.csv,record_id,metadata
 order_notes_heldout2.jsonl,text,input
 gleif_de_pairs.csv,split,metadata
+materials_messy_heldout2.csv,split,metadata
+vendors_heldout2.csv,email,input
 customers_heldout_c.csv,attr_03,input
-materials_cases.csv,product_en,label
-customers_heldout_c.csv,split,metadata
-customers_mixed.csv,col_c,input
-febrl1_truth.csv,entity_id,label
-customers_heldout.csv,col_j,input
 ```
 
 ### customers_heldout.csv (20 rows, or all if smaller)
@@ -737,4 +799,177 @@ H2N0207,H2E-701e997e505d2ffc0bd3d0fd1f403dd41e18d2a98932db09f8ffd9de87ace0db,hel
 H2N0001,H2E-0b4ad7adb5b28fbea2074897b01bb1668b5a720de4703efa7641ff3f522da75e,heldout2,EN,true,1660,0,[]
 H2N0080,H2E-fd5a6e0d121816e101cfa37ac683bee34a916ee3d0c9a4576f8cd0320f228fe0,heldout2,DE,false,63,0,[]
 H2N0198,H2E-8e46947e66871bc8b25b2240f6f093e6639e3906d186cf604f85454abd2589f4,heldout2,DE,false,11,0,[]
+```
+
+## Fresh heldout2 matching review samples
+
+Independent review seed **20261222**; complete rows; all six hard-negative
+rows are shown. The same selections are reproducible with `examples.sql`.
+
+### materials_messy_heldout2.csv (20 rows, or all if smaller)
+
+```csv
+record_id,language,description,material_no,entity_id,split,cross_language
+H2M0027,DE,"Gesucht für Instandsetzung: EPDM / O-iRng / ISO 3601 / 50x3 mm; Teillieferung möglich",MAT-0117,H2M-9af410b1288c67aa997ec12439aa02d19c831e1fbd2db369ea4c41025cfc0154,heldout2,false
+H2M0584,DE,"Für den Abruf: Nahtloses Rohr; Ausführung 3,2 mm Wand, L=6000 mm; DN25; Werkstoff Edelstahl; Maßangaben beachten",MAT-0272,H2M-4644b718ecbf2d1f6231e74c9a9fb7cc3a81b65bf849254e88046868edeed6ab,heldout2,false
+H2M0534,EN,Required for overhaul: Bearing steel / Bearing / DIN 625 / 6208-C3; partial shipment acceptable,MAT-0090,H2M-bd77b16b26a32955431910e992002d271a1028139d8b71910c3604d6efbe21a3,heldout2,false
+H2M0575,DE,"Für den Abruf: Kugelhahn; Ausführung PN16; DN40; Werkstoff Messing; Versand nach Rücksprache",MAT-0214,H2M-197f21e8e31155825e153131c5a56a7c56dec5cf29ae8134efdc90f866078836,heldout2,true
+H2M0061,DE,"Elektromotor, Material Aluminium, Abmessung 0,75 kW, Vorgabe 400 V B5 4-polig; Versand nach Rücksprache",MAT-0170,H2M-5d62f02d4199a5d00ee72bcbb74c73eab6c26392429ebbbfdb48ea745f8aa6dd,heldout2,false
+H2M0456,EN,"Requisition item: 130x145x7 mm Shaft seal (EPDM), DIN 3760; arrange dispatch with buyer",MAT-0144,H2M-8aebf716347626f1b02900da2f2c4187458d264134ab3af30eb964d69548df3f,heldout2,false
+H2M0545,EN,"Requisition item: 105x120x7 mm Shaft seal (FKM), DIN 3760; partial shipment acceptable",MAT-0134,H2M-b444c0fecf1acd94e2d45a06c58514452eb5ef5de899bc388cd4662f0bd888cd,heldout2,true
+H2M0270,EN,Required for overhaul: Brass / Ball valve / PN10 / DN25,MAT-0202,H2M-34f6eed9d7e75b8321512fa546e17c28a5f56536d3e07dcb544693b02a803ae2,heldout2,false
+H2M0118,DE,"Gesucht für Instandsetzung: Wälzlagerstahl / Rillenkugellager / DIN 625 / 6207-C3; Teillieferung möglich",MAT-0089,H2M-9dca8ab73123859656f8d0411c276546427879e15a5aeeae2c105d3666e5184f,heldout2,false
+H2M0514,DE,"Pos. laut Bedarfsmeldung: DN150 Geschweisstes Rohr (Kohlenstoffstahl), 3,2 mm Wand, L=6000 mm; Teillieferung möglich",MAT-0279,H2M-dea82f293bd19fbd9ced108234d67d810ef108800ae1a93fccb77b01f260d17d,heldout2,false
+H2M0150,EN,"elec motor, material Aluminium, size 5.5 kW, requirement 400 V B14 6-pole; check stated dimensions",MAT-0195,H2M-a3abeaa3874fb7e0595852494803c8bcf6ed764d4df08cb65797c65db3715c50,heldout2,false
+H2M0485,EN,For the call-off: Shaft sal; specification DIN 3760; 40x55x7 mm; made of EPDM,MAT-0108,H2M-922ffa9b532647dd4924b005dc4dde8b78e3ce40f09b8eae7ee280faccca736e,heldout2,false
+H2M0034,EN,For the call-off: Beariing; specification DIN 625; 6001-C3; made of Bearing steel; arrange dispatch with buyer,MAT-0076,H2M-95f4a05f02382cf791f42828273d1b6551a0d9cc34955a53b3b2c195266517eb,heldout2,false
+H2M0558,DE,"Gesucht für Instandsetzung: NBR / Wellendichting / DIN 3760 / 140x155x7 mm; Versand nach Rücksprache",MAT-0148,H2M-b0c2d5e3ff9ad653569c234e26d44fd0da004df0da5fc5f28cef025567fc614a,heldout2,true
+H2M0151,DE,"Für den Abruf: Nahtloses Rohr; Ausführung 3,2 mm Wand, L=6000 mm; DN40; Werkstoff Edelstahl; Teillieferung möglich",MAT-0274,H2M-d2d272ff6bacac3a8070d4340ae16372e147142fe5902f720604cd0863bca036,heldout2,true
+H2M0146,EN,"O-ring gaket, material NBR, size 110x125x7 mm, requirement ISO 3601",,H2M-88d42de8b8b9bf9c71e20c203c190d3acfd9deb8bfe8c19f37073686630b0168,heldout2,false
+H2M0470,DE,"Für den Abruf: Rillen-Kugellager; Ausführung DIN 625; 6003-C3; Werkstoff Wälzlagerstahl",MAT-0078,H2M-d1d63f54856c96bfa10b963b14fdec5a10667f0c1e871e27d53084b6a7c61547,heldout2,false
+H2M0060,EN,Required for overhaul: Stainless steel / Water pump / PN16 X1 / DN65; partial shipment acceptable,MAT-0045,H2M-9e997adf237fb86d36d020134030f4af21641cfdd372d2e3670844c8aaa016bd,heldout2,false
+H2M0286,DE,"Geschweisstes Rohr, Material Kohlenstoffstahl, Abmessung DN80, Vorgabe 4,0 mm Wand, L=6000 mm; Versand nach Rücksprache",MAT-0287,H2M-93a60f3ac4dd1f3586146b013bd3eccd148759a7afec1b13761d1a0592e01ca3,heldout2,false
+H2M0536,DE,"Für den Abruf: Industriiepumpe; Ausführung PN16 S1; DN65; Werkstoff Edelstahl; Maßangaben beachten",MAT-0014,H2M-5d188fc5ff5dcf1e0e6fe7df6aff2ea74ec03d0ad3d2b7bc255ccce1dd5393a9,heldout2,false
+```
+
+### materials_cases_heldout2.csv (20 rows, or all if smaller)
+
+```csv
+record_id,product_en,substance_en,dimension,spec,family
+H2M0284,Welded pipe,Carbon steel,DN150,"3.2 mm wall, L=6000 mm",matched
+H2M0097,Water pump,Cast iron,DN32,PN16 S1,matched
+H2M0119,O-ring gasket,EPDM,80x3 mm,ISO 3601,matched
+H2M0550,O-ring gasket,EPDM,110x3 mm,ISO 3601,matched
+H2M0318,Water pump,Cast iron,DN125,PN16 S1,matched
+H2M0521,Bearing,Bearing steel,6207-2RS,DIN 625,matched
+H2M0327,Water pump,Cast iron,DN65,PN16 S1,matched
+H2M0331,Electric motor,Aluminium,11 kW,400 V B14 6-pole,matched
+H2M0005,Bearing,Bearing steel,6201-C3,DIN 625,matched
+H2M0251,Welded pipe,Carbon steel,DN50,"4.0 mm wall, L=6000 mm",matched
+H2M0025,Bearing,Bearing steel,6302-C3,DIN 625,matched
+H2M0040,Seamless pipe,Stainless steel,DN25,"2.6 mm wall, L=6000 mm",matched
+H2M0555,Gate valve,Cast iron,DN150,PN10,matched
+H2M0083,Bearing,Bearing steel,6005-2RS,DIN 625,matched
+H2M0256,High-pressure pump,Stainless steel,DN40,PN40 S1,matched
+H2M0079,Gate valve,Cast iron,DN20,PN40,matched
+H2M0253,O-ring gasket,NBR,45x3 mm,ISO 3601,matched
+H2M0321,Electric motor,Aluminium,1.1 kW,400 V B14 6-pole,matched
+H2M0190,Seamless pipe,Stainless steel,DN25,"2.0 mm wall, L=6000 mm",matched
+H2M0103,Process pump,Cast iron,DN80,PN16 S1,matched
+```
+
+### vendors_heldout2.csv (20 rows, or all if smaller)
+
+```csv
+record_id,name,legal_form,street,house_no,postal_code,city,country,vat,iban,phone,email,split
+H2V0162,Kabus Kunststofftechnik AG,AG,Aumannallee,46,10115,Berlin,DE,DE873057894,DE98417419287751980905,+49 30 6180387,einkauf@kabus-kunststofftechnik-berlin-30334.example,heldout2
+H2V0388,"Foà Acciai S.r.l.",S.r.l.,Vicolo Aurora,73,35121,Padova,IT,IT64125161006,IT53A7810423176229946037747,+39 049 8118075,acquisti@foa-acciai-padova-30281.example,heldout2
+H2V0045,Seidel Verpackung KG,KG,Nadin-Wieloch-Weg,102,01067,Dresden,DE,DE895273745,DE12449483506369650493,+49 351 7521531,einkauf@seidel-verpackung-dresden-30249.example,heldout2
+H2V0436,Nette Elektromotoren SE,SE,Lidwina-Siering-Gasse,155,89073,Ulm,DE,DE762942151,DE79581252591770828196,+49 731 0427806,einkauf@nette-elektromotoren-ulm-30169.example,heldout2
+H2V0021,Reising Dichtungstechnik GmbH & Co. KG,GmbH & Co. KG,Lindnerstr.,119,72764,Reutlingen,DE,DE633066326,DE95455986374015872947,+49 7121 3116468,einkauf@reising-dichtungstechnik-reutlingen-30094.example,heldout2
+H2V0267,Metz Elektromotoren AG,AG,Cord-Scheel-Allee,75,01067,Dresden,DE,DE274955156,DE73964397683239615014,+49 351 4116851,einkauf@metz-elektromotoren-dresden-30175.example,heldout2
+H2V0079,"Wiek Lagertechnik Gesellschaft mit beschränkter Haftung","Gesellschaft mit beschränkter Haftung",Schmidtallee,95,90402,"Nürnberg",DE,DE674990177,DE15180354422573800978,,einkauf@wiek-lagertechnik-nuernberg-30011.example,heldout2
+H2V0264,"Doležalová Slévárna a.s.",a.s.,"Podléšková",125,301 00,"Plzeň",CZ,CZ76981789,CZ9218082091877184995948,+420 377 315438,nakup@dolezalova-slevarna-plzen-30348.example,heldout2
+H2V0081,Niemeier Lagertechnik GmbH,GmbH,Kruschwitzweg,127,80331,"München",DE,DE175992862,DE22904966895752906877,+49 89 6737708,einkauf@niemeier-lagertechnik-muenchen-30285.example,heldout2
+H2V0003,"Süßebier Dichtungstechnik GmbH",GmbH,Huhnallee,161,20095,Hamburg,DE,DE870153745,DE74029457981757542556,+49 40 8154067,einkauf@suessebier-dichtungstechnik-hamburg-30258.example,heldout2
+H2V0381,Ramos Seals LLC,LLC,Moore Village,26,48226,Detroit,US,29-6252531,,+1 313 3060288,purchasing@ramos-seals-detroit-30050.example,heldout2
+H2V0085,Hofmann Kunststofftechnik GmbH & Co. KG,GmbH & Co. KG,Krebsallee,95,01067,Dresden,DE,DE494735474,DE82841284434149015551,+49 351 9488784,einkauf@hofmann-kunststofftechnik-dresden-30016.example,heldout2
+H2V0117,Tucker Seals Corp.,Corp.,Huynh Cove,94,48226,Detroit,US,12-3270693,,+1 313 3060288,purchasing@tucker-seals-detroit-30199.example,heldout2
+H2V0497,Stumpf Elektromotoren AG,AG,"Judith-Mülichen-Straße",1,50667,"Köln",DE,DE141205227,DE24351572394625440523,+49 221 6306397,einkauf@stumpf-elektromotoren-koeln-30275.example,heldout2
+H2V0301,Hande Normteile AG,AG,"Täscheplatz",166,9000,St. Gallen,CH,CHE-517.287.503 MWST,CH1053403475236640328,+41 71 0863615,einkauf@hande-normteile-st-gallen-30379.example,heldout2
+H2V0376,Henk Zerspanung SE,SE,Kuhlplatz,149,20095,Hamburg,DE,DE679175293,DE14213443181620827400,+49 40 9630942,einkauf@henk-zerspanung-hamburg-30255.example,heldout2
+H2V0146,Ullrich Zerspanung SE,SE,Schomberplatz,5,04109,Leipzig,DE,DE122495965,DE03876278012590934304,+49 341 1625377,einkauf@ullrich-zerspanung-leipzig-30044.example,heldout2
+H2V0429,PISANO CUSCINETTI S.R.L.,S.r.l.,Contrada Romolo,7,10121,Torino,IT,IT35241051008,IT23A0150151126911866881937,+39 011 4336687,acquisti@pisano-cuscinetti-torino-30057.example,heldout2
+H2V0151,"Czenczek Elementy Złączne Sp.j.",Sp.j.,"Wrocławska",141,50-001,"Wrocław",PL,PL4405198490,PL82541680787218194816179601,+48 71 8668546,zakupy@czenczek-elementy-zlaczne-wroclaw-30010.example,heldout2
+H2V0109,"Löffler Präzisionsguss AG",AG,"Riehlstraße",170,89073,Ulm,DE,DE656377233,DE80924066744498853285,+49 731 8689240,einkauf@loeffler-praezisionsguss-ulm-30143.example,heldout2
+```
+
+### vendors_heldout2_truth.csv (20 rows, or all if smaller)
+
+```csv
+record_id,entity_id
+H2V0392,H2V-f950424c2c3171dd499dfa283427c69ce4001b8369b5a66ac587cead35e72b23
+H2V0054,H2V-096d5b2faead7ce0f034613a30a4804c759ada337293f6f9af9521030951b7e4
+H2V0444,H2V-229b6a87959f4b27ed58737a72c49f53b4485065d9d377c83456538b1e807b43
+H2V0271,H2V-58f25d3f0e332be93a21c23828ae2e0106d0f2c05b729ed6803253e96d6a9874
+H2V0031,H2V-50b56ccee2c3e322f763d11653ab6a89789a50f86bed04531fac37675efe78e7
+H2V0065,H2V-68a5e9167cd357bf77331c89958e1666b51e39d208a4c913e760dcb998e608ee
+H2V0185,H2V-d373565f51e5036032b24bcec5bea4341b7d7ac7bcbd6d1d6b5687059527e8a0
+H2V0163,H2V-281d362c97c7f0ea889c36ae20693fab0bf906a64e2cd34bbf88ae150859d6cf
+H2V0050,H2V-321be673859ec130210a380cb69bde124ae14ade80567895ae855d479216b8fd
+H2V0453,H2V-41ffb8aedf22e338cb231c27b320dc609a82a6c66821719217b1dacad9090bfb
+H2V0374,H2V-70050fd58f42b5e39e4e4f0ef11fe763fcfa57a1eb832fa559ccb966e288a64c
+H2V0259,H2V-705cc5d9464a36004ed24ff28babd1805aea74c55aec4e4a8487900546cfd99d
+H2V0413,H2V-00873824e8b71b9b9771f315270fd6cf754ead037755ad0da89cf822eae8b0ab
+H2V0409,H2V-0690a4252d024b1460b1a95d002cc0b6f37983a3cc66e6eae125393298e0e92d
+H2V0283,H2V-f8265fb9f54bd977cda3f9a4ab6a4f909560864041f0409f0ef1b2ddf09d11b5
+H2V0341,H2V-96916536244ddfe07de9d714ef01793998b43c18069bc83864cfaefffd916798
+H2V0218,H2V-c2cb8fbcf9566e9fd19c5f06ea9523c97ec990480b9479c6919978ec27d78f8a
+H2V0123,H2V-baa1d10a4e38a30ec0653c8e2184e7f753dbf2ddb8363b0bd45dfbcf2216cb6d
+H2V0331,H2V-d82c6ff63d298cd4664be6393c22540b8eeb05d3a1eb90fd38cae6dc564581be
+H2V0019,H2V-ddf2b0efd93e06cb006c7e665c732179490fee5ca4df1d1d1b45c95afea6ef82
+```
+
+### vendors_heldout2_hard_negatives.csv (20 rows, or all if smaller)
+
+```csv
+group_id,kind,entity_id,split
+heldout2-near-name,near-name,H2V-891937cb335016e9c7074c3781dcb1364e0c660733a8889bbeae83e6aa759be6,heldout2
+heldout2-near-name,near-name,H2V-939a2fb07090a198f14f04eb2a31d44dc0c9ee28b2b825f5525aa03f2757e1c7,heldout2
+heldout2-same-name-other-city,same-name-other-city,H2V-c7005fcec52bbc1296db064a68243ebf2e7f7d3900690865fa2b1d1abd5a67c8,heldout2
+heldout2-near-name,near-name,H2V-4edd99b2e2a203a18cf24b6a2b134833ef1f74cf1940c0221e4c7e464cd9e3ea,heldout2
+heldout2-near-name,near-name,H2V-acb6af4c0a661cee72d9a0d1c1615f23d9b0f029acca7247b3eb89fed25b85c6,heldout2
+heldout2-same-name-other-city,same-name-other-city,H2V-96916536244ddfe07de9d714ef01793998b43c18069bc83864cfaefffd916798,heldout2
+```
+
+### gleif_de_sample_heldout2.csv (20 rows, or all if smaller)
+
+```csv
+lei,legal_name,legal_address,city,postal_code,split
+254900X1HN16KQ0JAQ15,COPANELLO CAPITAL VV GMBH,Muhlwengert 8/1,Murr,71711,heldout2
+254900U18NTCKG5NL785,"Phronesis UG (haftungsbeschränkt)",Wittelsbacherallee 112,Frankfurt Am Main,60385,heldout2
+254900VOSYSSYDM8D153,UNFAZED CAPITAL GMBH,Alte Strasse 5B,Meinersen,38536,heldout2
+254900JPWMQOH2R8G520,Muskewitz Frei Beteiligungs GmbH,Am Treptower Park 21,Berlin,12435,heldout2
+254900Y94AUIGRQ28A45,Petzke Family Investment GmbH,Prenzlauer Allee 7,Berlin,10405,heldout2
+254900S5345FEIW5QF18,HH2E Werk Lubmin GmbH,Sudring 1,Lubmin,17509,heldout2
+254900W7Y8XA5BFWPX06,"CENTAURUS Vermögensverwaltung GmbH",Goethestrasse 18,Salz,56414,heldout2
+254900FRVLTBRRLR5362,Epublica GmbH,"C/O Heiner Jurgensen, Bogenallee 9",Hamburg,20144,heldout2
+254900UAUQ7V7L6H8O28,Core Technologies GmbH,Dilldorfer Allee 24,Essen,45257,heldout2
+254900J21J1L15C8TW98,"3 V - Venari Vermögensverwaltung GmbH",Winterhuder Weg 29,Hamburg,22085,heldout2
+254900RIYCAK3KYEJT66,Carsten Liekfeldt GmbH,Westerstuck 7,Appen,25482,heldout2
+254900JNC0YN3B1YFA08,Seehof Agrar GmbH,An der Schwentine 30,"Dörnick",24326,heldout2
+254900IQLRXNR2QS2P11,care4us GmbH,Wachsbleicherweg 25,Tornesch,25436,heldout2
+254900USHP7GECSQEQ67,"Gyri Ventures UG (Haftungsbeschränkt)","C/O Gyri Reiersen, Kurfurstenstrasse 11",Munchen,80799,heldout2
+254900HLCZ2K6FRZIA83,BOFA Holding GmbH,Muhlstetten 7,Geislingen,72351,heldout2
+254900KZME7B6BJB7R24,Huber Beteiligungen GmbH,Schulstrasse 16,Graefelfing,82166,heldout2
+254900HC5TNTAW60K430,LEMALE BETEILIGUNGS-GMBH,Guterstrasse 6,Ganderkesee,27777,heldout2
+254900OUFWCQ0308QT11,BESS Bielefeld Bechterdissen GmbH,Grunwalder Weg 32,Oberhaching,82041,heldout2
+254900JDHK97W1QPBM50,MOSA MARKETS GMBH,Furstenrieder Str. 279 A,Munich,81377,heldout2
+254900YINDLTH7PHP495,"Bitract UG (haftungsbeschränkt)",Klingenthaler Strasse 31,Zwota,08267,heldout2
+```
+
+### gleif_de_pairs_heldout2.csv (20 rows, or all if smaller)
+
+```csv
+pair_id,lei,other_lei,legal_name,variant_name,name_type,is_match,is_rename,split,pair_kind,token_overlap
+H2G0176,254900LE837QB2YYV824,254900LE837QB2YYV824,Autonex GmbH,Speedster Bidco GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout2,rename,0.25
+H2G0172,254900KXJ3GQ55MHVI12,254900J21J1L15C8TW98,EK Holding GmbH,"3 V - Venari Vermögensverwaltung GmbH",SAMPLED_NEGATIVE,false,false,heldout2,negative,0.14285714285714285
+H2G0217,254900VOSYSSYDM8D153,254900VOSYSSYDM8D153,UNFAZED CAPITAL GMBH,SHOSHIN CAPITAL MANAGEMENT GMBH,PREVIOUS_LEGAL_NAME,true,true,heldout2,rename,0.4
+H2G0065,254900SD7A5NZPJS4C37,254900SW7MNLVF9OD050,OneSix Holding GmbH,Kandlin Stromerzeuger-Ankauf GmbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.16666666666666666
+H2G0239,254900MCRNE412JH1M66,254900MCRNE412JH1M66,SAI360 GERMANY GMBH,Bwise Germany GMBH,PREVIOUS_LEGAL_NAME,true,true,heldout2,rename,0.5
+H2G0080,254900LUFK6IGWI0DK30,254900UAUQ7V7L6H8O28,""" Top Gebäude - Service Keufen GmbH""",Core Technologies GmbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.14285714285714285
+H2G0247,254900FLSLYPK3GU4N51,254900EKC413UUYUQ595,AVA Information Systems GmbH,FLR Capital GmbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.16666666666666666
+H2G0138,254900LE837QB2YYV824,254900LUFK6IGWI0DK30,Autonex GmbH,""" Top Gebäude - Service Keufen GmbH""",SAMPLED_NEGATIVE,false,false,heldout2,negative,0.16666666666666666
+H2G0033,254900HNV5TJU3WB8N35,254900HNV5TJU3WB8N35,Aescutax Verwaltungs GmbH Steuerberatungsgesellschaft,Aescutax Verwaltungs GmbH,TRADING_OR_OPERATING_NAME,true,false,heldout2,alias,0.75
+H2G0183,254900RYWBT8LRX97258,254900RLPLNADYU06I11,"Florian Salman UG (Haftungsbeschränkt)",Batzoni Verwaltungsgesellschaft mbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.0
+H2G0108,254900GW74FOFOKLG415,254900GW74FOFOKLG415,MARKETVECTOR INDEXES GMBH,MV INDEX SOLUTIONS GMBH,PREVIOUS_LEGAL_NAME,true,true,heldout2,rename,0.16666666666666666
+H2G0049,254900XZ3THBO85P5J10,254900XZ3THBO85P5J10,TOC The Office Company GmbH,"Petersen Beteiligungs UG (haftungsbeschränkt)",PREVIOUS_LEGAL_NAME,true,true,heldout2,rename,0.0
+H2G0106,254900GEZF0IY22US010,254900GEZF0IY22US010,TOLL TOLL TOLL HOLDING GMBH,"Toll Toll Toll Holding UG (Haftungsbeschränkt)",PREVIOUS_LEGAL_NAME,true,true,heldout2,rename,0.4
+H2G0111,254900I18SCR6CIGBF77,254900JUOS4WN1GULX79,OPmobility Industrie Germany GmbH,"Rear Online Services UG (haftungsbeschränkt)",SAMPLED_NEGATIVE,false,false,heldout2,negative,0.0
+H2G0093,254900QBBBSSQ766NZ89,254900FDK2ZXYSIAQ996,Uno Minda Europe GmbH,Reisinger GmbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.2
+H2G0074,254900UJ34P1KC26PT96,254900UJ34P1KC26PT96,Kuhlmann Ventures GmbH,"Kuhlmann Ventures UG (haftungsbeschränkt)",PREVIOUS_LEGAL_NAME,true,true,heldout2,rename,0.4
+H2G0164,254900H4QK3CQ5GCK447,254900SFT1994L5ZEB47,Gutmenschen GmbH,AVMP Holding GmbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.25
+H2G0184,254900LQY394AN7MJF04,254900T9HKMZ6Z3V1Z04,Finanzen.net Group GmbH,MK Enterprises Holding GmbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.14285714285714285
+H2G0076,254900G0R42H4SDE7B45,254900NUOUKOOSDBUE46,CFC BETEILIGUNGSGESELLSCHAFT MBH,MyHammer GmbH,SAMPLED_NEGATIVE,false,false,heldout2,negative,0.0
+H2G0091,254900NTER7GVR75JG63,254900NTER7GVR75JG63,Citadel FlexPower GmbH,fentus 206. GmbH,PREVIOUS_LEGAL_NAME,true,true,heldout2,rename,0.2
 ```
