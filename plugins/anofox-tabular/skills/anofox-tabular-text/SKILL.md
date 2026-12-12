@@ -2,7 +2,7 @@
 name: anofox-tabular-text
 description: >
   Local text-model provisioning for the anofox_tabular DuckDB extension:
-  text_model_status, text_download_model and shared anofox_tab_text settings.
+  text_embed, text_model_status, text_download_model and shared anofox_tab_text settings.
   Use when a user wants to inspect, download or provision local text models,
   configure an offline model mirror, or migrate deprecated NER settings.
 version: 2026.12.10
@@ -32,8 +32,8 @@ identical canonical name with the `anofox_tab_` prefix.
   `https://` or `file://`; overrides still require the registered SHA-256 and sizes.
 - `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
   10000 (zero disables the per-connection, per-task LRU). NER selection defaults to `bert-multi` through
-  `anofox_tab_text_ner_model`. Embed/match/extract selections are initially NULL pending
-  model selection; this runtime does not add their inference functions.
+  `anofox_tab_text_ner_model`. Embedding defaults to `multilingual-e5-small`; optional `multilingual-e5-base`
+  is selected with `anofox_tab_text_embed_model`. Match/extract selections remain NULL.
   For these provisional NULL defaults, DuckDB's `RESET GLOBAL` leaves the option
   unset; use an explicit `SET ... = NULL` to restore a readable NULL until the task
   module supplies its model default.
@@ -67,3 +67,22 @@ five HTTPS-only redirects, a 1.2× registry-size cap and query interruption. Mod
 selection, failures and result caches belong to the caller. Loaded resources are shared
 by model ID/revision. The first loader fixes the executor budget from `threads` and
 physical cores; later callers and thread changes do not resize the loaded pool.
+
+## Embeddings
+
+`text_embed(text VARCHAR, kind VARCHAR := 'passage', model VARCHAR := NULL)` returns
+`FLOAT[384]` for small or `FLOAT[768]` for base. NULL model selects the setting. Model
+and kind must be constant; selection and return type are fixed at bind time. Kind is
+exactly `query` or `passage`; its prefix is always added. NULL text propagates without
+loading; empty text is embedded. Inputs truncate at 512 tokens including prefix and
+special tokens. Results use mask mean pooling and host L2 normalization.
+
+Only fp32 is registered. There is no published E5 mirror yet: provision verified
+artifacts using an explicit file/HTTPS mirror. Buckets are 16/32/64/128/256/512 tokens,
+with at most 32 rows and 1024 padded tokens per submission. Cosine equivalence across
+batch compositions is ≥0.99999, not bitwise identity. Each bound expression retains
+its pool; output vectors are not cached by `anofox_tab_text_cache_size`.
+
+```sql
+SELECT typeof(text_embed(NULL, model := 'multilingual-e5-base')); -- FLOAT[768]
+```

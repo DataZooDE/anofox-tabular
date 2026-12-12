@@ -225,6 +225,24 @@ uv run pytest tests/test_loader.py tests/test_utils.py -v
 - [Building](building.md)
 - [Architecture](architecture.md)
 
+
+## E5 embedding phase 1
+
+Build with `CMAKE_BUILD_PARALLEL_LEVEL=8 GEN=ninja make release` and run
+`build/release/test/unittest '[text-embed]'`. Pure host contracts and a tiny
+synthetic Unigram tokenizer always run. Set `ANOFOX_TEXT_EMBED_FIXTURES` to the
+local E5 artifact directory for fp32/q8-vocabulary ggml parity, actual token IDs,
+canonical-row batch invariance, native padded-batch parity and 1/4-thread identity.
+Without it, model cases issue a WARN skip. Missing/corrupt configured files fail.
+
+The 18 committed HF fp32 goldens in `test/data/text_embed/e5.json` are below 1 MB.
+They cover query/passage prefixes, empty strings, Unicode and truncation at 512.
+The [E5 workflow](../../tools/export_text/e5/README.md) describes source pins,
+deterministic exports, q6_K's 384-column incompatibility and the q8 fallback.
+[Quality gates](../../bench/text/gates.json) use a separate `text_embed` key.
+Validation freezes the gates; an exclusive marker guards the single held-out
+run. Throughput is measured only after correctness/quality, with host load and
+RSS recorded. This phase adds no SQL function, model registry entry or setting.
 Shared text runtime SQL contracts are in `test/sql/anofox_text_*.test`. Run the
 explicit-download test in an empty home with a verified local mirror:
 

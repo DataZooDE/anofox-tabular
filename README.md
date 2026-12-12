@@ -225,6 +225,11 @@ A few things that often trip people up:
 
 ## Network and Privacy
 
+[`text_embed(text, kind := 'passage')`](docs/api/12-text.md#text_embed) returns local,
+L2-normalized E5 embeddings. The default `multilingual-e5-small` returns `FLOAT[384]`;
+select optional `multilingual-e5-base` through `anofox_tab_text_embed_model` for
+`FLOAT[768]`. Artifacts currently require an explicit verified local/HTTPS mirror.
+
 [`text_model_status()` and `text_download_model(model)`](docs/api/12-text.md) inspect and
 explicitly provision local text models, including NER. Status inspection uses no network;
 explicit downloads work with automatic downloads disabled. Text sent to NER stays local.
@@ -362,6 +367,8 @@ Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [building](docs/dev/building.md), [testing](docs/dev/testing.md),
 [architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md) and
 [updating DuckDB](docs/dev/updating-duckdb.md).
+The [E5 embedding export and parity workflow](tools/export_text/e5/README.md) covers
+phase 1 development; it does not add a SQL API.
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Support and Feedback

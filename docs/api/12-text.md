@@ -1,6 +1,6 @@
 # Local text models
 
-The shared runtime provisions and inspects local text models. NER is its first task.
+The shared runtime provisions and inspects local text models. NER and E5 embeddings use the shared executor pool implementation.
 Model downloads use a pinned mirror revision and verify every file's size and SHA-256
 before an atomic rename. Inference uses the ggml CPU backend; input text stays local.
 
@@ -12,7 +12,7 @@ Returns every registered model, including the three existing NER models.
 | Column | Type | Meaning |
 |---|---|---|
 | `model` | `VARCHAR` | Registered model name |
-| `task` | `VARCHAR` | Task, currently `ner` |
+| `task` | `VARCHAR` | Task: `ner` or `embed` |
 | `status` | `VARCHAR` | `ready`, `not_downloaded` or `not_available` |
 | `path` | `VARCHAR` | Primary weights file in the local cache |
 | `size_mb` | `DOUBLE` | Sum of registered artifact bytes divided by 1024², including missing files |
@@ -77,12 +77,13 @@ See [text settings](../reference/configuration.md#text-models). The old NER mode
 auto-download and cache-size names are deprecated aliases with synchronized values.
 `anofox_ner_device` and `anofox_ner_required` remain specific to NER.
 
-Embedding, matching and extraction functions are supplied by their respective task modules;
-this runtime page does not introduce those functions.
+Matching and extraction functions are supplied by their respective task modules.
 
 ## Runtime adapter contract
 
-The process cache shares successfully loaded models by model ID and artifact revision.
+NER’s process cache shares successfully loaded models by model ID and artifact revision.
+An embedding expression retains its model and executor pool across chunks and parallel
+expression copies; separate bound expressions currently own separate pools.
 Each connection selects its own model and keeps its own NER failure state and typed
 result cache. Changing a model selection takes effect on the next statement and can
 reuse an already-loaded model. Settings retain DuckDB SESSION/GLOBAL scope, including
@@ -95,3 +96,53 @@ does not rebuild the pool. Independent model revisions have independent pools.
 The batch API accepts optional segment IDs with the same flattened shape as token IDs;
 IDs are copied before queueing and retained through coalescing. NER supplies zero
 segment IDs; paired-text adapters can supply nonzero second-sequence IDs.
+
+## `text_embed`
+
+Canonical name: `anofox_tab_text_embed`. Signature:
+`text_embed(text VARCHAR, kind VARCHAR := 'passage', model VARCHAR := NULL)`.
+The model argument defaults to `anofox_tab_text_embed_model`, initially
+`multilingual-e5-small`. The optional `multilingual-e5-base` returns 768 dimensions;
+small returns 384. The result is a fixed `FLOAT[384]` or `FLOAT[768]` array selected at
+bind time. Both model and kind must be constant. A prepared statement retains its
+bound selection; changing the setting affects subsequently bound statements.
+
+Kinds are exactly `query` and `passage`. The corresponding E5 prefix is always added,
+even if the input already starts with a prefix. Both models use the Unigram tokenizer,
+right padding, a 512-token limit including prefix and special tokens, attention-mask
+mean pooling, and host L2 normalization. NULL propagates without loading a model;
+empty strings receive an embedding of the prefix. All registered inference weights
+are fp32; q8 is a validation candidate and is not registered for release.
+
+```sql
+SELECT typeof(text_embed(NULL)); -- FLOAT[384], no model download
+SET anofox_tab_text_embed_model = 'multilingual-e5-base';
+SELECT typeof(text_embed(NULL, kind := 'query')); -- FLOAT[768]
+RESET anofox_tab_text_embed_model;
+```
+
+The pinned artifacts have not been published. Provision them through an explicit
+verified `file://` or HTTPS mirror using `text_download_model`; an empty mirror setting
+reports that no published mirror exists. Cached verified models work offline.
+The shared result-cache setting currently applies to NER; embeddings reuse loaded
+resources within the bound expression but do not cache output vectors.
+
+Token lengths are rounded up to buckets **16, 32, 64, 128, 256, 512**. Each submitted
+batch contains at most `min(32, floor(1024 / bucket_width))` rows. Outputs are restored
+to the original order, including NULLs. Different orders, chunk boundaries, thread
+budgets and singleton execution must have cosine similarity at least **0.99999**;
+this is numerical equivalence, not a byte-equality guarantee.
+
+The pool has at most four executors. Each uses one thread for budgets below eight,
+otherwise two; requesting 16 threads currently uses at most eight inference threads.
+It divides the 32-row/1024-token budget among executors, with a minimum of one row
+per executor. Thus concurrent executor inputs are bounded by 2048 padded tokens
+(the four-executor, 512-token case). The caller's hidden-output buffer is at most
+1024 × dimension floats: 1.5 MiB for small, 3 MiB for base. Weights are shared within
+a pool; each executor retains one growable activation arena and at most eight cached
+graph shapes. These are shape bounds, not a fixed total RSS cap: weights, tokenizer,
+intermediate activations and input/output storage also contribute. Separate expressions
+multiply pool memory. Token/layout storage is proportional to the input chunk size.
+
+Small remains the planned top-50 candidate generator for catalogue mapping. This
+change does not introduce `text_map_to_catalogue`.
