@@ -245,8 +245,12 @@ void TextInterruptScope::Check() {
 }
 
 #include "anofox_text_registry.inc"
+#include "anofox_match_registry.inc"
 
-const std::vector<TextModelMetadata> &GetTextModels() { return TEXT_MODELS; }
+const std::vector<TextModelMetadata> &GetTextModels() {
+    static const std::vector<TextModelMetadata> models = [] { auto all=TEXT_MODELS;all.push_back(MATCH_MODEL);return all; }();
+    return models;
+}
 
 const TextModelMetadata *FindTextModel(const std::string &name) {
     for (const auto &model : GetTextModels()) if (model.name == name) return &model;
@@ -323,8 +327,13 @@ std::string DownloadTextModel(const TextModelMetadata &model, const std::filesys
     auto lock = LockInterruptibly(downloadMutex);
     if (directory.empty()) return "Cannot determine model directory (HOME/USERPROFILE not set)";
     ValidateTextModel(model);
-    if (!IsTextModelURL(overrideBase.empty() ? model.base_url : overrideBase)) return "text: model base must use https:// or file:// with an empty host or localhost; UNC paths are not allowed";
-    auto base = ResolveModelBase(model, overrideBase);
+    const auto validateBase = [&]() -> std::string {
+        if (model.base_url.empty() && (overrideBase.empty() || overrideBase == NER_MODEL_FAMILY_BASE_URL))
+            return "No published artifact base for " + model.name + "; set anofox_tab_text_model_base_url to a verified staging base";
+        if (!IsTextModelURL(overrideBase.empty() ? model.base_url : overrideBase))
+            return "text: model base must use https:// or file:// with an empty host or localhost; UNC paths are not allowed";
+        return "";
+    };
     std::error_code ec;
     for (const auto &artifact : model.files) {
         TextInterruptScope::Check();
@@ -332,11 +341,16 @@ std::string DownloadTextModel(const TextModelMetadata &model, const std::filesys
         if (std::filesystem::exists(path, ec)) {
             const auto error = VerifyArtifact(path, artifact);
             if (error.empty()) continue;
+            const auto baseError = validateBase();
+            if (!baseError.empty()) return baseError;
             if (auto context = TextInterruptScope::Context()) RequireTextExternalAccess(*context, "text model repair");
             if (!std::filesystem::remove(path, ec) || ec) return "Cannot remove " + artifact.name + ": " + ec.message();
             AnofoxTrace(AnofoxLogLevel::Warn, "text: " + error + "; repairing " + model.name);
         }
         if (ec) return "Cannot inspect " + artifact.name + ": " + ec.message();
+        const auto baseError = validateBase();
+        if (!baseError.empty()) return baseError;
+        const auto base = ResolveModelBase(model, overrideBase);
         if (auto context = TextInterruptScope::Context()) RequireTextExternalAccess(*context, "text model download");
         std::filesystem::create_directories(std::filesystem::path(path).parent_path(), ec);
         if (ec) return "Cannot create model directory: " + ec.message();
@@ -710,13 +724,14 @@ struct TextGgmlModel::Impl {
         config.threads = 1; // weight owner never executes; siblings own bounded native pools
         config.batch_invariant = true;
         config.cache_entries = 8; // six token buckets plus bounded partial-batch shapes; one arena per executor
-        config.weight_type = ::anofox::ggml_adapter::WeightType::Q8_0;
+        config.weight_type = resources.preserve_float_weights ? ::anofox::ggml_adapter::WeightType::F32
+                                                             : ::anofox::ggml_adapter::WeightType::Q8_0;
         config.gather_weight_type = ::anofox::ggml_adapter::WeightType::F32;
         config.weights = [this](const std::string &name, const std::vector<int64_t> &dims) { return Lookup(name, dims); };
         weightsOwner = std::make_unique<Executor>(graph, config);
         weightsOwner->PreloadWeights();
         AnofoxTrace(AnofoxLogLevel::Info, "text: ggml loaded " + model + " with " + std::to_string(config.threads) +
-                    " weight-owner thread, shared packed q8_0/q6_K weights (" +
+                    " weight-owner thread, shared verified weights (" +
                     std::to_string(weightsOwner->ResidentWeightBytes()) + " bytes)");
         InitializePool(TextInterruptScope::ThreadBudget());
     }

@@ -88,6 +88,8 @@ struct TextModelResources {
     size_t tensor_map_size;
     std::string weights_format;
     size_t max_tokens;
+    // NER retains automatic q8 conversion. fp32 task exports must opt out explicitly.
+    bool preserve_float_weights = false;
 };
 
 // Owns mapped safetensors, parsed immutable graph and Fork-based executor pool.

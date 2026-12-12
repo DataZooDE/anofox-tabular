@@ -1,0 +1,5 @@
+BAAI/bge-reranker-large, revision 55611d7bca2a7133960a6d3b71e083071bbfc312.
+The pinned upstream card declares MIT; it supplies no standalone LICENSE.
+LICENSE is a supplied MIT license text with attribution to the model publisher,
+not a file downloaded from that checkpoint. The original model card is retained.
+Export modifications: dynamic ONNX opset 17 and external safetensors; no training.

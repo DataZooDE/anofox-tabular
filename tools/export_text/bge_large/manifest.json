@@ -1,0 +1,64 @@
+{
+  "content_tokens_per_side": 254,
+  "files": {
+    "LICENSE": {
+      "bytes": 1101,
+      "sha256": "8e318bf1245d801ffe93917d1674a039ae947b206bdba0b73b271190c5ef1f58"
+    },
+    "MODEL_CARD.md": {
+      "bytes": 820,
+      "sha256": "ad0589c189995866ef68d89860f892336616844da7f41edd60b70de76a5bacf6"
+    },
+    "NOTICE": {
+      "bytes": 394,
+      "sha256": "a7a423674b237fea045e8d7799086a562b7232fe3c1562214b6ab78446a11b1c"
+    },
+    "UPSTREAM_MODEL_CARD.md": {
+      "bytes": 34046,
+      "sha256": "21e23fa63b74a594ce5aa91f70c133ad2cd81baa21168362bbbc634c8c183066"
+    },
+    "config.json": {
+      "bytes": 801,
+      "sha256": "25dda0319f57e9de243c32eb7ecefa0768271afac6b5d8a94ba7f779198ab102"
+    },
+    "f32.map.json": {
+      "bytes": 86575,
+      "sha256": "fe2a359594b5cc2bccc6039c85ba5e6539dfd99cb078503f9c7dc7d9b6eeaabb"
+    },
+    "f32.safetensors": {
+      "bytes": 2239662508,
+      "sha256": "bc476dc2eb36754e0bce357db209cc9d261c1ebdf314b7a91c1247157b5f8c21"
+    },
+    "graph.onnx": {
+      "bytes": 480810,
+      "sha256": "19befa82a05d321f9a64ad10d8d8fc1c70b3de96e3a67b4b35c9b075772d890a"
+    },
+    "q8.map.json": {
+      "bytes": 86578,
+      "sha256": "8acb473881e3a34285faedb06ffb4df8b5f13b52eb786da0d3497ae1a3861aca"
+    },
+    "q8.safetensors": {
+      "bytes": 597476788,
+      "sha256": "51d70775ce03850844ede34fc57f86a1ba8be4aad20b0575793e0a45036f50f9"
+    },
+    "source.json": {
+      "bytes": 791,
+      "sha256": "3465fa39d3402705e18e37c3b99d21ab2a9d8f9b7aa831917419a46f4388b296"
+    },
+    "tokenizer.json": {
+      "bytes": 17098107,
+      "sha256": "9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e"
+    }
+  },
+  "format_version": 1,
+  "license": "MIT",
+  "max_tokens": 512,
+  "ort_raw_logit_max_error": 7.927417755126953e-06,
+  "precision": "fp32",
+  "q8_status": "candidate_requires_same_gates",
+  "score": "sigmoid(raw_logit)",
+  "segment_ids": "all zero; type_vocab_size=1",
+  "source_repo": "BAAI/bge-reranker-large",
+  "source_revision": "55611d7bca2a7133960a6d3b71e083071bbfc312",
+  "upstream_activation": "single raw classification logit"
+}

@@ -1,0 +1,14 @@
+{
+  "repository": "BAAI/bge-reranker-large",
+  "revision": "55611d7bca2a7133960a6d3b71e083071bbfc312",
+  "license": "MIT",
+  "files": {
+    "README.md": "21e23fa63b74a594ce5aa91f70c133ad2cd81baa21168362bbbc634c8c183066",
+    "config.json": "25dda0319f57e9de243c32eb7ecefa0768271afac6b5d8a94ba7f779198ab102",
+    "model.safetensors": "c5ae4e262c60ed2fb507ec587358285377ec36ee0a2e6da029f0534272b06d36",
+    "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+    "special_tokens_map.json": "d5469a60db23249c7f8945013d78df30b44b6bf686c6bb4740f4223f77b1b535",
+    "tokenizer.json": "9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e",
+    "tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+  }
+}

@@ -1,3 +1,4 @@
+#include "anofox_text_match_sql.hpp"
 #include "anofox_text_runtime.hpp"
 #define DUCKDB_EXTENSION_MAIN
 
@@ -152,6 +153,8 @@ void LoadInternal(ExtensionLoader &loader) {
 	RegisterVATFunctions(loader);
 	anofox::RegisterNEROptions(loader);
 	anofox::RegisterTextFunctions(loader);
+    anofox::RegisterTextMatchOptions(loader);
+    anofox::RegisterTextMatchFunctions(loader);
 	anofox::RegisterPIIOptions(loader);
 	anofox::RegisterPIIFunctions(loader);
 
