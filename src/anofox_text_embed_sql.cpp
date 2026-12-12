@@ -75,9 +75,33 @@ void SetEmbedModel(ClientContext &, SetScope, Value &value) {
 		throw InvalidInputException(e.what());
 	}
 }
-Value Constant(ClientContext &context, Expression &expression, const std::string &name, bool nullable = false) {
+void CheckOptionType(const Expression &expression, const std::string &name, LogicalTypeId type) {
+	if (duckdb_compat::ReturnType(expression).id() != type && duckdb_compat::ReturnType(expression).id() != LogicalTypeId::SQLNULL)
+		throw BinderException("text_embed: " + name + " must have type " + LogicalType(type).ToString());
+}
+// DuckDB 2.0 casts before binding: validate at type resolution to preserve the
+// declared SQL signature without accepting implicit option coercions.
+struct ResolveTypes {
+	template <class INPUT>
+	static void Call(INPUT &input) {
+		const auto &args = input.GetArguments();
+		CheckOptionType(*args[1], "kind", LogicalTypeId::VARCHAR);
+		CheckOptionType(*args[2], "model", LogicalTypeId::VARCHAR);
+		CheckOptionType(*args[3], "truncate", LogicalTypeId::BOOLEAN);
+	}
+};
+template <class FN>
+auto SetResolveTypes(FN &fn, int) -> decltype(fn.GetSignature(), void()) {
+	fn.SetResolveTypesCallback(&ResolveTypes::Call);
+}
+template <class FN>
+void SetResolveTypes(FN &, long) {
+}
+Value Constant(ClientContext &context, Expression &expression, const std::string &name,
+               LogicalTypeId type, bool nullable = false) {
 	if (!expression.IsFoldable())
 		throw BinderException("text_embed: " + name + " must be constant");
+	CheckOptionType(expression, name, type);
 	auto value = ExpressionExecutor::EvaluateScalar(context, expression);
 	if (!nullable && value.IsNull())
 		throw BinderException("text_embed: " + name + " cannot be NULL");
@@ -95,32 +119,36 @@ unique_ptr<FunctionData> BindImpl(ClientContext &context, FUNCTION &function, ve
 		size_t slot = i;
 		// DuckDB 1.5 binds scalar named arguments by position. Recover their parsed aliases.
 		if (!native_named_args && !args[i]->GetAlias().empty()) {
-			const auto &alias = args[i]->GetAlias();
+			const auto alias = StringUtil::Lower(static_cast<const std::string &>(args[i]->GetAlias()));
 			if (alias == "kind")
 				slot = 1;
 			else if (alias == "model")
 				slot = 2;
 			else if (alias == "truncate")
 				slot = 3;
-			else if (args[i]->IsFoldable())
+			else if (!args[i]->IsFoldable())
+				// 1.5 also puts positional column names in the alias field.
+				throw BinderException("text_embed: optional arguments must be constant (unknown name or column '" +
+				                      alias + "')");
+			else
 				throw BinderException("text_embed: unknown named argument '" + alias + "'");
 		}
 		if (slot >= slots.size() || slots[slot] >= 0)
-			throw BinderException("text_embed: duplicate or misplaced named argument");
+			throw BinderException("text_embed: duplicate or misplaced named argument: " + args[i]->GetAlias());
 		slots[slot] = static_cast<int>(i);
 	}
 	if (slots[2] >= 0) {
-		auto value = Constant(context, *args[slots[2]], "model", true);
+		auto value = Constant(context, *args[slots[2]], "model", LogicalTypeId::VARCHAR, true);
 		if (!value.IsNull())
 			data->model = StringValue::Get(value);
 	}
 	try {
 		const auto &spec = GetModelSpec(data->model);
 		if (slots[1] >= 0)
-			data->kind = ParseKind(StringValue::Get(Constant(context, *args[slots[1]], "kind")));
+			data->kind = ParseKind(StringValue::Get(Constant(context, *args[slots[1]], "kind", LogicalTypeId::VARCHAR)));
 		if (slots[3] >= 0)
 			data->truncate =
-			    BooleanValue::Get(Constant(context, *args[slots[3]], "truncate").DefaultCastAs(LogicalTypeId::BOOLEAN));
+			    BooleanValue::Get(Constant(context, *args[slots[3]], "truncate", LogicalTypeId::BOOLEAN));
 		ReturnType(function, LogicalType::ARRAY(LogicalTypeId::FLOAT, spec.dimension), 0);
 	} catch (const std::invalid_argument &e) {
 		throw BinderException(e.what());
@@ -240,12 +268,19 @@ void RegisterEmbedFunctions(ExtensionLoader &loader) {
 	for (size_t arity = 1; arity <= 4; ++arity) {
 		vector<LogicalType> types(arity, LogicalTypeId::VARCHAR);
 		ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
+		// 1.5 resolves overloads positionally before BindImpl recovers names.
+		// ANY preserves the supplied type until the named slot is validated.
+		if (!HasDefaults(probe, 0)) {
+			for (size_t i = 1; i < arity; ++i)
+				types[i] = LogicalTypeId::ANY;
+		}
 		if (arity == 4 && HasDefaults(probe, 0))
 			types[3] = LogicalTypeId::BOOLEAN;
 		ScalarFunction fn("anofox_tab_text_embed", types, LogicalType::ARRAY(LogicalTypeId::FLOAT, 768), Execute);
 		if (arity < 4 && HasDefaults(fn, 0))
 			continue;
 		SetBind(fn, 0);
+		SetResolveTypes(fn, 0);
 		SetNulls(fn, 0);
 		duckdb_compat::NameArguments(fn, {"text", "kind", "model", "truncate"});
 		if (arity == 4)
