@@ -316,20 +316,23 @@ the models are chosen, and recorded in `bench/text/gates.json` before any held-o
 
 ### Embedding implementation and current quality decision
 
-The currently registered model is `multilingual-e5-small`, returning FLOAT[384].
-Its heldout2 evaluation is final: DE→EN material recall@1 is 0.087912 versus the
+The default is `gte-multilingual-base`, returning FLOAT[768] with CLS pooling, L2
+normalization and no prefixes (`kind` is validated but has no effect). The smaller
+`multilingual-e5-small` remains registered, returning FLOAT[384] with mask mean and prefixes.
+E5-small’s heldout2 evaluation is final: DE→EN material recall@1 is 0.087912 versus the
 frozen 0.12 floor; recall@10 is 0.263736 versus 0.28. HF also fails both. These
 failures are not waived and the floors are not retuned. See the historical
 [heldout2 verdict](../../bench/text/embed-phase2-results.md#heldout2--single-final-evaluation).
-The present default is retained pending a separate model-selection brief; this
-is not a claim that the failed quality gates have passed.
+GTE replaces the default by owner decision. Its validation and proposed confidence-aware
+floors are in [the GTE report](../../bench/text/gte-validation-results.md). Approval and
+a fresh-data gate run are still required before merge. E5 floors remain unchanged.
 
 Token lengths round up to buckets 16, 32, 64, 128, 256, 512. A submission has at
 most `min(32, floor(1024 / bucket_width))` rows. The shared pool has at most four
 executors, with one thread each below a budget of eight, otherwise two. A requested
 budget of 16 currently uses at most eight inference threads. Concurrent executor
 inputs are bounded by 2048 padded tokens; the caller's hidden-output buffer is
-at most 1024 × 384 floats (1.5 MiB). Each executor retains one growable activation
+at most 1024 × 768 floats (3 MiB) for GTE, or 1024 × 384 (1.5 MiB) for e5-small. Each executor retains one growable activation
 arena and up to eight graph shapes; these are shape bounds, not a total RSS cap.
 Input/output storage scales with chunk size. Models, tokenizer and weights are
 shared process-wide by (model, revision, format), with interruptible once-only

@@ -226,7 +226,16 @@ uv run pytest tests/test_loader.py tests/test_utils.py -v
 - [Architecture](architecture.md)
 
 
-## E5 embeddings
+## Text embeddings
+
+GTE multilingual base is the default (`FLOAT[768]`, prefix-free CLS pooling).
+Follow the [GTE workflow](../../tools/export_text/gte/README.md) for two identical
+exports, official-tokenizer parity, goldens across all buckets through 512 tokens,
+and the validation-only metrics/floor proposals. The GTE model harness uses
+`[embed-phase2-evaluate]` with explicit fixture, golden, model and output paths;
+`test/cpp/text_embed_shared_pool_invariance` checks composition, row order and
+thread count. Do not point the E5-specific `[text-embed-parity]` cases at GTE assets.
+Floors require owner approval; never run any held-out fixture during validation.
 
 Build with `CMAKE_BUILD_PARALLEL_LEVEL=8 GEN=ninja make release` and run
 `build/release/test/unittest '[text-embed]'`. Pure host contracts and a tiny
@@ -243,12 +252,14 @@ deterministic exports, q6_K's 384-column incompatibility and the q8 fallback.
 Validation freezes the gates; an exclusive marker guards the single held-out
 run. Throughput is measured only after correctness/quality, with host load and
 RSS recorded only when the host is quiet. The `text_embed` SQL function, registered
-small model and `anofox_tab_text_embed_model` setting use the shared runtime.
+small model and default GTE model use the shared runtime through `anofox_tab_text_embed_model`.
 The heldout2 run is complete and must not be repeated: small fails two DE→EN floors,
 including in HF. Historical evidence is retained in `bench/text/embed-heldout2.json`.
 Run the model SQL suite with `ANOFOX_TEXT_EMBED_MODELS_READY=1` and `--keep-home`
-after local provisioning; it checks UTF-8 boundaries, named arguments and determinism.
-The Python review test checks one process load across expressions/statements.
+after provisioning both models; it checks UTF-8 boundaries, named arguments,
+GTE kind equivalence, bind-time dimensions and determinism.
+The Python review test checks one process load across expressions/statements
+and truncation logging for each model.
 
 Shared text runtime SQL contracts are in `test/sql/anofox_text_*.test`. Run the
 explicit-download test in an empty home with a verified local mirror:

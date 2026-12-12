@@ -1,6 +1,6 @@
 # Local text models
 
-The shared runtime provisions and inspects local text models. NER and E5 embeddings use the shared executor pool implementation.
+The shared runtime provisions and inspects local text models. NER, GTE and E5 embeddings use the shared executor pool implementation.
 Model downloads use a pinned mirror revision and verify every file's size and SHA-256
 before an atomic rename. Inference uses the ggml CPU backend; input text stays local.
 
@@ -102,23 +102,24 @@ segment IDs; paired-text adapters can supply nonzero second-sequence IDs.
 
 Canonical name: `anofox_tab_text_embed`. Signature:
 `text_embed(text VARCHAR, kind VARCHAR := 'passage', model VARCHAR := NULL, truncate BOOLEAN := true)`.
-The model defaults to `anofox_tab_text_embed_model`, currently `multilingual-e5-small`.
-It returns an L2-normalized `FLOAT[384]`. Model, kind and truncate must be constant;
+The model defaults to `anofox_tab_text_embed_model`, currently `gte-multilingual-base`.
+It returns an L2-normalized `FLOAT[768]`; explicitly selecting `multilingual-e5-small` returns `FLOAT[384]`. Model, kind and truncate must be constant;
 the model is fixed at bind time, including in prepared statements. Named arguments
 work on both supported DuckDB versions. NULL text propagates without loading a model;
-empty text embeds its prefix. A NULL model selects the setting; NULL kind or truncate
+empty text produces its model-specific vector. A NULL model selects the setting; NULL kind or truncate
 is an error. Kind is case-insensitive `query` or `passage`.
 
-Use `query` for a search request and `passage` for catalogue/document candidates.
+GTE uses CLS pooling and no prefix: `kind` is validated but has no effect.
+For e5-small, use `query` for a search request and `passage` for catalogue/document candidates.
 For symmetric duplicate or similarity comparisons, use `passage` on both sides,
-consistently. The corresponding prefix is always added, even if already present in
+consistently. For e5-small the corresponding prefix is always added, even if already present in
 text. Unigram tokenization, attention-mask mean pooling and host L2 normalization
-follow E5. Inputs are first byte-bounded at a UTF-8 boundary (64 KiB including prefix),
+follow E5; GTE instead selects the first (CLS) hidden vector before host L2. Inputs are first byte-bounded at a UTF-8 boundary (64 KiB including prefix),
 then limited to 512 tokens including prefix and special tokens. `truncate := false`
 raises an error if either limit would truncate; truncation logs once per chunk at Info.
 
 ```sql
-SELECT typeof(text_embed(NULL, kind := 'query', truncate := false)); -- FLOAT[384]
+SELECT typeof(text_embed(NULL, kind := 'query', truncate := false)); -- FLOAT[768]
 ```
 
 After provisioning the verified local model, rank candidates by cosine, with id as
@@ -139,11 +140,14 @@ LIMIT 10;
 ```
 
 Similarity is a ranking score, not a calibrated probability. Multilingual support
-is not a guarantee of cross-language matching quality: on the frozen heldout2 fixture,
+is not a guarantee of cross-language matching quality. Historically, e5-small failed
+the frozen heldout2 fixture:
 DE→EN material recall@1 was **0.087912 < 0.12** and recall@10 **0.263736 < 0.28**.
 HF fails the same floors. [Full historical verdict](../../bench/text/embed-phase2-results.md#heldout2--single-final-evaluation).
-The default remains available, but these quality gates remain failed; q8 is not
-approved to ship. Only fp32 is registered.
+Those e5-small quality gates remain failed and unchanged. GTE validation and proposed
+floors are recorded in [the GTE report](../../bench/text/gte-validation-results.md);
+floors await owner approval and fresh-data evaluation remains a merge requirement.
+Only fp32 is registered for either model; q8 is an unregistered experiment.
 
 Length-bucketed batches preserve exact independence from row order and thread count
 for a fixed composition. Across batch compositions, chunk boundaries and singleton
@@ -156,8 +160,8 @@ load or provision a model; use NULL for metadata-only examples. The shared resou
 cache survives statements, and its initial thread budget is fixed by the first load.
 `anofox_tab_text_cache_size` currently controls NER results, not embedding outputs.
 
-No public E5 artifact mirror is configured. Set `anofox_tab_text_model_base_url` to
-a verified file/HTTPS mirror and call `text_download_model('multilingual-e5-small')`.
+No public embedding artifact mirror is configured. Set `anofox_tab_text_model_base_url` to
+a verified file/HTTPS mirror and call `text_download_model('gte-multilingual-base')` (or `multilingual-e5-small`).
 Missing-mirror errors take precedence over external-access errors. Already verified
 cached resources work offline. Changing the mirror does not replace a loaded model
 with the same immutable registry key; restart the process after repairing artifacts.
