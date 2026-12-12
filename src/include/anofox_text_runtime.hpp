@@ -1,0 +1,122 @@
+#pragma once
+
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <vector>
+
+namespace duckdb {
+class ClientContext;
+class ExtensionLoader;
+namespace anofox {
+
+struct TextArtifact {
+    std::string name;
+    std::string sha256;
+    uint64_t size;
+};
+
+// One immutable catalog for every task. NER's decoding metadata is retained so
+// its labels are still generated from the verified config, never inferred.
+struct TextModelMetadata {
+    std::string name;
+    std::string task;
+    std::string revision;
+    std::string format;
+    std::string base_url;
+    std::string licence;
+    std::vector<std::string> languages;
+    size_t model_size_mb;
+    std::vector<std::string> labels;
+    bool uses_token_type_ids;
+    std::vector<TextArtifact> files;
+};
+
+inline constexpr const char *NER_MODEL_FAMILY_BASE_URL =
+    "https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/";
+const std::vector<TextModelMetadata> &GetTextModels();
+const TextModelMetadata *FindTextModel(const std::string &name);
+std::string TextModelNames(const std::string &task = "");
+std::filesystem::path TextModelDir(const TextModelMetadata &model);
+bool TextModelAssetsOnDisk(const TextModelMetadata &model, const std::filesystem::path &directory);
+std::string VerifyArtifact(const std::string &path, const TextArtifact &artifact);
+std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const TextArtifact &artifact);
+// An empty base uses the model family's pinned revision. Explicit calls bypass
+// auto_download. Returns an error without publishing any unverified file.
+std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,
+                              const std::string &base, std::function<void(const std::string &)> progress = {});
+std::string TextRuntimeUnavailableReason();
+
+// Nested caller scopes; pool workers never retain a ClientContext pointer.
+class TextInterruptScope {
+public:
+    explicit TextInterruptScope(ClientContext *context);
+    ~TextInterruptScope();
+    TextInterruptScope(const TextInterruptScope &) = delete;
+    TextInterruptScope &operator=(const TextInterruptScope &) = delete;
+    static void Check();
+    static ClientContext *Context();
+    static bool IsInterrupted() noexcept;
+    static int ThreadBudget();
+private:
+    ClientContext *previous_;
+};
+
+// Acquires a runtime lock while honoring the current caller interrupt scope.
+std::unique_lock<std::mutex> LockInterruptibly(std::mutex &mutex);
+
+// Batch must be the leading dimension (-1); -2 substitutes token length.
+// All remaining dimensions are positive constants. Supports [B,T,L], [B,D],
+// [B,1], etc., with exact shape/size checks before distributing pooled results.
+struct TextOutputSpec {
+    std::string name;
+    std::vector<int64_t> shape;
+    std::vector<int64_t> Resolve(size_t batch, size_t tokens) const;
+    size_t ElementsPerRow(size_t tokens) const;
+    bool operator==(const TextOutputSpec &other) const {
+        return this == &other || (name == other.name && shape == other.shape);
+    }
+};
+
+struct TextModelResources {
+    const char *graph;
+    size_t graph_size;
+    const char *tensor_map;
+    size_t tensor_map_size;
+    std::string weights_format;
+    size_t max_tokens;
+};
+
+// Owns mapped safetensors, parsed immutable graph and Fork-based executor pool.
+// Resource byte views are consumed during construction and need not outlive it.
+class TextGgmlModel {
+public:
+    TextGgmlModel(const std::string &model, const std::string &weights, const TextModelResources &resources,
+                  std::function<void(size_t)> recordBatch = {});
+    ~TextGgmlModel();
+    TextGgmlModel(const TextGgmlModel &) = delete;
+    TextGgmlModel &operator=(const TextGgmlModel &) = delete;
+    // Synchronous: every submitted job is drained before returning or throwing.
+    // Queued jobs share an owned immutable copy of the output specification.
+    std::vector<float> RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
+                               size_t tokens, bool tokenTypes, const TextOutputSpec &output,
+                               const std::vector<int64_t> *segmentIds = nullptr);
+    int ExecutionThreadCount() const;
+    int PeakExecutionThreadCount() const;
+    size_t CompileCount() const;
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+// All filesystem failures return messages; cancellation throws InterruptException.
+bool IsTextModelURL(const std::string &url);
+std::string ResolveModelBase(const TextModelMetadata &model, const std::string &overrideBase);
+void RequireTextExternalAccess(ClientContext &context, const std::string &operation);
+void ValidateTextModel(const TextModelMetadata &model);
+void RegisterTextFunctions(ExtensionLoader &loader);
+} // namespace anofox
+} // namespace duckdb

@@ -11,6 +11,7 @@ namespace anofox {
 
 // Owns mapped/shared weights, an immutable graph and a bounded executor pool.
 // Hidden implementation keeps adapter headers out of the tokenizer/cache API.
+class TextGgmlModel;
 class NERGgmlModel {
 public:
     NERGgmlModel(const std::string &model, const std::string &weights,
@@ -27,8 +28,7 @@ public:
     int PeakExecutionThreadCount() const;
     size_t CompileCount() const;
 private:
-    struct Impl;
-    std::unique_ptr<Impl> impl_;
+    std::unique_ptr<TextGgmlModel> impl_;
 };
 
 } // namespace anofox

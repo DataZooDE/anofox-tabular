@@ -166,6 +166,8 @@ set(EXTENSION_SOURCES
         src/anofox_pii.cpp
         src/anofox_pii_recognizers_extra.cpp
         src/anofox_pii_names.cpp
+        src/anofox_text_runtime.cpp
+        src/anofox_text.cpp
         src/anofox_ner.cpp
         src/anofox_tokenizer_unigram.cpp
         src/anofox_ner_ggml.cpp
@@ -327,6 +329,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_postal_path.cpp
         test/cpp/test_ner_vocab.cpp
         test/cpp/test_tokenizer_unigram.cpp
+        test/cpp/test_text_runtime.cpp
         test/cpp/test_ner_fp32_parity.cpp
         test/cpp/test_ner_batch_coalescing.cpp
     )

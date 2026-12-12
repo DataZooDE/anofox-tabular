@@ -1,0 +1,26 @@
+# Empty HOME via scripts/run_ner_sql_test.py --offline.
+require anofox_tabular
+
+require-env NER_AVAILABLE
+
+require-env ANOFOX_TEST_NER_OFFLINE
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_text_ner_model = 'distilbert-en';
+
+statement ok
+SET anofox_tab_text_auto_download = true;
+
+statement ok
+SET anofox_ner_required = true;
+
+statement ok
+SET enable_external_access = false;
+
+statement error
+SELECT pii_detect('John Smith works at Microsoft in Seattle.');
+----
+enable_external_access

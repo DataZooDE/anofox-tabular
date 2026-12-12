@@ -766,6 +766,7 @@ namespace {
 // StatementSettings): a SET from another connection while the statement runs
 // takes effect with the next statement, never between two of its chunks.
 PIIConfigSnapshot StatementPIIConfig(optional_ptr<ClientContext> context) {
+    NERInterruptScope scope(context.get());
     return StatementSettings<PIIConfigSnapshot>(context, "anofox_pii_statement_config",
                                                 [] { return PIIConfig::Get().Snapshot(); });
 }
@@ -2895,7 +2896,7 @@ std::vector<PIIMatch> NameRecognizer::FindMatches(const std::string &text) const
 #if HAVE_NER_GGML
     // Try NER-based detection first if ggml is available
     auto &ner = NERModelManager::Instance();
-    if (ner.GetStatus() == NERStatus::NOT_LOADED) {
+    if (!ner.IsAvailable()) {
         // Lazy initialize the NER model
         ner.EnsureInitialized();
     }
@@ -3030,7 +3031,7 @@ std::vector<PIIMatch> OrganizationRecognizer::FindMatches(const std::string &tex
 
 #if HAVE_NER_GGML
     auto &ner = NERModelManager::Instance();
-    if (ner.GetStatus() == NERStatus::NOT_LOADED) {
+    if (!ner.IsAvailable()) {
         ner.EnsureInitialized();
     }
 
@@ -3103,7 +3104,7 @@ std::vector<PIIMatch> LocationRecognizer::FindMatches(const std::string &text) c
 
 #if HAVE_NER_GGML
     auto &ner = NERModelManager::Instance();
-    if (ner.GetStatus() == NERStatus::NOT_LOADED) {
+    if (!ner.IsAvailable()) {
         ner.EnsureInitialized();
     }
 
@@ -3181,7 +3182,7 @@ std::vector<PIIMatch> MiscRecognizer::FindMatches(const std::string &text) const
 
 #if HAVE_NER_GGML
     auto &ner = NERModelManager::Instance();
-    if (ner.GetStatus() == NERStatus::NOT_LOADED) {
+    if (!ner.IsAvailable()) {
         ner.EnsureInitialized();
     }
 
@@ -3604,7 +3605,7 @@ std::vector<std::vector<PIIMatch>> PIIEngine::DetectBatch(
     }
 
     auto &ner = NERModelManager::Instance();
-    if (!ner_texts.empty() && ner.GetStatus() == NERStatus::NOT_LOADED) ner.EnsureInitialized();
+    if (!ner_texts.empty() && !ner.IsAvailable()) ner.EnsureInitialized();
     const bool batch_ready = !ner_texts.empty() && ner.IsAvailable();
     const auto batch_entities = batch_ready ? ner.ExtractEntitiesBatch(ner_texts)
                                            : std::vector<std::vector<NEREntity>>{};
@@ -4481,7 +4482,8 @@ unique_ptr<FunctionData> NERStatusBind(ClientContext &, TableFunctionBindInput &
     return nullptr;
 }
 
-void NERStatusFunction(ClientContext &, TableFunctionInput &input, DataChunk &output) {
+void NERStatusFunction(ClientContext &context, TableFunctionInput &input, DataChunk &output) {
+    NERInterruptScope interrupt_scope(&context);
     auto &state = input.global_state->Cast<NERStatusState>();
 
     if (state.returned) {

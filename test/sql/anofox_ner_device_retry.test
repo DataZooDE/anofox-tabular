@@ -57,7 +57,7 @@ anofox_ner_required is true but the NER model is not available (status FAILED: O
 statement error
 SELECT pii_mask(body) FROM support_tickets;
 ----
-SET anofox_ner_device or anofox_ner_model makes the next detection load the model again
+SET anofox_ner_device or anofox_tab_text_ner_model makes the next detection load the model again
 
 # Setting anofox_ner_model clears the failed state: the next detection loads
 # again (and fails again, because the device is still GPU.9)
@@ -101,8 +101,7 @@ SELECT bool_and(m.confidence > 0.7) FROM (SELECT unnest(pii_detect(body)) AS m F
 ----
 true
 
-# Once loaded, the model stays: a device change takes effect only in a new
-# process, and switching the model is still an error
+# Loaded resources stay immutable; changing the selected model is allowed.
 statement ok
 SET anofox_ner_device = 'GPU.9';
 
@@ -111,12 +110,10 @@ SELECT model_status FROM anofox_ner_status();
 ----
 LOADED
 
-statement error
+statement ok
 SET anofox_ner_model = 'distilbert-en';
-----
-anofox_ner_model cannot be changed after the NER model has been loaded
 
-# Restore the process-wide settings
+# Restore this connection's settings
 statement ok
 SET anofox_ner_required = false;
 
