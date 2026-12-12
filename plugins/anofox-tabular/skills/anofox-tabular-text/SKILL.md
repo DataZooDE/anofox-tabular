@@ -32,8 +32,8 @@ identical canonical name with the `anofox_tab_` prefix.
   `https://` or `file://`; overrides still require the registered SHA-256 and sizes.
 - `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
   10000 (zero disables the per-connection, per-task LRU). NER selection defaults to `bert-multi` through
-  `anofox_tab_text_ner_model`. Embedding defaults to `multilingual-e5-small`; optional `multilingual-e5-base`
-  is selected with `anofox_tab_text_embed_model`. Match/extract selections remain NULL.
+  `anofox_tab_text_ner_model`. Embedding defaults to `multilingual-e5-small`, selected with
+  `anofox_tab_text_embed_model`. Match/extract selections remain NULL.
   For these provisional NULL defaults, DuckDB's `RESET GLOBAL` leaves the option
   unset; use an explicit `SET ... = NULL` to restore a readable NULL until the task
   module supplies its model default.
@@ -70,19 +70,46 @@ physical cores; later callers and thread changes do not resize the loaded pool.
 
 ## Embeddings
 
-`text_embed(text VARCHAR, kind VARCHAR := 'passage', model VARCHAR := NULL)` returns
-`FLOAT[384]` for small or `FLOAT[768]` for base. NULL model selects the setting. Model
-and kind must be constant; selection and return type are fixed at bind time. Kind is
-exactly `query` or `passage`; its prefix is always added. NULL text propagates without
-loading; empty text is embedded. Inputs truncate at 512 tokens including prefix and
-special tokens. Results use mask mean pooling and host L2 normalization.
+`text_embed(text VARCHAR, kind VARCHAR := 'passage', model VARCHAR := NULL,
+truncate BOOLEAN := true)` returns `FLOAT[384]`. NULL model selects the setting;
+model, kind and truncate are constant and bound at planning time. NULL text propagates
+without loading, while empty text embeds its prefix. Kind is case-insensitive.
+Both DuckDB lines support named arguments. NULL kind/truncate is an error.
 
-Only fp32 is registered. There is no published E5 mirror yet: provision verified
-artifacts using an explicit file/HTTPS mirror. Buckets are 16/32/64/128/256/512 tokens,
-with at most 32 rows and 1024 padded tokens per submission. Cosine equivalence across
-batch compositions is ≥0.99999, not bitwise identity. Each bound expression retains
-its pool; output vectors are not cached by `anofox_tab_text_cache_size`.
+Use query for search requests and passage for catalogue/document candidates. Use
+passage on both sides for symmetric duplicate comparisons. Prefixes are always added.
+Input is byte-truncated at a UTF-8 boundary before tokenizing (64 KiB including prefix),
+then truncated to 512 tokens including specials. `truncate := false` raises an error;
+otherwise one Info message per chunk counts truncated rows. Mask mean and host L2
+produce normalized vectors; cosine is a ranking score, not a probability.
 
 ```sql
-SELECT typeof(text_embed(NULL, model := 'multilingual-e5-base')); -- FLOAT[768]
+SELECT typeof(text_embed(NULL, model := 'multilingual-e5-small', truncate := false));
 ```
+
+After local provisioning:
+
+```sql
+WITH candidates(id, text) AS (VALUES (1, 'steel screw'), (2, 'brass connector'))
+SELECT id, array_cosine_similarity(text_embed(text, kind := 'passage'),
+    text_embed('stainless screw', kind := 'query')) AS similarity
+FROM candidates
+ORDER BY similarity DESC, id
+LIMIT 10;
+```
+
+DE→EN quality is limited: heldout2 R@1 **0.087912 < 0.12**, R@10 **0.263736 < 0.28**.
+HF fails both frozen floors too; do not describe the model as passing them. Q8 remains
+unapproved; only fp32 is registered. No public mirror is configured. Set
+`anofox_tab_text_model_base_url` to a verified file/HTTPS mirror and call
+`text_download_model('multilingual-e5-small')`.
+
+For fixed batch composition, outputs are exactly independent of row order and thread
+count. Across compositions/chunk boundaries/singletons, cosine is ≥0.99999. Vectors
+may differ in the last bits between runs: **do not use exact-vector joins or DISTINCT
+on vectors**. Later dedupe/catalogue functions break ties by id.
+
+Resources are loaded and verified once per process per (model, revision, format),
+with interruptible waiting. The first loader fixes the pool budget. There is no
+embedding-output LRU. Literal calls are constant-foldable: planning and EXPLAIN can
+load/provision models. NULL metadata examples avoid loading.

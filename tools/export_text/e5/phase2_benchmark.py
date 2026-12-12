@@ -13,15 +13,15 @@ def main():
     p = argparse.ArgumentParser()
     for arg in ('assets', 'runner', 'stage', 'output'):
         p.add_argument('--' + arg, type=Path, required=True)
-    p.add_argument('--model', choices=['small', 'base'], default='small')
+    p.add_argument('--model', choices=['small'], default='small')
     p.add_argument('--skip-reason', help='Record a known host contention condition without running inference')
     a = p.parse_args()
     processes = subprocess.check_output(['ps', '-eo', 'comm='], text=True).splitlines()
     builds = sorted({x.strip() for x in processes if x.strip() in {'ninja', 'cc1plus', 'clang', 'clang++', 'cc1', 'cmake'}})
     load = os.getloadavg()
     reason = a.skip_reason or ('Build processes active: ' + ', '.join(builds) if builds else None)
-    if load[0] > 2:
-        reason = reason or 'Host load exceeds quiet threshold (1-minute load <= 2 required)'
+    if load[0] >= 4:
+        reason = reason or 'Host load exceeds quiet threshold (1-minute load < 4 required)'
     result = dict(indicative=True, model='multilingual-e5-' + a.model, load_before=load,
                   workload='64 synthetic EN/DE material texts; 2 warmups + 3 measured repetitions; includes tokenizer and pooling',
                   status='skipped' if reason else 'measured', skip_reason=reason, runs=[])
@@ -30,8 +30,8 @@ def main():
             for composition in ('singleton', 'bucketed'):
                 # Recheck between runs: build activity invalidates the measurement session.
                 active = subprocess.check_output(['ps', '-eo', 'comm='], text=True).splitlines()
-                if any(x.strip() in {'ninja', 'cc1plus', 'clang', 'clang++', 'cc1', 'cmake'} for x in active):
-                    result.update(status='invalidated', skip_reason='Build started during benchmark');break
+                if os.getloadavg()[0] >= 4 or any(x.strip() in {'ninja', 'cc1plus', 'clang', 'clang++', 'cc1', 'cmake'} for x in active):
+                    result.update(status='invalidated', skip_reason='Host ceased to be quiet before next configuration');break
                 env = dict(os.environ, DATAZOO_DISABLE_TELEMETRY='1', ANOFOX_TEXT_EMBED_FIXTURES=str(a.assets),
                            ANOFOX_TEXT_EMBED_MODEL=result['model'], ANOFOX_TEXT_EMBED_THREADS=str(threads),
                            ANOFOX_TEXT_EMBED_COMPOSITION=composition)

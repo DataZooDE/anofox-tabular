@@ -25,6 +25,7 @@ columns. Everything runs inside DuckDB, on your tables, with SQL.
 
 | Module | What it does | Docs |
 |--------|--------------|------|
+| Text embeddings | Local E5 FLOAT[384] embeddings, cosine retrieval, verified model provisioning; DE→EN quality limits documented | [api/12-text](docs/api/12-text.md) |
 | Email | Validate addresses by regex (format only: a typo like `gmail.con` passes), DNS MX lookup or SMTP handshake | [api/01-email](docs/api/01-email.md) |
 | Postal | Parse and normalize addresses with libpostal; needs ~500 MB of data in `~/.duckdb/extensions/libpostal`; parts are lower-case and the country is the name as written, not an ISO code | [api/02-postal](docs/api/02-postal.md) |
 | Phone | Parse, validate, format and compare phone numbers of all 245 libphonenumber regions and its non-geographic numbers (`+800`, ...), with libphonenumber's metadata (a number with an unknown region or country code is not judged: `NULL`) | [api/03-phone](docs/api/03-phone.md) |
@@ -227,8 +228,7 @@ A few things that often trip people up:
 
 [`text_embed(text, kind := 'passage')`](docs/api/12-text.md#text_embed) returns local,
 L2-normalized E5 embeddings. The default `multilingual-e5-small` returns `FLOAT[384]`;
-select optional `multilingual-e5-base` through `anofox_tab_text_embed_model` for
-`FLOAT[768]`. Artifacts currently require an explicit verified local/HTTPS mirror.
+use query/passage kinds for cosine retrieval. Artifacts currently require an explicit verified local/HTTPS mirror.
 
 [`text_model_status()` and `text_download_model(model)`](docs/api/12-text.md) inspect and
 explicitly provision local text models, including NER. Status inspection uses no network;
@@ -368,7 +368,8 @@ Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md) and
 [updating DuckDB](docs/dev/updating-duckdb.md).
 The [E5 embedding export and parity workflow](tools/export_text/e5/README.md) covers
-phase 1 development; it does not add a SQL API.
+the registered `text_embed` SQL API, pinned artifacts, frozen quality gates and
+shared length-bucketed inference.
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Support and Feedback

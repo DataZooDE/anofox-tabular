@@ -1,4 +1,4 @@
-"""Validation-only phase 2 metrics and separate e5-base floor freeze. No mixed-split reader."""
+"""Validation-only metrics; frozen floors are never rewritten. No mixed-split reader."""
 import argparse,json,math,os,subprocess
 from pathlib import Path
 import numpy as np
@@ -20,7 +20,7 @@ def score(predictions,truth):
     if len(predictions['records']) != len(vectors) or set(vectors) != expected:
         raise ValueError('prediction coverage mismatch or duplicate IDs')
     for key,v in vectors.items():
-        if v.shape not in ((384,),(768,)) or not np.isfinite(v).all() or abs(np.linalg.norm(v)-1)>1e-5:
+        if v.shape != (384,) or not np.isfinite(v).all() or abs(np.linalg.norm(v)-1)>1e-5:
             raise ValueError('invalid normalized vector '+key)
     catalogue=sorted(truth['catalogue'],key=lambda r:r['material_no'])
     cat=np.asarray([vectors['cat:'+r['material_no']] for r in catalogue])
@@ -69,9 +69,9 @@ def metric_values(metrics):
 
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--model',choices=['small','base'],required=True)
+ p=argparse.ArgumentParser();p.add_argument('--model',choices=['small'],required=True)
  for arg in ('reference','assets','runner','output','stage'):p.add_argument('--'+arg,type=Path,required=True)
- p.add_argument('--freeze',action='store_true');a=p.parse_args()
+ a=p.parse_args()
  oracle=json.loads(a.reference.read_text());truth=oracle['truth']
  for name in ('materials','vendors','pairs'):
   if any(r['split']!='validation' for r in truth[name]):raise ValueError('validation-only input required')
@@ -82,12 +82,4 @@ def main():
   subprocess.run([str(a.runner),'[embed-phase2-evaluate]'],check=True,env=env)
   metrics[mode]=score(json.loads(dest.read_text()),truth)
  write(a.output,dict(model='multilingual-e5-'+a.model,split='validation',reference_sha256=sha(a.reference),metrics=metrics))
- if a.freeze:
-  if a.model!='base':raise ValueError('small floors are immutable')
-  path=ROOT/'bench/text/gates.json';gates=json.loads(path.read_text())
-  if 'text_embed_base' in gates:raise ValueError('base floors already frozen')
-  gates['text_embed_base']=dict(model='multilingual-e5-base',revision=oracle['model_revision'],status='validation-frozen-in-working-tree; commit required before held-out',
-   derivation='floor(100*(ggml_fp32_validation_metric - 0.02))/100, lower bound 0',floors={k:max(0,math.floor((v-.02)*100+1e-8)/100) for k,v in metric_values(metrics['f32']).items()},
-   fp32_cosine_min=.999,batch_cosine_min=.99999,q8_cosine_min=.995,q8_recall_at_10_max_drop=.005,validation_sha256=sha(a.output))
-  write(path,gates)
 if __name__=='__main__':main()

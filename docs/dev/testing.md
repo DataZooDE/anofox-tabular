@@ -226,13 +226,13 @@ uv run pytest tests/test_loader.py tests/test_utils.py -v
 - [Architecture](architecture.md)
 
 
-## E5 embedding phase 1
+## E5 embeddings
 
 Build with `CMAKE_BUILD_PARALLEL_LEVEL=8 GEN=ninja make release` and run
 `build/release/test/unittest '[text-embed]'`. Pure host contracts and a tiny
 synthetic Unigram tokenizer always run. Set `ANOFOX_TEXT_EMBED_FIXTURES` to the
 local E5 artifact directory for fp32/q8-vocabulary ggml parity, actual token IDs,
-canonical-row batch invariance, native padded-batch parity and 1/4-thread identity.
+bucket/singleton cosine parity and exact row-order/thread-count independence.
 Without it, model cases issue a WARN skip. Missing/corrupt configured files fail.
 
 The 18 committed HF fp32 goldens in `test/data/text_embed/e5.json` are below 1 MB.
@@ -242,12 +242,19 @@ deterministic exports, q6_K's 384-column incompatibility and the q8 fallback.
 [Quality gates](../../bench/text/gates.json) use a separate `text_embed` key.
 Validation freezes the gates; an exclusive marker guards the single held-out
 run. Throughput is measured only after correctness/quality, with host load and
-RSS recorded. This phase adds no SQL function, model registry entry or setting.
+RSS recorded only when the host is quiet. The `text_embed` SQL function, registered
+small model and `anofox_tab_text_embed_model` setting use the shared runtime.
+The heldout2 run is complete and must not be repeated: small fails two DE→EN floors,
+including in HF. Historical evidence is retained in `bench/text/embed-heldout2.json`.
+Run the model SQL suite with `ANOFOX_TEXT_EMBED_MODELS_READY=1` and `--keep-home`
+after local provisioning; it checks UTF-8 boundaries, named arguments and determinism.
+The Python review test checks one process load across expressions/statements.
+
 Shared text runtime SQL contracts are in `test/sql/anofox_text_*.test`. Run the
 explicit-download test in an empty home with a verified local mirror:
 
 ```bash
-ANOFOX_TEST_NER_MODEL_BASE_URL=file:///home/jr/.cache/anofox-ner-models/ \
+ANOFOX_TEST_NER_MODEL_BASE_URL=file://$HOME/.cache/anofox-ner-models/ \
 NER_AVAILABLE=1 DATAZOO_DISABLE_TELEMETRY=1 uv run --no-project \
   scripts/run_ner_sql_test.py --offline test/sql/anofox_text_download.test
 ```

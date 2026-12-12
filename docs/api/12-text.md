@@ -81,9 +81,10 @@ Matching and extraction functions are supplied by their respective task modules.
 
 ## Runtime adapter contract
 
-NER’s process cache shares successfully loaded models by model ID and artifact revision.
-An embedding expression retains its model and executor pool across chunks and parallel
-expression copies; separate bound expressions currently own separate pools.
+NER shares successfully loaded models process-wide. Embeddings share their tokenizer,
+weights and executor pool by (model, revision, format), across expressions, statements
+and connections. Successful artifacts are verified once per process; waiting for a
+cold load is interruptible. Caller settings and failures are not cached as resources.
 Each connection selects its own model and keeps its own NER failure state and typed
 result cache. Changing a model selection takes effect on the next statement and can
 reuse an already-loaded model. Settings retain DuckDB SESSION/GLOBAL scope, including
@@ -100,49 +101,63 @@ segment IDs; paired-text adapters can supply nonzero second-sequence IDs.
 ## `text_embed`
 
 Canonical name: `anofox_tab_text_embed`. Signature:
-`text_embed(text VARCHAR, kind VARCHAR := 'passage', model VARCHAR := NULL)`.
-The model argument defaults to `anofox_tab_text_embed_model`, initially
-`multilingual-e5-small`. The optional `multilingual-e5-base` returns 768 dimensions;
-small returns 384. The result is a fixed `FLOAT[384]` or `FLOAT[768]` array selected at
-bind time. Both model and kind must be constant. A prepared statement retains its
-bound selection; changing the setting affects subsequently bound statements.
+`text_embed(text VARCHAR, kind VARCHAR := 'passage', model VARCHAR := NULL, truncate BOOLEAN := true)`.
+The model defaults to `anofox_tab_text_embed_model`, currently `multilingual-e5-small`.
+It returns an L2-normalized `FLOAT[384]`. Model, kind and truncate must be constant;
+the model is fixed at bind time, including in prepared statements. Named arguments
+work on both supported DuckDB versions. NULL text propagates without loading a model;
+empty text embeds its prefix. A NULL model selects the setting; NULL kind or truncate
+is an error. Kind is case-insensitive `query` or `passage`.
 
-Kinds are exactly `query` and `passage`. The corresponding E5 prefix is always added,
-even if the input already starts with a prefix. Both models use the Unigram tokenizer,
-right padding, a 512-token limit including prefix and special tokens, attention-mask
-mean pooling, and host L2 normalization. NULL propagates without loading a model;
-empty strings receive an embedding of the prefix. All registered inference weights
-are fp32; q8 is a validation candidate and is not registered for release.
+Use `query` for a search request and `passage` for catalogue/document candidates.
+For symmetric duplicate or similarity comparisons, use `passage` on both sides,
+consistently. The corresponding prefix is always added, even if already present in
+text. Unigram tokenization, attention-mask mean pooling and host L2 normalization
+follow E5. Inputs are first byte-bounded at a UTF-8 boundary (64 KiB including prefix),
+then limited to 512 tokens including prefix and special tokens. `truncate := false`
+raises an error if either limit would truncate; truncation logs once per chunk at Info.
 
 ```sql
-SELECT typeof(text_embed(NULL)); -- FLOAT[384], no model download
-SET anofox_tab_text_embed_model = 'multilingual-e5-base';
-SELECT typeof(text_embed(NULL, kind := 'query')); -- FLOAT[768]
-RESET anofox_tab_text_embed_model;
+SELECT typeof(text_embed(NULL, kind := 'query', truncate := false)); -- FLOAT[384]
 ```
 
-The pinned artifacts have not been published. Provision them through an explicit
-verified `file://` or HTTPS mirror using `text_download_model`; an empty mirror setting
-reports that no published mirror exists. Cached verified models work offline.
-The shared result-cache setting currently applies to NER; embeddings reuse loaded
-resources within the bound expression but do not cache output vectors.
+After provisioning the verified local model, rank candidates by cosine, with id as
+the tie-breaker:
 
-Token lengths are rounded up to buckets **16, 32, 64, 128, 256, 512**. Each submitted
-batch contains at most `min(32, floor(1024 / bucket_width))` rows. Outputs are restored
-to the original order, including NULLs. Different orders, chunk boundaries, thread
-budgets and singleton execution must have cosine similarity at least **0.99999**;
-this is numerical equivalence, not a byte-equality guarantee.
+```sql
+WITH catalogue(id, description) AS (
+    VALUES (1, 'Stainless steel screw M10'), (2, 'Brass pipe connector')
+), candidates AS (
+    SELECT id, text_embed(description, kind := 'passage') AS embedding FROM catalogue
+), request AS (
+    SELECT text_embed('steel screw', kind := 'query') AS embedding
+)
+SELECT id, array_cosine_similarity(c.embedding, q.embedding) AS similarity
+FROM candidates c CROSS JOIN request q
+ORDER BY similarity DESC, id
+LIMIT 10;
+```
 
-The pool has at most four executors. Each uses one thread for budgets below eight,
-otherwise two; requesting 16 threads currently uses at most eight inference threads.
-It divides the 32-row/1024-token budget among executors, with a minimum of one row
-per executor. Thus concurrent executor inputs are bounded by 2048 padded tokens
-(the four-executor, 512-token case). The caller's hidden-output buffer is at most
-1024 × dimension floats: 1.5 MiB for small, 3 MiB for base. Weights are shared within
-a pool; each executor retains one growable activation arena and at most eight cached
-graph shapes. These are shape bounds, not a fixed total RSS cap: weights, tokenizer,
-intermediate activations and input/output storage also contribute. Separate expressions
-multiply pool memory. Token/layout storage is proportional to the input chunk size.
+Similarity is a ranking score, not a calibrated probability. Multilingual support
+is not a guarantee of cross-language matching quality: on the frozen heldout2 fixture,
+DE→EN material recall@1 was **0.087912 < 0.12** and recall@10 **0.263736 < 0.28**.
+HF fails the same floors. [Full historical verdict](../../bench/text/embed-phase2-results.md#heldout2--single-final-evaluation).
+The default remains available, but these quality gates remain failed; q8 is not
+approved to ship. Only fp32 is registered.
 
-Small remains the planned top-50 candidate generator for catalogue mapping. This
-change does not introduce `text_map_to_catalogue`.
+Length-bucketed batches preserve exact independence from row order and thread count
+for a fixed composition. Across batch compositions, chunk boundaries and singleton
+execution, cosine similarity is at least **0.99999**. Vectors may differ in the last
+bits between runs: **do not use exact-vector joins or `DISTINCT` on vectors**. Later
+dedupe/catalogue functions break ties by id. [Bucket and memory bounds](../dev/text-models-design.md#embedding-implementation-and-current-quality-decision).
+
+Literal calls are constant-foldable. Planning, including `EXPLAIN`, can therefore
+load or provision a model; use NULL for metadata-only examples. The shared resource
+cache survives statements, and its initial thread budget is fixed by the first load.
+`anofox_tab_text_cache_size` currently controls NER results, not embedding outputs.
+
+No public E5 artifact mirror is configured. Set `anofox_tab_text_model_base_url` to
+a verified file/HTTPS mirror and call `text_download_model('multilingual-e5-small')`.
+Missing-mirror errors take precedence over external-access errors. Already verified
+cached resources work offline. Changing the mirror does not replace a loaded model
+with the same immutable registry key; restart the process after repairing artifacts.

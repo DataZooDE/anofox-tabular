@@ -6,7 +6,8 @@ from urllib.request import urlopen
 from e5_common import sha, REVISION, REPO
 
 def verify(directory, model="small"):
-    pins = json.loads(Path(__file__).with_name('source-base.json' if model == 'base' else 'source.json').read_text())
+    if model != "small": raise ValueError("unsupported model")
+    pins = json.loads(Path(__file__).with_name('source.json').read_text())
     for name, digest in pins['files'].items():
         if sha(directory/name) != digest:
             raise ValueError(f'SHA-256 mismatch: {name}')
@@ -15,9 +16,9 @@ def verify(directory, model="small"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('directory', type=Path)
-    p.add_argument('--model', choices=['small','base'], default='small')
+    p.add_argument('--model', choices=['small'], default='small')
     a = p.parse_args()
-    pins = json.loads(Path(__file__).with_name('source-base.json' if a.model == 'base' else 'source.json').read_text())
+    pins = json.loads(Path(__file__).with_name('source.json').read_text())
     for name, digest in pins['files'].items():
         target = a.directory/name
         if target.exists() and sha(target) == digest:
