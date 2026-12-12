@@ -1,0 +1,1734 @@
+{
+  "data_sha256": {
+    "gleif_de_pairs_heldout2.csv": "29aa59cc4d2bc69bb7f5ed1cd41608d90457060ec24a7910f9f9b15ed521b4ec",
+    "gleif_de_sample_heldout2.csv": "d62944a1e20c17992312756ec7bde8e32701dc1806921ba396a19a7fe04c073f",
+    "materials_cases_heldout2.csv": "a552188ee26e85378e87a84fcd79562bbd0210639de9fc0883e8f8d9426da599",
+    "materials_catalogue.csv": "fb6f40244ef24dcddaab2247d6ae9074443ea2705648aa4c95c46bd486905722",
+    "materials_messy_heldout2.csv": "1043e5c80478666e29d57ed6cbddfbae3217eae55e055598517c16c0c879fe45",
+    "order_notes_heldout2.jsonl": "507788114bba004bd9110de8363fbbbd8e4b2a5e3494a4d9b11fa68e1b2866e1",
+    "order_notes_heldout2_windows.jsonl": "965fe717b0e6e3854816500e3e29ce27b9d2f15156a995164d697659849fd724",
+    "vendors_heldout2.csv": "5b7bfd17541a02684b535d7a463f7a9f911171ac09ef5f58ccdb54fe957e1b90",
+    "vendors_heldout2_hard_negatives.csv": "14c3dd8243dde3c8005bb82ebd1727161230061c3fe74198368ef3ee04cb1237",
+    "vendors_heldout2_truth.csv": "a995ccd24bfc4d6f80c272cfacbd62c1fe9cb74ce28c9baeb490d069a705b150"
+  },
+  "fixture_commit": "64c3a0b3b003609dbd505ab43427c9e266399b7a",
+  "gate_commit": "9ad716c",
+  "gates_sha256": "0a1e68ec7e109e8c3b9cc51dfd2c4bf82183efe818f77c6035bfbdda61938d9e",
+  "models": {
+    "base": {
+      "floors": {
+        "gleif.all.auc": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.6711108220603538
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.6711108220603538
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.67130593132154
+            }
+          },
+          "floor": 0.69,
+          "hf_also_fails": true
+        },
+        "gleif.other_alias.auc": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.842602892102336
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.842602892102336
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.842602892102336
+            }
+          },
+          "floor": 0.8,
+          "hf_also_fails": false
+        },
+        "gleif.rename.auc": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.6187606112054329
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.6187606112054329
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.6190152801358234
+            }
+          },
+          "floor": 0.67,
+          "hf_also_fails": true
+        },
+        "materials.DE.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.42142857142857143
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.42142857142857143
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.42142857142857143
+            }
+          },
+          "floor": 0.48,
+          "hf_also_fails": true
+        },
+        "materials.DE.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.7464285714285714
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.7464285714285714
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.7464285714285714
+            }
+          },
+          "floor": 0.76,
+          "hf_also_fails": true
+        },
+        "materials.DE.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "materials.DE_to_EN.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.08791208791208792
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.08791208791208792
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.08791208791208792
+            }
+          },
+          "floor": 0.12,
+          "hf_also_fails": true
+        },
+        "materials.DE_to_EN.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.32967032967032966
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.32967032967032966
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.32967032967032966
+            }
+          },
+          "floor": 0.3,
+          "hf_also_fails": false
+        },
+        "materials.DE_to_EN.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "materials.EN.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.4807692307692308
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.4807692307692308
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.4807692307692308
+            }
+          },
+          "floor": 0.49,
+          "hf_also_fails": true
+        },
+        "materials.EN.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.8153846153846154
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.8153846153846154
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.8153846153846154
+            }
+          },
+          "floor": 0.85,
+          "hf_also_fails": true
+        },
+        "materials.EN.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "materials.EN_to_DE.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.18309859154929578
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.18309859154929578
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.18309859154929578
+            }
+          },
+          "floor": 0.11,
+          "hf_also_fails": false
+        },
+        "materials.EN_to_DE.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.43661971830985913
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.43661971830985913
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.43661971830985913
+            }
+          },
+          "floor": 0.48,
+          "hf_also_fails": true
+        },
+        "materials.EN_to_DE.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "materials.all.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.45
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.45
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.45
+            }
+          },
+          "floor": 0.48,
+          "hf_also_fails": true
+        },
+        "materials.all.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.7796296296296297
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.7796296296296297
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.7796296296296297
+            }
+          },
+          "floor": 0.8,
+          "hf_also_fails": true
+        },
+        "materials.all.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "materials.cross_language.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.12962962962962962
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.12962962962962962
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.12962962962962962
+            }
+          },
+          "floor": 0.11,
+          "hf_also_fails": false
+        },
+        "materials.cross_language.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.3765432098765432
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.3765432098765432
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.3765432098765432
+            }
+          },
+          "floor": 0.36,
+          "hf_also_fails": false
+        },
+        "materials.cross_language.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.DE.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.DE.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.DE.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.EN.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.EN.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.EN.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.all.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.all.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.all.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.other.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.other.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.other.recall_at_50": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        }
+      },
+      "metrics": {
+        "f32": {
+          "gleif": {
+            "all": {
+              "auc": 0.6711108220603538,
+              "negative": 124,
+              "positive": 124
+            },
+            "other_alias": {
+              "auc": 0.842602892102336,
+              "negative": 124,
+              "positive": 29
+            },
+            "rename": {
+              "auc": 0.6187606112054329,
+              "negative": 124,
+              "positive": 95
+            }
+          },
+          "materials": {
+            "DE": {
+              "n": 280,
+              "recall_at_1": 0.42142857142857143,
+              "recall_at_10": 0.7464285714285714,
+              "recall_at_50": 1.0
+            },
+            "DE_to_EN": {
+              "n": 91,
+              "recall_at_1": 0.08791208791208792,
+              "recall_at_10": 0.32967032967032966,
+              "recall_at_50": 1.0
+            },
+            "EN": {
+              "n": 260,
+              "recall_at_1": 0.4807692307692308,
+              "recall_at_10": 0.8153846153846154,
+              "recall_at_50": 1.0
+            },
+            "EN_to_DE": {
+              "n": 71,
+              "recall_at_1": 0.18309859154929578,
+              "recall_at_10": 0.43661971830985913,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 540,
+              "recall_at_1": 0.45,
+              "recall_at_10": 0.7796296296296297,
+              "recall_at_50": 1.0
+            },
+            "cross_language": {
+              "n": 162,
+              "recall_at_1": 0.12962962962962962,
+              "recall_at_10": 0.3765432098765432,
+              "recall_at_50": 1.0
+            },
+            "excluded_no_match": 60
+          },
+          "minimum_cosine": 0.999999999995,
+          "records": 1913,
+          "vendors": {
+            "DE": {
+              "n": 129,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "EN": {
+              "n": 18,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 177,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "other": {
+              "n": 30,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            }
+          }
+        },
+        "hf": {
+          "gleif": {
+            "all": {
+              "auc": 0.6711108220603538,
+              "negative": 124,
+              "positive": 124
+            },
+            "other_alias": {
+              "auc": 0.842602892102336,
+              "negative": 124,
+              "positive": 29
+            },
+            "rename": {
+              "auc": 0.6187606112054329,
+              "negative": 124,
+              "positive": 95
+            }
+          },
+          "materials": {
+            "DE": {
+              "n": 280,
+              "recall_at_1": 0.42142857142857143,
+              "recall_at_10": 0.7464285714285714,
+              "recall_at_50": 1.0
+            },
+            "DE_to_EN": {
+              "n": 91,
+              "recall_at_1": 0.08791208791208792,
+              "recall_at_10": 0.32967032967032966,
+              "recall_at_50": 1.0
+            },
+            "EN": {
+              "n": 260,
+              "recall_at_1": 0.4807692307692308,
+              "recall_at_10": 0.8153846153846154,
+              "recall_at_50": 1.0
+            },
+            "EN_to_DE": {
+              "n": 71,
+              "recall_at_1": 0.18309859154929578,
+              "recall_at_10": 0.43661971830985913,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 540,
+              "recall_at_1": 0.45,
+              "recall_at_10": 0.7796296296296297,
+              "recall_at_50": 1.0
+            },
+            "cross_language": {
+              "n": 162,
+              "recall_at_1": 0.12962962962962962,
+              "recall_at_10": 0.3765432098765432,
+              "recall_at_50": 1.0
+            },
+            "excluded_no_match": 60
+          },
+          "minimum_cosine": 1.0,
+          "records": 1913,
+          "vendors": {
+            "DE": {
+              "n": 129,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "EN": {
+              "n": 18,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 177,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "other": {
+              "n": 30,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            }
+          }
+        },
+        "q8": {
+          "gleif": {
+            "all": {
+              "auc": 0.67130593132154,
+              "negative": 124,
+              "positive": 124
+            },
+            "other_alias": {
+              "auc": 0.842602892102336,
+              "negative": 124,
+              "positive": 29
+            },
+            "rename": {
+              "auc": 0.6190152801358234,
+              "negative": 124,
+              "positive": 95
+            }
+          },
+          "materials": {
+            "DE": {
+              "n": 280,
+              "recall_at_1": 0.42142857142857143,
+              "recall_at_10": 0.7464285714285714,
+              "recall_at_50": 1.0
+            },
+            "DE_to_EN": {
+              "n": 91,
+              "recall_at_1": 0.08791208791208792,
+              "recall_at_10": 0.32967032967032966,
+              "recall_at_50": 1.0
+            },
+            "EN": {
+              "n": 260,
+              "recall_at_1": 0.4807692307692308,
+              "recall_at_10": 0.8153846153846154,
+              "recall_at_50": 1.0
+            },
+            "EN_to_DE": {
+              "n": 71,
+              "recall_at_1": 0.18309859154929578,
+              "recall_at_10": 0.43661971830985913,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 540,
+              "recall_at_1": 0.45,
+              "recall_at_10": 0.7796296296296297,
+              "recall_at_50": 1.0
+            },
+            "cross_language": {
+              "n": 162,
+              "recall_at_1": 0.12962962962962962,
+              "recall_at_10": 0.3765432098765432,
+              "recall_at_50": 1.0
+            },
+            "excluded_no_match": 60
+          },
+          "minimum_cosine": 0.999995700814,
+          "records": 1913,
+          "vendors": {
+            "DE": {
+              "n": 129,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "EN": {
+              "n": 18,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 177,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "other": {
+              "n": 30,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            }
+          }
+        }
+      },
+      "parity": {
+        "f32_vs_hf": 0.9999999999950495,
+        "q8_vs_f32": 0.9999957004671626,
+        "q8_vs_hf": 0.999995700813859
+      },
+      "passed": {
+        "f32": false,
+        "hf": false,
+        "q8": false
+      },
+      "q8_max_recall_at_10_drop": 0.0,
+      "q8_recall_at_10_drops": {
+        "materials.DE.recall_at_10": 0.0,
+        "materials.DE_to_EN.recall_at_10": 0.0,
+        "materials.EN.recall_at_10": 0.0,
+        "materials.EN_to_DE.recall_at_10": 0.0,
+        "materials.all.recall_at_10": 0.0,
+        "materials.cross_language.recall_at_10": 0.0,
+        "vendors.DE.recall_at_10": 0.0,
+        "vendors.EN.recall_at_10": 0.0,
+        "vendors.all.recall_at_10": 0.0,
+        "vendors.other.recall_at_10": 0.0
+      },
+      "runner_exit_codes": {
+        "f32": 0,
+        "q8": 0
+      }
+    },
+    "small": {
+      "floors": {
+        "gleif.all.auc": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.7509755463059313
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.7509755463059313
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.7509105098855359
+            }
+          },
+          "floor": 0.68,
+          "hf_also_fails": false
+        },
+        "gleif.other_alias.auc": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.9877641824249166
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.9877641824249166
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.9877641824249166
+            }
+          },
+          "floor": 0.86,
+          "hf_also_fails": false
+        },
+        "gleif.rename.auc": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.6786926994906621
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.6786926994906621
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.6786078098471986
+            }
+          },
+          "floor": 0.66,
+          "hf_also_fails": false
+        },
+        "materials.DE.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.41785714285714287
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.41785714285714287
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.41785714285714287
+            }
+          },
+          "floor": 0.36,
+          "hf_also_fails": false
+        },
+        "materials.DE.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.675
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.675
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.675
+            }
+          },
+          "floor": 0.64,
+          "hf_also_fails": false
+        },
+        "materials.DE_to_EN.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.08791208791208792
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.08791208791208792
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.08791208791208792
+            }
+          },
+          "floor": 0.12,
+          "hf_also_fails": true
+        },
+        "materials.DE_to_EN.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": false,
+              "value": 0.26373626373626374
+            },
+            "hf": {
+              "passed": false,
+              "value": 0.26373626373626374
+            },
+            "q8": {
+              "passed": false,
+              "value": 0.26373626373626374
+            }
+          },
+          "floor": 0.28,
+          "hf_also_fails": true
+        },
+        "materials.EN.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.5423076923076923
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.5423076923076923
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.5423076923076923
+            }
+          },
+          "floor": 0.47,
+          "hf_also_fails": false
+        },
+        "materials.EN.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.7884615384615384
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.7884615384615384
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.7884615384615384
+            }
+          },
+          "floor": 0.76,
+          "hf_also_fails": false
+        },
+        "materials.EN_to_DE.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.11267605633802817
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.11267605633802817
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.11267605633802817
+            }
+          },
+          "floor": 0,
+          "hf_also_fails": false
+        },
+        "materials.EN_to_DE.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.352112676056338
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.352112676056338
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.352112676056338
+            }
+          },
+          "floor": 0.11,
+          "hf_also_fails": false
+        },
+        "materials.all.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.4777777777777778
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.4777777777777778
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.4777777777777778
+            }
+          },
+          "floor": 0.41,
+          "hf_also_fails": false
+        },
+        "materials.all.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.7296296296296296
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.7296296296296296
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.7296296296296296
+            }
+          },
+          "floor": 0.69,
+          "hf_also_fails": false
+        },
+        "materials.cross_language.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.09876543209876543
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.09876543209876543
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.09876543209876543
+            }
+          },
+          "floor": 0.06,
+          "hf_also_fails": false
+        },
+        "materials.cross_language.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 0.30246913580246915
+            },
+            "hf": {
+              "passed": true,
+              "value": 0.30246913580246915
+            },
+            "q8": {
+              "passed": true,
+              "value": 0.30246913580246915
+            }
+          },
+          "floor": 0.21,
+          "hf_also_fails": false
+        },
+        "vendors.DE.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.DE.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.EN.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.EN.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.all.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.all.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.other.recall_at_1": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        },
+        "vendors.other.recall_at_10": {
+          "backends": {
+            "f32": {
+              "passed": true,
+              "value": 1.0
+            },
+            "hf": {
+              "passed": true,
+              "value": 1.0
+            },
+            "q8": {
+              "passed": true,
+              "value": 1.0
+            }
+          },
+          "floor": 0.98,
+          "hf_also_fails": false
+        }
+      },
+      "metrics": {
+        "f32": {
+          "gleif": {
+            "all": {
+              "auc": 0.7509755463059313,
+              "negative": 124,
+              "positive": 124
+            },
+            "other_alias": {
+              "auc": 0.9877641824249166,
+              "negative": 124,
+              "positive": 29
+            },
+            "rename": {
+              "auc": 0.6786926994906621,
+              "negative": 124,
+              "positive": 95
+            }
+          },
+          "materials": {
+            "DE": {
+              "n": 280,
+              "recall_at_1": 0.41785714285714287,
+              "recall_at_10": 0.675,
+              "recall_at_50": 0.9928571428571429
+            },
+            "DE_to_EN": {
+              "n": 91,
+              "recall_at_1": 0.08791208791208792,
+              "recall_at_10": 0.26373626373626374,
+              "recall_at_50": 0.978021978021978
+            },
+            "EN": {
+              "n": 260,
+              "recall_at_1": 0.5423076923076923,
+              "recall_at_10": 0.7884615384615384,
+              "recall_at_50": 1.0
+            },
+            "EN_to_DE": {
+              "n": 71,
+              "recall_at_1": 0.11267605633802817,
+              "recall_at_10": 0.352112676056338,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 540,
+              "recall_at_1": 0.4777777777777778,
+              "recall_at_10": 0.7296296296296296,
+              "recall_at_50": 0.9962962962962963
+            },
+            "cross_language": {
+              "n": 162,
+              "recall_at_1": 0.09876543209876543,
+              "recall_at_10": 0.30246913580246915,
+              "recall_at_50": 0.9876543209876543
+            },
+            "excluded_no_match": 60
+          },
+          "minimum_cosine": 1,
+          "records": 1913,
+          "vendors": {
+            "DE": {
+              "n": 129,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "EN": {
+              "n": 18,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 177,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "other": {
+              "n": 30,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            }
+          }
+        },
+        "hf": {
+          "gleif": {
+            "all": {
+              "auc": 0.7509755463059313,
+              "negative": 124,
+              "positive": 124
+            },
+            "other_alias": {
+              "auc": 0.9877641824249166,
+              "negative": 124,
+              "positive": 29
+            },
+            "rename": {
+              "auc": 0.6786926994906621,
+              "negative": 124,
+              "positive": 95
+            }
+          },
+          "materials": {
+            "DE": {
+              "n": 280,
+              "recall_at_1": 0.41785714285714287,
+              "recall_at_10": 0.675,
+              "recall_at_50": 0.9928571428571429
+            },
+            "DE_to_EN": {
+              "n": 91,
+              "recall_at_1": 0.08791208791208792,
+              "recall_at_10": 0.26373626373626374,
+              "recall_at_50": 0.978021978021978
+            },
+            "EN": {
+              "n": 260,
+              "recall_at_1": 0.5423076923076923,
+              "recall_at_10": 0.7884615384615384,
+              "recall_at_50": 1.0
+            },
+            "EN_to_DE": {
+              "n": 71,
+              "recall_at_1": 0.11267605633802817,
+              "recall_at_10": 0.352112676056338,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 540,
+              "recall_at_1": 0.4777777777777778,
+              "recall_at_10": 0.7296296296296296,
+              "recall_at_50": 0.9962962962962963
+            },
+            "cross_language": {
+              "n": 162,
+              "recall_at_1": 0.09876543209876543,
+              "recall_at_10": 0.30246913580246915,
+              "recall_at_50": 0.9876543209876543
+            },
+            "excluded_no_match": 60
+          },
+          "minimum_cosine": 1.0,
+          "records": 1913,
+          "vendors": {
+            "DE": {
+              "n": 129,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "EN": {
+              "n": 18,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 177,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "other": {
+              "n": 30,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            }
+          }
+        },
+        "q8": {
+          "gleif": {
+            "all": {
+              "auc": 0.7509105098855359,
+              "negative": 124,
+              "positive": 124
+            },
+            "other_alias": {
+              "auc": 0.9877641824249166,
+              "negative": 124,
+              "positive": 29
+            },
+            "rename": {
+              "auc": 0.6786078098471986,
+              "negative": 124,
+              "positive": 95
+            }
+          },
+          "materials": {
+            "DE": {
+              "n": 280,
+              "recall_at_1": 0.41785714285714287,
+              "recall_at_10": 0.675,
+              "recall_at_50": 0.9928571428571429
+            },
+            "DE_to_EN": {
+              "n": 91,
+              "recall_at_1": 0.08791208791208792,
+              "recall_at_10": 0.26373626373626374,
+              "recall_at_50": 0.978021978021978
+            },
+            "EN": {
+              "n": 260,
+              "recall_at_1": 0.5423076923076923,
+              "recall_at_10": 0.7884615384615384,
+              "recall_at_50": 1.0
+            },
+            "EN_to_DE": {
+              "n": 71,
+              "recall_at_1": 0.11267605633802817,
+              "recall_at_10": 0.352112676056338,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 540,
+              "recall_at_1": 0.4777777777777778,
+              "recall_at_10": 0.7296296296296296,
+              "recall_at_50": 0.9962962962962963
+            },
+            "cross_language": {
+              "n": 162,
+              "recall_at_1": 0.09876543209876543,
+              "recall_at_10": 0.30246913580246915,
+              "recall_at_50": 0.9876543209876543
+            },
+            "excluded_no_match": 60
+          },
+          "minimum_cosine": 0.999997763713,
+          "records": 1913,
+          "vendors": {
+            "DE": {
+              "n": 129,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "EN": {
+              "n": 18,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "all": {
+              "n": 177,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            },
+            "other": {
+              "n": 30,
+              "recall_at_1": 1.0,
+              "recall_at_10": 1.0,
+              "recall_at_50": 1.0
+            }
+          }
+        }
+      },
+      "parity": {
+        "f32_vs_hf": 0.9999999999997804,
+        "q8_vs_f32": 0.9999977640185244,
+        "q8_vs_hf": 0.999997763713125
+      },
+      "passed": {
+        "f32": false,
+        "hf": false,
+        "q8": false
+      },
+      "q8_max_recall_at_10_drop": 0.0,
+      "q8_recall_at_10_drops": {
+        "materials.DE.recall_at_10": 0.0,
+        "materials.DE_to_EN.recall_at_10": 0.0,
+        "materials.EN.recall_at_10": 0.0,
+        "materials.EN_to_DE.recall_at_10": 0.0,
+        "materials.all.recall_at_10": 0.0,
+        "materials.cross_language.recall_at_10": 0.0,
+        "vendors.DE.recall_at_10": 0.0,
+        "vendors.EN.recall_at_10": 0.0,
+        "vendors.all.recall_at_10": 0.0,
+        "vendors.other.recall_at_10": 0.0
+      },
+      "runner_exit_codes": {
+        "f32": 0,
+        "q8": 0
+      }
+    }
+  },
+  "protocol": {
+    "data_sha256": {
+      "gleif_de_pairs_heldout2.csv": "29aa59cc4d2bc69bb7f5ed1cd41608d90457060ec24a7910f9f9b15ed521b4ec",
+      "gleif_de_sample_heldout2.csv": "d62944a1e20c17992312756ec7bde8e32701dc1806921ba396a19a7fe04c073f",
+      "materials_cases_heldout2.csv": "a552188ee26e85378e87a84fcd79562bbd0210639de9fc0883e8f8d9426da599",
+      "materials_catalogue.csv": "fb6f40244ef24dcddaab2247d6ae9074443ea2705648aa4c95c46bd486905722",
+      "materials_messy_heldout2.csv": "1043e5c80478666e29d57ed6cbddfbae3217eae55e055598517c16c0c879fe45",
+      "order_notes_heldout2.jsonl": "507788114bba004bd9110de8363fbbbd8e4b2a5e3494a4d9b11fa68e1b2866e1",
+      "order_notes_heldout2_windows.jsonl": "965fe717b0e6e3854816500e3e29ce27b9d2f15156a995164d697659849fd724",
+      "vendors_heldout2.csv": "5b7bfd17541a02684b535d7a463f7a9f911171ac09ef5f58ccdb54fe957e1b90",
+      "vendors_heldout2_hard_negatives.csv": "14c3dd8243dde3c8005bb82ebd1727161230061c3fe74198368ef3ee04cb1237",
+      "vendors_heldout2_truth.csv": "a995ccd24bfc4d6f80c272cfacbd62c1fe9cb74ce28c9baeb490d069a705b150"
+    },
+    "fixture_commit": "64c3a0b3b003609dbd505ab43427c9e266399b7a",
+    "gate_commit": "9ad716c",
+    "gates_sha256": "0a1e68ec7e109e8c3b9cc51dfd2c4bf82183efe818f77c6035bfbdda61938d9e",
+    "models": {
+      "base": {
+        "artifacts": {
+          "LICENSE": {
+            "bytes": 1104,
+            "sha256": "904dc4d8749877f1dba1cda48200d2462dccbeb7c134d5e4ef6fa75e0198c8fe"
+          },
+          "MODEL_CARD.md": {
+            "bytes": 372,
+            "sha256": "9e67b723093d687efecc1a403e9f9a63af47a5cab31a65eaf4eaf496a8692e2d"
+          },
+          "NOTICE": {
+            "bytes": 662,
+            "sha256": "2d653c1598a1548b60a176e53c9c7a154299ccc4049627243563fee52d549876"
+          },
+          "UPSTREAM_CARD.md": {
+            "bytes": 179345,
+            "sha256": "9d129cb0b912b55c7b5378f976a9c35ae4796c80466b659ad63930d8ca090fca"
+          },
+          "config.json": {
+            "bytes": 694,
+            "sha256": "9dab198f24c8c0879e481cf7822005d5ecbceedbacb390ffafa594e28d31bac4"
+          },
+          "f32.map.json": {
+            "bytes": 41168,
+            "sha256": "5eff866a048bc1fb5f1a87e7503e36a7ac28ace5bd1376289176a54851e45a59"
+          },
+          "f32.safetensors": {
+            "bytes": 1109857880,
+            "sha256": "09a7365a30f1fa0b7273442e5595dcc0c3343a5be037d4eed4fc71ef8958af53"
+          },
+          "graph.onnx": {
+            "bytes": 195188,
+            "sha256": "c642b26a1bcb6cb54ff03c4b39a88df4846f962dbb8212afd07cba161c7a8f2f"
+          },
+          "q8.map.json": {
+            "bytes": 41169,
+            "sha256": "fa445d0a4545fd8cbb96397a0c9de56c398033d827e8945e540b88c233f9c2a1"
+          },
+          "q8.safetensors": {
+            "bytes": 545853320,
+            "sha256": "fd6391c7bd89d5ad6291ffca023d148fe7cff78865f700767b63cdd7c0c089db"
+          },
+          "tokenizer.json": {
+            "bytes": 17082660,
+            "sha256": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"
+          }
+        },
+        "revision": "d128750597153bb5987e10b1c3493a34e5a4502a"
+      },
+      "small": {
+        "artifacts": {
+          "LICENSE": {
+            "bytes": 1104,
+            "sha256": "904dc4d8749877f1dba1cda48200d2462dccbeb7c134d5e4ef6fa75e0198c8fe"
+          },
+          "MODEL_CARD.md": {
+            "bytes": 1466,
+            "sha256": "0c0ec68a91eb0ea2614f8994569d35d316877df10fd56e40b4a923b8f4872687"
+          },
+          "NOTICE": {
+            "bytes": 663,
+            "sha256": "7d4bffc6c4b0c580af3dd28165fb8471d59dd70d260c5a3db0b135955205f341"
+          },
+          "UPSTREAM_CARD.md": {
+            "bytes": 497538,
+            "sha256": "0038de97aee16258cecbad7ffda4b4febd6953e747a00e0ddbc8e6ed241e9c1c"
+          },
+          "config.json": {
+            "bytes": 655,
+            "sha256": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959"
+          },
+          "f32.map.json": {
+            "bytes": 41168,
+            "sha256": "5df604edf62fb1ba68da3217acf8263c1825d9f0cfab501da8b319de1e37cf29"
+          },
+          "f32.safetensors": {
+            "bytes": 470069288,
+            "sha256": "eb7c88dda161e97acf39a6fe814c4e708f94c410b479c9a31b3f63d6343c9f79"
+          },
+          "graph.onnx": {
+            "bytes": 199363,
+            "sha256": "50384adba6c58bf1c1d541b7c9a678ccbf4960385456fa5b9cf8534c30f33d02"
+          },
+          "q8.map.json": {
+            "bytes": 41169,
+            "sha256": "8a489aa6cc07697f729acb16cdda3e4d071a2627595a38ed995c92095ae34836"
+          },
+          "q8.safetensors": {
+            "bytes": 188027552,
+            "sha256": "08bb1a6169edca7d7ebadd692fdfbe6754a0a434d3e17285dfe3d38e2c838553"
+          },
+          "tokenizer.json": {
+            "bytes": 17082730,
+            "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+          }
+        },
+        "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+      }
+    },
+    "runner_sha256": "f24f5aca25bcf894af3c0c2a59a6207828ad79086d57bab4d4ac7abc0a0c1cd2",
+    "status": "completed once",
+    "tool_sha256": {
+      "heldout2.py": "6fc4a086c847eb1eb4ca16a13271370cf5b0b91bc457c0e7ec9609d3162fe79f",
+      "phase2_evaluate.py": "5fdd9a15dff6e67cda20ad3ccae50368c8f57d1b969972ad7f67ad1e63063785",
+      "phase2_reference.py": "418b80359e050f85d040053d68cfb2997ee5eb02cbf6b0eb492433e9f450ce66"
+    }
+  },
+  "split": "heldout2"
+}
