@@ -1,0 +1,46 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query T
+SELECT current_setting('anofox_tab_text_embed_model')
+----
+gte-multilingual-base
+
+query TT
+SELECT typeof(text_embed(NULL)), typeof(text_embed(NULL, model := 'multilingual-e5-small'))
+----
+FLOAT[768]	FLOAT[384]
+
+query T
+SELECT model FROM text_model_status() WHERE task = 'embed' ORDER BY model
+----
+gte-multilingual-base
+multilingual-e5-small
+
+statement error
+SELECT text_embed(NULL, kind := 'invalid', model := 'gte-multilingual-base')
+----
+text_embed: kind must be 'query' or 'passage'
+
+statement ok
+SET enable_external_access=false
+
+statement error
+SELECT text_embed('missing GTE mirror')
+----
+Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('gte-multilingual-base')
+
+statement ok
+SET anofox_tab_text_auto_download=false
+
+statement error
+SELECT text_embed('missing GTE with auto off')
+----
+text_download_model('gte-multilingual-base')
+
+statement error
+SELECT * FROM text_download_model('gte-multilingual-base')
+----
+Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('gte-multilingual-base')

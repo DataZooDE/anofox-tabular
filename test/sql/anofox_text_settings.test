@@ -17,7 +17,7 @@ true
 query TTT
 SELECT current_setting('anofox_tab_text_embed_model'), current_setting('anofox_tab_text_match_model'), current_setting('anofox_tab_text_extract_model');
 ----
-multilingual-e5-small	NULL	NULL
+gte-multilingual-base	NULL	NULL
 
 statement ok
 SET enable_logging = true;

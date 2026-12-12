@@ -15,6 +15,11 @@ statement ok
 SET enable_external_access=false;
 
 query T
+SELECT text_embed('Müller GmbH', kind := 'query') = text_embed('Müller GmbH', kind := 'passage');
+----
+true
+
+query T
 SELECT abs(array_inner_product(v,v)-1)<0.00001 FROM (SELECT text_embed('', 'query') v);
 ----
 true
@@ -36,15 +41,15 @@ SELECT min(array_cosine_similarity(v, text_embed('Müller GmbH', 'query')))>=0.9
 true
 
 statement ok
-PREPARE small_bound AS SELECT typeof(text_embed(NULL));
+PREPARE gte_bound AS SELECT typeof(text_embed(NULL));
 
 statement ok
 SET anofox_tab_text_embed_model='multilingual-e5-small';
 
 query T
-EXECUTE small_bound;
+EXECUTE gte_bound;
 ----
-FLOAT[384]
+FLOAT[768]
 
 query T
 SELECT typeof(text_embed('Müller GmbH'));

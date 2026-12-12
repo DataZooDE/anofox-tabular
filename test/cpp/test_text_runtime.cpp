@@ -6,10 +6,15 @@ using namespace duckdb::anofox;
 
 TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
     const auto &models = GetTextModels();
-    REQUIRE(models.size() == 4);
+    REQUIRE(models.size() == 5);
     for (const auto &model : models) {
         CAPTURE(model.name);
-        if (model.task == "embed") { REQUIRE(model.licence == "MIT"); REQUIRE(!model.files.empty()); continue; }
+        if (model.task == "embed") {
+            REQUIRE(model.licence == (model.name == "gte-multilingual-base" ? "Apache-2.0" : "MIT"));
+            REQUIRE(!model.files.empty());
+            REQUIRE(model.format == (model.name == "gte-multilingual-base" ? "gte-f32-v1" : "e5-f32-v1"));
+            continue;
+        }
         REQUIRE(model.task == "ner");
         REQUIRE(model.revision == "bb5d15af973cc2870c71599b4ef86c03543bb6af");
         REQUIRE(model.format == "2");

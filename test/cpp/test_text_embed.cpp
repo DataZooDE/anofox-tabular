@@ -147,6 +147,12 @@ TEST_CASE("test/cpp/text_embed_tokenization_contract", "[text-embed]") {
 	REQUIRE(tokenizer.Load(path.string()));
 	CHECK(Tokenize(tokenizer, "", Kind::Query).value() == std::vector<int64_t> {0, 4, 2});
 	CHECK(Tokenize(tokenizer, "", Kind::Passage).value() == std::vector<int64_t> {0, 5, 2});
+	CHECK(Tokenize(tokenizer, "", Kind::Query, true, 250048, nullptr, false).value() ==
+	      std::vector<int64_t> {0, 2});
+	CHECK(Tokenize(tokenizer, "a", Kind::Query, true, 250048, nullptr, false) ==
+	      Tokenize(tokenizer, "a", Kind::Passage, true, 250048, nullptr, false));
+	CHECK(Tokenize(tokenizer, std::string(510, 'a'), Kind::Passage, false, 250048, nullptr, false)->size() == 512);
+	CHECK_THROWS(Tokenize(tokenizer, std::string(511, 'a'), Kind::Passage, false, 250048, nullptr, false));
 	CHECK(Tokenize(tokenizer, std::string(509, 'a'))->size() == 512);
 	CHECK(Tokenize(tokenizer, std::string(509, 'a'), Kind::Passage, false)->size() == 512);
 	CHECK(Tokenize(tokenizer, std::string(510, 'a'))->size() == 512);
@@ -156,6 +162,22 @@ TEST_CASE("test/cpp/text_embed_tokenization_contract", "[text-embed]") {
 	const std::vector<float> table(384, 1);
 	CHECK_THROWS_WITH(embed_test::adapter::QuantizeQ6_K(table.data(), 1, 384),
 	                  "q6_K requires a nonempty matrix with columns divisible by 256 and a valid element count");
+}
+TEST_CASE("test/cpp/text_embed_gte_cls", "[text-embed]") {
+	const auto &spec = GetModelSpec("gte-multilingual-base");
+	CHECK(spec.dimension == 768);
+	CHECK_FALSE(spec.uses_prefix);
+	CHECK(spec.cls_pooling);
+	auto batch = Layout({std::vector<int64_t> {0, 2}, std::vector<int64_t> {0, 6, 2}}, 1);
+	std::vector<float> hidden(6 * spec.dimension, std::numeric_limits<float>::quiet_NaN());
+	std::fill_n(hidden.begin(), spec.dimension, 2.0f);
+	std::fill_n(hidden.begin() + 3 * spec.dimension, spec.dimension, 3.0f);
+	auto pooled = ClsPool(hidden, batch, spec.dimension);
+	CHECK(pooled[0] == Vector(spec.dimension, 2.0f));
+	CHECK(pooled[1] == Vector(spec.dimension, 3.0f));
+	CHECK_THROWS(ClsPool(hidden, batch, 384));
+	hidden[0] = std::numeric_limits<float>::quiet_NaN();
+	CHECK_THROWS(ClsPool(hidden, batch, spec.dimension));
 }
 TEST_CASE("test/cpp/text_embed_native_dynamic_parity", "[text-embed][text-embed-parity]") {
 	auto assets = std::getenv("ANOFOX_TEXT_EMBED_FIXTURES");
@@ -302,7 +324,8 @@ TEST_CASE("bench/text/embed_phase2", "[.][embed-phase2-evaluate]") {
 			if (ParseKind(records[r]["kind"].str()) == kind) {
 				auto rec = records[r];
 				auto text = rec["text"].str();
-				REQUIRE(Tokenize(embed.Tokenizer(), text, kind, true, embed.Spec().vocabulary_rows).value() ==
+				REQUIRE(Tokenize(embed.Tokenizer(), text, kind, true, embed.Spec().vocabulary_rows, nullptr,
+				                 embed.Spec().uses_prefix).value() ==
 				        rec["ids"].ints());
 				texts.push_back(text);
 				indices.push_back(r);
