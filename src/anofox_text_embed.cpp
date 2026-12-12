@@ -30,8 +30,8 @@ void Check(const Batch &b) {
 		size_t active = 0;
 		for (size_t t = 0; t < b.columns; ++t) {
 			auto i = r * b.columns + t;
-			Need(b.input_ids[i] >= 0 && b.input_ids[i] < VOCABULARY_ROWS, "token outside model vocabulary");
-			Need(b.token_type_ids[i] == 0, "E5 requires zero token type IDs");
+			Need(b.input_ids[i] >= 0 && b.input_ids[i] < 250048, "token outside model vocabulary");
+			Need(b.token_type_ids[i] == 0, "embedding models require zero token type IDs");
 			Need(b.attention_mask[i] == 0 || b.attention_mask[i] == 1, "mask must be binary");
 			if (!b.attention_mask[i])
 				padded = true;
@@ -55,8 +55,9 @@ std::string Prefix(const std::string &text, Kind kind) {
 	Need(kind == Kind::Passage || kind == Kind::Query, "invalid kind");
 	return (kind == Kind::Query ? "query: " : "passage: ") + text;
 }
-std::string BoundedPrefix(const std::string &text, Kind kind, bool truncate, bool &truncated) {
-	const auto prefix = Prefix("", kind);
+std::string BoundedPrefix(const std::string &text, Kind kind, bool truncate, bool &truncated, bool uses_prefix) {
+	Need(kind == Kind::Passage || kind == Kind::Query, "invalid kind");
+	const auto prefix = uses_prefix ? Prefix("", kind) : std::string();
 	size_t bytes = std::min(text.size(), MAX_INPUT_BYTES - prefix.size());
 	truncated = bytes < text.size();
 	Need(truncate || !truncated, "input exceeds byte limit with truncate=false");
@@ -67,7 +68,8 @@ std::string BoundedPrefix(const std::string &text, Kind kind, bool truncate, boo
 	return prefix + text.substr(0, bytes);
 }
 std::optional<std::vector<int64_t>> Tokenize(const UnigramTokenizer &tokenizer, const std::optional<std::string> &text,
-                                             Kind kind, bool truncate, int64_t vocabulary_rows, bool *truncated) {
+                                             Kind kind, bool truncate, int64_t vocabulary_rows, bool *truncated,
+                                             bool uses_prefix) {
 	Need(kind == Kind::Passage || kind == Kind::Query, "invalid kind");
 	if (!text)
 		return std::nullopt;
@@ -75,7 +77,7 @@ std::optional<std::vector<int64_t>> Tokenize(const UnigramTokenizer &tokenizer, 
 	Need(tokenizer.MaxTokenId() < vocabulary_rows, "tokenizer exceeds embedding vocabulary");
 	// One sentinel token beyond the budget detects truncation without retaining an unbounded token list.
 	bool was_truncated = false;
-	auto bounded = BoundedPrefix(*text, kind, truncate, was_truncated);
+	auto bounded = BoundedPrefix(*text, kind, truncate, was_truncated, uses_prefix);
 	auto tokens = tokenizer.Encode(bounded, MAX_TOKENS + 1);
 	if (tokens.ids.size() > MAX_TOKENS) {
 		Need(truncate, "input exceeds 512 tokens with truncate=false");
@@ -123,7 +125,7 @@ Batch Row(const Batch &batch, size_t row) {
 }
 std::vector<Vector> MeanPool(const std::vector<float> &hidden, const Batch &batch, size_t dimension) {
 	Check(batch);
-	Need(dimension == DIMENSION, "unsupported embedding dimension");
+	Need(dimension == 384 || dimension == 768, "unsupported embedding dimension");
 	Need(batch.input_ids.size() <= std::numeric_limits<size_t>::max() / dimension, "hidden shape overflow");
 	Need(hidden.size() == batch.input_ids.size() * dimension, "hidden tensor must match [B,T,model_dimension]");
 	std::vector<Vector> out(batch.rows, Vector(dimension));
@@ -142,6 +144,20 @@ std::vector<Vector> MeanPool(const std::vector<float> &hidden, const Batch &batc
 		}
 		for (size_t d = 0; d < dimension; ++d)
 			out[r][d] = float(sums[d] / count);
+	}
+	return out;
+}
+std::vector<Vector> ClsPool(const std::vector<float> &hidden, const Batch &batch, size_t dimension) {
+	Check(batch);
+	Need(dimension == 768, "unsupported CLS embedding dimension");
+	Need(batch.input_ids.size() <= std::numeric_limits<size_t>::max() / dimension, "hidden shape overflow");
+	Need(hidden.size() == batch.input_ids.size() * dimension, "hidden tensor must match [B,T,model_dimension]");
+	std::vector<Vector> out(batch.rows, Vector(dimension));
+	for (size_t r = 0; r < batch.rows; ++r) {
+		const auto begin = hidden.begin() + r * batch.columns * dimension;
+		std::copy_n(begin, dimension, out[r].begin());
+		for (auto value : out[r])
+			Need(std::isfinite(value), "nonfinite CLS value");
 	}
 	return out;
 }
@@ -171,9 +187,13 @@ std::vector<std::optional<Vector>> Restore(const Batch &batch, const std::vector
 }
 const ModelSpec &GetModelSpec(const std::string &name) {
 	static const ModelSpec small {"multilingual-e5-small", 384, 250037, "614241f622f53c4eeff9890bdc4f31cfecc418b3"};
+	static const ModelSpec gte {"gte-multilingual-base", 768, 250048, "9bbca17d9273fd0d03d5725c7a4b0f6b45142062", false, true};
+	if (name == gte.name)
+		return gte;
 	if (name == small.name)
 		return small;
-	throw std::invalid_argument("text_embed: unknown model '" + name + "'. Available models: multilingual-e5-small");
+	throw std::invalid_argument("text_embed: unknown model '" + name +
+	                            "'. Available models: gte-multilingual-base, multilingual-e5-small");
 }
 size_t BucketLength(size_t length) {
 	Need(length > 0 && length <= MAX_TOKENS, "invalid token count");
@@ -257,7 +277,7 @@ std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::option
 	for (const auto &text : texts) {
 		TextInterruptScope::Check();
 		bool truncated = false;
-		tokens.push_back(Tokenize(tokenizer_, text, kind, truncate, spec_.vocabulary_rows, &truncated));
+		tokens.push_back(Tokenize(tokenizer_, text, kind, truncate, spec_.vocabulary_rows, &truncated, spec_.uses_prefix));
 		truncated_rows += truncated;
 	}
 	if (truncated_rows)
@@ -282,7 +302,7 @@ std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::option
 				lengths[r] += b.attention_mask[r * b.columns + t];
 		auto hidden =
 		    runtime_->RunBatch(b.input_ids, lengths, b.columns, true, {"hidden", {-1, -2, int64_t(spec_.dimension)}});
-		auto pooled = MeanPool(hidden, b, spec_.dimension);
+		auto pooled = spec_.cls_pooling ? ClsPool(hidden, b, spec_.dimension) : MeanPool(hidden, b, spec_.dimension);
 		for (size_t r = 0; r < b.rows; ++r)
 			out[b.source_rows[r]] = Normalize(pooled[r]);
 	}

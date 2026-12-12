@@ -1,0 +1,17 @@
+GTE multilingual base
+Model: Alibaba-NLP/gte-multilingual-base
+Revision: 9bbca17d9273fd0d03d5725c7a4b0f6b45142062
+License: Apache License 2.0
+
+Separately pinned implementation: Alibaba-NLP/new-impl
+Revision: 40ced75c3017eb27626c9d4ea981bde21a2662f4
+configuration.py and modeling.py:
+Copyright 2024 The GTE Team Authors and Alibaba Group.
+Copyright (c) 2018, NVIDIA CORPORATION. All rights reserved.
+Licensed under Apache License 2.0. Original source headers are retained in the
+local source snapshot. Source hashes are recorded in source.json and manifest.json.
+
+Anofox adaptation: padded eager fp32 encoder exported to ONNX, externally packed
+weights, dynamic NTK-scaled rotation slices restricted to 512 tokens, host CLS
+pooling and L2 normalization. No prefixes. No model fine-tuning.
+The upstream model card is preserved in UPSTREAM_CARD.md.

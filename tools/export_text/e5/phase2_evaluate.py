@@ -11,7 +11,7 @@ def auc(positive,negative):
 def retrieval(ranks):
     return dict(n=len(ranks),recall_at_1=float(np.mean(np.asarray(ranks)<=1)),recall_at_10=float(np.mean(np.asarray(ranks)<=10)),recall_at_50=float(np.mean(np.asarray(ranks)<=50))) if ranks else dict(n=0)
 
-def score(predictions,truth):
+def score(predictions,truth,dimension=384,include_samples=False):
     vectors={r['record_id']:np.asarray(r['normalized'],dtype=np.float64) for r in predictions['records']}
     expected = ({'cat:'+r['material_no'] for r in truth['catalogue']} |
                 {'mat:'+r['record_id'] for r in truth['materials']} |
@@ -20,7 +20,7 @@ def score(predictions,truth):
     if len(predictions['records']) != len(vectors) or set(vectors) != expected:
         raise ValueError('prediction coverage mismatch or duplicate IDs')
     for key,v in vectors.items():
-        if v.shape != (384,) or not np.isfinite(v).all() or abs(np.linalg.norm(v)-1)>1e-5:
+        if v.shape != (dimension,) or not np.isfinite(v).all() or abs(np.linalg.norm(v)-1)>1e-5:
             raise ValueError('invalid normalized vector '+key)
     catalogue=sorted(truth['catalogue'],key=lambda r:r['material_no'])
     cat=np.asarray([vectors['cat:'+r['material_no']] for r in catalogue])
@@ -35,6 +35,7 @@ def score(predictions,truth):
         if r['cross_language']=='true': keys+=['cross_language',r['language']+'_to_'+('DE' if r['language']=='EN' else 'EN')]
         for key in keys: strata[key].append(rank)
     materials={k:retrieval(v) for k,v in strata.items()}
+    material_samples=strata
     materials['excluded_no_match']=excluded
     entities={r['record_id']:r['entity_id'] for r in truth['vendor_truth']}
     vendors=sorted(truth['vendors'],key=lambda r:r['record_id'])
@@ -56,7 +57,12 @@ def score(predictions,truth):
             pos.append(value);(renames if r['is_rename']=='true' else aliases).append(value)
         else: neg.append(value)
     gleif={k:dict(positive=len(values),negative=len(neg),auc=auc(values,neg)) for k,values in [('all',pos),('rename',renames),('other_alias',aliases)]}
-    return dict(materials=materials,vendors=vendor,gleif=gleif,records=len(vectors),minimum_cosine=predictions.get('minimum_cosine',1.0))
+    result=dict(materials=materials,vendors=vendor,gleif=gleif,records=len(vectors),minimum_cosine=predictions.get('minimum_cosine',1.0))
+    if include_samples:
+        result['samples']=dict(materials=material_samples,vendors=strata,
+                               gleif={k:dict(positive=values,negative=neg) for k,values in
+                                      [('all',pos),('rename',renames),('other_alias',aliases)]})
+    return result
 
 def metric_values(metrics):
     out={}

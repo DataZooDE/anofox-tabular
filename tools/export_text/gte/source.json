@@ -1,0 +1,23 @@
+{
+  "repository": "Alibaba-NLP/gte-multilingual-base",
+  "revision": "9bbca17d9273fd0d03d5725c7a4b0f6b45142062",
+  "files": {
+    "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+    "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+    "README.md": "7bc40a3d4b2ae520f7c50d40d0c56fca61d13973e3f022b464f325939b7fff68",
+    "config.json": "711bdc81365fc25d30533cf05b9fdf588e5ba01f18540fbbb1307d787597a313",
+    "tokenizer.json": "f59925fcb90c92b894cb93e51bb9b4a6105c5c249fe54ce1c704420ac39b81af",
+    "sentence_bert_config.json": "23aa234ef6021d513cdf56947c07aaa6977000d85dcd1fd423f650b3382a39ca",
+    "model.safetensors": "f5a35a10faa54da7717870af1517c9b41e9bd8e3880bc5a8e9363d4c3c63e9b0",
+    "tokenizer_config.json": "24cebbf2ef20fc317256e03e52ac7b2ca326586f946a8427ecac036332bf0933"
+  },
+  "code": {
+    "repo": "Alibaba-NLP/new-impl",
+    "revision": "40ced75c3017eb27626c9d4ea981bde21a2662f4",
+    "license": "apache-2.0",
+    "files": {
+      "configuration.py": "3411088045ffb8a9a0aa9936eae275896b39983a2ee5b08f091b44e6289e4fe4",
+      "modeling.py": "374670b416fcc82f081c9cd28b5fd61c2bd91bbe18eb4798fcc48a81f9c250a0"
+    }
+  }
+}

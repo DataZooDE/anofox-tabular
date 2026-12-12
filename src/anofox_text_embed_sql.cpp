@@ -157,7 +157,7 @@ std::shared_ptr<Embedder> Load(ClientContext &context, const EmbedBind &data) {
 	const auto *meta = FindTextModel(data.model);
 	if (!meta || meta->task != "embed")
 		throw InvalidInputException("text_embed: unknown model '" + data.model +
-		                            "'. Available models: multilingual-e5-small");
+		                            "'. Available models: gte-multilingual-base, multilingual-e5-small");
 	return AcquireEmbedder(*meta, [&]() {
 		const auto unavailable = TextRuntimeUnavailableReason();
 		if (!unavailable.empty())
@@ -232,8 +232,8 @@ void Execute(DataChunk &args, ExpressionState &state, duckdb::Vector &result) {
 } // namespace
 void RegisterEmbedOptions(ExtensionLoader &loader) {
 	auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
-	config.AddExtensionOption("anofox_tab_text_embed_model", "Embedding model: multilingual-e5-small (384)",
-	                          LogicalTypeId::VARCHAR, Value("multilingual-e5-small"), SetEmbedModel);
+	config.AddExtensionOption("anofox_tab_text_embed_model", "Embedding model: gte-multilingual-base (768), multilingual-e5-small (384)",
+	                          LogicalTypeId::VARCHAR, Value("gte-multilingual-base"), SetEmbedModel);
 }
 void RegisterEmbedFunctions(ExtensionLoader &loader) {
 	ScalarFunctionSet functions("anofox_tab_text_embed");
@@ -242,7 +242,7 @@ void RegisterEmbedFunctions(ExtensionLoader &loader) {
 		ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
 		if (arity == 4 && HasDefaults(probe, 0))
 			types[3] = LogicalTypeId::BOOLEAN;
-		ScalarFunction fn("anofox_tab_text_embed", types, LogicalType::ARRAY(LogicalTypeId::FLOAT, 384), Execute);
+		ScalarFunction fn("anofox_tab_text_embed", types, LogicalType::ARRAY(LogicalTypeId::FLOAT, 768), Execute);
 		if (arity < 4 && HasDefaults(fn, 0))
 			continue;
 		SetBind(fn, 0);
@@ -254,7 +254,7 @@ void RegisterEmbedFunctions(ExtensionLoader &loader) {
 	}
 	FunctionDescription desc;
 	desc.parameter_names = {"text", "kind", "model", "truncate"};
-	desc.description = "L2-normalized local E5 embedding; query/passage prefix, mask mean, 512-token truncation. NULL "
+	desc.description = "L2-normalized local embedding; GTE CLS without prefixes, E5 mask mean with prefixes; 512-token truncation. NULL "
 	                   "propagates; empty text is embedded.";
 	RegisterScalarFunctionSetWithAlias(loader, functions, "text_embed", {std::move(desc)});
 }
