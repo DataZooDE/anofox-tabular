@@ -4,14 +4,14 @@ statement ok
 LOAD anofox_tabular
 
 query TT rowsort
-SELECT model, task FROM text_model_status();
+SELECT model, task FROM text_model_status() WHERE task='ner';
 ----
 bert-multi	ner
 distilbert-en	ner
 distilbert-multi	ner
 
 query I
-SELECT count(*) FROM anofox_tab_text_model_status() WHERE status IN ('ready', 'not_downloaded', 'not_available') AND backend = 'ggml' AND size_mb > 0 AND len(languages) > 0;
+SELECT count(*) FROM anofox_tab_text_model_status() WHERE task='ner' AND status IN ('ready', 'not_downloaded', 'not_available') AND backend = 'ggml' AND size_mb > 0 AND len(languages) > 0;
 ----
 3
 
@@ -26,7 +26,7 @@ SELECT ends_with(replace(path, chr(92), '/'), '/anofox/ner/bert-multi/2/model.q8
 true
 
 query T
-SELECT t.path = n.model_path AND t.backend = n.backend FROM text_model_status() t, anofox_ner_status() n WHERE t.active;
+SELECT t.path = n.model_path AND t.backend = n.backend FROM text_model_status() t, anofox_ner_status() n WHERE t.active AND t.task='ner';
 ----
 true
 

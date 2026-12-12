@@ -1,0 +1,62 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_text_auto_download=false;
+
+statement ok
+SET threads=4;
+
+statement ok
+SET enable_external_access=false;
+
+query T
+SELECT abs(array_inner_product(v,v)-1)<0.00001 FROM (SELECT text_embed('', 'query') v);
+----
+true
+
+statement ok
+CREATE TEMP TABLE embed_inputs AS SELECT i, CASE WHEN i%3=0 THEN NULL WHEN i%3=1 THEN '' ELSE 'Müller GmbH' END AS text FROM range(2051) t(i);
+
+statement ok
+CREATE TEMP TABLE embed_results AS SELECT i, text_embed(text, 'query') v FROM embed_inputs;
+
+query I
+SELECT count(*) FROM embed_results WHERE v IS NULL;
+----
+684
+
+query T
+SELECT min(array_cosine_similarity(v, text_embed('Müller GmbH', 'query')))>=0.99999 FROM embed_results WHERE i%3=2;
+----
+true
+
+statement ok
+PREPARE small_bound AS SELECT typeof(text_embed(NULL));
+
+statement ok
+SET anofox_tab_text_embed_model='multilingual-e5-base';
+
+query T
+EXECUTE small_bound;
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed('Müller GmbH'));
+----
+FLOAT[768]
+
+query T
+SELECT abs(array_inner_product(v,v)-1)<0.00001 FROM (SELECT text_embed('Edelstahlschraube M10', 'query') v);
+----
+true
+
+query T
+SELECT typeof(text_embed('', model := 'multilingual-e5-small'));
+----
+FLOAT[384]
