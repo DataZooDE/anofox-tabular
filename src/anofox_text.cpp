@@ -2,7 +2,6 @@
 #include "anofox_ner.hpp"
 #include "anofox_function_alias.hpp"
 #include "anofox_tabular_banner.hpp"
-#include "duckdb/common/platform.hpp"
 #include "duckdb.hpp"
 
 namespace duckdb {
