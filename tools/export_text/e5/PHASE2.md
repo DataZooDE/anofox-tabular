@@ -1,10 +1,10 @@
 # E5 embedding development and frozen evidence
 
-`multilingual-e5-small` remains registered as the small option; GTE is now the default. Its revision is
+`multilingual-e5-small` remains registered as the small option; IBM Granite 278M multilingual is now the default. Its revision is
 `614241f622f53c4eeff9890bdc4f31cfecc418b3`, with source hashes in `source.json`.
 The fp32 export is reproducible and the optional q8 vocabulary candidate remains
 unapproved because absolute heldout2 gates fail. No public model mirror is configured.
-Use `download.py`, `export.py` and `registry.py --small <export> --gte <gte-export>` with the locked uv
+Use `download.py`, `export.py` and `registry.py --small <export> --granite <granite-export>` with the locked uv
 project; large artifacts stay under `$HOME/.cache/anofox-text-embed/`.
 
 The shared process cache keys resources by model, revision and format. The first

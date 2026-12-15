@@ -1,6 +1,7 @@
 # GTE export and validation
 
-GTE is the default 768-dimensional embedder. E5-small remains the 384-dimensional
+Historical export workflow: GTE was the 768-dimensional default and failed heldout3.
+It is no longer registered; Granite replaces it. The commands below document the historical run. E5-small remains the 384-dimensional
 small option. All inference is local; no public artifact mirror is configured.
 Only fp32 is registered. Do not upload these artifacts without owner authorization.
 

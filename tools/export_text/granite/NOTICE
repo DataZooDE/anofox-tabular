@@ -1,0 +1,7 @@
+IBM Granite Embedding 278M multilingual
+Upstream: ibm-granite/granite-embedding-278m-multilingual
+Revision: a9cb5338491faf32b73dd17b714a31821c021bbf
+Weights: Apache-2.0, as declared in the pinned upstream model card.
+No upstream custom modelling code is used or distributed.
+Stock Hugging Face Transformers 4.57.6 XLMRobertaModel (Apache-2.0) is used for export.
+The unused pooler is omitted. CLS pooling and L2 normalization run on the host.

@@ -187,13 +187,13 @@ std::vector<std::optional<Vector>> Restore(const Batch &batch, const std::vector
 }
 const ModelSpec &GetModelSpec(const std::string &name) {
 	static const ModelSpec small {"multilingual-e5-small", 384, 250037, "614241f622f53c4eeff9890bdc4f31cfecc418b3"};
-	static const ModelSpec gte {"gte-multilingual-base", 768, 250048, "9bbca17d9273fd0d03d5725c7a4b0f6b45142062", false, true};
-	if (name == gte.name)
-		return gte;
+	static const ModelSpec granite {"granite-embedding-278m-multilingual", 768, 250002, "a9cb5338491faf32b73dd17b714a31821c021bbf", false, true};
+	if (name == granite.name)
+		return granite;
 	if (name == small.name)
 		return small;
 	throw std::invalid_argument("text_embed: unknown model '" + name +
-	                            "'. Available models: gte-multilingual-base, multilingual-e5-small");
+	                            "'. Available models: granite-embedding-278m-multilingual, multilingual-e5-small");
 }
 size_t BucketLength(size_t length) {
 	Need(length > 0 && length <= MAX_TOKENS, "invalid token count");
