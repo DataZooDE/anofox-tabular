@@ -59,3 +59,6 @@ The owner-frozen single-use exam has a separate [runner and recovery protocol](E
 Its development mode exercises v2-confirm materials and round-3 validation pairs.
 The reserved split requires explicit `--split heldout4 --go`; writing or testing
 this program does not authorize that invocation.
+
+[Heldout5 preparation](HELDOUT5.md) uses Tversky and a visible-link alias gate,
+with independent state and floor entries. The heldout4 program remains frozen.
