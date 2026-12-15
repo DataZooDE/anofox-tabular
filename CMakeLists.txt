@@ -172,6 +172,8 @@ set(EXTENSION_SOURCES
         src/anofox_tokenizer_unigram.cpp
         src/anofox_text_embed.cpp
         src/anofox_text_embed_sql.cpp
+        src/anofox_text_catalogue.cpp
+        src/anofox_text_numbers.cpp
         src/anofox_ner_ggml.cpp
         src/anofox_curl_ca.cpp
 )
