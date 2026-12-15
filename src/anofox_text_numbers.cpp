@@ -7,7 +7,6 @@
 #include <array>
 #include <memory>
 #include <stdexcept>
-#include <vector>
 
 namespace duckdb {
 namespace anofox {
@@ -60,16 +59,18 @@ using Match = std::array<std::string, 3>;
 using duckdb_re2::RE2;
 using duckdb_re2::StringPiece;
 struct Rule {
-	std::shared_ptr<RE2> pattern;
+	// Unique ownership avoids interposing DuckDB's shared_ptr<RE2> control-block
+	// implementation when the runner links both static and shared RE2 copies.
+	std::unique_ptr<RE2> pattern;
 	std::function<std::string(const Match &)> parse;
 	Rule(const std::string &expression, std::function<std::string(const Match &)> parser)
-	    : pattern(std::make_shared<RE2>(expression)), parse(std::move(parser)) {
+	    : pattern(std::make_unique<RE2>(expression)), parse(std::move(parser)) {
 		if (!pattern->ok())
 			throw std::logic_error("text_numbers: invalid normalization rule");
 	}
 };
-const std::vector<Rule> &Rules() {
-	static const std::vector<Rule> rules = {
+const std::array<Rule, 9> &Rules() {
+	static const std::array<Rule, 9> rules = {{
 	    {std::string(R"(\bnps\s*(\d+(?:\s+\d+/\d+|/\d+)?)\s*(?:inch|in\b|["″])?)"),
 		 [](const Match &m) {
 		     auto found = NPS_DN.find(m[1]);
@@ -103,7 +104,7 @@ const std::vector<Rule> &Rules() {
 	    {std::string(R"(\b(\d+)\s*-?\s*(?:pole|polig|poles)\b)"),
 		 [](const Match &m) { return "poles:" + Number(m[1]); }},
 	    {std::string(R"(\b([a-z]{1,3})(\d+(?:[.,]\d+)?)\b)"),
-		 [](const Match &m) { return "code:" + m[1] + ":" + Number(m[2]); }}};
+		 [](const Match &m) { return "code:" + m[1] + ":" + Number(m[2]); }}}};
 	return rules;
 }
 } // namespace

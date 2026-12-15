@@ -106,8 +106,10 @@ unique_ptr<TableRef> Replace(ClientContext &context, TableFunctionBindInput &inp
 	               text_sql + ") AS items FROM (SELECT DISTINCT " + id_sql + ", " + text_sql + " FROM " +
 	               BuildQueryTableRef(catalogue) + " WHERE " + text_sql + " IS NOT NULL AND " + id_sql +
 	               " IS NOT NULL)";
+	// v1.5 evaluates table-function constants before overload resolution: the
+	// index otherwise becomes INTEGER, which cannot implicitly cast to UBIGINT.
 	auto sql = "SELECT * FROM " + std::string(INTERNAL) + "((SELECT " + projection + ", c.items FROM " +
-	           BuildQueryTableRef(source) + " s CROSS JOIN (" + cat_sql + ") c), " + std::to_string(text_index) + ", " +
+	           BuildQueryTableRef(source) + " s CROSS JOIN (" + cat_sql + ") c), " + std::to_string(text_index) + "::UBIGINT, " +
 	           (numbers ? "true" : "false") + ", " + (minimum.IsNull() ? "NULL::DOUBLE" : minimum.ToSQLString()) +
 	           ", " + Literal(model.GetValue<string>()) + ")";
 	return ParseSubquery(sql, context, "text_map_to_catalogue: failed to bind mapping");
