@@ -1,4 +1,6 @@
 #include "anofox_text_numbers.hpp"
+#include "anofox_text_embed.hpp"
+#include <string_view>
 #include <algorithm>
 #include <functional>
 #include <map>
@@ -108,7 +110,12 @@ const std::array<Rule, 9> &Rules() {
 	return rules;
 }
 } // namespace
-TokenSet Tokens(const std::string &text) {
+TokenSet Tokens(const std::string &input) {
+	size_t bytes = std::min(input.size(), text_embed::MAX_INPUT_BYTES);
+	if (bytes < input.size())
+		while (bytes && (static_cast<unsigned char>(input[bytes]) & 0xC0) == 0x80)
+			--bytes;
+	const std::string_view text(input.data(), bytes);
 	std::string normalized;
 	for (size_t i = 0; i < text.size(); ++i) {
 		if (text.compare(i, 2, "×") == 0) {

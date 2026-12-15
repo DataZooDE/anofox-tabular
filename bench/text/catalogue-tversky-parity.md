@@ -1,8 +1,10 @@
 # Tversky development parity: PASS
 
-1920 / 1920 identical first hits; no near-tie exceptions. Maximum winning/runner-up absolute score error: 3.252189344493672e-07 (limit 1e-6).
+1920 / 1920 identical first hits; no near-tie exceptions. Maximum winning/runner-up absolute score error: 3.245457245171224e-07 (limit 1e-6).
 
 Granite cosine + 0.75 × Tversky, request-only penalty 1, catalogue-only penalty 0.25. Whole joined bilingual catalogue, 300 keys. Reference: pinned Round-6/7 scoring_rules.tversky_score. Development only; no heldout5 scoring.
+
+Cosine uses a clamped double-precision dot product of pre-normalized vectors; non-finite dots contribute zero.
 
 | Group | Cohort | n | Reference correct | Extension correct | Recall@1 |
 |---|---|---:|---:|---:|---:|

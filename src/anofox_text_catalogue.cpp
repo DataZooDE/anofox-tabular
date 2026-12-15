@@ -1,4 +1,5 @@
 #include "anofox_text_catalogue.hpp"
+#include "anofox_text_catalogue_score.hpp"
 #include "anofox_text_embed_load.hpp"
 #include "anofox_text_numbers.hpp"
 #include "anofox_function_alias.hpp"
@@ -42,6 +43,15 @@ std::string Literal(const std::string &s) {
 	return "'" + EscapeSqlStringLiteral(s) + "'";
 }
 
+std::string InnerMessage(const std::exception &error) {
+	std::string message = error.what();
+	for (const std::string prefix : {"text_embed: ", "unigram_tokenizer: ", "text: "}) {
+		if (message.rfind(prefix, 0) == 0)
+			message.erase(0, prefix.size());
+	}
+	return message;
+}
+
 unique_ptr<TableRef> Replace(ClientContext &context, TableFunctionBindInput &input) {
 	auto source = RequireNameArgument(input, 0, NAME, "table");
 	auto text = RequireNameArgument(input, 1, NAME, "text_column");
@@ -59,9 +69,13 @@ unique_ptr<TableRef> Replace(ClientContext &context, TableFunctionBindInput &inp
 	auto text_index = resolve(source_columns, source, text);
 	auto id_index = resolve(cat_columns, catalogue, id);
 	auto description_index = resolve(cat_columns, catalogue, description);
-	if (source_columns[text_index].type.id() != LogicalTypeId::VARCHAR ||
-	    cat_columns[description_index].type.id() != LogicalTypeId::VARCHAR)
-		throw BinderException("%s: text columns must have type VARCHAR", NAME);
+	auto require_text = [&](const ResolvedColumn &column, const char *argument) {
+		if (column.type.id() != LogicalTypeId::VARCHAR)
+			throw BinderException("%s: %s '%s' must have type VARCHAR, got %s", NAME, argument,
+			                      column.name, column.type.ToString());
+	};
+	require_text(source_columns[text_index], "text_column");
+	require_text(cat_columns[description_index], "catalogue_text_column");
 	for (auto &column : source_columns) {
 		for (auto &reserved : MATCH_NAMES) {
 			if (StringUtil::CIEquals(column.name, reserved))
@@ -88,7 +102,7 @@ unique_ptr<TableRef> Replace(ClientContext &context, TableFunctionBindInput &inp
 	try {
 		text_embed::GetModelSpec(model.GetValue<string>());
 	} catch (const std::exception &e) {
-		throw BinderException("%s: %s", NAME, e.what());
+		throw BinderException("%s: embed_model: %s", NAME, InnerMessage(e));
 	}
 	// The aggregate is a single catalogue value even when there are no catalogue rows.
 	// Both relations are bound and scanned in the caller's transaction; no sibling connection.
@@ -102,10 +116,15 @@ unique_ptr<TableRef> Replace(ClientContext &context, TableFunctionBindInput &inp
 	}
 	const auto id_sql = QuoteSqlIdentifier(cat_columns[id_index].name);
 	const auto text_sql = QuoteSqlIdentifier(cat_columns[description_index].name);
-	auto cat_sql = "SELECT list(struct_pack(id := " + id_sql + ", text := " + text_sql + ") ORDER BY " + id_sql + ", " +
-	               text_sql + ") AS items FROM (SELECT DISTINCT " + id_sql + ", " + text_sql + " FROM " +
-	               BuildQueryTableRef(catalogue) + " WHERE " + text_sql + " IS NOT NULL AND " + id_sql +
-	               " IS NOT NULL)";
+	// A VARCHAR cast alone preserves collation in DuckDB. Override it explicitly
+	// before DISTINCT, and retain that byte ordering in the aggregate as in Value.
+	const auto key_expression = cat_columns[id_index].type.id() == LogicalTypeId::VARCHAR
+	                                ? id_sql + " COLLATE \"binary\"" : id_sql;
+	auto cat_sql = "SELECT list(struct_pack(id := catalogue_key, text := catalogue_text) "
+	               "ORDER BY catalogue_key, catalogue_text) AS items FROM (SELECT DISTINCT " +
+	               key_expression + " AS catalogue_key, " + text_sql +
+	               " COLLATE \"binary\" AS catalogue_text FROM " + BuildQueryTableRef(catalogue) +
+	               " WHERE " + text_sql + " IS NOT NULL AND " + id_sql + " IS NOT NULL)";
 	// v1.5 evaluates table-function constants before overload resolution: the
 	// index otherwise becomes INTEGER, which cannot implicitly cast to UBIGINT.
 	auto sql = "SELECT * FROM " + std::string(INTERNAL) + "((SELECT " + projection + ", c.items FROM " +
@@ -153,7 +172,10 @@ void Initialize(ClientContext &context, CatalogueState &state, const CatalogueBi
 	if (state.initialized)
 		return;
 	if (!items.IsNull()) {
+		size_t descriptions = 0;
 		for (const auto &item : ListValue::GetChildren(items)) {
+			if (descriptions++ % 256 == 0)
+				TextInterruptScope::Check();
 			const auto &fields = StructValue::GetChildren(item);
 			if (fields[0].IsNull() || fields[1].IsNull())
 				continue;
@@ -194,15 +216,6 @@ void Initialize(ClientContext &context, CatalogueState &state, const CatalogueBi
 	                                       " distinct keys using " + bind.model);
 }
 
-double Cosine(const text_embed::Vector &a, const text_embed::Vector &b) {
-	double dot = 0, aa = 0, bb = 0;
-	for (size_t i = 0; i < a.size(); ++i) {
-		dot += double(a[i]) * b[i];
-		aa += double(a[i]) * a[i];
-		bb += double(b[i]) * b[i];
-	}
-	return std::max(-1.0, std::min(1.0, dot / std::sqrt(aa * bb)));
-}
 struct Rank {
 	size_t group, row;
 	double score;
@@ -243,12 +256,12 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 					// token sets are precomputed, and an empty query set contributes zero.
 					Rank best {0, 0, -2}, second {0, 0, -2};
 					for (size_t g = 0; g < state.groups.size(); ++g) {
-						if (g % 256 == 0)
-							TextInterruptScope::Check();
 						const auto group = state.groups[g];
 						Rank group_best {g, group.first, -2};
 						for (size_t c = group.first; c < group.second; ++c) {
-							auto score = Cosine(*vectors[row], state.candidates[c].embedding);
+							if (c % 256 == 0)
+								TextInterruptScope::Check();
+							auto score = CatalogueDotScore(*vectors[row], state.candidates[c].embedding);
 							if (!tokens.empty())
 								score += 0.75 * text_numbers::Tversky(tokens, state.candidates[c].numbers);
 							// Descriptions and groups are ordered by text/key. Strict > keeps
@@ -280,10 +293,10 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 		}
 		duckdb_compat::SetChildCardinality(output, input.size());
 		return OperatorResultType::NEED_MORE_INPUT;
-	} catch (const InterruptException &) {
+	} catch (const duckdb::Exception &) {
 		throw;
 	} catch (const std::exception &e) {
-		throw InvalidInputException("%s: %s", NAME, e.what());
+		throw InvalidInputException("%s: %s", NAME, InnerMessage(e));
 	}
 }
 } // namespace
