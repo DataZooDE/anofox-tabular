@@ -1,0 +1,821 @@
+{
+  "verdict": "PASS",
+  "floors": [
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "materials.original.EN_to_DE.recall_at_1",
+      "floor": 0.23666666666666666,
+      "result": 0.3433333333333333,
+      "n": 300,
+      "keys": 100,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "materials.original.DE_to_EN.recall_at_1",
+      "floor": 0.34,
+      "result": 0.44666666666666666,
+      "n": 300,
+      "keys": 100,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "materials.original.same_EN.recall_at_1",
+      "floor": 0.7633333333333333,
+      "result": 0.8366666666666667,
+      "n": 300,
+      "keys": 200,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "materials.original.same_DE.recall_at_1",
+      "floor": 0.68,
+      "result": 0.7366666666666667,
+      "n": 300,
+      "keys": 200,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "materials.messy.EN_to_DE.recall_at_1",
+      "floor": 0.25833333333333336,
+      "result": 0.3333333333333333,
+      "n": 120,
+      "keys": 77,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "materials.messy.DE_to_EN.recall_at_1",
+      "floor": 0.325,
+      "result": 0.475,
+      "n": 120,
+      "keys": 75,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "materials.messy.same_EN.recall_at_1",
+      "floor": 0.7166666666666667,
+      "result": 0.8166666666666667,
+      "n": 120,
+      "keys": 92,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "materials.messy.same_DE.recall_at_1",
+      "floor": 0.65,
+      "result": 0.75,
+      "n": 120,
+      "keys": 94,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "vendors.all.auc",
+      "floor": 0.9830362667073491,
+      "result": 0.9954336626856382,
+      "n": 1272,
+      "keys": 322,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite_h5",
+      "metric": "gleif.visible_link.auc",
+      "floor": 0.9795560747663551,
+      "result": 0.9820385514018691,
+      "n": 246,
+      "keys": 110,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue_h5",
+      "metric": "materials.original.EN_to_DE.recall_at_1",
+      "floor": 0.8366666666666667,
+      "result": 0.92,
+      "n": 300,
+      "keys": 100,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue_h5",
+      "metric": "materials.original.DE_to_EN.recall_at_1",
+      "floor": 0.93,
+      "result": 0.9666666666666667,
+      "n": 300,
+      "keys": 100,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue_h5",
+      "metric": "materials.original.same_EN.recall_at_1",
+      "floor": 0.9633333333333334,
+      "result": 0.9966666666666667,
+      "n": 300,
+      "keys": 200,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue_h5",
+      "metric": "materials.original.same_DE.recall_at_1",
+      "floor": 0.9633333333333334,
+      "result": 0.9866666666666667,
+      "n": 300,
+      "keys": 200,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue_h5",
+      "metric": "materials.messy.EN_to_DE.recall_at_1",
+      "floor": 0.775,
+      "result": 0.9083333333333333,
+      "n": 120,
+      "keys": 77,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue_h5",
+      "metric": "materials.messy.DE_to_EN.recall_at_1",
+      "floor": 0.8083333333333333,
+      "result": 0.9166666666666666,
+      "n": 120,
+      "keys": 75,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue_h5",
+      "metric": "materials.messy.same_EN.recall_at_1",
+      "floor": 0.8833333333333333,
+      "result": 0.9833333333333333,
+      "n": 120,
+      "keys": 92,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue_h5",
+      "metric": "materials.messy.same_DE.recall_at_1",
+      "floor": 0.925,
+      "result": 0.95,
+      "n": 120,
+      "keys": 94,
+      "passed": true
+    }
+  ],
+  "parity": {
+    "vectors": {
+      "passed": true,
+      "n": 9361,
+      "minimum_cosine": 0.9999999999947734,
+      "failures": 0
+    },
+    "dense": {
+      "passed": true,
+      "n": 1740,
+      "identical": 1740,
+      "near_ties": 0,
+      "outside": 0,
+      "differences": []
+    },
+    "mapping": {
+      "passed": true,
+      "n": 1740,
+      "identical": 1740,
+      "near_ties": 0,
+      "outside": 0,
+      "differences": []
+    }
+  },
+  "metrics": {
+    "text_embed_granite_h5": {
+      "materials.original.EN_to_DE.recall_at_1": {
+        "value": 0.3433333333333333,
+        "n": 300,
+        "correct": 103,
+        "keys": 100
+      },
+      "materials.original.DE_to_EN.recall_at_1": {
+        "value": 0.44666666666666666,
+        "n": 300,
+        "correct": 134,
+        "keys": 100
+      },
+      "materials.original.same_EN.recall_at_1": {
+        "value": 0.8366666666666667,
+        "n": 300,
+        "correct": 251,
+        "keys": 200
+      },
+      "materials.original.same_DE.recall_at_1": {
+        "value": 0.7366666666666667,
+        "n": 300,
+        "correct": 221,
+        "keys": 200
+      },
+      "materials.original.all.recall_at_1": {
+        "value": 0.5908333333333333,
+        "n": 1200,
+        "correct": 709,
+        "keys": 300
+      },
+      "materials.messy.EN_to_DE.recall_at_1": {
+        "value": 0.3333333333333333,
+        "n": 120,
+        "correct": 40,
+        "keys": 77
+      },
+      "materials.messy.DE_to_EN.recall_at_1": {
+        "value": 0.475,
+        "n": 120,
+        "correct": 57,
+        "keys": 75
+      },
+      "materials.messy.same_EN.recall_at_1": {
+        "value": 0.8166666666666667,
+        "n": 120,
+        "correct": 98,
+        "keys": 92
+      },
+      "materials.messy.same_DE.recall_at_1": {
+        "value": 0.75,
+        "n": 120,
+        "correct": 90,
+        "keys": 94
+      },
+      "materials.messy.all.recall_at_1": {
+        "value": 0.59375,
+        "n": 480,
+        "correct": 285,
+        "keys": 244
+      },
+      "vendors.all.auc": {
+        "value": 0.9954336626856382,
+        "n": 1272,
+        "keys": 322,
+        "positive": 201,
+        "negative": 1071
+      },
+      "gleif.alias.auc": {
+        "value": 0.8436915887850467,
+        "n": 274,
+        "keys": 110,
+        "positive": 60,
+        "negative": 214
+      },
+      "gleif.rename.auc": {
+        "value": 0.8420317999757252,
+        "n": 368,
+        "keys": 110,
+        "positive": 154,
+        "negative": 214
+      },
+      "gleif.all.auc": {
+        "value": 0.8424971613241331,
+        "n": 428,
+        "keys": 110,
+        "positive": 214,
+        "negative": 214
+      },
+      "gleif.visible_link.auc": {
+        "value": 0.9820385514018691,
+        "n": 246,
+        "keys": 110,
+        "positive": 32,
+        "negative": 214
+      },
+      "gleif.no_visible_link.auc": {
+        "value": 0.6855807743658211,
+        "n": 242,
+        "keys": 110,
+        "positive": 28,
+        "negative": 214
+      }
+    },
+    "text_map_to_catalogue_h5": {
+      "materials.original.EN_to_DE.recall_at_1": {
+        "value": 0.92,
+        "n": 300,
+        "correct": 276,
+        "keys": 100
+      },
+      "materials.original.DE_to_EN.recall_at_1": {
+        "value": 0.9666666666666667,
+        "n": 300,
+        "correct": 290,
+        "keys": 100
+      },
+      "materials.original.same_EN.recall_at_1": {
+        "value": 0.9966666666666667,
+        "n": 300,
+        "correct": 299,
+        "keys": 200
+      },
+      "materials.original.same_DE.recall_at_1": {
+        "value": 0.9866666666666667,
+        "n": 300,
+        "correct": 296,
+        "keys": 200
+      },
+      "materials.original.all.recall_at_1": {
+        "value": 0.9675,
+        "n": 1200,
+        "correct": 1161,
+        "keys": 300
+      },
+      "materials.messy.EN_to_DE.recall_at_1": {
+        "value": 0.9083333333333333,
+        "n": 120,
+        "correct": 109,
+        "keys": 77
+      },
+      "materials.messy.DE_to_EN.recall_at_1": {
+        "value": 0.9166666666666666,
+        "n": 120,
+        "correct": 110,
+        "keys": 75
+      },
+      "materials.messy.same_EN.recall_at_1": {
+        "value": 0.9833333333333333,
+        "n": 120,
+        "correct": 118,
+        "keys": 92
+      },
+      "materials.messy.same_DE.recall_at_1": {
+        "value": 0.95,
+        "n": 120,
+        "correct": 114,
+        "keys": 94
+      },
+      "materials.messy.all.recall_at_1": {
+        "value": 0.9395833333333333,
+        "n": 480,
+        "correct": 451,
+        "keys": 244
+      }
+    }
+  },
+  "hf_metrics": {
+    "dense": {
+      "materials.original.EN_to_DE.recall_at_1": {
+        "value": 0.3433333333333333,
+        "n": 300,
+        "correct": 103,
+        "keys": 100
+      },
+      "materials.original.DE_to_EN.recall_at_1": {
+        "value": 0.44666666666666666,
+        "n": 300,
+        "correct": 134,
+        "keys": 100
+      },
+      "materials.original.same_EN.recall_at_1": {
+        "value": 0.8366666666666667,
+        "n": 300,
+        "correct": 251,
+        "keys": 200
+      },
+      "materials.original.same_DE.recall_at_1": {
+        "value": 0.7366666666666667,
+        "n": 300,
+        "correct": 221,
+        "keys": 200
+      },
+      "materials.original.all.recall_at_1": {
+        "value": 0.5908333333333333,
+        "n": 1200,
+        "correct": 709,
+        "keys": 300
+      },
+      "materials.messy.EN_to_DE.recall_at_1": {
+        "value": 0.3333333333333333,
+        "n": 120,
+        "correct": 40,
+        "keys": 77
+      },
+      "materials.messy.DE_to_EN.recall_at_1": {
+        "value": 0.475,
+        "n": 120,
+        "correct": 57,
+        "keys": 75
+      },
+      "materials.messy.same_EN.recall_at_1": {
+        "value": 0.8166666666666667,
+        "n": 120,
+        "correct": 98,
+        "keys": 92
+      },
+      "materials.messy.same_DE.recall_at_1": {
+        "value": 0.75,
+        "n": 120,
+        "correct": 90,
+        "keys": 94
+      },
+      "materials.messy.all.recall_at_1": {
+        "value": 0.59375,
+        "n": 480,
+        "correct": 285,
+        "keys": 244
+      },
+      "vendors.all.auc": {
+        "value": 0.9954336626856382,
+        "n": 1272,
+        "keys": 322,
+        "positive": 201,
+        "negative": 1071
+      },
+      "gleif.alias.auc": {
+        "value": 0.8436915887850467,
+        "n": 274,
+        "keys": 110,
+        "positive": 60,
+        "negative": 214
+      },
+      "gleif.rename.auc": {
+        "value": 0.8420317999757252,
+        "n": 368,
+        "keys": 110,
+        "positive": 154,
+        "negative": 214
+      },
+      "gleif.all.auc": {
+        "value": 0.8424971613241331,
+        "n": 428,
+        "keys": 110,
+        "positive": 214,
+        "negative": 214
+      },
+      "gleif.visible_link.auc": {
+        "value": 0.9820385514018691,
+        "n": 246,
+        "keys": 110,
+        "positive": 32,
+        "negative": 214
+      },
+      "gleif.no_visible_link.auc": {
+        "value": 0.6855807743658211,
+        "n": 242,
+        "keys": 110,
+        "positive": 28,
+        "negative": 214
+      }
+    },
+    "mapping": {
+      "materials.original.EN_to_DE.recall_at_1": {
+        "value": 0.92,
+        "n": 300,
+        "correct": 276,
+        "keys": 100
+      },
+      "materials.original.DE_to_EN.recall_at_1": {
+        "value": 0.9666666666666667,
+        "n": 300,
+        "correct": 290,
+        "keys": 100
+      },
+      "materials.original.same_EN.recall_at_1": {
+        "value": 0.9966666666666667,
+        "n": 300,
+        "correct": 299,
+        "keys": 200
+      },
+      "materials.original.same_DE.recall_at_1": {
+        "value": 0.9866666666666667,
+        "n": 300,
+        "correct": 296,
+        "keys": 200
+      },
+      "materials.original.all.recall_at_1": {
+        "value": 0.9675,
+        "n": 1200,
+        "correct": 1161,
+        "keys": 300
+      },
+      "materials.messy.EN_to_DE.recall_at_1": {
+        "value": 0.9083333333333333,
+        "n": 120,
+        "correct": 109,
+        "keys": 77
+      },
+      "materials.messy.DE_to_EN.recall_at_1": {
+        "value": 0.9166666666666666,
+        "n": 120,
+        "correct": 110,
+        "keys": 75
+      },
+      "materials.messy.same_EN.recall_at_1": {
+        "value": 0.9833333333333333,
+        "n": 120,
+        "correct": 118,
+        "keys": 92
+      },
+      "materials.messy.same_DE.recall_at_1": {
+        "value": 0.95,
+        "n": 120,
+        "correct": 114,
+        "keys": 94
+      },
+      "materials.messy.all.recall_at_1": {
+        "value": 0.9395833333333333,
+        "n": 480,
+        "correct": 451,
+        "keys": 244
+      }
+    }
+  },
+  "vendor_retrieval_report_only": {
+    "vendors.all.recall_at_1": {
+      "value": 0.994475138121547,
+      "n": 181,
+      "keys": 60
+    },
+    "vendors.all.recall_at_10": {
+      "value": 1.0,
+      "n": 181,
+      "keys": 60
+    },
+    "vendors.DE.recall_at_1": {
+      "value": 0.9924812030075187,
+      "n": 133,
+      "keys": 46
+    },
+    "vendors.DE.recall_at_10": {
+      "value": 1.0,
+      "n": 133,
+      "keys": 46
+    },
+    "vendors.EN.recall_at_1": {
+      "value": 1.0,
+      "n": 18,
+      "keys": 5
+    },
+    "vendors.EN.recall_at_10": {
+      "value": 1.0,
+      "n": 18,
+      "keys": 5
+    },
+    "vendors.other.recall_at_1": {
+      "value": 1.0,
+      "n": 30,
+      "keys": 9
+    },
+    "vendors.other.recall_at_10": {
+      "value": 1.0,
+      "n": 30,
+      "keys": 9
+    }
+  },
+  "excluded_no_match": 60,
+  "gates_missing": [],
+  "rule": {
+    "beta": 0.25,
+    "weight": 0.75,
+    "sha256": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511",
+    "alias_gate": "gleif.visible_link.auc"
+  },
+  "provenance": {
+    "split": "heldout5",
+    "sources": {
+      "materials_catalogue.csv": "fb6f40244ef24dcddaab2247d6ae9074443ea2705648aa4c95c46bd486905722",
+      "materials_messy_heldout5.csv": "e8e7f179d7acabe8233784f90b66cbcad89880934efd66eca3d2e239e0ae43cb",
+      "materials_cases_heldout5.csv": "97ad9262b8f76d8d9e97b96a386fe85c3cc9b1f0cf367793b9b919ddda38c2df",
+      "materials_spec_heldout5_truth.csv": "9706e2c21db59b71bdc328ab0131947ed3c557c9b1c5d28bdbaba7c8c7875691",
+      "vendors_heldout5.csv": "ab6c7bdc117a7d0c6eaf8f778df2b890d3127566660d905b097b1961d02a04ce",
+      "vendors_heldout5_truth.csv": "e375a886d59339364843836c0820fb593a02bbc8445db26b5d807401c2efb379",
+      "vendors_heldout5_hard_negatives.csv": "1c84cfcebe459e1b8fbe5abb2e287e560e49dbc563f2de8a8b6ed69018f42612",
+      "gleif_de_pairs_heldout5.csv": "0cfc31a2fe04f25f1af4c9b484e1842f1999c2e4e94aa16d2001a1b6a10e65d9"
+    },
+    "extension": "b257db48a3185535332d0353d79306ed13a4ef8b5937f5c6e43d70fc82628d91",
+    "program": "b9bb6cd12ac11f298cacff599d10e5cde2c8dc37dee4d84bc3c4ddbf2d788876",
+    "gates": {
+      "text_embed_granite_h5": {
+        "status": "frozen 2026-12-15 by owner approval (floors from the heldout4 level, size-aware, joint 5%); heldout5 runs exactly once",
+        "model": "granite-embedding-278m-multilingual",
+        "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+        "pipeline": "dense",
+        "floors": {
+          "materials.original.EN_to_DE.recall_at_1": 0.23666666666666666,
+          "materials.original.DE_to_EN.recall_at_1": 0.34,
+          "materials.original.same_EN.recall_at_1": 0.7633333333333333,
+          "materials.original.same_DE.recall_at_1": 0.68,
+          "materials.messy.EN_to_DE.recall_at_1": 0.25833333333333336,
+          "materials.messy.DE_to_EN.recall_at_1": 0.325,
+          "materials.messy.same_EN.recall_at_1": 0.7166666666666667,
+          "materials.messy.same_DE.recall_at_1": 0.65,
+          "vendors.all.auc": 0.9830362667073491,
+          "gleif.visible_link.auc": 0.9795560747663551
+        },
+        "derivation": "bench/text/granite-floors-h5.json",
+        "q": 0.003650182509125455,
+        "joint_failure": 0.0498,
+        "independent_joint_failure": 0.04875
+      },
+      "text_map_to_catalogue_h5": {
+        "status": "frozen 2026-12-15 by owner approval (floors from the heldout4 level, size-aware, joint 5%); heldout5 runs exactly once",
+        "model": "granite-embedding-278m-multilingual",
+        "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+        "pipeline": "granite+numbers (tversky beta 0.25, weight 0.75)",
+        "floors": {
+          "materials.original.EN_to_DE.recall_at_1": 0.8366666666666667,
+          "materials.original.DE_to_EN.recall_at_1": 0.93,
+          "materials.original.same_EN.recall_at_1": 0.9633333333333334,
+          "materials.original.same_DE.recall_at_1": 0.9633333333333334,
+          "materials.messy.EN_to_DE.recall_at_1": 0.775,
+          "materials.messy.DE_to_EN.recall_at_1": 0.8083333333333333,
+          "materials.messy.same_EN.recall_at_1": 0.8833333333333333,
+          "materials.messy.same_DE.recall_at_1": 0.925
+        },
+        "derivation": "bench/text/granite-floors-h5.json",
+        "q": 0.003650182509125455,
+        "joint_failure": 0.0498,
+        "independent_joint_failure": 0.04875
+      }
+    },
+    "dependencies": {
+      "granite_reference.py": "9abc829ce882b6c184b1ba22ceb06d85374534d221ef619dc91e9f1283578f9d",
+      "source.json": "e10c27f6c29a4b95ab9c3767fd82aba07f7ca9f334d9a622d61a213e4e0ee499",
+      "uv.lock": "3f199d66cf187f047ddea3485eee1bab065652d321d23c26210bd526bb0082fa",
+      "heldout4.py": "ad4be9e6e112989e1abdd2d4b09ec4c39f0b089d23b652108aa1adb9d2637bc4",
+      "scoring_rules.py": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511"
+    },
+    "feed_sha256": "820b9df0f93bcccde606b1bdfdfc3416c30dbc464af444bd1d5b2516f91c196c"
+  },
+  "unique_text_kind_vectors": 4540,
+  "split": "heldout5",
+  "threads": 8,
+  "sources": {
+    "materials_catalogue.csv": "fb6f40244ef24dcddaab2247d6ae9074443ea2705648aa4c95c46bd486905722",
+    "materials_messy_heldout5.csv": "e8e7f179d7acabe8233784f90b66cbcad89880934efd66eca3d2e239e0ae43cb",
+    "materials_cases_heldout5.csv": "97ad9262b8f76d8d9e97b96a386fe85c3cc9b1f0cf367793b9b919ddda38c2df",
+    "materials_spec_heldout5_truth.csv": "9706e2c21db59b71bdc328ab0131947ed3c557c9b1c5d28bdbaba7c8c7875691",
+    "vendors_heldout5.csv": "ab6c7bdc117a7d0c6eaf8f778df2b890d3127566660d905b097b1961d02a04ce",
+    "vendors_heldout5_truth.csv": "e375a886d59339364843836c0820fb593a02bbc8445db26b5d807401c2efb379",
+    "vendors_heldout5_hard_negatives.csv": "1c84cfcebe459e1b8fbe5abb2e287e560e49dbc563f2de8a8b6ed69018f42612",
+    "gleif_de_pairs_heldout5.csv": "0cfc31a2fe04f25f1af4c9b484e1842f1999c2e4e94aa16d2001a1b6a10e65d9"
+  },
+  "comparison": {
+    "model": "google/embeddinggemma-2",
+    "prompt": "A",
+    "number_mode": "coverage",
+    "weight": 0.5,
+    "affects_verdict": false,
+    "metrics": {
+      "dense": {
+        "materials.original.EN_to_DE.recall_at_1": {
+          "value": 0.28,
+          "n": 300,
+          "correct": 84,
+          "keys": 100
+        },
+        "materials.original.DE_to_EN.recall_at_1": {
+          "value": 0.11,
+          "n": 300,
+          "correct": 33,
+          "keys": 100
+        },
+        "materials.original.same_EN.recall_at_1": {
+          "value": 0.5533333333333333,
+          "n": 300,
+          "correct": 166,
+          "keys": 200
+        },
+        "materials.original.same_DE.recall_at_1": {
+          "value": 0.5866666666666667,
+          "n": 300,
+          "correct": 176,
+          "keys": 200
+        },
+        "materials.original.all.recall_at_1": {
+          "value": 0.3825,
+          "n": 1200,
+          "correct": 459,
+          "keys": 300
+        },
+        "materials.messy.EN_to_DE.recall_at_1": {
+          "value": 0.2833333333333333,
+          "n": 120,
+          "correct": 34,
+          "keys": 77
+        },
+        "materials.messy.DE_to_EN.recall_at_1": {
+          "value": 0.14166666666666666,
+          "n": 120,
+          "correct": 17,
+          "keys": 75
+        },
+        "materials.messy.same_EN.recall_at_1": {
+          "value": 0.5666666666666667,
+          "n": 120,
+          "correct": 68,
+          "keys": 92
+        },
+        "materials.messy.same_DE.recall_at_1": {
+          "value": 0.6083333333333333,
+          "n": 120,
+          "correct": 73,
+          "keys": 94
+        },
+        "materials.messy.all.recall_at_1": {
+          "value": 0.4,
+          "n": 480,
+          "correct": 192,
+          "keys": 244
+        },
+        "vendors.all.auc": {
+          "value": 0.9972499779347892,
+          "n": 1272,
+          "keys": 322,
+          "positive": 201,
+          "negative": 1071
+        },
+        "gleif.alias.auc": {
+          "value": 0.8108255451713395,
+          "n": 274,
+          "keys": 110,
+          "positive": 60,
+          "negative": 214
+        },
+        "gleif.rename.auc": {
+          "value": 0.8481308411214953,
+          "n": 368,
+          "keys": 110,
+          "positive": 154,
+          "negative": 214
+        },
+        "gleif.all.auc": {
+          "value": 0.8376714123504236,
+          "n": 428,
+          "keys": 110,
+          "positive": 214,
+          "negative": 214
+        }
+      },
+      "numbers": {
+        "materials.original.EN_to_DE.recall_at_1": {
+          "value": 0.9733333333333334,
+          "n": 300,
+          "correct": 292,
+          "keys": 100
+        },
+        "materials.original.DE_to_EN.recall_at_1": {
+          "value": 0.9466666666666667,
+          "n": 300,
+          "correct": 284,
+          "keys": 100
+        },
+        "materials.original.same_EN.recall_at_1": {
+          "value": 0.98,
+          "n": 300,
+          "correct": 294,
+          "keys": 200
+        },
+        "materials.original.same_DE.recall_at_1": {
+          "value": 0.9833333333333333,
+          "n": 300,
+          "correct": 295,
+          "keys": 200
+        },
+        "materials.original.all.recall_at_1": {
+          "value": 0.9708333333333333,
+          "n": 1200,
+          "correct": 1165,
+          "keys": 300
+        },
+        "materials.messy.EN_to_DE.recall_at_1": {
+          "value": 0.9833333333333333,
+          "n": 120,
+          "correct": 118,
+          "keys": 77
+        },
+        "materials.messy.DE_to_EN.recall_at_1": {
+          "value": 0.9416666666666667,
+          "n": 120,
+          "correct": 113,
+          "keys": 75
+        },
+        "materials.messy.same_EN.recall_at_1": {
+          "value": 1.0,
+          "n": 120,
+          "correct": 120,
+          "keys": 92
+        },
+        "materials.messy.same_DE.recall_at_1": {
+          "value": 0.975,
+          "n": 120,
+          "correct": 117,
+          "keys": 94
+        },
+        "materials.messy.all.recall_at_1": {
+          "value": 0.975,
+          "n": 480,
+          "correct": 468,
+          "keys": 244
+        }
+      }
+    }
+  },
+  "not_run": [
+    "Quantized models, rerankers, calibrated rejection thresholds"
+  ]
+}
