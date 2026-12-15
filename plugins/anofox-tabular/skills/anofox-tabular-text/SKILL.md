@@ -135,7 +135,7 @@ keys must be orderable. Rename conflicting match output names in a view.
 - Rank every eligible key by final score: no cosine shortlist and no `top_k` option.
   Duplicate keys are one candidate; the best description under the final scoring method wins.
   Exact duplicate key/text pairs are embedded once. Ties choose the smaller key, then text.
-  Catalogue token sets are precomputed; empty query sets skip Jaccard.
+  Catalogue token sets are precomputed; empty query sets skip Tversky.
 - To reproduce the evaluated bilingual layout, supply **one row per key** with nonempty
   English then German canonical text joined by ` | `. The entire joined string gets one
   embedding and one token set (not averaged vectors or per-language maxima). Granite native
@@ -143,7 +143,8 @@ keys must be orderable. Rename conflicting match output names in a view.
   Separate language rows sharing a key instead receive separate embeddings/token sets and
   the highest final score wins; tokens are not unioned across rows. That layout is supported
   but not equivalent to the spike. See `docs/dev/text-catalogue-parity.md` for the gate and recorded development comparison.
-- Score is cosine + 0.5 × normalized-number Jaccard, or just cosine with `numbers := false`.
+- Score is cosine + 0.75 × normalized-number Tversky, or just cosine with `numbers := false`.
+  Weight 0.75 and catalogue-only penalty 0.25 are fixed, with no SQL weight option.
   Method is `embedding+numbers` or `embedding`. No reranker or `rerank`/`match_model` option;
   the optional names cross-encoder is not used.
 - `min_score := NULL` does not reject: **no calibrated threshold exists**. Scores can exceed
@@ -154,7 +155,7 @@ keys must be orderable. Rename conflicting match output names in a view.
 - Number tokens use decimal comma/point and exact unit scaling; ordered 2–4 dimension tuples;
   explicit NPS→DN nominal correspondence; DN/PN; DIN/ISO/EN; bearing-style codes; mm/cm/m,
   W/kW, V/kV, bar/kPa/MPa; poles; compact codes B3/S1. Earlier recognized spans win.
-  Repetition does not increase weight. Empty-union Jaccard is zero.
+  Repetition does not increase weight. Empty Q contributes zero. Tversky is `|Q∩C| / (|Q∩C| + |Q\C| + 0.25 × |C\Q|)`.
 - PN-as-bar is a fixture assumption, not pressure/temperature safety equivalence. Bare numbers
   are ignored. Thousands separators, scientific notation, non-ASCII digits, bare inches,
   mixed-unit tuples, ranges/tolerances and unlisted NPS conversions are unsupported; partial

@@ -136,9 +136,9 @@ first-class, and so is matching across the two languages.
 **Behaviour**
 1. The catalogue is embedded once per execution with `kind = 'passage'`; NULL texts/keys are skipped.
 2. Rank **all eligible keys** by final score; there is no cosine shortlist or `top_k` option.
-3. Score every key's descriptions with cosine + 0.5 × normalized-number Jaccard when
+3. Score every key's descriptions with cosine + 0.75 × normalized-number Tversky when
    `numbers := true`, otherwise cosine. Keep the highest score per key. Exact duplicate key/text
-   pairs are embedded once. Precompute catalogue token sets; skip Jaccard for an empty query set.
+   pairs are embedded once. Precompute catalogue token sets; skip Tversky for an empty query set.
    Retain only the best two distinct keys while scanning. No reranker is used; there are no `rerank` or `match_model` options.
    The optional cross-encoder is a names model that mapping does not use.
 4. Ties choose the smaller key, then the lexically smaller description within a key.
@@ -162,16 +162,16 @@ joins descriptions nor unions their numeric tokens. To reproduce spike behavior,
 must supply **one joined EN | DE row per key**, as shown in the API. Separate language rows
 are supported but are not parity-equivalent. The development-only parity gate and
 source audit are in [text-catalogue-parity.md](text-catalogue-parity.md). Granite is integrated
-from `feat/text-embed` commit `5277a28`; see the [comparison report](../../bench/text/catalogue-granite-parity.md). No inference about held-out quality follows from these checks.
+from `feat/text-embed` commit `5277a28`; see the [comparison report](../../bench/text/catalogue-tversky-parity.json). No inference about held-out quality follows from these checks.
 
 **Frozen number rules and limits**
 
-Port of r4b `numeric.py` / `NORMALIZATION.md`, with Granite's selected Jaccard weight 0.5.
+Port of r4b `numeric.py` / `NORMALIZATION.md`, with the owner-approved Tversky weight 0.75 and catalogue-only penalty 0.25.
 ASCII lowercase, × to x, decimal comma/point and exact base-ten unit scaling. Recognize, in order,
 explicit NPS (fixed 24-entry NPS→DN table), DN, PN, ordered 2–4 dimension mm/cm/m tuples,
 DIN/ISO/EN identifiers, digit-hyphen-alphanumeric codes containing a letter, scalar mm/cm/m,
 W/kW, V/kV and bar/kPa/MPa, pole/poles/polig, then compact 1–3-letter numeric codes.
-Earlier spans win; typed tokens form a sorted set. Jaccard is intersection/union, zero on empty union.
+Earlier spans win; typed tokens form a sorted set. Tversky is `|Q∩C| / (|Q∩C| + |Q\C| + 0.25 × |C\Q|)`, zero when Q is empty.
 The full nominal table and factors are in [the API](../api/12-text.md#text_map_to_catalogue).
 PN-as-bar is a fixture assumption, not a universal pressure/temperature equivalence. Bare numbers
 are ignored. Unlisted NPS, thousands separators, scientific notation, non-ASCII digits, bare inches,

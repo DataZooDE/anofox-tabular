@@ -185,7 +185,7 @@ of the seven output columns below must first be renamed in a view.
 |---|---|---|
 | `match_id` | catalogue key type | Best key; NULL below `min_score` |
 | `match_text` | VARCHAR | Best catalogue description, retained on rejection |
-| `match_score` | DOUBLE | Cosine, optionally plus 0.5 × number Jaccard |
+| `match_score` | DOUBLE | Cosine, optionally plus 0.75 × number Tversky |
 | `match_score_method` | VARCHAR | `embedding+numbers` or `embedding` |
 | `match_runner_up_id` | catalogue key type | Second distinct candidate key |
 | `match_runner_up_text` | VARCHAR | Runner-up description |
@@ -206,9 +206,9 @@ the catalogue from their current transaction; embeddings of catalogue rows are n
 cached across executions.
 
 Every eligible catalogue key is ranked by its **final score**, without a cosine shortlist.
-With `numbers := true`, every description receives `cosine + 0.5 × Jaccard(Q,D)`;
+With `numbers := true`, every description receives `cosine + 0.75 × Tversky(Q,D)`;
 with `numbers := false`, cosine alone is used. Catalogue token sets are computed once
-per execution; an empty query token set contributes zero without computing Jaccard.
+per execution; an empty query token set contributes zero without computing Tversky.
 Exact duplicate key/text pairs are embedded once. When a key has multiple distinct
 descriptions, its highest final-scoring description supplies that key's score. Only
 the best and runner-up distinct keys are retained, using constant scoring scratch
@@ -247,9 +247,9 @@ SELECT * FROM bilingual_catalogue ORDER BY id;
 Pass `bilingual_catalogue`, `id`, and `description` as the catalogue arguments to the
 mapper. The source above must already have one canonical record per key. The
 [Granite parity gate](../dev/text-catalogue-parity.md) loads the exact joined v2-confirm
-feed and compares all first hits against saved Granite + numbers predictions.
+feed and compares all first hits against the frozen Tversky reference applied to saved Granite dense scores.
 Granite is integrated from `feat/text-embed` commit `5277a28`; the development comparison
-is recorded in [the parity report](../../bench/text/catalogue-granite-parity.md).
+is recorded in [the parity report](../../bench/text/catalogue-tversky-parity.json).
 
 `min_score := NULL` means **no rejection**: no calibrated threshold exists. A finite
 explicit threshold only nulls `match_id` when the best score is below it; score, text,
@@ -258,8 +258,12 @@ a probability. Neither an out-of-catalogue guarantee nor an engineering safety j
 can be inferred from it. Establish thresholds on representative labelled task data.
 
 Number matching uses a sorted set of typed tokens, so repetition and joined bilingual
-descriptions do not inflate agreement. Jaccard is intersection size divided by union
-size, or zero for an empty union. Rules run in this priority order; a later overlapping
+descriptions do not inflate agreement. Tversky is `|Q∩C| / (|Q∩C| + |Q\C| + 0.25 × |C\Q|)`, or zero when Q is empty.
+A request-only token costs 1; a catalogue-only token costs 0.25.
+For `DN32` versus `DN32 PN16 S1`, Tversky is 2/3 and the numeric contribution
+is 0.5. More complete catalogue entries still incur a penalty; the reduced penalty
+does not guarantee the correct winner when cosine favors another entry. Weight
+0.75 and penalty 0.25 are fixed; there is no SQL weight option. Rules run in this priority order; a later overlapping
 span is ignored:
 
 1. ASCII lowercase and `×` → `x`; decimal point/comma with exact decimal scaling and

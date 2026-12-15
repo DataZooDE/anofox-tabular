@@ -1,9 +1,9 @@
 # Catalogue ranking review and Granite parity gate
 
-The mapper now ranks **all eligible keys by cosine + 0.5 × Jaccard**, or cosine alone
+The mapper now ranks **all eligible keys by cosine + 0.75 × Tversky**, or cosine alone
 with `numbers := false`. The earlier cosine top-five shortlist was not the evaluated
 method and has been removed. There is no `top_k` parameter. Catalogue token sets are
-precomputed once, query token sets once per row, and an empty query set skips Jaccard.
+precomputed once, query token sets once per row, and an empty query set skips Tversky.
 A single pass retains only the best two distinct keys; tied keys use the smaller key.
 
 ## Original red/green regression (before Granite integration)
@@ -64,41 +64,31 @@ English-then-German join. When one language is absent, use only the other. The
 how to build that view from a canonical table with one record per key. No layout choice
 is unresolved for the parity gate: it uses the spike's exact feed.
 
-## Granite integration and parity check
+## Current Tversky parity check
 
-The single eight-thread v2-confirm run passed with **1,920 / 1,920 identical first hits**,
-zero near-tie differences and zero outside-rule differences. Every group/cohort recall@1
-matches the saved spike result. The current Granite build also passes the catalogue
-SQL and number tests (5,585 assertions across seven cases).
-
-`feat/text-embed` commit `5277a28` is now integrated, and Granite 278M is the default.
-Its `kind` parameter is validated but has no effect. The rebuilt extension is checked
-by `tools/check_text_catalogue_parity.py`, which checks the built default model
-before opening the fixture or performing inference. It never sets an embedding-model
-override. Verified local artifacts must already be cached; auto-download and external
-access are disabled. The script uses the matching built CLI, not a Python DuckDB wheel.
-
-The single development comparison uses:
+Owner approval on 2026-12-15 replaces Jaccard 0.5 with Tversky beta 0.25,
+weight 0.75. The pinned portable `round6/scoring_rules.py` (with the Round-7
+append-only Tversky API) defines the reference. The numeric extractor and joined
+catalogue layout are unchanged. The source audit above describes the historical
+Jaccard pipeline; its saved report remains immutable.
 
 ```bash
 uv run tools/check_text_catalogue_parity.py \
   --spike ../anofox-tabular-text-spike \
-  --output bench/text/catalogue-granite-parity.json \
+  --output bench/text/catalogue-tversky-parity.json \
   --threads 8
 ```
 
-It opens only explicitly allowlisted development files, checks the frozen fixture and
-normalizer hashes, validates exact feed strings and roles, and verifies saved request
-order and the full score formula against saved Granite dense scores and numeric.py.
-It loads **one joined catalogue row per key**, calls the built `text_map_to_catalogue`
-with its Granite default, and compares all 1,920 first-hit keys to the saved predictions.
-No sampling, tuning or held-out files are involved.
+The script reads only the allowlisted v2-confirm feed and saved Granite dense
+scores, plus the hash-pinned portable scoring module. It computes the whole
+reference matrix through `scoring_rules.tversky_score(..., .25, .75)` and invokes
+the built mapper on one joined row per key. Every first hit must be identical;
+no near-tie exception applies to this development check. Winning and runner-up
+score absolute errors must both be <=1e-6. Per-request results and source hashes
+are saved in the JSON report. Granite is the default; `kind` has no effect.
 
-A differing first hit is allowed only when the spike's top1−top2 gap is ≤ 0.002.
-Additionally, the returned key itself must be within 0.002 of the spike winner's score;
-a near tie between other keys cannot excuse an unrelated low-scoring result. Every
-other mismatch causes a nonzero exit. The JSON report records every request, expected
-and returned keys, gaps, permitted ties, failures, source/extension hashes and model
-identity, group/cohort counts and recall@1 beside the saved spike results.
-See [the recorded comparison](../../bench/text/catalogue-granite-parity.md) and its
-[per-request JSON](../../bench/text/catalogue-granite-parity.json).
+The original Jaccard integration run (1,920 identical first hits) remains recorded
+in [the historical report](../../bench/text/catalogue-granite-parity.md). Do not
+compare the new weighted scores against those old saved scores. The H4 program
+and exam results are also frozen. [Heldout5 preparation](../../tools/export_text/granite/HELDOUT5.md)
+uses separate state and new floors; development checks are not a fresh exam.

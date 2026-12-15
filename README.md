@@ -225,8 +225,9 @@ A few things that often trip people up:
   hosted models require explicit `allow_remote := true`.
 
 [`text_map_to_catalogue`](docs/api/12-text.md#text_map_to_catalogue) maps messy EN/DE material
-text to distinct catalogue keys with embedding cosine plus normalized-number Jaccard
-(weight 0.5) across every eligible key, without a cosine shortlist. It keeps every input
+text to distinct catalogue keys with embedding cosine plus normalized-number Tversky
+(weight 0.75, catalogue-only penalty 0.25) across every eligible key, without a cosine
+shortlist. It keeps every input
 row and reports a runner-up. For the evaluated bilingual layout, supply one joined
 English ` | ` German canonical description per key; separate language rows use a
 per-description maximum and are not equivalent. It uses no reranker;
