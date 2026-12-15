@@ -1,5 +1,7 @@
 #include "catch.hpp"
 #include "anofox_text_numbers.hpp"
+#include "anofox_text_catalogue_score.hpp"
+#include <limits>
 #include "duckdb/common/re2_regex.hpp"
 #include <fstream>
 #include <iomanip>
@@ -67,7 +69,7 @@ TEST_CASE("test/cpp/text_numbers_python_parity", "[text-numbers]") {
 TEST_CASE("test/cpp/text_numbers_long_input", "[text-numbers]") {
 	// Long free text must not exhaust the regex engine's stack.
 	CHECK(Tokens(std::string(65536, '9') + " unlabelled") == TokenSet {});
-	CHECK(Tokens(std::string(65536, 'a') + " DN25") == TokenSet {"dn:25"});
+	CHECK(Tokens(std::string(65536, 'a') + " DN25") == TokenSet {});
 	CHECK(Tokens("DN٢٥ ٢٥mm") == TokenSet {});
 	CHECK(Tokens("M10ä äDN25 4 polig PN 16 25 mm NPS 1 1/4") == TokenSet {"poles:4", "pressure:16", "length:25"});
 }
@@ -99,4 +101,21 @@ TEST_CASE("test/cpp/text_numbers_regex_lifetime", "[text-numbers][regex-lifetime
 	CHECK(Tokens("DN32") == TokenSet {"dn:32"});
 	duckdb_re2::Regex regex("DN[0-9]+");
 	CHECK(duckdb_re2::RegexMatch("DN32", regex));
+}
+
+TEST_CASE("test/cpp/text_numbers_byte_cap", "[text-numbers][catalogue-review]") {
+    CHECK(Tokens("DN32 " + std::string(65531, ' ') + " PN16") == TokenSet {"dn:32"});
+    CHECK(Tokens(std::string(65532, ' ') + "DN32") == TokenSet {"dn:32"});
+    CHECK(Tokens(std::string(65535, ' ') + "× DN50") == TokenSet {});
+}
+
+TEST_CASE("test/cpp/text_catalogue_dot_score", "[catalogue-review]") {
+    using duckdb::anofox::CatalogueDotScore;
+    CHECK(CatalogueDotScore({0, 0}, {1, 0}) == 0);
+    CHECK(CatalogueDotScore({std::numeric_limits<float>::quiet_NaN(), 0}, {1, 0}) == 0);
+    CHECK(CatalogueDotScore({std::numeric_limits<float>::infinity(), 0}, {1, 0}) == 0);
+    CHECK(CatalogueDotScore({0.6f, 0.8f}, {1, 0}) == Approx(0.6));
+    CHECK(CatalogueDotScore({1.000001f}, {1}) == 1);
+    CHECK(CatalogueDotScore({-1.000001f}, {1}) == -1);
+    CHECK(CatalogueDotScore({1, 0}, {-1, 0}) == -1);
 }

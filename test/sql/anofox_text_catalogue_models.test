@@ -124,3 +124,30 @@ query IIT
 SELECT count(*), count(match_id), bool_and(payload=[i]) FROM text_map_to_catalogue('many_requests','txt','variant_catalogue','id','txt');
 ----
 2051	1025	true
+
+# Byte-distinct collated keys remain separate and ties use byte order.
+statement ok
+CREATE TABLE collated_keys(id VARCHAR COLLATE NOCASE, txt VARCHAR COLLATE NOCASE);
+
+statement ok
+INSERT INTO collated_keys VALUES ('a','DN32'),('A','DN32');
+
+statement ok
+CREATE TABLE collation_request AS SELECT 'DN32' AS txt;
+
+query TT
+SELECT match_id, match_runner_up_id FROM text_map_to_catalogue('collation_request','txt','collated_keys','id','txt');
+----
+A	a
+
+# Byte-distinct descriptions of a single key must both survive DISTINCT.
+statement ok
+CREATE TABLE collated_descriptions(id INTEGER, txt VARCHAR COLLATE NOCASE);
+
+statement ok
+INSERT INTO collated_descriptions VALUES (1,'dn32'),(1,'DN32');
+
+query T
+SELECT match_text FROM text_map_to_catalogue('collation_request','txt','collated_descriptions','id','txt');
+----
+DN32

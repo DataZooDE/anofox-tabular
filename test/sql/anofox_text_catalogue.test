@@ -94,12 +94,12 @@ text_map_to_catalogue: input column
 statement error
 SELECT * FROM text_map_to_catalogue('map_input','i','map_catalogue','id','description');
 ----
-text_map_to_catalogue: text columns must have type VARCHAR
+text_map_to_catalogue: text_column 'i' must have type VARCHAR, got INTEGER
 
 statement error
 SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','id');
 ----
-text_map_to_catalogue: text columns must have type VARCHAR
+text_map_to_catalogue: catalogue_text_column 'id' must have type VARCHAR, got DECIMAL(10,2)
 
 statement error
 SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description',top_k:=NULL);
