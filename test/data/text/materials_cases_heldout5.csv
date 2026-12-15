@@ -1,0 +1,1741 @@
+record_id,product_en,substance_en,dimension,spec,family
+H5M0001,O-ring gasket,FKM,55x3 mm,ISO 3601,matched
+H5M0002,Bearing,Bearing steel,6200-2RS,DIN 625,matched
+H5M0003,Bearing,Bearing steel,6210-2RS,DIN 625,matched
+H5M0004,Bearing,Bearing steel,6000-C3,DIN 625,matched
+H5M0005,Shaft seal,NBR,110x125x7 mm,DIN 3760,matched
+H5M0006,Shaft seal,EPDM,70x85x7 mm,DIN 3760,matched
+H5M0007,Shaft seal,FKM,60x75x7 mm,DIN 3760,matched
+H5M0008,Water pump,Stainless steel,DN32,PN16 X1,matched
+H5M0009,O-ring gasket,NBR,120x3 mm,ISO 3601,matched
+H5M0010,Welded pipe,Carbon steel,DN20,"5.0 mm wall, L=6000 mm",matched
+H5M0011,O-ring gasket,FKM,100x3 mm,ISO 3601,matched
+H5M0012,O-ring gasket,EPDM,75x3 mm,ISO 3601,recombined
+H5M0013,Electric motor,Aluminium,3 kW,690 V B3 4-pole,matched
+H5M0014,Ball valve,Cast iron,DN100,PN16,recombined
+H5M0015,Bearing,Bearing steel,6201-2RS,DIN 625,matched
+H5M0016,Ball valve,Brass,DN15,PN16,matched
+H5M0017,Electric motor,Aluminium,1.1 kW,400 V B14 6-pole,matched
+H5M0018,Electric motor,Aluminium,11 kW,230 V B3 2-pole,matched
+H5M0019,Gate valve,Cast iron,DN80,PN25,matched
+H5M0020,Welded pipe,Carbon steel,DN80,"2.6 mm wall, L=6000 mm",matched
+H5M0021,Electric motor,Aluminium,4 kW,400 V B14 6-pole,matched
+H5M0022,Ball valve,Brass,DN25,PN25,matched
+H5M0023,Welded pipe,Carbon steel,DN50,"3.2 mm wall, L=6000 mm",matched
+H5M0024,Ball valve,Brass,DN15,PN10,matched
+H5M0025,Process pump,Cast iron,DN100,PN16 S1,matched
+H5M0026,Seamless pipe,Stainless steel,DN65,"4.0 mm wall, L=6000 mm",matched
+H5M0027,Electric motor,Aluminium,1.1 kW,400 V B14 6-pole,matched
+H5M0028,Ball valve,Brass,DN25,PN16,matched
+H5M0029,Bearing,Bearing steel,6201-2RS,DIN 625,matched
+H5M0030,Bearing,Bearing steel,6205-C3,DIN 625,matched
+H5M0031,Bearing,Bearing steel,6208-C3,DIN 625,matched
+H5M0032,Bearing,Bearing steel,6001-C3,DIN 625,matched
+H5M0033,Bearing,Bearing steel,6209-2RS,DIN 625,matched
+H5M0034,Electric motor,Aluminium,3 kW,230 V B3 2-pole,matched
+H5M0035,Seamless pipe,Stainless steel,DN40,"5.0 mm wall, L=6000 mm",matched
+H5M0036,Electric motor,Aluminium,1.1 kW,230 V B3 2-pole,matched
+H5M0037,Electric motor,Aluminium,11 kW,400 V B14 6-pole,matched
+H5M0038,O-ring gasket,EPDM,65x3 mm,ISO 3601,matched
+H5M0039,Process pump,Stainless steel,DN50,PN16 X1,matched
+H5M0040,Bearing,Bearing steel,6000-2RS,DIN 625,matched
+H5M0041,O-ring gasket,FKM,130x3 mm,ISO 3601,matched
+H5M0042,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M0043,Water pump,Cast iron,DN32,PN16 S1,matched
+H5M0044,Electric motor,Aluminium,7.5 kW,400 V B3 4-pole,matched
+H5M0045,Bearing,Bearing steel,6305-C3,DIN 625,matched
+H5M0046,Electric motor,Aluminium,7.5 kW,400 V B3 4-pole,matched
+H5M0047,Bearing,Bearing steel,6207-C3,DIN 625,matched
+H5M0048,Bearing,Bearing steel,6203-C3,DIN 625,matched
+H5M0049,Electric motor,Aluminium,1.1 kW,690 V B3 4-pole,matched
+H5M0050,Welded pipe,Carbon steel,DN20,"2.0 mm wall, L=6000 mm",matched
+H5M0051,Bearing,Bearing steel,6003-2RS,DIN 625,matched
+H5M0052,Shaft seal,FKM,75x90x7 mm,DIN 3760,matched
+H5M0053,Electric motor,Aluminium,1.1 kW,400 V B5 4-pole,matched
+H5M0054,Bearing,Bearing steel,6202-C3,DIN 625,matched
+H5M0055,Shaft seal,FKM,75x90x7 mm,DIN 3760,matched
+H5M0056,Shaft seal,FKM,135x150x7 mm,DIN 3760,matched
+H5M0057,Welded pipe,Carbon steel,DN50,"4.0 mm wall, L=6000 mm",matched
+H5M0058,Ball valve,Brass,DN40,PN25,matched
+H5M0059,Electric motor,Aluminium,11 kW,400 V B5 4-pole,matched
+H5M0060,Ball valve,Brass,DN25,PN40,matched
+H5M0061,O-ring gasket,NBR,90x3 mm,ISO 3601,matched
+H5M0062,Seamless pipe,Stainless steel,DN100,"3.2 mm wall, L=6000 mm",matched
+H5M0063,Shaft seal,NBR,35x50x7 mm,DIN 3760,matched
+H5M0064,Gate valve,Brass,DN20,PN25,recombined
+H5M0065,Electric motor,Aluminium,2.2 kW,400 V B14 6-pole,matched
+H5M0066,Seamless pipe,Stainless steel,DN65,"5.0 mm wall, L=6000 mm",matched
+H5M0067,Bearing,Bearing steel,6202-2RS,DIN 625,matched
+H5M0068,High-pressure pump,Stainless steel,DN150,PN40 S1,matched
+H5M0069,Bearing,Bearing steel,6206-C3,DIN 625,matched
+H5M0070,O-ring gasket,NBR,30x3 mm,ISO 3601,matched
+H5M0071,Process pump,Cast iron,DN65,PN16 S1,matched
+H5M0072,Electric motor,Aluminium,11 kW,400 V B5 4-pole,matched
+H5M0073,Bearing,Bearing steel,6302-C3,DIN 625,matched
+H5M0074,Bearing,Bearing steel,6202-2RS,DIN 625,matched
+H5M0075,High-pressure pump,Stainless steel,DN50,PN40 S1,matched
+H5M0076,Ball valve,Brass,DN100,PN63,matched
+H5M0077,Gate valve,Brass,DN32,PN16,recombined
+H5M0078,Seamless pipe,Stainless steel,DN40,"3.2 mm wall, L=6000 mm",matched
+H5M0079,Industrial pump,Stainless steel,DN40,PN16 S1,matched
+H5M0080,Seamless pipe,Stainless steel,DN40,"4.0 mm wall, L=6000 mm",matched
+H5M0081,O-ring gasket,EPDM,20x35x7 mm,ISO 3601,recombined
+H5M0082,Seamless pipe,Stainless steel,DN65,"4.0 mm wall, L=6000 mm",matched
+H5M0083,Ball valve,Brass,DN100,PN40,matched
+H5M0084,O-ring gasket,NBR,120x3 mm,ISO 3601,matched
+H5M0085,Ball valve,Brass,DN65,PN40,matched
+H5M0086,Electric motor,Aluminium,7.5 kW,400 V B14 6-pole,matched
+H5M0087,O-ring gasket,EPDM,65x3 mm,ISO 3601,matched
+H5M0088,Electric motor,Aluminium,1.1 kW,400 V B3 4-pole,matched
+H5M0089,O-ring gasket,FKM,55x3 mm,ISO 3601,matched
+H5M0090,Electric motor,Aluminium,5.5 kW,400 V B3 4-pole,matched
+H5M0091,Process pump,Stainless steel,DN32,PN16 X1,matched
+H5M0092,O-ring gasket,FKM,85x3 mm,ISO 3601,matched
+H5M0093,Bearing,Bearing steel,6208-C3,DIN 625,matched
+H5M0094,Gate valve,Cast iron,DN150,PN10,matched
+H5M0095,Welded pipe,Carbon steel,DN32,"5.0 mm wall, L=6000 mm",matched
+H5M0096,Water pump,Stainless steel,DN40,PN16 X1,matched
+H5M0097,Seamless pipe,Stainless steel,DN32,"2.6 mm wall, L=6000 mm",recombined
+H5M0098,Bearing,Bearing steel,6210-C3,DIN 625,matched
+H5M0099,Electric motor,Aluminium,3 kW,400 V B5 4-pole,matched
+H5M0100,Shaft seal,NBR,125x140x7 mm,DIN 3760,matched
+H5M0101,Ball valve,Brass,DN40,PN16,matched
+H5M0102,Shaft seal,EPDM,115x130x7 mm,DIN 3760,matched
+H5M0103,Water pump,Cast iron,DN65,PN16 S1,matched
+H5M0104,Water pump,Cast iron,DN150,PN16 S1,matched
+H5M0105,Bearing,Bearing steel,6304-C3,DIN 625,matched
+H5M0106,Welded pipe,Carbon steel,DN32,"2.0 mm wall, L=6000 mm",matched
+H5M0107,Electric motor,Aluminium,2.2 kW,400 V B5 4-pole,matched
+H5M0108,Seamless pipe,Stainless steel,DN15,"4.0 mm wall, L=6000 mm",matched
+H5M0109,Shaft seal,FKM,125x3 mm,DIN 3760,recombined
+H5M0110,Bearing,Bearing steel,6306-2RS,DIN 625,matched
+H5M0111,Industrial pump,Stainless steel,DN65,PN16 X1,matched
+H5M0112,Industrial pump,Stainless steel,DN65,PN16 X1,matched
+H5M0113,Welded pipe,Carbon steel,DN50,"2.0 mm wall, L=6000 mm",matched
+H5M0114,Bearing,Bearing steel,6307-2RS,DIN 625,matched
+H5M0115,Seamless pipe,Stainless steel,DN65,"2.0 mm wall, L=6000 mm",matched
+H5M0116,Water pump,Cast iron,DN40,PN16 S1,matched
+H5M0117,Shaft seal,NBR,80x95x7 mm,DIN 3760,matched
+H5M0118,Bearing,Bearing steel,6204-2RS,DIN 625,matched
+H5M0119,Bearing,Bearing steel,6005-C3,DIN 625,matched
+H5M0120,O-ring gasket,FKM,40x55x7 mm,ISO 3601,recombined
+H5M0121,Water pump,Stainless steel,DN65,PN16 X1,matched
+H5M0122,Ball valve,Brass,DN40,PN16,matched
+H5M0123,Gate valve,Cast iron,DN150,PN25,matched
+H5M0124,O-ring gasket,NBR,75x3 mm,ISO 3601,matched
+H5M0125,Electric motor,Aluminium,7.5 kW,230 V B3 2-pole,matched
+H5M0126,Shaft seal,NBR,20x35x7 mm,DIN 3760,matched
+H5M0127,Bearing,Bearing steel,6302-C3,DIN 625,matched
+H5M0128,Bearing,Bearing steel,6304-C3,DIN 625,matched
+H5M0129,Welded pipe,Carbon steel,DN32,"2.0 mm wall, L=6000 mm",matched
+H5M0130,Electric motor,Aluminium,22 kW,400 V B3 4-pole,matched
+H5M0131,Bearing,Bearing steel,6305-2RS,DIN 625,matched
+H5M0132,Gate valve,Cast iron,DN150,PN10,matched
+H5M0133,Gate valve,Cast iron,DN32,PN25,matched
+H5M0134,Bearing,Bearing steel,6209-2RS,DIN 625,matched
+H5M0135,Electric motor,Aluminium,2.2 kW,690 V B3 4-pole,matched
+H5M0136,Water pump,Cast iron,DN65,PN16 S1,matched
+H5M0137,High-pressure pump,Stainless steel,DN125,PN40 S1,matched
+H5M0138,Water pump,Cast iron,DN65,PN16 S1,matched
+H5M0139,Electric motor,Aluminium,0.75 kW,400 V B5 4-pole,matched
+H5M0140,Electric motor,Aluminium,4 kW,400 V B3 4-pole,matched
+H5M0141,Water pump,Cast iron,DN100,PN16 S1,matched
+H5M0142,Electric motor,Aluminium,5.5 kW,690 V B3 4-pole,matched
+H5M0143,Ball valve,Brass,DN100,PN10,matched
+H5M0144,High-pressure pump,Stainless steel,DN40,PN40 S1,matched
+H5M0145,Gate valve,Cast iron,DN50,PN10,matched
+H5M0146,High-pressure pump,Stainless steel,DN65,PN40 X1,matched
+H5M0147,Shaft seal,EPDM,85x100x7 mm,DIN 3760,matched
+H5M0148,Bearing,Bearing steel,6306-2RS,DIN 625,matched
+H5M0149,Welded pipe,Carbon steel,DN20,"5.0 mm wall, L=6000 mm",matched
+H5M0150,Seamless pipe,Stainless steel,DN40,"4.0 mm wall, L=6000 mm",matched
+H5M0151,O-ring gasket,EPDM,50x3 mm,ISO 3601,matched
+H5M0152,Bearing,Bearing steel,6205-2RS,DIN 625,matched
+H5M0153,Gate valve,Cast iron,DN80,PN40,matched
+H5M0154,Welded pipe,Carbon steel,DN150,"2.6 mm wall, L=6000 mm",matched
+H5M0155,Water pump,Stainless steel,DN80,PN16 X1,matched
+H5M0156,Industrial pump,Stainless steel,DN125,PN16 S1,matched
+H5M0157,Welded pipe,Carbon steel,DN20,"5.0 mm wall, L=6000 mm",matched
+H5M0158,Shaft seal,NBR,85x3 mm,DIN 3760,recombined
+H5M0159,Gate valve,Cast iron,DN50,PN10,matched
+H5M0160,Ball valve,Brass,DN40,PN63,matched
+H5M0161,Process pump,Stainless steel,DN50,PN16 X1,matched
+H5M0162,Bearing,Bearing steel,6005-2RS,DIN 625,matched
+H5M0163,O-ring gasket,NBR,45x3 mm,ISO 3601,matched
+H5M0164,Electric motor,Aluminium,0.75 kW,400 V B14 6-pole,matched
+H5M0165,O-ring gasket,EPDM,125x3 mm,ISO 3601,matched
+H5M0166,Ball valve,Brass,DN100,PN16,matched
+H5M0167,Ball valve,Brass,DN40,PN25,matched
+H5M0168,Ball valve,Brass,DN65,PN25,matched
+H5M0169,Electric motor,Aluminium,0.75 kW,400 V B5 4-pole,matched
+H5M0170,Welded pipe,Carbon steel,DN50,"2.0 mm wall, L=6000 mm",matched
+H5M0171,Ball valve,Brass,DN40,PN63,matched
+H5M0172,Gate valve,Cast iron,DN32,PN63,matched
+H5M0173,Electric motor,Aluminium,1.1 kW,230 V B3 2-pole,matched
+H5M0174,Water pump,Stainless steel,DN40,PN16 X1,matched
+H5M0175,Bearing,Bearing steel,6306-C3,DIN 625,matched
+H5M0176,O-ring gasket,EPDM,95x3 mm,ISO 3601,matched
+H5M0177,Industrial pump,Stainless steel,DN80,PN16 S1,matched
+H5M0178,Bearing,Bearing steel,6204-C3,DIN 625,matched
+H5M0179,Ball valve,Brass,DN100,PN10,matched
+H5M0180,Seamless pipe,Stainless steel,DN100,"5.0 mm wall, L=6000 mm",matched
+H5M0181,Shaft seal,NBR,20x35x7 mm,DIN 3760,matched
+H5M0182,Seamless pipe,Stainless steel,DN40,"2.0 mm wall, L=6000 mm",matched
+H5M0183,Welded pipe,Carbon steel,DN20,"2.6 mm wall, L=6000 mm",matched
+H5M0184,Shaft seal,FKM,90x105x7 mm,DIN 3760,matched
+H5M0185,Bearing,Bearing steel,6200-2RS,DIN 625,matched
+H5M0186,Water pump,Cast iron,DN32,PN16 S1,matched
+H5M0187,Gate valve,Cast iron,DN32,PN10,matched
+H5M0188,Shaft seal,EPDM,40x3 mm,DIN 3760,recombined
+H5M0189,Ball valve,Brass,DN100,PN40,matched
+H5M0190,Electric motor,Aluminium,15 kW,230 V B3 2-pole,matched
+H5M0191,Process pump,Stainless steel,DN40,PN16 X1,matched
+H5M0192,Seamless pipe,Stainless steel,DN80,"5.0 mm wall, L=6000 mm",recombined
+H5M0193,Electric motor,Aluminium,22 kW,400 V B3 4-pole,matched
+H5M0194,Gate valve,Cast iron,DN20,PN16,matched
+H5M0195,High-pressure pump,Stainless steel,DN65,PN40 X1,matched
+H5M0196,Gate valve,Cast iron,DN20,PN63,matched
+H5M0197,Gate valve,Cast iron,DN32,PN63,matched
+H5M0198,Shaft seal,NBR,80x95x7 mm,DIN 3760,matched
+H5M0199,Welded pipe,Carbon steel,DN80,"5.0 mm wall, L=6000 mm",matched
+H5M0200,Electric motor,Aluminium,15 kW,690 V B3 4-pole,matched
+H5M0201,Seamless pipe,Stainless steel,DN25,"5.0 mm wall, L=6000 mm",matched
+H5M0202,Water pump,Cast iron,DN80,PN16 S1,matched
+H5M0203,Seamless pipe,Stainless steel,DN40,"5.0 mm wall, L=6000 mm",matched
+H5M0204,Bearing,Bearing steel,6001-C3,DIN 625,matched
+H5M0205,High-pressure pump,Stainless steel,DN50,PN40 S1,matched
+H5M0206,Ball valve,Brass,DN50,PN10,recombined
+H5M0207,O-ring gasket,EPDM,20x3 mm,ISO 3601,matched
+H5M0208,Ball valve,Brass,DN15,PN16,matched
+H5M0209,Bearing,Bearing steel,6006-2RS,DIN 625,matched
+H5M0210,Electric motor,Aluminium,15 kW,400 V B5 4-pole,matched
+H5M0211,Bearing,Bearing steel,6002-2RS,DIN 625,matched
+H5M0212,Electric motor,Aluminium,4 kW,690 V B3 4-pole,matched
+H5M0213,Welded pipe,Carbon steel,DN50,"5.0 mm wall, L=6000 mm",matched
+H5M0214,Ball valve,Brass,DN65,PN63,matched
+H5M0215,Bearing,Bearing steel,6000-2RS,DIN 625,matched
+H5M0216,Seamless pipe,Stainless steel,DN25,"5.0 mm wall, L=6000 mm",matched
+H5M0217,Electric motor,Aluminium,5.5 kW,400 V B5 4-pole,matched
+H5M0218,Electric motor,Aluminium,4 kW,400 V B14 6-pole,matched
+H5M0219,Shaft seal,FKM,120x135x7 mm,DIN 3760,matched
+H5M0220,Water pump,Stainless steel,DN80,PN16 X1,matched
+H5M0221,Ball valve,Brass,DN25,PN40,matched
+H5M0222,Welded pipe,Carbon steel,DN80,"2.0 mm wall, L=6000 mm",matched
+H5M0223,High-pressure pump,Stainless steel,DN40,PN40 S1,matched
+H5M0224,Welded pipe,Carbon steel,DN80,"2.0 mm wall, L=6000 mm",matched
+H5M0225,Welded pipe,Carbon steel,DN80,"3.2 mm wall, L=6000 mm",matched
+H5M0226,Electric motor,Aluminium,5.5 kW,400 V B3 4-pole,matched
+H5M0227,Water pump,Stainless steel,DN50,PN16 X1,matched
+H5M0228,Bearing,Bearing steel,6005-2RS,DIN 625,matched
+H5M0229,Bearing,Bearing steel,6003-2RS,DIN 625,matched
+H5M0230,Bearing,Bearing steel,6303-2RS,DIN 625,matched
+H5M0231,Electric motor,Aluminium,2.2 kW,400 V B5 4-pole,matched
+H5M0232,Electric motor,Aluminium,3 kW,400 V B14 6-pole,matched
+H5M0233,O-ring gasket,EPDM,80x3 mm,ISO 3601,matched
+H5M0234,Electric motor,Aluminium,1.1 kW,400 V B3 4-pole,matched
+H5M0235,Bearing,Bearing steel,6004-C3,DIN 625,matched
+H5M0236,Bearing,Bearing steel,6204-2RS,DIN 625,matched
+H5M0237,Shaft seal,FKM,75x90x7 mm,DIN 3760,matched
+H5M0238,Ball valve,Brass,DN65,PN25,matched
+H5M0239,Shaft seal,EPDM,40x55x7 mm,DIN 3760,matched
+H5M0240,Bearing,Bearing steel,6004-2RS,DIN 625,matched
+H5M0241,Seamless pipe,Stainless steel,DN15,"4.0 mm wall, L=6000 mm",matched
+H5M0242,Gate valve,Cast iron,DN20,PN25,matched
+H5M0243,Electric motor,Aluminium,1.1 kW,690 V B3 4-pole,matched
+H5M0244,Welded pipe,Carbon steel,DN32,"4.0 mm wall, L=6000 mm",matched
+H5M0245,Electric motor,Aluminium,11 kW,690 V B3 4-pole,matched
+H5M0246,Electric motor,Aluminium,15 kW,400 V B14 6-pole,matched
+H5M0247,Bearing,Bearing steel,6202-2RS,DIN 625,matched
+H5M0248,Bearing,Bearing steel,6000-C3,DIN 625,matched
+H5M0249,Seamless pipe,Stainless steel,DN100,"2.6 mm wall, L=6000 mm",matched
+H5M0250,Welded pipe,Carbon steel,DN32,"5.0 mm wall, L=6000 mm",matched
+H5M0251,Water pump,Stainless steel,DN80,PN16 X1,matched
+H5M0252,Welded pipe,Carbon steel,DN150,"2.6 mm wall, L=6000 mm",matched
+H5M0253,Seamless pipe,Stainless steel,DN80,"3.2 mm wall, L=6000 mm",recombined
+H5M0254,Shaft seal,NBR,80x95x7 mm,DIN 3760,matched
+H5M0255,Industrial pump,Stainless steel,DN32,PN16 X1,matched
+H5M0256,Bearing,Bearing steel,6206-2RS,DIN 625,matched
+H5M0257,Gate valve,Cast iron,DN32,PN40,matched
+H5M0258,Gate valve,Cast iron,DN32,PN10,matched
+H5M0259,Shaft seal,EPDM,140x155x7 mm,DIN 3760,recombined
+H5M0260,Process pump,Cast iron,DN65,PN16 S1,matched
+H5M0261,Bearing,Bearing steel,6301-C3,DIN 625,matched
+H5M0262,O-ring gasket,FKM,85x3 mm,ISO 3601,matched
+H5M0263,Gate valve,Cast iron,DN50,PN16,matched
+H5M0264,Ball valve,Brass,DN25,PN25,matched
+H5M0265,Gate valve,Cast iron,DN150,PN25,matched
+H5M0266,Bearing,Bearing steel,6202-C3,DIN 625,matched
+H5M0267,Ball valve,Brass,DN15,PN10,matched
+H5M0268,Bearing,Bearing steel,6207-C3,DIN 625,matched
+H5M0269,Gate valve,Cast iron,DN150,PN25,matched
+H5M0270,Industrial pump,Stainless steel,DN65,PN16 S1,matched
+H5M0271,Process pump,Cast iron,DN32,PN16 S1,matched
+H5M0272,Bearing,Bearing steel,6204-2RS,DIN 625,matched
+H5M0273,Seamless pipe,Stainless steel,DN40,"3.2 mm wall, L=6000 mm",matched
+H5M0274,Bearing,Bearing steel,6304-2RS,DIN 625,matched
+H5M0275,Shaft seal,NBR,50x65x7 mm,DIN 3760,matched
+H5M0276,High-pressure pump,Stainless steel,DN80,PN40 S1,matched
+H5M0277,Gate valve,Cast iron,DN50,PN16,matched
+H5M0278,Shaft seal,NBR,95x110x7 mm,DIN 3760,matched
+H5M0279,Shaft seal,NBR,110x125x7 mm,DIN 3760,matched
+H5M0280,Ball valve,Brass,DN65,PN63,matched
+H5M0281,Ball valve,Brass,DN25,PN10,matched
+H5M0282,Gate valve,Cast iron,DN80,PN40,matched
+H5M0283,Bearing,Bearing steel,6209-C3,DIN 625,matched
+H5M0284,Ball valve,Brass,DN40,PN40,matched
+H5M0285,Gate valve,Cast iron,DN150,PN10,matched
+H5M0286,Shaft seal,NBR,50x65x7 mm,DIN 3760,matched
+H5M0287,Welded pipe,Carbon steel,DN150,"4.0 mm wall, L=6000 mm",matched
+H5M0288,High-pressure pump,Stainless steel,DN50,PN40 X1,matched
+H5M0289,Shaft seal,NBR,115x3 mm,DIN 3760,recombined
+H5M0290,Electric motor,Aluminium,11 kW,690 V B3 4-pole,matched
+H5M0291,Shaft seal,EPDM,55x3 mm,DIN 3760,recombined
+H5M0292,Process pump,Cast iron,DN32,PN16 S1,matched
+H5M0293,High-pressure pump,Stainless steel,DN32,PN40 X1,matched
+H5M0294,Electric motor,Aluminium,4 kW,690 V B3 4-pole,matched
+H5M0295,Seamless pipe,Stainless steel,DN15,"2.6 mm wall, L=6000 mm",matched
+H5M0296,Welded pipe,Carbon steel,DN150,"5.0 mm wall, L=6000 mm",matched
+H5M0297,Bearing,Bearing steel,6006-2RS,DIN 625,matched
+H5M0298,Bearing,Bearing steel,6301-C3,DIN 625,matched
+H5M0299,Seamless pipe,Stainless steel,DN100,"2.6 mm wall, L=6000 mm",matched
+H5M0300,Welded pipe,Carbon steel,DN20,"3.2 mm wall, L=6000 mm",matched
+H5M0301,Seamless pipe,Stainless steel,DN65,"2.6 mm wall, L=6000 mm",matched
+H5M0302,Seamless pipe,Stainless steel,DN40,"2.0 mm wall, L=6000 mm",matched
+H5M0303,Process pump,Stainless steel,DN40,PN16 X1,matched
+H5M0304,Electric motor,Aluminium,1.1 kW,400 V B3 4-pole,matched
+H5M0305,Electric motor,Aluminium,11 kW,400 V B14 6-pole,matched
+H5M0306,Industrial pump,Stainless steel,DN40,PN16 S1,matched
+H5M0307,Bearing,Bearing steel,6204-2RS,DIN 625,matched
+H5M0308,High-pressure pump,Stainless steel,DN40,PN40 S1,matched
+H5M0309,Seamless pipe,Stainless steel,DN50,"2.0 mm wall, L=6000 mm",recombined
+H5M0310,Shaft seal,NBR,80x95x7 mm,DIN 3760,matched
+H5M0311,Shaft seal,FKM,30x45x7 mm,DIN 3760,matched
+H5M0312,O-ring gasket,NBR,60x3 mm,ISO 3601,matched
+H5M0313,Industrial pump,Stainless steel,DN40,PN16 X1,matched
+H5M0314,Electric motor,Aluminium,2.2 kW,690 V B3 4-pole,matched
+H5M0315,Bearing,Bearing steel,6206-C3,DIN 625,matched
+H5M0316,Shaft seal,FKM,90x105x7 mm,DIN 3760,matched
+H5M0317,O-ring gasket,EPDM,110x3 mm,ISO 3601,matched
+H5M0318,Ball valve,Brass,DN15,PN25,matched
+H5M0319,Electric motor,Aluminium,7.5 kW,400 V B5 4-pole,matched
+H5M0320,High-pressure pump,Stainless steel,DN100,PN40 S1,matched
+H5M0321,Industrial pump,Stainless steel,DN150,PN16 S1,matched
+H5M0322,Electric motor,Aluminium,2.2 kW,230 V B3 2-pole,matched
+H5M0323,Process pump,Cast iron,DN150,PN16 S1,matched
+H5M0324,Industrial pump,Stainless steel,DN50,PN16 S1,matched
+H5M0325,Welded pipe,Carbon steel,DN32,"2.6 mm wall, L=6000 mm",matched
+H5M0326,Process pump,Cast iron,DN50,PN16 S1,matched
+H5M0327,Seamless pipe,Stainless steel,DN65,"2.6 mm wall, L=6000 mm",matched
+H5M0328,Bearing,Bearing steel,6006-C3,DIN 625,matched
+H5M0329,Electric motor,Aluminium,15 kW,230 V B3 2-pole,matched
+H5M0330,Electric motor,Aluminium,7.5 kW,690 V B3 4-pole,matched
+H5M0331,Seamless pipe,Stainless steel,DN40,"2.0 mm wall, L=6000 mm",matched
+H5M0332,Shaft seal,EPDM,10x3 mm,DIN 3760,recombined
+H5M0333,Seamless pipe,Stainless steel,DN100,"5.0 mm wall, L=6000 mm",matched
+H5M0334,Bearing,Bearing steel,6006-2RS,DIN 625,matched
+H5M0335,Seamless pipe,Stainless steel,DN25,"2.0 mm wall, L=6000 mm",matched
+H5M0336,Welded pipe,Carbon steel,DN150,"3.2 mm wall, L=6000 mm",matched
+H5M0337,Ball valve,Brass,DN65,PN10,matched
+H5M0338,Seamless pipe,Stainless steel,DN40,"5.0 mm wall, L=6000 mm",matched
+H5M0339,High-pressure pump,Stainless steel,DN32,PN40 X1,matched
+H5M0340,Shaft seal,FKM,135x150x7 mm,DIN 3760,matched
+H5M0341,Gate valve,Cast iron,DN50,PN16,matched
+H5M0342,Gate valve,Cast iron,DN50,PN63,matched
+H5M0343,Bearing,Bearing steel,6302-C3,DIN 625,matched
+H5M0344,Gate valve,Cast iron,DN100,PN10,recombined
+H5M0345,Electric motor,Aluminium,5.5 kW,400 V B14 6-pole,matched
+H5M0346,Water pump,Stainless steel,DN50,PN16 X1,matched
+H5M0347,Process pump,Stainless steel,DN65,PN16 X1,matched
+H5M0348,Electric motor,Aluminium,3 kW,400 V B5 4-pole,matched
+H5M0349,Shaft seal,FKM,115x130x7 mm,DIN 3760,recombined
+H5M0350,Gate valve,Cast iron,DN150,PN10,matched
+H5M0351,Process pump,Stainless steel,DN32,PN16 X1,matched
+H5M0352,Seamless pipe,Stainless steel,DN100,"2.6 mm wall, L=6000 mm",matched
+H5M0353,Gate valve,Cast iron,DN20,PN10,matched
+H5M0354,Bearing,Bearing steel,6005-2RS,DIN 625,matched
+H5M0355,Gate valve,Cast iron,DN50,PN63,matched
+H5M0356,Electric motor,Aluminium,1.1 kW,400 V B3 4-pole,matched
+H5M0357,Ball valve,Brass,DN40,PN63,matched
+H5M0358,O-ring gasket,NBR,105x3 mm,ISO 3601,matched
+H5M0359,Electric motor,Aluminium,3 kW,400 V B14 6-pole,matched
+H5M0360,Shaft seal,FKM,75x90x7 mm,DIN 3760,matched
+H5M0361,Bearing,Bearing steel,6203-C3,DIN 625,matched
+H5M0362,Gate valve,Cast iron,DN80,PN63,matched
+H5M0363,O-ring gasket,NBR,60x3 mm,ISO 3601,matched
+H5M0364,Gate valve,Cast iron,DN150,PN16,matched
+H5M0365,O-ring gasket,EPDM,35x3 mm,ISO 3601,matched
+H5M0366,Seamless pipe,Stainless steel,DN15,"5.0 mm wall, L=6000 mm",matched
+H5M0367,Water pump,Cast iron,DN100,PN16 S1,matched
+H5M0368,Gate valve,Cast iron,DN80,PN25,matched
+H5M0369,Seamless pipe,Stainless steel,DN15,"3.2 mm wall, L=6000 mm",matched
+H5M0370,O-ring gasket,NBR,105x3 mm,ISO 3601,matched
+H5M0371,Electric motor,Aluminium,15 kW,230 V B3 2-pole,matched
+H5M0372,Gate valve,Cast iron,DN50,PN40,matched
+H5M0373,Welded pipe,Carbon steel,DN32,"5.0 mm wall, L=6000 mm",matched
+H5M0374,Gate valve,Cast iron,DN150,PN10,matched
+H5M0375,Electric motor,Aluminium,2.2 kW,230 V B3 2-pole,matched
+H5M0376,Gate valve,Cast iron,DN32,PN16,matched
+H5M0377,Electric motor,Aluminium,5.5 kW,230 V B3 2-pole,matched
+H5M0378,Ball valve,Brass,DN25,PN10,matched
+H5M0379,O-ring gasket,NBR,15x3 mm,ISO 3601,matched
+H5M0380,Seamless pipe,Stainless steel,DN15,"5.0 mm wall, L=6000 mm",matched
+H5M0381,Process pump,Cast iron,DN65,PN16 S1,matched
+H5M0382,Electric motor,Aluminium,22 kW,400 V B5 4-pole,matched
+H5M0383,O-ring gasket,FKM,100x3 mm,ISO 3601,matched
+H5M0384,Bearing,Bearing steel,6208-C3,DIN 625,matched
+H5M0385,Electric motor,Aluminium,2.2 kW,400 V B14 6-pole,matched
+H5M0386,Process pump,Stainless steel,DN65,PN16 X1,matched
+H5M0387,O-ring gasket,FKM,110x3 mm,ISO 3601,recombined
+H5M0388,High-pressure pump,Stainless steel,DN80,PN40 S1,matched
+H5M0389,Electric motor,Aluminium,15 kW,230 V B3 2-pole,matched
+H5M0390,Electric motor,Aluminium,22 kW,400 V B3 4-pole,matched
+H5M0391,High-pressure pump,Stainless steel,DN32,PN40 S1,matched
+H5M0392,Process pump,Stainless steel,DN65,PN16 X1,matched
+H5M0393,Process pump,Stainless steel,DN50,PN16 X1,matched
+H5M0394,Process pump,Cast iron,DN80,PN16 S1,matched
+H5M0395,Gate valve,Cast iron,DN80,PN10,matched
+H5M0396,Bearing,Bearing steel,6005-C3,DIN 625,matched
+H5M0397,Shaft seal,FKM,40x55x7 mm,DIN 3760,recombined
+H5M0398,Bearing,Bearing steel,6302-C3,DIN 625,matched
+H5M0399,Shaft seal,FKM,105x120x7 mm,DIN 3760,matched
+H5M0400,Welded pipe,Carbon steel,DN150,"5.0 mm wall, L=6000 mm",matched
+H5M0401,Shaft seal,FKM,135x150x7 mm,DIN 3760,matched
+H5M0402,Seamless pipe,Stainless steel,DN25,"5.0 mm wall, L=6000 mm",matched
+H5M0403,Bearing,Bearing steel,6307-2RS,DIN 625,matched
+H5M0404,Bearing,Bearing steel,6207-2RS,DIN 625,matched
+H5M0405,Gate valve,Cast iron,DN150,PN40,matched
+H5M0406,Electric motor,Aluminium,5.5 kW,400 V B5 4-pole,matched
+H5M0407,High-pressure pump,Stainless steel,DN125,PN40 S1,matched
+H5M0408,Industrial pump,Stainless steel,DN65,PN16 X1,matched
+H5M0409,Gate valve,Cast iron,DN20,PN25,matched
+H5M0410,Seamless pipe,Stainless steel,DN100,"3.2 mm wall, L=6000 mm",matched
+H5M0411,Gate valve,Cast iron,DN50,PN25,matched
+H5M0412,Bearing,Bearing steel,6204-C3,DIN 625,matched
+H5M0413,Bearing,Bearing steel,6203-C3,DIN 625,matched
+H5M0414,Industrial pump,Stainless steel,DN100,PN16 S1,matched
+H5M0415,Electric motor,Aluminium,5.5 kW,400 V B5 4-pole,matched
+H5M0416,Industrial pump,Stainless steel,DN100,PN16 S1,matched
+H5M0417,Welded pipe,Carbon steel,DN20,"4.0 mm wall, L=6000 mm",matched
+H5M0418,Electric motor,Aluminium,3 kW,690 V B3 4-pole,matched
+H5M0419,Process pump,Cast iron,DN40,PN16 S1,matched
+H5M0420,Process pump,Cast iron,DN40,PN16 S1,matched
+H5M0421,Welded pipe,Carbon steel,DN20,"2.6 mm wall, L=6000 mm",matched
+H5M0422,Seamless pipe,Stainless steel,DN15,"2.0 mm wall, L=6000 mm",matched
+H5M0423,Electric motor,Aluminium,1.1 kW,230 V B3 2-pole,matched
+H5M0424,Bearing,Bearing steel,6208-2RS,DIN 625,matched
+H5M0425,Bearing,Bearing steel,6210-C3,DIN 625,matched
+H5M0426,Welded pipe,Carbon steel,DN20,"3.2 mm wall, L=6000 mm",matched
+H5M0427,Shaft seal,FKM,60x75x7 mm,DIN 3760,matched
+H5M0428,Gate valve,Cast iron,DN150,PN63,matched
+H5M0429,Seamless pipe,Stainless steel,DN100,"3.2 mm wall, L=6000 mm",matched
+H5M0430,Water pump,Stainless steel,DN40,PN16 X1,matched
+H5M0431,Ball valve,Brass,DN100,PN25,matched
+H5M0432,Shaft seal,FKM,45x60x7 mm,DIN 3760,matched
+H5M0433,O-ring gasket,NBR,15x3 mm,ISO 3601,matched
+H5M0434,Gate valve,Cast iron,DN32,PN40,matched
+H5M0435,Bearing,Bearing steel,6201-C3,DIN 625,matched
+H5M0436,Ball valve,Brass,DN40,PN25,matched
+H5M0437,O-ring gasket,FKM,85x3 mm,ISO 3601,matched
+H5M0438,Bearing,Bearing steel,6203-C3,DIN 625,matched
+H5M0439,Electric motor,Aluminium,15 kW,690 V B3 4-pole,matched
+H5M0440,Shaft seal,NBR,95x110x7 mm,DIN 3760,matched
+H5M0441,O-ring gasket,FKM,70x3 mm,ISO 3601,matched
+H5M0442,Bearing,Bearing steel,6203-2RS,DIN 625,matched
+H5M0443,O-ring gasket,EPDM,50x3 mm,ISO 3601,matched
+H5M0444,O-ring gasket,EPDM,80x3 mm,ISO 3601,matched
+H5M0445,Seamless pipe,Stainless steel,DN25,"2.6 mm wall, L=6000 mm",matched
+H5M0446,O-ring gasket,EPDM,100x3 mm,ISO 3601,recombined
+H5M0447,Bearing,Bearing steel,6306-C3,DIN 625,matched
+H5M0448,Welded pipe,Carbon steel,DN20,"3.2 mm wall, L=6000 mm",matched
+H5M0449,Welded pipe,Carbon steel,DN150,"4.0 mm wall, L=6000 mm",matched
+H5M0450,Electric motor,Aluminium,15 kW,400 V B3 4-pole,matched
+H5M0451,Bearing,Bearing steel,6303-2RS,DIN 625,matched
+H5M0452,Electric motor,Aluminium,3 kW,690 V B3 4-pole,matched
+H5M0453,Seamless pipe,Carbon steel,DN100,"2.0 mm wall, L=6000 mm",recombined
+H5M0454,Electric motor,Aluminium,3 kW,400 V B3 4-pole,matched
+H5M0455,O-ring gasket,EPDM,85x3 mm,ISO 3601,recombined
+H5M0456,Electric motor,Aluminium,0.75 kW,400 V B3 4-pole,matched
+H5M0457,Shaft seal,FKM,30x45x7 mm,DIN 3760,matched
+H5M0458,Bearing,Bearing steel,6210-2RS,DIN 625,matched
+H5M0459,Welded pipe,Carbon steel,DN20,"2.6 mm wall, L=6000 mm",matched
+H5M0460,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M0461,Bearing,Bearing steel,6200-2RS,DIN 625,matched
+H5M0462,Shaft seal,FKM,60x75x7 mm,DIN 3760,matched
+H5M0463,Ball valve,Brass,DN100,PN16,matched
+H5M0464,Ball valve,Brass,DN100,PN40,matched
+H5M0465,Bearing,Bearing steel,6304-2RS,DIN 625,matched
+H5M0466,Electric motor,Aluminium,22 kW,690 V B3 4-pole,matched
+H5M0467,Electric motor,Aluminium,0.75 kW,400 V B5 4-pole,matched
+H5M0468,Ball valve,Brass,DN25,PN63,matched
+H5M0469,Industrial pump,Stainless steel,DN65,PN16 S1,matched
+H5M0470,Electric motor,Aluminium,15 kW,400 V B5 4-pole,matched
+H5M0471,O-ring gasket,EPDM,35x3 mm,ISO 3601,matched
+H5M0472,High-pressure pump,Stainless steel,DN65,PN40 X1,matched
+H5M0473,High-pressure pump,Stainless steel,DN100,PN40 S1,matched
+H5M0474,Gate valve,Cast iron,DN50,PN10,matched
+H5M0475,O-ring gasket,FKM,40x3 mm,ISO 3601,matched
+H5M0476,Gate valve,Cast iron,DN20,PN25,matched
+H5M0477,Seamless pipe,Stainless steel,DN65,"2.0 mm wall, L=6000 mm",matched
+H5M0478,Seamless pipe,Stainless steel,DN40,"2.6 mm wall, L=6000 mm",matched
+H5M0479,Ball valve,Brass,DN100,PN10,matched
+H5M0480,Welded pipe,Carbon steel,DN80,"2.0 mm wall, L=6000 mm",matched
+H5M0481,Bearing,Bearing steel,6005-C3,DIN 625,matched
+H5M0482,Industrial pump,Stainless steel,DN32,PN16 S1,matched
+H5M0483,Bearing,Bearing steel,6006-C3,DIN 625,matched
+H5M0484,Industrial pump,Stainless steel,DN40,PN16 X1,matched
+H5M0485,Bearing,Bearing steel,6003-2RS,DIN 625,matched
+H5M0486,Bearing,Bearing steel,6206-C3,DIN 625,matched
+H5M0487,Water pump,Cast iron,DN150,PN16 S1,matched
+H5M0488,Bearing,Bearing steel,6201-2RS,DIN 625,matched
+H5M0489,Industrial pump,Stainless steel,DN65,PN16 X1,matched
+H5M0490,Ball valve,Brass,DN40,PN16,matched
+H5M0491,Electric motor,Aluminium,4 kW,400 V B3 4-pole,matched
+H5M0492,Electric motor,Aluminium,5.5 kW,400 V B3 4-pole,matched
+H5M0493,Welded pipe,Carbon steel,DN50,"5.0 mm wall, L=6000 mm",matched
+H5M0494,Seamless pipe,Stainless steel,DN65,"4.0 mm wall, L=6000 mm",matched
+H5M0495,Shaft seal,FKM,15x3 mm,DIN 3760,recombined
+H5M0496,Electric motor,Aluminium,5.5 kW,690 V B3 4-pole,matched
+H5M0497,Electric motor,Aluminium,11 kW,400 V B3 4-pole,matched
+H5M0498,Seamless pipe,Stainless steel,DN40,"2.6 mm wall, L=6000 mm",matched
+H5M0499,Seamless pipe,Stainless steel,DN15,"2.6 mm wall, L=6000 mm",matched
+H5M0500,Bearing,Bearing steel,6303-C3,DIN 625,matched
+H5M0501,Welded pipe,Carbon steel,DN100,"2.0 mm wall, L=6000 mm",recombined
+H5M0502,Ball valve,Brass,DN25,PN63,matched
+H5M0503,Process pump,Cast iron,DN80,PN16 S1,matched
+H5M0504,O-ring gasket,EPDM,65x3 mm,ISO 3601,matched
+H5M0505,Bearing,Bearing steel,6004-C3,DIN 625,matched
+H5M0506,Gate valve,Cast iron,DN50,PN40,matched
+H5M0507,Ball valve,Cast iron,DN15,PN40,recombined
+H5M0508,Industrial pump,Stainless steel,DN32,PN16 S1,matched
+H5M0509,Water pump,Cast iron,DN40,PN16 S1,matched
+H5M0510,Seamless pipe,Stainless steel,DN65,"2.6 mm wall, L=6000 mm",matched
+H5M0511,Shaft seal,FKM,105x120x7 mm,DIN 3760,matched
+H5M0512,Industrial pump,Stainless steel,DN32,PN16 S1,matched
+H5M0513,Gate valve,Cast iron,DN20,PN40,matched
+H5M0514,Bearing,Bearing steel,6001-C3,DIN 625,matched
+H5M0515,Ball valve,Brass,DN65,PN10,matched
+H5M0516,O-ring gasket,EPDM,80x3 mm,ISO 3601,matched
+H5M0517,Ball valve,Brass,DN40,PN63,matched
+H5M0518,O-ring gasket,FKM,100x3 mm,ISO 3601,matched
+H5M0519,High-pressure pump,Stainless steel,DN50,PN40 X1,matched
+H5M0520,High-pressure pump,Stainless steel,DN150,PN40 S1,matched
+H5M0521,Process pump,Cast iron,DN80,PN16 S1,matched
+H5M0522,Shaft seal,EPDM,70x85x7 mm,DIN 3760,matched
+H5M0523,Gate valve,Brass,DN32,PN25,recombined
+H5M0524,Shaft seal,NBR,65x80x7 mm,DIN 3760,matched
+H5M0525,Ball valve,Brass,DN15,PN40,matched
+H5M0526,Bearing,Bearing steel,6005-2RS,DIN 625,matched
+H5M0527,Gate valve,Cast iron,DN80,PN16,matched
+H5M0528,Shaft seal,EPDM,25x40x7 mm,DIN 3760,matched
+H5M0529,Seamless pipe,Stainless steel,DN65,"4.0 mm wall, L=6000 mm",matched
+H5M0530,O-ring gasket,NBR,75x3 mm,ISO 3601,matched
+H5M0531,Gate valve,Cast iron,DN32,PN63,matched
+H5M0532,Welded pipe,Carbon steel,DN50,"3.2 mm wall, L=6000 mm",matched
+H5M0533,Seamless pipe,Stainless steel,DN15,"2.0 mm wall, L=6000 mm",matched
+H5M0534,Bearing,Bearing steel,6206-2RS,DIN 625,matched
+H5M0535,Bearing,Bearing steel,6006-2RS,DIN 625,matched
+H5M0536,Seamless pipe,Stainless steel,DN100,"4.0 mm wall, L=6000 mm",matched
+H5M0537,Bearing,Bearing steel,6306-C3,DIN 625,matched
+H5M0538,Ball valve,Brass,DN25,PN40,matched
+H5M0539,Welded pipe,Carbon steel,DN150,"2.0 mm wall, L=6000 mm",matched
+H5M0540,Ball valve,Brass,DN65,PN25,matched
+H5M0541,Gate valve,Cast iron,DN80,PN63,matched
+H5M0542,Electric motor,Aluminium,4 kW,400 V B5 4-pole,matched
+H5M0543,Electric motor,Aluminium,15 kW,400 V B5 4-pole,matched
+H5M0544,Bearing,Bearing steel,6207-2RS,DIN 625,matched
+H5M0545,Gate valve,Cast iron,DN150,PN40,matched
+H5M0546,Water pump,Stainless steel,DN65,PN16 X1,matched
+H5M0547,Water pump,Cast iron,DN125,PN16 S1,matched
+H5M0548,Bearing,Bearing steel,6209-C3,DIN 625,matched
+H5M0549,Water pump,Stainless steel,DN50,PN16 X1,matched
+H5M0550,Gate valve,Cast iron,DN80,PN40,matched
+H5M0551,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M0552,Bearing,Bearing steel,6002-C3,DIN 625,matched
+H5M0553,Gate valve,Cast iron,DN20,PN25,matched
+H5M0554,Seamless pipe,Stainless steel,DN65,"3.2 mm wall, L=6000 mm",matched
+H5M0555,Welded pipe,Carbon steel,DN80,"4.0 mm wall, L=6000 mm",matched
+H5M0556,O-ring gasket,NBR,105x3 mm,ISO 3601,matched
+H5M0557,Electric motor,Aluminium,3 kW,690 V B3 4-pole,matched
+H5M0558,Welded pipe,Carbon steel,DN50,"4.0 mm wall, L=6000 mm",matched
+H5M0559,Gate valve,Cast iron,DN32,PN25,matched
+H5M0560,Industrial pump,Stainless steel,DN50,PN16 S1,matched
+H5M0561,Ball valve,Cast iron,DN40,PN16,recombined
+H5M0562,Bearing,Bearing steel,6205-2RS,DIN 625,matched
+H5M0563,High-pressure pump,Stainless steel,DN50,PN40 X1,matched
+H5M0564,Ball valve,Brass,DN25,PN40,matched
+H5M0565,Bearing,Bearing steel,6003-C3,DIN 625,matched
+H5M0566,Electric motor,Aluminium,0.75 kW,400 V B3 4-pole,matched
+H5M0567,Ball valve,Brass,DN15,PN25,matched
+H5M0568,Ball valve,Cast iron,DN15,PN25,recombined
+H5M0569,Welded pipe,Carbon steel,DN50,"5.0 mm wall, L=6000 mm",matched
+H5M0570,Ball valve,Brass,DN100,PN40,matched
+H5M0571,Welded pipe,Carbon steel,DN50,"3.2 mm wall, L=6000 mm",matched
+H5M0572,Ball valve,Cast iron,DN100,PN25,recombined
+H5M0573,Electric motor,Aluminium,4 kW,230 V B3 2-pole,matched
+H5M0574,O-ring gasket,FKM,40x3 mm,ISO 3601,matched
+H5M0575,Shaft seal,FKM,60x75x7 mm,DIN 3760,matched
+H5M0576,O-ring gasket,FKM,40x3 mm,ISO 3601,matched
+H5M0577,Seamless pipe,Stainless steel,DN100,"2.6 mm wall, L=6000 mm",matched
+H5M0578,Shaft seal,EPDM,85x100x7 mm,DIN 3760,matched
+H5M0579,O-ring gasket,NBR,90x3 mm,ISO 3601,matched
+H5M0580,Water pump,Cast iron,DN40,PN16 S1,matched
+H5M0581,Welded pipe,Carbon steel,DN80,"4.0 mm wall, L=6000 mm",matched
+H5M0582,Bearing,Bearing steel,6002-2RS,DIN 625,matched
+H5M0583,Welded pipe,Carbon steel,DN80,"3.2 mm wall, L=6000 mm",matched
+H5M0584,Ball valve,Brass,DN40,PN16,matched
+H5M0585,Welded pipe,Carbon steel,DN32,"5.0 mm wall, L=6000 mm",matched
+H5M0586,Electric motor,Aluminium,0.75 kW,230 V B3 2-pole,matched
+H5M0587,Gate valve,Cast iron,DN150,PN40,matched
+H5M0588,Electric motor,Aluminium,3 kW,400 V B3 4-pole,matched
+H5M0589,Electric motor,Aluminium,2.2 kW,400 V B3 4-pole,matched
+H5M0590,Shaft seal,FKM,120x135x7 mm,DIN 3760,matched
+H5M0591,Gate valve,Brass,DN20,PN63,recombined
+H5M0592,Process pump,Cast iron,DN150,PN16 S1,matched
+H5M0593,Ball valve,Brass,DN25,PN63,matched
+H5M0594,Electric motor,Aluminium,3 kW,400 V B3 4-pole,matched
+H5M0595,O-ring gasket,FKM,100x3 mm,ISO 3601,matched
+H5M0596,Welded pipe,Carbon steel,DN80,"4.0 mm wall, L=6000 mm",matched
+H5M0597,Seamless pipe,Carbon steel,DN15,"2.0 mm wall, L=6000 mm",recombined
+H5M0598,Bearing,Bearing steel,6201-C3,DIN 625,matched
+H5M0599,Gate valve,Cast iron,DN50,PN10,matched
+H5M0600,Seamless pipe,Stainless steel,DN100,"5.0 mm wall, L=6000 mm",matched
+H5M0601,Bearing,Bearing steel,6209-C3,DIN 625,matched
+H5M0602,Water pump,Cast iron,DN50,PN16 S1,matched
+H5M0603,Water pump,Cast iron,DN80,PN16 S1,matched
+H5M0604,Process pump,Stainless steel,DN50,PN16 X1,matched
+H5M0605,Bearing,Bearing steel,6306-C3,DIN 625,matched
+H5M0606,Shaft seal,NBR,35x50x7 mm,DIN 3760,matched
+H5M0607,Gate valve,Cast iron,DN50,PN10,matched
+H5M0608,Bearing,Bearing steel,6002-2RS,DIN 625,matched
+H5M0609,Gate valve,Cast iron,DN80,PN16,matched
+H5M0610,Ball valve,Brass,DN15,PN63,matched
+H5M0611,Shaft seal,FKM,120x135x7 mm,DIN 3760,matched
+H5M0612,Electric motor,Aluminium,15 kW,400 V B3 4-pole,matched
+H5M0613,Process pump,Cast iron,DN80,PN16 S1,matched
+H5M0614,Gate valve,Cast iron,DN150,PN40,matched
+H5M0615,Gate valve,Cast iron,DN32,PN40,matched
+H5M0616,O-ring gasket,FKM,115x3 mm,ISO 3601,matched
+H5M0617,Seamless pipe,Stainless steel,DN25,"2.6 mm wall, L=6000 mm",matched
+H5M0618,Gate valve,Cast iron,DN80,PN63,matched
+H5M0619,Industrial pump,Stainless steel,DN125,PN16 S1,matched
+H5M0620,High-pressure pump,Stainless steel,DN32,PN40 S1,matched
+H5M0621,Seamless pipe,Stainless steel,DN15,"2.6 mm wall, L=6000 mm",matched
+H5M0622,Ball valve,Brass,DN65,PN16,matched
+H5M0623,Bearing,Bearing steel,6001-2RS,DIN 625,matched
+H5M0624,O-ring gasket,NBR,130x3 mm,ISO 3601,recombined
+H5M0625,Gate valve,Cast iron,DN50,PN40,matched
+H5M0626,Shaft seal,FKM,105x3 mm,DIN 3760,recombined
+H5M0627,Bearing,Bearing steel,6003-2RS,DIN 625,matched
+H5M0628,Industrial pump,Stainless steel,DN40,PN16 X1,matched
+H5M0629,Electric motor,Aluminium,7.5 kW,400 V B3 4-pole,matched
+H5M0630,Seamless pipe,Stainless steel,DN25,"4.0 mm wall, L=6000 mm",matched
+H5M0631,Bearing,Bearing steel,6209-2RS,DIN 625,matched
+H5M0632,Gate valve,Cast iron,DN150,PN16,matched
+H5M0633,Shaft seal,NBR,125x140x7 mm,DIN 3760,matched
+H5M0634,O-ring gasket,NBR,105x3 mm,ISO 3601,matched
+H5M0635,Industrial pump,Stainless steel,DN32,PN16 S1,matched
+H5M0636,Process pump,Cast iron,DN40,PN16 S1,matched
+H5M0637,Seamless pipe,Stainless steel,DN15,"3.2 mm wall, L=6000 mm",matched
+H5M0638,Seamless pipe,Stainless steel,DN65,"5.0 mm wall, L=6000 mm",matched
+H5M0639,Electric motor,Aluminium,5.5 kW,690 V B3 4-pole,matched
+H5M0640,Bearing,Bearing steel,6303-C3,DIN 625,matched
+H5M0641,Ball valve,Brass,DN100,PN25,matched
+H5M0642,Industrial pump,Stainless steel,DN125,PN16 S1,matched
+H5M0643,Industrial pump,Stainless steel,DN65,PN16 S1,matched
+H5M0644,Shaft seal,NBR,35x50x7 mm,DIN 3760,matched
+H5M0645,Electric motor,Aluminium,1.1 kW,690 V B3 4-pole,matched
+H5M0646,Gate valve,Cast iron,DN150,PN16,matched
+H5M0647,Industrial pump,Stainless steel,DN32,PN16 X1,matched
+H5M0648,O-ring gasket,NBR,30x3 mm,ISO 3601,matched
+H5M0649,Welded pipe,Carbon steel,DN50,"2.0 mm wall, L=6000 mm",matched
+H5M0650,Electric motor,Aluminium,22 kW,400 V B5 4-pole,matched
+H5M0651,Ball valve,Brass,DN25,PN16,matched
+H5M0652,High-pressure pump,Stainless steel,DN50,PN40 X1,matched
+H5M0653,Welded pipe,Carbon steel,DN32,"2.0 mm wall, L=6000 mm",matched
+H5M0654,Welded pipe,Carbon steel,DN20,"2.0 mm wall, L=6000 mm",matched
+H5M0655,Seamless pipe,Stainless steel,DN100,"2.0 mm wall, L=6000 mm",matched
+H5M0656,O-ring gasket,EPDM,50x3 mm,ISO 3601,matched
+H5M0657,Shaft seal,FKM,30x45x7 mm,DIN 3760,matched
+H5M0658,Welded pipe,Carbon steel,DN150,"3.2 mm wall, L=6000 mm",matched
+H5M0659,Bearing,Bearing steel,6204-2RS,DIN 625,matched
+H5M0660,Water pump,Cast iron,DN100,PN16 S1,matched
+H5M0661,Electric motor,Aluminium,1.1 kW,400 V B3 4-pole,matched
+H5M0662,Gate valve,Cast iron,DN32,PN63,matched
+H5M0663,Bearing,Bearing steel,6304-C3,DIN 625,matched
+H5M0664,Electric motor,Aluminium,1.1 kW,400 V B5 4-pole,matched
+H5M0665,Electric motor,Aluminium,0.75 kW,690 V B3 4-pole,matched
+H5M0666,High-pressure pump,Stainless steel,DN50,PN40 S1,matched
+H5M0667,O-ring gasket,NBR,75x3 mm,ISO 3601,matched
+H5M0668,Electric motor,Aluminium,1.1 kW,400 V B5 4-pole,matched
+H5M0669,O-ring gasket,EPDM,20x3 mm,ISO 3601,matched
+H5M0670,Electric motor,Aluminium,0.75 kW,400 V B14 6-pole,matched
+H5M0671,O-ring gasket,FKM,125x140x7 mm,ISO 3601,recombined
+H5M0672,Gate valve,Cast iron,DN50,PN25,matched
+H5M0673,Ball valve,Brass,DN15,PN63,matched
+H5M0674,Welded pipe,Carbon steel,DN50,"2.6 mm wall, L=6000 mm",matched
+H5M0675,O-ring gasket,FKM,115x3 mm,ISO 3601,matched
+H5M0676,Gate valve,Cast iron,DN80,PN63,matched
+H5M0677,Seamless pipe,Stainless steel,DN40,"5.0 mm wall, L=6000 mm",matched
+H5M0678,Bearing,Bearing steel,6209-C3,DIN 625,matched
+H5M0679,Gate valve,Cast iron,DN20,PN25,matched
+H5M0680,Ball valve,Brass,DN15,PN10,matched
+H5M0681,Water pump,Stainless steel,DN32,PN16 X1,matched
+H5M0682,Ball valve,Brass,DN25,PN63,matched
+H5M0683,Industrial pump,Stainless steel,DN50,PN16 X1,matched
+H5M0684,O-ring gasket,NBR,45x3 mm,ISO 3601,matched
+H5M0685,Shaft seal,NBR,140x155x7 mm,DIN 3760,matched
+H5M0686,Electric motor,Aluminium,11 kW,690 V B3 4-pole,matched
+H5M0687,Welded pipe,Carbon steel,DN50,"2.6 mm wall, L=6000 mm",matched
+H5M0688,Bearing,Bearing steel,6003-2RS,DIN 625,matched
+H5M0689,Welded pipe,Carbon steel,DN80,"3.2 mm wall, L=6000 mm",matched
+H5M0690,High-pressure pump,Stainless steel,DN100,PN40 S1,matched
+H5M0691,Welded pipe,Carbon steel,DN32,"5.0 mm wall, L=6000 mm",matched
+H5M0692,Welded pipe,Carbon steel,DN20,"4.0 mm wall, L=6000 mm",matched
+H5M0693,Gate valve,Cast iron,DN80,PN25,matched
+H5M0694,Electric motor,Aluminium,4 kW,230 V B3 2-pole,matched
+H5M0695,High-pressure pump,Stainless steel,DN32,PN40 X1,matched
+H5M0696,Gate valve,Cast iron,DN50,PN40,matched
+H5M0697,Process pump,Cast iron,DN125,PN16 S1,matched
+H5M0698,Ball valve,Brass,DN25,PN16,matched
+H5M0699,Shaft seal,FKM,125x140x7 mm,DIN 3760,recombined
+H5M0700,Seamless pipe,Stainless steel,DN100,"5.0 mm wall, L=6000 mm",matched
+H5M0701,High-pressure pump,Stainless steel,DN80,PN40 S1,matched
+H5M0702,Welded pipe,Carbon steel,DN32,"2.6 mm wall, L=6000 mm",matched
+H5M0703,Shaft seal,EPDM,55x70x7 mm,DIN 3760,matched
+H5M0704,Bearing,Bearing steel,6305-C3,DIN 625,matched
+H5M0705,Industrial pump,Stainless steel,DN50,PN16 S1,matched
+H5M0706,Seamless pipe,Stainless steel,DN15,"5.0 mm wall, L=6000 mm",matched
+H5M0707,Industrial pump,Stainless steel,DN125,PN16 S1,matched
+H5M0708,Water pump,Cast iron,DN125,PN16 S1,matched
+H5M0709,Water pump,Cast iron,DN40,PN16 S1,matched
+H5M0710,Water pump,Stainless steel,DN80,PN16 X1,matched
+H5M0711,O-ring gasket,NBR,60x3 mm,ISO 3601,matched
+H5M0712,Ball valve,Brass,DN65,PN16,matched
+H5M0713,O-ring gasket,EPDM,95x3 mm,ISO 3601,matched
+H5M0714,Electric motor,Aluminium,5.5 kW,400 V B5 4-pole,matched
+H5M0715,Welded pipe,Carbon steel,DN150,"2.6 mm wall, L=6000 mm",matched
+H5M0716,O-ring gasket,FKM,115x3 mm,ISO 3601,matched
+H5M0717,Water pump,Cast iron,DN125,PN16 S1,matched
+H5M0718,Welded pipe,Carbon steel,DN150,"2.0 mm wall, L=6000 mm",matched
+H5M0719,High-pressure pump,Stainless steel,DN40,PN40 S1,matched
+H5M0720,Seamless pipe,Stainless steel,DN40,"3.2 mm wall, L=6000 mm",matched
+H5M0721,Bearing,Bearing steel,6002-C3,DIN 625,matched
+H5M0722,Bearing,Bearing steel,6305-C3,DIN 625,matched
+H5M0723,Welded pipe,Carbon steel,DN32,"2.0 mm wall, L=6000 mm",matched
+H5M0724,Welded pipe,Carbon steel,DN32,"3.2 mm wall, L=6000 mm",matched
+H5M0725,Industrial pump,Stainless steel,DN50,PN16 S1,matched
+H5M0726,Industrial pump,Cast iron,DN100,PN16 S1,recombined
+H5M0727,Welded pipe,Carbon steel,DN32,"3.2 mm wall, L=6000 mm",matched
+H5M0728,Process pump,Stainless steel,DN32,PN16 X1,matched
+H5M0729,Bearing,Bearing steel,6000-C3,DIN 625,matched
+H5M0730,O-ring gasket,FKM,130x3 mm,ISO 3601,matched
+H5M0731,Process pump,Stainless steel,DN65,PN16 X1,matched
+H5M0732,Bearing,Bearing steel,6301-2RS,DIN 625,matched
+H5M0733,O-ring gasket,EPDM,110x3 mm,ISO 3601,matched
+H5M0734,Bearing,Bearing steel,6307-2RS,DIN 625,matched
+H5M0735,Electric motor,Aluminium,11 kW,400 V B14 6-pole,matched
+H5M0736,Electric motor,Aluminium,4 kW,400 V B14 6-pole,matched
+H5M0737,Bearing,Bearing steel,6307-2RS,DIN 625,matched
+H5M0738,Electric motor,Aluminium,22 kW,400 V B5 4-pole,matched
+H5M0739,Ball valve,Brass,DN65,PN40,matched
+H5M0740,Electric motor,Aluminium,1.1 kW,230 V B3 2-pole,matched
+H5M0741,Process pump,Stainless steel,DN80,PN16 X1,matched
+H5M0742,Shaft seal,EPDM,25x40x7 mm,DIN 3760,matched
+H5M0743,Bearing,Bearing steel,6303-C3,DIN 625,matched
+H5M0744,Shaft seal,NBR,65x80x7 mm,DIN 3760,matched
+H5M0745,Seamless pipe,Stainless steel,DN15,"5.0 mm wall, L=6000 mm",matched
+H5M0746,O-ring gasket,NBR,30x3 mm,ISO 3601,matched
+H5M0747,O-ring gasket,NBR,90x3 mm,ISO 3601,matched
+H5M0748,Electric motor,Aluminium,2.2 kW,400 V B5 4-pole,matched
+H5M0749,Gate valve,Cast iron,DN32,PN25,matched
+H5M0750,Ball valve,Brass,DN25,PN10,matched
+H5M0751,Water pump,Stainless steel,DN32,PN16 X1,matched
+H5M0752,Seamless pipe,Stainless steel,DN40,"4.0 mm wall, L=6000 mm",matched
+H5M0753,Bearing,Bearing steel,6301-C3,DIN 625,matched
+H5M0754,Ball valve,Brass,DN65,PN40,matched
+H5M0755,O-ring gasket,NBR,75x90x7 mm,ISO 3601,recombined
+H5M0756,Bearing,Bearing steel,6004-2RS,DIN 625,matched
+H5M0757,Bearing,Bearing steel,6002-2RS,DIN 625,matched
+H5M0758,Electric motor,Aluminium,7.5 kW,400 V B14 6-pole,matched
+H5M0759,Ball valve,Brass,DN80,PN40,recombined
+H5M0760,Bearing,Bearing steel,6307-C3,DIN 625,matched
+H5M0761,Electric motor,Aluminium,1.1 kW,400 V B14 6-pole,matched
+H5M0762,Bearing,Bearing steel,6208-2RS,DIN 625,matched
+H5M0763,Ball valve,Brass,DN100,PN63,matched
+H5M0764,Electric motor,Aluminium,0.75 kW,400 V B14 6-pole,matched
+H5M0765,High-pressure pump,Stainless steel,DN100,PN40 S1,matched
+H5M0766,Electric motor,Aluminium,7.5 kW,230 V B3 2-pole,matched
+H5M0767,Welded pipe,Carbon steel,DN20,"3.2 mm wall, L=6000 mm",matched
+H5M0768,Shaft seal,FKM,45x60x7 mm,DIN 3760,matched
+H5M0769,Bearing,Bearing steel,6202-C3,DIN 625,matched
+H5M0770,Ball valve,Brass,DN25,PN63,matched
+H5M0771,Bearing,Bearing steel,6307-C3,DIN 625,matched
+H5M0772,Bearing,Bearing steel,6001-C3,DIN 625,matched
+H5M0773,Gate valve,Cast iron,DN32,PN10,matched
+H5M0774,Process pump,Stainless steel,DN80,PN16 X1,matched
+H5M0775,Bearing,Bearing steel,6001-2RS,DIN 625,matched
+H5M0776,Electric motor,Aluminium,7.5 kW,690 V B3 4-pole,matched
+H5M0777,Gate valve,Cast iron,DN50,PN63,matched
+H5M0778,Water pump,Cast iron,DN32,PN16 S1,matched
+H5M0779,Welded pipe,Carbon steel,DN32,"2.6 mm wall, L=6000 mm",matched
+H5M0780,Welded pipe,Carbon steel,DN150,"2.0 mm wall, L=6000 mm",matched
+H5M0781,Shaft seal,NBR,125x140x7 mm,DIN 3760,matched
+H5M0782,Water pump,Stainless steel,DN50,PN16 X1,matched
+H5M0783,Ball valve,Brass,DN15,PN40,matched
+H5M0784,O-ring gasket,NBR,30x3 mm,ISO 3601,matched
+H5M0785,O-ring gasket,NBR,45x3 mm,ISO 3601,matched
+H5M0786,Seamless pipe,Stainless steel,DN100,"2.0 mm wall, L=6000 mm",matched
+H5M0787,Electric motor,Aluminium,22 kW,400 V B5 4-pole,matched
+H5M0788,Electric motor,Aluminium,3 kW,400 V B14 6-pole,matched
+H5M0789,Welded pipe,Carbon steel,DN150,"2.6 mm wall, L=6000 mm",matched
+H5M0790,O-ring gasket,EPDM,20x3 mm,ISO 3601,matched
+H5M0791,Bearing,Bearing steel,6302-2RS,DIN 625,matched
+H5M0792,Shaft seal,EPDM,130x145x7 mm,DIN 3760,matched
+H5M0793,Bearing,Bearing steel,6201-2RS,DIN 625,matched
+H5M0794,Shaft seal,EPDM,45x60x7 mm,DIN 3760,recombined
+H5M0795,Shaft seal,FKM,140x155x7 mm,DIN 3760,recombined
+H5M0796,Industrial pump,Stainless steel,DN50,PN16 X1,matched
+H5M0797,O-ring gasket,FKM,55x3 mm,ISO 3601,matched
+H5M0798,O-ring gasket,EPDM,125x3 mm,ISO 3601,matched
+H5M0799,Process pump,Cast iron,DN100,PN16 S1,matched
+H5M0800,Shaft seal,EPDM,55x70x7 mm,DIN 3760,matched
+H5M0801,Shaft seal,NBR,110x125x7 mm,DIN 3760,matched
+H5M0802,Ball valve,Brass,DN80,PN63,recombined
+H5M0803,Electric motor,Aluminium,4 kW,400 V B5 4-pole,matched
+H5M0804,Bearing,Bearing steel,6210-2RS,DIN 625,matched
+H5M0805,Welded pipe,Carbon steel,DN80,"4.0 mm wall, L=6000 mm",matched
+H5M0806,O-ring gasket,NBR,120x3 mm,ISO 3601,matched
+H5M0807,Electric motor,Aluminium,22 kW,230 V B3 2-pole,matched
+H5M0808,Electric motor,Aluminium,3 kW,230 V B3 2-pole,matched
+H5M0809,O-ring gasket,EPDM,35x3 mm,ISO 3601,matched
+H5M0810,Bearing,Bearing steel,6006-C3,DIN 625,matched
+H5M0811,Seamless pipe,Stainless steel,DN15,"4.0 mm wall, L=6000 mm",matched
+H5M0812,Electric motor,Aluminium,4 kW,230 V B3 2-pole,matched
+H5M0813,Seamless pipe,Stainless steel,DN65,"5.0 mm wall, L=6000 mm",matched
+H5M0814,Shaft seal,EPDM,100x115x7 mm,DIN 3760,matched
+H5M0815,Water pump,Cast iron,DN125,PN16 S1,matched
+H5M0816,Electric motor,Aluminium,2.2 kW,230 V B3 2-pole,matched
+H5M0817,O-ring gasket,FKM,10x3 mm,ISO 3601,matched
+H5M0818,Process pump,Cast iron,DN40,PN16 S1,matched
+H5M0819,Welded pipe,Carbon steel,DN150,"3.2 mm wall, L=6000 mm",matched
+H5M0820,Bearing,Bearing steel,6200-C3,DIN 625,matched
+H5M0821,Electric motor,Aluminium,0.75 kW,400 V B14 6-pole,matched
+H5M0822,Welded pipe,Carbon steel,DN32,"4.0 mm wall, L=6000 mm",matched
+H5M0823,Gate valve,Cast iron,DN20,PN10,matched
+H5M0824,High-pressure pump,Stainless steel,DN65,PN40 S1,matched
+H5M0825,Bearing,Bearing steel,6210-C3,DIN 625,matched
+H5M0826,O-ring gasket,FKM,115x3 mm,ISO 3601,matched
+H5M0827,Industrial pump,Stainless steel,DN100,PN16 S1,matched
+H5M0828,Shaft seal,EPDM,120x3 mm,DIN 3760,recombined
+H5M0829,Water pump,Cast iron,DN40,PN16 S1,matched
+H5M0830,Gate valve,Cast iron,DN32,PN40,matched
+H5M0831,Electric motor,Aluminium,4 kW,230 V B3 2-pole,matched
+H5M0832,Shaft seal,EPDM,125x140x7 mm,DIN 3760,recombined
+H5M0833,Ball valve,Brass,DN100,PN16,matched
+H5M0834,Bearing,Bearing steel,6201-2RS,DIN 625,matched
+H5M0835,Electric motor,Aluminium,22 kW,400 V B3 4-pole,matched
+H5M0836,Electric motor,Aluminium,22 kW,690 V B3 4-pole,matched
+H5M0837,Gate valve,Cast iron,DN80,PN40,matched
+H5M0838,Electric motor,Aluminium,15 kW,400 V B5 4-pole,matched
+H5M0839,O-ring gasket,EPDM,80x3 mm,ISO 3601,matched
+H5M0840,O-ring gasket,FKM,70x3 mm,ISO 3601,matched
+H5M0841,Electric motor,Aluminium,2.2 kW,400 V B5 4-pole,matched
+H5M0842,Seamless pipe,Stainless steel,DN65,"5.0 mm wall, L=6000 mm",matched
+H5M0843,Welded pipe,Carbon steel,DN150,"5.0 mm wall, L=6000 mm",matched
+H5M0844,Electric motor,Aluminium,3 kW,230 V B3 2-pole,matched
+H5M0845,Welded pipe,Carbon steel,DN80,"2.0 mm wall, L=6000 mm",matched
+H5M0846,Electric motor,Aluminium,4 kW,400 V B14 6-pole,matched
+H5M0847,High-pressure pump,Stainless steel,DN32,PN40 X1,matched
+H5M0848,Gate valve,Cast iron,DN80,PN63,matched
+H5M0849,Seamless pipe,Stainless steel,DN20,"2.0 mm wall, L=6000 mm",recombined
+H5M0850,Seamless pipe,Stainless steel,DN15,"3.2 mm wall, L=6000 mm",matched
+H5M0851,Industrial pump,Stainless steel,DN40,PN16 S1,matched
+H5M0852,Shaft seal,NBR,125x140x7 mm,DIN 3760,matched
+H5M0853,Bearing,Bearing steel,6005-C3,DIN 625,matched
+H5M0854,Welded pipe,Carbon steel,DN50,"2.6 mm wall, L=6000 mm",matched
+H5M0855,Bearing,Bearing steel,6200-2RS,DIN 625,matched
+H5M0856,Bearing,Bearing steel,6304-2RS,DIN 625,matched
+H5M0857,Shaft seal,EPDM,130x145x7 mm,DIN 3760,matched
+H5M0858,Seamless pipe,Stainless steel,DN15,"3.2 mm wall, L=6000 mm",matched
+H5M0859,Ball valve,Brass,DN25,PN10,matched
+H5M0860,Electric motor,Aluminium,0.75 kW,690 V B3 4-pole,matched
+H5M0861,Water pump,Stainless steel,DN40,PN16 X1,matched
+H5M0862,Shaft seal,EPDM,100x115x7 mm,DIN 3760,matched
+H5M0863,Process pump,Cast iron,DN100,PN16 S1,matched
+H5M0864,Electric motor,Aluminium,11 kW,230 V B3 2-pole,matched
+H5M0865,Water pump,Cast iron,DN80,PN16 S1,matched
+H5M0866,Electric motor,Aluminium,4 kW,400 V B5 4-pole,matched
+H5M0867,Electric motor,Aluminium,3 kW,400 V B5 4-pole,matched
+H5M0868,Industrial pump,Stainless steel,DN80,PN16 S1,matched
+H5M0869,High-pressure pump,Stainless steel,DN50,PN40 S1,matched
+H5M0870,Electric motor,Aluminium,22 kW,400 V B14 6-pole,matched
+H5M0871,O-ring gasket,FKM,10x3 mm,ISO 3601,matched
+H5M0872,Welded pipe,Carbon steel,DN32,"4.0 mm wall, L=6000 mm",matched
+H5M0873,Seamless pipe,Stainless steel,DN40,"4.0 mm wall, L=6000 mm",matched
+H5M0874,Electric motor,Aluminium,15 kW,690 V B3 4-pole,matched
+H5M0875,Welded pipe,Carbon steel,DN150,"5.0 mm wall, L=6000 mm",matched
+H5M0876,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M0877,Bearing,Bearing steel,6305-C3,DIN 625,matched
+H5M0878,Process pump,Stainless steel,DN40,PN16 X1,matched
+H5M0879,Bearing,Bearing steel,6207-C3,DIN 625,matched
+H5M0880,Welded pipe,Carbon steel,DN80,"3.2 mm wall, L=6000 mm",matched
+H5M0881,Gate valve,Cast iron,DN50,PN25,matched
+H5M0882,Seamless pipe,Stainless steel,DN40,"4.0 mm wall, L=6000 mm",matched
+H5M0883,Gate valve,Cast iron,DN80,PN10,matched
+H5M0884,O-ring gasket,NBR,30x3 mm,ISO 3601,matched
+H5M0885,Ball valve,Brass,DN100,PN10,matched
+H5M0886,Gate valve,Cast iron,DN20,PN63,matched
+H5M0887,Bearing,Bearing steel,6210-2RS,DIN 625,matched
+H5M0888,Electric motor,Aluminium,5.5 kW,230 V B3 2-pole,matched
+H5M0889,Shaft seal,FKM,135x150x7 mm,DIN 3760,matched
+H5M0890,Ball valve,Brass,DN25,PN16,matched
+H5M0891,Bearing,Bearing steel,6200-C3,DIN 625,matched
+H5M0892,Bearing,Bearing steel,6203-2RS,DIN 625,matched
+H5M0893,Process pump,Cast iron,DN150,PN16 S1,matched
+H5M0894,Gate valve,Cast iron,DN50,PN63,matched
+H5M0895,Electric motor,Aluminium,15 kW,400 V B3 4-pole,matched
+H5M0896,Process pump,Stainless steel,DN40,PN16 X1,matched
+H5M0897,Gate valve,Cast iron,DN150,PN25,matched
+H5M0898,Electric motor,Aluminium,11 kW,230 V B3 2-pole,matched
+H5M0899,Ball valve,Brass,DN100,PN25,matched
+H5M0900,High-pressure pump,Stainless steel,DN40,PN40 X1,matched
+H5M0901,Electric motor,Aluminium,15 kW,690 V B3 4-pole,matched
+H5M0902,Shaft seal,NBR,50x65x7 mm,DIN 3760,matched
+H5M0903,Seamless pipe,Stainless steel,DN25,"2.0 mm wall, L=6000 mm",matched
+H5M0904,High-pressure pump,Stainless steel,DN32,PN40 S1,matched
+H5M0905,Electric motor,Aluminium,11 kW,400 V B3 4-pole,matched
+H5M0906,Gate valve,Cast iron,DN150,PN63,matched
+H5M0907,Electric motor,Aluminium,0.75 kW,690 V B3 4-pole,matched
+H5M0908,Ball valve,Brass,DN40,PN25,matched
+H5M0909,Welded pipe,Carbon steel,DN50,"2.6 mm wall, L=6000 mm",matched
+H5M0910,Gate valve,Cast iron,DN32,PN10,matched
+H5M0911,Electric motor,Aluminium,15 kW,400 V B5 4-pole,matched
+H5M0912,Shaft seal,NBR,140x155x7 mm,DIN 3760,matched
+H5M0913,Ball valve,Cast iron,DN15,PN63,recombined
+H5M0914,Electric motor,Aluminium,0.75 kW,230 V B3 2-pole,matched
+H5M0915,Shaft seal,FKM,30x45x7 mm,DIN 3760,matched
+H5M0916,Water pump,Cast iron,DN150,PN16 S1,matched
+H5M0917,Bearing,Bearing steel,6000-2RS,DIN 625,matched
+H5M0918,Bearing,Bearing steel,6204-C3,DIN 625,matched
+H5M0919,Water pump,Stainless steel,DN65,PN16 X1,matched
+H5M0920,Bearing,Bearing steel,6004-C3,DIN 625,matched
+H5M0921,Seamless pipe,Stainless steel,DN25,"4.0 mm wall, L=6000 mm",matched
+H5M0922,Industrial pump,Stainless steel,DN65,PN16 S1,matched
+H5M0923,Seamless pipe,Stainless steel,DN65,"2.6 mm wall, L=6000 mm",matched
+H5M0924,Industrial pump,Stainless steel,DN80,PN16 S1,matched
+H5M0925,Industrial pump,Stainless steel,DN100,PN16 S1,matched
+H5M0926,Bearing,Bearing steel,6000-2RS,DIN 625,matched
+H5M0927,Seamless pipe,Stainless steel,DN65,"3.2 mm wall, L=6000 mm",matched
+H5M0928,Ball valve,Brass,DN65,PN40,matched
+H5M0929,Electric motor,Aluminium,4 kW,690 V B3 4-pole,matched
+H5M0930,Shaft seal,FKM,105x120x7 mm,DIN 3760,matched
+H5M0931,Seamless pipe,Stainless steel,DN15,"2.0 mm wall, L=6000 mm",matched
+H5M0932,Seamless pipe,Stainless steel,DN25,"3.2 mm wall, L=6000 mm",matched
+H5M0933,Bearing,Bearing steel,6306-2RS,DIN 625,matched
+H5M0934,Bearing,Bearing steel,6303-C3,DIN 625,matched
+H5M0935,Electric motor,Aluminium,0.75 kW,400 V B3 4-pole,matched
+H5M0936,Ball valve,Brass,DN25,PN40,matched
+H5M0937,Shaft seal,NBR,35x50x7 mm,DIN 3760,matched
+H5M0938,Ball valve,Brass,DN15,PN40,matched
+H5M0939,Ball valve,Brass,DN15,PN10,matched
+H5M0940,Electric motor,Aluminium,2.2 kW,400 V B3 4-pole,matched
+H5M0941,Bearing,Bearing steel,6004-C3,DIN 625,matched
+H5M0942,Shaft seal,NBR,95x110x7 mm,DIN 3760,matched
+H5M0943,High-pressure pump,Stainless steel,DN80,PN40 S1,matched
+H5M0944,Bearing,Bearing steel,6306-C3,DIN 625,matched
+H5M0945,Ball valve,Brass,DN40,PN10,matched
+H5M0946,Electric motor,Aluminium,4 kW,400 V B14 6-pole,matched
+H5M0947,O-ring gasket,FKM,70x3 mm,ISO 3601,matched
+H5M0948,Industrial pump,Stainless steel,DN50,PN16 X1,matched
+H5M0949,Shaft seal,NBR,50x65x7 mm,DIN 3760,matched
+H5M0950,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M0951,Gate valve,Cast iron,DN150,PN25,matched
+H5M0952,High-pressure pump,Stainless steel,DN40,PN40 X1,matched
+H5M0953,Electric motor,Aluminium,2.2 kW,690 V B3 4-pole,matched
+H5M0954,Water pump,Cast iron,DN32,PN16 S1,matched
+H5M0955,Process pump,Cast iron,DN150,PN16 S1,matched
+H5M0956,Process pump,Cast iron,DN150,PN16 S1,matched
+H5M0957,Shaft seal,FKM,120x135x7 mm,DIN 3760,matched
+H5M0958,Welded pipe,Carbon steel,DN150,"4.0 mm wall, L=6000 mm",matched
+H5M0959,Electric motor,Aluminium,7.5 kW,400 V B3 4-pole,matched
+H5M0960,Seamless pipe,Stainless steel,DN15,"2.0 mm wall, L=6000 mm",matched
+H5M0961,Electric motor,Aluminium,15 kW,690 V B3 4-pole,matched
+H5M0962,Seamless pipe,Stainless steel,DN15,"2.6 mm wall, L=6000 mm",matched
+H5M0963,Welded pipe,Carbon steel,DN150,"5.0 mm wall, L=6000 mm",matched
+H5M0964,Electric motor,Aluminium,0.75 kW,400 V B5 4-pole,matched
+H5M0965,Gate valve,Cast iron,DN32,PN25,matched
+H5M0966,Ball valve,Brass,DN15,PN16,matched
+H5M0967,Welded pipe,Carbon steel,DN50,"5.0 mm wall, L=6000 mm",matched
+H5M0968,Shaft seal,FKM,30x45x7 mm,DIN 3760,matched
+H5M0969,Industrial pump,Stainless steel,DN50,PN16 X1,matched
+H5M0970,Water pump,Cast iron,DN50,PN16 S1,matched
+H5M0971,Bearing,Bearing steel,6207-2RS,DIN 625,matched
+H5M0972,Electric motor,Aluminium,7.5 kW,400 V B5 4-pole,matched
+H5M0973,Electric motor,Aluminium,0.75 kW,400 V B5 4-pole,matched
+H5M0974,High-pressure pump,Stainless steel,DN65,PN40 S1,matched
+H5M0975,Ball valve,Brass,DN40,PN40,matched
+H5M0976,O-ring gasket,FKM,10x3 mm,ISO 3601,matched
+H5M0977,Bearing,Bearing steel,6000-C3,DIN 625,matched
+H5M0978,O-ring gasket,FKM,10x3 mm,ISO 3601,matched
+H5M0979,Bearing,Bearing steel,6307-2RS,DIN 625,matched
+H5M0980,Ball valve,Brass,DN40,PN40,matched
+H5M0981,Shaft seal,EPDM,25x40x7 mm,DIN 3760,matched
+H5M0982,Shaft seal,NBR,20x35x7 mm,DIN 3760,matched
+H5M0983,Bearing,Bearing steel,6000-2RS,DIN 625,matched
+H5M0984,Electric motor,Aluminium,11 kW,400 V B5 4-pole,matched
+H5M0985,Bearing,Bearing steel,6200-C3,DIN 625,matched
+H5M0986,Electric motor,Aluminium,11 kW,400 V B3 4-pole,matched
+H5M0987,Industrial pump,Stainless steel,DN125,PN16 S1,matched
+H5M0988,Process pump,Cast iron,DN125,PN16 S1,matched
+H5M0989,Seamless pipe,Stainless steel,DN25,"3.2 mm wall, L=6000 mm",matched
+H5M0990,O-ring gasket,NBR,45x3 mm,ISO 3601,matched
+H5M0991,Electric motor,Aluminium,7.5 kW,400 V B5 4-pole,matched
+H5M0992,Seamless pipe,Stainless steel,DN25,"2.6 mm wall, L=6000 mm",matched
+H5M0993,Welded pipe,Carbon steel,DN80,"5.0 mm wall, L=6000 mm",matched
+H5M0994,Bearing,Bearing steel,6210-C3,DIN 625,matched
+H5M0995,Gate valve,Cast iron,DN150,PN63,matched
+H5M0996,Bearing,Bearing steel,6205-C3,DIN 625,matched
+H5M0997,Bearing,Bearing steel,6303-2RS,DIN 625,matched
+H5M0998,Shaft seal,FKM,90x105x7 mm,DIN 3760,matched
+H5M0999,Ball valve,Brass,DN100,PN63,matched
+H5M1000,Electric motor,Aluminium,7.5 kW,400 V B14 6-pole,matched
+H5M1001,Water pump,Cast iron,DN80,PN16 S1,matched
+H5M1002,Welded pipe,Carbon steel,DN32,"2.6 mm wall, L=6000 mm",matched
+H5M1003,O-ring gasket,NBR,120x3 mm,ISO 3601,matched
+H5M1004,Industrial pump,Stainless steel,DN65,PN16 S1,matched
+H5M1005,Bearing,Bearing steel,6001-2RS,DIN 625,matched
+H5M1006,Ball valve,Brass,DN65,PN16,matched
+H5M1007,Bearing,Bearing steel,6004-2RS,DIN 625,matched
+H5M1008,Welded pipe,Carbon steel,DN32,"2.0 mm wall, L=6000 mm",matched
+H5M1009,O-ring gasket,NBR,15x3 mm,ISO 3601,matched
+H5M1010,Gate valve,Cast iron,DN65,PN10,recombined
+H5M1011,High-pressure pump,Stainless steel,DN100,PN40 S1,matched
+H5M1012,Electric motor,Aluminium,0.75 kW,400 V B3 4-pole,matched
+H5M1013,Bearing,Bearing steel,6208-C3,DIN 625,matched
+H5M1014,Water pump,Cast iron,DN150,PN16 S1,matched
+H5M1015,Bearing,Bearing steel,6003-C3,DIN 625,matched
+H5M1016,Gate valve,Cast iron,DN20,PN16,matched
+H5M1017,Electric motor,Aluminium,22 kW,400 V B14 6-pole,matched
+H5M1018,Bearing,Bearing steel,6301-2RS,DIN 625,matched
+H5M1019,Electric motor,Aluminium,11 kW,690 V B3 4-pole,matched
+H5M1020,Seamless pipe,Stainless steel,DN25,"3.2 mm wall, L=6000 mm",matched
+H5M1021,Shaft seal,EPDM,115x130x7 mm,DIN 3760,matched
+H5M1022,Process pump,Cast iron,DN125,PN16 S1,matched
+H5M1023,Industrial pump,Stainless steel,DN32,PN16 X1,matched
+H5M1024,Gate valve,Cast iron,DN20,PN40,matched
+H5M1025,Ball valve,Brass,DN15,PN63,matched
+H5M1026,Gate valve,Cast iron,DN20,PN16,matched
+H5M1027,O-ring gasket,NBR,70x85x7 mm,ISO 3601,recombined
+H5M1028,Ball valve,Brass,DN15,PN10,matched
+H5M1029,Bearing,Bearing steel,6202-2RS,DIN 625,matched
+H5M1030,O-ring gasket,EPDM,95x3 mm,ISO 3601,matched
+H5M1031,O-ring gasket,FKM,40x3 mm,ISO 3601,matched
+H5M1032,Welded pipe,Carbon steel,DN32,"4.0 mm wall, L=6000 mm",matched
+H5M1033,High-pressure pump,Stainless steel,DN65,PN40 X1,matched
+H5M1034,Bearing,Bearing steel,6003-C3,DIN 625,matched
+H5M1035,Electric motor,Aluminium,0.75 kW,400 V B14 6-pole,matched
+H5M1036,Shaft seal,NBR,65x80x7 mm,DIN 3760,matched
+H5M1037,Ball valve,Brass,DN40,PN10,matched
+H5M1038,Electric motor,Aluminium,5.5 kW,230 V B3 2-pole,matched
+H5M1039,Bearing,Bearing steel,6304-C3,DIN 625,matched
+H5M1040,Electric motor,Aluminium,2.2 kW,690 V B3 4-pole,matched
+H5M1041,Ball valve,Brass,DN65,PN63,matched
+H5M1042,O-ring gasket,NBR,15x3 mm,ISO 3601,matched
+H5M1043,Electric motor,Aluminium,22 kW,230 V B3 2-pole,matched
+H5M1044,Seamless pipe,Stainless steel,DN100,"2.6 mm wall, L=6000 mm",matched
+H5M1045,Shaft seal,EPDM,85x100x7 mm,DIN 3760,matched
+H5M1046,Electric motor,Aluminium,3 kW,400 V B3 4-pole,matched
+H5M1047,O-ring gasket,EPDM,90x105x7 mm,ISO 3601,recombined
+H5M1048,Gate valve,Cast iron,DN20,PN63,matched
+H5M1049,Ball valve,Brass,DN65,PN25,matched
+H5M1050,Electric motor,Aluminium,5.5 kW,400 V B14 6-pole,matched
+H5M1051,Bearing,Bearing steel,6301-2RS,DIN 625,matched
+H5M1052,Electric motor,Aluminium,11 kW,400 V B3 4-pole,matched
+H5M1053,Shaft seal,FKM,135x150x7 mm,DIN 3760,matched
+H5M1054,Bearing,Bearing steel,6207-2RS,DIN 625,matched
+H5M1055,O-ring gasket,NBR,45x3 mm,ISO 3601,matched
+H5M1056,Seamless pipe,Stainless steel,DN100,"4.0 mm wall, L=6000 mm",matched
+H5M1057,Electric motor,Aluminium,2.2 kW,400 V B14 6-pole,matched
+H5M1058,High-pressure pump,Stainless steel,DN40,PN40 X1,matched
+H5M1059,Welded pipe,Carbon steel,DN50,"3.2 mm wall, L=6000 mm",matched
+H5M1060,Shaft seal,FKM,90x105x7 mm,DIN 3760,matched
+H5M1061,Shaft seal,FKM,45x60x7 mm,DIN 3760,matched
+H5M1062,Electric motor,Aluminium,0.75 kW,230 V B3 2-pole,matched
+H5M1063,Industrial pump,Stainless steel,DN100,PN16 S1,matched
+H5M1064,Welded pipe,Carbon steel,DN20,"2.0 mm wall, L=6000 mm",matched
+H5M1065,Shaft seal,EPDM,40x55x7 mm,DIN 3760,matched
+H5M1066,Ball valve,Brass,DN65,PN10,matched
+H5M1067,Electric motor,Aluminium,22 kW,400 V B14 6-pole,matched
+H5M1068,Electric motor,Aluminium,2.2 kW,230 V B3 2-pole,matched
+H5M1069,Electric motor,Aluminium,1.1 kW,690 V B3 4-pole,matched
+H5M1070,Bearing,Bearing steel,6203-2RS,DIN 625,matched
+H5M1071,Gate valve,Cast iron,DN80,PN16,matched
+H5M1072,Seamless pipe,Stainless steel,DN15,"2.6 mm wall, L=6000 mm",matched
+H5M1073,Electric motor,Aluminium,3 kW,400 V B14 6-pole,matched
+H5M1074,Electric motor,Aluminium,1.1 kW,690 V B3 4-pole,matched
+H5M1075,Bearing,Bearing steel,6305-2RS,DIN 625,matched
+H5M1076,Seamless pipe,Stainless steel,DN65,"2.0 mm wall, L=6000 mm",matched
+H5M1077,Electric motor,Aluminium,22 kW,400 V B14 6-pole,matched
+H5M1078,Ball valve,Brass,DN65,PN63,matched
+H5M1079,Electric motor,Aluminium,11 kW,230 V B3 2-pole,matched
+H5M1080,Shaft seal,EPDM,50x3 mm,DIN 3760,recombined
+H5M1081,Shaft seal,FKM,75x3 mm,DIN 3760,recombined
+H5M1082,Bearing,Bearing steel,6303-2RS,DIN 625,matched
+H5M1083,Industrial pump,Stainless steel,DN32,PN16 S1,matched
+H5M1084,Gate valve,Cast iron,DN80,PN25,matched
+H5M1085,Ball valve,Brass,DN15,PN40,matched
+H5M1086,Welded pipe,Carbon steel,DN32,"2.6 mm wall, L=6000 mm",matched
+H5M1087,Water pump,Cast iron,DN80,PN16 S1,matched
+H5M1088,O-ring gasket,NBR,90x3 mm,ISO 3601,matched
+H5M1089,Shaft seal,EPDM,130x145x7 mm,DIN 3760,matched
+H5M1090,Bearing,Bearing steel,6001-C3,DIN 625,matched
+H5M1091,Ball valve,Brass,DN100,PN63,matched
+H5M1092,Process pump,Cast iron,DN50,PN16 S1,matched
+H5M1093,Bearing,Bearing steel,6201-C3,DIN 625,matched
+H5M1094,Electric motor,Aluminium,3 kW,230 V B3 2-pole,matched
+H5M1095,Welded pipe,Carbon steel,DN150,"4.0 mm wall, L=6000 mm",matched
+H5M1096,Welded pipe,Carbon steel,DN150,"2.0 mm wall, L=6000 mm",matched
+H5M1097,Bearing,Bearing steel,6305-2RS,DIN 625,matched
+H5M1098,Electric motor,Aluminium,4 kW,690 V B3 4-pole,matched
+H5M1099,O-ring gasket,FKM,70x3 mm,ISO 3601,matched
+H5M1100,Shaft seal,NBR,35x50x7 mm,DIN 3760,matched
+H5M1101,Industrial pump,Stainless steel,DN150,PN16 S1,matched
+H5M1102,Bearing,Bearing steel,6304-2RS,DIN 625,matched
+H5M1103,Welded pipe,Carbon steel,DN50,"3.2 mm wall, L=6000 mm",matched
+H5M1104,Bearing,Bearing steel,6205-C3,DIN 625,matched
+H5M1105,Industrial pump,Stainless steel,DN32,PN16 X1,matched
+H5M1106,Bearing,Bearing steel,6201-C3,DIN 625,matched
+H5M1107,Shaft seal,FKM,90x105x7 mm,DIN 3760,matched
+H5M1108,O-ring gasket,NBR,105x3 mm,ISO 3601,matched
+H5M1109,Seamless pipe,Stainless steel,DN25,"5.0 mm wall, L=6000 mm",matched
+H5M1110,Shaft seal,NBR,110x125x7 mm,DIN 3760,matched
+H5M1111,O-ring gasket,NBR,75x3 mm,ISO 3601,matched
+H5M1112,Seamless pipe,Stainless steel,DN65,"2.0 mm wall, L=6000 mm",matched
+H5M1113,Gate valve,Cast iron,DN150,PN40,matched
+H5M1114,O-ring gasket,FKM,130x3 mm,ISO 3601,matched
+H5M1115,Bearing,Bearing steel,6302-2RS,DIN 625,matched
+H5M1116,Seamless pipe,Stainless steel,DN100,"2.0 mm wall, L=6000 mm",matched
+H5M1117,Gate valve,Cast iron,DN20,PN63,matched
+H5M1118,Gate valve,Cast iron,DN50,PN25,matched
+H5M1119,O-ring gasket,FKM,130x3 mm,ISO 3601,matched
+H5M1120,O-ring gasket,FKM,130x3 mm,ISO 3601,matched
+H5M1121,Electric motor,Aluminium,15 kW,400 V B14 6-pole,matched
+H5M1122,Ball valve,Brass,DN100,PN40,matched
+H5M1123,Welded pipe,Carbon steel,DN20,"2.0 mm wall, L=6000 mm",matched
+H5M1124,Seamless pipe,Stainless steel,DN40,"3.2 mm wall, L=6000 mm",matched
+H5M1125,Bearing,Bearing steel,6002-C3,DIN 625,matched
+H5M1126,Seamless pipe,Stainless steel,DN65,"4.0 mm wall, L=6000 mm",matched
+H5M1127,Gate valve,Cast iron,DN32,PN40,matched
+H5M1128,Gate valve,Cast iron,DN32,PN16,matched
+H5M1129,Bearing,Bearing steel,6301-2RS,DIN 625,matched
+H5M1130,Water pump,Stainless steel,DN40,PN16 X1,matched
+H5M1131,O-ring gasket,FKM,55x3 mm,ISO 3601,matched
+H5M1132,Process pump,Cast iron,DN80,PN16 S1,matched
+H5M1133,Seamless pipe,Carbon steel,DN40,"4.0 mm wall, L=6000 mm",recombined
+H5M1134,Ball valve,Brass,DN100,PN63,matched
+H5M1135,Welded pipe,Carbon steel,DN80,"2.6 mm wall, L=6000 mm",matched
+H5M1136,O-ring gasket,NBR,60x3 mm,ISO 3601,matched
+H5M1137,Electric motor,Aluminium,5.5 kW,690 V B3 4-pole,matched
+H5M1138,Seamless pipe,Stainless steel,DN25,"2.0 mm wall, L=6000 mm",matched
+H5M1139,Shaft seal,NBR,95x110x7 mm,DIN 3760,matched
+H5M1140,O-ring gasket,FKM,10x3 mm,ISO 3601,matched
+H5M1141,Gate valve,Cast iron,DN20,PN10,matched
+H5M1142,High-pressure pump,Stainless steel,DN150,PN40 S1,matched
+H5M1143,Bearing,Bearing steel,6203-C3,DIN 625,matched
+H5M1144,Ball valve,Brass,DN15,PN25,matched
+H5M1145,Water pump,Stainless steel,DN50,PN16 X1,matched
+H5M1146,Bearing,Bearing steel,6205-2RS,DIN 625,matched
+H5M1147,Shaft seal,NBR,140x155x7 mm,DIN 3760,matched
+H5M1148,Welded pipe,Carbon steel,DN80,"3.2 mm wall, L=6000 mm",matched
+H5M1149,Gate valve,Cast iron,DN20,PN16,matched
+H5M1150,Shaft seal,FKM,60x75x7 mm,DIN 3760,matched
+H5M1151,Electric motor,Aluminium,11 kW,690 V B3 4-pole,matched
+H5M1152,Bearing,Bearing steel,6306-2RS,DIN 625,matched
+H5M1153,Process pump,Cast iron,DN100,PN16 S1,matched
+H5M1154,Bearing,Bearing steel,6207-C3,DIN 625,matched
+H5M1155,Electric motor,Aluminium,4 kW,690 V B3 4-pole,matched
+H5M1156,Welded pipe,Carbon steel,DN25,"2.0 mm wall, L=6000 mm",recombined
+H5M1157,Bearing,Bearing steel,6307-C3,DIN 625,matched
+H5M1158,Bearing,Bearing steel,6202-2RS,DIN 625,matched
+H5M1159,Process pump,Stainless steel,DN32,PN16 X1,matched
+H5M1160,Shaft seal,NBR,140x155x7 mm,DIN 3760,matched
+H5M1161,Electric motor,Aluminium,22 kW,400 V B3 4-pole,matched
+H5M1162,O-ring gasket,EPDM,15x3 mm,ISO 3601,recombined
+H5M1163,Bearing,Bearing steel,6208-2RS,DIN 625,matched
+H5M1164,Bearing,Bearing steel,6004-C3,DIN 625,matched
+H5M1165,Bearing,Bearing steel,6203-2RS,DIN 625,matched
+H5M1166,High-pressure pump,Stainless steel,DN80,PN40 S1,matched
+H5M1167,Electric motor,Aluminium,7.5 kW,400 V B14 6-pole,matched
+H5M1168,O-ring gasket,NBR,40x55x7 mm,ISO 3601,recombined
+H5M1169,Seamless pipe,Stainless steel,DN40,"2.0 mm wall, L=6000 mm",matched
+H5M1170,Water pump,Stainless steel,DN80,PN16 X1,matched
+H5M1171,Electric motor,Aluminium,7.5 kW,230 V B3 2-pole,matched
+H5M1172,Process pump,Cast iron,DN50,PN16 S1,matched
+H5M1173,Bearing,Bearing steel,6206-C3,DIN 625,matched
+H5M1174,Bearing,Bearing steel,6200-C3,DIN 625,matched
+H5M1175,O-ring gasket,FKM,115x3 mm,ISO 3601,matched
+H5M1176,Ball valve,Brass,DN65,PN10,matched
+H5M1177,Electric motor,Aluminium,11 kW,400 V B14 6-pole,matched
+H5M1178,Welded pipe,Carbon steel,DN80,"4.0 mm wall, L=6000 mm",matched
+H5M1179,Electric motor,Aluminium,15 kW,400 V B3 4-pole,matched
+H5M1180,Gate valve,Cast iron,DN32,PN16,matched
+H5M1181,Seamless pipe,Stainless steel,DN25,"2.6 mm wall, L=6000 mm",matched
+H5M1182,Electric motor,Aluminium,3 kW,400 V B3 4-pole,matched
+H5M1183,Electric motor,Aluminium,15 kW,230 V B3 2-pole,matched
+H5M1184,Electric motor,Aluminium,7.5 kW,400 V B5 4-pole,matched
+H5M1185,Gate valve,Cast iron,DN80,PN16,matched
+H5M1186,Shaft seal,NBR,140x155x7 mm,DIN 3760,matched
+H5M1187,Water pump,Cast iron,DN150,PN16 S1,matched
+H5M1188,Seamless pipe,Stainless steel,DN100,"3.2 mm wall, L=6000 mm",matched
+H5M1189,Shaft seal,FKM,130x145x7 mm,DIN 3760,recombined
+H5M1190,Bearing,Bearing steel,6208-2RS,DIN 625,matched
+H5M1191,Ball valve,Brass,DN15,PN25,matched
+H5M1192,Seamless pipe,Stainless steel,DN15,"4.0 mm wall, L=6000 mm",matched
+H5M1193,Welded pipe,Carbon steel,DN20,"4.0 mm wall, L=6000 mm",matched
+H5M1194,Shaft seal,NBR,60x75x7 mm,DIN 3760,recombined
+H5M1195,Electric motor,Aluminium,5.5 kW,230 V B3 2-pole,matched
+H5M1196,Gate valve,Cast iron,DN80,PN10,matched
+H5M1197,Welded pipe,Carbon steel,DN80,"2.6 mm wall, L=6000 mm",matched
+H5M1198,Bearing,Bearing steel,6204-C3,DIN 625,matched
+H5M1199,Shaft seal,EPDM,85x100x7 mm,DIN 3760,matched
+H5M1200,High-pressure pump,Stainless steel,DN40,PN40 S1,matched
+H5M1201,High-pressure pump,Stainless steel,DN125,PN40 S1,matched
+H5M1202,Seamless pipe,Stainless steel,DN25,"3.2 mm wall, L=6000 mm",matched
+H5M1203,Industrial pump,Stainless steel,DN40,PN16 X1,matched
+H5M1204,Bearing,Bearing steel,6305-2RS,DIN 625,matched
+H5M1205,Electric motor,Aluminium,4 kW,400 V B3 4-pole,matched
+H5M1206,Ball valve,Brass,DN100,PN16,matched
+H5M1207,Electric motor,Aluminium,3 kW,400 V B5 4-pole,matched
+H5M1208,Electric motor,Aluminium,1.1 kW,400 V B14 6-pole,matched
+H5M1209,Shaft seal,FKM,120x135x7 mm,DIN 3760,matched
+H5M1210,Shaft seal,FKM,105x120x7 mm,DIN 3760,matched
+H5M1211,Electric motor,Aluminium,4 kW,400 V B3 4-pole,matched
+H5M1212,Shaft seal,NBR,50x65x7 mm,DIN 3760,matched
+H5M1213,Shaft seal,FKM,45x60x7 mm,DIN 3760,matched
+H5M1214,Bearing,Bearing steel,6205-2RS,DIN 625,matched
+H5M1215,Bearing,Bearing steel,6005-C3,DIN 625,matched
+H5M1216,Seamless pipe,Stainless steel,DN15,"4.0 mm wall, L=6000 mm",matched
+H5M1217,Gate valve,Cast iron,DN20,PN10,matched
+H5M1218,Seamless pipe,Stainless steel,DN25,"4.0 mm wall, L=6000 mm",matched
+H5M1219,Shaft seal,NBR,125x140x7 mm,DIN 3760,matched
+H5M1220,Welded pipe,Carbon steel,DN20,"4.0 mm wall, L=6000 mm",matched
+H5M1221,Electric motor,Aluminium,15 kW,400 V B14 6-pole,matched
+H5M1222,Gate valve,Cast iron,DN20,PN16,matched
+H5M1223,Electric motor,Aluminium,22 kW,400 V B5 4-pole,matched
+H5M1224,Ball valve,Brass,DN40,PN10,matched
+H5M1225,Shaft seal,NBR,80x95x7 mm,DIN 3760,matched
+H5M1226,Shaft seal,FKM,75x90x7 mm,DIN 3760,matched
+H5M1227,Gate valve,Cast iron,DN50,PN16,matched
+H5M1228,Electric motor,Aluminium,2.2 kW,400 V B3 4-pole,matched
+H5M1229,Ball valve,Brass,DN40,PN16,matched
+H5M1230,High-pressure pump,Stainless steel,DN150,PN40 S1,matched
+H5M1231,Seamless pipe,Stainless steel,DN65,"5.0 mm wall, L=6000 mm",matched
+H5M1232,O-ring gasket,NBR,75x3 mm,ISO 3601,matched
+H5M1233,Bearing,Bearing steel,6204-C3,DIN 625,matched
+H5M1234,O-ring gasket,EPDM,110x3 mm,ISO 3601,matched
+H5M1235,Gate valve,Brass,DN20,PN40,recombined
+H5M1236,Electric motor,Aluminium,1.1 kW,230 V B3 2-pole,matched
+H5M1237,Seamless pipe,Stainless steel,DN100,"5.0 mm wall, L=6000 mm",matched
+H5M1238,Ball valve,Brass,DN40,PN25,matched
+H5M1239,Shaft seal,NBR,65x80x7 mm,DIN 3760,matched
+H5M1240,Bearing,Bearing steel,6002-C3,DIN 625,matched
+H5M1241,Gate valve,Cast iron,DN32,PN10,matched
+H5M1242,Water pump,Cast iron,DN32,PN16 S1,matched
+H5M1243,Bearing,Bearing steel,6206-2RS,DIN 625,matched
+H5M1244,Water pump,Cast iron,DN125,PN16 S1,matched
+H5M1245,Electric motor,Aluminium,22 kW,230 V B3 2-pole,matched
+H5M1246,Welded pipe,Carbon steel,DN50,"4.0 mm wall, L=6000 mm",matched
+H5M1247,Bearing,Bearing steel,6208-2RS,DIN 625,matched
+H5M1248,Ball valve,Brass,DN40,PN63,matched
+H5M1249,High-pressure pump,Stainless steel,DN125,PN40 S1,matched
+H5M1250,Process pump,Cast iron,DN50,PN16 S1,matched
+H5M1251,O-ring gasket,FKM,85x3 mm,ISO 3601,matched
+H5M1252,Electric motor,Aluminium,3 kW,400 V B5 4-pole,matched
+H5M1253,Water pump,Cast iron,DN65,PN16 S1,matched
+H5M1254,Process pump,Cast iron,DN65,PN16 S1,matched
+H5M1255,Seamless pipe,Stainless steel,DN100,"4.0 mm wall, L=6000 mm",matched
+H5M1256,Shaft seal,NBR,20x35x7 mm,DIN 3760,matched
+H5M1257,Bearing,Bearing steel,6002-2RS,DIN 625,matched
+H5M1258,O-ring gasket,FKM,85x3 mm,ISO 3601,matched
+H5M1259,Gate valve,Cast iron,DN32,PN25,matched
+H5M1260,Welded pipe,Carbon steel,DN150,"3.2 mm wall, L=6000 mm",matched
+H5M1261,Electric motor,Aluminium,3 kW,400 V B5 4-pole,matched
+H5M1262,Gate valve,Cast iron,DN150,PN10,matched
+H5M1263,Electric motor,Aluminium,0.75 kW,400 V B5 4-pole,matched
+H5M1264,Ball valve,Brass,DN25,PN10,matched
+H5M1265,Electric motor,Aluminium,1.1 kW,400 V B5 4-pole,matched
+H5M1266,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M1267,O-ring gasket,NBR,45x3 mm,ISO 3601,matched
+H5M1268,Bearing,Bearing steel,6303-2RS,DIN 625,matched
+H5M1269,Welded pipe,Carbon steel,DN150,"2.6 mm wall, L=6000 mm",matched
+H5M1270,Shaft seal,FKM,45x60x7 mm,DIN 3760,matched
+H5M1271,Ball valve,Brass,DN40,PN10,matched
+H5M1272,Bearing,Bearing steel,6201-2RS,DIN 625,matched
+H5M1273,Gate valve,Cast iron,DN20,PN40,matched
+H5M1274,Bearing,Bearing steel,6006-C3,DIN 625,matched
+H5M1275,Water pump,Stainless steel,DN80,PN16 X1,matched
+H5M1276,Bearing,Bearing steel,6209-2RS,DIN 625,matched
+H5M1277,Ball valve,Brass,DN15,PN40,matched
+H5M1278,Welded pipe,Carbon steel,DN150,"2.6 mm wall, L=6000 mm",matched
+H5M1279,Electric motor,Aluminium,0.75 kW,400 V B5 4-pole,matched
+H5M1280,Electric motor,Aluminium,0.75 kW,690 V B3 4-pole,matched
+H5M1281,Bearing,Bearing steel,6302-2RS,DIN 625,matched
+H5M1282,High-pressure pump,Stainless steel,DN65,PN40 X1,matched
+H5M1283,Bearing,Bearing steel,6005-C3,DIN 625,matched
+H5M1284,Water pump,Cast iron,DN125,PN16 S1,matched
+H5M1285,Gate valve,Cast iron,DN50,PN63,matched
+H5M1286,Ball valve,Brass,DN40,PN25,matched
+H5M1287,Electric motor,Aluminium,1.1 kW,230 V B3 2-pole,matched
+H5M1288,Water pump,Stainless steel,DN40,PN16 X1,matched
+H5M1289,O-ring gasket,EPDM,95x3 mm,ISO 3601,matched
+H5M1290,Water pump,Cast iron,DN125,PN16 S1,matched
+H5M1291,Gate valve,Cast iron,DN80,PN10,matched
+H5M1292,Shaft seal,EPDM,85x100x7 mm,DIN 3760,matched
+H5M1293,O-ring gasket,FKM,70x3 mm,ISO 3601,matched
+H5M1294,Electric motor,Aluminium,5.5 kW,400 V B5 4-pole,matched
+H5M1295,Seamless pipe,Stainless steel,DN40,"2.6 mm wall, L=6000 mm",matched
+H5M1296,Industrial pump,Stainless steel,DN80,PN16 S1,matched
+H5M1297,Bearing,Bearing steel,6207-C3,DIN 625,matched
+H5M1298,Gate valve,Cast iron,DN50,PN16,matched
+H5M1299,Bearing,Bearing steel,6004-C3,DIN 625,matched
+H5M1300,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M1301,Electric motor,Aluminium,15 kW,690 V B3 4-pole,matched
+H5M1302,Ball valve,Brass,DN100,PN40,matched
+H5M1303,Electric motor,Aluminium,7.5 kW,400 V B14 6-pole,matched
+H5M1304,Shaft seal,EPDM,25x40x7 mm,DIN 3760,matched
+H5M1305,Bearing,Bearing steel,6207-2RS,DIN 625,matched
+H5M1306,Seamless pipe,Stainless steel,DN15,"5.0 mm wall, L=6000 mm",matched
+H5M1307,Electric motor,Aluminium,0.75 kW,690 V B3 4-pole,matched
+H5M1308,O-ring gasket,NBR,75x3 mm,ISO 3601,matched
+H5M1309,Ball valve,Brass,DN100,PN63,matched
+H5M1310,Seamless pipe,Stainless steel,DN100,"2.0 mm wall, L=6000 mm",matched
+H5M1311,Seamless pipe,Stainless steel,DN15,"3.2 mm wall, L=6000 mm",matched
+H5M1312,Shaft seal,FKM,135x150x7 mm,DIN 3760,matched
+H5M1313,Welded pipe,Carbon steel,DN20,"2.6 mm wall, L=6000 mm",matched
+H5M1314,O-ring gasket,NBR,30x3 mm,ISO 3601,matched
+H5M1315,Welded pipe,Carbon steel,DN80,"4.0 mm wall, L=6000 mm",matched
+H5M1316,Welded pipe,Carbon steel,DN32,"2.0 mm wall, L=6000 mm",matched
+H5M1317,Shaft seal,NBR,110x125x7 mm,DIN 3760,matched
+H5M1318,Gate valve,Cast iron,DN20,PN25,matched
+H5M1319,Seamless pipe,Stainless steel,DN65,"5.0 mm wall, L=6000 mm",matched
+H5M1320,Bearing,Bearing steel,6301-2RS,DIN 625,matched
+H5M1321,Process pump,Cast iron,DN40,PN16 S1,matched
+H5M1322,O-ring gasket,EPDM,95x3 mm,ISO 3601,matched
+H5M1323,Shaft seal,NBR,65x80x7 mm,DIN 3760,matched
+H5M1324,Electric motor,Aluminium,15 kW,230 V B3 2-pole,matched
+H5M1325,Gate valve,Cast iron,DN150,PN63,matched
+H5M1326,Ball valve,Brass,DN100,PN25,matched
+H5M1327,Welded pipe,Carbon steel,DN150,"5.0 mm wall, L=6000 mm",matched
+H5M1328,High-pressure pump,Stainless steel,DN50,PN40 S1,matched
+H5M1329,Gate valve,Cast iron,DN80,PN40,matched
+H5M1330,Welded pipe,Carbon steel,DN32,"4.0 mm wall, L=6000 mm",matched
+H5M1331,Process pump,Cast iron,DN100,PN16 S1,matched
+H5M1332,Gate valve,Cast iron,DN150,PN63,matched
+H5M1333,Shaft seal,FKM,90x105x7 mm,DIN 3760,matched
+H5M1334,Bearing,Bearing steel,6303-C3,DIN 625,matched
+H5M1335,Water pump,Stainless steel,DN80,PN16 X1,matched
+H5M1336,O-ring gasket,FKM,70x3 mm,ISO 3601,matched
+H5M1337,Gate valve,Cast iron,DN50,PN40,matched
+H5M1338,High-pressure pump,Stainless steel,DN50,PN40 X1,matched
+H5M1339,Water pump,Cast iron,DN80,PN16 S1,matched
+H5M1340,Process pump,Stainless steel,DN50,PN16 X1,matched
+H5M1341,Bearing,Bearing steel,6002-2RS,DIN 625,matched
+H5M1342,Bearing,Bearing steel,6201-C3,DIN 625,matched
+H5M1343,O-ring gasket,EPDM,20x3 mm,ISO 3601,matched
+H5M1344,O-ring gasket,EPDM,50x3 mm,ISO 3601,matched
+H5M1345,Bearing,Bearing steel,6304-C3,DIN 625,matched
+H5M1346,Gate valve,Cast iron,DN20,PN25,matched
+H5M1347,Gate valve,Cast iron,DN150,PN40,matched
+H5M1348,Welded pipe,Carbon steel,DN32,"3.2 mm wall, L=6000 mm",matched
+H5M1349,O-ring gasket,FKM,10x3 mm,ISO 3601,matched
+H5M1350,Industrial pump,Stainless steel,DN65,PN16 X1,matched
+H5M1351,Gate valve,Cast iron,DN50,PN40,matched
+H5M1352,Gate valve,Cast iron,DN80,PN25,matched
+H5M1353,Bearing,Bearing steel,6301-2RS,DIN 625,matched
+H5M1354,Gate valve,Cast iron,DN50,PN10,matched
+H5M1355,Seamless pipe,Stainless steel,DN100,"5.0 mm wall, L=6000 mm",matched
+H5M1356,Electric motor,Aluminium,5.5 kW,230 V B3 2-pole,matched
+H5M1357,Welded pipe,Carbon steel,DN20,"2.0 mm wall, L=6000 mm",matched
+H5M1358,Seamless pipe,Stainless steel,DN15,"2.6 mm wall, L=6000 mm",matched
+H5M1359,Process pump,Cast iron,DN65,PN16 S1,matched
+H5M1360,Gate valve,Cast iron,DN32,PN25,matched
+H5M1361,Bearing,Bearing steel,6203-2RS,DIN 625,matched
+H5M1362,Ball valve,Brass,DN100,PN25,matched
+H5M1363,Bearing,Bearing steel,6306-C3,DIN 625,matched
+H5M1364,Seamless pipe,Stainless steel,DN40,"4.0 mm wall, L=6000 mm",matched
+H5M1365,Ball valve,Brass,DN100,PN16,matched
+H5M1366,Seamless pipe,Stainless steel,DN40,"3.2 mm wall, L=6000 mm",matched
+H5M1367,Industrial pump,Stainless steel,DN125,PN16 S1,matched
+H5M1368,Bearing,Bearing steel,6202-C3,DIN 625,matched
+H5M1369,Bearing,Bearing steel,6003-2RS,DIN 625,matched
+H5M1370,Gate valve,Cast iron,DN50,PN16,matched
+H5M1371,Process pump,Cast iron,DN40,PN16 S1,matched
+H5M1372,Seamless pipe,Stainless steel,DN40,"3.2 mm wall, L=6000 mm",matched
+H5M1373,Shaft seal,NBR,140x155x7 mm,DIN 3760,matched
+H5M1374,Shaft seal,FKM,90x105x7 mm,DIN 3760,matched
+H5M1375,Welded pipe,Carbon steel,DN32,"2.0 mm wall, L=6000 mm",matched
+H5M1376,O-ring gasket,EPDM,20x3 mm,ISO 3601,matched
+H5M1377,Bearing,Bearing steel,6201-2RS,DIN 625,matched
+H5M1378,Bearing,Bearing steel,6003-C3,DIN 625,matched
+H5M1379,Seamless pipe,Stainless steel,DN40,"2.0 mm wall, L=6000 mm",matched
+H5M1380,Welded pipe,Carbon steel,DN80,"2.6 mm wall, L=6000 mm",matched
+H5M1381,O-ring gasket,FKM,10x3 mm,ISO 3601,matched
+H5M1382,Shaft seal,NBR,125x140x7 mm,DIN 3760,matched
+H5M1383,Gate valve,Cast iron,DN80,PN40,matched
+H5M1384,Process pump,Stainless steel,DN50,PN16 X1,matched
+H5M1385,Process pump,Stainless steel,DN32,PN16 X1,matched
+H5M1386,O-ring gasket,EPDM,35x3 mm,ISO 3601,matched
+H5M1387,High-pressure pump,Stainless steel,DN50,PN40 S1,matched
+H5M1388,Ball valve,Brass,DN65,PN25,matched
+H5M1389,Ball valve,Brass,DN25,PN40,matched
+H5M1390,Shaft seal,EPDM,85x100x7 mm,DIN 3760,matched
+H5M1391,Shaft seal,NBR,20x35x7 mm,DIN 3760,matched
+H5M1392,O-ring gasket,FKM,55x3 mm,ISO 3601,matched
+H5M1393,Shaft seal,FKM,60x75x7 mm,DIN 3760,matched
+H5M1394,Shaft seal,NBR,50x65x7 mm,DIN 3760,matched
+H5M1395,Water pump,Cast iron,DN40,PN16 S1,matched
+H5M1396,Seamless pipe,Stainless steel,DN15,"2.0 mm wall, L=6000 mm",matched
+H5M1397,Water pump,Cast iron,DN32,PN16 S1,matched
+H5M1398,Electric motor,Aluminium,5.5 kW,690 V B3 4-pole,matched
+H5M1399,Welded pipe,Carbon steel,DN20,"3.2 mm wall, L=6000 mm",matched
+H5M1400,Seamless pipe,Stainless steel,DN25,"3.2 mm wall, L=6000 mm",matched
+H5M1401,Bearing,Bearing steel,6303-C3,DIN 625,matched
+H5M1402,Gate valve,Cast iron,DN50,PN25,matched
+H5M1403,Electric motor,Aluminium,1.1 kW,690 V B3 4-pole,matched
+H5M1404,Ball valve,Brass,DN100,PN25,matched
+H5M1405,Ball valve,Brass,DN65,PN63,matched
+H5M1406,Ball valve,Brass,DN65,PN25,matched
+H5M1407,Welded pipe,Carbon steel,DN80,"2.0 mm wall, L=6000 mm",matched
+H5M1408,Shaft seal,FKM,45x60x7 mm,DIN 3760,matched
+H5M1409,Bearing,Bearing steel,6208-C3,DIN 625,matched
+H5M1410,Process pump,Cast iron,DN150,PN16 S1,matched
+H5M1411,Electric motor,Aluminium,2.2 kW,400 V B5 4-pole,matched
+H5M1412,Ball valve,Brass,DN100,PN10,matched
+H5M1413,Process pump,Stainless steel,DN40,PN16 X1,matched
+H5M1414,O-ring gasket,EPDM,50x3 mm,ISO 3601,matched
+H5M1415,Welded pipe,Carbon steel,DN32,"5.0 mm wall, L=6000 mm",matched
+H5M1416,Water pump,Cast iron,DN40,PN16 S1,matched
+H5M1417,Welded pipe,Carbon steel,DN20,"2.6 mm wall, L=6000 mm",matched
+H5M1418,Bearing,Bearing steel,6301-C3,DIN 625,matched
+H5M1419,Electric motor,Aluminium,7.5 kW,400 V B5 4-pole,matched
+H5M1420,Shaft seal,NBR,35x50x7 mm,DIN 3760,matched
+H5M1421,Seamless pipe,Stainless steel,DN40,"3.2 mm wall, L=6000 mm",matched
+H5M1422,Ball valve,Brass,DN100,PN10,matched
+H5M1423,Shaft seal,NBR,140x155x7 mm,DIN 3760,matched
+H5M1424,Ball valve,Brass,DN40,PN25,matched
+H5M1425,Water pump,Cast iron,DN150,PN16 S1,matched
+H5M1426,Ball valve,Brass,DN15,PN25,matched
+H5M1427,O-ring gasket,EPDM,95x3 mm,ISO 3601,matched
+H5M1428,Shaft seal,FKM,90x105x7 mm,DIN 3760,matched
+H5M1429,O-ring gasket,EPDM,65x3 mm,ISO 3601,matched
+H5M1430,Water pump,Stainless steel,DN50,PN16 X1,matched
+H5M1431,Welded pipe,Carbon steel,DN20,"3.2 mm wall, L=6000 mm",matched
+H5M1432,Ball valve,Brass,DN15,PN16,matched
+H5M1433,Industrial pump,Stainless steel,DN50,PN16 S1,matched
+H5M1434,Electric motor,Aluminium,5.5 kW,400 V B3 4-pole,matched
+H5M1435,O-ring gasket,FKM,85x3 mm,ISO 3601,matched
+H5M1436,Electric motor,Aluminium,2.2 kW,230 V B3 2-pole,matched
+H5M1437,Welded pipe,Carbon steel,DN32,"4.0 mm wall, L=6000 mm",matched
+H5M1438,Seamless pipe,Stainless steel,DN65,"5.0 mm wall, L=6000 mm",matched
+H5M1439,Ball valve,Brass,DN65,PN40,matched
+H5M1440,High-pressure pump,Stainless steel,DN100,PN40 S1,matched
+H5M1441,Shaft seal,NBR,125x140x7 mm,DIN 3760,matched
+H5M1442,Ball valve,Brass,DN40,PN63,matched
+H5M1443,Bearing,Bearing steel,6006-2RS,DIN 625,matched
+H5M1444,Ball valve,Brass,DN40,PN25,matched
+H5M1445,Electric motor,Aluminium,7.5 kW,230 V B3 2-pole,matched
+H5M1446,Bearing,Bearing steel,6003-C3,DIN 625,matched
+H5M1447,O-ring gasket,FKM,100x3 mm,ISO 3601,matched
+H5M1448,Electric motor,Aluminium,22 kW,400 V B3 4-pole,matched
+H5M1449,Electric motor,Aluminium,5.5 kW,230 V B3 2-pole,matched
+H5M1450,Bearing,Bearing steel,6202-2RS,DIN 625,matched
+H5M1451,O-ring gasket,FKM,115x3 mm,ISO 3601,matched
+H5M1452,Bearing,Bearing steel,6305-C3,DIN 625,matched
+H5M1453,Bearing,Bearing steel,6200-C3,DIN 625,matched
+H5M1454,Welded pipe,Carbon steel,DN50,"3.2 mm wall, L=6000 mm",matched
+H5M1455,Ball valve,Brass,DN65,PN40,matched
+H5M1456,Seamless pipe,Stainless steel,DN40,"2.0 mm wall, L=6000 mm",matched
+H5M1457,Process pump,Stainless steel,DN80,PN16 X1,matched
+H5M1458,Gate valve,Cast iron,DN20,PN25,matched
+H5M1459,Welded pipe,Carbon steel,DN80,"4.0 mm wall, L=6000 mm",matched
+H5M1460,Gate valve,Cast iron,DN20,PN63,matched
+H5M1461,Gate valve,Cast iron,DN32,PN10,matched
+H5M1462,High-pressure pump,Stainless steel,DN50,PN40 X1,matched
+H5M1463,Welded pipe,Carbon steel,DN20,"3.2 mm wall, L=6000 mm",matched
+H5M1464,Process pump,Cast iron,DN150,PN16 S1,matched
+H5M1465,Welded pipe,Carbon steel,DN20,"4.0 mm wall, L=6000 mm",matched
+H5M1466,High-pressure pump,Stainless steel,DN150,PN40 S1,matched
+H5M1467,Shaft seal,FKM,90x105x7 mm,DIN 3760,matched
+H5M1468,Electric motor,Aluminium,0.75 kW,230 V B3 2-pole,matched
+H5M1469,Process pump,Cast iron,DN50,PN16 S1,matched
+H5M1470,Bearing,Bearing steel,6208-2RS,DIN 625,matched
+H5M1471,High-pressure pump,Stainless steel,DN50,PN40 X1,matched
+H5M1472,Welded pipe,Carbon steel,DN80,"2.0 mm wall, L=6000 mm",matched
+H5M1473,Seamless pipe,Stainless steel,DN65,"4.0 mm wall, L=6000 mm",matched
+H5M1474,Ball valve,Brass,DN65,PN40,matched
+H5M1475,O-ring gasket,EPDM,35x3 mm,ISO 3601,matched
+H5M1476,Bearing,Bearing steel,6306-C3,DIN 625,matched
+H5M1477,Gate valve,Cast iron,DN32,PN25,matched
+H5M1478,Welded pipe,Carbon steel,DN50,"4.0 mm wall, L=6000 mm",matched
+H5M1479,Ball valve,Brass,DN65,PN63,matched
+H5M1480,Water pump,Cast iron,DN65,PN16 S1,matched
+H5M1481,Seamless pipe,Stainless steel,DN100,"5.0 mm wall, L=6000 mm",matched
+H5M1482,Seamless pipe,Stainless steel,DN100,"3.2 mm wall, L=6000 mm",matched
+H5M1483,Seamless pipe,Stainless steel,DN25,"4.0 mm wall, L=6000 mm",matched
+H5M1484,Industrial pump,Stainless steel,DN32,PN16 S1,matched
+H5M1485,Process pump,Cast iron,DN40,PN16 S1,matched
+H5M1486,Water pump,Stainless steel,DN32,PN16 X1,matched
+H5M1487,O-ring gasket,FKM,40x3 mm,ISO 3601,matched
+H5M1488,O-ring gasket,NBR,105x3 mm,ISO 3601,matched
+H5M1489,Industrial pump,Stainless steel,DN65,PN16 S1,matched
+H5M1490,Industrial pump,Stainless steel,DN100,PN16 S1,matched
+H5M1491,O-ring gasket,EPDM,110x3 mm,ISO 3601,matched
+H5M1492,High-pressure pump,Stainless steel,DN150,PN40 S1,matched
+H5M1493,O-ring gasket,FKM,100x3 mm,ISO 3601,matched
+H5M1494,O-ring gasket,EPDM,80x3 mm,ISO 3601,matched
+H5M1495,Shaft seal,NBR,95x110x7 mm,DIN 3760,matched
+H5M1496,Electric motor,Aluminium,0.75 kW,690 V B3 4-pole,matched
+H5M1497,Welded pipe,Carbon steel,DN50,"2.6 mm wall, L=6000 mm",matched
+H5M1498,Bearing,Bearing steel,6004-2RS,DIN 625,matched
+H5M1499,Welded pipe,Carbon steel,DN32,"2.0 mm wall, L=6000 mm",matched
+H5M1500,Ball valve,Brass,DN100,PN40,matched
+H5M1501,Welded pipe,Carbon steel,DN150,"2.0 mm wall, L=6000 mm",matched
+H5M1502,Seamless pipe,Stainless steel,DN100,"2.0 mm wall, L=6000 mm",matched
+H5M1503,Welded pipe,Carbon steel,DN50,"2.6 mm wall, L=6000 mm",matched
+H5M1504,Ball valve,Brass,DN65,PN25,matched
+H5M1505,High-pressure pump,Stainless steel,DN80,PN40 S1,matched
+H5M1506,High-pressure pump,Stainless steel,DN80,PN40 S1,matched
+H5M1507,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M1508,Gate valve,Cast iron,DN20,PN10,matched
+H5M1509,O-ring gasket,EPDM,50x3 mm,ISO 3601,matched
+H5M1510,Process pump,Stainless steel,DN50,PN16 X1,matched
+H5M1511,Gate valve,Cast iron,DN150,PN25,matched
+H5M1512,Bearing,Bearing steel,6306-2RS,DIN 625,matched
+H5M1513,Seamless pipe,Stainless steel,DN15,"5.0 mm wall, L=6000 mm",matched
+H5M1514,O-ring gasket,FKM,55x3 mm,ISO 3601,matched
+H5M1515,Gate valve,Cast iron,DN32,PN25,matched
+H5M1516,Process pump,Cast iron,DN50,PN16 S1,matched
+H5M1517,Welded pipe,Carbon steel,DN20,"2.0 mm wall, L=6000 mm",matched
+H5M1518,Ball valve,Brass,DN15,PN10,matched
+H5M1519,O-ring gasket,NBR,120x3 mm,ISO 3601,matched
+H5M1520,Seamless pipe,Stainless steel,DN15,"4.0 mm wall, L=6000 mm",matched
+H5M1521,O-ring gasket,NBR,15x3 mm,ISO 3601,matched
+H5M1522,Bearing,Bearing steel,6304-2RS,DIN 625,matched
+H5M1523,Bearing,Bearing steel,6204-2RS,DIN 625,matched
+H5M1524,O-ring gasket,NBR,15x3 mm,ISO 3601,matched
+H5M1525,Water pump,Cast iron,DN65,PN16 S1,matched
+H5M1526,Seamless pipe,Stainless steel,DN25,"3.2 mm wall, L=6000 mm",matched
+H5M1527,Gate valve,Cast iron,DN32,PN10,matched
+H5M1528,Shaft seal,NBR,50x65x7 mm,DIN 3760,matched
+H5M1529,Gate valve,Cast iron,DN80,PN25,matched
+H5M1530,Shaft seal,FKM,75x90x7 mm,DIN 3760,matched
+H5M1531,Seamless pipe,Stainless steel,DN25,"5.0 mm wall, L=6000 mm",matched
+H5M1532,O-ring gasket,NBR,15x3 mm,ISO 3601,matched
+H5M1533,Gate valve,Cast iron,DN150,PN10,matched
+H5M1534,Electric motor,Aluminium,5.5 kW,230 V B3 2-pole,matched
+H5M1535,Ball valve,Brass,DN40,PN16,matched
+H5M1536,Industrial pump,Stainless steel,DN125,PN16 S1,matched
+H5M1537,Bearing,Bearing steel,6210-C3,DIN 625,matched
+H5M1538,O-ring gasket,EPDM,80x3 mm,ISO 3601,matched
+H5M1539,Welded pipe,Carbon steel,DN32,"3.2 mm wall, L=6000 mm",matched
+H5M1540,O-ring gasket,NBR,60x3 mm,ISO 3601,matched
+H5M1541,Gate valve,Cast iron,DN50,PN40,matched
+H5M1542,Ball valve,Brass,DN15,PN10,matched
+H5M1543,High-pressure pump,Stainless steel,DN80,PN40 S1,matched
+H5M1544,Welded pipe,Carbon steel,DN80,"5.0 mm wall, L=6000 mm",matched
+H5M1545,Welded pipe,Carbon steel,DN20,"3.2 mm wall, L=6000 mm",matched
+H5M1546,Bearing,Bearing steel,6000-2RS,DIN 625,matched
+H5M1547,Welded pipe,Carbon steel,DN50,"2.0 mm wall, L=6000 mm",matched
+H5M1548,Seamless pipe,Stainless steel,DN100,"4.0 mm wall, L=6000 mm",matched
+H5M1549,Gate valve,Cast iron,DN80,PN10,matched
+H5M1550,Bearing,Bearing steel,6005-C3,DIN 625,matched
+H5M1551,Shaft seal,FKM,120x135x7 mm,DIN 3760,matched
+H5M1552,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M1553,Welded pipe,Carbon steel,DN150,"4.0 mm wall, L=6000 mm",matched
+H5M1554,Electric motor,Aluminium,15 kW,230 V B3 2-pole,matched
+H5M1555,Water pump,Cast iron,DN65,PN16 S1,matched
+H5M1556,Industrial pump,Stainless steel,DN40,PN16 X1,matched
+H5M1557,Welded pipe,Carbon steel,DN32,"4.0 mm wall, L=6000 mm",matched
+H5M1558,Bearing,Bearing steel,6002-C3,DIN 625,matched
+H5M1559,O-ring gasket,NBR,45x3 mm,ISO 3601,matched
+H5M1560,Shaft seal,EPDM,130x145x7 mm,DIN 3760,matched
+H5M1561,Seamless pipe,Stainless steel,DN100,"2.6 mm wall, L=6000 mm",matched
+H5M1562,Ball valve,Brass,DN25,PN10,matched
+H5M1563,O-ring gasket,NBR,120x3 mm,ISO 3601,matched
+H5M1564,Electric motor,Aluminium,3 kW,400 V B3 4-pole,matched
+H5M1565,O-ring gasket,EPDM,80x3 mm,ISO 3601,matched
+H5M1566,Ball valve,Brass,DN65,PN10,matched
+H5M1567,Bearing,Bearing steel,6304-C3,DIN 625,matched
+H5M1568,Gate valve,Cast iron,DN20,PN25,matched
+H5M1569,Welded pipe,Carbon steel,DN150,"2.0 mm wall, L=6000 mm",matched
+H5M1570,O-ring gasket,NBR,90x3 mm,ISO 3601,matched
+H5M1571,Electric motor,Aluminium,5.5 kW,230 V B3 2-pole,matched
+H5M1572,Gate valve,Cast iron,DN80,PN40,matched
+H5M1573,Bearing,Bearing steel,6003-2RS,DIN 625,matched
+H5M1574,Water pump,Stainless steel,DN50,PN16 X1,matched
+H5M1575,Process pump,Stainless steel,DN32,PN16 X1,matched
+H5M1576,Ball valve,Brass,DN15,PN25,matched
+H5M1577,Electric motor,Aluminium,15 kW,400 V B3 4-pole,matched
+H5M1578,Water pump,Cast iron,DN50,PN16 S1,matched
+H5M1579,Welded pipe,Carbon steel,DN20,"5.0 mm wall, L=6000 mm",matched
+H5M1580,Ball valve,Brass,DN25,PN63,matched
+H5M1581,Process pump,Cast iron,DN100,PN16 S1,matched
+H5M1582,Bearing,Bearing steel,6304-2RS,DIN 625,matched
+H5M1583,Welded pipe,Carbon steel,DN32,"4.0 mm wall, L=6000 mm",matched
+H5M1584,Gate valve,Cast iron,DN32,PN40,matched
+H5M1585,Shaft seal,NBR,95x110x7 mm,DIN 3760,matched
+H5M1586,Bearing,Bearing steel,6205-2RS,DIN 625,matched
+H5M1587,Water pump,Stainless steel,DN80,PN16 X1,matched
+H5M1588,Industrial pump,Stainless steel,DN80,PN16 S1,matched
+H5M1589,Gate valve,Cast iron,DN50,PN63,matched
+H5M1590,Seamless pipe,Stainless steel,DN25,"5.0 mm wall, L=6000 mm",matched
+H5M1591,Electric motor,Aluminium,0.75 kW,400 V B5 4-pole,matched
+H5M1592,O-ring gasket,FKM,40x3 mm,ISO 3601,matched
+H5M1593,O-ring gasket,FKM,55x3 mm,ISO 3601,matched
+H5M1594,Electric motor,Aluminium,0.75 kW,400 V B3 4-pole,matched
+H5M1595,O-ring gasket,EPDM,95x3 mm,ISO 3601,matched
+H5M1596,Electric motor,Aluminium,0.75 kW,400 V B14 6-pole,matched
+H5M1597,Shaft seal,NBR,50x65x7 mm,DIN 3760,matched
+H5M1598,Seamless pipe,Stainless steel,DN100,"3.2 mm wall, L=6000 mm",matched
+H5M1599,Shaft seal,NBR,20x35x7 mm,DIN 3760,matched
+H5M1600,Process pump,Cast iron,DN80,PN16 S1,matched
+H5M1601,Water pump,Cast iron,DN80,PN16 S1,matched
+H5M1602,High-pressure pump,Stainless steel,DN40,PN40 S1,matched
+H5M1603,Bearing,Bearing steel,6307-2RS,DIN 625,matched
+H5M1604,Bearing,Bearing steel,6302-C3,DIN 625,matched
+H5M1605,Process pump,Stainless steel,DN40,PN16 X1,matched
+H5M1606,Water pump,Stainless steel,DN65,PN16 X1,matched
+H5M1607,Electric motor,Aluminium,1.1 kW,690 V B3 4-pole,matched
+H5M1608,Electric motor,Aluminium,22 kW,230 V B3 2-pole,matched
+H5M1609,Bearing,Bearing steel,6205-C3,DIN 625,matched
+H5M1610,Electric motor,Aluminium,7.5 kW,690 V B3 4-pole,matched
+H5M1611,O-ring gasket,NBR,120x3 mm,ISO 3601,matched
+H5M1612,Industrial pump,Stainless steel,DN40,PN16 S1,matched
+H5M1613,Ball valve,Brass,DN40,PN16,matched
+H5M1614,Shaft seal,NBR,65x80x7 mm,DIN 3760,matched
+H5M1615,Industrial pump,Stainless steel,DN125,PN16 S1,matched
+H5M1616,O-ring gasket,NBR,120x3 mm,ISO 3601,matched
+H5M1617,Bearing,Bearing steel,6001-C3,DIN 625,matched
+H5M1618,Ball valve,Brass,DN65,PN10,matched
+H5M1619,O-ring gasket,FKM,55x3 mm,ISO 3601,matched
+H5M1620,Electric motor,Aluminium,1.1 kW,400 V B5 4-pole,matched
+H5M1621,Bearing,Bearing steel,6002-2RS,DIN 625,matched
+H5M1622,Process pump,Cast iron,DN80,PN16 S1,matched
+H5M1623,Water pump,Stainless steel,DN80,PN16 X1,matched
+H5M1624,Electric motor,Aluminium,11 kW,690 V B3 4-pole,matched
+H5M1625,Shaft seal,EPDM,25x40x7 mm,DIN 3760,matched
+H5M1626,Ball valve,Brass,DN40,PN10,matched
+H5M1627,Electric motor,Aluminium,1.1 kW,400 V B3 4-pole,matched
+H5M1628,High-pressure pump,Stainless steel,DN125,PN40 S1,matched
+H5M1629,Ball valve,Brass,DN40,PN40,matched
+H5M1630,Ball valve,Brass,DN40,PN25,matched
+H5M1631,Gate valve,Cast iron,DN20,PN40,matched
+H5M1632,O-ring gasket,FKM,25x3 mm,ISO 3601,matched
+H5M1633,Bearing,Bearing steel,6204-C3,DIN 625,matched
+H5M1634,Bearing,Bearing steel,6205-C3,DIN 625,matched
+H5M1635,Electric motor,Aluminium,7.5 kW,230 V B3 2-pole,matched
+H5M1636,Shaft seal,FKM,105x120x7 mm,DIN 3760,matched
+H5M1637,Gate valve,Cast iron,DN20,PN10,matched
+H5M1638,O-ring gasket,NBR,90x3 mm,ISO 3601,matched
+H5M1639,Welded pipe,Carbon steel,DN32,"3.2 mm wall, L=6000 mm",matched
+H5M1640,Ball valve,Brass,DN25,PN63,matched
+H5M1641,O-ring gasket,EPDM,20x3 mm,ISO 3601,matched
+H5M1642,Gate valve,Cast iron,DN50,PN10,matched
+H5M1643,Seamless pipe,Stainless steel,DN100,"2.6 mm wall, L=6000 mm",matched
+H5M1644,Seamless pipe,Stainless steel,DN25,"2.6 mm wall, L=6000 mm",matched
+H5M1645,Ball valve,Brass,DN40,PN16,matched
+H5M1646,Bearing,Bearing steel,6202-2RS,DIN 625,matched
+H5M1647,High-pressure pump,Stainless steel,DN65,PN40 S1,matched
+H5M1648,O-ring gasket,FKM,115x3 mm,ISO 3601,matched
+H5M1649,Welded pipe,Carbon steel,DN32,"2.6 mm wall, L=6000 mm",matched
+H5M1650,Gate valve,Cast iron,DN20,PN16,matched
+H5M1651,Welded pipe,Carbon steel,DN80,"2.0 mm wall, L=6000 mm",matched
+H5M1652,Electric motor,Aluminium,5.5 kW,400 V B5 4-pole,matched
+H5M1653,Water pump,Cast iron,DN40,PN16 S1,matched
+H5M1654,Welded pipe,Carbon steel,DN20,"2.6 mm wall, L=6000 mm",matched
+H5M1655,Shaft seal,NBR,95x110x7 mm,DIN 3760,matched
+H5M1656,Bearing,Bearing steel,6206-C3,DIN 625,matched
+H5M1657,Electric motor,Aluminium,11 kW,230 V B3 2-pole,matched
+H5M1658,Shaft seal,EPDM,25x40x7 mm,DIN 3760,matched
+H5M1659,Seamless pipe,Stainless steel,DN15,"4.0 mm wall, L=6000 mm",matched
+H5M1660,Shaft seal,NBR,35x50x7 mm,DIN 3760,matched
+H5M1661,Gate valve,Cast iron,DN150,PN40,matched
+H5M1662,Water pump,Cast iron,DN100,PN16 S1,matched
+H5M1663,Seamless pipe,Stainless steel,DN25,"5.0 mm wall, L=6000 mm",matched
+H5M1664,Welded pipe,Carbon steel,DN150,"4.0 mm wall, L=6000 mm",matched
+H5M1665,Gate valve,Cast iron,DN20,PN16,matched
+H5M1666,Shaft seal,FKM,120x135x7 mm,DIN 3760,matched
+H5M1667,Process pump,Cast iron,DN150,PN16 S1,matched
+H5M1668,Water pump,Cast iron,DN32,PN16 S1,matched
+H5M1669,High-pressure pump,Stainless steel,DN100,PN40 S1,matched
+H5M1670,Electric motor,Aluminium,7.5 kW,400 V B5 4-pole,matched
+H5M1671,Welded pipe,Carbon steel,DN80,"2.0 mm wall, L=6000 mm",matched
+H5M1672,Process pump,Cast iron,DN65,PN16 S1,matched
+H5M1673,High-pressure pump,Stainless steel,DN32,PN40 X1,matched
+H5M1674,Water pump,Cast iron,DN150,PN16 S1,matched
+H5M1675,Bearing,Bearing steel,6303-2RS,DIN 625,matched
+H5M1676,Welded pipe,Carbon steel,DN50,"2.0 mm wall, L=6000 mm",matched
+H5M1677,Ball valve,Brass,DN15,PN16,matched
+H5M1678,Bearing,Bearing steel,6302-2RS,DIN 625,matched
+H5M1679,Bearing,Bearing steel,6204-2RS,DIN 625,matched
+H5M1680,Shaft seal,NBR,65x80x7 mm,DIN 3760,matched
+H5M1681,Gate valve,Cast iron,DN20,PN16,matched
+H5M1682,Welded pipe,Carbon steel,DN150,"5.0 mm wall, L=6000 mm",matched
+H5M1683,Process pump,Stainless steel,DN40,PN16 X1,matched
+H5M1684,Process pump,Stainless steel,DN65,PN16 X1,matched
+H5M1685,High-pressure pump,Stainless steel,DN125,PN40 S1,matched
+H5M1686,Industrial pump,Stainless steel,DN40,PN16 X1,matched
+H5M1687,Electric motor,Aluminium,0.75 kW,400 V B5 4-pole,matched
+H5M1688,Electric motor,Aluminium,7.5 kW,690 V B3 4-pole,matched
+H5M1689,Water pump,Cast iron,DN80,PN16 S1,matched
+H5M1690,Process pump,Cast iron,DN32,PN16 S1,matched
+H5M1691,Ball valve,Brass,DN15,PN63,matched
+H5M1692,O-ring gasket,NBR,45x3 mm,ISO 3601,matched
+H5M1693,Welded pipe,Carbon steel,DN80,"4.0 mm wall, L=6000 mm",matched
+H5M1694,Welded pipe,Carbon steel,DN150,"4.0 mm wall, L=6000 mm",matched
+H5M1695,Water pump,Cast iron,DN80,PN16 S1,matched
+H5M1696,Shaft seal,NBR,125x140x7 mm,DIN 3760,matched
+H5M1697,O-ring gasket,FKM,130x3 mm,ISO 3601,matched
+H5M1698,Shaft seal,FKM,30x45x7 mm,DIN 3760,matched
+H5M1699,Process pump,Cast iron,DN80,PN16 S1,matched
+H5M1700,Electric motor,Aluminium,0.75 kW,230 V B3 2-pole,matched
+H5M1701,Shaft seal,FKM,135x150x7 mm,DIN 3760,matched
+H5M1702,High-pressure pump,Stainless steel,DN100,PN40 S1,matched
+H5M1703,Industrial pump,Stainless steel,DN40,PN16 X1,matched
+H5M1704,Seamless pipe,Stainless steel,DN40,"4.0 mm wall, L=6000 mm",matched
+H5M1705,O-ring gasket,EPDM,65x3 mm,ISO 3601,matched
+H5M1706,Bearing,Bearing steel,6006-2RS,DIN 625,matched
+H5M1707,Process pump,Cast iron,DN80,PN16 S1,matched
+H5M1708,O-ring gasket,EPDM,35x3 mm,ISO 3601,matched
+H5M1709,Bearing,Bearing steel,6202-2RS,DIN 625,matched
+H5M1710,Gate valve,Cast iron,DN80,PN16,matched
+H5M1711,Bearing,Bearing steel,6004-2RS,DIN 625,matched
+H5M1712,Ball valve,Brass,DN100,PN63,matched
+H5M1713,Gate valve,Cast iron,DN50,PN10,matched
+H5M1714,Shaft seal,NBR,20x35x7 mm,DIN 3760,matched
+H5M1715,Welded pipe,Carbon steel,DN20,"4.0 mm wall, L=6000 mm",matched
+H5M1716,Electric motor,Aluminium,2.2 kW,400 V B3 4-pole,matched
+H5M1717,Industrial pump,Stainless steel,DN100,PN16 S1,matched
+H5M1718,O-ring gasket,FKM,85x3 mm,ISO 3601,matched
+H5M1719,Electric motor,Aluminium,0.75 kW,690 V B3 4-pole,matched
+H5M1720,Seamless pipe,Stainless steel,DN40,"3.2 mm wall, L=6000 mm",matched
+H5M1721,Welded pipe,Carbon steel,DN20,"2.0 mm wall, L=6000 mm",matched
+H5M1722,Welded pipe,Carbon steel,DN50,"2.0 mm wall, L=6000 mm",matched
+H5M1723,Electric motor,Aluminium,5.5 kW,400 V B14 6-pole,matched
+H5M1724,Welded pipe,Carbon steel,DN32,"2.6 mm wall, L=6000 mm",matched
+H5M1725,Electric motor,Aluminium,2.2 kW,400 V B5 4-pole,matched
+H5M1726,Electric motor,Aluminium,0.75 kW,400 V B14 6-pole,matched
+H5M1727,Gate valve,Cast iron,DN150,PN63,matched
+H5M1728,Shaft seal,NBR,80x95x7 mm,DIN 3760,matched
+H5M1729,High-pressure pump,Stainless steel,DN65,PN40 S1,matched
+H5M1730,Electric motor,Aluminium,7.5 kW,400 V B3 4-pole,matched
+H5M1731,Ball valve,Brass,DN40,PN10,matched
+H5M1732,Seamless pipe,Stainless steel,DN100,"2.6 mm wall, L=6000 mm",matched
+H5M1733,Seamless pipe,Stainless steel,DN65,"5.0 mm wall, L=6000 mm",matched
+H5M1734,Seamless pipe,Stainless steel,DN40,"2.6 mm wall, L=6000 mm",matched
+H5M1735,O-ring gasket,NBR,75x3 mm,ISO 3601,matched
+H5M1736,Bearing,Bearing steel,6000-2RS,DIN 625,matched
+H5M1737,Process pump,Stainless steel,DN32,PN16 X1,matched
+H5M1738,Seamless pipe,Stainless steel,DN25,"4.0 mm wall, L=6000 mm",matched
+H5M1739,Bearing,Bearing steel,6301-2RS,DIN 625,matched
+H5M1740,Water pump,Stainless steel,DN40,PN16 X1,matched

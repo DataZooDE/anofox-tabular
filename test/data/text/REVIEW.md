@@ -1652,3 +1652,289 @@ H4M1408,omitted,omit_spec,6004-2RS,NULL,NULL,spec
 H4M1322,extra_number,quantity,6003-C3,DIN 625,; Menge: 34,NULL
 H4M1602,equivalent,nominal_inch,NPS 2 1/2 in,PN16,NULL,NULL
 ```
+
+
+## Heldout5 blind construction review
+
+Source-only review; no model/benchmark/exam output was read and no score computed.
+See [the heldout5 contract](README.md#reserved-heldout5-matching-gate) for the full
+source selection, depleted no-match-pool adjustment, and verification details.
+
+|    request_group    |  direction  | requests | unique_keys |
+|---------------------|-------------|---------:|------------:|
+| messy_specification | DE -> EN    | 120      | 75          |
+| messy_specification | EN -> DE    | 120      | 77          |
+| messy_specification | same DE     | 120      | 94          |
+| messy_specification | same EN     | 120      | 92          |
+| original            | DE -> EN    | 300      | 100         |
+| original            | EN -> DE    | 300      | 100         |
+| original            | no-match DE | 30       | 0           |
+| original            | no-match EN | 30       | 0           |
+| original            | same DE     | 300      | 200         |
+| original            | same EN     | 300      | 200         |
+|     kind     | requests |
+|--------------|---------:|
+| equivalent   | 120      |
+| extra_number | 120      |
+| omitted      | 120      |
+| reformatted  | 120      |
+|   split    |     audit_group     | requests | mean_tokens | median_tokens | p10_tokens | p90_tokens | typo_selected_share | actual_typo_share | reordered_fields_share | non_product_first_share |
+|------------|---------------------|---------:|------------:|--------------:|-----------:|-----------:|--------------------:|------------------:|-----------------------:|------------------------:|
+| heldout    | original            | 291      | 9.326       | 9.0           | 6          | 13         | 0.2852              | 0.2852            | 0.7251                 | 0.4811                  |
+| heldout2   | original            | 600      | 13.398      | 13.0          | 10         | 18         | 0.2383              | 0.2383            | 1.0                    | 0.5433                  |
+| heldout3   | original            | 600      | 14.438      | 14.0          | 10         | 20         | 0.2333              | 0.2333            | 1.0                    | 0.4917                  |
+| heldout4   | messy_specification | 480      | 15.606      | 15.0          | 10         | 22         | 0.2667              | 0.2667            | 1.0                    | 0.5271                  |
+| heldout4   | original            | 1260     | 14.979      | 15.0          | 10         | 20         | 0.254               | 0.254             | 1.0                    | 0.5048                  |
+| heldout5   | messy_specification | 480      | 15.667      | 15.0          | 10         | 22         | 0.2583              | 0.2583            | 1.0                    | 0.5167                  |
+| heldout5   | original            | 1260     | 15.029      | 15.0          | 10         | 20         | 0.2698              | 0.2698            | 1.0                    | 0.4913                  |
+| validation | original            | 309      | 9.091       | 9.0           | 6          | 13         | 0.2201              | 0.2201            | 0.7767                 | 0.5307                  |
+| entities | observations | duplicate_entities | positive_observation_pairs | negative_observation_pairs |
+|---------:|-------------:|-------------------:|---------------------------:|---------------------------:|
+| 400      | 521          | 60                 | 201                        | 135259                     |
+| pair_kind |            name_type            | pairs | entities |
+|-----------|---------------------------------|------:|---------:|
+| alias     | ALTERNATIVE_LANGUAGE_LEGAL_NAME | 6     | 6        |
+| alias     | TRADING_OR_OPERATING_NAME       | 54    | 50       |
+| negative  | SAMPLED_NEGATIVE                | 214   | 168      |
+| rename    | PREVIOUS_LEGAL_NAME             | 154   | 125      |
+| rows |
+|-----:|
+| 382  |
+
+Audit comparison passes the fixed bounds separately for original and messy groups.
+The tiny source-level differences do not establish equal model difficulty.
+Seven damage probes failed; restored standalone checks exit 0. Two final offline
+regenerations agree, and earlier payload/source hashes and column roles are preserved.
+GLEIF aliases are source relationships only; token_overlap remains NULL.
+
+### Review samples
+
+Independent seed 20270103; 20 rows per payload/group, all six hard-negative rows.
+Original and messy material requests/cases are sampled separately.
+
+
+### materials_messy_heldout5.csv (original)
+| record_id | language |                                                                             description                                                                              | material_no |                              entity_id                               |  split   | cross_language |
+|-----------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|----------------------------------------------------------------------|----------|----------------|
+| H5M0222   | EN       | Welded pipe, required material Carbon steel, quoted dimensions DN80, reference specification 2.0 mm wall, L=6000 mm                                                  | MAT-0257    | H5M-a9daacc142c9289066133190f3c998fa3e338f749781057d8e599538127ddf8e | heldout5 | true           |
+| H5M0043   | DE       | Zum Austausch bitte anfordern: Grauguss / Wasserpumpe / PN16 S1 / DN32                                                                                               | MAT-0001    | H5M-14566b6685ee0df0fbfccc68287795ae7109502aa4f4eac8ec6f0c5828e5e843 | heldout5 | true           |
+| H5M0211   | DE       | Für den kommenden Einsatz: Rillenkuggellager; geforderte Norm DIN 625; 6002-2RS; bestehend aus Wälzlagerstahl                                                        | MAT-0052    | H5M-156fa4b9102c0117bb9e48b994db4a9207ca8b08441d098bbb64c5960739d94f | heldout5 | true           |
+| H5M0879   | EN       | Requested for planned replacement: Bearing; specified requirement DIN 625; 6207-C3; manufactured using Bearing steel; confirm catalogue details                      | MAT-0089    | H5M-4ed27803efe2b20bd856e2c5d1d3d9559d506c504eb0e29aedf056361cf69566 | heldout5 | true           |
+| H5M0402   | EN       | Requested for planned replacement: Seamless pipe; specified requirement 5.0 mm wall, L=6000 mm; DN25; manufactured using Stainless steel; note on dispatch paperwork | MAT-0292    | H5M-58ac0c8fe12b2ad80320e4c62af307c6a6d534ecd37ef9066ae788cfb8f8d9bf | heldout5 | false          |
+| H5M0033   | EN       | Maintenance requisition: 6209-2RS Bearing (Bearing steel), DIN 625; reserve for maintenance team                                                                     | MAT-0066    | H5M-01def86052a5ed76d146c53d9f3cda066d32bc28003bc27b69d81081facdacb5 | heldout5 | false          |
+| H5M0581   | EN       | Requested for planned replacement: Wellded pipe; specified requirement 4.0 mm wall, L=6000 mm; DN80; manufactured using Carbon steel                                 | MAT-0287    | H5M-3acadb29445ea9c255a88d5194b52f8c14db3cad6879a47d19ed1dbf93201034 | heldout5 | true           |
+| H5M0417   | DE       | Anforderung aus Werkstatt: DN20 Geschweißtes Rohr (Kohlenstoffstahl), 4,0 mm Wand, L=6000 mm; Abholung nach Freigabe                                                 | MAT-0281    | H5M-f9f698b62a082b1560dd8da41a24f66f11f33116ffb54f01fbbfa775ca3a8170 | heldout5 | false          |
+| H5M0291   | EN       | Maintenance requisition: 55x3 mm Shaft seal (EPDM), DIN 3760                                                                                                         | NULL        | H5M-ee557d5871caec15b20616438317b2d3491b1d77e3ee9b8f66c1c1d0efedb5c4 | heldout5 | false          |
+| H5M0662   | EN       | Gate valve, required material Cast iron, quoted dimensions DN32, reference specification PN63; reserve for maintenance team                                          | MAT-0243    | H5M-e79b5b8c0bb883491c747888ce6a5974fa7ca1a3238feb3198bc9016a2886775 | heldout5 | false          |
+| H5M0058   | EN       | Requested for planned replacement: Ball valve; specified requirement PN25; DN40; manufactured using Brass; note on dispatch paperwork                                | MAT-0224    | H5M-0c4b0f30d7741ee826f1d2a801f736a56f14e6fd9ae0c471327e370f75d861dc | heldout5 | true           |
+| H5M1226   | EN       | Requested for planned replacement: Shaft seal; specified requirement DIN 3760; 75x90x7 mm; manufactured using FKM; reserve for maintenance team                      | MAT-0122    | H5M-0b5933e8c96d39e37074abc6ea9c4d5ffa640096f94bd0049035b8f3dcacbaf5 | heldout5 | true           |
+| H5M0208   | DE       | Für den kommenden Einsatz: Kugelhahn; geforderte Norm PN16; DN15; bestehend aus Messing                                                                              | MAT-0210    | H5M-ef4d042d0d73ad0822815b657926b5f4f41c3b2b33e6bc5733d96726ca035ed5 | heldout5 | false          |
+| H5M0063   | DE       | Wellendichtring, angegebener Werkstoff NBR, Maßvorgabe 35x50x7 mm, Ausführungsnorm DIN 3760; im Wareneingang zuordnen                                                | MAT-0106    | H5M-a24a197779f0dd3135f7ad4772e89b57e7caf33090dff95fe28b9c92f1004678 | heldout5 | true           |
+| H5M0555   | EN       | Requested for planned replacement: Welded pipe; specified requirement 4.0 mm wall, L=6000 mm; DN80; manufactured using Carbon steel; confirm catalogue details       | MAT-0287    | H5M-c987c054fe950e48a5457b9088ef399cbd7b5a738b8ee8da805ef0073ebdd237 | heldout5 | true           |
+| H5M0915   | EN       | Maintenance requisition: 30x45x7 mm Saft seal (FKM), DIN 3760; note on dispatch paperwork                                                                            | MAT-0104    | H5M-fddaaa50c2d1f0b369c1fa12fc6e55fa9d5035e41b45087891e3f28b73e8f9c4 | heldout5 | true           |
+| H5M0713   | EN       | Maintenance requisition: 95x3 mm O-ring gakset (EPDM), ISO 3601                                                                                                      | MAT-0135    | H5M-7e835d4ee592c7583d42338bf0344e2a3665a73e589a7209db6739324beb9389 | heldout5 | false          |
+| H5M1180   | EN       | Requested for planned replacement: Gate valve; specified requirement PN16; DN32; manufactured using Cast iron                                                        | MAT-0213    | H5M-cf2daea11d60b647efda175a0f11db51544d9460973af985ec1fb8b75391d759 | heldout5 | false          |
+| H5M0283   | DE       | Für den kommenden Einsatz: Rillenkuggellager; geforderte Norm DIN 625; 6209-C3; bestehend aus Wälzlagerstahl; im Wareneingang zuordnen                               | MAT-0091    | H5M-5e60c8c3f730e8ce71942f8352d5e50a2bdfe2a65a22e3f88620510325fcc905 | heldout5 | true           |
+| H5M0304   | DE       | Für den kommenden Einsatz: Eelktromotor; geforderte Norm 400 V B3 4-polig; 1,1 kW; bestehend aus Aluminium; Datenblatt zum Abgleich                                  | MAT-0161    | H5M-da371ad73c0bed1e9f3f00c07dacea59d13811c30c69db04def81243788442d6 | heldout5 | false          |
+
+### materials_messy_heldout5.csv (messy_specification)
+| record_id | language |                                                                                     description                                                                                      | material_no |                              entity_id                               |  split   | cross_language |
+|-----------|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|----------------------------------------------------------------------|----------|----------------|
+| H5M1376   | EN       | O-ring gakset, required material EPDM, quoted dimensions 20x3mm, reference specification ISO 3601; note on dispatch paperwork                                                        | MAT-0105    | H5M-b9d352eb65bf3b172d67f179d678fb66481422fb9729064efac084ba5d4c81e4 | heldout5 | false          |
+| H5M1406   | EN       | Order for scheduled replacement: Brass / Baall valve / PN 25 / DN65; reserve for maintenance team                                                                                    | MAT-0226    | H5M-3f08377d71a9101c0fb1dd1113f1cc8f30a5356267190bd1c24b7be5594c6977 | heldout5 | false          |
+| H5M1353   | EN       | Requested for planned replacement: Bearing; 6301-2RS; manufactured using Bearing steel; note on dispatch paperwork                                                                   | MAT-0068    | H5M-a33d1401de9b9b03927838af67fa796698cf37128b3c6d60783da07d81e672d3 | heldout5 | true           |
+| H5M1617   | EN       | Requested for planned replacement: Bearing; 6001-C3; manufactured using Bearing steel; note on dispatch paperwork                                                                    | MAT-0076    | H5M-da92bb28aad5a49d16bbbcd1e2b7dcb96e91ffcda01281ce39e3f5ba6f9b6079 | heldout5 | false          |
+| H5M1544   | DE       | Zum Austausch bitte anfordern: Kohlenstoffstahl / Gechweißtes Rohr / 5,0 mm Wand, L=6,0 m / DN80; im Wareneingang zuordnen                                                           | MAT-0297    | H5M-42438f8b1925b8f029559d1bfcd981b9e41d85d06853a9a83e35c03a004223a4 | heldout5 | false          |
+| H5M1635   | EN       | Order for scheduled replacement: Aluminium / Electric motor / 230 V B3 2-pole / 7.5 kW; requisition date: 2027-08-06                                                                 | MAT-0156    | H5M-fd38c0336494b1ecd51453e64450c4c1483fc0eb30fd1905bb9e263cbde40007 | heldout5 | false          |
+| H5M1530   | EN       | Shaft seal, required material FKM, quoted dimensions 75x90x7 mm; reserve for maintenance team                                                                                        | MAT-0122    | H5M-f9f71c5690a850fb3b0bd2eebd93d27273004fab94685a2df6098a915d690357 | heldout5 | true           |
+| H5M1290   | DE       | Für den kommenden Einsatz: Wasserrpumpe; geforderte Norm PN16 S1; DN-125; bestehend aus Grauguss                                                                                     | MAT-0025    | H5M-709104a8493ee79dd244b4a19b14c4963787ffd4f906e825ccf006c038257208 | heldout5 | true           |
+| H5M1336   | DE       | Für den kommenden Einsatz: O--Ring; 70x3 mm; bestehend aus FKM; im Wareneingang zuordnen                                                                                             | MAT-0125    | H5M-fec043662229b812688b888cb2dc4afd4450b2f29ee436f5325e292cbaa684f0 | heldout5 | false          |
+| H5M1440   | EN       | Requested for planned replacement: High-pressure pump; DN100; manufactured using Stainless steel; note on dispatch paperwork                                                         | MAT-0023    | H5M-d94362538ae53ff50b44ca3ea7c0ca28d9c4836eb4a1e61ebf372aef53b8bff7 | heldout5 | true           |
+| H5M1321   | DE       | Anforderung aus Werkstatt: DN40 Prozesspumpe (Grauguss); Datenblatt zum Abgleich                                                                                                     | MAT-0004    | H5M-b097ca7fbb067cd493b6e2965aa19b93777a11725f8cd1f024109067e6ef5ecd | heldout5 | true           |
+| H5M1421   | EN       | Seamless pipe, required material Stainless steel, quoted dimensions DN40, reference specification 3.2 mm wall, L=6.0 m; confirm catalogue details                                    | MAT-0274    | H5M-fc865f350497d6535af46b8477bcda059c806d126b6e505d22211d9b43151aea | heldout5 | false          |
+| H5M1583   | EN       | Maintenance requisition: DN32 Welded pipe (Carbon steel), 4.0 mm wall, L=6.0 m; confirm catalogue details                                                                            | MAT-0283    | H5M-6843410f5f3c5c4e4f2e009ab1f0cf314617cd702ff57fec1293923b1d20c804 | heldout5 | false          |
+| H5M1674   | DE       | Anforderung aus Werkstatt: DN150 Wasserpumpe (Grauguss); Datenblatt zum Abgleich                                                                                                     | MAT-0029    | H5M-311a5aa301ab3eb89188dcd2f03644e58f5a61cc2260c4efdf932419083ed7d6 | heldout5 | false          |
+| H5M1303   | DE       | Zum Austausch bitte anfordern: Aluminium / Elektromotor / 400 V B14 6-polig / 7,5kW                                                                                                  | MAT-0196    | H5M-c7f8b853472163c4415edbc013cb8d67b4ded4353aee51f656f18101e72f1fe2 | heldout5 | true           |
+| H5M1459   | EN       | Requested for planned replacement: Wellded pipe; specified requirement 4.0 mm wall, L=6000 mm; DN80; manufactured using Carbon steel; note on dispatch paperwork; order quantity: 42 | MAT-0287    | H5M-cd4094df61cb02db3aef63e4fbf728bddca7bb4b19951557054cd537dc37889b | heldout5 | true           |
+| H5M1404   | DE       | Anforderung aus Werkstatt: DN100 Kugelhahn (Messing), PN25; Datenblatt zum Abgleich; Belegposition: 17                                                                               | MAT-0228    | H5M-d9879886d7744476a272c4a42111a1b374cee8809cf1ccafcfb543bf5ead4e3a | heldout5 | false          |
+| H5M1533   | EN       | Maintenance requisition: NPS 6 in Gate valve (Cast iron), PN10; reserve for maintenance team                                                                                         | MAT-0209    | H5M-39ff0b574db16161e4c8590cca72de07e07d4d1ccc14d1f7d352ff4f3b8cc6d2 | heldout5 | true           |
+| H5M1653   | DE       | Für den kommenden Einsatz: Wasserpumpe; geforderte Norm PN16 S1; DN 40; bestehend aus Grauguss; Abholung nach Freigabe                                                               | MAT-0005    | H5M-7ba3698bf722a4c77d55cd989a53a9fb5432e42dbeaea249b29fd8be3ce7a8ee | heldout5 | false          |
+| H5M1504   | DE       | Anforderung aus Werkstatt: DN65 Kugelahhn (Messing), 25 bar; Datenblatt zum Abgleich                                                                                                 | MAT-0226    | H5M-a791a7fd7d4d66b7f8a6fbb2627482c4f1fba2d2c0d3c78fb01ed364fb5c2a09 | heldout5 | true           |
+
+### materials_cases_heldout5.csv (original)
+| record_id |   product_en   |  substance_en   | dimension  |          spec          |   family   |
+|-----------|----------------|-----------------|------------|------------------------|------------|
+| H5M0222   | Welded pipe    | Carbon steel    | DN80       | 2.0 mm wall, L=6000 mm | matched    |
+| H5M0043   | Water pump     | Cast iron       | DN32       | PN16 S1                | matched    |
+| H5M0211   | Bearing        | Bearing steel   | 6002-2RS   | DIN 625                | matched    |
+| H5M0879   | Bearing        | Bearing steel   | 6207-C3    | DIN 625                | matched    |
+| H5M0402   | Seamless pipe  | Stainless steel | DN25       | 5.0 mm wall, L=6000 mm | matched    |
+| H5M0033   | Bearing        | Bearing steel   | 6209-2RS   | DIN 625                | matched    |
+| H5M0581   | Welded pipe    | Carbon steel    | DN80       | 4.0 mm wall, L=6000 mm | matched    |
+| H5M0417   | Welded pipe    | Carbon steel    | DN20       | 4.0 mm wall, L=6000 mm | matched    |
+| H5M0291   | Shaft seal     | EPDM            | 55x3 mm    | DIN 3760               | recombined |
+| H5M0662   | Gate valve     | Cast iron       | DN32       | PN63                   | matched    |
+| H5M0058   | Ball valve     | Brass           | DN40       | PN25                   | matched    |
+| H5M1226   | Shaft seal     | FKM             | 75x90x7 mm | DIN 3760               | matched    |
+| H5M0208   | Ball valve     | Brass           | DN15       | PN16                   | matched    |
+| H5M0063   | Shaft seal     | NBR             | 35x50x7 mm | DIN 3760               | matched    |
+| H5M0555   | Welded pipe    | Carbon steel    | DN80       | 4.0 mm wall, L=6000 mm | matched    |
+| H5M0915   | Shaft seal     | FKM             | 30x45x7 mm | DIN 3760               | matched    |
+| H5M0713   | O-ring gasket  | EPDM            | 95x3 mm    | ISO 3601               | matched    |
+| H5M1180   | Gate valve     | Cast iron       | DN32       | PN16                   | matched    |
+| H5M0283   | Bearing        | Bearing steel   | 6209-C3    | DIN 625                | matched    |
+| H5M0304   | Electric motor | Aluminium       | 1.1 kW     | 400 V B3 4-pole        | matched    |
+
+### materials_cases_heldout5.csv (messy_specification)
+| record_id |     product_en     |  substance_en   | dimension  |          spec          | family  |
+|-----------|--------------------|-----------------|------------|------------------------|---------|
+| H5M1376   | O-ring gasket      | EPDM            | 20x3 mm    | ISO 3601               | matched |
+| H5M1406   | Ball valve         | Brass           | DN65       | PN25                   | matched |
+| H5M1353   | Bearing            | Bearing steel   | 6301-2RS   | DIN 625                | matched |
+| H5M1617   | Bearing            | Bearing steel   | 6001-C3    | DIN 625                | matched |
+| H5M1544   | Welded pipe        | Carbon steel    | DN80       | 5.0 mm wall, L=6000 mm | matched |
+| H5M1635   | Electric motor     | Aluminium       | 7.5 kW     | 230 V B3 2-pole        | matched |
+| H5M1530   | Shaft seal         | FKM             | 75x90x7 mm | DIN 3760               | matched |
+| H5M1290   | Water pump         | Cast iron       | DN125      | PN16 S1                | matched |
+| H5M1336   | O-ring gasket      | FKM             | 70x3 mm    | ISO 3601               | matched |
+| H5M1440   | High-pressure pump | Stainless steel | DN100      | PN40 S1                | matched |
+| H5M1321   | Process pump       | Cast iron       | DN40       | PN16 S1                | matched |
+| H5M1421   | Seamless pipe      | Stainless steel | DN40       | 3.2 mm wall, L=6000 mm | matched |
+| H5M1583   | Welded pipe        | Carbon steel    | DN32       | 4.0 mm wall, L=6000 mm | matched |
+| H5M1674   | Water pump         | Cast iron       | DN150      | PN16 S1                | matched |
+| H5M1303   | Electric motor     | Aluminium       | 7.5 kW     | 400 V B14 6-pole       | matched |
+| H5M1459   | Welded pipe        | Carbon steel    | DN80       | 4.0 mm wall, L=6000 mm | matched |
+| H5M1404   | Ball valve         | Brass           | DN100      | PN25                   | matched |
+| H5M1533   | Gate valve         | Cast iron       | DN150      | PN10                   | matched |
+| H5M1653   | Water pump         | Cast iron       | DN40       | PN16 S1                | matched |
+| H5M1504   | Ball valve         | Brass           | DN65       | PN25                   | matched |
+
+### materials_spec_heldout5_truth.csv (all)
+| record_id |     kind     |   notation    | rendered_dimension |     rendered_spec      |           extra_text           | omitted_field |
+|-----------|--------------|---------------|--------------------|------------------------|--------------------------------|---------------|
+| H5M1376   | reformatted  | unit_spacing  | 20x3mm             | ISO 3601               | NULL                           | NULL          |
+| H5M1406   | reformatted  | pn_space      | DN65               | PN 25                  | NULL                           | NULL          |
+| H5M1353   | omitted      | omit_spec     | 6301-2RS           | NULL                   | NULL                           | spec          |
+| H5M1617   | omitted      | omit_spec     | 6001-C3            | NULL                   | NULL                           | spec          |
+| H5M1544   | equivalent   | metric_length | DN80               | 5,0 mm Wand, L=6,0 m   | NULL                           | NULL          |
+| H5M1635   | extra_number | date          | 7.5 kW             | 230 V B3 2-pole        | ; requisition date: 2027-08-06 | NULL          |
+| H5M1530   | omitted      | omit_spec     | 75x90x7 mm         | NULL                   | NULL                           | spec          |
+| H5M1290   | reformatted  | dn_hyphen     | DN-125             | PN16 S1                | NULL                           | NULL          |
+| H5M1336   | omitted      | omit_spec     | 70x3 mm            | NULL                   | NULL                           | spec          |
+| H5M1440   | omitted      | omit_spec     | DN100              | NULL                   | NULL                           | spec          |
+| H5M1321   | omitted      | omit_spec     | DN40               | NULL                   | NULL                           | spec          |
+| H5M1421   | equivalent   | metric_length | DN40               | 3.2 mm wall, L=6.0 m   | NULL                           | NULL          |
+| H5M1583   | equivalent   | metric_length | DN32               | 4.0 mm wall, L=6.0 m   | NULL                           | NULL          |
+| H5M1674   | omitted      | omit_spec     | DN150              | NULL                   | NULL                           | spec          |
+| H5M1303   | reformatted  | unit_spacing  | 7,5kW              | 400 V B14 6-polig      | NULL                           | NULL          |
+| H5M1459   | extra_number | quantity      | DN80               | 4.0 mm wall, L=6000 mm | ; order quantity: 42           | NULL          |
+| H5M1404   | extra_number | position      | DN100              | PN25                   | ; Belegposition: 17            | NULL          |
+| H5M1533   | equivalent   | nominal_inch  | NPS 6 in           | PN10                   | NULL                           | NULL          |
+| H5M1653   | reformatted  | dn_space      | DN 40              | PN16 S1                | NULL                           | NULL          |
+| H5M1504   | equivalent   | pressure_bar  | DN65               | 25 bar                 | NULL                           | NULL          |
+
+### vendors_heldout5.csv (all)
+| record_id |                    name                    |  legal_form   |         street         | house_no | postal_code |    city    | country |         vat          |             iban             |      phone       |                            email                             |  split   |
+|-----------|--------------------------------------------|---------------|------------------------|----------|-------------|------------|---------|----------------------|------------------------------|------------------|--------------------------------------------------------------|----------|
+| H5V0248   | Blütenbach Kunststofftechnik GmbH & Co. KG | GmbH & Co. KG | Wenzel-Bähr-Allee      | 55       | 10115       | Berlin     | DE      | DE841016377          | DE55993780963063828444       | +49 30 0908728   | einkauf@bluetenbach-kunststofftechnik-berlin-60054.example   | heldout5 |
+| H5V0361   | Schilfsilber Verpackung GmbH & Co. KG      | GmbH & Co. KG | Carlo-Liebelt-Str.     | 92       | 20095       | Hamburg    | DE      | DE138445350          | DE60512790877048829257       | NULL             | einkauf@schilfsilber-verpackung-hamburg-60023.example        | heldout5 |
+| H5V0481   | Falkensteg Elektromotoren SE               | SE            | Zoran-Hartmann-Ring    | 147      | 80331       | München    | DE      | DE200602494          | DE22458882776952490868       | +49 89 7939534   | einkauf@falkensteg-elektromotoren-muenchen-60228.example     | heldout5 |
+| H5V0445   | Falconquay Steel Ltd.                      | Ltd.          | High Street            | 173      | B1 1BB      | Birmingham | GB      | GB664009465          | GB63TEST40613355353656       | +44 121 0524201  | purchasing@falconquay-steel-birmingham-60265.example         | heldout5 |
+| H5V0457   | Wiesensilber Elektromotoren GmbH           | GmbH          | Binnerstr.             | 51       | 3001        | Bern       | CH      | CHE-987.622.492 MWST | CH6721130701684725501        | +41 31 3158830   | einkauf@wiesensilber-elektromotoren-bern-60275.example       | heldout5 |
+| H5V0340   | Otterquell Gießerei GmbH                   | GmbH          | Geiselstr.             | 136      | 89073       | Ulm        | DE      | DE761840976          | DE34904881741203272825       | +49 731 0082104  | einkauf@otterquell-giesserei-ulm-60081.example               | heldout5 |
+| H5V0482   | Javorstříbro Ocel a.s.                     | a.s.          | Lovčenská              | 143      | 301 00      | Plzeň      | CZ      | CZ78215072           | CZ8529056612358149869496     | +420 377 319724  | nakup@javorstribro-ocel-plzen-60266.example                  | heldout5 |
+| H5V0421   | Blütenbach Normteile GmbH & Co. KG         | GmbH & Co. KG | Mansgasse              | 174      | 75172       | Pforzheim  | DE      | DE937291298          | DE97871886132039757937       | +49 7231 5683167 | einkauf@bluetenbach-normteile-pforzheim-60328.example        | heldout5 |
+| H5V0020   | Meadowsilver Packaging LLC                 | LLC           | Natasha Land           | 159      | 60601       | Chicago    | US      | 74-7057542           | NULL                         | +1 312 0716447   | purchasing@meadowsilver-packaging-chicago-60398.example      | heldout5 |
+| H5V0326   | Fichtenkupfer Dichtungstechnik KG          | KG            | Lidwina-Siering-Gasse  | 12       | 10115       | Berlin     | DE      | DE640639012          | DE23720139652153676053       | +49 30 9249798   | einkauf@fichtenkupfer-dichtungstechnik-berlin-60144.example  | heldout5 |
+| H5V0281   | Hazelquay Steel PLC                        | PLC           | Church Lane            | 94       | LS1 1UR     | Leeds      | GB      | GB895986498          | GB75TEST71557758809483       | +44 113 0371377  | purchasing@hazelquay-steel-leeds-60044.example               | heldout5 |
+| H5V0488   | Wiązokamień Odlewnia S.A.                  | S.A.          | Poznańska              | 50       | 50-001      | Wrocław    | PL      | PL4728560438         | PL22629237465495151839440104 | +48 71 9429378   | zakupy@wiazokamien-odlewnia-wroclaw-60010.example            | heldout5 |
+| H5V0298   | Kranichsteg Kunststofftechnik KG           | KG            | Wilhelm-Staude-Gasse   | 24       | 20095       | Hamburg    | DE      | DE703318376          | DE34953757586726363029       | +49 40 6597787   | einkauf@kranichsteg-kunststofftechnik-hamburg-60323.example  | heldout5 |
+| H5V0124   | Silberesche Antriebstechnik GmbH & Co. KG  | GmbH & Co. KG | Judith-Mülichen-Straße | 101      | 28195       | Bremen     | DE      | DE290920151          | DE93956091259521733340       | +49 421 5650135  | einkauf@silberesche-antriebstechnik-bremen-60211.example     | heldout5 |
+| H5V0176   | Quellenkupfer Gießerei GmbH                | GmbH          | Senta-Kreusel-Weg      | 66       | 04109       | Leipzig    | DE      | DE865050549          | DE52252614480232490413       | +49 341 4084864  | einkauf@quellenkupfer-giesserei-leipzig-60218.example        | heldout5 |
+| H5V0108   | Fichtenkupfer Antriebstechnik GmbH         | GmbH          | Denis-Seifert-Straße   | 99       | 80331       | München    | DE      | DE649335925          | DE77750275013034804196       | +49 89 7440644   | einkauf@fichtenkupfer-antriebstechnik-muenchen-60340.example | heldout5 |
+| H5V0201   | Tannenkristall Normteile KG                | KG            | Schomberplatz          | 137      | 70173       | Stuttgart  | DE      | DE983802831          | DE44732757878460625837       | +49 711 0170894  | einkauf@tannenkristall-normteile-stuttgart-60289.example     | heldout5 |
+| H5V0016   | Pinarco Cuscinetti S.p.A.                  | S.p.A.        | Piazza Cardano         | 174      | 10121       | Torino     | IT      | IT29394151004        | IT60A9651081196621320684808  | +39 011 7138237  | acquisti@pinarco-cuscinetti-torino-60295.example             | heldout5 |
+| H5V0139   | Lariciarco Acciai S.p.A.                   | S.p.A.        | Vicolo Angelica        | 94       | 35121       | Padova     | IT      | IT20631161005        | IT26A8670311344522610957998  | +39 049 5722857  | acquisti@lariciarco-acciai-padova-60216.example              | heldout5 |
+| H5V0328   | Dornquarz Verpackung GmbH & Co. KG         | GmbH & Co. KG | Vittorio-Thies-Ring    | 85       | 20095       | Hamburg    | DE      | DE185858013          | DE10389747312896295030       | +49 40 7406898   | einkauf@dornquarz-verpackung-hamburg-60373.example           | heldout5 |
+
+### vendors_heldout5_truth.csv (all)
+| record_id |                              entity_id                               |
+|-----------|----------------------------------------------------------------------|
+| H5V0248   | H5V-71eca2a49b6041e23f8ce0f22cd4b5e2d80ffd579510ca6fe7cae58e7f7ebd61 |
+| H5V0361   | H5V-3a5968e55b0441276a21e86630b405ae13d1d9ad05c5ffc6807fce28112a8d82 |
+| H5V0481   | H5V-8a74c4c6992d2b78c7b57825a81612e1e5dd0ab7ef578105c091db12b67d9545 |
+| H5V0445   | H5V-ecd3c54040abf9bc5cf0aea9c1d81f05d67a531755a685f743e16156e2b49f8e |
+| H5V0457   | H5V-f6f1d8c831cc2d76e1c2a2e3d72baa9efaa3fcabf8b8fb1913d121e1efbb482b |
+| H5V0340   | H5V-a0293bf53be0b2b74d233fff46593b09abd1a60b4a56fb5aeb8d692db5fa9597 |
+| H5V0482   | H5V-ff22e1507bfc2e5739429e4e2a2afd27993e1f030e9d8333c8724542760842f8 |
+| H5V0421   | H5V-f7777af41eeede58840c06437408b30bcb5b14c11e7e11ddaa7427e714259191 |
+| H5V0020   | H5V-17ded7dd50556cb7f98a5a78b7d421f45a2da87c8048f893a40e86846bff02a9 |
+| H5V0326   | H5V-c89f88d79d66d856ea1dd20f21673c515abd1f2fe006a5d87415aa4895903546 |
+| H5V0281   | H5V-62c3eb61a6be7531aec6a64aed6522cd2cae1047adaf3f1a86f462cefe7e101a |
+| H5V0488   | H5V-c0e034c184aedfcd6287d307419bace571213690d86c7adfd8d2922697e5ac45 |
+| H5V0298   | H5V-44d1985acf79b9d1fc198ac672a495335b7e6b4140175f39ef8cf782656abaf3 |
+| H5V0124   | H5V-e99f2baf2a595c205f35b33a4a183559148eb51fb0142e63ce93435675019071 |
+| H5V0176   | H5V-0a03a8266f106c211c9d6edceb58e39b86142c61beffbb25c3769629bd99cab1 |
+| H5V0108   | H5V-4857f5a325573eeb2307cdf30ddcb808a594496186eba9077e609f1c0208cede |
+| H5V0201   | H5V-33ab97ecaf44d99eb7e3e28db7bfe5e8601af55615132bedabbd2f22f5cd5b30 |
+| H5V0016   | H5V-86e858f67764ef32d9057350061096a2b732f77e5b60cb1341c25cee4462f563 |
+| H5V0139   | H5V-f91ad6a5e0757e962856e750ab5088ff45a441cbb4adc4453a1b0ea322f0d55d |
+| H5V0328   | H5V-ce9ba63dc51a77faa2df60297f064c5ffb8ec14d5b2e610ba1f153c32c1deaa6 |
+
+### vendors_heldout5_hard_negatives.csv (all)
+|           group_id            |         kind         |                              entity_id                               |  split   |
+|-------------------------------|----------------------|----------------------------------------------------------------------|----------|
+| heldout5-near-name            | near-name            | H5V-bc64c816373baf3e7347c407173ef99b24f90ad8253552d9fb0503bab1a35f31 | heldout5 |
+| heldout5-same-name-other-city | same-name-other-city | H5V-9ded8ee2e2cd09ba1ea604d8a837d0e91198411d5d847321bbb74f8597495405 | heldout5 |
+| heldout5-near-name            | near-name            | H5V-d22f06e7707d70996e4c3e407358faf5b57f9eb359a33913befe74239393abbd | heldout5 |
+| heldout5-near-name            | near-name            | H5V-869ceeb530c3b4a2acb9f0ff51ce5bd64900414fe4096cccbc48ebcd3d42ffee | heldout5 |
+| heldout5-near-name            | near-name            | H5V-d55d01d0341ed0ba2cd99b322e8c5b609254f47d10c7cd12b99b4922effeba44 | heldout5 |
+| heldout5-same-name-other-city | same-name-other-city | H5V-f3252147afd513fc8dcb6ab288246e3402e37bbedf6539afbc9b1164f942614e | heldout5 |
+
+### gleif_de_sample_heldout5.csv (all)
+|         lei          |                legal_name                |                        legal_address                         |       city        | postal_code |  split   |
+|----------------------|------------------------------------------|--------------------------------------------------------------|-------------------|-------------|----------|
+| 984500CB3AA9F58D1E58 | 1337 Consulting GmbH                     | Maybachstraße 24                                             | Waiblingen        | 71332       | heldout5 |
+| 984500CAG46C2E750F97 | MET Germany GmbH                         | Brüsseler Str. 1-3                                           | Frankfurt am Main | 60327       | heldout5 |
+| 984500C9C8H2BF45BA93 | Dalton Ventures UG (haftungsbeschränkt)  | Rieslingstraße 8                                             | Walluf            | 65396       | heldout5 |
+| 984500CB0613D1143851 | TR Holding GmbH                          | Wilhelmstraße 3                                              | Betzdorf          | 57518       | heldout5 |
+| 984500CD4DB4B5A86086 | Kleeblatt Vermögensverwaltung GmbH       | Leimerstraße 1b                                              | Deggendorf        | 94469       | heldout5 |
+| 984500C8068603CCE992 | GA INVEST GmbH                           | Ruffiniallee 9                                               | Gräfelfing        | 82166       | heldout5 |
+| 984500CDBDD9C3A14756 | Anikeen Holding UG (haftungsbeschränkt)  | Buntspechtweg 21                                             | Bonn              | 53123       | heldout5 |
+| 984500CBNFD01D0BDA46 | Hermel Holding GmbH                      | Bosewitzer Str. 22b                                          | Dresden           | 01259       | heldout5 |
+| 984500C5A50EE4AWC870 | Adventure Alley GmbH                     | Meimersdorfer Weg 211                                        | Kiel              | 24145       | heldout5 |
+| 984500CC7CEE1EAWEI25 | Technimark GmbH                          | Werner-von-Siemens-Str.7-9                                   | Alsdorf           | 52477       | heldout5 |
+| 984500CA58V0E5940C65 | Mr. Chance Productions GmbH              | Göhrener Straße 9                                            | Berlin            | 10437       | heldout5 |
+| 984500CCF8E896136F86 | sapere aude GmbH                         | c/o digital hub, Am Hauptbahnhof 6                           | Bonn              | 53111       | heldout5 |
+| 984500E72FF9GFD57C81 | Pop-In biz GmbH                          | Immermannstr. 7                                              | Düsseldorf        | 40210       | heldout5 |
+| 984500C9B367B4360D80 | Schmidtkonz GmbH                         | Feuchtwanger Str. 33                                         | Arberg            | 91722       | heldout5 |
+| 984500CD2A3BAA7ED030 | Knufinke Heizung Sanitär Klempnerei GmbH | Obernfeld 24                                                 | Bielefeld         | 33619       | heldout5 |
+| 984500CB8CB136F75E32 | Dogan Logistik GmbH                      | Otto-Hahn-Straße 36                                          | Dreieich          | 63303       | heldout5 |
+| 984500C93EEEOA6D2D87 | SM57 GmbH                                | Zum Bußberg 57                                               | Bielefeld         | 33619       | heldout5 |
+| 984500C6B69873E4DF88 | Kilian Beteiligungen GmbH                | Hinter der Lieth 44                                          | Hamburg           | 22529       | heldout5 |
+| 984500C6ED9D7EF8B034 | Foxtrott BidCo GmbH                      | Große Gallusstraße 18, c/o Triton Beratungsgesellschaft GmbH | Frankfurt am Main | 60312       | heldout5 |
+| 984500C9IA97H050F980 | CyberDesk GmbH                           | Luisenstraße 51                                              | München           | 80333       | heldout5 |
+
+### gleif_de_pairs_heldout5.csv (all)
+| pair_id |         lei          |      other_lei       |                       legal_name                       |                                  variant_name                                  |            name_type            | is_match | is_rename |  split   | pair_kind | token_overlap |
+|---------|----------------------|----------------------|--------------------------------------------------------|--------------------------------------------------------------------------------|---------------------------------|----------|-----------|----------|-----------|---------------|
+| H5G0370 | 984500B8DVX598D87494 | 984500CE00H6B9CC4538 | Hoverture Deutschland AG                               | Eichhorn Family Ventures GmbH                                                  | SAMPLED_NEGATIVE                | false    | false     | heldout5 | negative  | NULL          |
+| H5G0005 | 984500F87C412BD1EB50 | 984500F87C412BD1EB50 | JL Invest GmbH                                         | DKM 24 GmbH DECKUNGSKONZEPTMAKLER UND BACKOFFICE                               | TRADING_OR_OPERATING_NAME       | true     | false     | heldout5 | alias     | NULL          |
+| H5G0231 | 984500B8D7991438DA71 | 984500CAE1083D1E3870 | Auric SilkRoad AG                                      | Siemes-Schuh-Treff Verpachtung GmbH                                            | SAMPLED_NEGATIVE                | false    | false     | heldout5 | negative  | NULL          |
+| H5G0377 | 984500EE8EFB2C2F8B39 | 984500EE8EFB2C2F8B39 | IT-Direkt Business Technologies GmbH                   | Trimentis Consulting GmbH                                                      | TRADING_OR_OPERATING_NAME       | true     | false     | heldout5 | alias     | NULL          |
+| H5G0250 | 984500C867BE1DAC5D35 | 984500C867BE1DAC5D35 | Hubert Schmitz GmbH                                    | Hubert Schmitz GmbH & Co. KG                                                   | PREVIOUS_LEGAL_NAME             | true     | true      | heldout5 | rename    | NULL          |
+| H5G0151 | 984500CE00H6B9CC4538 | 984500CE00H6B9CC4538 | Eichhorn Family Ventures GmbH                          | Eichhorn - Capital UG (haftungsbeschränkt)                                     | PREVIOUS_LEGAL_NAME             | true     | true      | heldout5 | rename    | NULL          |
+| H5G0287 | 984500CBDIE180944006 | 984500CA02E4F05DEE02 | TFI think form GmbH                                    | QoL Services GmbH                                                              | SAMPLED_NEGATIVE                | false    | false     | heldout5 | negative  | NULL          |
+| H5G0427 | 984500C9DDE7RE9B1E27 | 984500C9DDE7RE9B1E27 | IBPM Holding GmbH                                      | IBPM Holding UG (haftungsbeschränkt)                                           | PREVIOUS_LEGAL_NAME             | true     | true      | heldout5 | rename    | NULL          |
+| H5G0347 | 984500CB4A79PF97NA53 | 984500CB4A79PF97NA53 | AXA Logistik & Service GmbH                            | AC Beteiligungsverwaltung GmbH                                                 | PREVIOUS_LEGAL_NAME             | true     | true      | heldout5 | rename    | NULL          |
+| H5G0113 | 984500C53DC2B5Z1CA08 | 984500C5AEEM6RF97588 | Böker & Partner Management u. Business Consulting GmbH | The Trading Company GmbH                                                       | SAMPLED_NEGATIVE                | false    | false     | heldout5 | negative  | NULL          |
+| H5G0031 | 2549006TZQD000E0JI71 | 984500C8A7B9ACC53C17 | Litke Holding UG (haftungsbeschränkt)                  | Tills Capital GmbH                                                             | SAMPLED_NEGATIVE                | false    | false     | heldout5 | negative  | NULL          |
+| H5G0041 | 9845009BJ0C8F5E6A519 | 984500C6B947B5481036 | Wolfgang Fuchs GmbH Gerüst - Putz - Farbe              | Lehde Holding GmbH                                                             | SAMPLED_NEGATIVE                | false    | false     | heldout5 | negative  | NULL          |
+| H5G0224 | 984500BE14C98BB1C812 | 984500BE14C98BB1C812 | G & G Beratungs- und Beteiligungs- GmbH                | G & G Beratungs- und Beteiligungs- GmbH Standort Kaiserslautern                | TRADING_OR_OPERATING_NAME       | true     | false     | heldout5 | alias     | NULL          |
+| H5G0343 | 984500CD5859B6D9A398 | 984500CD5859B6D9A398 | Kerasus GmbH                                           | JK Investments UG (haftungsbeschränkt)                                         | PREVIOUS_LEGAL_NAME             | true     | true      | heldout5 | rename    | NULL          |
+| H5G0062 | 984500A3FFA8CJD62A71 | 984500A3FFA8CJD62A71 | MIBS Aktiengesellschaft                                | MIBS Informatik Beratungs Service GmbH\|MIBS Informatik Beratungs Service GmbH | ALTERNATIVE_LANGUAGE_LEGAL_NAME | true     | false     | heldout5 | alias     | NULL          |
+| H5G0355 | 984500C7762A4FFD0F62 | 984500C5BCFD5CYO4936 | ManDa GmbH                                             | Fürstenberg Service GmbH                                                       | SAMPLED_NEGATIVE                | false    | false     | heldout5 | negative  | NULL          |
+| H5G0382 | 984500CB82F85B4B8D44 | 984500CDEA4F8SC04903 | VIDA Invest GmbH                                       | Betbola Sports Content 24 GmbH                                                 | SAMPLED_NEGATIVE                | false    | false     | heldout5 | negative  | NULL          |
+| H5G0268 | 984500C8605D3CEB0803 | 984500C8605D3CEB0803 | masterplan IT GmbH                                     | PC Point Software- und Computervertriebs GmbH                                  | TRADING_OR_OPERATING_NAME       | true     | false     | heldout5 | alias     | NULL          |
+| H5G0143 | 984500CAABC65AA3F360 | 984500CAABC65AA3F360 | LAITSCHEK GmbH                                         | I.G.T. Isolier- und Glastechnik Gesellsnhaft mit beschränkter Haftung          | PREVIOUS_LEGAL_NAME             | true     | true      | heldout5 | rename    | NULL          |
+| H5G0424 | 984500AEF6E0B962I712 | 984500AEF6E0B962I712 | Starling Real Estate Beteiligungs GmbH                 | York von Pannwitz Real Estate Verwaltungs GmbH                                 | PREVIOUS_LEGAL_NAME             | true     | true      | heldout5 | rename    | NULL          |

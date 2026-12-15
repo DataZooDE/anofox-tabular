@@ -1,12 +1,12 @@
 # EN/DE text-model fixtures
 
-Heldout2 and heldout3 matching are consumed; [heldout4](#reserved-heldout4-matching-gate)
+Heldout2 through heldout4 matching are consumed; [heldout5](#reserved-heldout5-matching-gate)
 is the next reserved gate.
 
 Internal test inputs for embedding, matching, extraction, dedupe, catalogue
 mapping and semantic column typing. Generated with plain **DuckDB 2.0.1**,
 original seed **20261211**, notes heldout2 seed **20261219**, matching heldout2
-seed **20261221**, matching heldout3 seed **20261223**, matching heldout4 seed **20261227**; no extension
+seed **20261221**, matching heldout3 seed **20261223**, matching heldout4 seed **20261227**, matching heldout5 seed **20261231**; no extension
 binary or model inference is required.
 Read CSVs with `all_varchar=true` to preserve leading zeros in postcodes and SAP
 material numbers. Empty fields mean NULL. Files are UTF-8 with LF endings.
@@ -37,7 +37,7 @@ with existing seed-20261211 vocabulary/identifier helpers). External snapshots r
 ID/split/negative-pair construction uses the same fixed generator seed.
 Heldout2 GLEIF was fetched **2026-12-12**, golden copy **00:00 UTC**;
 heldout3 was fetched **2026-12-12**, golden copy **08:00 UTC**.
-All **45 payload files** are below 2 MB; largest: **813,693 bytes**.
+All **53 payload files** are below 2 MB; largest: **813,693 bytes**.
 
 | File | Rows | Source and license | Gold / duplicate counts |
 |---|---:|---|---|
@@ -85,7 +85,15 @@ All **45 payload files** are below 2 MB; largest: **813,693 bytes**.
 | gleif_de_sample_heldout4.csv | 1,000 | Fresh public GLEIF snapshot, CC0-1.0 | LEIs/names disjoint from all earlier sources |
 | gleif_de_pairs_heldout4.csv | 148 | GLEIF source names + sampled negatives, CC0-1.0 | 30 aliases, 44 renames, 74 negatives |
 | materials_spec_heldout4_truth.csv | 480 | Specification-change audit, MIT | Kind, notation, rendered fields and omission; labels only |
-| columns.csv | 326 | Generated schema-role registry, MIT | input / label / metadata for every payload column except this manifest itself |
+| materials_messy_heldout5.csv | 1,740 | SQL request templates, MIT | 1,260 original-style + 480 messy-specification; separate reporting |
+| materials_cases_heldout5.csv | 1,740 | Synthetic specification truth, MIT | Label-only component tuples; 60 fresh no-match tuples |
+| materials_spec_heldout5_truth.csv | 480 | Specification-change audit, MIT | Four kinds; seven label-only columns |
+| vendors_heldout5.csv | 521 | Authored roots + SQL conventions, MIT | 400 entities; 60 duplicate groups; 201 positive record pairs |
+| vendors_heldout5_truth.csv | 521 | Synthetic entity registry, MIT | Complete record_id → entity_id |
+| vendors_heldout5_hard_negatives.csv | 6 | Authored challenge groups, MIT | Seven curated entity pairs |
+| gleif_de_sample_heldout5.csv | 1,000 | Fresh public GLEIF snapshot, CC0-1.0 | LEIs/names disjoint from all earlier sources |
+| gleif_de_pairs_heldout5.csv | 428 | GLEIF source names + sampled negatives, CC0-1.0 | 60 aliases, 154 previous names, 214 negatives; overlap NULL |
+| columns.csv | 382 | Generated schema-role registry, MIT | input / label / metadata for every payload column except this manifest itself |
 
 ## Inputs, splits and leakage
 
@@ -391,7 +399,7 @@ synthetic content, with the existing Apache-2.0 tokenizer vocabulary notice.
 
 ## Reserved heldout3 matching gate
 
-**Historical:** the owner has now used this gate. Use heldout4 below for the next gate.
+**Historical:** the owner has now used this gate. Use heldout5 below for the next gate.
 
 Heldout3 is reserved for **one gate of GTE-multilingual-base**, selected by the
 owner before this data was created. No candidate-model output was read or run;
@@ -449,6 +457,8 @@ manifests verify. No extension build or model evaluation is needed for these
 internal fixture changes.
 
 ## Reserved heldout4 matching gate
+
+**Historical: consumed. Use heldout5 below for the next gate.**
 
 The table and construction audit in this section describe the **unchanged original 1,260-row group**. The [amendment](#heldout4-amendment-messy-specifications) adds a separately reported 480-row group.
 
@@ -668,3 +678,195 @@ model results, commits, pushes or uploads were used; at most four threads.
 The pre-existing intermittent window-crossing assertion in
 `check_revised.sql:107` is **unchanged**, with no bypass, retry-until-pass loop,
 or altered execution setting added for it. It remains part of the full check.
+
+## Reserved heldout5 matching gate
+
+Heldout4, including its messy-specification amendment, is consumed. Heldout5 is
+fresh for the next joint embedding/reranking gate. No model, exam, benchmark or
+spike output was opened, and no matching scores were computed. Construction
+uses DuckDB 2.0.1 SQL only, seed **20261231**, messy-specification seed
+**20270102**, and review seed **20270103**. Unlike earlier splits, even the
+vocabulary/identifier/typo helpers use the fresh choice seed, via
+`heldout5_macros.sql`; all older helper definitions and payloads stay frozen.
+Neither reserved development seed (719384620571 or 817263940521) is used.
+
+### Materials and construction noise
+
+There are **1,740 requests** against the unchanged 300-key catalogue. Always
+report the **1,260 original-style requests** and **480 messy-specification
+requests** separately. The former contains four 300-query matched directions
+and 30 no-matches in each language. Every cross-language direction covers its
+100 eligible keys exactly three times; each same-language direction covers its
+200 keys once or twice. Repeated keys are not independent observations. Matched
+catalogue targets were used before by design; novelty applies to request
+entities and normalized surfaces, not to the shared reference entities.
+
+The messy group has 120 requests per direction: 30 reformatted, 30 equivalent
+notation, 30 unique-field omissions, and 30 extra irrelevant numbers. Only
+`materials_spec_heldout5_truth.csv` records kind/notation/rendered fields and
+omission; those seven columns are labels. Each request changes exactly one
+specification kind, on top of the original product/layout/suffix noise.
+Eligible targets cycle evenly within each direction and notation subtype;
+subtypes have different eligibility sets, so their combined key counts are
+reported rather than treated as independent samples.
+
+Reformatting covers DN spacing/hyphens, decimal comma/point, PN spacing,
+spaced x or × dimensions, and unit spacing. Equivalent notation covers PN/bar,
+the same finite standard DN/NPS nominal-size lookup as heldout4 (not a measured
+inch-to-mm diameter conversion), and 6000 mm → 6.0/6,0 m. Omission drops the
+specification field and its connector only when product, substance and dimension
+identify exactly one of **all 300 catalogue entries**. Extra numbers are explicitly
+an order quantity, document position or requisition date. Their English/German
+phrasings, as well as all request templates and suffixes, are checked absent
+from every earlier request split. Shared numeric conventions themselves are
+intentionally preserved from heldout4.
+
+Only 34 unused no-match tuples remained under heldout4's coupled
+substance/dimension-donor rule. To obtain 60 disjoint no-matches, heldout5 draws
+those two familiar components independently within the same material group,
+keeping product and specification coupled. All components still occur in the
+catalogue, and the complete tuples are absent from the catalogue and every
+prior split. This is a necessary expansion of the recombination pool, not
+model-driven difficulty tuning.
+
+The same audit counts Unicode letter/digit tokens with multiplicity, visible
+product typos, and reordered fields. Four-way hash selectors and corruption
+operators are unchanged. Before generation, the comparison bounds were fixed
+at ≤3 mean tokens and ≤5 percentage points for typo/non-product-first rates
+versus heldout4, separately for the two groups; reordered-field shares must
+match. All pass. The fresh seed has 48 abbreviation selections in the same-EN
+original cohort; the presence check requires all four choices, rather than
+copying heldout4's incidental ≥50 count. The probability remains one quarter.
+No seed was changed to tune the resulting audit. These source-only statistics
+support comparable construction noise; they cannot prove equal model difficulty.
+
+|    request_group    |  direction  | requests | unique_keys |
+|---------------------|-------------|---------:|------------:|
+| messy_specification | DE -> EN    | 120      | 75          |
+| messy_specification | EN -> DE    | 120      | 77          |
+| messy_specification | same DE     | 120      | 94          |
+| messy_specification | same EN     | 120      | 92          |
+| original            | DE -> EN    | 300      | 100         |
+| original            | EN -> DE    | 300      | 100         |
+| original            | no-match DE | 30       | 0           |
+| original            | no-match EN | 30       | 0           |
+| original            | same DE     | 300      | 200         |
+| original            | same EN     | 300      | 200         |
+|     kind     | requests |
+|--------------|---------:|
+| equivalent   | 120      |
+| extra_number | 120      |
+| omitted      | 120      |
+| reformatted  | 120      |
+|   split    |     audit_group     | requests | mean_tokens | median_tokens | p10_tokens | p90_tokens | typo_selected_share | actual_typo_share | reordered_fields_share | non_product_first_share |
+|------------|---------------------|---------:|------------:|--------------:|-----------:|-----------:|--------------------:|------------------:|-----------------------:|------------------------:|
+| heldout    | original            | 291      | 9.326       | 9.0           | 6          | 13         | 0.2852              | 0.2852            | 0.7251                 | 0.4811                  |
+| heldout2   | original            | 600      | 13.398      | 13.0          | 10         | 18         | 0.2383              | 0.2383            | 1.0                    | 0.5433                  |
+| heldout3   | original            | 600      | 14.438      | 14.0          | 10         | 20         | 0.2333              | 0.2333            | 1.0                    | 0.4917                  |
+| heldout4   | messy_specification | 480      | 15.606      | 15.0          | 10         | 22         | 0.2667              | 0.2667            | 1.0                    | 0.5271                  |
+| heldout4   | original            | 1260     | 14.979      | 15.0          | 10         | 20         | 0.254               | 0.254             | 1.0                    | 0.5048                  |
+| heldout5   | messy_specification | 480      | 15.667      | 15.0          | 10         | 22         | 0.2583              | 0.2583            | 1.0                    | 0.5167                  |
+| heldout5   | original            | 1260     | 15.029      | 15.0          | 10         | 20         | 0.2698              | 0.2698            | 1.0                    | 0.4913                  |
+| validation | original            | 309      | 9.091       | 9.0           | 6          | 13         | 0.2201              | 0.2201            | 0.7767                 | 0.5307                  |
+| entities | observations | duplicate_entities | positive_observation_pairs | negative_observation_pairs |
+|---------:|-------------:|-------------------:|---------------------------:|---------------------------:|
+| 400      | 521          | 60                 | 201                        | 135259                     |
+| pair_kind |            name_type            | pairs | entities |
+|-----------|---------------------------------|------:|---------:|
+| alias     | ALTERNATIVE_LANGUAGE_LEGAL_NAME | 6     | 6        |
+| alias     | TRADING_OR_OPERATING_NAME       | 54    | 50       |
+| negative  | SAMPLED_NEGATIVE                | 214   | 168      |
+| rename    | PREVIOUS_LEGAL_NAME             | 154   | 125      |
+| rows |
+|-----:|
+| 382  |
+
+The noise table includes every earlier material split for comparison. Vendor
+negative observation pairs above are the complete unordered record-pair
+universe minus positive pairs; they are not a sampled evaluation result.
+
+### Vendors
+
+**400 new entities, 521 observations**, with 60 duplicate entities (15%) and
+121 additional observations, yielding **201 positive unordered record pairs**
+and **135,259 negative pairs** in the full pair universe. Six curated entities
+make seven hard-negative entity pairs (six near-name pairs plus one same-name,
+different-city pair). New authored roots are in
+`tools/text_fixtures/vocab/heldout5_vendor_roots.csv` (MIT); curated roots are
+Kastanienbogen and Quellkristall. Country mix, identifier/checksum rules, missing
+fields, moves, switchboards and duplicate-noise operators follow heldout4.
+Normalized company names, record IDs and entity IDs are disjoint from all
+previous vendor splits. Existing vocabulary for countries, streets and trades
+is shared; authored company roots are fresh.
+
+### GLEIF source and labels
+
+**1,000 DE corporations**, **214 positive / 214 negative pairs**. Alias power is
+**60 positives across 56 entities**: 54 `TRADING_OR_OPERATING_NAME` pairs across
+50 entities and 6 `ALTERNATIVE_LANGUAGE_LEGAL_NAME` pairs across 6 entities.
+There are 154 `PREVIOUS_LEGAL_NAME` positives across 125 entities. Every positive
+retains its exact GLEIF name and `name_type`; `is_rename` means only that GLEIF
+records a previous legal name. `pair_kind` is alias/rename/negative solely from
+that source relationship. The schema-compatible `token_overlap` column is
+**NULL throughout**. No resemblance, overlap or opaque-alias classification was
+computed: that belongs to the separately frozen rule. Negatives have source
+`SAMPLED_NEGATIVE`, different LEIs, a shared city or legal form, and no shared
+normalized legal/other-name surface.
+
+The fetch projects public CC0-1.0 GLEIF data retrieved **2026-12-15**, golden copy
+**2026-12-15 00:00 UTC**. The pinned 144 URLs are in
+[`gleif_heldout5_queries.sql`](../../../tools/text_fixtures/gleif_heldout5_queries.sql)
+and the [provenance JSON](../../../tools/text_fixtures/sources/gleif_heldout5_provenance.json):
+DE primary pages 16–50, `sort=-lei`; DE alphabetical pages 1–50,
+`sort=entity.legalName,lei`; and DE `otherNames` query pages for GmbH (1–39),
+AG (1–3), Gesellschaft (1–3), Holding (1–3), Deutschland (1–2), and single pages
+for Limited, Company, G.m.b.H., Germany, Services, International, Technik,
+Industrie and Verwaltung. Page size is 200; terminal pages may be shorter.
+The 10,000-record API pagination limit prevented extending the primary query
+past page 50. Selection retains DE GENERAL corporations with legal form 2HBR
+or 6QQB and excludes all four earlier source snapshots by LEI **and** normalized
+legal/other-name surfaces. The final pool offered 62 aliases across 58 fresh
+entities. In LEI order, entities are retained until at least 60 distinct alias
+pairs are reached (56 entities here), with all their recorded names; 944 primary
+entities fill the snapshot to 1,000. No name-resemblance rule is involved.
+
+Projected snapshot SHA-256: `060dfb63f99037fbda253d2b22f4c4b352c837f4f6ff9f3c33d428e15596fae1`.
+Raw API pages are transient; the checked-in JSONL and provenance replay offline.
+The source allowlist excludes natural-person entities, as in heldout4.
+
+### Verification and use
+
+```sh
+duckdb -no-agent < tools/text_fixtures/generate.sql
+duckdb -no-agent < tools/text_fixtures/check_match_heldout5.sql
+sha256sum -c test/data/text/SHA256SUMS
+sha256sum -c tools/text_fixtures/sources/SHA256SUMS
+duckdb -no-agent < tools/text_fixtures/summary_heldout5.sql
+duckdb -no-agent < tools/text_fixtures/examples_heldout5.sql
+```
+
+The standalone check is score-free and included by `check.sql`. It proves exact
+quotas, balanced key exposure, all earlier-split disjointness, source fidelity,
+fresh wording, role/schema separation and the construction audit. Specification
+truth must reconstruct the actual input before normalization equality is used;
+omissions must have exactly one remaining catalogue candidate. Known-value
+probes reject wrong DN/NPS values, a tenfold length error, and small non-equivalent
+length changes. GLEIF checks pin the URL list, retrieval date, golden copy and
+snapshot hash, exact source-positive coverage, and the ≥60 alias quota.
+
+Red first: before generation, the new check exited 1 on missing heldout5 files.
+Isolated damaged copies then failed for a missing request, wrong DN, tenfold
+metre error (both actual input and truth changed together), ambiguous omission,
+59 remaining aliases, a prior vendor name and a prior request surface. Restored
+files pass with exit 0. No checked-in payload was damaged for these probes.
+Two final offline regenerations are byte-identical across all **53 payloads**.
+All **44 earlier payloads** other than the shared `columns.csv` remain identical,
+as do all **10 earlier source files**. Removing new manifest rows reconstructs
+its old hash exactly; it now has **382 rows** (56 new). All payloads and both new
+source files are ≤2 MB. Both SHA256SUMS manifests verify.
+
+`check_revised.sql` is untouched. The full legacy `check.sql` and `summary.sql`
+were not executed in this blind task because they compute historical matching
+baselines; only the standalone structural checks and source audit were run.
+No extension/API behavior changed, so extension builds and API snippet tests
+are outside this fixture-only change. Nothing was committed, pushed or uploaded.
