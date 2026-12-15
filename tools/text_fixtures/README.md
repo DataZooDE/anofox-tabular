@@ -385,7 +385,7 @@ all 22 pre-existing data payloads remained byte-identical, with only the shared
 
 ## Reserved heldout3 materials, vendors and GLEIF
 
-**Historical:** heldout3 matching has now been used; heldout4 is the next gate.
+**Historical:** heldout3 matching has now been used; heldout5 is the next gate.
 
 `generate.sql` loads `materials_heldout3.sql`, `vendors_heldout3.sql` and
 `gleif_heldout3.sql` after heldout2, reusing `match_heldout2_macros.sql` unchanged.
@@ -442,6 +442,8 @@ counts/hash/date, both SHA256SUMS manifests and the review together. Normal
 regeneration is fully offline and only replays the committed projected snapshot.
 
 ## Reserved heldout4 matching split
+
+**Historical: consumed. Use heldout5 below for the next gate.**
 
 The original 1,260 requests are frozen. A separately reported 480-row messy-specification amendment is described below.
 
@@ -547,3 +549,53 @@ material files and extended role manifest retain their hashes. Sources are
 unchanged; `columns.csv` has 326 rows. No embedding/reranking inference or model
 reports were used. No commits/pushes/uploads. The known intermittent crossing
 check in `check_revised.sql:107` is untouched and remains enabled as before.
+
+## Reserved heldout5 matching split
+
+See the [complete fixture contract](../../test/data/text/README.md#reserved-heldout5-matching-gate)
+for counts, unique keys, the per-split noise audit, source relationships and red/green evidence.
+The SQL generator includes `heldout5_macros.sql`, `materials_heldout5.sql`
+(including `materials_spec_heldout5.sql`), `vendors_heldout5.sql` and
+`gleif_heldout5.sql`. Choice/helper seed **20261231**, messy seed **20270102**,
+review seed **20270103**; all fresh, excluding the two reserved development seeds.
+Original and messy groups retain heldout4 schemas and are always reported separately.
+The depleted no-match pool required independent within-group substance/dimension
+donors; all tuple components remain familiar and all resulting missing tuples novel.
+
+Use the blind verification commands in the linked contract: the standalone
+`check_match_heldout5.sql`, `summary_heldout5.sql` and `examples_heldout5.sql`
+do not compute matching scores. The legacy all-fixture check includes the new
+checks, but was not run here because its earlier sections compute baselines.
+`check_revised.sql` is unchanged. Red checks were written before fixtures existed;
+seven isolated damage probes failed and restored data passed. Two final
+regenerations match all 53 payloads, with all earlier fixture/source bytes and
+roles preserved except the necessary new rows in `columns.csv` (382 total).
+No extension function, signature, default or API documentation changed.
+
+### Intentional GLEIF heldout5 refresh
+
+`gleif_heldout5_queries.sql` pins all 144 public CC0 URLs. Run the fetch explicitly:
+
+```sh
+duckdb -no-agent < tools/text_fixtures/fetch_gleif_heldout5.sql
+```
+
+Normal regeneration never accesses the network. The fetch checks page counts,
+lengths, one golden-copy version, and unique LEIs within the large query pools.
+Overlapping term-query results are deduplicated by LEI. It excludes all four
+previous snapshots by LEI and normalized legal/other-name surfaces. A source-only
+quota takes LEIs in order until ≥60 alias pairs, then fills 1,000 corporate
+entities from the primary pool. Every name on selected records is retained;
+`PREVIOUS_LEGAL_NAME` distinguishes rename from alias, with no resemblance
+classification. `token_overlap` is NULL for schema compatibility. Snapshot SHA,
+retrieval date, golden copy, full query list and selection rule are recorded in
+`sources/gleif_heldout5_provenance.json` and pinned in the standalone check.
+
+For HTTP clients that need a separate download step, supply ordered local page
+lists through `gleif_heldout5_input` (primary), `gleif_heldout5_alias_input`
+(GmbH), `gleif_heldout5_ag_input`, `gleif_heldout5_terms_input` (the 17 pages
+in query-list order), and `gleif_heldout5_alpha_input` (alphabetical). Each defaults
+to the corresponding pinned URL list. Download with at most four concurrent
+requests; generate uses one DuckDB thread and the standalone check uses four.
+An intentional later refresh must update provenance, pinned checks, checksums
+and review together; it is not part of offline regeneration.
