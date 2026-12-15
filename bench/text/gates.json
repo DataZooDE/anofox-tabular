@@ -651,5 +651,47 @@
     "independent_check_combined_failure_probability": 0.04455,
     "report": "bench/text/granite-floors.json",
     "report_sha256": "d6519696a2a6fb819fe94d15c6ed843084f2ac3a7be71555602709a401d1c125"
+  },
+  "text_embed_granite_h5": {
+    "status": "frozen 2026-12-15 by owner approval (floors from the heldout4 level, size-aware, joint 5%); heldout5 runs exactly once",
+    "model": "granite-embedding-278m-multilingual",
+    "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+    "pipeline": "dense",
+    "floors": {
+      "materials.original.EN_to_DE.recall_at_1": 0.23666666666666666,
+      "materials.original.DE_to_EN.recall_at_1": 0.34,
+      "materials.original.same_EN.recall_at_1": 0.7633333333333333,
+      "materials.original.same_DE.recall_at_1": 0.68,
+      "materials.messy.EN_to_DE.recall_at_1": 0.25833333333333336,
+      "materials.messy.DE_to_EN.recall_at_1": 0.325,
+      "materials.messy.same_EN.recall_at_1": 0.7166666666666667,
+      "materials.messy.same_DE.recall_at_1": 0.65,
+      "vendors.all.auc": 0.9830362667073491,
+      "gleif.visible_link.auc": 0.9795560747663551
+    },
+    "derivation": "bench/text/granite-floors-h5.json",
+    "q": 0.003650182509125455,
+    "joint_failure": 0.0498,
+    "independent_joint_failure": 0.04875
+  },
+  "text_map_to_catalogue_h5": {
+    "status": "frozen 2026-12-15 by owner approval (floors from the heldout4 level, size-aware, joint 5%); heldout5 runs exactly once",
+    "model": "granite-embedding-278m-multilingual",
+    "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+    "pipeline": "granite+numbers (tversky beta 0.25, weight 0.75)",
+    "floors": {
+      "materials.original.EN_to_DE.recall_at_1": 0.8366666666666667,
+      "materials.original.DE_to_EN.recall_at_1": 0.93,
+      "materials.original.same_EN.recall_at_1": 0.9633333333333334,
+      "materials.original.same_DE.recall_at_1": 0.9633333333333334,
+      "materials.messy.EN_to_DE.recall_at_1": 0.775,
+      "materials.messy.DE_to_EN.recall_at_1": 0.8083333333333333,
+      "materials.messy.same_EN.recall_at_1": 0.8833333333333333,
+      "materials.messy.same_DE.recall_at_1": 0.925
+    },
+    "derivation": "bench/text/granite-floors-h5.json",
+    "q": 0.003650182509125455,
+    "joint_failure": 0.0498,
+    "independent_joint_failure": 0.04875
   }
 }
