@@ -1,0 +1,772 @@
+{
+  "status": "proposed only; not frozen",
+  "reference": "spent heldout4 exam; post-hoc Tversky mapping; pooled visible-link exception",
+  "attribution": "Orchestrator chose labelled approximations; owner chose last-exam reference, Tversky pipeline and joint 5% objective.",
+  "pipeline": {
+    "beta": 0.25,
+    "weight": 0.75,
+    "formula": "cosine + 0.75 * intersection/(intersection + request_only + 0.25*catalogue_only)"
+  },
+  "calibration_seed": 20261215,
+  "independent_seed": 20261216,
+  "identity_seed_rule": "SeedSequence([seed,1])",
+  "replicates": 20000,
+  "numpy_version": "2.5.5",
+  "design": {
+    "commit": "840f39b",
+    "materials": {
+      "messy.DE_to_EN": {
+        "n": 120,
+        "keys": 75
+      },
+      "messy.EN_to_DE": {
+        "n": 120,
+        "keys": 77
+      },
+      "messy.same_DE": {
+        "n": 120,
+        "keys": 94
+      },
+      "messy.same_EN": {
+        "n": 120,
+        "keys": 92
+      },
+      "original.DE_to_EN": {
+        "n": 300,
+        "keys": 100
+      },
+      "original.EN_to_DE": {
+        "n": 300,
+        "keys": 100
+      },
+      "original.same_DE": {
+        "n": 300,
+        "keys": 200
+      },
+      "original.same_EN": {
+        "n": 300,
+        "keys": 200
+      }
+    },
+    "vendor_positive": 201,
+    "vendor_full_universe_negative": 135259,
+    "alias_positive": 60,
+    "visible_link_positive": 32,
+    "no_visible_link_positive": 28,
+    "alias_negative": 214,
+    "alias_name_rule": "round6-v1 alias_link; names only, no model",
+    "readme_sha256": "34b6bf4a5c551f8a623ae400a3da7e5059b3b9c93da0b8ef94a6a03282ba54dd",
+    "alias_projection_sha256": "424c331f1365b95e8fbba0b9b287f66a02ee1c68e9c85e2bbf1d02169970aa60"
+  },
+  "verification": {
+    "baseline_winners_identical": 1740,
+    "dense_cohorts_identical": 8,
+    "vendor_auc": 0.9942263428485383,
+    "tversky_winners_verified": 1740,
+    "cached_vectors": 3850,
+    "no_match_excluded": 60
+  },
+  "source_sha256": {
+    "floors.py": "891d5b3fc465dc5fccb720e7104376db1a83269062ee1c91389aec9cfe741ee8",
+    "floors_h5.py": "9f4eb7ad23e1072b0f23137417cf16b02510c0c8efe38fa8f5d2a217e5444eb4",
+    "frozen_round6_prefix": "3da1c8d98bdc39b1f3c161da741c59c6bbe214f8de12973bde2d81ac12f60f62",
+    "round6/scoring_rules.py": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511",
+    "exam_report": "f88aa792cd01caa899e81e322826c74bae04a26a5d9e7098796fc9a8e4a065ab",
+    "spent_input": "0b03ab33bbe5481d9adc47721c071b8341cd3c84bf52cf49152c44e4d43a0af7",
+    "round7_spent_results": "ebb15a6931dd7a1f8754e1987e5a3da15b4d927f349f7152d37b488a137b0866",
+    "round7_spent_complete": "8ca2f2bc3e3e2ce1ff4a33c5f682c019844b4dd14cf61953920747dfb9b967bf",
+    "round7_selection": "df83f029f3539cbdb93bd17d33039f5d6bd35e8c56766afda84a040c851a79bc",
+    "exam_manifest": "53101d166a0188f397868b8cb6f0895c94d3cbc4d62b62612bae5248218c5198",
+    "exam_mapping": "d4c241220aa3d891c5080e4a88467bf2de6b25ef92b09e351b6d25db6b7e39ed",
+    "exam_ggml_0": "9dd565f684f4936d3e884d859c0a3be6f061e6609346bccfa0ad1e9f292a00fa",
+    "exam_ggml_128": "d51e4ef8449eb22b216256d6396f8db1b391aa140016754db80e5e21d1536ea9",
+    "exam_ggml_256": "618e57b49eb50b246bdf7c9854db3ddf65a6888bb95aaceaf0e5c3744a1e65ff",
+    "exam_ggml_384": "8de9a2213e787cccfef9cd0c2e5184c54c219f76e2f6e0b3b08ca5edebdbae45",
+    "exam_ggml_512": "e1292157b673c430c4a1a91f0cd2402a6e660e132d054a44138c07f8b9562452",
+    "exam_ggml_640": "88995accb37fbcefa869e21d2ecf70b47e919c731f90c150a855b10e7e37ac7e",
+    "exam_ggml_768": "5b35880d084c8a912d31f000e6ff680230e04d4b37978fcf630c67108c9e8e4b",
+    "exam_ggml_896": "e0e5bc73b7607e33238577ddb68eddcb101fb6879dd9c80e5924b81328e4063d",
+    "exam_ggml_1024": "bca0eaa10cb0d34bbe62f438b654b0d103ec91170ef48ec1d2ded7ab12471de8",
+    "exam_ggml_1152": "a01b2f0393f7036b7d9969456c51820cf0b4434961205ec21617f1b751a7cba9",
+    "exam_ggml_1280": "5467a30bd06785d4329709dc21229d1a8ded93a346928df624b2e5ab233c3072",
+    "exam_ggml_1408": "7fbf22bd769882008935f13673540e8eb6d970c348b48b305a148fbe49c43996",
+    "exam_ggml_1536": "15748e5b7f61d976514e4ec3ab98d074793bd24791ee6170b10bca8923aba144",
+    "exam_ggml_1664": "e0f35351cb717a4e166702a43321a262b3b0bbc807d775e12399162acfbdd144",
+    "exam_ggml_1792": "689a6478923ce7326ca0318ca5f4ecf6c311b654fe57fb035044faec2499365c",
+    "exam_ggml_1920": "7f34f97d0e21b2f5782e589ccaa16505bc41ac52acf972f8f1b2efae1ee4fded",
+    "exam_ggml_2048": "311f1c700339b099c9c68bf216cf6a96e8c35d2ec30fa7550241246d0316863d",
+    "exam_ggml_2176": "8cc8e60cf74ed17712297d06ec241afb8c8ec75c3a42b2784851acf3830c8a57",
+    "exam_ggml_2304": "b9c13815ed7f1563ad2307b6eb1ac5c5ef41853133f8a9756ccdd2b3c02a66a2",
+    "exam_ggml_2432": "e95a0539c0ec271de48edf7ccd99da38f28b0b5d08734ebf6fc5d00fdc4de46e",
+    "exam_ggml_2560": "6f9cc1181b1f1ce481d44e8afd71cf02c9621a9735786f263213495f3362941a",
+    "exam_ggml_2688": "c8429b292c354f286a697cc6b884bc0d190f2d6bddf978612c4f7c41e7804ab5",
+    "exam_ggml_2816": "291386525d81953bfa09c45b50c7dc328b3badc367a805d9f2556412ef276ab0",
+    "exam_ggml_2944": "75d2a34992362824ce38bb72d28a37fa2e5b045989c1b364a3241450b7297ac2",
+    "exam_ggml_3072": "9a44c764182739f65b6a78a51897f87653ae06b9601bde4e873ac5572203609a",
+    "exam_ggml_3200": "c0cc3f33a481739adf98b16497ebf7760db71e2248da60e2f32e0590aa3ba328",
+    "exam_ggml_3328": "01d30f349531a5ea49dde3291b7ed763d3e762ffeda8c2ed0d1df27556b1d952",
+    "exam_ggml_3456": "189a465d88f45a8a56b729c7096766ab05ccb9cb72266340e059b715e033dcc5",
+    "exam_ggml_3584": "377aeaa2c6f1720729b95c242e02b4a1ec97293f4635d2373bf34de9da6bd73b",
+    "exam_ggml_3712": "b0c4ecbe696785328d53d48855c7fb7967057e295ee1547860d017b6214c464f",
+    "exam_ggml_3840": "3f6347746ba24b5abb9a38abf16d93efa68835c549d73e9ad8312216ce2bf8bb",
+    "h4_spec_truth": "c58aec2f8e9c64eba2fa0c234d39ee37db16407af059fd45a498544bc0be2a64",
+    "round3_inputs": "303e80fe71f0e2bda34003c1935f6fe153fc1a5e85a58330346d8086a5922805",
+    "round3_granite_scores": "9826e061476ae271ee9ecc835ca834473f3b60292d9c6c5d0197726fd405f8c8"
+  },
+  "approximations": {
+    "materials": "Uniform source-key draws with replacement, then uniform within-key requests; source pools can be ragged. Target multiplicities are the most even layout, including original same-language 100 keys once/100 twice. This ignores association between a source key\u2019s multiplicity and difficulty.",
+    "messy": "Exactly 30 slots per kind, randomly assigned across the most-even key slots. If the sampled key lacks the requested kind, draw only from that key\u2019s other messy requests in the same cohort; report fallback rates.",
+    "vendor": "Draw H4 source-query clusters uniformly with replacement until 201 positive pairs are accumulated. Keep each selected cluster\u2019s negatives, including negative-only draws. Randomly trim positives in the last cluster to 201. Negative count and duplicate-group count vary; the 135259 full-universe H5 negatives are NOT the frozen top-three/hard-negative evaluation pool. This scaling does not reconstruct 400 entities or exactly 60 groups.",
+    "alias": "Pool H4 and Round-3 validation visible-link positives and all negatives, with source-qualified connected-LEI components. Compare positives and negatives across the pooled source sets. Draw components with replacement, sharing labels until quotas fill; random final-component trimming gives 32 visible positives and 214 negatives. This conservative empirical alternative assumes comparable score scales across sources and is not a formal coverage guarantee.",
+    "joint": "Dense and Tversky share request draws within each group/cohort. Groups, cohorts, vendors and aliases are independent for joint simulation; real cross-cohort shared-key dependence is not reconstructed."
+  },
+  "alias_alternative": {
+    "h4": {
+      "positive": 30,
+      "negative": 74,
+      "visible_positive": 17,
+      "visible_auc": 1.0,
+      "no_visible_auc": 0.7546777546777547,
+      "all_alias_auc": 0.8936936936936937
+    },
+    "round3": {
+      "positive": 10,
+      "negative": 88,
+      "visible_positive": 9,
+      "visible_auc": 0.9797979797979798,
+      "no_visible_auc": 0.8522727272727273,
+      "all_alias_auc": 0.9670454545454545
+    },
+    "pooled": {
+      "positive": 40,
+      "negative": 162,
+      "visible_positive": 26,
+      "visible_auc": 0.9935897435897436,
+      "no_visible_auc": 0.7455908289241623,
+      "all_alias_auc": 0.9067901234567901
+    }
+  },
+  "alias_pure_h4_bootstrap": {
+    "floor": 1.0,
+    "failure_probability": 0.0,
+    "selected": false
+  },
+  "calibration": {
+    "q": 0.003650182509125455,
+    "floors": [
+      0.23666666666666666,
+      0.8366666666666667,
+      0.34,
+      0.93,
+      0.7633333333333333,
+      0.9633333333333334,
+      0.68,
+      0.9633333333333334,
+      0.25833333333333336,
+      0.775,
+      0.325,
+      0.8083333333333333,
+      0.7166666666666667,
+      0.8833333333333333,
+      0.65,
+      0.925,
+      0.9830362667073491,
+      0.9795560747663551
+    ],
+    "failure_probability": 0.0498,
+    "next_q": 0.0036501825091254554,
+    "next_failure_probability": 0.0507,
+    "next_floors": [
+      0.23666666666666666,
+      0.84,
+      0.34,
+      0.93,
+      0.7633333333333333,
+      0.9633333333333334,
+      0.68,
+      0.9633333333333334,
+      0.25833333333333336,
+      0.775,
+      0.325,
+      0.8083333333333333,
+      0.7166666666666667,
+      0.8833333333333333,
+      0.65,
+      0.925,
+      0.9830362667073491,
+      0.9795560747663551
+    ],
+    "floor_order": [
+      {
+        "pipeline": "dense",
+        "metric": "materials.original.EN_to_DE.recall_at_1"
+      },
+      {
+        "pipeline": "tversky",
+        "metric": "materials.original.EN_to_DE.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.original.DE_to_EN.recall_at_1"
+      },
+      {
+        "pipeline": "tversky",
+        "metric": "materials.original.DE_to_EN.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.original.same_EN.recall_at_1"
+      },
+      {
+        "pipeline": "tversky",
+        "metric": "materials.original.same_EN.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.original.same_DE.recall_at_1"
+      },
+      {
+        "pipeline": "tversky",
+        "metric": "materials.original.same_DE.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.messy.EN_to_DE.recall_at_1"
+      },
+      {
+        "pipeline": "tversky",
+        "metric": "materials.messy.EN_to_DE.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.messy.DE_to_EN.recall_at_1"
+      },
+      {
+        "pipeline": "tversky",
+        "metric": "materials.messy.DE_to_EN.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.messy.same_EN.recall_at_1"
+      },
+      {
+        "pipeline": "tversky",
+        "metric": "materials.messy.same_EN.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.messy.same_DE.recall_at_1"
+      },
+      {
+        "pipeline": "tversky",
+        "metric": "materials.messy.same_DE.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "vendors.all.auc"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "gleif.visible_link.auc"
+      }
+    ],
+    "target_joint_failure": 0.05,
+    "check_used_for_selection": false
+  },
+  "joint_failure": {
+    "all_18": 0.0498,
+    "dense": 0.03085,
+    "tversky": 0.0195
+  },
+  "independent_joint_failure": {
+    "all_18": 0.04875,
+    "dense": 0.0312,
+    "tversky": 0.01835
+  },
+  "floors": [
+    {
+      "pipeline": "dense",
+      "group": "original",
+      "cohort": "EN_to_DE",
+      "metric": "materials.original.EN_to_DE.recall_at_1",
+      "old_floor": 0.2866666666666667,
+      "old_floor_metric": "materials.original.EN_to_DE.recall_at_1",
+      "h4_exam_observed": 0.3566666666666667,
+      "h4_current_rule_observed": 0.3566666666666667,
+      "reference_estimate": 0.3566666666666667,
+      "reference_n": 300,
+      "reference_keys": 100,
+      "target_design": "300 requests / 100 keys",
+      "new_floor": 0.23666666666666666,
+      "calibration_failure": 0.00335,
+      "independent_failure": 0.00305
+    },
+    {
+      "pipeline": "tversky",
+      "group": "original",
+      "cohort": "EN_to_DE",
+      "metric": "materials.original.EN_to_DE.recall_at_1",
+      "old_floor": 0.8633333333333333,
+      "old_floor_metric": "materials.original.EN_to_DE.recall_at_1",
+      "h4_exam_observed": 0.92,
+      "h4_current_rule_observed": 0.9166666666666666,
+      "reference_estimate": 0.9166666666666666,
+      "reference_n": 300,
+      "reference_keys": 100,
+      "target_design": "300 requests / 100 keys",
+      "new_floor": 0.8366666666666667,
+      "calibration_failure": 0.00265,
+      "independent_failure": 0.0025
+    },
+    {
+      "pipeline": "dense",
+      "group": "original",
+      "cohort": "DE_to_EN",
+      "metric": "materials.original.DE_to_EN.recall_at_1",
+      "old_floor": 0.4066666666666667,
+      "old_floor_metric": "materials.original.DE_to_EN.recall_at_1",
+      "h4_exam_observed": 0.4666666666666667,
+      "h4_current_rule_observed": 0.4666666666666667,
+      "reference_estimate": 0.4666666666666667,
+      "reference_n": 300,
+      "reference_keys": 100,
+      "target_design": "300 requests / 100 keys",
+      "new_floor": 0.34,
+      "calibration_failure": 0.0036,
+      "independent_failure": 0.00345
+    },
+    {
+      "pipeline": "tversky",
+      "group": "original",
+      "cohort": "DE_to_EN",
+      "metric": "materials.original.DE_to_EN.recall_at_1",
+      "old_floor": 0.98,
+      "old_floor_metric": "materials.original.DE_to_EN.recall_at_1",
+      "h4_exam_observed": 0.9733333333333334,
+      "h4_current_rule_observed": 0.9733333333333334,
+      "reference_estimate": 0.9733333333333334,
+      "reference_n": 300,
+      "reference_keys": 100,
+      "target_design": "300 requests / 100 keys",
+      "new_floor": 0.93,
+      "calibration_failure": 0.0028,
+      "independent_failure": 0.00235
+    },
+    {
+      "pipeline": "dense",
+      "group": "original",
+      "cohort": "same_EN",
+      "metric": "materials.original.same_EN.recall_at_1",
+      "old_floor": 0.75,
+      "old_floor_metric": "materials.original.same_EN.recall_at_1",
+      "h4_exam_observed": 0.84,
+      "h4_current_rule_observed": 0.84,
+      "reference_estimate": 0.84,
+      "reference_n": 300,
+      "reference_keys": 200,
+      "target_design": "300 requests / 200 keys",
+      "new_floor": 0.7633333333333333,
+      "calibration_failure": 0.00305,
+      "independent_failure": 0.00275
+    },
+    {
+      "pipeline": "tversky",
+      "group": "original",
+      "cohort": "same_EN",
+      "metric": "materials.original.same_EN.recall_at_1",
+      "old_floor": 0.98,
+      "old_floor_metric": "materials.original.same_EN.recall_at_1",
+      "h4_exam_observed": 0.9933333333333333,
+      "h4_current_rule_observed": 0.9933333333333333,
+      "reference_estimate": 0.9933333333333333,
+      "reference_n": 300,
+      "reference_keys": 200,
+      "target_design": "300 requests / 200 keys",
+      "new_floor": 0.9633333333333334,
+      "calibration_failure": 0.00185,
+      "independent_failure": 0.00165
+    },
+    {
+      "pipeline": "dense",
+      "group": "original",
+      "cohort": "same_DE",
+      "metric": "materials.original.same_DE.recall_at_1",
+      "old_floor": 0.7233333333333334,
+      "old_floor_metric": "materials.original.same_DE.recall_at_1",
+      "h4_exam_observed": 0.75,
+      "h4_current_rule_observed": 0.75,
+      "reference_estimate": 0.75,
+      "reference_n": 300,
+      "reference_keys": 200,
+      "target_design": "300 requests / 200 keys",
+      "new_floor": 0.68,
+      "calibration_failure": 0.00295,
+      "independent_failure": 0.00405
+    },
+    {
+      "pipeline": "tversky",
+      "group": "original",
+      "cohort": "same_DE",
+      "metric": "materials.original.same_DE.recall_at_1",
+      "old_floor": 0.9533333333333334,
+      "old_floor_metric": "materials.original.same_DE.recall_at_1",
+      "h4_exam_observed": 0.9933333333333333,
+      "h4_current_rule_observed": 0.9933333333333333,
+      "reference_estimate": 0.9933333333333333,
+      "reference_n": 300,
+      "reference_keys": 200,
+      "target_design": "300 requests / 200 keys",
+      "new_floor": 0.9633333333333334,
+      "calibration_failure": 0.00195,
+      "independent_failure": 0.0017
+    },
+    {
+      "pipeline": "dense",
+      "group": "messy",
+      "cohort": "EN_to_DE",
+      "metric": "materials.messy.EN_to_DE.recall_at_1",
+      "old_floor": 0.20833333333333334,
+      "old_floor_metric": "materials.messy.EN_to_DE.recall_at_1",
+      "h4_exam_observed": 0.35,
+      "h4_current_rule_observed": 0.35,
+      "reference_estimate": 0.35,
+      "reference_n": 120,
+      "reference_keys": 78,
+      "target_design": "120 requests / 77 keys",
+      "new_floor": 0.25833333333333336,
+      "calibration_failure": 0.00235,
+      "independent_failure": 0.0015
+    },
+    {
+      "pipeline": "tversky",
+      "group": "messy",
+      "cohort": "EN_to_DE",
+      "metric": "materials.messy.EN_to_DE.recall_at_1",
+      "old_floor": 0.8333333333333334,
+      "old_floor_metric": "materials.messy.EN_to_DE.recall_at_1",
+      "h4_exam_observed": 0.8416666666666667,
+      "h4_current_rule_observed": 0.8416666666666667,
+      "reference_estimate": 0.8416666666666667,
+      "reference_n": 120,
+      "reference_keys": 78,
+      "target_design": "120 requests / 77 keys",
+      "new_floor": 0.775,
+      "calibration_failure": 0.00255,
+      "independent_failure": 0.0023
+    },
+    {
+      "pipeline": "dense",
+      "group": "messy",
+      "cohort": "DE_to_EN",
+      "metric": "materials.messy.DE_to_EN.recall_at_1",
+      "old_floor": 0.3,
+      "old_floor_metric": "materials.messy.DE_to_EN.recall_at_1",
+      "h4_exam_observed": 0.4666666666666667,
+      "h4_current_rule_observed": 0.4666666666666667,
+      "reference_estimate": 0.4666666666666667,
+      "reference_n": 120,
+      "reference_keys": 77,
+      "target_design": "120 requests / 75 keys",
+      "new_floor": 0.325,
+      "calibration_failure": 0.00315,
+      "independent_failure": 0.00385
+    },
+    {
+      "pipeline": "tversky",
+      "group": "messy",
+      "cohort": "DE_to_EN",
+      "metric": "materials.messy.DE_to_EN.recall_at_1",
+      "old_floor": 0.95,
+      "old_floor_metric": "materials.messy.DE_to_EN.recall_at_1",
+      "h4_exam_observed": 0.9,
+      "h4_current_rule_observed": 0.8916666666666667,
+      "reference_estimate": 0.8916666666666667,
+      "reference_n": 120,
+      "reference_keys": 77,
+      "target_design": "120 requests / 75 keys",
+      "new_floor": 0.8083333333333333,
+      "calibration_failure": 0.00345,
+      "independent_failure": 0.00385
+    },
+    {
+      "pipeline": "dense",
+      "group": "messy",
+      "cohort": "same_EN",
+      "metric": "materials.messy.same_EN.recall_at_1",
+      "old_floor": 0.6416666666666667,
+      "old_floor_metric": "materials.messy.same_EN.recall_at_1",
+      "h4_exam_observed": 0.8416666666666667,
+      "h4_current_rule_observed": 0.8416666666666667,
+      "reference_estimate": 0.8416666666666667,
+      "reference_n": 120,
+      "reference_keys": 88,
+      "target_design": "120 requests / 92 keys",
+      "new_floor": 0.7166666666666667,
+      "calibration_failure": 0.0028,
+      "independent_failure": 0.0022
+    },
+    {
+      "pipeline": "tversky",
+      "group": "messy",
+      "cohort": "same_EN",
+      "metric": "materials.messy.same_EN.recall_at_1",
+      "old_floor": 0.9333333333333333,
+      "old_floor_metric": "materials.messy.same_EN.recall_at_1",
+      "h4_exam_observed": 0.9583333333333334,
+      "h4_current_rule_observed": 0.9583333333333334,
+      "reference_estimate": 0.9583333333333334,
+      "reference_n": 120,
+      "reference_keys": 88,
+      "target_design": "120 requests / 92 keys",
+      "new_floor": 0.8833333333333333,
+      "calibration_failure": 0.0019,
+      "independent_failure": 0.0016
+    },
+    {
+      "pipeline": "dense",
+      "group": "messy",
+      "cohort": "same_DE",
+      "metric": "materials.messy.same_DE.recall_at_1",
+      "old_floor": 0.575,
+      "old_floor_metric": "materials.messy.same_DE.recall_at_1",
+      "h4_exam_observed": 0.75,
+      "h4_current_rule_observed": 0.75,
+      "reference_estimate": 0.75,
+      "reference_n": 120,
+      "reference_keys": 85,
+      "target_design": "120 requests / 94 keys",
+      "new_floor": 0.65,
+      "calibration_failure": 0.00295,
+      "independent_failure": 0.00265
+    },
+    {
+      "pipeline": "tversky",
+      "group": "messy",
+      "cohort": "same_DE",
+      "metric": "materials.messy.same_DE.recall_at_1",
+      "old_floor": 0.9166666666666666,
+      "old_floor_metric": "materials.messy.same_DE.recall_at_1",
+      "h4_exam_observed": 0.9666666666666667,
+      "h4_current_rule_observed": 0.9666666666666667,
+      "reference_estimate": 0.9666666666666667,
+      "reference_n": 120,
+      "reference_keys": 85,
+      "target_design": "120 requests / 94 keys",
+      "new_floor": 0.925,
+      "calibration_failure": 0.0024,
+      "independent_failure": 0.0025
+    },
+    {
+      "pipeline": "dense",
+      "group": "vendors",
+      "cohort": "all",
+      "metric": "vendors.all.auc",
+      "old_floor": 0.9683374799327414,
+      "old_floor_metric": "vendors.all.auc",
+      "h4_exam_observed": 0.9942263428485383,
+      "h4_current_rule_observed": 0.9942263428485383,
+      "reference_estimate": 0.9942263428485383,
+      "reference_n": 1348,
+      "reference_keys": 325,
+      "target_design": "201 positive pairs / sampled negatives vary",
+      "new_floor": 0.9830362667073491,
+      "calibration_failure": 0.0036,
+      "independent_failure": 0.0045
+    },
+    {
+      "pipeline": "dense",
+      "group": "gleif",
+      "cohort": "visible_link",
+      "metric": "gleif.visible_link.auc",
+      "old_floor": 0.9198198198198199,
+      "old_floor_metric": "gleif.alias.auc",
+      "h4_exam_observed": 0.8936936936936937,
+      "h4_current_rule_observed": 1.0,
+      "reference_estimate": 0.9935897435897436,
+      "reference_n": 188,
+      "reference_keys": null,
+      "target_design": "32 visible positives / 214 negatives",
+      "new_floor": 0.9795560747663551,
+      "calibration_failure": 0.0034,
+      "independent_failure": 0.0035
+    }
+  ],
+  "messy_fallback": {
+    "EN_to_DE": {
+      "fallback_requests": 1629817,
+      "total_requests": 2400000,
+      "fallback_rate": 0.6790904166666667,
+      "fallback_per_kind": {
+        "a": 407146,
+        "b": 400278,
+        "c": 368590,
+        "d": 453803
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 34,
+      "keys_twice": 43
+    },
+    "DE_to_EN": {
+      "fallback_requests": 1503578,
+      "total_requests": 2400000,
+      "fallback_rate": 0.6264908333333333,
+      "fallback_per_kind": {
+        "a": 374141,
+        "b": 396981,
+        "c": 366941,
+        "d": 365515
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 30,
+      "keys_twice": 45
+    },
+    "same_EN": {
+      "fallback_requests": 1628247,
+      "total_requests": 2400000,
+      "fallback_rate": 0.67843625,
+      "fallback_per_kind": {
+        "a": 395271,
+        "b": 395105,
+        "c": 394883,
+        "d": 442988
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 64,
+      "keys_twice": 28
+    },
+    "same_DE": {
+      "fallback_requests": 1624968,
+      "total_requests": 2400000,
+      "fallback_rate": 0.67707,
+      "fallback_per_kind": {
+        "a": 388676,
+        "b": 445570,
+        "c": 388504,
+        "d": 402218
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 68,
+      "keys_twice": 26
+    }
+  },
+  "independent_messy_fallback": {
+    "EN_to_DE": {
+      "fallback_requests": 1630627,
+      "total_requests": 2400000,
+      "fallback_rate": 0.6794279166666667,
+      "fallback_per_kind": {
+        "a": 407945,
+        "b": 400190,
+        "c": 368348,
+        "d": 454144
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 34,
+      "keys_twice": 43
+    },
+    "DE_to_EN": {
+      "fallback_requests": 1503723,
+      "total_requests": 2400000,
+      "fallback_rate": 0.62655125,
+      "fallback_per_kind": {
+        "a": 374088,
+        "b": 397003,
+        "c": 366366,
+        "d": 366266
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 30,
+      "keys_twice": 45
+    },
+    "same_EN": {
+      "fallback_requests": 1629611,
+      "total_requests": 2400000,
+      "fallback_rate": 0.6790045833333334,
+      "fallback_per_kind": {
+        "a": 395516,
+        "b": 394924,
+        "c": 395700,
+        "d": 443471
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 64,
+      "keys_twice": 28
+    },
+    "same_DE": {
+      "fallback_requests": 1623974,
+      "total_requests": 2400000,
+      "fallback_rate": 0.6766558333333333,
+      "fallback_per_kind": {
+        "a": 388390,
+        "b": 444795,
+        "c": 388345,
+        "d": 402444
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 68,
+      "keys_twice": 26
+    }
+  },
+  "vendor_scaling": {
+    "positive_per_replicate": 201,
+    "negative_min": 689,
+    "negative_max": 1794,
+    "negative_mean": 1142.31675,
+    "cluster_draws_min": 185,
+    "cluster_draws_max": 542,
+    "cluster_draws_mean": 324.1686
+  },
+  "independent_vendor_scaling": {
+    "positive_per_replicate": 201,
+    "negative_min": 673,
+    "negative_max": 1903,
+    "negative_mean": 1142.91655,
+    "cluster_draws_min": 175,
+    "cluster_draws_max": 556,
+    "cluster_draws_mean": 324.35925
+  },
+  "replicate_sha256": {
+    "calibration": "f24d6a5035677dd7d4bd44db4c0d75d9f6235cf1648fcf35a1a3bb296cf10ad0",
+    "independent": "30ab6af85f2ea6e5a0e9795518b0af11502ae18718630bc137f4fb3fb705ba04"
+  }
+}
