@@ -1,5 +1,6 @@
 #include "catch.hpp"
 #include "anofox_text_numbers.hpp"
+#include "duckdb/common/re2_regex.hpp"
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -90,4 +91,12 @@ TEST_CASE("test/cpp/text_numbers_tversky", "[text-numbers]") {
 	CHECK(0.8 + 0.75 * Tversky(request, correct) > 0.8 + 0.75 * Tversky(request, wrong));
 	// Missing query fields cost 1; catalogue-only fields cost .25 (asymmetric).
 	CHECK(Tversky(Tokens("DN32 PN16"), Tokens("DN32 S1")) == Approx(1.0 / 2.25));
+}
+
+// The runner links both extension internals and DuckDB's shared library. Keep
+// their RE2 ownership separate: DuckDB's Regex constructor lives in the library.
+TEST_CASE("test/cpp/text_numbers_regex_lifetime", "[text-numbers][regex-lifetime]") {
+	CHECK(Tokens("DN32") == TokenSet {"dn:32"});
+	duckdb_re2::Regex regex("DN[0-9]+");
+	CHECK(duckdb_re2::RegexMatch("DN32", regex));
 }

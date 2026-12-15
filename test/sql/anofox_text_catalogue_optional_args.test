@@ -1,0 +1,151 @@
+# Empty catalogue exercises binding without downloading an embedding model.
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+CREATE TABLE optional_requests(txt VARCHAR);
+
+statement ok
+INSERT INTO optional_requests VALUES ('DN32'), (NULL);
+
+statement ok
+CREATE TABLE optional_catalogue(id INTEGER, txt VARCHAR);
+
+# All 27 combinations of omitted/given options, including explicit NULLs.
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt');
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', embed_model:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', embed_model:='granite-embedding-278m-multilingual');
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', numbers:=true);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', numbers:=true, embed_model:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', numbers:=true, embed_model:='granite-embedding-278m-multilingual');
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', numbers:=false);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', numbers:=false, embed_model:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', numbers:=false, embed_model:='granite-embedding-278m-multilingual');
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=NULL, embed_model:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=NULL, embed_model:='granite-embedding-278m-multilingual');
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=NULL, numbers:=true);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=NULL, numbers:=true, embed_model:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=NULL, numbers:=true, embed_model:='granite-embedding-278m-multilingual');
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=NULL, numbers:=false);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=NULL, numbers:=false, embed_model:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=NULL, numbers:=false, embed_model:='granite-embedding-278m-multilingual');
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=0.5);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=0.5, embed_model:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=0.5, embed_model:='granite-embedding-278m-multilingual');
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=0.5, numbers:=true);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=0.5, numbers:=true, embed_model:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=0.5, numbers:=true, embed_model:='granite-embedding-278m-multilingual');
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=0.5, numbers:=false);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=0.5, numbers:=false, embed_model:=NULL);
+----
+2	0
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('optional_requests', 'txt', 'optional_catalogue', 'id', 'txt', min_score:=0.5, numbers:=false, embed_model:='granite-embedding-278m-multilingual');
+----
+2	0
