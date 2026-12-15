@@ -142,6 +142,10 @@ first-class, and so is matching across the two languages.
    Retain only the best two distinct keys while scanning. No reranker is used; there are no `rerank` or `match_model` options.
    The optional cross-encoder is a names model that mapping does not use.
 4. Ties choose the smaller key, then the lexically smaller description within a key.
+   VARCHAR keys/descriptions are compared by bytes in SQL and C++, ignoring source collations.
+   Cosine is a clamped double-precision dot product of pre-normalized vectors; non-finite dots contribute zero.
+   Number tokenization uses the first 64 KiB at a UTF-8 boundary, matching the embedding byte cap.
+   Initialization and ranking check interrupts every 256 descriptions, regardless of key grouping.
 5. Requests stream in batches through a C++ table operator; SQL `bind_replace` reads both tables in
    the caller's transaction, including TEMP tables and uncommitted rows. Prepared executions rebuild
    the catalogue. Exact retrieval holds catalogue strings/tokens/vectors in memory; it has no spill/index.

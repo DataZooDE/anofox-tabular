@@ -6,7 +6,7 @@ method and has been removed. There is no `top_k` parameter. Catalogue token sets
 precomputed once, query token sets once per row, and an empty query set skips Tversky.
 A single pass retains only the best two distinct keys; tied keys use the smaller key.
 
-## Original red/green regression (before Granite integration)
+## Historical Jaccard red/green regression (superseded)
 
 `test/sql/anofox_text_catalogue_full_ranking.test` supplies five distinct keys with
 `Induction motor 2.6 kW 400 V` and a sixth key with
@@ -20,7 +20,11 @@ regression pass together (60 assertions). Offline catalogue and numeric tests al
 pass (5,525 assertions). These are development regressions, not Granite parity or
 quality results.
 
-## Source audit: exactly what the spike embeds and scores
+## Historical Jaccard source audit (superseded scoring)
+
+The following audit describes the former cosine + 0.5 × Jaccard method, not the current Tversky score.
+Granite was integrated from `feat/text-embed` commit `5277a28`; the v2-confirm feed
+uses nonempty English then German canonical text joined by ` | `.
 
 Read from the sibling spike's `spike/text/round4/r4b/` development sources only:
 
@@ -60,7 +64,7 @@ change. There is no averaging of language vectors in either implementation.
 This review does **not** change that per-row model or silently concatenate duplicate
 keys. To reproduce the spike, supply one row per key whose text is the exact nonempty
 English-then-German join. When one language is absent, use only the other. The
-[API example](../api/12-text.md#bilingual-catalogue-layout-and-spike-comparability) shows
+[API example](../api/12-text.md#bilingual-catalogues) shows
 how to build that view from a canonical table with one record per key. No layout choice
 is unresolved for the parity gate: it uses the spike's exact feed.
 
@@ -92,3 +96,10 @@ in [the historical report](../../bench/text/catalogue-granite-parity.md). Do not
 compare the new weighted scores against those old saved scores. The H4 program
 and exam results are also frozen. [Heldout5 preparation](../../tools/export_text/granite/HELDOUT5.md)
 uses separate state and new floors; development checks are not a fresh exam.
+
+## Number-token implementation checks
+
+The development golden fixture compares all 5,400 v2-select and v2-confirm request
+and catalogue texts with the frozen Python normalizer. This establishes normalization
+parity, not mapping quality. Inputs now have a 64 KiB UTF-8-boundary cap, consistent
+with the embedding byte cap; the development texts fit within it.

@@ -146,9 +146,11 @@ the frozen heldout2 fixture:
 DE→EN material recall@1 was **0.087912 < 0.12** and recall@10 **0.263736 < 0.28**.
 HF fails the same floors. [Full historical verdict](../../bench/text/embed-phase2-results.md#heldout2--single-final-evaluation).
 Those e5-small quality gates remain failed and unchanged. Granite validation is recorded in [the Granite report](../../bench/text/granite-validation-results.md);
-no Granite floors have been set. GTE is removed from the registry after its
-[heldout3 failure](../../bench/text/gte-heldout3.md);
-floors await owner approval and fresh-data evaluation remains a merge requirement.
+the Granite heldout5 floors passed in the
+[single heldout5 evaluation](../../bench/text/granite-heldout5.md). GTE remains removed
+following its [heldout3 failure](../../bench/text/gte-heldout3.md).
+Aliases without shared words remain weak (AUC about 0.69); use labelled examples
+and manual review for identity matching.
 Only fp32 is registered for either model; q8 is an unregistered experiment.
 
 Length-bucketed batches preserve exact independence from row order and thread count
@@ -213,12 +215,14 @@ Exact duplicate key/text pairs are embedded once. When a key has multiple distin
 descriptions, its highest final-scoring description supplies that key's score. Only
 the best and runner-up distinct keys are retained, using constant scoring scratch
 space. Ties between keys choose the smaller key; tied descriptions of the same key
-choose the lexically smaller text. There is no `top_k` option, **no reranker**, and
+choose the lexically smaller text. VARCHAR keys and descriptions use byte comparison
+for deduplication and ordering, even if the source columns have NOCASE or another
+collation. There is no `top_k` option, **no reranker**, and
 no `rerank` or `match_model` option. The optional names cross-encoder is not used.
 
-### Bilingual catalogue layout and spike comparability
+### Bilingual catalogues
 
-The evaluated r4b non-reranked pipeline supplies **one row per key**. Its text is the
+Use **one row per key** for the evaluated bilingual layout. Its text is the
 nonempty `canonical_en` followed by nonempty `canonical_de`, joined with exactly
 `' | '`. It embeds this entire joined string **once**, not each language separately,
 not an average of language vectors, and not a per-language maximum. Granite's native
@@ -245,17 +249,36 @@ SELECT * FROM bilingual_catalogue ORDER BY id;
 ```
 
 Pass `bilingual_catalogue`, `id`, and `description` as the catalogue arguments to the
-mapper. The source above must already have one canonical record per key. The
-[Granite parity gate](../dev/text-catalogue-parity.md) loads the exact joined v2-confirm
-feed and compares all first hits against the frozen Tversky reference applied to saved Granite dense scores.
-Granite is integrated from `feat/text-embed` commit `5277a28`; the development comparison
-is recorded in [the parity report](../../bench/text/catalogue-tversky-parity.json).
+mapper. The source above must already have one canonical record per key.
+[Development provenance and parity checks](../dev/text-catalogue-parity.md) describe
+how this representation was evaluated.
 
 `min_score := NULL` means **no rejection**: no calibrated threshold exists. A finite
 explicit threshold only nulls `match_id` when the best score is below it; score, text,
-method and runner-up remain available for review. The score can exceed 1 and is not
-a probability. Neither an out-of-catalogue guarantee nor an engineering safety judgment
+method and runner-up remain available for review. Scores range from **[-1, 1.75]**
+with numbers and **[-1, 1]** without. Scores from the two settings are **not comparable**
+and are not probabilities. Neither an out-of-catalogue guarantee nor an engineering safety judgment
 can be inferred from it. Establish thresholds on representative labelled task data.
+
+For review, compute `match_score - match_runner_up_score` as the margin. Sort rows
+with both candidates by ascending margin and inspect the closest alternatives first.
+Review NULL matches and single-candidate rows separately: a NULL runner-up is not
+proof of a confident match. Label a representative sample, choose score and margin
+cutoffs that meet your precision/recall needs, then validate them on a separate sample
+using the same model, catalogue layout and `numbers` setting. There is no universal
+margin cutoff.
+
+**Expected quality.** On the evaluated material fixtures, about 9 in 10 messy EN↔DE
+requests get the right key first; same-language first-hit rates are about 95–99%.
+Aliases with no shared words are weak (AUC about 0.69), so review low-margin rows.
+These are scoped results from development fixtures and
+[one heldout5 evaluation](../../bench/text/granite-heldout5.md), not a guarantee for
+other catalogues or identity-matching tasks.
+
+Number tokenization reads at most the first **64 KiB** of each request and catalogue
+description, backing up to a UTF-8 code-point boundary as `text_embed` does. Text
+beyond that cap does not contribute number tokens; embeddings also have their model
+token limit. Original input and `match_text` remain unchanged.
 
 Number matching uses a sorted set of typed tokens, so repetition and joined bilingual
 descriptions do not inflate agreement. Tversky is `|Q∩C| / (|Q∩C| + |Q\C| + 0.25 × |C\Q|)`, or zero when Q is empty.
@@ -308,6 +331,6 @@ Retrieval is exact, with time proportional to requests × catalogue descriptions
 embedding dimension. Catalogue strings, tokens and vectors stay in memory; no approximate
 index or disk spill is implemented. Request embedding storage is bounded by the current input chunk; scoring keeps only
 the best two distinct keys and one query token set. Interrupts are checked between
-batches and during scoring. The development parity fixture checks all 5,400 v2-select
-and v2-confirm request/catalogue texts against the frozen Python normalizer; this is
-normalization parity, not a held-out mapping quality claim.
+batches and every 256 descriptions during initialization and scoring.
+[Development parity evidence](../dev/text-catalogue-parity.md) covers normalization
+and ranking separately from quality evaluation.

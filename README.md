@@ -233,6 +233,7 @@ English ` | ` German canonical description per key; separate language rows use a
 per-description maximum and are not equivalent. It uses no reranker;
 `min_score := NULL` means no rejection because no calibrated threshold exists. Number
 rules cover decimal commas, units and nominal sizes with documented limits.
+[Expected quality](bench/text/granite-heldout5.md): about 9 in 10 messy EN↔DE first hits, 95–99% same-language; aliases without shared words are weak (AUC ≈0.69), so review low-margin rows.
 
 ## Network and Privacy
 
@@ -379,7 +380,7 @@ Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md) and
 [updating DuckDB](docs/dev/updating-duckdb.md).
 The [Granite export and validation workflow](tools/export_text/granite/README.md) covers the
-default IBM Granite embedder, pinned artifacts and validation evidence. Granite has no acceptance floors yet. The single
+default IBM Granite embedder, pinned artifacts and validation evidence. The [Granite heldout5 floors passed](bench/text/granite-heldout5.md). The single
 [GTE heldout3 gate](bench/text/gte-heldout3.md) failed EN→DE recall@1; GTE is no longer registered and its record is retained. The
 [E5 workflow](tools/export_text/e5/README.md) retains the small model's frozen evidence.
 Both use shared length-bucketed inference through `text_embed`.

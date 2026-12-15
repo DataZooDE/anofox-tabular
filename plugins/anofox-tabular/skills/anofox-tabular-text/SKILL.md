@@ -104,7 +104,7 @@ LIMIT 10;
 
 E5-small DE→EN quality is limited: heldout2 R@1 **0.087912 < 0.12**, R@10 **0.263736 < 0.28**.
 HF fails both frozen floors too; do not describe the model as passing them. Q8 remains
-unapproved; only fp32 is registered for both models. No Granite floors are set; see `bench/text/granite-validation-results.md`.
+unapproved; only fp32 is registered for both models. The Granite heldout5 floors passed; see `bench/text/granite-heldout5.md`.
 GTE was removed after its heldout3 failure; its historical gate record is unchanged. No public mirror is configured. Set
 `anofox_tab_text_model_base_url` to a verified file/HTTPS mirror and call
 `text_download_model('granite-embedding-278m-multilingual')` (or `multilingual-e5-small`).
@@ -135,6 +135,7 @@ keys must be orderable. Rename conflicting match output names in a view.
 - Rank every eligible key by final score: no cosine shortlist and no `top_k` option.
   Duplicate keys are one candidate; the best description under the final scoring method wins.
   Exact duplicate key/text pairs are embedded once. Ties choose the smaller key, then text.
+  VARCHAR keys/text compare bytes, ignoring source collations (including NOCASE).
   Catalogue token sets are precomputed; empty query sets skip Tversky.
 - To reproduce the evaluated bilingual layout, supply **one row per key** with nonempty
   English then German canonical text joined by ` | `. The entire joined string gets one
@@ -142,16 +143,19 @@ keys must be orderable. Rename conflicting match output names in a view.
   uses no prefix, CLS pooling and L2 normalization. A missing language leaves the other text.
   Separate language rows sharing a key instead receive separate embeddings/token sets and
   the highest final score wins; tokens are not unioned across rows. That layout is supported
-  but not equivalent to the spike. See `docs/dev/text-catalogue-parity.md` for the gate and recorded development comparison.
+  but can rank differently from the evaluated joined layout.
 - Score is cosine + 0.75 × normalized-number Tversky, or just cosine with `numbers := false`.
   Weight 0.75 and catalogue-only penalty 0.25 are fixed, with no SQL weight option.
   Method is `embedding+numbers` or `embedding`. No reranker or `rerank`/`match_model` option;
   the optional names cross-encoder is not used.
-- `min_score := NULL` does not reject: **no calibrated threshold exists**. Scores can exceed
-  1 and are not probabilities. Below an explicit finite threshold only `match_id` becomes
+- `min_score := NULL` does not reject: **no calibrated threshold exists**. Score ranges are
+  [-1, 1.75] with numbers and [-1, 1] without; scores from the two settings are not comparable and are not probabilities. Below an explicit finite threshold only `match_id` becomes
   NULL; score/text/method/runner-up stay. Every request row is kept. NULL request or empty
   catalogue gives all NULL match columns; NULL catalogue texts/keys are skipped. A single
   candidate gives NULL runner-up columns. Empty strings are embedded.
+- Review small `match_score - match_runner_up_score` margins; validate task-specific cutoffs on labelled data with fixed settings. Review NULL/single-candidate rows separately.
+- [Expected quality](../../../../bench/text/granite-heldout5.md): about 9 in 10 messy EN↔DE first hits, 95–99% same-language; aliases without shared words are weak (AUC ≈0.69), so review low-margin rows.
+- Number tokenization uses the first 64 KiB, ending at a UTF-8 boundary; later numbers do not contribute.
 - Number tokens use decimal comma/point and exact unit scaling; ordered 2–4 dimension tuples;
   explicit NPS→DN nominal correspondence; DN/PN; DIN/ISO/EN; bearing-style codes; mm/cm/m,
   W/kW, V/kV, bar/kPa/MPa; poles; compact codes B3/S1. Earlier recognized spans win.
