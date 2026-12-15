@@ -4,12 +4,21 @@ from collections import defaultdict
 from quality import evaluate
 
 
-def attach_groups(materials,cases,kind_groups):
-    by_id={r['record_id']:r['kind'] for r in cases}
-    if len(by_id)!=len(cases) or set(by_id)!={r['record_id'] for r in materials}:
-        raise ValueError('Cases must match material IDs exactly, without duplicates')
-    if any(kind not in kind_groups for kind in by_id.values()):raise ValueError('Unknown cases.kind; do not infer group from text')
-    return [dict(r,material_group=kind_groups[by_id[r['record_id']]]) for r in materials]
+def attach_groups(materials,cases,spec_truth):
+    # Component cases have no kind column. The separate specification audit is
+    # a subset of request IDs; membership alone defines the messy group.
+    def ids(rows,name):
+        values=[r.get('record_id') for r in rows]
+        if any(not value for value in values) or len(set(values))!=len(values):
+            raise ValueError(name+' must have nonempty, unique record_id values')
+        return set(values)
+    requests=ids(materials,'Materials');case_ids=ids(cases,'Cases')
+    spec_ids=ids(spec_truth,'Specification truth')
+    if case_ids!=requests:raise ValueError('Cases must match material IDs exactly')
+    if not spec_ids<=requests:raise ValueError('Unknown specification request ID')
+    if any(r.get('kind') not in {'reformatted','equivalent','omitted','extra_number'} for r in spec_truth):
+        raise ValueError('Unknown specification kind')
+    return [dict(r,material_group='messy_specification' if r['record_id'] in spec_ids else 'original') for r in materials]
 
 
 def parity(rows,scores,score_limit=.001,swap_limit=.002):

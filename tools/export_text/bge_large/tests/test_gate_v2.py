@@ -22,10 +22,10 @@ def test_swap_rule_inversions_and_first_hit():
 
 def test_cases_are_labels_only_and_unknown_kind_rejected():
     source=[dict(record_id='a',description='unchanged'),dict(record_id='b',description='also unchanged')]
-    result=attach_groups(source,[dict(record_id='b',kind='messy_specification'),dict(record_id='a',kind='original')],{'original':'original','messy_specification':'messy_specification'})
+    result=attach_groups(source,[dict(record_id='b'),dict(record_id='a')],[dict(record_id='b',kind='equivalent')])
     assert result[1]['material_group']=='messy_specification'
     assert result[1]['description']=='also unchanged' and 'material_group' not in source[1]
-    with pytest.raises(ValueError):attach_groups(source,[dict(record_id='a',kind='unknown')],{})
+    with pytest.raises(ValueError):attach_groups(source,[dict(record_id='a'),dict(record_id='b')],[dict(record_id='b',kind='unknown')])
 
 
 def test_same_language_only_and_cross_is_report_only():
@@ -109,7 +109,7 @@ def test_future_report_uses_saved_outputs_and_does_not_edit_gates(tmp_path):
     for name,value in {'inputs.json':dict(split='synthetic',gleif_zero_overlap_counts={},no_match_materials=0),
                        'hf.json':dict(split='synthetic',records=data),
                        'ggml.json':dict(records=[dict(id=r['id'],score=r['score']) for r in data]),
-                       'provenance.json':{},'ggml.exit.json':{},'pairs.json':{},'e5-rankings.json':{}}.items():
+                       'provenance.json':{'preparation_incident':{'note':'Synthetic preparation incident; no scores existed.','fix_commit':'synthetic-fix-commit','fix_diff':'synthetic repair diff'}},'ggml.exit.json':{},'pairs.json':{},'e5-rankings.json':{}}.items():
         (tmp_path/name).write_text(json.dumps(value))
     (tmp_path/'e5-vectors.npy').write_bytes(b'synthetic')
     for name in ('prepare','e5','hf-bge','ggml'):
@@ -118,4 +118,53 @@ def test_future_report_uses_saved_outputs_and_does_not_edit_gates(tmp_path):
     report(SimpleNamespace(directory=tmp_path,freeze_commit='synthetic-test'),gate)
     assert json.loads((tmp_path/'report-v2.json').read_text())['passed']
     assert 'Cross-language diagnostics (not gated)' in (tmp_path/'report-v2.md').read_text()
+    assert 'synthetic-fix-commit' in (tmp_path/'report-v2.md').read_text()
+    assert 'synthetic repair diff' in (tmp_path/'report-v2.md').read_text()
+    assert json.loads((tmp_path/'report-v2.json').read_text())['preparation_incident']['fix_commit']=='synthetic-fix-commit'
     assert gate_path.read_bytes()==before
+
+def test_component_cases_without_kind_use_spec_truth_membership():
+    materials=[dict(record_id='a',description='original'),dict(record_id='b',description='messy')]
+    cases=[dict(record_id='a',dimension='DN50'),dict(record_id='b',dimension='DN50')]
+    result=attach_groups(materials,cases,[dict(record_id='b',kind='reformatted')])
+    assert [r['material_group'] for r in result]==['original','messy_specification']
+    assert [{k:v for k,v in r.items() if k!='material_group'} for r in result]==materials
+    assert all('kind' not in r and 'dimension' not in r for r in result)
+
+
+@pytest.mark.parametrize('bad',[['unknown'],['a','a']])
+def test_spec_truth_unknown_or_duplicate_ids_fail_closed(bad):
+    with pytest.raises(ValueError):
+        attach_groups([dict(record_id='a')],[dict(record_id='a')],
+                      [dict(record_id=i,kind='equivalent') for i in bad])
+
+def test_prepare_cli_joins_separate_spec_truth_without_case_kind(tmp_path,monkeypatch):
+    import csv,json
+    import once_v2
+    data={
+        'catalogue':[dict(material_no='M1',canonical_en='steel',canonical_de='Stahl')],
+        'materials':[dict(record_id=i,description='unchanged '+i,language='EN',material_no='M1',cross_language='false',split='synthetic') for i in ('a','b')],
+        'cases':[dict(record_id=i,dimension='DN50') for i in ('a','b')],
+        'spec_truth':[dict(record_id='b',kind='omitted')],
+        'vendors':[dict(record_id=i,name='Company '+i,street='Street',house_no='1',postal_code='12345',city='City',country='DE',split='synthetic') for i in ('v1','v2')],
+        'truth':[dict(record_id=i,entity_id=i) for i in ('v1','v2')],
+        'hard':[dict(group_id='g',entity_id='v1',split='synthetic')],
+        'gleif':[dict(pair_id='g1',legal_name='Company',variant_name='Company AG',is_match='true',is_rename='false',split='synthetic')],
+    }
+    args=['once_v2.py','prepare','--directory',str(tmp_path/'stage'),'--freeze-commit','3dc9a94','--authorize-once']
+    for key,rows in data.items():
+        path=tmp_path/('materials_catalogue.csv' if key=='catalogue' else key+'_synthetic.csv')
+        with path.open('w',newline='') as f:
+            writer=csv.DictWriter(f,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
+        args.extend(['--'+key.replace('_','-'),str(path)])
+    monkeypatch.setattr(once_v2,'frozen_gate',lambda *args:{'split':'synthetic'})
+    monkeypatch.setattr(once_v2,'preparation_incident',lambda:dict(note='synthetic',fix_commit='synthetic-commit',fix_diff='synthetic diff'))
+    monkeypatch.setattr(sys,'argv',args)
+    once_v2.main()
+    result=json.loads((tmp_path/'stage/inputs.json').read_text())
+    assert [r['material_group'] for r in result['materials']]==['original','messy_specification']
+    assert [r['text'] for r in result['embedding_feed'] if r['record_id'].startswith('mat:')]==['unchanged a','unchanged b']
+    provenance=json.loads((tmp_path/'stage/provenance.json').read_text())
+    assert 'spec_truth' in provenance['files']
+    assert provenance['preparation_incident']['fix_commit']=='synthetic-commit'
+    assert not (tmp_path/'stage/e5.started').exists() and not (tmp_path/'stage/hf-bge.started').exists()

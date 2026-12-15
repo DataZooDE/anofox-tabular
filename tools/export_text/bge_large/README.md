@@ -120,14 +120,18 @@ following the owner's separate go. The committed `text_match_v2` object must mat
 the worktree exactly before any evaluation input is opened. Do not invoke this
 workflow while the reserved split is closed. Source files are explicitly named,
 never discovered by glob. `prepare` requires `--catalogue`, `--materials`,
-`--cases`, `--vendors`, `--truth`, `--hard`, `--gleif`, and `--directory`.
+`--cases`, `--spec-truth`, `--vendors`, `--truth`, `--hard`, `--gleif`, and `--directory`.
 Subsequent stages reuse that directory; `candidates` needs the E5 `--source`,
 `hf` the BGE `--source`, and `ggml` the fp32 `--assets`. Results are written to
 `report-v2.json` and `report-v2.md` in staging; no existing gate or historical report is overwritten.
 
-`cases.kind` supplies labels by `record_id`, never model text. The proposed gate
-lists accepted original/messy-specification spellings; unknown or duplicate cases
-fail closed. Same-language means `cross_language=false`; cross-language metrics
+`--cases` supplies label-only component tuples and has no `kind` column.
+`--spec-truth` supplies the separate specification audit, keyed by `record_id`.
+Requests present there are `messy_specification`; all other requests are `original`.
+The audit kinds are `reformatted`, `equivalent`, `omitted`, and `extra_number`;
+they never enter model text. Unknown or duplicate IDs fail closed. The frozen
+gate's schema annotation remains untouched; the orchestrator authorized this
+input-wiring correction after the first prepare attempt failed before inference. Same-language means `cross_language=false`; cross-language metrics
 are reported for each group and direction, with no cross-language floor. The
 candidate feed, E5 HF fp32 top-50 retrieval, pair encoding, maximum of both orders
 for identity pairs, and GLEIF negative reuse remain unchanged. No-match material
@@ -141,3 +145,11 @@ This is not a transitive tie bucket. Even a near tie may not change the first hi
 `gate_v2.py` is pure and tested with synthetic fixtures. The saved-heldout2 replay
 in `bench/text/match-v2-swap-rule-test.json` is **software-test evidence only**,
 with zero inference; it is not a new heldout2 verdict.
+
+
+The failed stage `exam-v2-3dc9a94` is retained. The next prepare must use a fresh
+stage and requires a separate go after the owner commits the repair. Preparation
+captures [the incident note](prepare-incident.md), the committed repair ID and its
+diff into provenance; both final report formats include them. Uncommitted repair
+files are rejected before exam input access. This repair does not rerun preparation
+or change the frozen gate, candidates, model inputs, scoring, or near-tie rule.
