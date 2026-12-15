@@ -44,7 +44,7 @@ SELECT count(*) FROM mapped WHERE match_runner_up_id = match_id;
 0
 
 query T
-SELECT bool_and(abs(m.match_score-(array_cosine_similarity(text_embed(m.description,kind:='query'),text_embed(m.match_text,kind:='passage'))+0.5))<0.00001) FROM mapped m WHERE match_id IS NOT NULL;
+SELECT bool_and(abs(m.match_score-(array_cosine_similarity(text_embed(m.description,kind:='query'),text_embed(m.match_text,kind:='passage'))+0.75))<0.00001) FROM mapped m WHERE match_id IS NOT NULL;
 ----
 true
 

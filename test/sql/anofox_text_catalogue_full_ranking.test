@@ -29,10 +29,10 @@ SELECT dense_position FROM (SELECT id, row_number() OVER (ORDER BY array_cosine_
 ----
 6
 
-# Query has {power:2500, voltage:400}; distractors share only voltage (Jaccard 1/3).
+# Query has {power:2500, voltage:400}; distractors share only voltage (Tversky 1/2.25).
 # Check the expected all-catalogue final-score winner independently of the mapper.
 query I
-SELECT c.id FROM ranking_catalogue c,ranking_requests q ORDER BY array_cosine_similarity(text_embed(c.txt,kind:='passage'),text_embed(q.txt,kind:='query')) + CASE WHEN c.id=6 THEN 0.5 ELSE 0.5/3 END DESC,c.id LIMIT 1;
+SELECT c.id FROM ranking_catalogue c,ranking_requests q ORDER BY array_cosine_similarity(text_embed(c.txt,kind:='passage'),text_embed(q.txt,kind:='query')) + CASE WHEN c.id=6 THEN 0.75 ELSE 0.75/2.25 END DESC,c.id LIMIT 1;
 ----
 6
 

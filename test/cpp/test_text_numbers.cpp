@@ -70,3 +70,24 @@ TEST_CASE("test/cpp/text_numbers_long_input", "[text-numbers]") {
 	CHECK(Tokens("DN٢٥ ٢٥mm") == TokenSet {});
 	CHECK(Tokens("M10ä äDN25 4 polig PN 16 25 mm NPS 1 1/4") == TokenSet {"poles:4", "pressure:16", "length:25"});
 }
+
+TEST_CASE("test/cpp/text_numbers_tversky", "[text-numbers]") {
+	const auto q = Tokens("DN32");
+	CHECK(Tversky(q, Tokens("DN32 PN16 S1")) == Approx(2.0 / 3));
+	CHECK(Tversky(q, Tokens("DN32 PN16")) == Approx(0.8));
+	CHECK(Tversky(q, Tokens("DN40 PN16")) == 0);
+	CHECK(Tversky({}, Tokens("DN32")) == 0);
+	CHECK(Tversky(q, {}) == 0);
+	CHECK(Tversky(Tokens("DN32 DN32"), q) == 1);
+	CHECK(0.8 + 0.75 * Tversky(q, Tokens("DN32 PN16 S1")) == Approx(1.3));
+	// Identical cosine supplied to both candidates isolates a genuine ranking flip.
+	const auto request = Tokens("DN32 PN16");
+	const auto correct = Tokens("DN32 PN16 S1 400V 2kW");
+	const auto wrong = Tokens("DN32");
+	CHECK(Jaccard(request, correct) < Jaccard(request, wrong));
+	CHECK(Tversky(request, correct) == Approx(8.0 / 11));
+	CHECK(Tversky(request, wrong) == Approx(0.5));
+	CHECK(0.8 + 0.75 * Tversky(request, correct) > 0.8 + 0.75 * Tversky(request, wrong));
+	// Missing query fields cost 1; catalogue-only fields cost .25 (asymmetric).
+	CHECK(Tversky(Tokens("DN32 PN16"), Tokens("DN32 S1")) == Approx(1.0 / 2.25));
+}
