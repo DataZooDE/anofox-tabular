@@ -316,25 +316,27 @@ the models are chosen, and recorded in `bench/text/gates.json` before any held-o
 
 ### Embedding implementation and current quality decision
 
-The default is `gte-multilingual-base`, returning FLOAT[768] with CLS pooling, L2
+The default is IBM Granite `granite-embedding-278m-multilingual`, returning FLOAT[768] with CLS pooling, L2
 normalization and no prefixes (`kind` is validated but has no effect). The smaller
 `multilingual-e5-small` remains registered, returning FLOAT[384] with mask mean and prefixes.
 E5-small’s heldout2 evaluation is final: DE→EN material recall@1 is 0.087912 versus the
 frozen 0.12 floor; recall@10 is 0.263736 versus 0.28. HF also fails both. These
 failures are not waived and the floors are not retuned. See the historical
 [heldout2 verdict](../../bench/text/embed-phase2-results.md#heldout2--single-final-evaluation).
-GTE replaces the default by owner decision. Its validation and proposed confidence-aware
-floors are in [the GTE report](../../bench/text/gte-validation-results.md). The owner froze the floors in 939b564. The single
+Granite replaces GTE by owner decision (2026-12-12). Its dense validation metrics are
+in [the Granite report](../../bench/text/granite-validation-results.md); no floors are set.
+GTE is removed from the registry. Its historical evidence is retained. The owner froze the floors in 939b564. The single
 [heldout3 run](../../bench/text/gte-heldout3.md) failed EN→DE recall@1 for GTE
 fp32, HF and vocabulary q8; 32 other floors and the paired DE→EN rule passed.
-The failure remains a merge blocker; q8 is not registered. E5 floors remain unchanged.
+That failure is not waived. Granite requires separately approved acceptance criteria;
+q8 is not registered. Existing GTE and E5 gate records remain unchanged.
 
 Token lengths round up to buckets 16, 32, 64, 128, 256, 512. A submission has at
 most `min(32, floor(1024 / bucket_width))` rows. The shared pool has at most four
 executors, with one thread each below a budget of eight, otherwise two. A requested
 budget of 16 currently uses at most eight inference threads. Concurrent executor
 inputs are bounded by 2048 padded tokens; the caller's hidden-output buffer is
-at most 1024 × 768 floats (3 MiB) for GTE, or 1024 × 384 (1.5 MiB) for e5-small. Each executor retains one growable activation
+at most 1024 × 768 floats (3 MiB) for Granite, or 1024 × 384 (1.5 MiB) for e5-small. Each executor retains one growable activation
 arena and up to eight graph shapes; these are shape bounds, not a total RSS cap.
 Input/output storage scales with chunk size. Models, tokenizer and weights are
 shared process-wide by (model, revision, format), with interruptible once-only

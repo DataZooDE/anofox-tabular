@@ -78,7 +78,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_pii_default_mask_strategy` | `VARCHAR` | `redact` | [PII](#pii) |
 | `anofox_pii_deep_validation` | `BOOLEAN` | `false` | [PII](#pii) |
 | `anofox_pii_require_checksum` | `BOOLEAN` | `true` | [PII](#pii) |
-| `anofox_tab_text_embed_model` | `VARCHAR` | `gte-multilingual-base` | [Text models](#text-models) |
+| `anofox_tab_text_embed_model` | `VARCHAR` | `granite-embedding-278m-multilingual` | [Text models](#text-models) |
 | `anofox_tab_text_match_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
 | `anofox_tab_text_extract_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
 | `anofox_tab_text_ner_model` | `VARCHAR` | `bert-multi` | [Text models](#text-models) |
@@ -273,7 +273,7 @@ Each family's registry entry pins its revision. An explicit `anofox_tab_text_mod
 overrides the base for every task and accepts `https://` or a `file://` mirror directory.
 Files retain their registered size and SHA-256 requirements under an override.
 
-`anofox_tab_text_ner_model` defaults to `bert-multi`. Embedding defaults to `gte-multilingual-base` (FLOAT[768], CLS, no prefixes; kind is validated but has no effect). `multilingual-e5-small` remains available (FLOAT[384], mean pooling, query/passage prefixes). Match and extract selections remain NULL. `anofox_tab_text_cache_size`
+`anofox_tab_text_ner_model` defaults to `bert-multi`. Embedding defaults to `granite-embedding-278m-multilingual` (FLOAT[768], CLS, no prefixes; kind is validated but has no effect). `multilingual-e5-small` remains available (FLOAT[384], mean pooling, query/passage prefixes). Match and extract selections remain NULL. `anofox_tab_text_cache_size`
 is the per-connection NER LRU capacity, default 10000; zero disables caching.
 Embedding output caching is not implemented; embedding resources are shared process-wide by model, revision and format.
 Model resources are shared by model ID and artifact revision, while two connections

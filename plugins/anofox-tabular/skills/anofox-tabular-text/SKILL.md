@@ -32,7 +32,7 @@ identical canonical name with the `anofox_tab_` prefix.
   `https://` or `file://`; overrides still require the registered SHA-256 and sizes.
 - `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
   10000 (zero disables the per-connection, per-task LRU). NER selection defaults to `bert-multi` through
-  `anofox_tab_text_ner_model`. Embedding defaults to `gte-multilingual-base`, selected with
+  `anofox_tab_text_ner_model`. Embedding defaults to `granite-embedding-278m-multilingual`, selected with
   `anofox_tab_text_embed_model`. Match/extract selections remain NULL.
   For these provisional NULL defaults, DuckDB's `RESET GLOBAL` leaves the option
   unset; use an explicit `SET ... = NULL` to restore a readable NULL until the task
@@ -78,12 +78,12 @@ truncate requires BOOLEAN, without string or numeric coercion. NULL text propaga
 without loading, while empty text produces its model-specific vector. Kind is case-insensitive.
 Both DuckDB lines support named arguments. NULL kind/truncate is an error.
 
-GTE uses CLS pooling without prefixes. Kind is validated but has no effect.
+Granite uses CLS pooling without prefixes. Kind is validated but has no effect.
 For e5-small, use query for search requests and passage for catalogue/document candidates;
 use passage on both sides for symmetric comparisons. E5 prefixes are always added.
 Input is byte-truncated at a UTF-8 boundary before tokenizing (64 KiB including prefix),
 then truncated to 512 tokens including specials. `truncate := false` raises an error;
-otherwise one Info message per chunk counts truncated rows. GTE CLS (E5 mask mean) and host L2
+otherwise one Info message per chunk counts truncated rows. Granite CLS (E5 mask mean) and host L2
 produce normalized vectors; cosine is a ranking score, not a probability.
 
 ```sql
@@ -103,10 +103,10 @@ LIMIT 10;
 
 E5-small DE→EN quality is limited: heldout2 R@1 **0.087912 < 0.12**, R@10 **0.263736 < 0.28**.
 HF fails both frozen floors too; do not describe the model as passing them. Q8 remains
-unapproved; only fp32 is registered for both models. GTE validation floors are proposals
-awaiting owner approval; see `bench/text/gte-validation-results.md`. No public mirror is configured. Set
+unapproved; only fp32 is registered for both models. No Granite floors are set; see `bench/text/granite-validation-results.md`.
+GTE was removed after its heldout3 failure; its historical gate record is unchanged. No public mirror is configured. Set
 `anofox_tab_text_model_base_url` to a verified file/HTTPS mirror and call
-`text_download_model('gte-multilingual-base')` (or `multilingual-e5-small`).
+`text_download_model('granite-embedding-278m-multilingual')` (or `multilingual-e5-small`).
 
 For fixed batch composition, outputs are exactly independent of row order and thread
 count. Across compositions/chunk boundaries/singletons, cosine is ≥0.99999. Vectors
