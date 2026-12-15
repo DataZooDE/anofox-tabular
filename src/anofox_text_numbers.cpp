@@ -168,7 +168,7 @@ TokenSet Tokens(const std::string &text) {
 	}
 	return result;
 }
-double Jaccard(const TokenSet &query, const TokenSet &document) {
+static size_t IntersectionSize(const TokenSet &query, const TokenSet &document) {
 	size_t intersection = 0;
 	auto a = query.begin(), b = document.begin();
 	while (a != query.end() && b != document.end()) {
@@ -182,6 +182,16 @@ double Jaccard(const TokenSet &query, const TokenSet &document) {
 			++b;
 		}
 	}
+	return intersection;
+}
+double Tversky(const TokenSet &query, const TokenSet &document) {
+	if (query.empty())
+		return 0;
+	const auto intersection = IntersectionSize(query, document);
+	return double(intersection) / (query.size() + 0.25 * (document.size() - intersection));
+}
+double Jaccard(const TokenSet &query, const TokenSet &document) {
+	const auto intersection = IntersectionSize(query, document);
 	const auto denominator = query.size() + document.size() - intersection;
 	return denominator ? double(intersection) / denominator : 0;
 }

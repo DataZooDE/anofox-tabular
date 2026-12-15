@@ -10,7 +10,7 @@ After feat/text-embed's Granite default is integrated and its verified assets ar
       --output bench/text/catalogue-granite-parity.json --threads 8
 
 Uses the built DuckDB CLI/extension, not a separately versioned Python DuckDB package.
-Reads only an explicit allowlist of r4b development files; imports only numeric.py.
+Reads only an explicit allowlist of r4b development files; imports only the pinned Round-6/7 scoring_rules.py.
 No downloads, held-out data, reranker, thresholds, or embedding model override.
 """
 from __future__ import annotations
@@ -32,15 +32,14 @@ os.environ["MKL_NUM_THREADS"] = "1"
 import numpy as np
 
 GRANITE = "granite-embedding-278m-multilingual"
-PIPELINE = "granite-True-None--retrieval"
-GAP_LIMIT = 0.002
+PIPELINE = "granite-tversky-beta0.25-weight0.75"
+GAP_LIMIT = 0.0
+SCORE_LIMIT = 1e-6
+RULES_SHA256 = "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511"
 CONFIRM_SHA256 = "674b4b34523b1ab91e6580097b54fbb90b98ad044c54b4e9319ec8e641607809"
-NUMERIC_SHA256 = "f1c0d874b33963aaa0e267b77ac1b63c1435b7a20b07866103e2a3bf8d7712bd"
 ALLOWED = frozenset({
-    "dev-confirm.json", "numeric.py", "numeric-selection.json", "selection.json",
-    "embed/granite/dev-confirm/complete.json", "embed/granite/dev-confirm/scores.npy",
-    *(f"finalists/{PIPELINE}/dev-confirm/{name}" for name in
-      ("complete.json", "record-ids.json", "metrics.json", "scores.npy")),
+    "dev-confirm.json", "embed/granite/dev-confirm/complete.json",
+    "embed/granite/dev-confirm/scores.npy",
 })
 
 
@@ -147,38 +146,22 @@ def main() -> int:
         need(record["kind"] == "query" and record["text"] == row["description"], "Request feed differs from source description")
         requests.append((i, row["record_id"], record["text"]))
 
-    selection = read_json("numeric-selection.json")["selected"]["granite"]
-    need(selection["mode"] == "jaccard" and selection["weight"] == 0.5, "Frozen Granite number selection changed")
-    read_json("selection.json")
-    prefix = f"finalists/{PIPELINE}/dev-confirm/"
-    complete = read_json(prefix + "complete.json")
-    need(complete["selection_sha256"] == hashes["selection.json"], "Saved predictions use a different selection")
-    need(read_json(prefix + "record-ids.json") == request_ids, "Saved predictions are not in full confirmation request order")
-    saved = read_json(prefix + "metrics.json")
-    scores = np.load(source(prefix + "scores.npy"), allow_pickle=False)
-    need(scores.shape == (len(rows), len(cats)) and np.isfinite(scores).all(), "Expected finite scores over the entire catalogue")
-    order = np.argsort(-scores, axis=1, kind="stable")
-    winners = np.asarray(saved["winners"], dtype=np.int64)
-    need(winners.shape == (len(rows),) and np.array_equal(order[:, 0], winners), "Saved first hits disagree with saved scores")
-    margins = scores[np.arange(len(rows)), order[:, 0]] - scores[np.arange(len(rows)), order[:, 1]]
-
-    # Validate that the saved baseline is precisely dense + .5 Jaccard, not a
-    # reranked/subset pipeline. Import no spike orchestration/inference modules.
     embed_complete = read_json("embed/granite/dev-confirm/complete.json")
-    need(embed_complete["input_sha256"] == hashes["dev-confirm.json"], "Embedding scores use a different input feed")
+    need(embed_complete["input_sha256"] == hashes["dev-confirm.json"], "Embedding input changed")
     dense = np.load(source("embed/granite/dev-confirm/scores.npy"), allow_pickle=False)
-    need(dense.shape == scores.shape and np.isfinite(dense).all(), "Invalid saved dense scores")
-    numeric_path = source("numeric.py")
-    need(hashes["numeric.py"] == NUMERIC_SHA256, "Frozen normalizer changed")
+    need(dense.shape == (len(rows), len(cats)) and np.isfinite(dense).all(), "Invalid dense scores")
+    numeric_path = args.spike / "spike/text/round6/scoring_rules.py"
+    hashes["round6/scoring_rules.py"] = digest(numeric_path)
+    need(hashes["round6/scoring_rules.py"] == RULES_SHA256, "Frozen scoring rules changed")
     spec = importlib.util.spec_from_file_location("catalogue_reference_numeric", numeric_path)
     numeric = importlib.util.module_from_spec(spec)
-    # Avoid writing __pycache__ into the read-only reference spike checkout.
-    exec(compile(numeric_path.read_text(encoding="utf-8"), str(numeric_path), "exec"), numeric.__dict__)
+    exec(compile(numeric_path.read_text(), str(numeric_path), "exec"), numeric.__dict__)
     catalogue_tokens = [numeric.tokens(text) for _, text in catalogue]
-    for i, (_, _, text) in enumerate(requests):
-        tokens = numeric.tokens(text)
-        expected = dense[i] + 0.5 * np.asarray([numeric.agreement(tokens, t) for t in catalogue_tokens])
-        need(np.allclose(scores[i], expected, rtol=0, atol=1e-12), f"Saved full-catalogue score formula differs at request {i}")
+    scores = np.asarray([[numeric.tversky_score(dense[i, j], numeric.tokens(text), c, .25, .75)
+                          for j, c in enumerate(catalogue_tokens)] for i, (_, _, text) in enumerate(requests)])
+    order = np.argsort(-scores, axis=1, kind="stable")
+    winners = order[:, 0]
+    margins = scores[np.arange(len(rows)), winners] - scores[np.arange(len(rows)), order[:, 1]]
 
     sql = (
         "CREATE TEMP TABLE parity_guard AS SELECT CASE WHEN current_setting('anofox_tab_text_embed_model')="
@@ -203,16 +186,23 @@ def main() -> int:
         differs = result["match_id"] != expected_key
         deficit = float(scores[i, winners[i]] - scores[i, key_index[result["match_id"]]])
         # A near top1/top2 tie cannot excuse selecting an unrelated, far-lower key.
-        allowed_tie = differs and float(margins[i]) <= GAP_LIMIT and deficit <= GAP_LIMIT
+        allowed_tie = False  # Development parity requires identical first hits, without exceptions.
+        score_delta = abs(result["match_score"] - float(scores[i, key_index[result["match_id"]]]))
+        need(result["match_runner_up_id"] in key_index and result["match_runner_up_id"] != result["match_id"]
+             and isinstance(result["match_runner_up_score"], (int, float))
+             and math.isfinite(result["match_runner_up_score"]), "Invalid runner-up key or score")
+        runner = key_index[result["match_runner_up_id"]]
+        runner_delta = abs(result["match_runner_up_score"] - float(scores[i, runner]))
+        score_failure = max(score_delta, runner_delta) > SCORE_LIMIT
         mismatches += differs
-        failures += differs and not allowed_tie
-        record = dict(result, expected_id=expected_key, gold_id=rows[i]["material_no"],
+        failures += differs or score_failure
+        record = dict(result, score_delta=score_delta, runner_up_score_delta=runner_delta, expected_id=expected_key, gold_id=rows[i]["material_no"],
                             group=rows[i]["group"], cohort=rows[i]["cohort"],
                             spike_correct=expected_key == rows[i]["material_no"],
                             extension_correct=result["match_id"] == rows[i]["material_no"],
                             spike_top_score=float(scores[i, winners[i]]),
                             spike_gap=float(margins[i]), returned_key_spike_deficit=deficit,
-                            verdict="near_tie" if allowed_tie else "failure" if differs else "exact")
+                            verdict="near_tie" if allowed_tie else "failure" if differs or score_failure else "exact")
         if differs:
             predicted_index = key_index[result["match_id"]]
             query_tokens = numeric.tokens(requests[i][2])
@@ -223,8 +213,8 @@ def main() -> int:
                 returned_tokens=sorted(catalogue_tokens[predicted_index]),
                 spike_expected_cosine=float(dense[i, winners[i]]),
                 spike_returned_cosine=float(dense[i, predicted_index]),
-                expected_jaccard=numeric.agreement(query_tokens, catalogue_tokens[int(winners[i])]),
-                returned_jaccard=numeric.agreement(query_tokens, catalogue_tokens[predicted_index]),
+                expected_tversky=numeric.tversky(query_tokens, catalogue_tokens[int(winners[i])], .25),
+                returned_tversky=numeric.tversky(query_tokens, catalogue_tokens[predicted_index], .25),
             )
         records.append(record)
     summaries = []
@@ -242,8 +232,9 @@ def main() -> int:
                 extension_recall_at_1=sum(r["extension_correct"] for r in subset) / len(subset)))
     report = dict(status="FAIL" if failures else "PASS", model=metadata[0], pipeline=PIPELINE,
                   requests=len(rows), catalogue_keys=len(cats), bilingual_keys=sum(bool(c["canonical_en"] and c["canonical_de"]) for c in cats),
-                  exact_hits=len(rows) - mismatches, allowed_near_ties=mismatches - failures,
+                  exact_hits=len(rows) - mismatches, allowed_near_ties=0,
                   failures=failures, gap_limit=GAP_LIMIT, threads=args.threads,
+                  score_limit=SCORE_LIMIT, max_score_delta=max(max(r["score_delta"], r["runner_up_score_delta"]) for r in records),
                   catalogue_layout="one row/key; nonempty canonical_en | canonical_de; one embedding and token set",
                   source_sha256=hashes, extension_sha256=digest(extension), summaries=summaries, records=records)
     args.output.parent.mkdir(parents=True, exist_ok=True)

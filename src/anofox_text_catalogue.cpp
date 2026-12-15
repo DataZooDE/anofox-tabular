@@ -248,7 +248,7 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 						for (size_t c = group.first; c < group.second; ++c) {
 							auto score = Cosine(*vectors[row], state.candidates[c].embedding);
 							if (!tokens.empty())
-								score += 0.5 * text_numbers::Jaccard(tokens, state.candidates[c].numbers);
+								score += 0.75 * text_numbers::Tversky(tokens, state.candidates[c].numbers);
 							// Descriptions and groups are ordered by text/key. Strict > keeps
 							// the smaller text/key on ties without sorting all scores.
 							if (score > group_best.score)
@@ -300,7 +300,7 @@ void RegisterTextCatalogueFunctions(ExtensionLoader &loader) {
 	FunctionDescription description;
 	description.parameter_names = {"table", "text_column", "catalogue", "catalogue_id_column", "catalogue_text_column"};
 	description.description = "Map every input row to distinct catalogue keys using embedding cosine plus optional "
-	                          "normalized number Jaccard. No calibrated rejection threshold.";
+	                          "normalized number Tversky (weight .75, catalogue-only penalty .25). No calibrated rejection threshold.";
 	RegisterTableFunctionWithAlias(loader, function, NAME, {std::move(description)});
 }
 } // namespace anofox
