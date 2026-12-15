@@ -224,6 +224,15 @@ A few things that often trip people up:
   `use_decide := false`. Its named options support TEMP tables and uncommitted rows;
   hosted models require explicit `allow_remote := true`.
 
+[`text_map_to_catalogue`](docs/api/12-text.md#text_map_to_catalogue) maps messy EN/DE material
+text to distinct catalogue keys with embedding cosine plus normalized-number Jaccard
+(weight 0.5) across every eligible key, without a cosine shortlist. It keeps every input
+row and reports a runner-up. For the evaluated bilingual layout, supply one joined
+English ` | ` German canonical description per key; separate language rows use a
+per-description maximum and are not equivalent. It uses no reranker;
+`min_score := NULL` means no rejection because no calibrated threshold exists. Number
+rules cover decimal commas, units and nominal sizes with documented limits.
+
 ## Network and Privacy
 
 [`text_embed(text, kind := 'passage')`](docs/api/12-text.md#text_embed) returns local,
@@ -319,7 +328,7 @@ Install it in any Claude Code session:
 | `anofox-tabular-data-quality` | The 18 checks, `_events` outputs, `run_checks` suites with a result history, the integration contract |
 | `anofox-tabular-anomaly` | Isolation Forest, DBSCAN and OutlierTree: output modes, `id_column`, explanations, gating a pipeline |
 | `anofox-tabular-pii` | PII detection and masking, table scans and audits, NER and its settings |
-| `anofox-tabular-text` | Local text-model status, verified downloads and shared settings |
+| `anofox-tabular-text` | Embeddings, catalogue mapping, verified downloads and shared settings |
 | `anofox-tabular-master-data` | Email, phone, VAT, postal address and money validation and standardisation |
 | `anofox-tabular-diff` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` and migration sign-off |
 | `anofox-tabular-profiling` | `profile_table`, `profile_semantic_types`, `profile_summary`, `profile_correlations` |

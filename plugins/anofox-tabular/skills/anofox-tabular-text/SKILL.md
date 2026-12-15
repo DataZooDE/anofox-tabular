@@ -2,9 +2,10 @@
 name: anofox-tabular-text
 description: >
   Local text-model provisioning for the anofox_tabular DuckDB extension:
-  text_embed, text_model_status, text_download_model and shared anofox_tab_text settings.
+  text_embed, text_map_to_catalogue, text_model_status, text_download_model and shared anofox_tab_text settings.
   Use when a user wants to inspect, download or provision local text models,
-  configure an offline model mirror, or migrate deprecated NER settings.
+  map messy material descriptions to catalogue keys, configure an offline model mirror,
+  or migrate deprecated NER settings.
 version: 2026.12.10
 user-invocable: false
 ---
@@ -117,3 +118,54 @@ Resources are loaded and verified once per process per (model, revision, format)
 with interruptible waiting. The first loader fixes the pool budget. There is no
 embedding-output LRU. Literal calls are constant-foldable: planning and EXPLAIN can
 load/provision models. NULL metadata examples avoid loading.
+
+## Catalogue mapping
+
+`text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR,
+catalogue_id_column VARCHAR, catalogue_text_column VARCHAR,
+min_score DOUBLE := NULL, numbers BOOLEAN := true, embed_model VARCHAR := NULL)`
+returns every input column followed by `match_id` (original key type), `match_text`,
+`match_score`, `match_score_method`, `match_runner_up_id` (original key type),
+`match_runner_up_text`, `match_runner_up_score`. Both text columns must be VARCHAR;
+keys must be orderable. Rename conflicting match output names in a view.
+
+- Uses the selected default embedding model, query/passage kinds and batched inference.
+  Granite is the default; `kind` is validated but has no effect for it.
+  Catalogue embeddings are built once per execution. TEMP tables and uncommitted rows work.
+- Rank every eligible key by final score: no cosine shortlist and no `top_k` option.
+  Duplicate keys are one candidate; the best description under the final scoring method wins.
+  Exact duplicate key/text pairs are embedded once. Ties choose the smaller key, then text.
+  Catalogue token sets are precomputed; empty query sets skip Jaccard.
+- To reproduce the evaluated bilingual layout, supply **one row per key** with nonempty
+  English then German canonical text joined by ` | `. The entire joined string gets one
+  embedding and one token set (not averaged vectors or per-language maxima). Granite native
+  uses no prefix, CLS pooling and L2 normalization. A missing language leaves the other text.
+  Separate language rows sharing a key instead receive separate embeddings/token sets and
+  the highest final score wins; tokens are not unioned across rows. That layout is supported
+  but not equivalent to the spike. See `docs/dev/text-catalogue-parity.md` for the gate and recorded development comparison.
+- Score is cosine + 0.5 × normalized-number Jaccard, or just cosine with `numbers := false`.
+  Method is `embedding+numbers` or `embedding`. No reranker or `rerank`/`match_model` option;
+  the optional names cross-encoder is not used.
+- `min_score := NULL` does not reject: **no calibrated threshold exists**. Scores can exceed
+  1 and are not probabilities. Below an explicit finite threshold only `match_id` becomes
+  NULL; score/text/method/runner-up stay. Every request row is kept. NULL request or empty
+  catalogue gives all NULL match columns; NULL catalogue texts/keys are skipped. A single
+  candidate gives NULL runner-up columns. Empty strings are embedded.
+- Number tokens use decimal comma/point and exact unit scaling; ordered 2–4 dimension tuples;
+  explicit NPS→DN nominal correspondence; DN/PN; DIN/ISO/EN; bearing-style codes; mm/cm/m,
+  W/kW, V/kV, bar/kPa/MPa; poles; compact codes B3/S1. Earlier recognized spans win.
+  Repetition does not increase weight. Empty-union Jaccard is zero.
+- PN-as-bar is a fixture assumption, not pressure/temperature safety equivalence. Bare numbers
+  are ignored. Thousands separators, scientific notation, non-ASCII digits, bare inches,
+  mixed-unit tuples, ranges/tolerances and unlisted NPS conversions are unsupported; partial
+  matches can remain. Consult `docs/api/12-text.md` for the frozen table and full rule order.
+- Exact retrieval keeps the catalogue in memory; no index or disk spill. Model/provisioning
+  settings are shared with `text_embed`; `anofox_tab_text_match_model` has no effect.
+
+```sql
+CREATE TEMP TABLE mapping_requests(description VARCHAR);
+INSERT INTO mapping_requests VALUES (NULL);
+CREATE TEMP TABLE mapping_catalogue(id INTEGER, description VARCHAR);
+SELECT * FROM text_map_to_catalogue('mapping_requests', 'description',
+                                  'mapping_catalogue', 'id', 'description');
+```

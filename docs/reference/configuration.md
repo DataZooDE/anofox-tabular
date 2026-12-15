@@ -260,6 +260,12 @@ residual-risk note in [`pii_audit_table`](../api/06-pii.md#pii_audit_table).
 
 ## Text models
 
+`text_map_to_catalogue` binds `embed_model` from `anofox_tab_text_embed_model` when omitted
+or NULL, and shares embedding provisioning settings. It adds no global settings. `numbers`
+(default true) and `min_score` (NULL, no rejection) are per-call named options. Every eligible
+key is ranked by final score; there is no candidate-count option.
+Mapping does not use `anofox_tab_text_match_model` or a reranker.
+
 File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
 (including encoded leading separators) are rejected at SET and transfer time.
 Query interruption also cancels waits for another connection to load or download

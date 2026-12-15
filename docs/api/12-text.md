@@ -167,3 +167,143 @@ a verified file/HTTPS mirror and call `text_download_model('granite-embedding-27
 Missing-mirror errors take precedence over external-access errors. Already verified
 cached resources work offline. Changing the mirror does not replace a loaded model
 with the same immutable registry key; restart the process after repairing artifacts.
+
+## `text_map_to_catalogue`
+
+Canonical name: `anofox_tab_text_map_to_catalogue`. Signature:
+`text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR,
+catalogue_id_column VARCHAR, catalogue_text_column VARCHAR,
+min_score DOUBLE := NULL, numbers BOOLEAN := true, embed_model VARCHAR := NULL)`.
+
+Maps every input row to a catalogue key. Table and column names are constant strings;
+optional arguments are named. Both text columns must be VARCHAR. Keys must be orderable, and keep their original SQL type. NULL catalogue texts and NULL keys
+are skipped. Temporary tables, views, quoted/schema-qualified names and uncommitted
+rows work: both scans run in the caller's transaction. Input columns named like any
+of the seven output columns below must first be renamed in a view.
+
+| Appended column | Type | Meaning |
+|---|---|---|
+| `match_id` | catalogue key type | Best key; NULL below `min_score` |
+| `match_text` | VARCHAR | Best catalogue description, retained on rejection |
+| `match_score` | DOUBLE | Cosine, optionally plus 0.5 × number Jaccard |
+| `match_score_method` | VARCHAR | `embedding+numbers` or `embedding` |
+| `match_runner_up_id` | catalogue key type | Second distinct candidate key |
+| `match_runner_up_text` | VARCHAR | Runner-up description |
+| `match_runner_up_score` | DOUBLE | Runner-up score by the same method |
+
+Every input column precedes these columns. A NULL request or empty eligible catalogue
+produces NULL in all seven match columns. An empty string is embedded normally.
+A single eligible key has NULL runner-up columns.
+
+The catalogue descriptions are embedded once per execution, in bounded batches with
+`kind := 'passage'`. Requests stream in batches with `kind := 'query'`. Model selection
+is fixed at bind time: `embed_model`, else `anofox_tab_text_embed_model`. This uses the
+same local provisioning, resource cache, truncation and thread budget as `text_embed`.
+The default is Granite; `kind` is validated but has no effect for it, so both roles
+use the same unprefixed embedding.
+NULL-only requests and empty catalogues do not load a model. Prepared executions rebuild
+the catalogue from their current transaction; embeddings of catalogue rows are not
+cached across executions.
+
+Every eligible catalogue key is ranked by its **final score**, without a cosine shortlist.
+With `numbers := true`, every description receives `cosine + 0.5 × Jaccard(Q,D)`;
+with `numbers := false`, cosine alone is used. Catalogue token sets are computed once
+per execution; an empty query token set contributes zero without computing Jaccard.
+Exact duplicate key/text pairs are embedded once. When a key has multiple distinct
+descriptions, its highest final-scoring description supplies that key's score. Only
+the best and runner-up distinct keys are retained, using constant scoring scratch
+space. Ties between keys choose the smaller key; tied descriptions of the same key
+choose the lexically smaller text. There is no `top_k` option, **no reranker**, and
+no `rerank` or `match_model` option. The optional names cross-encoder is not used.
+
+### Bilingual catalogue layout and spike comparability
+
+The evaluated r4b non-reranked pipeline supplies **one row per key**. Its text is the
+nonempty `canonical_en` followed by nonempty `canonical_de`, joined with exactly
+`' | '`. It embeds this entire joined string **once**, not each language separately,
+not an average of language vectors, and not a per-language maximum. Granite's native
+path adds no prefix, uses CLS pooling and L2 normalization. Numeric tokens are extracted
+from that same joined string into one set; repeated specifications count once. Missing
+one language leaves just the other language's text.
+
+This mapper treats each supplied row as one description. Separate EN and DE rows with
+the same key are embedded and tokenized separately, then the **maximum final score**
+chooses that key's description. Their tokens are not unioned across rows. This supported
+layout is **not the evaluated bilingual representation**, and can change rankings.
+To reproduce the evaluated behavior, supply one joined row per key, preserving EN-then-DE
+order and the separator, for example:
+
+```sql
+CREATE TEMP TABLE bilingual_canonical(id INTEGER, canonical_en VARCHAR, canonical_de VARCHAR);
+INSERT INTO bilingual_canonical VALUES
+    (1, 'Induction motor 2.5 kW 400 V', 'Drehstrommotor 2,5 kW 400 V'),
+    (2, 'Steel screw M10', NULL);
+CREATE TEMP VIEW bilingual_catalogue AS
+SELECT id, concat_ws(' | ', nullif(canonical_en, ''), nullif(canonical_de, '')) AS description
+FROM bilingual_canonical;
+SELECT * FROM bilingual_catalogue ORDER BY id;
+```
+
+Pass `bilingual_catalogue`, `id`, and `description` as the catalogue arguments to the
+mapper. The source above must already have one canonical record per key. The
+[Granite parity gate](../dev/text-catalogue-parity.md) loads the exact joined v2-confirm
+feed and compares all first hits against saved Granite + numbers predictions.
+Granite is integrated from `feat/text-embed` commit `5277a28`; the development comparison
+is recorded in [the parity report](../../bench/text/catalogue-granite-parity.md).
+
+`min_score := NULL` means **no rejection**: no calibrated threshold exists. A finite
+explicit threshold only nulls `match_id` when the best score is below it; score, text,
+method and runner-up remain available for review. The score can exceed 1 and is not
+a probability. Neither an out-of-catalogue guarantee nor an engineering safety judgment
+can be inferred from it. Establish thresholds on representative labelled task data.
+
+Number matching uses a sorted set of typed tokens, so repetition and joined bilingual
+descriptions do not inflate agreement. Jaccard is intersection size divided by union
+size, or zero for an empty union. Rules run in this priority order; a later overlapping
+span is ignored:
+
+1. ASCII lowercase and `×` → `x`; decimal point/comma with exact decimal scaling and
+   insignificant fractional zeros removed.
+2. Explicit NPS integer/fraction/mixed fraction → DN through the fixed nominal table:
+   `1/8:6, 1/4:8, 3/8:10, 1/2:15, 3/4:20, 1:25, 1 1/4:32, 1 1/2:40,
+   2:50, 2 1/2:65, 3:80, 3 1/2:90, 4:100, 5:125, 6:150, 8:200, 10:250,
+   12:300, 14:350, 16:400, 18:450, 20:500, 22:550, 24:600`.
+   These are nominal designations, not physical inch conversions.
+3. DN → `dn:`; PN → `pressure:`; optional spaces/hyphens precede the decimal number.
+4. Two to four ordered dimensions ending in mm/cm/m → one `tuple:length:` token in mm.
+5. DIN/ISO/EN identifiers, including numeric hyphen/colon subparts → `standard:`.
+6. At least three digits, hyphen, alphanumeric suffix containing a letter → `code:`.
+7. Scalar mm/cm/m → mm, W/kW → W, V/kV → V, bar/kPa/MPa → bar.
+8. Integer pole/poles/polig → `poles:`; one to three letters immediately joined to a
+   decimal number → a generic `code:` token (e.g. B3 or S1).
+
+Bare numbers, quantities, positions and numeric dates are ignored. PN-as-bar is a
+**fixture notation assumption**, not a universal pressure/temperature equivalence.
+Unlisted NPS sizes have no nominal conversion. Thousands separators, scientific notation,
+non-ASCII digits, bare physical inches, mixed-unit tuples, ranges and tolerances are
+unsupported; pieces may still match the simpler rules. Missing product identity and
+invalid or adversarial specifications are not resolved. A tuple is ordered and never
+compared as independent scalar lengths. For example `2,50 kW` and `2500 W` share
+`power:2500`, while `2x3 cm` yields only `tuple:length:20,30`.
+
+After provisioning the selected embedding model:
+
+```sql
+CREATE TEMP TABLE map_requests(request_id INTEGER, description VARCHAR);
+INSERT INTO map_requests VALUES (1, 'Drehstrommotor 2,50 kW 400 V 4-polig B3');
+CREATE TEMP TABLE map_materials(material_id INTEGER, description VARCHAR);
+INSERT INTO map_materials VALUES
+    (10, 'Induction motor 2.5 kW 400 V 4 poles B3'),
+    (20, 'Induction motor 5.5 kW 400 V 4 poles B3');
+SELECT request_id, match_id, match_score, match_runner_up_id
+FROM text_map_to_catalogue('map_requests', 'description',
+                          'map_materials', 'material_id', 'description');
+```
+
+Retrieval is exact, with time proportional to requests × catalogue descriptions ×
+embedding dimension. Catalogue strings, tokens and vectors stay in memory; no approximate
+index or disk spill is implemented. Request embedding storage is bounded by the current input chunk; scoring keeps only
+the best two distinct keys and one query token set. Interrupts are checked between
+batches and during scoring. The development parity fixture checks all 5,400 v2-select
+and v2-confirm request/catalogue texts against the frozen Python normalizer; this is
+normalization parity, not a held-out mapping quality claim.

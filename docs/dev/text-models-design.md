@@ -125,7 +125,7 @@ first-class, and so is matching across the two languages.
 - Supported and benchmarked up to 100k rows per block on 16 GB.
 - Interrupts are checked between batches.
 
-### `text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR, catalogue_id_column VARCHAR, catalogue_text_column VARCHAR [, top_k := 5, rerank := true, min_score := NULL, embed_model := , match_model := ])`
+### `text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR, catalogue_id_column VARCHAR, catalogue_text_column VARCHAR [, min_score := NULL, numbers := true, embed_model := ])`
 
 **Output columns**
 - Every input column.
@@ -134,14 +134,57 @@ first-class, and so is matching across the two languages.
 - `match_runner_up_id`, `match_runner_up_text`, `match_runner_up_score`.
 
 **Behaviour**
-1. The catalogue is embedded once with `kind = 'passage'`; NULL catalogue texts are left out.
-2. Candidates are distinct by key. `top_k` is capped at the catalogue size.
-3. With `rerank`, the candidates are re-scored by the cross-encoder.
-4. Ties are broken by the smaller key.
+1. The catalogue is embedded once per execution with `kind = 'passage'`; NULL texts/keys are skipped.
+2. Rank **all eligible keys** by final score; there is no cosine shortlist or `top_k` option.
+3. Score every key's descriptions with cosine + 0.5 × normalized-number Jaccard when
+   `numbers := true`, otherwise cosine. Keep the highest score per key. Exact duplicate key/text
+   pairs are embedded once. Precompute catalogue token sets; skip Jaccard for an empty query set.
+   Retain only the best two distinct keys while scanning. No reranker is used; there are no `rerank` or `match_model` options.
+   The optional cross-encoder is a names model that mapping does not use.
+4. Ties choose the smaller key, then the lexically smaller description within a key.
+5. Requests stream in batches through a C++ table operator; SQL `bind_replace` reads both tables in
+   the caller's transaction, including TEMP tables and uncommitted rows. Prepared executions rebuild
+   the catalogue. Exact retrieval holds catalogue strings/tokens/vectors in memory; it has no spill/index.
+6. Bind the model from `embed_model` or the embedding setting; no model-specific default is duplicated here.
+   Reject input columns colliding with any of the seven appended names, and non-VARCHAR text columns.
+
+**Evaluated catalogue representation**
+
+r4b `generate_v2.py` builds one passage per material key: nonempty `canonical_en`, then
+nonempty `canonical_de`, joined by ` | `. `embed_v2.py` embeds that whole string once;
+Granite native mode adds no prefix, takes CLS and L2-normalizes. `common.numeric_matrix`
+extracts a single set from the same joined text. Non-reranked `pipelines.apply` returns
+full-catalogue cosine + numeric scores; the candidate list computed for rerankers is unused.
+
+The SQL mapper retains its per-row representation: multiple descriptions of one key have
+separate vectors and separate token sets, with the maximum final score per key. It neither
+joins descriptions nor unions their numeric tokens. To reproduce spike behavior, users
+must supply **one joined EN | DE row per key**, as shown in the API. Separate language rows
+are supported but are not parity-equivalent. The development-only parity gate and
+source audit are in [text-catalogue-parity.md](text-catalogue-parity.md). Granite is integrated
+from `feat/text-embed` commit `5277a28`; see the [comparison report](../../bench/text/catalogue-granite-parity.md). No inference about held-out quality follows from these checks.
+
+**Frozen number rules and limits**
+
+Port of r4b `numeric.py` / `NORMALIZATION.md`, with Granite's selected Jaccard weight 0.5.
+ASCII lowercase, × to x, decimal comma/point and exact base-ten unit scaling. Recognize, in order,
+explicit NPS (fixed 24-entry NPS→DN table), DN, PN, ordered 2–4 dimension mm/cm/m tuples,
+DIN/ISO/EN identifiers, digit-hyphen-alphanumeric codes containing a letter, scalar mm/cm/m,
+W/kW, V/kV and bar/kPa/MPa, pole/poles/polig, then compact 1–3-letter numeric codes.
+Earlier spans win; typed tokens form a sorted set. Jaccard is intersection/union, zero on empty union.
+The full nominal table and factors are in [the API](../api/12-text.md#text_map_to_catalogue).
+PN-as-bar is a fixture assumption, not a universal pressure/temperature equivalence. Bare numbers
+are ignored. Unlisted NPS, thousands separators, scientific notation, non-ASCII digits, bare inches,
+mixed-unit tuples, ranges/tolerances, adversarial errors and invalid specifications are unsupported;
+simpler partial matches can remain. Tuples stay ordered and do not match separate scalar lengths.
+The generated parity golden covers all 5,400 v2-select/v2-confirm feed records. No held-out files
+are read to develop or tune these rules.
 
 **`match_id`**
-- NULL when the best score is below `min_score`, which defaults per method from the validation split.
-- The score and runner-up columns are still filled, so the row can be reviewed.
+- NULL when the best score is below an explicit finite `min_score`. NULL (the default) means no rejection;
+  no calibrated threshold exists. Scores may exceed 1 and are not probabilities.
+- The score, text, method and runner-up columns are still filled, so the row can be reviewed.
+- A single eligible key has NULL runner-up columns.
 - Every input row is kept. A NULL input text, or an empty catalogue, gives NULL match columns.
 
 ### `profile_semantic_types(table VARCHAR [, columns := VARCHAR[], labels := VARCHAR[], sample_size := 200, use_decide := true, allow_remote := false, model := VARCHAR])`
@@ -212,7 +255,7 @@ holds up to 3 values.
 | Setting | Default | Meaning |
 |---|---|---|
 | `anofox_tab_text_embed_model` | chosen embedder | Model for `text_embed`, blocking and mapping |
-| `anofox_tab_text_match_model` | chosen cross-encoder | Model for `text_match_score` and reranking |
+| `anofox_tab_text_match_model` | chosen cross-encoder | Optional names model for `text_match_score`; mapping does not use it |
 | `anofox_tab_text_extract_model` | chosen span model | Model for `text_extract` |
 | `anofox_tab_text_ner_model` | as today | Replaces `anofox_ner_model` |
 | `anofox_tab_text_model_base_url` | pinned mirror commit per model family | Download base for all text models, NER included: an `https://` resolve base or a `file://` directory |
@@ -291,7 +334,7 @@ the models are chosen, and recorded in `bench/text/gates.json` before any held-o
 | `text_embed` | cosine ≥ 0.999 per vector | recall@10 for duplicate candidates ≥ 0.95* |
 | `text_match_score` | \|Δ\| ≤ 1e-3 | pair AUC ≥ 0.95* |
 | `text_dedupe_clusters` | n/a | pairwise precision ≥ 0.95* and recall ≥ 0.85* over final cluster membership; invariant to row order and to the cache |
-| `text_map_to_catalogue` | n/a | top-1 accuracy ≥ 0.85*; out-of-catalogue false-accept rate ≤ 0.05* |
+| `text_map_to_catalogue` | n/a | Planned top-1 accuracy ≥ 0.85*; out-of-catalogue false-accept rate ≤ 0.05* requires future calibration. Neither gate is claimed passed; no default rejection threshold exists |
 | `text_extract` | span F1 within 0.01 of the reference | span F1 ≥ 0.80*; byte-exact offsets, including after ß, umlauts and combining marks |
 | `profile_semantic_types` | stub tests deterministic | column accuracy ≥ 0.9 with a real local decide model |
 | category imputation | n/a | accuracy ≥ 0.80* on masked labels |
