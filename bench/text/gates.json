@@ -46,7 +46,7 @@
     }
   },
   "text_match_v2": {
-    "status": "proposed; frozen by commit before heldout4",
+    "status": "frozen 2026-12-15 by owner approval; heldout4 runs exactly once",
     "split": "heldout4",
     "runs": 1,
     "reference": "HF fp32",
