@@ -1,0 +1,1288 @@
+{
+  "verdict": "FAIL",
+  "floors": [
+    {
+      "entry": "text_embed_granite",
+      "metric": "materials.original.EN_to_DE.recall_at_1",
+      "floor": 0.2866666666666667,
+      "result": 0.3566666666666667,
+      "n": 300,
+      "keys": 100,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite",
+      "metric": "materials.original.DE_to_EN.recall_at_1",
+      "floor": 0.4066666666666667,
+      "result": 0.4666666666666667,
+      "n": 300,
+      "keys": 100,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite",
+      "metric": "materials.original.same_EN.recall_at_1",
+      "floor": 0.75,
+      "result": 0.84,
+      "n": 300,
+      "keys": 200,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite",
+      "metric": "materials.original.same_DE.recall_at_1",
+      "floor": 0.7233333333333334,
+      "result": 0.75,
+      "n": 300,
+      "keys": 200,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite",
+      "metric": "materials.messy.EN_to_DE.recall_at_1",
+      "floor": 0.20833333333333334,
+      "result": 0.35,
+      "n": 120,
+      "keys": 78,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite",
+      "metric": "materials.messy.DE_to_EN.recall_at_1",
+      "floor": 0.3,
+      "result": 0.4666666666666667,
+      "n": 120,
+      "keys": 77,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite",
+      "metric": "materials.messy.same_EN.recall_at_1",
+      "floor": 0.6416666666666667,
+      "result": 0.8416666666666667,
+      "n": 120,
+      "keys": 88,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite",
+      "metric": "materials.messy.same_DE.recall_at_1",
+      "floor": 0.575,
+      "result": 0.75,
+      "n": 120,
+      "keys": 85,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite",
+      "metric": "vendors.all.auc",
+      "floor": 0.9683374799327414,
+      "result": 0.9942263428485383,
+      "n": 1348,
+      "keys": 325,
+      "passed": true
+    },
+    {
+      "entry": "text_embed_granite",
+      "metric": "gleif.alias.auc",
+      "floor": 0.9198198198198199,
+      "result": 0.8936936936936937,
+      "n": 104,
+      "keys": 59,
+      "passed": false
+    },
+    {
+      "entry": "text_map_to_catalogue",
+      "metric": "materials.original.EN_to_DE.recall_at_1",
+      "floor": 0.8633333333333333,
+      "result": 0.92,
+      "n": 300,
+      "keys": 100,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue",
+      "metric": "materials.original.DE_to_EN.recall_at_1",
+      "floor": 0.98,
+      "result": 0.9733333333333334,
+      "n": 300,
+      "keys": 100,
+      "passed": false
+    },
+    {
+      "entry": "text_map_to_catalogue",
+      "metric": "materials.original.same_EN.recall_at_1",
+      "floor": 0.98,
+      "result": 0.9933333333333333,
+      "n": 300,
+      "keys": 200,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue",
+      "metric": "materials.original.same_DE.recall_at_1",
+      "floor": 0.9533333333333334,
+      "result": 0.9933333333333333,
+      "n": 300,
+      "keys": 200,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue",
+      "metric": "materials.messy.EN_to_DE.recall_at_1",
+      "floor": 0.8333333333333334,
+      "result": 0.8416666666666667,
+      "n": 120,
+      "keys": 78,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue",
+      "metric": "materials.messy.DE_to_EN.recall_at_1",
+      "floor": 0.95,
+      "result": 0.9,
+      "n": 120,
+      "keys": 77,
+      "passed": false
+    },
+    {
+      "entry": "text_map_to_catalogue",
+      "metric": "materials.messy.same_EN.recall_at_1",
+      "floor": 0.9333333333333333,
+      "result": 0.9583333333333334,
+      "n": 120,
+      "keys": 88,
+      "passed": true
+    },
+    {
+      "entry": "text_map_to_catalogue",
+      "metric": "materials.messy.same_DE.recall_at_1",
+      "floor": 0.9166666666666666,
+      "result": 0.9666666666666667,
+      "n": 120,
+      "keys": 85,
+      "passed": true
+    }
+  ],
+  "parity": {
+    "vectors": {
+      "passed": true,
+      "n": 8545,
+      "minimum_cosine": 0.9999999999947734,
+      "failures": 0
+    },
+    "dense": {
+      "passed": true,
+      "n": 1740,
+      "identical": 1740,
+      "near_ties": 0,
+      "outside": 0,
+      "differences": []
+    },
+    "mapping": {
+      "passed": true,
+      "n": 1740,
+      "identical": 1740,
+      "near_ties": 0,
+      "outside": 0,
+      "differences": []
+    }
+  },
+  "metrics": {
+    "text_embed_granite": {
+      "materials.original.EN_to_DE.recall_at_1": {
+        "value": 0.3566666666666667,
+        "n": 300,
+        "correct": 107,
+        "keys": 100
+      },
+      "materials.original.DE_to_EN.recall_at_1": {
+        "value": 0.4666666666666667,
+        "n": 300,
+        "correct": 140,
+        "keys": 100
+      },
+      "materials.original.same_EN.recall_at_1": {
+        "value": 0.84,
+        "n": 300,
+        "correct": 252,
+        "keys": 200
+      },
+      "materials.original.same_DE.recall_at_1": {
+        "value": 0.75,
+        "n": 300,
+        "correct": 225,
+        "keys": 200
+      },
+      "materials.original.all.recall_at_1": {
+        "value": 0.6033333333333334,
+        "n": 1200,
+        "correct": 724,
+        "keys": 300
+      },
+      "materials.messy.EN_to_DE.recall_at_1": {
+        "value": 0.35,
+        "n": 120,
+        "correct": 42,
+        "keys": 78
+      },
+      "materials.messy.DE_to_EN.recall_at_1": {
+        "value": 0.4666666666666667,
+        "n": 120,
+        "correct": 56,
+        "keys": 77
+      },
+      "materials.messy.same_EN.recall_at_1": {
+        "value": 0.8416666666666667,
+        "n": 120,
+        "correct": 101,
+        "keys": 88
+      },
+      "materials.messy.same_DE.recall_at_1": {
+        "value": 0.75,
+        "n": 120,
+        "correct": 90,
+        "keys": 85
+      },
+      "materials.messy.all.recall_at_1": {
+        "value": 0.6020833333333333,
+        "n": 480,
+        "correct": 289,
+        "keys": 243
+      },
+      "vendors.all.auc": {
+        "value": 0.9942263428485383,
+        "n": 1348,
+        "keys": 325,
+        "positive": 203,
+        "negative": 1145
+      },
+      "gleif.alias.auc": {
+        "value": 0.8936936936936937,
+        "n": 104,
+        "keys": 59,
+        "positive": 30,
+        "negative": 74
+      },
+      "gleif.rename.auc": {
+        "value": 0.902948402948403,
+        "n": 118,
+        "keys": 59,
+        "positive": 44,
+        "negative": 74
+      },
+      "gleif.all.auc": {
+        "value": 0.8991964937910883,
+        "n": 148,
+        "keys": 59,
+        "positive": 74,
+        "negative": 74
+      }
+    },
+    "text_map_to_catalogue": {
+      "materials.original.EN_to_DE.recall_at_1": {
+        "value": 0.92,
+        "n": 300,
+        "correct": 276,
+        "keys": 100
+      },
+      "materials.original.DE_to_EN.recall_at_1": {
+        "value": 0.9733333333333334,
+        "n": 300,
+        "correct": 292,
+        "keys": 100
+      },
+      "materials.original.same_EN.recall_at_1": {
+        "value": 0.9933333333333333,
+        "n": 300,
+        "correct": 298,
+        "keys": 200
+      },
+      "materials.original.same_DE.recall_at_1": {
+        "value": 0.9933333333333333,
+        "n": 300,
+        "correct": 298,
+        "keys": 200
+      },
+      "materials.original.all.recall_at_1": {
+        "value": 0.97,
+        "n": 1200,
+        "correct": 1164,
+        "keys": 300
+      },
+      "materials.messy.EN_to_DE.recall_at_1": {
+        "value": 0.8416666666666667,
+        "n": 120,
+        "correct": 101,
+        "keys": 78
+      },
+      "materials.messy.DE_to_EN.recall_at_1": {
+        "value": 0.9,
+        "n": 120,
+        "correct": 108,
+        "keys": 77
+      },
+      "materials.messy.same_EN.recall_at_1": {
+        "value": 0.9583333333333334,
+        "n": 120,
+        "correct": 115,
+        "keys": 88
+      },
+      "materials.messy.same_DE.recall_at_1": {
+        "value": 0.9666666666666667,
+        "n": 120,
+        "correct": 116,
+        "keys": 85
+      },
+      "materials.messy.all.recall_at_1": {
+        "value": 0.9166666666666666,
+        "n": 480,
+        "correct": 440,
+        "keys": 243
+      }
+    }
+  },
+  "hf_metrics": {
+    "dense": {
+      "materials.original.EN_to_DE.recall_at_1": {
+        "value": 0.3566666666666667,
+        "n": 300,
+        "correct": 107,
+        "keys": 100
+      },
+      "materials.original.DE_to_EN.recall_at_1": {
+        "value": 0.4666666666666667,
+        "n": 300,
+        "correct": 140,
+        "keys": 100
+      },
+      "materials.original.same_EN.recall_at_1": {
+        "value": 0.84,
+        "n": 300,
+        "correct": 252,
+        "keys": 200
+      },
+      "materials.original.same_DE.recall_at_1": {
+        "value": 0.75,
+        "n": 300,
+        "correct": 225,
+        "keys": 200
+      },
+      "materials.original.all.recall_at_1": {
+        "value": 0.6033333333333334,
+        "n": 1200,
+        "correct": 724,
+        "keys": 300
+      },
+      "materials.messy.EN_to_DE.recall_at_1": {
+        "value": 0.35,
+        "n": 120,
+        "correct": 42,
+        "keys": 78
+      },
+      "materials.messy.DE_to_EN.recall_at_1": {
+        "value": 0.4666666666666667,
+        "n": 120,
+        "correct": 56,
+        "keys": 77
+      },
+      "materials.messy.same_EN.recall_at_1": {
+        "value": 0.8416666666666667,
+        "n": 120,
+        "correct": 101,
+        "keys": 88
+      },
+      "materials.messy.same_DE.recall_at_1": {
+        "value": 0.75,
+        "n": 120,
+        "correct": 90,
+        "keys": 85
+      },
+      "materials.messy.all.recall_at_1": {
+        "value": 0.6020833333333333,
+        "n": 480,
+        "correct": 289,
+        "keys": 243
+      },
+      "vendors.all.auc": {
+        "value": 0.9942263428485383,
+        "n": 1348,
+        "keys": 325,
+        "positive": 203,
+        "negative": 1145
+      },
+      "gleif.alias.auc": {
+        "value": 0.8936936936936937,
+        "n": 104,
+        "keys": 59,
+        "positive": 30,
+        "negative": 74
+      },
+      "gleif.rename.auc": {
+        "value": 0.902948402948403,
+        "n": 118,
+        "keys": 59,
+        "positive": 44,
+        "negative": 74
+      },
+      "gleif.all.auc": {
+        "value": 0.8991964937910883,
+        "n": 148,
+        "keys": 59,
+        "positive": 74,
+        "negative": 74
+      }
+    },
+    "mapping": {
+      "materials.original.EN_to_DE.recall_at_1": {
+        "value": 0.92,
+        "n": 300,
+        "correct": 276,
+        "keys": 100
+      },
+      "materials.original.DE_to_EN.recall_at_1": {
+        "value": 0.9733333333333334,
+        "n": 300,
+        "correct": 292,
+        "keys": 100
+      },
+      "materials.original.same_EN.recall_at_1": {
+        "value": 0.9933333333333333,
+        "n": 300,
+        "correct": 298,
+        "keys": 200
+      },
+      "materials.original.same_DE.recall_at_1": {
+        "value": 0.9933333333333333,
+        "n": 300,
+        "correct": 298,
+        "keys": 200
+      },
+      "materials.original.all.recall_at_1": {
+        "value": 0.97,
+        "n": 1200,
+        "correct": 1164,
+        "keys": 300
+      },
+      "materials.messy.EN_to_DE.recall_at_1": {
+        "value": 0.8416666666666667,
+        "n": 120,
+        "correct": 101,
+        "keys": 78
+      },
+      "materials.messy.DE_to_EN.recall_at_1": {
+        "value": 0.9,
+        "n": 120,
+        "correct": 108,
+        "keys": 77
+      },
+      "materials.messy.same_EN.recall_at_1": {
+        "value": 0.9583333333333334,
+        "n": 120,
+        "correct": 115,
+        "keys": 88
+      },
+      "materials.messy.same_DE.recall_at_1": {
+        "value": 0.9666666666666667,
+        "n": 120,
+        "correct": 116,
+        "keys": 85
+      },
+      "materials.messy.all.recall_at_1": {
+        "value": 0.9166666666666666,
+        "n": 480,
+        "correct": 440,
+        "keys": 243
+      }
+    }
+  },
+  "vendor_retrieval_report_only": {
+    "vendors.all.recall_at_1": {
+      "value": 1.0,
+      "n": 181,
+      "keys": 60
+    },
+    "vendors.all.recall_at_10": {
+      "value": 1.0,
+      "n": 181,
+      "keys": 60
+    },
+    "vendors.DE.recall_at_1": {
+      "value": 1.0,
+      "n": 134,
+      "keys": 44
+    },
+    "vendors.DE.recall_at_10": {
+      "value": 1.0,
+      "n": 134,
+      "keys": 44
+    },
+    "vendors.EN.recall_at_1": {
+      "value": 1.0,
+      "n": 11,
+      "keys": 4
+    },
+    "vendors.EN.recall_at_10": {
+      "value": 1.0,
+      "n": 11,
+      "keys": 4
+    },
+    "vendors.other.recall_at_1": {
+      "value": 1.0,
+      "n": 36,
+      "keys": 12
+    },
+    "vendors.other.recall_at_10": {
+      "value": 1.0,
+      "n": 36,
+      "keys": 12
+    }
+  },
+  "excluded_no_match": 60,
+  "provenance": {
+    "split": "heldout4",
+    "sources": {
+      "materials_catalogue.csv": "fb6f40244ef24dcddaab2247d6ae9074443ea2705648aa4c95c46bd486905722",
+      "materials_messy_heldout4.csv": "73c3e169c121accc7129115cbf0cecfc3affc19f0fdaea2e9bb20d94df6f5dd2",
+      "materials_cases_heldout4.csv": "06235a07693cd87b21e2525463be930199a539d28cd14590f905f8e7270455dc",
+      "materials_spec_heldout4_truth.csv": "c58aec2f8e9c64eba2fa0c234d39ee37db16407af059fd45a498544bc0be2a64",
+      "vendors_heldout4.csv": "254e4ce5aadf86348aad23b4ba441ce28f49fe5b191bdcba8270eb91f0577b85",
+      "vendors_heldout4_truth.csv": "dc9115ffee34a86be77c680f13276aa0e487145b764aa0d4f798a821de6528a1",
+      "vendors_heldout4_hard_negatives.csv": "8a2ca629d95e6b14840365a5163464509f153a160edd8b2f825375ba1b804283",
+      "gleif_de_pairs_heldout4.csv": "bec7178223ada85a4c908030298efaa46b56d53cbf2b3f71929da425300d306f"
+    },
+    "extension": "5c8c6c901c43dc9da7abcb6ce468c8e036820ff9a9bcbd8980371ab6a1ffd353",
+    "program": "ad4be9e6e112989e1abdd2d4b09ec4c39f0b089d23b652108aa1adb9d2637bc4",
+    "gates": {
+      "text_embed_granite": {
+        "status": "frozen 2026-12-15 by owner approval (joint 5% size-aware floors); heldout4 runs exactly once",
+        "model": "granite-embedding-278m-multilingual",
+        "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+        "pipeline": "dense",
+        "floors": {
+          "materials.original.EN_to_DE.recall_at_1": 0.2866666666666667,
+          "materials.original.DE_to_EN.recall_at_1": 0.4066666666666667,
+          "materials.original.same_EN.recall_at_1": 0.75,
+          "materials.original.same_DE.recall_at_1": 0.7233333333333334,
+          "materials.messy.EN_to_DE.recall_at_1": 0.20833333333333334,
+          "materials.messy.DE_to_EN.recall_at_1": 0.3,
+          "materials.messy.same_EN.recall_at_1": 0.6416666666666667,
+          "materials.messy.same_DE.recall_at_1": 0.575,
+          "vendors.all.auc": 0.9683374799327414,
+          "gleif.alias.auc": 0.9198198198198199
+        },
+        "old_per_floor_025_floors": {
+          "materials.original.EN_to_DE.recall_at_1": 0.31666666666666665,
+          "materials.original.DE_to_EN.recall_at_1": 0.44,
+          "materials.original.same_EN.recall_at_1": 0.7733333333333333,
+          "materials.original.same_DE.recall_at_1": 0.7466666666666667,
+          "materials.messy.EN_to_DE.recall_at_1": 0.24166666666666667,
+          "materials.messy.DE_to_EN.recall_at_1": 0.3416666666666667,
+          "materials.messy.same_EN.recall_at_1": 0.675,
+          "materials.messy.same_DE.recall_at_1": 0.6083333333333333,
+          "vendors.all.auc": 0.973552289314847,
+          "gleif.alias.auc": 0.9364864864864865
+        },
+        "per_floor_failure": {
+          "materials.original.EN_to_DE.recall_at_1": 0.00345,
+          "materials.original.DE_to_EN.recall_at_1": 0.00345,
+          "materials.original.same_EN.recall_at_1": 0.0033,
+          "materials.original.same_DE.recall_at_1": 0.00325,
+          "materials.messy.EN_to_DE.recall_at_1": 0.0024,
+          "materials.messy.DE_to_EN.recall_at_1": 0.0023,
+          "materials.messy.same_EN.recall_at_1": 0.00365,
+          "materials.messy.same_DE.recall_at_1": 0.00365,
+          "vendors.all.auc": 0.00365,
+          "gleif.alias.auc": 0.0035
+        },
+        "derivation": "Common predictive quantile calibrated jointly across all 18 floors to the closest attainable simulated union failure probability <= 5%, using 20000 cluster bootstrap replicates; recall and fixed-count AUC rounded down to their attainable score lattice; vendor variable-denominator AUC uses an observed lower order statistic.",
+        "seed": 20261215,
+        "replicates": 20000,
+        "approximations": {
+          "messy": "Most even multiplicities: n-k keys twice, 2k-n once. Randomly assign exactly 30 slots per kind. Draw within sampled key/kind; if absent, draw only from that key’s other messy requests in the same cohort.",
+          "vendor": "Scale validation source-query clusters by sampling until 60 positive-bearing (duplicate) cluster draws. Keep every selected cluster’s own positive and negative pairs, including negative-only clusters drawn before the 60th duplicate cluster. Pair counts vary; this is not an exact 400-entity/521-row reconstruction.",
+          "gleif": "Uniform LEI-component resampling with replacement until 30 alias positives and 74 negatives are filled. Retain both labels from each shared component draw while their quotas remain open. Only alias-bearing components supply positives; all validation negatives are eligible. Randomly permute and trim a component’s rows of each label at its quota; ignore that label after it is full. This approximates unknown target component incidence.",
+          "joint": "Dense and mapping share key/request draws within each group/cohort. Cohorts, groups and identity tasks are independent. The all-floor joint failure probability is approximate under this assumption."
+        },
+        "attribution": "The orchestrator chose the approximations on 2026-12-15; the owner chose size-aware bounds and the joint 5% failure level.",
+        "calibration": {
+          "target_joint_failure": 0.05,
+          "common_quantile": 0.003700185009250462,
+          "selection": {
+            "q": 0.003700185009250462,
+            "floors": [
+              0.2866666666666667,
+              0.8633333333333333,
+              0.4066666666666667,
+              0.98,
+              0.75,
+              0.98,
+              0.7233333333333334,
+              0.9533333333333334,
+              0.20833333333333334,
+              0.8333333333333334,
+              0.3,
+              0.95,
+              0.6416666666666667,
+              0.9333333333333333,
+              0.575,
+              0.9166666666666666,
+              0.9683374799327414,
+              0.9198198198198199
+            ],
+            "failure_probability": 0.04905,
+            "next_q": 0.0037001850092504623,
+            "next_failure_probability": 0.05035,
+            "next_floors": [
+              0.2866666666666667,
+              0.8633333333333333,
+              0.4066666666666667,
+              0.98,
+              0.75,
+              0.98,
+              0.7233333333333334,
+              0.9533333333333334,
+              0.20833333333333334,
+              0.8333333333333334,
+              0.30833333333333335,
+              0.95,
+              0.6416666666666667,
+              0.9333333333333333,
+              0.575,
+              0.9166666666666666,
+              0.9683721754356708,
+              0.9198198198198199
+            ]
+          },
+          "floor_order": [
+            {
+              "pipeline": "dense",
+              "metric": "materials.original.EN_to_DE.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.original.EN_to_DE.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.original.DE_to_EN.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.original.DE_to_EN.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.original.same_EN.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.original.same_EN.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.original.same_DE.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.original.same_DE.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.messy.EN_to_DE.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.messy.EN_to_DE.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.messy.DE_to_EN.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.messy.DE_to_EN.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.messy.same_EN.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.messy.same_EN.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.messy.same_DE.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.messy.same_DE.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "vendors.all.auc"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "gleif.alias.auc"
+            }
+          ],
+          "method": "Binary search for the largest feasible floating-point q on [0,1]; adjacent next_q has union failure above 5%, proving no closer feasible lattice step.",
+          "independent_check_seed": 20261216,
+          "independent_check_identity_seed": [
+            20261216,
+            1
+          ],
+          "independent_check_replicates": 20000,
+          "check_used_for_selection": false
+        },
+        "messy_fallback": {
+          "EN_to_DE": {
+            "fallback_requests": 450081,
+            "total_requests": 2400000,
+            "fallback_rate": 0.18753375,
+            "fallback_per_kind": {
+              "a": 45158,
+              "b": 164506,
+              "c": 165516,
+              "d": 74901
+            },
+            "requested_per_kind": {
+              "a": 600000,
+              "b": 600000,
+              "c": 600000,
+              "d": 600000
+            },
+            "keys_once": 36,
+            "keys_twice": 42
+          },
+          "DE_to_EN": {
+            "fallback_requests": 554396,
+            "total_requests": 2400000,
+            "fallback_rate": 0.23099833333333333,
+            "fallback_per_kind": {
+              "a": 119488,
+              "b": 165362,
+              "c": 164281,
+              "d": 105265
+            },
+            "requested_per_kind": {
+              "a": 600000,
+              "b": 600000,
+              "c": 600000,
+              "d": 600000
+            },
+            "keys_once": 34,
+            "keys_twice": 43
+          },
+          "same_EN": {
+            "fallback_requests": 1034227,
+            "total_requests": 2400000,
+            "fallback_rate": 0.4309279166666667,
+            "fallback_per_kind": {
+              "a": 254602,
+              "b": 240013,
+              "c": 285203,
+              "d": 254409
+            },
+            "requested_per_kind": {
+              "a": 600000,
+              "b": 600000,
+              "c": 600000,
+              "d": 600000
+            },
+            "keys_once": 56,
+            "keys_twice": 32
+          },
+          "same_DE": {
+            "fallback_requests": 1050558,
+            "total_requests": 2400000,
+            "fallback_rate": 0.4377325,
+            "fallback_per_kind": {
+              "a": 247737,
+              "b": 262475,
+              "c": 277321,
+              "d": 263025
+            },
+            "requested_per_kind": {
+              "a": 600000,
+              "b": 600000,
+              "c": 600000,
+              "d": 600000
+            },
+            "keys_once": 50,
+            "keys_twice": 35
+          }
+        },
+        "parity": {
+          "fp32_cosine_min": 0.999,
+          "first_hit": "identical except swaps whose HF score gap is <= 0.002",
+          "hf_score_gap_max": 0.002
+        },
+        "failure_probability": 0.03215,
+        "combined_failure_probability": 0.04905,
+        "independent_check_failure_probability": 0.0288,
+        "independent_check_combined_failure_probability": 0.04455,
+        "report": "bench/text/granite-floors.json",
+        "report_sha256": "d6519696a2a6fb819fe94d15c6ed843084f2ac3a7be71555602709a401d1c125",
+        "comparison": {
+          "model": "google/embeddinggemma-2",
+          "revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+          "settings": "frozen round-4b selection: prompt A (SearchQuery for requests, Document for catalogue entries), coverage x 0.5 for numbers, HF fp32 text-only",
+          "role": "reported only, requested by the owner; no effect on the verdict; a better comparison result cannot replace Granite on this split"
+        }
+      },
+      "text_map_to_catalogue": {
+        "status": "frozen 2026-12-15 by owner approval (joint 5% size-aware floors); heldout4 runs exactly once",
+        "model": "granite-embedding-278m-multilingual",
+        "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+        "pipeline": "granite+numbers",
+        "floors": {
+          "materials.original.EN_to_DE.recall_at_1": 0.8633333333333333,
+          "materials.original.DE_to_EN.recall_at_1": 0.98,
+          "materials.original.same_EN.recall_at_1": 0.98,
+          "materials.original.same_DE.recall_at_1": 0.9533333333333334,
+          "materials.messy.EN_to_DE.recall_at_1": 0.8333333333333334,
+          "materials.messy.DE_to_EN.recall_at_1": 0.95,
+          "materials.messy.same_EN.recall_at_1": 0.9333333333333333,
+          "materials.messy.same_DE.recall_at_1": 0.9166666666666666
+        },
+        "old_per_floor_025_floors": {
+          "materials.original.EN_to_DE.recall_at_1": 0.8833333333333333,
+          "materials.original.DE_to_EN.recall_at_1": 0.9866666666666667,
+          "materials.original.same_EN.recall_at_1": 0.9866666666666667,
+          "materials.original.same_DE.recall_at_1": 0.9633333333333334,
+          "materials.messy.EN_to_DE.recall_at_1": 0.8583333333333333,
+          "materials.messy.DE_to_EN.recall_at_1": 0.9666666666666667,
+          "materials.messy.same_EN.recall_at_1": 0.95,
+          "materials.messy.same_DE.recall_at_1": 0.9333333333333333
+        },
+        "per_floor_failure": {
+          "materials.original.EN_to_DE.recall_at_1": 0.00335,
+          "materials.original.DE_to_EN.recall_at_1": 0.00245,
+          "materials.original.same_EN.recall_at_1": 0.0013,
+          "materials.original.same_DE.recall_at_1": 0.00215,
+          "materials.messy.EN_to_DE.recall_at_1": 0.00335,
+          "materials.messy.DE_to_EN.recall_at_1": 0.00115,
+          "materials.messy.same_EN.recall_at_1": 0.0014,
+          "materials.messy.same_DE.recall_at_1": 0.0028
+        },
+        "derivation": "Common predictive quantile calibrated jointly across all 18 floors to the closest attainable simulated union failure probability <= 5%, using 20000 cluster bootstrap replicates; recall and fixed-count AUC rounded down to their attainable score lattice; vendor variable-denominator AUC uses an observed lower order statistic.",
+        "seed": 20261215,
+        "replicates": 20000,
+        "approximations": {
+          "messy": "Most even multiplicities: n-k keys twice, 2k-n once. Randomly assign exactly 30 slots per kind. Draw within sampled key/kind; if absent, draw only from that key’s other messy requests in the same cohort.",
+          "vendor": "Scale validation source-query clusters by sampling until 60 positive-bearing (duplicate) cluster draws. Keep every selected cluster’s own positive and negative pairs, including negative-only clusters drawn before the 60th duplicate cluster. Pair counts vary; this is not an exact 400-entity/521-row reconstruction.",
+          "gleif": "Uniform LEI-component resampling with replacement until 30 alias positives and 74 negatives are filled. Retain both labels from each shared component draw while their quotas remain open. Only alias-bearing components supply positives; all validation negatives are eligible. Randomly permute and trim a component’s rows of each label at its quota; ignore that label after it is full. This approximates unknown target component incidence.",
+          "joint": "Dense and mapping share key/request draws within each group/cohort. Cohorts, groups and identity tasks are independent. The all-floor joint failure probability is approximate under this assumption."
+        },
+        "attribution": "The orchestrator chose the approximations on 2026-12-15; the owner chose size-aware bounds and the joint 5% failure level.",
+        "calibration": {
+          "target_joint_failure": 0.05,
+          "common_quantile": 0.003700185009250462,
+          "selection": {
+            "q": 0.003700185009250462,
+            "floors": [
+              0.2866666666666667,
+              0.8633333333333333,
+              0.4066666666666667,
+              0.98,
+              0.75,
+              0.98,
+              0.7233333333333334,
+              0.9533333333333334,
+              0.20833333333333334,
+              0.8333333333333334,
+              0.3,
+              0.95,
+              0.6416666666666667,
+              0.9333333333333333,
+              0.575,
+              0.9166666666666666,
+              0.9683374799327414,
+              0.9198198198198199
+            ],
+            "failure_probability": 0.04905,
+            "next_q": 0.0037001850092504623,
+            "next_failure_probability": 0.05035,
+            "next_floors": [
+              0.2866666666666667,
+              0.8633333333333333,
+              0.4066666666666667,
+              0.98,
+              0.75,
+              0.98,
+              0.7233333333333334,
+              0.9533333333333334,
+              0.20833333333333334,
+              0.8333333333333334,
+              0.30833333333333335,
+              0.95,
+              0.6416666666666667,
+              0.9333333333333333,
+              0.575,
+              0.9166666666666666,
+              0.9683721754356708,
+              0.9198198198198199
+            ]
+          },
+          "floor_order": [
+            {
+              "pipeline": "dense",
+              "metric": "materials.original.EN_to_DE.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.original.EN_to_DE.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.original.DE_to_EN.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.original.DE_to_EN.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.original.same_EN.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.original.same_EN.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.original.same_DE.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.original.same_DE.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.messy.EN_to_DE.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.messy.EN_to_DE.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.messy.DE_to_EN.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.messy.DE_to_EN.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.messy.same_EN.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.messy.same_EN.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "materials.messy.same_DE.recall_at_1"
+            },
+            {
+              "pipeline": "granite+numbers",
+              "metric": "materials.messy.same_DE.recall_at_1"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "vendors.all.auc"
+            },
+            {
+              "pipeline": "dense",
+              "metric": "gleif.alias.auc"
+            }
+          ],
+          "method": "Binary search for the largest feasible floating-point q on [0,1]; adjacent next_q has union failure above 5%, proving no closer feasible lattice step.",
+          "independent_check_seed": 20261216,
+          "independent_check_identity_seed": [
+            20261216,
+            1
+          ],
+          "independent_check_replicates": 20000,
+          "check_used_for_selection": false
+        },
+        "messy_fallback": {
+          "EN_to_DE": {
+            "fallback_requests": 450081,
+            "total_requests": 2400000,
+            "fallback_rate": 0.18753375,
+            "fallback_per_kind": {
+              "a": 45158,
+              "b": 164506,
+              "c": 165516,
+              "d": 74901
+            },
+            "requested_per_kind": {
+              "a": 600000,
+              "b": 600000,
+              "c": 600000,
+              "d": 600000
+            },
+            "keys_once": 36,
+            "keys_twice": 42
+          },
+          "DE_to_EN": {
+            "fallback_requests": 554396,
+            "total_requests": 2400000,
+            "fallback_rate": 0.23099833333333333,
+            "fallback_per_kind": {
+              "a": 119488,
+              "b": 165362,
+              "c": 164281,
+              "d": 105265
+            },
+            "requested_per_kind": {
+              "a": 600000,
+              "b": 600000,
+              "c": 600000,
+              "d": 600000
+            },
+            "keys_once": 34,
+            "keys_twice": 43
+          },
+          "same_EN": {
+            "fallback_requests": 1034227,
+            "total_requests": 2400000,
+            "fallback_rate": 0.4309279166666667,
+            "fallback_per_kind": {
+              "a": 254602,
+              "b": 240013,
+              "c": 285203,
+              "d": 254409
+            },
+            "requested_per_kind": {
+              "a": 600000,
+              "b": 600000,
+              "c": 600000,
+              "d": 600000
+            },
+            "keys_once": 56,
+            "keys_twice": 32
+          },
+          "same_DE": {
+            "fallback_requests": 1050558,
+            "total_requests": 2400000,
+            "fallback_rate": 0.4377325,
+            "fallback_per_kind": {
+              "a": 247737,
+              "b": 262475,
+              "c": 277321,
+              "d": 263025
+            },
+            "requested_per_kind": {
+              "a": 600000,
+              "b": 600000,
+              "c": 600000,
+              "d": 600000
+            },
+            "keys_once": 50,
+            "keys_twice": 35
+          }
+        },
+        "parity": {
+          "fp32_cosine_min": 0.999,
+          "first_hit": "identical except swaps whose HF score gap is <= 0.002",
+          "hf_score_gap_max": 0.002
+        },
+        "failure_probability": 0.01785,
+        "combined_failure_probability": 0.04905,
+        "independent_check_failure_probability": 0.01615,
+        "independent_check_combined_failure_probability": 0.04455,
+        "report": "bench/text/granite-floors.json",
+        "report_sha256": "d6519696a2a6fb819fe94d15c6ed843084f2ac3a7be71555602709a401d1c125"
+      }
+    },
+    "dependencies": {
+      "granite_reference.py": "9abc829ce882b6c184b1ba22ceb06d85374534d221ef619dc91e9f1283578f9d",
+      "source.json": "e10c27f6c29a4b95ab9c3767fd82aba07f7ca9f334d9a622d61a213e4e0ee499",
+      "uv.lock": "3f199d66cf187f047ddea3485eee1bab065652d321d23c26210bd526bb0082fa"
+    },
+    "feed_sha256": "efdcbcd2c5eb490e9c993c37a8ebc46bb4164642c7945d559856fc83702e6782"
+  },
+  "unique_text_kind_vectors": 3850,
+  "split": "heldout4",
+  "threads": 8,
+  "sources": {
+    "materials_catalogue.csv": "fb6f40244ef24dcddaab2247d6ae9074443ea2705648aa4c95c46bd486905722",
+    "materials_messy_heldout4.csv": "73c3e169c121accc7129115cbf0cecfc3affc19f0fdaea2e9bb20d94df6f5dd2",
+    "materials_cases_heldout4.csv": "06235a07693cd87b21e2525463be930199a539d28cd14590f905f8e7270455dc",
+    "materials_spec_heldout4_truth.csv": "c58aec2f8e9c64eba2fa0c234d39ee37db16407af059fd45a498544bc0be2a64",
+    "vendors_heldout4.csv": "254e4ce5aadf86348aad23b4ba441ce28f49fe5b191bdcba8270eb91f0577b85",
+    "vendors_heldout4_truth.csv": "dc9115ffee34a86be77c680f13276aa0e487145b764aa0d4f798a821de6528a1",
+    "vendors_heldout4_hard_negatives.csv": "8a2ca629d95e6b14840365a5163464509f153a160edd8b2f825375ba1b804283",
+    "gleif_de_pairs_heldout4.csv": "bec7178223ada85a4c908030298efaa46b56d53cbf2b3f71929da425300d306f"
+  },
+  "comparison": {
+    "model": "google/embeddinggemma-2",
+    "prompt": "A",
+    "number_mode": "coverage",
+    "weight": 0.5,
+    "affects_verdict": false,
+    "metrics": {
+      "dense": {
+        "materials.original.EN_to_DE.recall_at_1": {
+          "value": 0.21666666666666667,
+          "n": 300,
+          "correct": 65,
+          "keys": 100
+        },
+        "materials.original.DE_to_EN.recall_at_1": {
+          "value": 0.12,
+          "n": 300,
+          "correct": 36,
+          "keys": 100
+        },
+        "materials.original.same_EN.recall_at_1": {
+          "value": 0.5933333333333334,
+          "n": 300,
+          "correct": 178,
+          "keys": 200
+        },
+        "materials.original.same_DE.recall_at_1": {
+          "value": 0.58,
+          "n": 300,
+          "correct": 174,
+          "keys": 200
+        },
+        "materials.original.all.recall_at_1": {
+          "value": 0.3775,
+          "n": 1200,
+          "correct": 453,
+          "keys": 300
+        },
+        "materials.messy.EN_to_DE.recall_at_1": {
+          "value": 0.26666666666666666,
+          "n": 120,
+          "correct": 32,
+          "keys": 78
+        },
+        "materials.messy.DE_to_EN.recall_at_1": {
+          "value": 0.10833333333333334,
+          "n": 120,
+          "correct": 13,
+          "keys": 77
+        },
+        "materials.messy.same_EN.recall_at_1": {
+          "value": 0.575,
+          "n": 120,
+          "correct": 69,
+          "keys": 88
+        },
+        "materials.messy.same_DE.recall_at_1": {
+          "value": 0.5666666666666667,
+          "n": 120,
+          "correct": 68,
+          "keys": 85
+        },
+        "materials.messy.all.recall_at_1": {
+          "value": 0.37916666666666665,
+          "n": 480,
+          "correct": 182,
+          "keys": 243
+        },
+        "vendors.all.auc": {
+          "value": 0.9956288854948695,
+          "n": 1348,
+          "keys": 325,
+          "positive": 203,
+          "negative": 1145
+        },
+        "gleif.alias.auc": {
+          "value": 0.8923423423423423,
+          "n": 104,
+          "keys": 59,
+          "positive": 30,
+          "negative": 74
+        },
+        "gleif.rename.auc": {
+          "value": 0.8823710073710074,
+          "n": 118,
+          "keys": 59,
+          "positive": 44,
+          "negative": 74
+        },
+        "gleif.all.auc": {
+          "value": 0.8864134404674945,
+          "n": 148,
+          "keys": 59,
+          "positive": 74,
+          "negative": 74
+        }
+      },
+      "numbers": {
+        "materials.original.EN_to_DE.recall_at_1": {
+          "value": 0.9733333333333334,
+          "n": 300,
+          "correct": 292,
+          "keys": 100
+        },
+        "materials.original.DE_to_EN.recall_at_1": {
+          "value": 0.9333333333333333,
+          "n": 300,
+          "correct": 280,
+          "keys": 100
+        },
+        "materials.original.same_EN.recall_at_1": {
+          "value": 0.99,
+          "n": 300,
+          "correct": 297,
+          "keys": 200
+        },
+        "materials.original.same_DE.recall_at_1": {
+          "value": 0.98,
+          "n": 300,
+          "correct": 294,
+          "keys": 200
+        },
+        "materials.original.all.recall_at_1": {
+          "value": 0.9691666666666666,
+          "n": 1200,
+          "correct": 1163,
+          "keys": 300
+        },
+        "materials.messy.EN_to_DE.recall_at_1": {
+          "value": 0.9666666666666667,
+          "n": 120,
+          "correct": 116,
+          "keys": 78
+        },
+        "materials.messy.DE_to_EN.recall_at_1": {
+          "value": 0.9,
+          "n": 120,
+          "correct": 108,
+          "keys": 77
+        },
+        "materials.messy.same_EN.recall_at_1": {
+          "value": 0.975,
+          "n": 120,
+          "correct": 117,
+          "keys": 88
+        },
+        "materials.messy.same_DE.recall_at_1": {
+          "value": 0.9833333333333333,
+          "n": 120,
+          "correct": 118,
+          "keys": 85
+        },
+        "materials.messy.all.recall_at_1": {
+          "value": 0.95625,
+          "n": 480,
+          "correct": 459,
+          "keys": 243
+        }
+      }
+    }
+  },
+  "not_run": [
+    "Quantized models, rerankers, calibrated rejection thresholds"
+  ]
+}
