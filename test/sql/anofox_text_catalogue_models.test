@@ -1,0 +1,126 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET threads=4;
+
+statement ok
+SET anofox_tab_text_auto_download=false;
+
+# Keep this fixture in sync with tools/text_fixtures/catalogue.sql.
+statement ok
+CREATE TEMP TABLE catalogue_materials(id INTEGER, description VARCHAR);
+
+statement ok
+INSERT INTO catalogue_materials VALUES (10,'Edelstahlschraube M10 DIN 933'),(20,'Induction motor 2.5 kW 400 V 4 poles B3'),(30,'Kreiselpumpe DN25 PN16 Grauguss'),(40,'Brass pipe connector DN50 PN40'),(20,'Induction motor 2.5 kW 400 V 4 poles B3'),(99,NULL);
+
+statement ok
+CREATE TEMP TABLE catalogue_requests(row_id INTEGER, description VARCHAR, source VARCHAR);
+
+statement ok
+INSERT INTO catalogue_requests VALUES (1,'Stainless steel screw M10 DIN933','EN'),(2,'Drehstrommotor 2,50 kW 0,4 kV 4-polig B3','DE'),(3,'Cast iron centrifugal pump NPS 1 16 bar','EN'),(4,NULL,'NULL');
+
+statement ok
+BEGIN;
+
+statement ok
+CREATE TEMP TABLE mapped AS SELECT * FROM text_map_to_catalogue('catalogue_requests','description','catalogue_materials','id','description');
+
+query IIT
+SELECT row_id, match_id, match_score_method FROM mapped ORDER BY row_id;
+----
+1	10	embedding+numbers
+2	20	embedding+numbers
+3	30	embedding+numbers
+4	NULL	NULL
+
+query I
+SELECT count(*) FROM mapped WHERE match_runner_up_id = match_id;
+----
+0
+
+query T
+SELECT bool_and(abs(m.match_score-(array_cosine_similarity(text_embed(m.description,kind:='query'),text_embed(m.match_text,kind:='passage'))+0.5))<0.00001) FROM mapped m WHERE match_id IS NOT NULL;
+----
+true
+
+query IT
+SELECT count(*), bool_and(match_id IS NULL AND (row_id=4 OR (match_score IS NOT NULL AND match_text IS NOT NULL AND match_runner_up_id IS NOT NULL))) FROM text_map_to_catalogue('catalogue_requests','description','catalogue_materials','id','description',min_score:=2);
+----
+4	true
+
+query T
+SELECT bool_and(match_score_method='embedding' AND abs(match_score-array_cosine_similarity(text_embed(description,kind:='query'),text_embed(match_text,kind:='passage')))<0.00001) FROM text_map_to_catalogue('catalogue_requests','description','catalogue_materials','id','description',numbers:=false) WHERE description IS NOT NULL;
+----
+true
+
+statement ok
+CREATE TEMP VIEW single_key_catalogue AS SELECT * FROM catalogue_materials WHERE id=20;
+
+query T
+SELECT bool_and(match_runner_up_id IS NULL) FROM text_map_to_catalogue('catalogue_requests','description','single_key_catalogue','id','description');
+----
+true
+
+# Same vectors: key ordering is numeric, and duplicate aliases cannot become runner-up.
+statement ok
+CREATE TEMP TABLE ties AS SELECT * FROM (VALUES (20,'screw M10'),(3,'screw M10'),(3,'screw M10')) t(id,txt);
+
+query II
+SELECT match_id, match_runner_up_id FROM anofox_tab_text_map_to_catalogue('catalogue_requests','description','ties','id','txt') WHERE row_id=1;
+----
+3	20
+
+# Every execution sees new catalogue data in the caller's transaction.
+statement ok
+PREPARE remap AS SELECT match_id FROM text_map_to_catalogue('catalogue_requests','description','ties','id','txt') WHERE row_id=1;
+
+query I
+EXECUTE remap;
+----
+3
+
+statement ok
+DELETE FROM ties WHERE id=3;
+
+query I
+EXECUTE remap;
+----
+20
+
+statement ok
+ROLLBACK;
+
+# Distinct descriptions of a duplicate key still share one candidate/runner-up slot.
+statement ok
+CREATE TEMP TABLE variant_catalogue AS SELECT * FROM (VALUES (3,'screw M10'),(3,'pipe DN50 PN40'),(20,'screw M10')) t(id,txt);
+
+query IIT
+SELECT match_id, match_runner_up_id, match_text FROM text_map_to_catalogue('catalogue_requests','description','variant_catalogue','id','txt') WHERE row_id=1;
+----
+3	20	screw M10
+
+# A NULL key cannot identify a match; a catalogue containing only NULL text/key is empty.
+statement ok
+CREATE TEMP TABLE null_catalogue(id INTEGER, txt VARCHAR);
+
+statement ok
+INSERT INTO null_catalogue VALUES (NULL,'screw M10'),(10,NULL);
+
+query IT
+SELECT count(*),bool_and(match_id IS NULL AND match_score IS NULL AND match_score_method IS NULL) FROM text_map_to_catalogue('catalogue_requests','description','null_catalogue','id','txt');
+----
+4	true
+
+# Multiple source chunks retain every row and the original nested payload.
+statement ok
+CREATE TEMP TABLE many_requests AS SELECT i, CASE WHEN i%2=0 THEN NULL ELSE 'screw M10' END AS txt, [i] AS payload FROM range(2051) t(i);
+
+query IIT
+SELECT count(*), count(match_id), bool_and(payload=[i]) FROM text_map_to_catalogue('many_requests','txt','variant_catalogue','id','txt');
+----
+2051	1025	true

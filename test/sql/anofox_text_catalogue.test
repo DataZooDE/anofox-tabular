@@ -1,0 +1,129 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET threads=4;
+
+statement ok
+CREATE TEMP TABLE map_input(i INTEGER, description VARCHAR, payload INTEGER[]);
+
+statement ok
+CREATE TEMP TABLE map_catalogue(id DECIMAL(10,2), description VARCHAR);
+
+statement ok
+INSERT INTO map_input VALUES (1,NULL,[1,2]),(2,'steel screw M10',[]);
+
+query ITTTTTTTTT
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description') ORDER BY i;
+----
+1	NULL	[1, 2]	NULL	NULL	NULL	NULL	NULL	NULL	NULL
+2	steel screw M10	[]	NULL	NULL	NULL	NULL	NULL	NULL	NULL
+
+statement error
+SELECT * FROM text_map_to_catalogue('missing_table','description','map_catalogue','id','description');
+----
+text_map_to_catalogue: table
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','missing','map_catalogue','id','description');
+----
+text_map_to_catalogue: column
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','missing_catalogue','id','description');
+----
+text_map_to_catalogue: table
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','missing','description');
+----
+text_map_to_catalogue: column
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','missing');
+----
+text_map_to_catalogue: column
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description',top_k:=5);
+----
+Invalid named parameter
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description',numbers:=NULL);
+----
+text_map_to_catalogue: numbers
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description',min_score:='NaN'::DOUBLE);
+----
+text_map_to_catalogue: min_score
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description',embed_model:='missing-model');
+----
+text_map_to_catalogue:
+
+query T
+SELECT typeof(match_id) FROM anofox_tab_text_map_to_catalogue('map_input','description','map_catalogue','id','description') LIMIT 1;
+----
+DECIMAL(10,2)
+
+# NULL-only requests do not load a model, even with eligible catalogue rows.
+statement ok
+INSERT INTO map_catalogue VALUES (1.25,'motor 2.5 kW');
+
+statement ok
+CREATE TEMP VIEW null_requests AS SELECT * FROM map_input WHERE description IS NULL;
+
+query TTT
+SELECT typeof(match_runner_up_id), match_id, match_score_method FROM text_map_to_catalogue('null_requests','description','map_catalogue','id','description');
+----
+DECIMAL(10,2)	NULL	NULL
+
+statement ok
+CREATE TEMP VIEW collision AS SELECT 1 AS MATCH_ID, NULL::VARCHAR AS txt;
+
+statement error
+SELECT * FROM text_map_to_catalogue('collision','txt','map_catalogue','id','description');
+----
+text_map_to_catalogue: input column
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','i','map_catalogue','id','description');
+----
+text_map_to_catalogue: text columns must have type VARCHAR
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','id');
+----
+text_map_to_catalogue: text columns must have type VARCHAR
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description',top_k:=NULL);
+----
+Invalid named parameter
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description',rerank:=true);
+----
+Invalid named parameter
+
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description',match_model:='names');
+----
+Invalid named parameter
+
+# Identifier quoting and generated-name collisions, without inference.
+statement ok
+CREATE TEMP TABLE "quoted.input" ("weird'column" VARCHAR, items INTEGER, __anofox_catalogue INTEGER);
+
+statement ok
+INSERT INTO "quoted.input" VALUES (NULL,7,8);
+
+query TII
+SELECT "weird'column",items,__anofox_catalogue FROM text_map_to_catalogue('"quoted.input"','weird''column','map_catalogue','id','description',embed_model:=NULL,min_score:=NULL);
+----
+NULL	7	8
