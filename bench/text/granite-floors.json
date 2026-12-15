@@ -1,0 +1,703 @@
+{
+  "status": "proposed; frozen by commit before heldout4",
+  "seed": 20261215,
+  "identity_seed": [
+    20261215,
+    1
+  ],
+  "replicates": 20000,
+  "design_documentation_commit": "13cefe5",
+  "numpy_version": "2.5.5",
+  "sources_sha256": {
+    "../anofox-tabular-text-spike/spike/text/round4/r4b/dev-confirm.json": "674b4b34523b1ab91e6580097b54fbb90b98ad044c54b4e9319ec8e641607809",
+    "../anofox-tabular-text-f/bench/text/catalogue-granite-parity.json": "c0e425dbd408d7b2285db67a17cb49e98f8f3204ba0978b0fe8f79417b9c5c85",
+    "../anofox-tabular-text-spike/spike/text/round4/r4b/embed/granite/dev-confirm/scores.npy": "6065f098dd3ab08f690fdd343a57f50e1a709b80cefc6e713158e92dc3d2e6a8",
+    "../anofox-tabular-text-spike/spike/text/round4/r4b/embed/granite/dev-confirm/complete.json": "cfd157240a9320995480a6661ec5e4509de5266a564fb28bed26358d9ae02c6e",
+    "../anofox-tabular-text-spike/spike/text/round3/inputs.json": "303e80fe71f0e2bda34003c1935f6fe153fc1a5e85a58330346d8086a5922805",
+    "../anofox-tabular-text-spike/spike/text/round4/r4b/identity/granite/scores.json": "9826e061476ae271ee9ecc835ca834473f3b60292d9c6c5d0197726fd405f8c8",
+    "../anofox-tabular-text-spike/spike/text/round3/validation/vendors_truth.csv": "bafba10180d7e6d1f8bcb1b4c86b963d2c4a59e2c78077b3a9129619f85150e7",
+    "/home/jr/Projects/datazoo/anofox-tabular-text-a/tools/export_text/granite/floors.py": "891d5b3fc465dc5fccb720e7104376db1a83269062ee1c91389aec9cfe741ee8"
+  },
+  "approximations": {
+    "messy": "Most even multiplicities: n-k keys twice, 2k-n once. Randomly assign exactly 30 slots per kind. Draw within sampled key/kind; if absent, draw only from that key\u2019s other messy requests in the same cohort.",
+    "vendor": "Scale validation source-query clusters by sampling until 60 positive-bearing (duplicate) cluster draws. Keep every selected cluster\u2019s own positive and negative pairs, including negative-only clusters drawn before the 60th duplicate cluster. Pair counts vary; this is not an exact 400-entity/521-row reconstruction.",
+    "gleif": "Uniform LEI-component resampling with replacement until 30 alias positives and 74 negatives are filled. Retain both labels from each shared component draw while their quotas remain open. Only alias-bearing components supply positives; all validation negatives are eligible. Randomly permute and trim a component\u2019s rows of each label at its quota; ignore that label after it is full. This approximates unknown target component incidence.",
+    "joint": "Dense and mapping share key/request draws within each group/cohort. Cohorts, groups and identity tasks are independent. The all-floor joint failure probability is approximate under this assumption."
+  },
+  "attribution": "The orchestrator chose the approximations on 2026-12-15; the owner chose size-aware bounds and the joint 5% failure level.",
+  "rows": [
+    {
+      "pipeline": "dense",
+      "group": "original",
+      "cohort": "EN_to_DE",
+      "metric": "materials.original.EN_to_DE.recall_at_1",
+      "development_estimate": 0.4083333333333333,
+      "development_n": 240,
+      "development_keys": 40,
+      "target_n": 300,
+      "target_keys": 100,
+      "floor": 0.2866666666666667,
+      "gated": true,
+      "fail_probability": 0.00345,
+      "old_per_floor_025_floor": 0.31666666666666665,
+      "old_per_floor_025_failure": 0.0227,
+      "check_failure_probability": 0.0037
+    },
+    {
+      "pipeline": "granite+numbers",
+      "group": "original",
+      "cohort": "EN_to_DE",
+      "metric": "materials.original.EN_to_DE.recall_at_1",
+      "development_estimate": 0.9333333333333333,
+      "development_n": 240,
+      "development_keys": 40,
+      "target_n": 300,
+      "target_keys": 100,
+      "floor": 0.8633333333333333,
+      "gated": true,
+      "fail_probability": 0.00335,
+      "old_per_floor_025_floor": 0.8833333333333333,
+      "old_per_floor_025_failure": 0.02035,
+      "check_failure_probability": 0.0032
+    },
+    {
+      "pipeline": "dense",
+      "group": "original",
+      "cohort": "DE_to_EN",
+      "metric": "materials.original.DE_to_EN.recall_at_1",
+      "development_estimate": 0.5375,
+      "development_n": 240,
+      "development_keys": 40,
+      "target_n": 300,
+      "target_keys": 100,
+      "floor": 0.4066666666666667,
+      "gated": true,
+      "fail_probability": 0.00345,
+      "old_per_floor_025_floor": 0.44,
+      "old_per_floor_025_failure": 0.02135,
+      "check_failure_probability": 0.00365
+    },
+    {
+      "pipeline": "granite+numbers",
+      "group": "original",
+      "cohort": "DE_to_EN",
+      "metric": "materials.original.DE_to_EN.recall_at_1",
+      "development_estimate": 0.9958333333333333,
+      "development_n": 240,
+      "development_keys": 40,
+      "target_n": 300,
+      "target_keys": 100,
+      "floor": 0.98,
+      "gated": true,
+      "fail_probability": 0.00245,
+      "old_per_floor_025_floor": 0.9866666666666667,
+      "old_per_floor_025_failure": 0.0241,
+      "check_failure_probability": 0.002
+    },
+    {
+      "pipeline": "dense",
+      "group": "original",
+      "cohort": "same_EN",
+      "metric": "materials.original.same_EN.recall_at_1",
+      "development_estimate": 0.8291666666666667,
+      "development_n": 240,
+      "development_keys": 80,
+      "target_n": 300,
+      "target_keys": 200,
+      "floor": 0.75,
+      "gated": true,
+      "fail_probability": 0.0033,
+      "old_per_floor_025_floor": 0.7733333333333333,
+      "old_per_floor_025_failure": 0.0228,
+      "check_failure_probability": 0.00245
+    },
+    {
+      "pipeline": "granite+numbers",
+      "group": "original",
+      "cohort": "same_EN",
+      "metric": "materials.original.same_EN.recall_at_1",
+      "development_estimate": 0.9958333333333333,
+      "development_n": 240,
+      "development_keys": 80,
+      "target_n": 300,
+      "target_keys": 200,
+      "floor": 0.98,
+      "gated": true,
+      "fail_probability": 0.0013,
+      "old_per_floor_025_floor": 0.9866666666666667,
+      "old_per_floor_025_failure": 0.01875,
+      "check_failure_probability": 0.00115
+    },
+    {
+      "pipeline": "dense",
+      "group": "original",
+      "cohort": "same_DE",
+      "metric": "materials.original.same_DE.recall_at_1",
+      "development_estimate": 0.8041666666666667,
+      "development_n": 240,
+      "development_keys": 80,
+      "target_n": 300,
+      "target_keys": 200,
+      "floor": 0.7233333333333334,
+      "gated": true,
+      "fail_probability": 0.00325,
+      "old_per_floor_025_floor": 0.7466666666666667,
+      "old_per_floor_025_failure": 0.0223,
+      "check_failure_probability": 0.0032
+    },
+    {
+      "pipeline": "granite+numbers",
+      "group": "original",
+      "cohort": "same_DE",
+      "metric": "materials.original.same_DE.recall_at_1",
+      "development_estimate": 0.9833333333333333,
+      "development_n": 240,
+      "development_keys": 80,
+      "target_n": 300,
+      "target_keys": 200,
+      "floor": 0.9533333333333334,
+      "gated": true,
+      "fail_probability": 0.00215,
+      "old_per_floor_025_floor": 0.9633333333333334,
+      "old_per_floor_025_failure": 0.01605,
+      "check_failure_probability": 0.0015
+    },
+    {
+      "pipeline": "dense",
+      "group": "messy",
+      "cohort": "EN_to_DE",
+      "metric": "materials.messy.EN_to_DE.recall_at_1",
+      "development_estimate": 0.3375,
+      "development_n": 240,
+      "development_keys": 40,
+      "target_n": 120,
+      "target_keys": 78,
+      "floor": 0.20833333333333334,
+      "gated": true,
+      "fail_probability": 0.0024,
+      "old_per_floor_025_floor": 0.24166666666666667,
+      "old_per_floor_025_failure": 0.0171,
+      "check_failure_probability": 0.0025
+    },
+    {
+      "pipeline": "granite+numbers",
+      "group": "messy",
+      "cohort": "EN_to_DE",
+      "metric": "materials.messy.EN_to_DE.recall_at_1",
+      "development_estimate": 0.925,
+      "development_n": 240,
+      "development_keys": 40,
+      "target_n": 120,
+      "target_keys": 78,
+      "floor": 0.8333333333333334,
+      "gated": true,
+      "fail_probability": 0.00335,
+      "old_per_floor_025_floor": 0.8583333333333333,
+      "old_per_floor_025_failure": 0.01895,
+      "check_failure_probability": 0.0027
+    },
+    {
+      "pipeline": "dense",
+      "group": "messy",
+      "cohort": "DE_to_EN",
+      "metric": "materials.messy.DE_to_EN.recall_at_1",
+      "development_estimate": 0.44583333333333336,
+      "development_n": 240,
+      "development_keys": 40,
+      "target_n": 120,
+      "target_keys": 77,
+      "floor": 0.3,
+      "gated": true,
+      "fail_probability": 0.0023,
+      "old_per_floor_025_floor": 0.3416666666666667,
+      "old_per_floor_025_failure": 0.01935,
+      "check_failure_probability": 0.00185
+    },
+    {
+      "pipeline": "granite+numbers",
+      "group": "messy",
+      "cohort": "DE_to_EN",
+      "metric": "materials.messy.DE_to_EN.recall_at_1",
+      "development_estimate": 0.9875,
+      "development_n": 240,
+      "development_keys": 40,
+      "target_n": 120,
+      "target_keys": 77,
+      "floor": 0.95,
+      "gated": true,
+      "fail_probability": 0.00115,
+      "old_per_floor_025_floor": 0.9666666666666667,
+      "old_per_floor_025_failure": 0.0198,
+      "check_failure_probability": 0.0014
+    },
+    {
+      "pipeline": "dense",
+      "group": "messy",
+      "cohort": "same_EN",
+      "metric": "materials.messy.same_EN.recall_at_1",
+      "development_estimate": 0.7708333333333334,
+      "development_n": 240,
+      "development_keys": 80,
+      "target_n": 120,
+      "target_keys": 88,
+      "floor": 0.6416666666666667,
+      "gated": true,
+      "fail_probability": 0.00365,
+      "old_per_floor_025_floor": 0.675,
+      "old_per_floor_025_failure": 0.0218,
+      "check_failure_probability": 0.00295
+    },
+    {
+      "pipeline": "granite+numbers",
+      "group": "messy",
+      "cohort": "same_EN",
+      "metric": "materials.messy.same_EN.recall_at_1",
+      "development_estimate": 0.9833333333333333,
+      "development_n": 240,
+      "development_keys": 80,
+      "target_n": 120,
+      "target_keys": 88,
+      "floor": 0.9333333333333333,
+      "gated": true,
+      "fail_probability": 0.0014,
+      "old_per_floor_025_floor": 0.95,
+      "old_per_floor_025_failure": 0.0132,
+      "check_failure_probability": 0.00185
+    },
+    {
+      "pipeline": "dense",
+      "group": "messy",
+      "cohort": "same_DE",
+      "metric": "materials.messy.same_DE.recall_at_1",
+      "development_estimate": 0.7041666666666667,
+      "development_n": 240,
+      "development_keys": 80,
+      "target_n": 120,
+      "target_keys": 85,
+      "floor": 0.575,
+      "gated": true,
+      "fail_probability": 0.00365,
+      "old_per_floor_025_floor": 0.6083333333333333,
+      "old_per_floor_025_failure": 0.02135,
+      "check_failure_probability": 0.00315
+    },
+    {
+      "pipeline": "granite+numbers",
+      "group": "messy",
+      "cohort": "same_DE",
+      "metric": "materials.messy.same_DE.recall_at_1",
+      "development_estimate": 0.9708333333333333,
+      "development_n": 240,
+      "development_keys": 80,
+      "target_n": 120,
+      "target_keys": 85,
+      "floor": 0.9166666666666666,
+      "gated": true,
+      "fail_probability": 0.0028,
+      "old_per_floor_025_floor": 0.9333333333333333,
+      "old_per_floor_025_failure": 0.01445,
+      "check_failure_probability": 0.00245
+    },
+    {
+      "task": "vendors",
+      "cohort": "all",
+      "development_estimate": 0.9851251723963637,
+      "development_positive": 159,
+      "development_negative": 871,
+      "development_clusters": 248,
+      "gated": true,
+      "cluster_policy": "source-query entity conditional on fixed candidate pool",
+      "pipeline": "dense",
+      "group": "vendors",
+      "metric": "vendors.all.auc",
+      "target_design": "400 entities / 60 duplicate groups / 521 rows; pair n varies",
+      "floor": 0.9683374799327414,
+      "fail_probability": 0.00365,
+      "old_per_floor_025_floor": 0.973552289314847,
+      "old_per_floor_025_failure": 0.02495,
+      "check_failure_probability": 0.00355
+    },
+    {
+      "task": "gleif",
+      "cohort": "alias",
+      "development_estimate": 0.9670454545454545,
+      "development_positive": 10,
+      "development_negative": 88,
+      "development_clusters": 54,
+      "gated": true,
+      "cluster_policy": "connected LEI component",
+      "pipeline": "dense",
+      "group": "gleif",
+      "metric": "gleif.alias.auc",
+      "target_design": "30 positive + 74 negative / components approximated",
+      "floor": 0.9198198198198199,
+      "fail_probability": 0.0035,
+      "old_per_floor_025_floor": 0.9364864864864865,
+      "old_per_floor_025_failure": 0.02465,
+      "check_failure_probability": 0.00225
+    },
+    {
+      "task": "gleif",
+      "cohort": "rename",
+      "development_estimate": 0.8125,
+      "development_positive": 78,
+      "development_negative": 88,
+      "development_clusters": 54,
+      "gated": false,
+      "cluster_policy": "connected LEI component",
+      "pipeline": "dense",
+      "group": "gleif",
+      "metric": "gleif.rename.auc",
+      "target_design": "44 positive + 74 negative / components unknown",
+      "floor": null,
+      "fail_probability": null
+    },
+    {
+      "task": "gleif",
+      "cohort": "all",
+      "development_estimate": 0.8300619834710744,
+      "development_positive": 88,
+      "development_negative": 88,
+      "development_clusters": 54,
+      "gated": false,
+      "cluster_policy": "connected LEI component",
+      "pipeline": "dense",
+      "group": "gleif",
+      "metric": "gleif.all.auc",
+      "target_design": "74 positive + 74 negative / components unknown",
+      "floor": null,
+      "fail_probability": null
+    }
+  ],
+  "messy_fallback": {
+    "EN_to_DE": {
+      "fallback_requests": 450081,
+      "total_requests": 2400000,
+      "fallback_rate": 0.18753375,
+      "fallback_per_kind": {
+        "a": 45158,
+        "b": 164506,
+        "c": 165516,
+        "d": 74901
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 36,
+      "keys_twice": 42
+    },
+    "DE_to_EN": {
+      "fallback_requests": 554396,
+      "total_requests": 2400000,
+      "fallback_rate": 0.23099833333333333,
+      "fallback_per_kind": {
+        "a": 119488,
+        "b": 165362,
+        "c": 164281,
+        "d": 105265
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 34,
+      "keys_twice": 43
+    },
+    "same_EN": {
+      "fallback_requests": 1034227,
+      "total_requests": 2400000,
+      "fallback_rate": 0.4309279166666667,
+      "fallback_per_kind": {
+        "a": 254602,
+        "b": 240013,
+        "c": 285203,
+        "d": 254409
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 56,
+      "keys_twice": 32
+    },
+    "same_DE": {
+      "fallback_requests": 1050558,
+      "total_requests": 2400000,
+      "fallback_rate": 0.4377325,
+      "fallback_per_kind": {
+        "a": 247737,
+        "b": 262475,
+        "c": 277321,
+        "d": 263025
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 50,
+      "keys_twice": 35
+    }
+  },
+  "vendor_scaling": {
+    "positive_min": 134,
+    "positive_max": 265,
+    "negative_min": 735,
+    "negative_max": 1512,
+    "positive_mean": 198.7476,
+    "negative_mean": 1088.11665,
+    "source_clusters": 248,
+    "source_duplicate_clusters": 48,
+    "target_duplicate_draws": 60,
+    "quantile_method": "lower observed order statistic; round down on its own 1/(2 P N) lattice",
+    "old_per_floor_025_floor": 0.973552289314847,
+    "old_per_floor_025_floor_positive": 197,
+    "old_per_floor_025_floor_negative": 804,
+    "floor_at_q": 0.9683374799327414,
+    "selected_floor_lattice_denominator": 525732
+  },
+  "joint_failure": {
+    "text_embed_granite": 0.03215,
+    "text_map_to_catalogue": 0.01785,
+    "all_gated": 0.04905
+  },
+  "old_per_floor_025_joint_failure": {
+    "text_embed_granite": 0.1983,
+    "text_map_to_catalogue": 0.1357,
+    "all_gated": 0.30375
+  },
+  "calibration": {
+    "target_joint_failure": 0.05,
+    "common_quantile": 0.003700185009250462,
+    "selection": {
+      "q": 0.003700185009250462,
+      "floors": [
+        0.2866666666666667,
+        0.8633333333333333,
+        0.4066666666666667,
+        0.98,
+        0.75,
+        0.98,
+        0.7233333333333334,
+        0.9533333333333334,
+        0.20833333333333334,
+        0.8333333333333334,
+        0.3,
+        0.95,
+        0.6416666666666667,
+        0.9333333333333333,
+        0.575,
+        0.9166666666666666,
+        0.9683374799327414,
+        0.9198198198198199
+      ],
+      "failure_probability": 0.04905,
+      "next_q": 0.0037001850092504623,
+      "next_failure_probability": 0.05035,
+      "next_floors": [
+        0.2866666666666667,
+        0.8633333333333333,
+        0.4066666666666667,
+        0.98,
+        0.75,
+        0.98,
+        0.7233333333333334,
+        0.9533333333333334,
+        0.20833333333333334,
+        0.8333333333333334,
+        0.30833333333333335,
+        0.95,
+        0.6416666666666667,
+        0.9333333333333333,
+        0.575,
+        0.9166666666666666,
+        0.9683721754356708,
+        0.9198198198198199
+      ]
+    },
+    "floor_order": [
+      {
+        "pipeline": "dense",
+        "metric": "materials.original.EN_to_DE.recall_at_1"
+      },
+      {
+        "pipeline": "granite+numbers",
+        "metric": "materials.original.EN_to_DE.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.original.DE_to_EN.recall_at_1"
+      },
+      {
+        "pipeline": "granite+numbers",
+        "metric": "materials.original.DE_to_EN.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.original.same_EN.recall_at_1"
+      },
+      {
+        "pipeline": "granite+numbers",
+        "metric": "materials.original.same_EN.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.original.same_DE.recall_at_1"
+      },
+      {
+        "pipeline": "granite+numbers",
+        "metric": "materials.original.same_DE.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.messy.EN_to_DE.recall_at_1"
+      },
+      {
+        "pipeline": "granite+numbers",
+        "metric": "materials.messy.EN_to_DE.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.messy.DE_to_EN.recall_at_1"
+      },
+      {
+        "pipeline": "granite+numbers",
+        "metric": "materials.messy.DE_to_EN.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.messy.same_EN.recall_at_1"
+      },
+      {
+        "pipeline": "granite+numbers",
+        "metric": "materials.messy.same_EN.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "materials.messy.same_DE.recall_at_1"
+      },
+      {
+        "pipeline": "granite+numbers",
+        "metric": "materials.messy.same_DE.recall_at_1"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "vendors.all.auc"
+      },
+      {
+        "pipeline": "dense",
+        "metric": "gleif.alias.auc"
+      }
+    ],
+    "method": "Binary search for the largest feasible floating-point q on [0,1]; adjacent next_q has union failure above 5%, proving no closer feasible lattice step.",
+    "independent_check_seed": 20261216,
+    "independent_check_identity_seed": [
+      20261216,
+      1
+    ],
+    "independent_check_replicates": 20000,
+    "check_used_for_selection": false
+  },
+  "independent_check_joint_failure": {
+    "text_embed_granite": 0.0288,
+    "text_map_to_catalogue": 0.01615,
+    "all_gated": 0.04455
+  },
+  "independent_check_messy_fallback": {
+    "EN_to_DE": {
+      "fallback_requests": 450485,
+      "total_requests": 2400000,
+      "fallback_rate": 0.18770208333333332,
+      "fallback_per_kind": {
+        "a": 44820,
+        "b": 165227,
+        "c": 165518,
+        "d": 74920
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 36,
+      "keys_twice": 42
+    },
+    "DE_to_EN": {
+      "fallback_requests": 555036,
+      "total_requests": 2400000,
+      "fallback_rate": 0.231265,
+      "fallback_per_kind": {
+        "a": 120540,
+        "b": 165082,
+        "c": 164735,
+        "d": 104679
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 34,
+      "keys_twice": 43
+    },
+    "same_EN": {
+      "fallback_requests": 1035049,
+      "total_requests": 2400000,
+      "fallback_rate": 0.43127041666666666,
+      "fallback_per_kind": {
+        "a": 255007,
+        "b": 240621,
+        "c": 284056,
+        "d": 255365
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 56,
+      "keys_twice": 32
+    },
+    "same_DE": {
+      "fallback_requests": 1050590,
+      "total_requests": 2400000,
+      "fallback_rate": 0.43774583333333333,
+      "fallback_per_kind": {
+        "a": 247557,
+        "b": 262577,
+        "c": 277408,
+        "d": 263048
+      },
+      "requested_per_kind": {
+        "a": 600000,
+        "b": 600000,
+        "c": 600000,
+        "d": 600000
+      },
+      "keys_once": 50,
+      "keys_twice": 35
+    }
+  },
+  "independent_check_vendor_scaling": {
+    "positive_min": 136,
+    "positive_max": 275,
+    "negative_min": 719,
+    "negative_max": 1534,
+    "positive_mean": 198.6854,
+    "negative_mean": 1088.527,
+    "source_clusters": 248,
+    "source_duplicate_clusters": 48,
+    "target_duplicate_draws": 60
+  }
+}
