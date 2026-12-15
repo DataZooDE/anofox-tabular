@@ -54,3 +54,8 @@ it remains unregistered. No broader quantization is performed.
 [Validation results](../../../bench/text/granite-validation-results.md) are not
 release acceptance. No Granite floors are proposed here and gates.json is untouched.
 No held-out fixture is authorized by this workflow. No throughput claims.
+
+The owner-frozen single-use exam has a separate [runner and recovery protocol](EXAM.md).
+Its development mode exercises v2-confirm materials and round-3 validation pairs.
+The reserved split requires explicit `--split heldout4 --go`; writing or testing
+this program does not authorize that invocation.

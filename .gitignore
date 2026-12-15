@@ -27,3 +27,7 @@ plugins/anofox-tabular/evals/results/
 
 # Downloaded tokenizer assets and locally generated parity goldens
 test/data/tokenizer_unigram/
+
+# Single-use text exam local state (retain locally; never commit vectors)
+bench/text/granite-*.cache/
+bench/text/granite-*.exclusive
