@@ -119,7 +119,7 @@ SELECT text_embed(NULL, unknown := x) FROM (VALUES (true)) t(x);
 unknown
 
 statement error
-SELECT text_embed(NULL, model := 'gte-multilingual-base', model := 'multilingual-e5-small');
+SELECT text_embed(NULL, model := 'granite-embedding-278m-multilingual', model := 'multilingual-e5-small');
 ----
 model
 

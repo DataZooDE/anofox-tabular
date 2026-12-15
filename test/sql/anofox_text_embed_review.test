@@ -21,7 +21,7 @@ text_embed: kind cannot be NULL
 statement error
 SELECT text_embed(NULL, model := 'unknown');
 ----
-Available models: gte-multilingual-base, multilingual-e5-small
+Available models: granite-embedding-278m-multilingual, multilingual-e5-small
 
 statement error
 SELECT text_embed(NULL, truncate := NULL);

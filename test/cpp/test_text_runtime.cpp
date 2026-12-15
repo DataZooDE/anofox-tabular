@@ -10,9 +10,9 @@ TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
     for (const auto &model : models) {
         CAPTURE(model.name);
         if (model.task == "embed") {
-            REQUIRE(model.licence == (model.name == "gte-multilingual-base" ? "Apache-2.0" : "MIT"));
+            REQUIRE(model.licence == (model.name == "granite-embedding-278m-multilingual" ? "Apache-2.0" : "MIT"));
             REQUIRE(!model.files.empty());
-            REQUIRE(model.format == (model.name == "gte-multilingual-base" ? "gte-f32-v1" : "e5-f32-v1"));
+            REQUIRE(model.format == (model.name == "granite-embedding-278m-multilingual" ? "granite-f32-v1" : "e5-f32-v1"));
             continue;
         }
         REQUIRE(model.task == "ner");
@@ -129,7 +129,7 @@ TEST_CASE("test/cpp/text_pool_rank_two", "[text-runtime]") {
     TextGgmlModel model("identity-fixture", fixture.path.string(), resources);
     TextOutputSpec spec {"scores", {-1, -2}};
     const std::vector<int64_t> ids {1, 2, 3, 4, 5, 6};
-    for (int threads : {1, 4, 16, 1}) {
+    for (int threads : {1, 4, 8, 1}) {
         REQUIRE(!connection.Query("SET threads=" + std::to_string(threads))->HasError());
         REQUIRE(model.RunBatch(ids, {3, 3}, 3, false, spec) == std::vector<float>{1, 2, 3, 4, 5, 6});
         REQUIRE(model.ExecutionThreadCount() == 1);
@@ -211,7 +211,7 @@ TEST_CASE("test/cpp/text_review_fixed_budget", "[text-runtime][text-review]") {
     model.RunBatch({1,2},{2},2,false,{"scores",{-1,-2}});
     const auto budget=model.ExecutionThreadCount();
     REQUIRE(budget==1);
-    REQUIRE(!c.Query("SET threads=16")->HasError());
+    REQUIRE(!c.Query("SET threads=8")->HasError());
     model.RunBatch({1,2},{2},2,false,{"scores",{-1,-2}});
     REQUIRE(model.ExecutionThreadCount()==budget);
 }

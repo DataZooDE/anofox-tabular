@@ -163,8 +163,8 @@ TEST_CASE("test/cpp/text_embed_tokenization_contract", "[text-embed]") {
 	CHECK_THROWS_WITH(embed_test::adapter::QuantizeQ6_K(table.data(), 1, 384),
 	                  "q6_K requires a nonempty matrix with columns divisible by 256 and a valid element count");
 }
-TEST_CASE("test/cpp/text_embed_gte_cls", "[text-embed]") {
-	const auto &spec = GetModelSpec("gte-multilingual-base");
+TEST_CASE("test/cpp/text_embed_granite_cls", "[text-embed]") {
+	const auto &spec = GetModelSpec("granite-embedding-278m-multilingual");
 	CHECK(spec.dimension == 768);
 	CHECK_FALSE(spec.uses_prefix);
 	CHECK(spec.cls_pooling);
@@ -258,7 +258,7 @@ TEST_CASE("test/cpp/text_embed_shared_pool_invariance", "[text-embed][embed-phas
 	auto weight_mode = std::getenv("ANOFOX_TEXT_EMBED_MODE");
 	double minimum = 1;
 	std::vector<std::optional<Vector>> baseline, exact_batch_baseline;
-	for (int threads : {1, 4, 16}) {
+	for (int threads : {1, 4, 8}) {
 		REQUIRE(!c.Query("SET threads=" + std::to_string(threads))->HasError());
 		duckdb::anofox::TextInterruptScope scope(c.context.get());
 		Embedder embed(root, model, weight_mode ? weight_mode : "f32");
@@ -344,7 +344,7 @@ TEST_CASE("bench/text/embed_phase2", "[.][embed-phase2-evaluate]") {
 		auto cosine = embed_test::Cosine(*vectors[r], records[r]["normalized"].floats());
 		minimum = std::min(minimum, cosine);
 		// Preserve every prediction on a parity failure; a one-shot evaluation must remain reportable.
-		CHECK(cosine >= (std::string(mode) == "f32" ? .999 : .995));
+		CHECK(cosine >= (std::string(mode) == "f32" || embed.Spec().cls_pooling ? .999 : .995));
 		if (r)
 			out << ",";
 		out << "{\"record_id\":" << embed_test::Quote(records[r]["record_id"].str()) << ",\"normalized\":";

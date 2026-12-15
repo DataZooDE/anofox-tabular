@@ -1,0 +1,46 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query T
+SELECT current_setting('anofox_tab_text_embed_model')
+----
+granite-embedding-278m-multilingual
+
+query TT
+SELECT typeof(text_embed(NULL)), typeof(text_embed(NULL, model := 'multilingual-e5-small'))
+----
+FLOAT[768]	FLOAT[384]
+
+query T
+SELECT model FROM text_model_status() WHERE task = 'embed' ORDER BY model
+----
+granite-embedding-278m-multilingual
+multilingual-e5-small
+
+statement error
+SELECT text_embed(NULL, kind := 'invalid', model := 'granite-embedding-278m-multilingual')
+----
+text_embed: kind must be 'query' or 'passage'
+
+statement ok
+SET enable_external_access=false
+
+statement error
+SELECT text_embed('missing Granite mirror')
+----
+Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('granite-embedding-278m-multilingual')
+
+statement ok
+SET anofox_tab_text_auto_download=false
+
+statement error
+SELECT text_embed('missing Granite with auto off')
+----
+text_download_model('granite-embedding-278m-multilingual')
+
+statement error
+SELECT * FROM text_download_model('granite-embedding-278m-multilingual')
+----
+Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('granite-embedding-278m-multilingual')

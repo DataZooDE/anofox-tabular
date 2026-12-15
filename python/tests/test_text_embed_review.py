@@ -7,7 +7,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-@pytest.mark.parametrize('name,format_name', [('gte-multilingual-base', 'gte-f32-v1'),
+@pytest.mark.parametrize('name,format_name', [('granite-embedding-278m-multilingual', 'granite-f32-v1'),
                                             ('multilingual-e5-small', 'e5-f32-v1')])
 def test_process_cache_loads_once_across_expressions_and_statements(name, format_name):
     model = Path.home()/f'.duckdb/extensions/anofox/text/{name}/{format_name}/f32.safetensors'
@@ -30,7 +30,7 @@ def test_process_cache_loads_once_across_expressions_and_statements(name, format
     assert run.stderr.count('unigram_tokenizer: loaded') == 1,run.stderr
 
 
-@pytest.mark.parametrize('name,format_name', [('gte-multilingual-base', 'gte-f32-v1'),
+@pytest.mark.parametrize('name,format_name', [('granite-embedding-278m-multilingual', 'granite-f32-v1'),
                                             ('multilingual-e5-small', 'e5-f32-v1')])
 def test_truncation_is_logged_once_per_chunk(name, format_name):
     model = Path.home()/f'.duckdb/extensions/anofox/text/{name}/{format_name}/f32.safetensors'
