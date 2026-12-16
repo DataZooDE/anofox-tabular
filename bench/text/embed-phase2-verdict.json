@@ -1,0 +1,20 @@
+{
+  "small": {
+    "q8_minimum_cosine_vs_fp32": 0.9999971356471113,
+    "shipping": "fp32 registered; q8 validation candidate only",
+    "validation": {
+      "f32": {
+        "failed": [],
+        "passed": true
+      },
+      "q8": {
+        "failed": [],
+        "passed": true
+      },
+      "st": {
+        "failed": [],
+        "passed": true
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "base_head": "ca88ab8ffd0c4062f77decf74b86067810ea8850",
+  "adapter_revision": "8c4be3ff6a44b7d0d0a39637963bb059fcd03e3f",
+  "adapter_changes": false,
+  "source_sha256": {
+    "src/anofox_text_embed.cpp": "d34c0c26b66d45095f249b001addf31fe2822b08f294de8265602216a99776e7",
+    "src/anofox_text_embed_sql.cpp": "6eb579f82150ff5125924a3580f6c237f85327ba26508eebfe196df59c0ca619",
+    "src/include/anofox_text_embed.hpp": "9c68699fcf26b3ebcc7590299a11950e78249a360ad53ca1d8bd86978d3cccc4",
+    "src/anofox_text_embed_registry.inc": "6f1703c230ace77e2d62f160592a778de8d41562afed376c1132fef3f08c6f79",
+    "tools/export_text/gte/source.json": "4b2b9ab4982d168a309fe132720d7d584b64a63fa2f6c8f79a9f21dcc4322b46",
+    "tools/export_text/gte/export.py": "27a98686762c5749c7652a1581f811b7c15d1a14b09d444383883e9583684ac3",
+    "tools/export_text/gte/gte_reference.py": "27ecd1812353c837106abf07b99a079c6fc179b62f893734a5c4ceefe13d363f",
+    "tools/export_text/gte/validation_report.py": "24264eb6570cb9179ff3d9aa650bb4cf1d43ef9cd508d925a7cda0318e739a8b",
+    "tools/export_text/gte/uv.lock": "8632f7eaa47751bfbfa12140c67e6280b67b8f2de3073d6e4289ad9f1db43444"
+  },
+  "golden_records": 38,
+  "golden_token_lengths": [
+    2,
+    7,
+    10,
+    14,
+    16,
+    17,
+    32,
+    33,
+    64,
+    65,
+    128,
+    129,
+    256,
+    257,
+    512
+  ],
+  "parity": {
+    "f32": 0.999999999996,
+    "q8": 0.999990583412,
+    "q8_broad": 0.998996682654
+  },
+  "invariance": {
+    "assertions": 240,
+    "requested_threads": [
+      1,
+      4,
+      16
+    ],
+    "row_order": "exact",
+    "thread_count": "exact",
+    "batch_composition_cosine_floor": 0.99999,
+    "passed": true
+  },
+  "evaluation": "validation only",
+  "gates_changed": false,
+  "commits_created": false,
+  "uploaded": false
+}

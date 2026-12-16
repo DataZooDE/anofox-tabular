@@ -1,0 +1,9 @@
+{
+  "implementation": "transformers==4.57.6 stock XLMRobertaModel",
+  "remote_code": false,
+  "review": "Pinned config has no auto_map; upstream repository has no custom Python. Stock embeddings generate nonpadding positions by CumSum + padding_idx; eager self-attention, GELU, LayerNorm; pooler disabled. Card recipe CLS + L2, no prompts.",
+  "sha256": {
+    "modeling_xlm_roberta.py": "9594eac92d3872d25b8ee529d64e1c1dd6134551747f52051479272312578e25",
+    "configuration_xlm_roberta.py": "03fbf3d26a4dd0a855e9d6ee38ef05479a850975d8792012927052fe454b5cf3"
+  }
+}

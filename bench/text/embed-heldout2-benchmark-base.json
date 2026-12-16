@@ -1,0 +1,13 @@
+{
+  "indicative": true,
+  "load_before": [
+    4.3056640625,
+    5.65576171875,
+    5.06787109375
+  ],
+  "model": "multilingual-e5-base",
+  "runs": [],
+  "skip_reason": "Host load exceeds quiet threshold (1-minute load < 4 required)",
+  "status": "skipped",
+  "workload": "64 synthetic EN/DE material texts; 2 warmups + 3 measured repetitions; includes tokenizer and pooling"
+}

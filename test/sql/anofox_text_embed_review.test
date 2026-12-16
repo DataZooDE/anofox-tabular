@@ -1,0 +1,80 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+query T
+SELECT typeof(text_embed(NULL, kind := 'QuErY', truncate := false));
+----
+FLOAT[768]
+
+query T
+SELECT typeof(text_embed(NULL, model := 'multilingual-e5-small', truncate := true));
+----
+FLOAT[384]
+
+statement error
+SELECT text_embed(NULL, kind := NULL);
+----
+text_embed: kind cannot be NULL
+
+statement error
+SELECT text_embed(NULL, model := 'unknown');
+----
+Available models: granite-embedding-278m-multilingual, multilingual-e5-small
+
+statement error
+SELECT text_embed(NULL, truncate := NULL);
+----
+text_embed: truncate cannot be NULL
+
+statement error
+SELECT text_embed(NULL, truncate := b) FROM (VALUES (true),(false)) t(b);
+----
+text_embed: truncate must be constant
+
+statement ok
+SET enable_external_access=false;
+
+statement error
+SELECT text_embed('missing mirror', model := 'multilingual-e5-small');
+----
+Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('multilingual-e5-small')
+
+statement ok
+SET anofox_tab_text_auto_download=false;
+
+statement error
+SELECT text_embed('missing mirror with auto off', model := 'multilingual-e5-small');
+----
+Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('multilingual-e5-small')
+
+statement ok
+SET anofox_tab_text_model_base_url='file:///missing-models/';
+
+statement error
+SELECT text_embed('auto off', model := 'multilingual-e5-small');
+----
+text_download_model('multilingual-e5-small')
+
+statement ok
+SET anofox_tab_text_auto_download=true;
+
+statement error
+SELECT text_embed('access denied', model := 'multilingual-e5-small');
+----
+enable_external_access is false
+
+# Explicit provisioning also diagnoses the missing mirror before access permissions.
+statement ok
+RESET anofox_tab_text_model_base_url;
+
+statement error
+SELECT * FROM text_download_model('multilingual-e5-small');
+----
+Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('multilingual-e5-small')
+
+query T
+SELECT typeof(text_embed(NULL, 'passage', NULL, false));
+----
+FLOAT[768]

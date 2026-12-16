@@ -225,11 +225,47 @@ uv run pytest tests/test_loader.py tests/test_utils.py -v
 - [Building](building.md)
 - [Architecture](architecture.md)
 
+
+## Text embeddings
+
+IBM Granite Embedding 278M multilingual is the default (`FLOAT[768]`, prefix-free CLS pooling).
+Follow the [Granite workflow](../../tools/export_text/granite/README.md) for two identical
+exports, official-tokenizer parity, goldens across all buckets through 512 tokens,
+and the validation-only metrics (no floors). The Granite model harness uses
+`[embed-phase2-evaluate]` with explicit fixture, golden, model and output paths;
+`test/cpp/text_embed_shared_pool_invariance` checks composition, row order and
+thread count. Do not point the E5-specific `[text-embed-parity]` cases at Granite assets.
+Floors require owner approval; never run any held-out fixture during validation.
+
+Build with `CMAKE_BUILD_PARALLEL_LEVEL=8 GEN=ninja make release` and run
+`build/release/test/unittest '[text-embed]'`. Pure host contracts and a tiny
+synthetic Unigram tokenizer always run. Set `ANOFOX_TEXT_EMBED_FIXTURES` to the
+local E5 artifact directory for fp32/q8-vocabulary ggml parity, actual token IDs,
+bucket/singleton cosine parity and exact row-order/thread-count independence.
+Without it, model cases issue a WARN skip. Missing/corrupt configured files fail.
+
+The 18 committed HF fp32 goldens in `test/data/text_embed/e5.json` are below 1 MB.
+They cover query/passage prefixes, empty strings, Unicode and truncation at 512.
+The [E5 workflow](../../tools/export_text/e5/README.md) describes source pins,
+deterministic exports, q6_K's 384-column incompatibility and the q8 fallback.
+[Quality gates](../../bench/text/gates.json) use a separate `text_embed` key.
+Validation freezes the gates; an exclusive marker guards the single held-out
+run. Throughput is measured only after correctness/quality, with host load and
+RSS recorded only when the host is quiet. The `text_embed` SQL function, registered
+small model and default Granite model use the shared runtime through `anofox_tab_text_embed_model`.
+The heldout2 run is complete and must not be repeated: small fails two DE→EN floors,
+including in HF. Historical evidence is retained in `bench/text/embed-heldout2.json`.
+Run the model SQL suite with `ANOFOX_TEXT_EMBED_MODELS_READY=1` and `--keep-home`
+after provisioning both models; it checks UTF-8 boundaries, named arguments,
+Granite kind equivalence, bind-time dimensions and determinism.
+The Python review test checks one process load across expressions/statements
+and truncation logging for each model.
+
 Shared text runtime SQL contracts are in `test/sql/anofox_text_*.test`. Run the
 explicit-download test in an empty home with a verified local mirror:
 
 ```bash
-ANOFOX_TEST_NER_MODEL_BASE_URL=file:///home/jr/.cache/anofox-ner-models/ \
+ANOFOX_TEST_NER_MODEL_BASE_URL=file://$HOME/.cache/anofox-ner-models/ \
 NER_AVAILABLE=1 DATAZOO_DISABLE_TELEMETRY=1 uv run --no-project \
   scripts/run_ner_sql_test.py --offline test/sql/anofox_text_download.test
 ```

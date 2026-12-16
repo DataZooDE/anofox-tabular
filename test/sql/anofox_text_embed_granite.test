@@ -1,0 +1,25 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+query T
+SELECT current_setting('anofox_tab_text_embed_model');
+----
+granite-embedding-278m-multilingual
+
+query TT
+SELECT typeof(text_embed(NULL)), typeof(text_embed(NULL, model := 'multilingual-e5-small'));
+----
+FLOAT[768]	FLOAT[384]
+
+query T rowsort
+SELECT model FROM text_model_status() WHERE task='embed';
+----
+granite-embedding-278m-multilingual
+multilingual-e5-small
+
+statement error
+SELECT text_embed(NULL, model := 'gte-multilingual-base');
+----
+Available models: granite-embedding-278m-multilingual, multilingual-e5-small

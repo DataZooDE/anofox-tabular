@@ -1,0 +1,129 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+query T
+SELECT typeof(text_embed(NULL));
+----
+FLOAT[768]
+
+query T
+SELECT typeof(text_embed(NULL, kind := 'QuErY'));
+----
+FLOAT[768]
+
+query T
+SELECT typeof(text_embed(NULL, model := 'multilingual-e5-small'));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, truncate := false));
+----
+FLOAT[768]
+
+query T
+SELECT typeof(text_embed(NULL, kind := 'QuErY', model := 'multilingual-e5-small'));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, model := 'multilingual-e5-small', kind := 'QuErY'));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, kind := 'QuErY', truncate := false));
+----
+FLOAT[768]
+
+query T
+SELECT typeof(text_embed(NULL, truncate := false, kind := 'QuErY'));
+----
+FLOAT[768]
+
+query T
+SELECT typeof(text_embed(NULL, model := 'multilingual-e5-small', truncate := false));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, truncate := false, model := 'multilingual-e5-small'));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, kind := 'QuErY', model := 'multilingual-e5-small', truncate := false));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, kind := 'QuErY', truncate := false, model := 'multilingual-e5-small'));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, model := 'multilingual-e5-small', kind := 'QuErY', truncate := false));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, model := 'multilingual-e5-small', truncate := false, kind := 'QuErY'));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, truncate := false, kind := 'QuErY', model := 'multilingual-e5-small'));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, truncate := false, model := 'multilingual-e5-small', kind := 'QuErY'));
+----
+FLOAT[384]
+
+statement error
+SELECT text_embed(NULL, kind := true);
+----
+kind
+
+statement error
+SELECT text_embed(NULL, model := false);
+----
+model
+
+statement error
+SELECT text_embed(NULL, truncate := 1);
+----
+truncate
+
+statement error
+SELECT text_embed(NULL, truncate := 'false');
+----
+truncate
+
+statement error
+SELECT text_embed(NULL, unknown := false);
+----
+unknown
+
+statement error
+SELECT text_embed(NULL, kind := 'query', kind := 'passage');
+----
+kind
+
+statement error
+SELECT text_embed(NULL, unknown := x) FROM (VALUES (true)) t(x);
+----
+unknown
+
+statement error
+SELECT text_embed(NULL, model := 'granite-embedding-278m-multilingual', model := 'multilingual-e5-small');
+----
+model
+
+statement error
+SELECT text_embed(NULL, truncate := true, truncate := false);
+----
+truncate

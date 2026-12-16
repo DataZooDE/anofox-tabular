@@ -1,0 +1,41 @@
+{
+  "f32": {
+    "failed": {
+      "gleif.other_alias.auc": {
+        "actual": 0.7224080267558528,
+        "floor": 0.86
+      },
+      "materials.DE_to_EN.recall_at_1": {
+        "actual": 0.0975609756097561,
+        "floor": 0.12
+      }
+    },
+    "passed": false
+  },
+  "hf": {
+    "failed": {
+      "gleif.other_alias.auc": {
+        "actual": 0.7224080267558528,
+        "floor": 0.86
+      },
+      "materials.DE_to_EN.recall_at_1": {
+        "actual": 0.0975609756097561,
+        "floor": 0.12
+      }
+    },
+    "passed": false
+  },
+  "q8": {
+    "failed": {
+      "gleif.other_alias.auc": {
+        "actual": 0.7235228539576366,
+        "floor": 0.86
+      },
+      "materials.DE_to_EN.recall_at_1": {
+        "actual": 0.0975609756097561,
+        "floor": 0.12
+      }
+    },
+    "passed": false
+  }
+}

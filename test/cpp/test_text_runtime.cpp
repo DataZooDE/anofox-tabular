@@ -6,9 +6,15 @@ using namespace duckdb::anofox;
 
 TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
     const auto &models = GetTextModels();
-    REQUIRE(models.size() == 3);
+    REQUIRE(models.size() == 5);
     for (const auto &model : models) {
         CAPTURE(model.name);
+        if (model.task == "embed") {
+            REQUIRE(model.licence == (model.name == "granite-embedding-278m-multilingual" ? "Apache-2.0" : "MIT"));
+            REQUIRE(!model.files.empty());
+            REQUIRE(model.format == (model.name == "granite-embedding-278m-multilingual" ? "granite-f32-v1" : "e5-f32-v1"));
+            continue;
+        }
         REQUIRE(model.task == "ner");
         REQUIRE(model.revision == "bb5d15af973cc2870c71599b4ef86c03543bb6af");
         REQUIRE(model.format == "2");
@@ -123,7 +129,7 @@ TEST_CASE("test/cpp/text_pool_rank_two", "[text-runtime]") {
     TextGgmlModel model("identity-fixture", fixture.path.string(), resources);
     TextOutputSpec spec {"scores", {-1, -2}};
     const std::vector<int64_t> ids {1, 2, 3, 4, 5, 6};
-    for (int threads : {1, 4, 16, 1}) {
+    for (int threads : {1, 4, 8, 1}) {
         REQUIRE(!connection.Query("SET threads=" + std::to_string(threads))->HasError());
         REQUIRE(model.RunBatch(ids, {3, 3}, 3, false, spec) == std::vector<float>{1, 2, 3, 4, 5, 6});
         REQUIRE(model.ExecutionThreadCount() == 1);
@@ -205,7 +211,7 @@ TEST_CASE("test/cpp/text_review_fixed_budget", "[text-runtime][text-review]") {
     model.RunBatch({1,2},{2},2,false,{"scores",{-1,-2}});
     const auto budget=model.ExecutionThreadCount();
     REQUIRE(budget==1);
-    REQUIRE(!c.Query("SET threads=16")->HasError());
+    REQUIRE(!c.Query("SET threads=8")->HasError());
     model.RunBatch({1,2},{2},2,false,{"scores",{-1,-2}});
     REQUIRE(model.ExecutionThreadCount()==budget);
 }
@@ -230,6 +236,13 @@ TEST_CASE("test/cpp/text_review_repair", "[text-runtime][text-review]") {
     {std::ofstream f(dest/"payload"); f<<"bad";}
     REQUIRE(DownloadTextModel(model,dest,"file://"+mirror.string()).empty());
     REQUIRE(VerifyArtifact((dest/"payload").string(),model.files.front()).empty());
+    model.base_url.clear();
+    REQUIRE(DownloadTextModel(model,dest,"").empty());
+    {std::ofstream f(dest/"payload"); f<<"bad";}
+    REQUIRE(DownloadTextModel(model,dest,"").find("no published mirror")!=std::string::npos);
+    REQUIRE(std::filesystem::exists(dest/"payload"));
+    {std::ofstream f(dest/"payload"); f<<"abc";}
+
     {std::ofstream f(mirror/model.name/"payload"); f << std::string(4096, 'x');}
     REQUIRE(DownloadToFileAtomic("file://"+(mirror/model.name/"payload").string(), (dest/"oversized").string(),
                                 model.files.front()).find("maximum download size") != std::string::npos);

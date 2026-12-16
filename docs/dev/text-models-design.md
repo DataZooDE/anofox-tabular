@@ -51,7 +51,9 @@ first-class, and so is matching across the two languages.
   collide with input columns.
 
 **Determinism**
-- Results do not depend on row order, batch size, the thread count, or whether the cache is on.
+- Embeddings keep length-bucketed batching. For a fixed batch composition, vectors are exactly independent of row order and thread count. Across different batch compositions (including chunk boundaries and singleton execution), cosine similarity must be at least 0.99999; last-bit differences are allowed.
+- Do not use exact-vector joins or `DISTINCT` on embedding vectors. The later dedupe and catalogue functions break ties by stable row/catalogue id.
+- Cache state does not change semantics.
 - Every tie is broken by the documented key.
 
 **Long inputs**
@@ -61,7 +63,7 @@ first-class, and so is matching across the two languages.
 
 ## Scalar functions
 
-### `text_embed(text VARCHAR [, kind := 'passage'|'query', model := VARCHAR]) → FLOAT[n]`
+### `text_embed(text VARCHAR [, kind := 'passage'|'query', model := VARCHAR, truncate := true]) → FLOAT[n]`
 
 - The vector is L2-normalized, and `n` is fixed by the model, resolved at bind time.
 - A NULL input gives NULL. An empty string gives the model's vector for empty input.
@@ -310,3 +312,38 @@ the models are chosen, and recorded in `bench/text/gates.json` before any held-o
 - `make check-docs` with a `text` requires-key;
 - an eval case;
 - an issue in anofox-similarity about `embed_text`.
+
+
+### Embedding implementation and current quality decision
+
+The default is IBM Granite `granite-embedding-278m-multilingual`, returning FLOAT[768] with CLS pooling, L2
+normalization and no prefixes (`kind` is validated but has no effect). The smaller
+`multilingual-e5-small` remains registered, returning FLOAT[384] with mask mean and prefixes.
+E5-small’s heldout2 evaluation is final: DE→EN material recall@1 is 0.087912 versus the
+frozen 0.12 floor; recall@10 is 0.263736 versus 0.28. HF also fails both. These
+failures are not waived and the floors are not retuned. See the historical
+[heldout2 verdict](../../bench/text/embed-phase2-results.md#heldout2--single-final-evaluation).
+Granite replaces GTE by owner decision (2026-12-12). Its dense validation metrics are
+in [the Granite report](../../bench/text/granite-validation-results.md); no floors are set.
+GTE is removed from the registry. Its historical evidence is retained. The owner froze the floors in 939b564. The single
+[heldout3 run](../../bench/text/gte-heldout3.md) failed EN→DE recall@1 for GTE
+fp32, HF and vocabulary q8; 32 other floors and the paired DE→EN rule passed.
+That failure is not waived. Granite requires separately approved acceptance criteria;
+q8 is not registered. Existing GTE and E5 gate records remain unchanged.
+
+Token lengths round up to buckets 16, 32, 64, 128, 256, 512. A submission has at
+most `min(32, floor(1024 / bucket_width))` rows. The shared pool has at most four
+executors, with one thread each below a budget of eight, otherwise two. A requested
+budget of 16 currently uses at most eight inference threads. Concurrent executor
+inputs are bounded by 2048 padded tokens; the caller's hidden-output buffer is
+at most 1024 × 768 floats (3 MiB) for Granite, or 1024 × 384 (1.5 MiB) for e5-small. Each executor retains one growable activation
+arena and up to eight graph shapes; these are shape bounds, not a total RSS cap.
+Input/output storage scales with chunk size. Models, tokenizer and weights are
+shared process-wide by (model, revision, format), with interruptible once-only
+initialization and verification on the first successful load. No vector-output
+cache is implemented. NER's executor configuration remains unchanged.
+
+Before tokenization, the prefixed UTF-8 input is capped at 64 KiB, moving back to
+a code-point boundary; then the 512-token cap includes prefix and special tokens.
+`truncate := false` rejects either truncation. One Info trace per affected chunk
+reports the number of truncated rows.

@@ -245,8 +245,16 @@ void TextInterruptScope::Check() {
 }
 
 #include "anofox_text_registry.inc"
+#include "anofox_text_embed_registry.inc"
 
-const std::vector<TextModelMetadata> &GetTextModels() { return TEXT_MODELS; }
+const std::vector<TextModelMetadata> &GetTextModels() {
+    static const std::vector<TextModelMetadata> models = [] {
+        auto result = TEXT_MODELS;
+        result.insert(result.end(), EMBED_MODELS.begin(), EMBED_MODELS.end());
+        return result;
+    }();
+    return models;
+}
 
 const TextModelMetadata *FindTextModel(const std::string &name) {
     for (const auto &model : GetTextModels()) if (model.name == name) return &model;
@@ -315,6 +323,10 @@ std::unique_lock<std::mutex> LockInterruptibly(std::mutex &mutex) {
     return lock;
 }
 
+std::string TextModelProvisioningHint(const TextModelMetadata &model) {
+    return "Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('" + model.name + "')";
+}
+
 std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,
                               const std::string &overrideBase, std::function<void(const std::string &)> progress) {
     // Serializes provisioning only. Inference and executor admission never take
@@ -323,6 +335,15 @@ std::string DownloadTextModel(const TextModelMetadata &model, const std::filesys
     auto lock = LockInterruptibly(downloadMutex);
     if (directory.empty()) return "Cannot determine model directory (HOME/USERPROFILE not set)";
     ValidateTextModel(model);
+    if (overrideBase.empty() && model.base_url.empty()) {
+        bool verified = true;
+        for (const auto &artifact : model.files) {
+            TextInterruptScope::Check();
+            if (!VerifyArtifact((directory / artifact.name).string(), artifact).empty()) { verified = false; break; }
+        }
+        if (verified) return "";
+        return "model has no published mirror. " + TextModelProvisioningHint(model);
+    }
     if (!IsTextModelURL(overrideBase.empty() ? model.base_url : overrideBase)) return "text: model base must use https:// or file:// with an empty host or localhost; UNC paths are not allowed";
     auto base = ResolveModelBase(model, overrideBase);
     std::error_code ec;
@@ -708,9 +729,10 @@ struct TextGgmlModel::Impl {
         }
         ::anofox::ggml_adapter::GgmlExecutorConfig config;
         config.threads = 1; // weight owner never executes; siblings own bounded native pools
-        config.batch_invariant = true;
+        config.batch_invariant = resources.exact_batch_invariance;
         config.cache_entries = 8; // six token buckets plus bounded partial-batch shapes; one arena per executor
-        config.weight_type = ::anofox::ggml_adapter::WeightType::Q8_0;
+        config.weight_type = resources.quantize_f32_weights ? ::anofox::ggml_adapter::WeightType::Q8_0
+                                                       : ::anofox::ggml_adapter::WeightType::F32;
         config.gather_weight_type = ::anofox::ggml_adapter::WeightType::F32;
         config.weights = [this](const std::string &name, const std::vector<int64_t> &dims) { return Lookup(name, dims); };
         weightsOwner = std::make_unique<Executor>(graph, config);

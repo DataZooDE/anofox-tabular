@@ -1,6 +1,6 @@
 # Local text models
 
-The shared runtime provisions and inspects local text models. NER is its first task.
+The shared runtime provisions and inspects local text models. NER, Granite and E5 embeddings use the shared executor pool implementation.
 Model downloads use a pinned mirror revision and verify every file's size and SHA-256
 before an atomic rename. Inference uses the ggml CPU backend; input text stays local.
 
@@ -12,7 +12,7 @@ Returns every registered model, including the three existing NER models.
 | Column | Type | Meaning |
 |---|---|---|
 | `model` | `VARCHAR` | Registered model name |
-| `task` | `VARCHAR` | Task, currently `ner` |
+| `task` | `VARCHAR` | Task: `ner` or `embed` |
 | `status` | `VARCHAR` | `ready`, `not_downloaded` or `not_available` |
 | `path` | `VARCHAR` | Primary weights file in the local cache |
 | `size_mb` | `DOUBLE` | Sum of registered artifact bytes divided by 1024², including missing files |
@@ -77,12 +77,14 @@ See [text settings](../reference/configuration.md#text-models). The old NER mode
 auto-download and cache-size names are deprecated aliases with synchronized values.
 `anofox_ner_device` and `anofox_ner_required` remain specific to NER.
 
-Embedding, matching and extraction functions are supplied by their respective task modules;
-this runtime page does not introduce those functions.
+Matching and extraction functions are supplied by their respective task modules.
 
 ## Runtime adapter contract
 
-The process cache shares successfully loaded models by model ID and artifact revision.
+NER shares successfully loaded models process-wide. Embeddings share their tokenizer,
+weights and executor pool by (model, revision, format), across expressions, statements
+and connections. Successful artifacts are verified once per process; waiting for a
+cold load is interruptible. Caller settings and failures are not cached as resources.
 Each connection selects its own model and keeps its own NER failure state and typed
 result cache. Changing a model selection takes effect on the next statement and can
 reuse an already-loaded model. Settings retain DuckDB SESSION/GLOBAL scope, including
@@ -95,3 +97,73 @@ does not rebuild the pool. Independent model revisions have independent pools.
 The batch API accepts optional segment IDs with the same flattened shape as token IDs;
 IDs are copied before queueing and retained through coalescing. NER supplies zero
 segment IDs; paired-text adapters can supply nonzero second-sequence IDs.
+
+## `text_embed`
+
+Canonical name: `anofox_tab_text_embed`. Signature:
+`text_embed(text VARCHAR, kind VARCHAR := 'passage', model VARCHAR := NULL, truncate BOOLEAN := true)`.
+The model defaults to `anofox_tab_text_embed_model`, currently `granite-embedding-278m-multilingual`.
+It returns an L2-normalized `FLOAT[768]`; explicitly selecting `multilingual-e5-small` returns `FLOAT[384]`. Model, kind and truncate must be constant;
+the model is fixed at bind time, including in prepared statements. Named arguments
+work in any subset and order on both supported DuckDB versions. Kind and model
+require VARCHAR values; truncate requires BOOLEAN (strings and numbers are rejected). NULL text propagates without loading a model;
+empty text produces its model-specific vector. A NULL model selects the setting; NULL kind or truncate
+is an error. Kind is case-insensitive `query` or `passage`.
+
+Granite uses CLS pooling and no prefix: `kind` is validated but has no effect.
+For e5-small, use `query` for a search request and `passage` for catalogue/document candidates.
+For symmetric duplicate or similarity comparisons, use `passage` on both sides,
+consistently. For e5-small the corresponding prefix is always added, even if already present in
+text. Unigram tokenization, attention-mask mean pooling and host L2 normalization
+follow E5; Granite instead selects the first (CLS) hidden vector before host L2. Inputs are first byte-bounded at a UTF-8 boundary (64 KiB including prefix),
+then limited to 512 tokens including prefix and special tokens. `truncate := false`
+raises an error if either limit would truncate; truncation logs once per chunk at Info.
+
+```sql
+SELECT typeof(text_embed(NULL, kind := 'query', truncate := false)); -- FLOAT[768]
+```
+
+After provisioning the verified local model, rank candidates by cosine, with id as
+the tie-breaker:
+
+```sql
+WITH catalogue(id, description) AS (
+    VALUES (1, 'Stainless steel screw M10'), (2, 'Brass pipe connector')
+), candidates AS (
+    SELECT id, text_embed(description, kind := 'passage') AS embedding FROM catalogue
+), request AS (
+    SELECT text_embed('steel screw', kind := 'query') AS embedding
+)
+SELECT id, array_cosine_similarity(c.embedding, q.embedding) AS similarity
+FROM candidates c CROSS JOIN request q
+ORDER BY similarity DESC, id
+LIMIT 10;
+```
+
+Similarity is a ranking score, not a calibrated probability. Multilingual support
+is not a guarantee of cross-language matching quality. Historically, e5-small failed
+the frozen heldout2 fixture:
+DE→EN material recall@1 was **0.087912 < 0.12** and recall@10 **0.263736 < 0.28**.
+HF fails the same floors. [Full historical verdict](../../bench/text/embed-phase2-results.md#heldout2--single-final-evaluation).
+Those e5-small quality gates remain failed and unchanged. Granite validation is recorded in [the Granite report](../../bench/text/granite-validation-results.md);
+no Granite floors have been set. GTE is removed from the registry after its
+[heldout3 failure](../../bench/text/gte-heldout3.md);
+floors await owner approval and fresh-data evaluation remains a merge requirement.
+Only fp32 is registered for either model; q8 is an unregistered experiment.
+
+Length-bucketed batches preserve exact independence from row order and thread count
+for a fixed composition. Across batch compositions, chunk boundaries and singleton
+execution, cosine similarity is at least **0.99999**. Vectors may differ in the last
+bits between runs: **do not use exact-vector joins or `DISTINCT` on vectors**. Later
+dedupe/catalogue functions break ties by id. [Bucket and memory bounds](../dev/text-models-design.md#embedding-implementation-and-current-quality-decision).
+
+Literal calls are constant-foldable. Planning, including `EXPLAIN`, can therefore
+load or provision a model; use NULL for metadata-only examples. The shared resource
+cache survives statements, and its initial thread budget is fixed by the first load.
+`anofox_tab_text_cache_size` currently controls NER results, not embedding outputs.
+
+No public embedding artifact mirror is configured. Set `anofox_tab_text_model_base_url` to
+a verified file/HTTPS mirror and call `text_download_model('granite-embedding-278m-multilingual')` (or `multilingual-e5-small`).
+Missing-mirror errors take precedence over external-access errors. Already verified
+cached resources work offline. Changing the mirror does not replace a loaded model
+with the same immutable registry key; restart the process after repairing artifacts.

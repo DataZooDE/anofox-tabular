@@ -46,6 +46,7 @@ std::string VerifyArtifact(const std::string &path, const TextArtifact &artifact
 std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const TextArtifact &artifact);
 // An empty base uses the model family's pinned revision. Explicit calls bypass
 // auto_download. Returns an error without publishing any unverified file.
+std::string TextModelProvisioningHint(const TextModelMetadata &model);
 std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,
                               const std::string &base, std::function<void(const std::string &)> progress = {});
 std::string TextRuntimeUnavailableReason();
@@ -88,6 +89,9 @@ struct TextModelResources {
     size_t tensor_map_size;
     std::string weights_format;
     size_t max_tokens;
+    // NER retains automatic q8 projections; task exports can preserve fp32.
+    bool quantize_f32_weights = true;
+    bool exact_batch_invariance = true;
 };
 
 // Owns mapped safetensors, parsed immutable graph and Fork-based executor pool.

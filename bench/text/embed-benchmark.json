@@ -1,0 +1,54 @@
+{
+  "backends": {
+    "f32": {
+      "load_after": [
+        4.82373046875,
+        7.23095703125,
+        6.6513671875
+      ],
+      "load_before": [
+        4.82373046875,
+        7.23095703125,
+        6.6513671875
+      ],
+      "peak_rss_kib": 177400,
+      "records_per_second": 32.876,
+      "seconds": 0.608347
+    },
+    "hf": {
+      "load_after": [
+        4.82373046875,
+        7.23095703125,
+        6.6513671875
+      ],
+      "load_before": [
+        4.6337890625,
+        7.2353515625,
+        6.6494140625
+      ],
+      "peak_rss_kib": 747012,
+      "records_per_second": 88.97229000110035,
+      "seconds": 0.2247890888247639
+    },
+    "q8": {
+      "load_after": [
+        4.82373046875,
+        7.23095703125,
+        6.6513671875
+      ],
+      "load_before": [
+        4.82373046875,
+        7.23095703125,
+        6.6513671875
+      ],
+      "peak_rss_kib": 368780,
+      "records_per_second": 30.5288,
+      "seconds": 0.65512
+    }
+  },
+  "cpu_count": 32,
+  "indicative": true,
+  "platform": "Linux-7.3.5-arch1-1-x86_64-with-glibc2.44",
+  "threads": 4,
+  "workload": "4 fixed short texts, canonical singleton execution, 2 warmup and 5 measured repetitions; includes tokenizer and host pooling"
+}

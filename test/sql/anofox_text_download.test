@@ -55,7 +55,7 @@ statement ok
 SET anofox_tab_text_ner_model = 'distilbert-en';
 
 query T
-SELECT model FROM text_model_status() WHERE active;
+SELECT model FROM text_model_status() WHERE active AND task='ner';
 ----
 distilbert-en
 

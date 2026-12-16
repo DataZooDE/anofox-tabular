@@ -1,0 +1,88 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+query T
+SELECT current_setting('anofox_tab_text_embed_model');
+----
+granite-embedding-278m-multilingual
+
+query TTT rowsort
+SELECT model, task, active FROM text_model_status() WHERE task = 'embed';
+----
+granite-embedding-278m-multilingual	embed	true
+multilingual-e5-small	embed	false
+
+statement ok
+SET anofox_tab_text_embed_model = 'multilingual-e5-small';
+
+query T
+SELECT model FROM text_model_status() WHERE task='embed' AND active;
+----
+multilingual-e5-small
+
+statement error
+SET anofox_tab_text_embed_model = 'bert-multi';
+----
+text_embed
+
+statement ok
+RESET anofox_tab_text_embed_model;
+
+query T
+SELECT current_setting('anofox_tab_text_embed_model');
+----
+granite-embedding-278m-multilingual
+
+query T
+SELECT typeof(text_embed(NULL));
+----
+FLOAT[768]
+
+statement ok
+SET anofox_tab_text_embed_model='multilingual-e5-small';
+
+query T
+SELECT typeof(anofox_tab_text_embed(NULL));
+----
+FLOAT[384]
+
+query T
+SELECT text_embed(NULL) IS NULL;
+----
+true
+
+statement error
+SELECT text_embed('x', kind := 'invalid');
+----
+text_embed
+
+statement error
+SELECT text_embed('x', kind := t.k) FROM (VALUES ('query'),('passage')) t(k);
+----
+must be constant
+
+statement error
+SELECT text_embed('x', 'query', 'unknown');
+----
+text_embed
+
+statement ok
+SET anofox_tab_text_auto_download=false;
+
+# No public mirror is required to bind or evaluate NULLs.
+query T
+SELECT typeof(text_embed(NULL, 'query', 'multilingual-e5-small'));
+----
+FLOAT[384]
+
+query T
+SELECT typeof(text_embed(NULL, model := 'multilingual-e5-small'));
+----
+FLOAT[384]
+
+statement error
+SELECT text_embed('x', 'query', t.m) FROM (VALUES ('multilingual-e5-small'),('multilingual-e5-small')) t(m);
+----
+must be constant
