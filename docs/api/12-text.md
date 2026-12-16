@@ -389,3 +389,89 @@ path, loading each block once per request batch. The
 [full report](../../bench/text/catalogue-scale.md) compares the previous implementation,
 reports execution counters and inference counts, and keeps earlier one/four/eight-thread
 results and estimates separately as historical evidence.
+
+## Typed pair matching
+
+Canonical names: `anofox_tab_text_match_score`, `anofox_tab_text_match_records`,
+and `anofox_tab_text_match_types`.
+
+`text_match_score(a VARCHAR, b VARCHAR, kind := 'auto', region := NULL, truncate := true)`
+returns a STRUCT with `score DOUBLE, kind VARCHAR, status VARCHAR,
+components MAP(VARCHAR, DOUBLE), evidence VARCHAR[], truncated_a BOOLEAN,
+truncated_b BOOLEAN`. Named options must be constants. Region defaults to the
+configured phone region.
+
+Strict kinds are `email, phone, vat, iban, number, date, money, identifier`;
+they validate and normalize before returning exact equality (0 or 1), without a
+model. Fuzzy kinds are `person_name, company_name, address, material_text,
+free_text`. They reuse the Granite embedding runtime and its provisioning settings.
+Scores are similarities, not probabilities. NULL or blank input abstains; inspect
+status and evidence before using a score. Auto detection accepts a single valid
+email on each side as email; conflicting structured evidence is ambiguous.
+
+Fuzzy formulas use clipped cosine C, host Jaro–Winkler J and symmetric token
+Monge–Elkan M: person .70C+.30M, company .50C+.10J+.40M, material
+.60C+.10J+.30M, address/free text C. Components retain raw cosine.
+Material number conflicts and parsed address conflicts veto matches. Address
+comparison abstains when postal parsing assets are unavailable; it does not
+download postal assets. Role-word evidence is diagnostic. With truncate=false,
+overlength input reports too_long instead of scoring a truncated embedding.
+The scalar has no categorical KIND constraint.
+
+```sql
+SELECT text_match_score('alice@example.com', 'alice@EXAMPLE.COM',
+                        kind := 'email') AS comparison;
+```
+
+## Comparing paired records
+
+`text_match_records(table_name, pair_id_column, left_columns VARCHAR[],
+right_columns VARCHAR[], kinds := MAP {...}, region := NULL, truncate := true,
+sample_size := 200, use_decide := false, decide_model := NULL,
+allow_remote := false)` compares aligned column lists in an existing relation.
+The pair ID must be unique and non-NULL. Kinds maps left column names to kinds;
+omit it to infer kinds. Each list must contain 1–64 columns.
+
+`text_match_types(table_name, left_columns, right_columns, ...)` accepts the
+same detection options (without pair ID or truncate) and reports
+column_name, right_column, kind, method, sampled_count, type_share,
+type_confidence and type_evidence. Quote `"method"` in SQL for DuckDB 1.5.6.
+Both wrappers share native-type precedence, explicit overrides, exact header
+hints and deterministic distinct-value sampling. Unresolved evidence abstains.
+Optional decide requires the separately installed anofox_decide extension;
+remote providers require allow_remote=true. sample_size accepts 20–10000.
+
+Records return flat columns: record_pair_id, record_score, record_status,
+record_coverage, record_compared_columns, record_total_columns,
+record_missing_columns, record_invalid_columns, record_ambiguous_columns,
+record_unavailable_columns, record_too_long_columns, record_strict_conflicts,
+record_fields. The final column contains ordered per-field details.
+
+At least two ordinary fields must be jointly filled. Coverage is informational.
+Eligible scores use a normalized weighted mean: person/material .50, company
+.30, every other ordinary kind .10. Invalid or unresolved fields cause
+abstention. The record-only kind `kind` is an exact categorical constraint,
+excluded from counts and weights; disagreement forces zero only after eligibility
+is satisfied. Insufficient data wins over a KIND conflict.
+
+```sql
+CREATE TEMP TABLE matching_example AS
+SELECT 1 id, 'alice@example.com' email_a, 'alice@EXAMPLE.COM' email_b,
+       'A-001' code_a, 'A-001' code_b;
+SELECT record_pair_id, record_score, record_status
+FROM text_match_records('matching_example', 'id',
+     ['email_a','code_a'], ['email_b','code_b'],
+     kinds := MAP {'email_a':'email','code_a':'identifier'});
+DROP TABLE matching_example;
+```
+
+Matching batches eligible fuzzy inputs across each DuckDB chunk through the shared
+Granite worker pool and embedding cache. Strict and NULL paths do not enter that
+batch. Unknown-kind errors list every accepted kind (including auto); categorical
+kind is available only in records.
+
+Development measurement: 8,840 pairs in 126.90 seconds (69.66 pairs/s) after
+chunk batching; the reported earlier run was 8,800 in 941 seconds (9.35 pairs/s).
+These runs had different cache/concurrency conditions and are not a controlled
+speedup benchmark. See bench/text/match-v3/dev-parity.md for the latest run,
+per-pair errors and the raw person-CV rounding-boundary explanation.

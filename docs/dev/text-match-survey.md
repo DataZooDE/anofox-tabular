@@ -76,7 +76,7 @@ helpers, never their patterns copied into a separate matching implementation:
 | IBAN | `pii_is_valid_iban`, `IBANRecognizer::IsValidIban` in `src/include/anofox_pii.hpp` | Present: registered country, length and MOD-97. Reuse accepted formatting normalization; no new checksum code. |
 | Address | `postal_parse_address`, `postal_expand_address` | Reuse libpostal components; parsing is not address verification. Availability and the existing explicit data-download policy apply. |
 | Number/date | DuckDB strict `TRY_CAST` and date functions; lexical evidence in `src/anofox_profile.cpp` | Profile has numeric/date patterns but deliberately does not settle those semantic types. Do not invent a permissive locale parser. |
-| Money | `money`, `money_amount`, `money_currency`, `is_valid_currency` | MONEY is a struct with DECIMAL(18,3) amount and currency. There is no general `money_parse(text)` API: validate a narrow text envelope then use existing constructors/parsers. Do not silently round text into equality. |
+| Money | `money`, `money_amount`, `money_currency`, `is_valid_currency` | MONEY is a struct with DECIMAL(18,3) amount and currency. There is no general money-text parsing API: validate a narrow text envelope then use existing constructors/parsers. Do not silently round text into equality. |
 | Semantic profiling | `profile_semantic_types`, `SemanticColumnSQL` in `src/anofox_profile.cpp` | Reuse deterministic distinct sampling, validators, country setting, decide dependency/privacy checks. Its default `use_decide=true` differs from this proposal's false. Call only for unresolved columns, explicitly opted in. |
 
 **#165 NUMBER and Tversky.** Inspected Lane F at `7af1f70`; repository-relative files are

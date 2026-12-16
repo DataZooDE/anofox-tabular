@@ -438,3 +438,17 @@ Built on:
   density scoring) shaped the Isolation Forest options
 - Google's [libphonenumber](https://github.com/google/libphonenumber), the model for the phone
   module
+
+### Typed text matching
+
+Use `text_match_score(a, b, kind := 'email')` for validated scalar comparison,
+or fuzzy kinds such as `person_name` and `material_text` with the shared Granite
+runtime. Inspect the returned status, components and evidence alongside score.
+`text_match_records` compares mapped fields of paired records;
+`text_match_types` previews their inferred kinds. Records require at least two
+jointly filled ordinary fields. See [typed matching](docs/api/12-text.md#typed-pair-matching)
+for signatures, weights, constraints and examples.
+
+Fuzzy pair matching batches each DuckDB chunk through the shared Granite pool.
+The [text API](docs/api/12-text.md#typed-pair-matching) documents accepted kinds,
+diagnostics and development throughput measurements.

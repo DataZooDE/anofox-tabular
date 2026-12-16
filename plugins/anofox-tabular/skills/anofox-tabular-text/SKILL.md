@@ -181,3 +181,30 @@ SELECT * FROM text_map_to_catalogue('mapping_requests', 'description',
 ```
 
 Model weights and inference allocations sit outside DuckDB’s `memory_limit`; DuckDB-managed buffers count against it.
+
+## Typed pair and record matching
+
+- `text_match_score(a, b, kind := 'auto', region := NULL, truncate := true)`
+  returns score, kind, status, components, evidence, truncated_a and truncated_b
+  in a STRUCT. Inspect status before using score; abstentions have NULL scores.
+- Strict kinds email/phone/vat/iban/number/date/money/identifier validate and
+  normalize without models. Fuzzy person_name/company_name/address/material_text/
+  free_text reuse Granite; address additionally requires existing postal assets.
+  Similarity is not a probability. Conflicting structured auto evidence abstains.
+- `text_match_records(table, pair_id_column, left_columns, right_columns,
+  kinds := MAP {...})` requires unique non-NULL pair IDs. Kinds maps left names.
+  It emits flat record_* output and ordered record_fields details. At least two
+  ordinary fields must be jointly filled; weights are person/material .50,
+  company .30 and other ordinary kinds .10. Categorical kind is a constraint
+  excluded from counts; insufficient data wins over its conflict.
+- `text_match_types(table, left_columns, right_columns)` previews detection
+  without scoring. Both wrappers accept region, kinds, sample_size=200 (20–10000),
+  use_decide=false, decide_model=NULL, allow_remote=false. Records additionally
+  accept truncate=true. Optional decide needs anofox_decide; remote use is opt-in.
+- Canonical names have the anofox_tab_ prefix. Full schemas, formulas and runnable
+  examples are in docs/api/12-text.md under Typed pair matching.
+
+Fuzzy matching batches inputs per DuckDB chunk through the shared Granite pool.
+Unknown-kind errors list the accepted scalar kinds. Performance depends on cache
+state, input lengths and available workers; consult the development parity report
+for measurements, not a throughput guarantee.
