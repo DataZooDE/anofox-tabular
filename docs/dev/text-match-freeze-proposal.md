@@ -65,6 +65,10 @@ score. Fixed aggregation weights are person .50, company .30, address .10 and
 Invalid jointly filled fields abstain instead of disappearing. No .75 coverage
 rule. KIND is a constraint, not an equality bonus or a weighted field.
 
+Record weight addendum (owner decision, 2026-12-16, before heldout6): `material_text`
+fields weigh .50 and `free_text` fields .10 in the record aggregation, with the same
+renormalization over usable jointly filled fields.
+
 Precedence (owner decision, 2026-12-16): **insufficient wins**. A record pair needs
 two jointly filled non-kind comparison fields; with fewer, the status is
 `insufficient` and the score NULL, even when the kinds differ (the kind conflict is
