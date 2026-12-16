@@ -208,3 +208,15 @@ Fuzzy matching batches inputs per DuckDB chunk through the shared Granite pool.
 Unknown-kind errors list the accepted scalar kinds. Performance depends on cache
 state, input lengths and available workers; consult the development parity report
 for measurements, not a throughput guarantee.
+
+
+Matching details: NULL input returns a NULL STRUCT; blank returns status missing.
+Group with coalesce((r).status,'missing'). Money accepts CUR amount, dot decimal,
+at most three fractional digits. Header hints use left column names only.
+The types report exposes type_method (no reserved-word quoting required).
+KIND compares any native scalar as trimmed NFC text; 10='10', '010'!='10'.
+VAT uses checksum validation. Material attribute vetoes count as strict conflicts.
+Oversize fields (>64 KiB) and classic work above a 262144 code-point product return
+too_long. The 512 gate counts Unicode code points on both DuckDB versions.
+Auto free_text yields; differing specific unstructured text kinds use free_text
+with unresolved_text. Same-kind invalid input returns invalid.

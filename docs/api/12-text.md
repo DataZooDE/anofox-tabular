@@ -434,8 +434,8 @@ omit it to infer kinds. Each list must contain 1–64 columns.
 
 `text_match_types(table_name, left_columns, right_columns, ...)` accepts the
 same detection options (without pair ID or truncate) and reports
-column_name, right_column, kind, method, sampled_count, type_share,
-type_confidence and type_evidence. Quote `"method"` in SQL for DuckDB 1.5.6.
+column_name, right_column, kind, type_method, sampled_count, type_share,
+type_confidence and type_evidence.
 Both wrappers share native-type precedence, explicit overrides, exact header
 hints and deterministic distinct-value sampling. Unresolved evidence abstains.
 Optional decide requires the separately installed anofox_decide extension;
@@ -475,3 +475,25 @@ chunk batching; the reported earlier run was 8,800 in 941 seconds (9.35 pairs/s)
 These runs had different cache/concurrency conditions and are not a controlled
 speedup benchmark. See bench/text/match-v3/dev-parity.md for the latest run,
 per-pair errors and the raw person-CV rounding-boundary explanation.
+
+
+NULL scalar input returns a NULL STRUCT; blank input returns status missing.
+Use `coalesce((r).status,'missing')` when grouping both as missing.
+Money text uses `CUR amount`: a supported currency code, a space, and a
+dot-decimal amount with at most three fractional digits (for example EUR 12.340).
+No locale-dependent decimal parsing or silent rounding is performed.
+Record header hints read left column names only. KIND accepts native scalar
+values as trimmed NFC text: integer 10 equals VARCHAR '10', but differs from '010'.
+The type-report method column is `type_method` on both supported hosts.
+Material attribute vetoes count in `record_strict_conflicts`.
+Inputs over 64 KiB abstain as too_long per field. Classic similarity work is
+bounded to a 262144 code-point product; excess returns too_long even with
+truncate=true. The person/company/address gate is 512 Unicode code points.
+Auto free_text yields to another text kind; two different specific unstructured
+text kinds use free_text with unresolved_text evidence. Same-kind validation
+failure returns invalid; conflicting structured evidence remains ambiguous.
+VAT comparison requires syntax and checksum validity, as vat_is_valid does.
+
+```sql
+SELECT coalesce((text_match_score(NULL, 'x')).status, 'missing') AS status;
+```
