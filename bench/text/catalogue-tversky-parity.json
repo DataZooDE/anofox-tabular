@@ -23,7 +23,7 @@
     "embed/granite/dev-confirm/scores.npy": "6065f098dd3ab08f690fdd343a57f50e1a709b80cefc6e713158e92dc3d2e6a8",
     "round6/scoring_rules.py": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511"
   },
-  "extension_sha256": "e4d59729ef6e63046b835e7c3a54e3d022f0a90601f6c805158334f21cf6dc9c",
+  "extension_sha256": "4a6df939e5ad62d72c7947216fe7be23450e634fbb60c7f57032f7f0414b760d",
   "summaries": [
     {
       "group": "original",
@@ -40468,6 +40468,8 @@
       "verdict": "exact"
     }
   ],
+  "budget_results_bitwise_identical": true,
+  "thread_equivalence": "Model SQL regressions cover threads 1/4/8 and budgets 1MB/2MB/64MB; C++ merge properties compare score bits.",
   "budget_runs": [
     {
       "catalogue_memory": "25% (default)",
@@ -40494,7 +40496,7 @@
         "embed/granite/dev-confirm/scores.npy": "6065f098dd3ab08f690fdd343a57f50e1a709b80cefc6e713158e92dc3d2e6a8",
         "round6/scoring_rules.py": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511"
       },
-      "extension_sha256": "e4d59729ef6e63046b835e7c3a54e3d022f0a90601f6c805158334f21cf6dc9c",
+      "extension_sha256": "4a6df939e5ad62d72c7947216fe7be23450e634fbb60c7f57032f7f0414b760d",
       "summaries": [
         {
           "group": "original",
@@ -40643,7 +40645,7 @@
         "embed/granite/dev-confirm/scores.npy": "6065f098dd3ab08f690fdd343a57f50e1a709b80cefc6e713158e92dc3d2e6a8",
         "round6/scoring_rules.py": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511"
       },
-      "extension_sha256": "e4d59729ef6e63046b835e7c3a54e3d022f0a90601f6c805158334f21cf6dc9c",
+      "extension_sha256": "4a6df939e5ad62d72c7947216fe7be23450e634fbb60c7f57032f7f0414b760d",
       "summaries": [
         {
           "group": "original",
@@ -40768,20 +40770,5 @@
       ]
     }
   ],
-  "budget_results_bitwise_identical": true,
-  "thread_pilot": {
-    "requests": 128,
-    "catalogue_descriptions": 32,
-    "threads": [
-      1,
-      4,
-      8
-    ],
-    "result_sha256": [
-      "47eeee87b0390dfae3d9dd5c9b4fb9df5d1a2e712e9f91ec4beca095e7bc8585",
-      "47eeee87b0390dfae3d9dd5c9b4fb9df5d1a2e712e9f91ec4beca095e7bc8585",
-      "47eeee87b0390dfae3d9dd5c9b4fb9df5d1a2e712e9f91ec4beca095e7bc8585"
-    ],
-    "bitwise_identical": true
-  }
+  "execution_workspace": "One reservation per execution; batched spill decode and one block load per batch."
 }

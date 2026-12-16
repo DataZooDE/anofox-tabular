@@ -59,6 +59,21 @@ sys.exit(result.returncode)
     return wall, peak, stderr, run.stdout
 
 
+def catalogue_metrics(log, requests):
+    lines = re.findall(r'catalogue_metrics (.+)', log)
+    if not lines:
+        raise ValueError('Missing catalogue workspace counters')
+    result = {k: (v if k == 'path' else int(v))
+              for k, v in re.findall(r'(\w+)=(\w+)', lines[-1])}
+    if max(result['peak_reserved_bytes'], result['peak_block_bytes']) > result['budget_bytes']:
+        raise ValueError('Execution exceeded catalogue budget')
+    if result['path'] == 'spill' and (
+            result['request_decodes'] != requests or
+            result['block_loads'] != result['block_count'] * result['request_batches']):
+        raise ValueError('Spill scan repeated block loads or request decodes')
+    return result
+
+
 def phase_times(log):
     groups = {}
     for name, start, end in re.findall(r'catalogue_phase (\w+) (\d+) (\d+)', log):
@@ -207,6 +222,7 @@ def main():
                 if record['catalogue_embedding_calls'] != n or record['query_embedding_calls'] != args.requests:
                     raise RuntimeError('Unique fixture texts were embedded more than once or skipped')
                 record['executor_profile'] = dict(executor_workers=len({e['worker'] for e in events}), native_threads_per_executor=sorted({e['threads'] for e in events}), compiles=sum(e['compiles'] for e in events), forwards=len(events), rows=sum(e['batch'] for e in events), max_active_threads=max((e['active_threads'] for e in events),default=0), mean_batch_size=sum(e['batch'] for e in events)/max(1,len(events)), execute_worker_seconds=sum(e['execute_us'] for e in events)/1e6, queue_wait_worker_seconds=sum(e['wait_us'] for e in events)/1e6)
+                record['catalogue_metrics'] = catalogue_metrics(stderr, args.requests)
                 report['runs'].append(record); save(args.output,report); print(json.dumps(record),flush=True)
     report['status']='PASS'; save(args.output,report)
 

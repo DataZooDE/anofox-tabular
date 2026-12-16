@@ -9,9 +9,9 @@ Granite cosine + 0.75 × Tversky (request-only penalty 1, catalogue-only penalty
 | 25% (default) | 1920/1920 | 0 | 3.24752528424e-07 | 1e-6 |
 | 1MB | 1920/1920 | 0 | 3.24752528424e-07 | 1e-6 |
 
-Best and runner-up keys and score bits are identical between budgets. A fresh-process 1/4/8-thread pilot also produced identical ordered result fingerprints for 128 unique requests against 32 unique descriptions.
+Best and runner-up keys and score bits are identical between budgets. Model SQL regressions cover threads 1/4/8 and budgets 1MB/2MB/64MB; C++ partition/merge properties compare score bits. The request records also match the previous implementation exactly.
 
-The dot product uses eight fixed lanes of rounded float products accumulated in double, followed by a fixed lane-order reduction, with contraction and fast-math disabled. Non-finite results contribute zero. Immutable fp32 model weight layouts are prepared once and reused; inference and scoring run through a bounded work pool. Mapping disables runtime coalescing to preserve one-row forward shapes; fp32 executors each use one native thread. The forced budget exercises spill storage and small blocks. Source/extension hashes, both run summaries and all request records are in the JSON report.
+The dot product uses eight fixed lanes of rounded float products accumulated in double, followed by a fixed lane-order reduction, with contraction and fast-math disabled. AVX builds avoid cross-lane extraction using two 128-bit float products; a scalar oracle covers tail lengths and unaligned inputs, with bit-identical results. Non-finite results contribute zero. Immutable fp32 model weight layouts are prepared once and reused; inference and scoring run through a bounded work pool. Mapping disables runtime coalescing to preserve one-row forward shapes; fp32 executors each use one native thread. The forced budget exercises the shared execution reservation, bounded request decoding and one block load per request batch. A separate model regression forces actual buffer eviction at a 64 MB DuckDB limit and asserts temporary-file use and workspace counters. Source/extension hashes, both run summaries and all request records are in the JSON report.
 
 | Group | Cohort | n | Reference correct | Extension correct | Recall@1 |
 |---|---|---:|---:|---:|---:|
