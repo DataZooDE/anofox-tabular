@@ -62,26 +62,55 @@ struct Block {
 			bytes += word.capacity() + 1;
 		return bytes;
 	}
-	void Score(const float *query, const text_numbers::TokenSet &query_tokens, TopTwo &top) const {
-		std::vector<uint32_t> overlap(count, 0);
+	static constexpr size_t QUERY_TILE_ROWS = 16;
+	// Keep candidate floats in L1 while a small group of queries reuses them.
+	size_t ScoringRows() const {
+		return std::max(size_t(1), (24 * 1024) / (dimension * sizeof(float)));
+	}
+	void PrepareOverlap(const text_numbers::TokenSet &query_tokens, std::vector<uint32_t> &overlap) const {
+		if (query_tokens.empty()) {
+			overlap.clear();
+			return;
+		}
+		overlap.assign(count, 0);
 		for (auto &token : query_tokens) {
 			auto it = std::lower_bound(vocabulary.begin(), vocabulary.end(), token);
 			if (it == vocabulary.end() || *it != token)
 				continue;
-			auto t = size_t(it - vocabulary.begin());
+			const auto t = size_t(it - vocabulary.begin());
 			for (size_t i = inverted_offsets[t]; i < inverted_offsets[t + 1]; ++i)
 				++overlap[inverted_rows[i]];
 		}
-		for (size_t r = 0; r < count; ++r) {
-			if (r % 256 == 0)
-				TextInterruptScope::Check();
-			const float *candidate = vectors.get() + r * dimension;
-			auto score = CatalogueDotScore(query, candidate, dimension);
-			if (overlap[r])
-				score += .75 * (double(overlap[r]) /
-				                (query_tokens.size() + .25 * (offsets[r + 1] - offsets[r] - overlap[r])));
+	}
+	// The caller checks cancellation between cache tiles. Prepared overlaps use
+	// block row indexes and are built once per query/block, not per cache tile.
+	void ScorePreparedRange(const float *query, size_t query_token_count, const std::vector<uint32_t> &overlap,
+	                        TopTwo &top, size_t begin, size_t end) const {
+		auto add = [&](size_t r, double score) {
+			if (!overlap.empty() && overlap[r])
+				score +=
+				    .75 * (double(overlap[r]) / (query_token_count + .25 * (offsets[r + 1] - offsets[r] - overlap[r])));
 			top.Add({score, keys[r], rows[r], orders[r]});
+		};
+		for (size_t r = begin; r < end; ++r)
+			add(r, CatalogueDotScore(query, vectors.get() + r * dimension, dimension));
+	}
+	void ScoreRange(const float *query, const text_numbers::TokenSet &tokens, TopTwo &top,
+	                std::vector<uint32_t> &scratch, size_t begin, size_t end) const {
+		PrepareOverlap(tokens, scratch);
+		for (size_t row = begin; row < end; row += 256) {
+			TextInterruptScope::Check();
+			ScorePreparedRange(query, tokens.size(), scratch, top, row, std::min(end, row + 256));
 		}
+	}
+	void Score(const float *query, const text_numbers::TokenSet &tokens, TopTwo &top,
+	           std::vector<uint32_t> &scratch) const {
+		ScoreRange(query, tokens, top, scratch, 0, count);
+	}
+
+	void Score(const float *query, const text_numbers::TokenSet &tokens, TopTwo &top) const {
+		std::vector<uint32_t> scratch;
+		Score(query, tokens, top, scratch);
 	}
 };
 } // namespace catalogue

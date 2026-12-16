@@ -11,6 +11,8 @@
 #include <cstring>
 #include <chrono>
 #include <map>
+#include <string_view>
+#include "duckdb/storage/buffer/temporary_file_information.hpp"
 #include "anofox_text_embed_load.hpp"
 #include "anofox_text_numbers.hpp"
 #include "anofox_function_alias.hpp"
@@ -166,10 +168,64 @@ unique_ptr<FunctionData> BindScan(ClientContext &, TableFunctionBindInput &input
 		names.emplace_back(name);
 	return std::move(data);
 }
-unique_ptr<GlobalTableFunctionState> InitScan(ClientContext &, TableFunctionInitInput &) {
+unique_ptr<GlobalTableFunctionState> InitScan(ClientContext &context, TableFunctionInitInput &) {
+	auto registry = Registry(context);
+	std::lock_guard<std::mutex> guard(registry->mutex);
+	registry->metrics = std::make_shared<CatalogueMetrics>();
+	Value setting;
+	duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_catalogue_memory", setting);
+	registry->metrics->budget_bytes = CatalogueBudget(context, setting.GetValue<string>());
+	registry->metrics_pending = true;
 	return make_uniq<CatalogueState>();
 }
 
+// A worker holds only one small overlap tile, accounted for in TileAllowance.
+void ScoreQueryGroup(const catalogue::Block &block, const std::vector<std::optional<text_embed::Vector>> &tile,
+                     const std::vector<text_numbers::TokenSet> &tokens, std::vector<catalogue::TopTwo> &tops,
+                     size_t first, size_t stride, std::vector<std::vector<uint32_t>> &overlaps) {
+	constexpr auto group = catalogue::Block::QUERY_TILE_ROWS;
+	overlaps.resize(group);
+	for (size_t start = first; start < tile.size(); start += stride * group) {
+		TextInterruptScope::Check();
+		const auto count = std::min(group, (tile.size() - 1 - start) / stride + 1);
+		for (size_t i = 0; i < count; ++i) {
+			const auto r = start + i * stride;
+			if (tile[r])
+				block.PrepareOverlap(tokens[r], overlaps[i]);
+		}
+		for (size_t begin = 0; begin < block.count; begin += block.ScoringRows()) {
+			if (begin % 256 == 0)
+				TextInterruptScope::Check();
+			const auto end = std::min(block.count, begin + block.ScoringRows());
+			for (size_t i = 0; i < count; ++i) {
+				const auto r = start + i * stride;
+				if (tile[r])
+					block.ScorePreparedRange(tile[r]->data(), tokens[r].size(), overlaps[i], tops[r], begin, end);
+			}
+		}
+	}
+}
+// A block belongs to exactly one resident worker. Partial distinct-key states
+// merge in fixed worker order; the total key/description tie rule is order invariant.
+void ScoreResident(const Catalogue &cat, ClientContext &context,
+                   const std::vector<std::optional<text_embed::Vector>> &tile,
+                   const std::vector<text_numbers::TokenSet> &tokens, std::vector<catalogue::TopTwo> &results) {
+	const auto workers = std::min(cat.workers, cat.blocks.size());
+	auto partial = catalogue::ParallelMap(
+	    workers, cat.workers,
+	    [&](size_t worker) {
+		    TextInterruptScope scope(&context);
+		    std::vector<catalogue::TopTwo> tops(tile.size());
+		    std::vector<std::vector<uint32_t>> overlaps;
+		    for (size_t b = worker; b < cat.blocks.size(); b += workers)
+			    ScoreQueryGroup(*cat.blocks[b], tile, tokens, tops, 0, 1, overlaps);
+		    return tops;
+	    },
+	    cat.work_pool.get());
+	for (auto &tops : partial)
+		for (size_t r = 0; r < tile.size(); ++r)
+			results[r].Merge(tops[r]);
+}
 OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, DataChunk &input, DataChunk &output) {
 	auto &bind = data.bind_data->Cast<CatalogueBind>();
 	auto &state = data.global_state->Cast<CatalogueState>();
@@ -179,7 +235,7 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 		ReferenceRequests(input, output, bind.input_columns);
 		bool any = false;
 		for (idx_t r = 0; r < input.size(); ++r)
-			if (!input.GetValue(bind.text_column, r).IsNull()) {
+			if (!NullText(input, bind.text_column, r)) {
 				any = true;
 				break;
 			}
@@ -194,6 +250,8 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 		}
 		if (!cat || !cat->embedder)
 			return OperatorResultType::NEED_MORE_INPUT;
+		auto reservation = LockInterruptibly(cat->workspace_mutex);
+		ObserveMemory(*cat);
 		if (cat->spill && !local.requests) {
 			vector<LogicalType> types;
 			for (idx_t c = 0; c < bind.input_columns; ++c)
@@ -202,69 +260,56 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 			types.push_back(LogicalType::LIST(LogicalTypeId::VARCHAR));
 			local.requests = std::make_unique<ColumnDataCollection>(execution.client, types);
 		}
-		for (idx_t begin = 0; begin < input.size(); begin += 64) {
-			auto end = std::min<idx_t>(input.size(), begin + 64);
-			std::vector<std::optional<text_embed::Vector>> tile(end - begin);
-			std::vector<text_numbers::TokenSet> tile_tokens(end - begin);
-			std::vector<catalogue::TopTwo> tile_results(end - begin);
-			DataChunk buffered;
-			if (cat->spill) {
-				buffered.Initialize(execution.client, local.requests->Types(), 64);
-				buffered.SetCardinality(end - begin);
-			}
-            std::vector<std::string> texts;
-            for (idx_t row = begin; row < end; ++row) {
-                auto value = input.GetValue(bind.text_column, row);
-                if (!value.IsNull()) texts.push_back(value.GetValue<string>());
-            }
-            auto embedding_start = std::chrono::steady_clock::now();
-            auto embeddings = EmbedTexts(*cat, execution.client, texts, text_embed::Kind::Query,
-                local.query_cache, local.query_cache_bytes, cat->workspace_budget / 8, local.embedding_calls);
-            local.embedding_seconds += Elapsed(embedding_start);
-            Phase("query_embedding", embedding_start);
-            size_t embedding_index = 0;
-			for (idx_t row = begin; row < end; ++row) {
-				TextInterruptScope::Check();
-				auto value = input.GetValue(bind.text_column, row);
-				text_numbers::TokenSet tokens;
-				std::optional<text_embed::Vector> vector;
-				if (!value.IsNull()) {
-					auto text = value.GetValue<string>();
-					vector = std::move(embeddings[embedding_index++]);
+		for (size_t begin = 0; begin < input.size();) {
+			const auto end = TextTileEnd(*cat, input, bind.text_column, begin), count = end - begin;
+			std::vector<std::string> texts;
+			texts.reserve(count);
+			for (size_t row = begin; row < end; ++row)
+				if (!NullText(input, bind.text_column, row))
+					texts.emplace_back(BoundedText(input, bind.text_column, row));
+			auto started = std::chrono::steady_clock::now();
+			auto embeddings = EmbedTexts(*cat, execution.client, texts, text_embed::Kind::Query, cat->query_cache,
+			                             cat->query_cache_bytes, cat->budget / 32, local.embedding_calls);
+			local.embedding_seconds += Elapsed(started);
+			Phase("query_embedding", started);
+			std::vector<std::optional<text_embed::Vector>> tile(count);
+			std::vector<text_numbers::TokenSet> tokens(count);
+			size_t index = 0;
+			for (size_t r = 0; r < count; ++r)
+				if (!NullText(input, bind.text_column, begin + r)) {
+					tile[r] = std::move(embeddings[index]);
 					if (bind.numbers)
-						tokens = text_numbers::Tokens(text);
+						tokens[r] = text_numbers::Tokens(texts[index]);
+					++index;
 				}
-				if (cat->spill) {
-					for (idx_t c = 0; c < bind.input_columns; ++c)
-						buffered.SetValue(c, row - begin, input.GetValue(c, row));
-					buffered.SetValue(bind.input_columns, row - begin,
-					                  vector ? EmbeddingValue(*vector)
-					                         : Value(buffered.data[bind.input_columns].GetType()));
-					buffered.SetValue(bind.input_columns + 1, row - begin, TokenValue(tokens));
-				} else {
-					tile[row - begin] = std::move(vector);
-					tile_tokens[row - begin] = std::move(tokens);
+			if (cat->spill) {
+				// Reference the original payload, including large strings, instead of
+				// making an unbudgeted owning staging copy before collection append.
+				DataChunk buffered;
+				buffered.Initialize(execution.client, local.requests->Types(), count);
+				for (idx_t c = 0; c < bind.input_columns; ++c)
+					buffered.data[c].Slice(input.data[c], begin, end);
+				buffered.SetCardinality(count);
+				for (size_t r = 0; r < count; ++r) {
+					buffered.SetValue(bind.input_columns, r,
+					                  tile[r] ? EmbeddingValue(*tile[r]) : Value(LogicalTypeId::BLOB));
+					buffered.SetValue(bind.input_columns + 1, r, TokenValue(tokens[r]));
 				}
-			}
-			if (cat->spill)
 				local.requests->Append(buffered);
-			else {
-				auto started = std::chrono::steady_clock::now();
-                catalogue::ParallelMap(std::min<size_t>(cat->workers, tile.size()), cat->workers, [&](size_t worker) {
-                    TextInterruptScope scope(&execution.client);
-                    for (auto &block : cat->blocks)
-                        for (size_t r = worker; r < tile.size(); r += cat->workers)
-                            if (tile[r]) block->Score(tile[r]->data(), tile_tokens[r], tile_results[r]);
-                    return size_t(0);
-                }, cat->work_pool.get());
+				ObserveSpill(execution.client, *cat);
+			} else {
+				std::vector<catalogue::TopTwo> results(count);
+				started = std::chrono::steady_clock::now();
+				ScoreResident(*cat, execution.client, tile, tokens, results);
 				local.scoring_seconds += Elapsed(started);
-			Phase("scoring", started);
-				auto output_start = std::chrono::steady_clock::now();
-				for (size_t r = 0; r < tile.size(); ++r)
-					WriteResult(*cat, bind, tile_results[r], output, begin + r);
-				local.output_seconds += Elapsed(output_start);
-				Phase("output", output_start);
+				Phase("scoring", started);
+				started = std::chrono::steady_clock::now();
+				for (size_t r = 0; r < count; ++r)
+					WriteResult(*cat, local, bind, results[r], output, begin + r);
+				local.output_seconds += Elapsed(started);
+				Phase("output", started);
 			}
+			begin = end;
 		}
 		if (cat->spill)
 			output.SetCardinality(0);
@@ -275,6 +320,18 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 	} catch (const std::exception &error) {
 		throw InvalidInputException("%s: %s", NAME, InnerMessage(error));
 	}
+}
+size_t DecodedRowBytes(const Catalogue &cat, DataChunk &chunk, idx_t token_column, idx_t row) {
+	UnifiedVectorFormat lists, children;
+	chunk.data[token_column].ToUnifiedFormat(chunk.size(), lists);
+	auto &child = ListVector::GetEntry(chunk.data[token_column]);
+	child.ToUnifiedFormat(ListVector::GetListSize(chunk.data[token_column]), children);
+	auto entry = UnifiedVectorFormat::GetData<list_entry_t>(lists)[lists.sel->get_index(row)];
+	auto strings = UnifiedVectorFormat::GetData<string_t>(children);
+	size_t bytes = 1024 + cat.dimension * sizeof(float) + cat.workers * sizeof(catalogue::TopTwo);
+	for (size_t i = entry.offset; i < entry.offset + entry.length; ++i)
+		bytes += 256 + 4 * strings[children.sel->get_index(i)].GetSize();
+	return bytes;
 }
 OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunctionInput &data, DataChunk &output) {
 	auto &bind = data.bind_data->Cast<CatalogueBind>();
@@ -287,52 +344,78 @@ OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunction
 			return OperatorFinalizeResultType::FINISHED;
 		}
 		auto cat = std::atomic_load(&state.catalogue);
-		if (!local.scored) {
-			auto started = std::chrono::steady_clock::now();
-			local.results.resize(local.requests->Count());
-            catalogue::ParallelMap(cat->workers, cat->workers, [&](size_t worker) {
-                TextInterruptScope scope(&execution.client);
-                const size_t first = local.requests->Count() * worker / cat->workers;
-                const size_t last = local.requests->Count() * (worker + 1) / cat->workers;
-                VisitBlocks(*cat, [&](const catalogue::Block &block) {
-                    ColumnDataScanState scan;
-                    local.requests->InitializeScan(scan);
-                    DataChunk requests;
-                    local.requests->InitializeScanChunk(requests);
-                    size_t index = 0;
-                    while (local.requests->Scan(scan, requests)) {
-                        text_embed::Vector vector(cat->dimension);
-                        for (idx_t r = 0; r < requests.size(); ++r, ++index) {
-                            if (index < first || index >= last) continue;
-                            auto embedding = requests.GetValue(bind.input_columns, r);
-                            if (embedding.IsNull()) continue;
-                            auto bytes = StringValue::Get(embedding);
-                            if (bytes.size() != vector.size() * sizeof(float)) throw InternalException("invalid request embedding size");
-                            std::memcpy(vector.data(), bytes.data(), bytes.size());
-                            auto tokens = ReadTokens(requests.GetValue(bind.input_columns + 1, r));
-                            block.Score(vector.data(), tokens, local.results[index]);
-                        }
-                    }
-                });
-                return size_t(0);
-            }, cat->work_pool.get());
-			local.scoring_seconds += Elapsed(started);
-			Phase("scoring", started);
+		auto reservation = LockInterruptibly(cat->workspace_mutex);
+		ObserveMemory(*cat);
+		if (!local.scan_started) {
 			local.requests->InitializeScan(local.output_scan);
-			local.scored = true;
+			local.requests->InitializeScanChunk(local.request_chunk);
+			local.scan_started = true;
 		}
-		DataChunk requests;
-		local.requests->InitializeScanChunk(requests);
-		if (!local.requests->Scan(local.output_scan, requests)) {
-			ReportTiming(local);
-			return OperatorFinalizeResultType::FINISHED;
+		if (local.request_row == local.request_chunk.size()) {
+			if (!local.requests->Scan(local.output_scan, local.request_chunk)) {
+				ReportTiming(local);
+				return OperatorFinalizeResultType::FINISHED;
+			}
+			local.request_row = 0;
 		}
-		auto output_start = std::chrono::steady_clock::now();
+		auto &requests = local.request_chunk;
+		const auto begin = local.request_row;
+		size_t end = begin, used = 0;
+		for (; end < requests.size(); ++end) {
+			const auto bytes = DecodedRowBytes(*cat, requests, bind.input_columns + 1, end);
+			if (bytes > TileAllowance(*cat) - used)
+				break;
+			used += bytes;
+		}
+		if (end == begin)
+			BudgetError();
+		const auto count = end - begin;
+		std::vector<std::optional<text_embed::Vector>> tile(count);
+		std::vector<text_numbers::TokenSet> tokens(count);
+		std::vector<catalogue::TopTwo> results(count);
+		// Decode each request exactly once, outside the block loop.
+		for (size_t r = 0; r < count; ++r) {
+			auto embedding = requests.GetValue(bind.input_columns, begin + r);
+			++cat->metrics->request_decodes;
+			if (embedding.IsNull())
+				continue;
+			const auto &bytes = StringValue::Get(embedding);
+			if (bytes.size() != cat->dimension * sizeof(float))
+				throw InternalException("invalid request embedding size");
+			tile[r] = text_embed::Vector(cat->dimension);
+			std::memcpy(tile[r]->data(), bytes.data(), bytes.size());
+			tokens[r] = ReadTokens(requests.GetValue(bind.input_columns + 1, begin + r));
+		}
+		++cat->metrics->request_batches;
+		size_t blocks = 0;
+		auto started = std::chrono::steady_clock::now();
+		std::vector<std::vector<std::vector<uint32_t>>> overlap(cat->workers);
+		VisitBlocks(*cat, [&](const catalogue::Block &block) {
+			++blocks;
+			// One decoded immutable block shared by all workers, never reloaded by W.
+			catalogue::ParallelMap(
+			    std::min(cat->workers, count), cat->workers,
+			    [&](size_t worker) {
+				    TextInterruptScope scope(&execution.client);
+				    ScoreQueryGroup(block, tile, tokens, results, worker, cat->workers, overlap[worker]);
+				    return size_t(0);
+			    },
+			    cat->work_pool.get());
+		});
+		cat->metrics->block_count = blocks;
+		local.scoring_seconds += Elapsed(started);
+		Phase("scoring", started);
+		ObserveSpill(execution.client, *cat);
+		started = std::chrono::steady_clock::now();
 		ReferenceRequests(requests, output, bind.input_columns);
-		for (idx_t r = 0; r < requests.size(); ++r)
-			WriteResult(*cat, bind, local.results[local.output_row++], output, r);
-		local.output_seconds += Elapsed(output_start);
-		Phase("output", output_start);
+		for (idx_t c = 0; c < bind.input_columns; ++c)
+			output.data[c].Slice(requests.data[c], begin, end);
+		output.SetCardinality(count);
+		for (size_t r = 0; r < count; ++r)
+			WriteResult(*cat, local, bind, results[r], output, r);
+		local.request_row = end;
+		local.output_seconds += Elapsed(started);
+		Phase("output", started);
 		duckdb_compat::SetChildCardinality(output, output.size());
 		return OperatorFinalizeResultType::HAVE_MORE_OUTPUT;
 	} catch (const duckdb::Exception &) {
@@ -342,8 +425,58 @@ OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunction
 	}
 }
 
+unique_ptr<FunctionData> BindMetrics(ClientContext &, TableFunctionBindInput &, vector<LogicalType> &types,
+                                     duckdb_compat::BindNames &names) {
+	names = {"path",
+	         "budget_bytes",
+	         "block_count",
+	         "request_batches",
+	         "block_loads",
+	         "request_decodes",
+	         "peak_block_bytes",
+	         "peak_reserved_bytes",
+	         "peak_staging_bytes",
+	         "source_fetches",
+	         "source_chunk_inits",
+	         "temp_bytes_peak"};
+	types.push_back(LogicalTypeId::VARCHAR);
+	for (size_t i = 1; i < names.size(); ++i)
+		types.push_back(LogicalTypeId::UBIGINT);
+	return nullptr;
+}
+struct MetricsScan : GlobalTableFunctionState {
+	bool done = false;
+};
+unique_ptr<GlobalTableFunctionState> InitMetrics(ClientContext &, TableFunctionInitInput &) {
+	return make_uniq<MetricsScan>();
+}
+void ScanMetrics(ClientContext &context, TableFunctionInput &input, DataChunk &output) {
+	auto &state = input.global_state->Cast<MetricsScan>();
+	if (state.done)
+		return;
+	state.done = true;
+	auto registry = Registry(context);
+	std::lock_guard<std::mutex> guard(registry->mutex);
+	auto m = registry->metrics;
+	if (!m)
+		return;
+	output.SetCardinality(1);
+	output.SetValue(0, 0, Value(m->spill ? "spill" : "resident"));
+	const size_t values[] = {m->budget_bytes,    m->block_count,        m->request_batches,     m->block_loads,
+	                         m->request_decodes, m->peak_block_bytes,   m->peak_reserved_bytes, m->peak_staging_bytes,
+	                         m->source_fetches,  m->source_chunk_inits, m->temp_bytes_peak};
+	for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i)
+		output.SetValue(i + 1, 0, Value::UBIGINT(values[i]));
+}
+
 } // namespace
 void RegisterTextCatalogueFunctions(ExtensionLoader &loader) {
+	// Static loading and explicit extension registration may reach this twice.
+	// The public entry is registered last, so it marks a complete registration.
+	if (loader.TryGetTableFunction("anofox_tab_text_map_to_catalogue"))
+		return;
+	loader.RegisterFunction(
+	    TableFunction("__anofox_text_catalogue_metrics", {}, ScanMetrics, BindMetrics, InitMetrics));
 	auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
 	config.AddExtensionOption("anofox_tab_text_catalogue_memory",
 	                          "Catalogue scoring memory budget: size or percentage of memory_limit",

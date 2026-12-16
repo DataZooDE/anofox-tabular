@@ -485,6 +485,27 @@ public:
     MappedFile &operator=(const MappedFile &) = delete;
     const uint8_t *Data() const { return data_; }
     size_t Size() const { return size_; }
+    // Drop clean resident pages when the caller can tolerate later refaults.
+    // Keep the mapping intact: a later reader would fault the same file values in.
+    size_t ReleasePages(const float *data, size_t bytes) const noexcept {
+#if !defined(_WIN32) && defined(MADV_DONTNEED)
+        const auto base = reinterpret_cast<uintptr_t>(data_);
+        const auto start = reinterpret_cast<uintptr_t>(data);
+        if (start < base || start - base > size_ || bytes > size_ - (start - base)) return 0;
+        const auto pageSize = sysconf(_SC_PAGESIZE);
+        if (pageSize <= 0) return 0;
+        const auto page = static_cast<uintptr_t>(pageSize);
+        const auto padding = (page - start % page) % page;
+        if (padding >= bytes) return 0;
+        const auto alignedStart = start + padding;
+        const auto alignedBytes = (bytes - padding) / page * page;
+        // Never discard a boundary page shared with another tensor or the header.
+        if (alignedBytes && madvise(reinterpret_cast<void *>(alignedStart), alignedBytes, MADV_DONTNEED) == 0)
+            return alignedBytes;
+#endif
+        return 0;
+    }
+
 private:
     void Reset() {
 #ifdef _WIN32
@@ -561,8 +582,8 @@ struct TextGgmlModel::Impl {
         budget = requested;
         // Short fp32 embedding rows scale better across independent executors:
         // two native threads per tiny forward add barriers and halve admission.
-        intraThreads = !parallelRows && budget >= 8 ? 2 : 1;
-        const int slots = (std::min)(parallelRows ? 8 : 4, budget / intraThreads);
+        intraThreads = TextPoolIntraThreads(budget, parallelRows);
+        const int slots = TextPoolSlots(budget, parallelRows);
         stopping = false;
         peakThreads = 0;
         executionThreads = slots * intraThreads;
@@ -736,14 +757,18 @@ struct TextGgmlModel::Impl {
         }
         ::anofox::ggml_adapter::GgmlExecutorConfig config;
         if (!resources.quantize_f32_weights) {
+            size_t releasedBytes = 0;
             weightLayouts = PrepareTextWeightLayouts(graph, [this](const auto &name, const auto &dims) -> const float * {
                 auto weight = Lookup(name, dims);
                 return weight.weight_type == ::anofox::ggml_adapter::WeightType::F32 ? weight.data : nullptr;
+            }, [this, &releasedBytes](const float *data, size_t bytes) {
+                releasedBytes += weights.ReleasePages(data, bytes);
             });
             size_t bytes = 0;
             for (const auto &layout : weightLayouts) bytes += layout.second.size() * sizeof(float);
             AnofoxTrace(AnofoxLogLevel::Info, "text: prepared fp32 layouts=" + std::to_string(weightLayouts.size()) +
-                        " bytes=" + std::to_string(bytes) + " (shared across executors)");
+                        " bytes=" + std::to_string(bytes) + " released_mapped_bytes=" + std::to_string(releasedBytes) +
+                        " (shared across executors)");
         }
         config.threads = 1; // weight owner never executes; siblings own bounded native pools
         config.batch_invariant = resources.exact_batch_invariance;
@@ -827,6 +852,10 @@ TextGgmlModel::TextGgmlModel(const std::string &model, const std::string &weight
         throw std::runtime_error("text model '" + model + "': " + error.what());
     }
 TextGgmlModel::~TextGgmlModel() = default;
+
+size_t TextGgmlModel::ReleaseMappedPages() const {
+    return impl_->weights.ReleasePages(reinterpret_cast<const float *>(impl_->weights.Data()), impl_->weights.Size());
+}
 
 int TextGgmlModel::ExecutionThreadCount() const {
     return impl_->executionThreads.load();
