@@ -1,0 +1,173 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+query TI
+SELECT (text_match_score('The pump is operating normally.','The pump is operating normally.',kind := 'free_text')).status,
+       (text_match_score('The pump is operating normally.','The pump is operating normally.',kind := 'free_text')).score > 0.999
+----
+ok	1
+
+query I
+SELECT abs((text_match_score('A pump moves water.','Water is moved by a pump.',kind := 'free_text')).score - (text_match_score('Water is moved by a pump.','A pump moves water.',kind := 'free_text')).score) < 1e-6
+----
+1
+
+query TI
+SELECT (text_match_score(repeat('water ',700),'water',kind := 'free_text',truncate := false)).status,
+       (text_match_score(repeat('water ',700),'water',kind := 'free_text')).truncated_a
+----
+too_long	1
+
+query I
+SELECT abs(r.score - (.7 * greatest(0, r.components['cosine']) + .3 * r.components['token_jaro_winkler'])) < 1e-12
+FROM (SELECT text_match_score('Anna Meyer','Anne Meier',kind := 'person_name') r)
+----
+1
+
+query I
+SELECT abs(r.components['token_jaro_winkler'] - (jaro_winkler_similarity('anna','anne') + jaro_winkler_similarity('meyer','meier')) / 2) < 1e-12
+FROM (SELECT text_match_score('Anna Meyer','Anne Meier',kind := 'person_name') r)
+----
+1
+
+query I
+SELECT (text_match_score('Anna Meyer','Meyer Anna',kind := 'person_name')).components['token_jaro_winkler'] = 1
+----
+1
+
+query T
+SELECT (text_match_score(repeat('a',513),'Anna',kind := 'person_name')).status
+----
+too_long
+
+query I
+SELECT abs(r.score - (.5 * greatest(0, r.components['cosine']) + .1 * r.components['jaro_winkler'] + .4 * r.components['token_jaro_winkler'])) < 1e-12
+FROM (SELECT text_match_score('Acme Limited','Acme Ltd',kind := 'company_name') r)
+----
+1
+
+query II
+SELECT r.components['jaro_winkler'] = 1, r.components['token_jaro_winkler'] = 1
+FROM (SELECT text_match_score('Acme Limited Liability Company','Acme LLC',kind := 'company_name') r)
+----
+1	1
+
+# Whole-string JW retains legal and generic words; ME strips terminal legal tokens only.
+query II
+SELECT r.components['jaro_winkler'] = jaro_winkler_similarity('acme services gmbh','acme services ag'), r.components['token_jaro_winkler'] = 1
+FROM (SELECT text_match_score('Acme Services GmbH','Acme Services AG',kind := 'company_name') r)
+----
+1	1
+
+query I
+SELECT r.components['token_jaro_winkler'] < 1
+FROM (SELECT text_match_score('Acme Services GmbH','Acme Trading GmbH',kind := 'company_name') r)
+----
+1
+
+query I
+SELECT (text_match_score('Steel valve DN20 PN16','Steel valve DN40 PN16',kind := 'material_text')).score::INTEGER
+----
+0
+
+query I
+SELECT (text_match_score('Valve DN20 DN30','Valve DN40',kind := 'material_text')).components['attribute_conflict']::INTEGER
+----
+0
+
+query I
+SELECT (text_match_score('Seal 32mm PN16 FKM75','Seal 32 MM PN 16 Viton75',kind := 'material_text')).components['attribute_conflict']::INTEGER
+----
+0
+
+query I
+SELECT count(*) FROM (VALUES ('Seal 32mm','Seal 45mm'),('Valve PN16','Valve PN25'),('Valve 1.4301','Valve 1.4571'),('Seal NBR70','Seal FKM75')) t(a,b)
+WHERE (text_match_score(a,b,kind := 'material_text')).score = 0
+----
+4
+
+query I
+SELECT abs(r.score - (.6 * greatest(0,r.components['cosine']) + .1*r.components['jaro_winkler'] + .3*r.components['token_jaro_winkler'])) < 1e-12
+FROM (SELECT text_match_score('Steel valve DN20','Valve steel DN20',kind := 'material_text') r)
+----
+1
+
+# This host has local postal assets; matching must not download them.
+query I
+SELECT (text_match_score('10 High Street, Flat 2, S1 2HH, Sheffield, GB','10 High Street, Flat 3, S1 2HH, Sheffield, GB',kind := 'address')).score::INTEGER
+----
+0
+
+query I
+SELECT (text_match_score('10 High Street, S1 2HH, Sheffield, GB','10 High Street, Flat 3, S1 2HH, Sheffield, GB',kind := 'address')).components['strict_conflict']::INTEGER
+----
+0
+
+query I
+SELECT (text_match_score('Hauptstraße 12, Wohnung 3, 10115, Berlin, DE','Hauptstraße 13, Wohnung 3, 10115, Berlin, DE',kind := 'address')).score::INTEGER
+----
+0
+
+# Closed role evidence must have exactly zero score effect.
+query II
+SELECT len(r.evidence) > 0, abs(r.score - (.6 * greatest(0,r.components['cosine']) + .1*r.components['jaro_winkler'] + .3*r.components['token_jaro_winkler'])) < 1e-12
+FROM (SELECT text_match_score('Spare pump module','Pump module',kind := 'material_text') r)
+----
+1	1
+
+query I
+SELECT count(*) FROM (VALUES
+ ('Pumpengehäuse','Gehäuse'),('Rep.-Satz','Reparatursatz'),('Pumpe kpl.','Pumpe komplett'),
+ ('Fitting BORA DN20 MUFFE','DN20 MUFFE BORA Fitting'),('Spare pump mod','Sapre pump mod'),
+ ('ERS-Pumpmod','ESR-Pumpmod'),('PUMPE DN50','pumpe DN50'),('Gehäuse','Pumpengehäuse')) t(a,b)
+WHERE NOT list_has_any((text_match_score(a,b,kind := 'material_text')).evidence, ['role_asymmetry'])
+AND len((text_match_score(a,b,kind := 'material_text')).evidence) = 0
+----
+8
+
+query T
+SELECT (text_match_score('Anna Meyer','Anne Meier')).kind
+----
+person_name
+
+query T
+SELECT (text_match_score('Acme GmbH','Acme AG')).kind
+----
+company_name
+
+query T
+SELECT (text_match_score('Steel valve DN20','Steel valve DN40')).kind
+----
+material_text
+
+query T
+SELECT (text_match_score('10 High Street, GB','12 High Street, GB')).kind
+----
+address
+
+query TI
+SELECT r.kind, list_contains(r.evidence,'unresolved_text')
+FROM (SELECT text_match_score('The water is flowing through the pipe.','Water flows through this pipe.') r)
+----
+free_text	1
+
+# Scalar material text has no product-kind constraint.
+query I
+SELECT (text_match_score('Steel valve DN20 FERT','Steel valve DN20 HALB',kind := 'material_text')).score > 0
+----
+1
+
+# Kelvin sign lowercases from three UTF-8 bytes to one: spans stay in input bytes.
+query I
+SELECT list_contains((text_match_score('K Spare pump','K pump',kind := 'material_text')).evidence,'role_asymmetry:a:4:9')
+----
+1
+
+query I
+SELECT (text_match_score(repeat('valve ',200) || 'DN20','Steel valve DN20',kind := 'material_text')).components['jaro_winkler'] IS NOT NULL
+----
+1

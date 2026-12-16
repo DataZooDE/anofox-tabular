@@ -1,0 +1,32 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_MATCH_DECIDE_READY
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+LOAD anofox_decide
+
+statement ok
+CREATE TABLE decide_pairs AS SELECT * FROM (VALUES ('Anna Meyer','Acme GmbH'),('Berta Schulz','Other Ltd')) t(a,b)
+
+# Stub chooses the first offered label; the detector must route through the guarded fallback.
+query TT
+SELECT kind,"method" FROM text_match_types('decide_pairs',['a'],['b'],use_decide := true,decide_model := 'stub')
+----
+email	decide
+
+statement ok
+CREATE TABLE structured_pairs AS SELECT * FROM (VALUES ('valid@example.com','invalid@')) t(a,b)
+
+query TI
+SELECT "method",kind IS NULL FROM text_match_types('structured_pairs',['a'],['b'],use_decide := true,decide_model := 'stub')
+----
+none	1
+
+# Profiling uses the same guarded call, retaining its established behavior.
+query T
+SELECT "method" FROM profile_semantic_types('decide_pairs',columns := ['a'],use_decide := true,model := 'stub')
+----
+decide

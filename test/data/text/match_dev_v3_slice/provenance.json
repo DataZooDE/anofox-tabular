@@ -1,0 +1,22 @@
+{
+  "source_commit": "0ee60b3",
+  "source_directory": "test/data/text/match_dev_v3",
+  "source_sha256": {
+    "customers.csv": "3a025393a3088ce4a3b5d709c2375606a020af9cef445316c9d16a5b8b104eb6",
+    "customer_pairs.csv": "bb272d548c11678ba4b4d3907f82f4de4fd884ae086cfe872a9cd4e940b0f7cf",
+    "material_pairs.csv": "76275f5c0dfe5524f1bef3717b873eb672487a8d8a14d05bcfd0f038aeba8276"
+  },
+  "selection": "First four customer pairs with jointly populated person/company/email; first four material pairs in source order. Integration only, no quality threshold selection.",
+  "customer_pair_ids": [
+    "D3P0024",
+    "D3P0047",
+    "D3P0053",
+    "D3P0061"
+  ],
+  "material_pair_ids": [
+    "D3MP00001",
+    "D3MP00002",
+    "D3MP00003",
+    "D3MP00004"
+  ]
+}

@@ -1,0 +1,263 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+# Strict comparison must not load a model. Named options on both host versions.
+query TI
+SELECT (text_match_score('007','007',kind := 'identifier')).status,
+       (text_match_score('007','007',kind := 'identifier')).score::INTEGER
+----
+ok	1
+
+query T
+SELECT (text_match_score('valid@example.com','invalid@',kind := 'auto')).status
+----
+ambiguous
+
+query I
+SELECT (text_match_score(NULL,'x',kind := 'identifier')).score IS NULL
+----
+1
+
+statement error
+SELECT text_match_score('a','b',kind := 'unknown')
+----
+kind
+
+query TI
+SELECT (text_match_score('A@EXAMPLE.COM','A@example.com')).kind, (text_match_score('A@EXAMPLE.COM','A@example.com')).score::INTEGER
+----
+email	1
+
+query T
+SELECT (text_match_score('invalid@','invalid@')).status
+----
+ambiguous
+
+query I
+SELECT text_match_score(NULL,'x',kind := 'email') IS NULL
+----
+1
+
+query T
+SELECT (text_match_score('','',kind := 'number')).status
+----
+missing
+
+query I
+SELECT (text_match_score('01.00','1',kind := 'number')).score::INTEGER
+----
+1
+
+query I
+SELECT (text_match_score('EUR 1.00','EUR 1',kind := 'money')).score::INTEGER
+----
+1
+
+query T
+SELECT (text_match_score('2024-02-30','2024-02-30',kind := 'date')).status
+----
+invalid
+
+query I
+SELECT (text_match_score('2024-02-29','2024-02-29',kind := 'date')).score::INTEGER
+----
+1
+
+query I
+SELECT (text_match_score('DE89370400440532013000','DE89 3704 0044 0532 0130 00',kind := 'iban')).score::INTEGER
+----
+1
+
+query I
+SELECT (text_match_score('+1 202 555 0123','+12025550123',kind := 'phone')).score::INTEGER
+----
+1
+
+query I
+SELECT (text_match_score('DE123456789','DE 123456789',kind := 'vat')).score::INTEGER
+----
+1
+
+# Identifier normalization preserves case except UUIDs and composes Unicode.
+query I
+SELECT (text_match_score('é', 'e' || chr(769), kind := 'identifier')).score::INTEGER
+----
+1
+
+query I
+SELECT (text_match_score('550E8400-E29B-41D4-A716-446655440000','550e8400-e29b-41d4-a716-446655440000',kind := 'identifier')).score::INTEGER
+----
+1
+
+statement error
+SELECT text_match_score('a','b',region := 'ZZ',kind := 'identifier')
+----
+region
+
+statement error
+SELECT text_match_score(repeat('x',65537),'x',kind := 'identifier')
+----
+64 KiB
+
+statement error
+SELECT text_match_score(123,123,kind := 'identifier')
+----
+VARCHAR
+
+statement error
+SELECT text_match_score('a','b',kind := NULL)
+----
+kind
+
+statement error
+SELECT text_match_score('a','b',truncate := NULL)
+----
+truncate
+
+statement error
+SELECT text_match_score('a','b',truncate := 'true')
+----
+BOOLEAN
+
+query I
+SELECT (text_match_score('a','a',truncate := false,region := 'UK',kind := 'identifier')).score::INTEGER
+----
+1
+
+query I
+SELECT (text_match_score('éx','êy',kind := 'identifier')).components['hamming'] = hamming('éx','êy')
+----
+1
+
+query I
+SELECT (text_match_score('x','xx',kind := 'identifier')).components['hamming'] IS NULL
+----
+1
+
+query TI
+SELECT (text_match_score('007','007')).kind, (text_match_score('007','007')).score::INTEGER
+----
+identifier	1
+
+query TI
+SELECT (text_match_score('1.0','1.00')).kind, (text_match_score('1.0','1.00')).score::INTEGER
+----
+number	1
+
+query TI
+SELECT (text_match_score('2024-02-29','2024-02-29')).kind, (text_match_score('2024-02-29','2024-02-29')).score::INTEGER
+----
+date	1
+
+query T
+SELECT (text_match_score('2024-02-30','2024-02-30')).status
+----
+ambiguous
+
+query TI
+SELECT (text_match_score('EUR 1.00','EUR 1')).kind, (text_match_score('EUR 1.00','EUR 1')).score::INTEGER
+----
+money	1
+
+query TI
+SELECT (text_match_score('+12025550123','+1 202 555 0123')).kind, (text_match_score('+12025550123','+1 202 555 0123')).score::INTEGER
+----
+phone	1
+
+query TI
+SELECT (text_match_score('DE89370400440532013000','DE89 3704 0044 0532 0130 00')).kind, (text_match_score('DE89370400440532013000','DE89 3704 0044 0532 0130 00')).score::INTEGER
+----
+iban	1
+
+query TI
+SELECT (text_match_score('DE123456789','DE 123456789')).kind, (text_match_score('DE123456789','DE 123456789')).score::INTEGER
+----
+vat	1
+
+query T
+SELECT (text_match_score('a@example.com','2024-01-01')).status
+----
+ambiguous
+
+query T
+SELECT (text_match_score('EUR nonsense','EUR nonsense')).status
+----
+ambiguous
+
+# Region-scoped national/international normalization across a vector of 15 phones.
+query I
+SELECT count(*) FROM range(15) t(i)
+WHERE (text_match_score('20255501' || lpad(i::VARCHAR,2,'0'), '+120255501' || lpad(i::VARCHAR,2,'0'), region := 'US', kind := 'phone')).score = 1
+----
+15
+
+query I
+SELECT count(*) FROM (VALUES ('2024-02-29'),('2000-02-29'),('2023-12-31'),('1900-03-01'),('2025-01-01')) t(d)
+WHERE (text_match_score(d,d,kind := 'date')).score = 1
+----
+5
+
+query I
+SELECT (text_match_score('+12025550123 ext 12','+12025550123 ext 13',kind := 'phone')).score::INTEGER
+----
+0
+
+query I
+SELECT count(*) FROM (VALUES ('2024-01-01'),('01.02.2024'),('12/31/2024'),('1234'),('12345')) t(v)
+WHERE (text_match_score(v,v,kind := 'phone',region := 'DE')).status = 'invalid'
+----
+5
+
+query I
+SELECT count(*) FROM (VALUES ('EUR 0.0001'),('EUR 1000000000000000'),('ZZZ 1'),('EUR NaN')) t(v)
+WHERE (text_match_score(v,v,kind := 'money')).status = 'invalid'
+----
+4
+
+query I
+SELECT (text_match_score('EUR 999999999999999.999','EUR 999999999999999.999',kind := 'money')).score::INTEGER
+----
+1
+
+query I
+SELECT (text_match_score('a' || chr(0) || 'é','a' || chr(0) || 'e' || chr(769),kind := 'identifier')).score::INTEGER
+----
+1
+
+query I
+SELECT (text_match_score(chr(160) || 'a@example.com', 'a@example.com',kind := 'email')).score::INTEGER
+----
+1
+
+query I
+SELECT count(*) FROM (VALUES ('email'),('phone'),('vat'),('iban'),('number'),('date'),('money'),('identifier')) t(k)
+WHERE text_match_score(NULL,NULL) IS NULL
+----
+8
+
+statement error
+SELECT text_match_score('a','b',kind := 'identifier',kind := 'email')
+----
+kind
+
+statement error
+SELECT text_match_score('a','b',region := v) FROM (VALUES ('US')) t(v)
+----
+constant
+
+statement error
+SELECT text_match_score('a','b',surprise := 'identifier')
+----
+
+
+query I
+SELECT list_sort(map_keys((text_match_score('','x',kind := 'company_name')).components)) = list_sort(['raw_equal','cosine','jaro_winkler','token_jaro_winkler','jaro','levenshtein_distance','damerau_distance','damerau_similarity'])
+----
+1
+
+statement error
+SELECT text_match_score('a','b',kind := 'not_a_kind')
+----
+accepted kinds: auto, email, phone, vat, iban, number, date, money, identifier, person_name, company_name, address, material_text, free_text
