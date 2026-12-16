@@ -5,6 +5,15 @@ from unittest.mock import patch
 import benchmark_text_catalogue_scale as benchmark
 
 class ScaleTests(unittest.TestCase):
+    def test_workspace_counters_enforce_spill_cost_and_budget(self):
+        log = 'catalogue_metrics path=spill budget_bytes=1000000 block_count=3 request_batches=2 block_loads=6 request_decodes=9 peak_block_bytes=200000 peak_reserved_bytes=800000'
+        self.assertEqual(benchmark.catalogue_metrics(log, 9)['block_loads'], 6)
+        for invalid in (log.replace('block_loads=6','block_loads=48'),
+                        log.replace('request_decodes=9','request_decodes=27'),
+                        log.replace('peak_reserved_bytes=800000','peak_reserved_bytes=8000000'), ''):
+            with self.assertRaises(ValueError):
+                benchmark.catalogue_metrics(invalid, 9)
+
     def test_phase_union(self):
         log = 'catalogue_phase scoring 0 1000000000\ncatalogue_phase scoring 500000000 2000000000\ncatalogue_phase scoring 3000000000 4000000000'
         self.assertEqual(benchmark.phase_times(log)['scoring'],3)

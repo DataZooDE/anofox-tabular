@@ -1,0 +1,93 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_text_auto_download=false;
+
+statement ok
+SET threads=1;
+
+statement ok
+SET memory_limit='256MB';
+
+statement ok
+SET anofox_tab_text_catalogue_memory='512MB';
+
+statement ok
+CREATE TABLE ws_catalogue AS SELECT i::INTEGER id, CASE i%3 WHEN 0 THEN 'Kreiselpumpe DN25 PN16 Grauguss' WHEN 1 THEN 'Brass pipe connector DN50 PN40' ELSE 'Stainless steel screw M10 DIN933' END txt FROM range(20001) t(i);
+
+statement ok
+CREATE TABLE ws_requests AS SELECT i, CASE i%4 WHEN 0 THEN NULL WHEN 1 THEN 'Cast iron centrifugal pump NPS 1 16 bar' WHEN 2 THEN 'Messing Rohrverbinder DN50 PN40' ELSE 'Edelstahlschraube M10 DIN 933' END txt FROM range(4097) t(i);
+
+statement ok
+CREATE TABLE ws_expected AS SELECT i,match_id,match_score,match_runner_up_id,match_runner_up_score FROM text_map_to_catalogue('ws_requests','txt','ws_catalogue','id','txt');
+
+query I
+SELECT path='resident' AND peak_reserved_bytes<=budget_bytes AND source_chunk_inits<=1 FROM __anofox_text_catalogue_metrics();
+----
+1
+
+statement ok
+SET threads=8;
+
+statement ok
+PRAGMA verify_parallelism;
+
+statement ok
+SET temp_directory='{TEST_DIR}/catalogue_workspace_spill';
+
+statement ok
+SET memory_limit='64MB';
+
+statement ok
+SET anofox_tab_text_catalogue_memory='1MB';
+
+statement ok
+CREATE TABLE ws_actual AS SELECT i,match_id,match_score,match_runner_up_id,match_runner_up_score FROM text_map_to_catalogue('ws_requests','txt','ws_catalogue','id','txt');
+
+query IIIIII
+SELECT path='spill', block_loads=block_count*request_batches, request_decodes=4097, peak_reserved_bytes<=budget_bytes AND peak_block_bytes<=budget_bytes, temp_bytes_peak>0, source_chunk_inits<=8 FROM __anofox_text_catalogue_metrics();
+----
+1	1	1	1	1	1
+
+# Restore the engine limit for EXCEPT's independent hash pipelines.
+statement ok
+SET memory_limit='256MB';
+
+query I
+SELECT count(*) FROM ((SELECT * FROM ws_actual EXCEPT ALL SELECT * FROM ws_expected) UNION ALL (SELECT * FROM ws_expected EXCEPT ALL SELECT * FROM ws_actual));
+----
+0
+
+# Long input is capped before staging/deduplication; preserve the full output text.
+statement ok
+SET memory_limit='256MB';
+
+statement ok
+CREATE TABLE ws_long_cat AS SELECT 1 id,'DN32 ' || repeat(' ',10000000) txt;
+
+statement ok
+CREATE TABLE ws_long_req AS SELECT i,'DN32 ' || repeat(' ',10000000) txt FROM range(9) r(i);
+
+query II
+SELECT count(*),min(length(match_text)) FROM text_map_to_catalogue('ws_long_req','txt','ws_long_cat','id','txt');
+----
+9	10000005
+
+query I
+SELECT peak_reserved_bytes<=budget_bytes AND peak_staging_bytes<1000000 FROM __anofox_text_catalogue_metrics();
+----
+1
+
+# Reject a single numeric working set before staging it beyond the allowance.
+statement ok
+UPDATE ws_long_cat SET txt='DN' || repeat('1',10000000);
+
+statement error
+SELECT count(*) FROM text_map_to_catalogue('ws_long_req','txt','ws_long_cat','id','txt');
+----
+anofox_tab_text_catalogue_memory

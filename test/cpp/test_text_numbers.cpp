@@ -15,21 +15,32 @@
 using namespace duckdb::anofox::text_numbers;
 
 TEST_CASE("test/cpp/text_catalogue_parallel_map", "[catalogue-partitions]") {
-    duckdb::anofox::catalogue::WorkPool pool(4);
-    std::atomic<int> active {0}, peak {0};
-    auto result = duckdb::anofox::catalogue::ParallelMap(16, 4, [&](size_t i) {
-        int now = ++active, previous = peak;
-        while (previous < now && !peak.compare_exchange_weak(previous, now)) {}
-        std::this_thread::sleep_for(std::chrono::milliseconds(2));
-        --active;
-        return i;
-    }, &pool);
-    CHECK(peak > 1); CHECK(peak <= 4);
-    for (size_t i = 0; i < result.size(); ++i) CHECK(result[i] == i);
-    CHECK_THROWS(duckdb::anofox::catalogue::ParallelMap(16, 4, [](size_t i) -> size_t {
-        if (i == 3) throw std::runtime_error("inference failed"); return i;
-    }, &pool));
-    CHECK(duckdb::anofox::catalogue::ParallelMap(0, 4, [](size_t i) { return i; }, &pool).empty());
+	duckdb::anofox::catalogue::WorkPool pool(4);
+	std::atomic<int> active {0}, peak {0};
+	auto result = duckdb::anofox::catalogue::ParallelMap(
+	    16, 4,
+	    [&](size_t i) {
+		    int now = ++active, previous = peak;
+		    while (previous < now && !peak.compare_exchange_weak(previous, now)) {
+		    }
+		    std::this_thread::sleep_for(std::chrono::milliseconds(2));
+		    --active;
+		    return i;
+	    },
+	    &pool);
+	CHECK(peak > 1);
+	CHECK(peak <= 4);
+	for (size_t i = 0; i < result.size(); ++i)
+		CHECK(result[i] == i);
+	CHECK_THROWS(duckdb::anofox::catalogue::ParallelMap(
+	    16, 4,
+	    [](size_t i) -> size_t {
+		    if (i == 3)
+			    throw std::runtime_error("inference failed");
+		    return i;
+	    },
+	    &pool));
+	CHECK(duckdb::anofox::catalogue::ParallelMap(0, 4, [](size_t i) { return i; }, &pool).empty());
 }
 
 TEST_CASE("test/cpp/text_numbers_rules", "[text-numbers]") {
@@ -321,4 +332,137 @@ TEST_CASE("test/cpp/text_catalogue_parallel_operator", "[catalogue-partitions]")
 			CHECK(workers.size() > 1);
 		CHECK(workers.size() <= size_t(threads));
 	}
+}
+
+TEST_CASE("test/cpp/text_catalogue_parallel_cancel", "[catalogue-partitions]") {
+	duckdb::anofox::catalogue::WorkPool pool(8);
+	std::atomic<size_t> started {0};
+	CHECK_THROWS(duckdb::anofox::catalogue::ParallelMap(
+	    10000, 8,
+	    [&](size_t i) {
+		    ++started;
+		    if (i == 0)
+			    throw std::runtime_error("stop remaining work");
+		    std::this_thread::sleep_for(std::chrono::microseconds(20));
+		    return i;
+	    },
+	    &pool));
+	CHECK(started.load() < 10000);
+	// All started work is joined and the pool remains reusable.
+	CHECK(duckdb::anofox::catalogue::ParallelMap(1, 8, [](size_t) { return 7; }, &pool)[0] == 7);
+}
+
+TEST_CASE("test/cpp/text_catalogue_score_range", "[catalogue-partitions]") {
+	using namespace duckdb::anofox::catalogue;
+	Block block(2, 4);
+	block.count = 4;
+	block.keys = {0, 1, 2, 3};
+	block.rows = {0, 1, 2, 3};
+	block.orders = {0, 1, 2, 3};
+	for (size_t r = 0; r < 4; ++r) {
+		block.vectors[2 * r] = 1;
+		block.vectors[2 * r + 1] = 0;
+	}
+	block.Finish({{"dn:32"}, {"dn:32"}, {"dn:32"}, {"pressure:16"}});
+	const float query[] = {1, 0};
+	std::vector<uint32_t> scratch;
+	TopTwo part;
+	block.ScoreRange(query, {"dn:32"}, part, scratch, 2, 4);
+	CHECK(part.hits[0].key == 2);
+	CHECK(part.hits[1].key == 3);
+	TopTwo empty;
+	block.ScoreRange(query, {"dn:32"}, empty, scratch, 2, 2);
+	CHECK(empty.hits[0].key == -1);
+	TopTwo whole, tiled;
+	block.Score(query, {"dn:32"}, whole, scratch);
+	for (size_t begin = 0; begin < 4; ++begin)
+		block.ScoreRange(query, {"dn:32"}, tiled, scratch, begin, begin + 1);
+	for (size_t i = 0; i < 2; ++i) {
+		CHECK(whole.hits[i].key == tiled.hits[i].key);
+		CHECK(std::memcmp(&whole.hits[i].score, &tiled.hits[i].score, sizeof(double)) == 0);
+	}
+}
+
+TEST_CASE("test/cpp/text_catalogue_prepared_overlap", "[catalogue-partitions]") {
+	using namespace duckdb::anofox::catalogue;
+	Block block(2, 3);
+	for (size_t r = 0; r < 3; r++) {
+		block.vectors[r * 2] = 1;
+		block.vectors[r * 2 + 1] = 0;
+		block.keys.push_back(int32_t(r));
+		block.rows.push_back(r);
+		block.orders.push_back(r);
+	}
+	block.count = 3;
+	block.Finish({{"dn:32", "pressure:16"}, {"dn:40"}, {"dn:32"}});
+	std::vector<uint32_t> overlap;
+	block.PrepareOverlap({"dn:32"}, overlap);
+	CHECK(overlap == std::vector<uint32_t> {1, 0, 1});
+	float query[] = {1, 0};
+	TopTwo expected, actual;
+	block.Score(query, {"dn:32"}, expected);
+	for (size_t r = 0; r < 3; r++)
+		block.ScorePreparedRange(query, 1, overlap, actual, r, r + 1);
+	for (size_t r = 0; r < 2; r++) {
+		CHECK(actual.hits[r].key == expected.hits[r].key);
+		CHECK(std::memcmp(&actual.hits[r].score, &expected.hits[r].score, sizeof(double)) == 0);
+	}
+	block.PrepareOverlap({}, overlap);
+	CHECK(overlap.empty());
+}
+
+TEST_CASE("test/cpp/text_catalogue_dot_scalar_oracle", "[catalogue-partitions]") {
+	std::mt19937 random(754);
+	for (size_t count : {0, 1, 7, 8, 9, 15, 16, 17, 384, 768})
+		for (size_t offset = 0; offset < 8; ++offset) {
+			std::vector<float> a(count + offset), b(count + offset);
+			for (auto &v : a)
+				v = float(int(random() % 101) - 50) / 1000;
+			for (auto &v : b)
+				v = float(int(random() % 101) - 50) / 1000;
+			double lanes[8] = {};
+			for (size_t i = 0; i < count; ++i) {
+				const float product = a[i + offset] * b[i + offset];
+				lanes[i % 8] += double(product);
+			}
+			double expected = 0;
+			for (auto lane : lanes)
+				expected += lane;
+			const auto actual = duckdb::anofox::CatalogueDotScore(a.data() + offset, b.data() + offset, count);
+			CHECK(std::memcmp(&actual, &expected, sizeof(double)) == 0);
+		}
+}
+
+TEST_CASE("test/cpp/text_catalogue_registration_idempotent", "[catalogue-partitions]") {
+	duckdb::DuckDB db(nullptr);
+	duckdb::ExtensionLoader loader(*db.instance, "catalogue_registration_test");
+	duckdb::anofox::text_embed::RegisterEmbedOptions(loader);
+	REQUIRE_NOTHROW(duckdb::anofox::RegisterTextCatalogueFunctions(loader));
+	REQUIRE_NOTHROW(duckdb::anofox::RegisterTextCatalogueFunctions(loader));
+	duckdb::Connection connection(db);
+	REQUIRE_FALSE(
+	    connection.Query("CREATE TABLE requests(txt VARCHAR); INSERT INTO requests VALUES ('DN32')")->HasError());
+	REQUIRE_FALSE(connection.Query("CREATE TABLE catalogue(id INTEGER, txt VARCHAR)")->HasError());
+	for (const auto *name : {"text_map_to_catalogue", "anofox_tab_text_map_to_catalogue"}) {
+		auto result = connection.Query(std::string("SELECT match_id IS NULL FROM ") + name +
+		                               "('requests','txt','catalogue','id','txt')");
+		INFO((result->HasError() ? result->GetError() : "query succeeded"));
+		REQUIRE_FALSE(result->HasError());
+		CHECK(result->Fetch()->GetValue(0, 0).GetValue<bool>());
+	}
+	REQUIRE_FALSE(connection.Query("SELECT * FROM __anofox_text_catalogue_metrics()")->HasError());
+}
+
+TEST_CASE("test/cpp/text_catalogue_pool_drains_on_stop", "[catalogue-partitions]") {
+	using duckdb::anofox::catalogue::WorkPool;
+	std::vector<std::future<void>> futures;
+	std::atomic<size_t> completed {0};
+	{
+		WorkPool pool(2);
+		for (size_t i = 0; i < 100; ++i)
+			futures.push_back(pool.Submit([&] { ++completed; }));
+	}
+	for (auto &future : futures)
+		REQUIRE_NOTHROW(future.get());
+	CHECK(completed == 100);
 }
