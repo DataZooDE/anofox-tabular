@@ -186,12 +186,23 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 			plans += ", " + sampleTag + " AS MATERIALIZED (SELECT value FROM (SELECT DISTINCT value FROM (SELECT " + a +
 			         " COLLATE \"binary\" AS value FROM __anofox_source WHERE __valid UNION ALL SELECT " + b +
 			         " COLLATE \"binary\" AS value FROM __anofox_source WHERE __valid) u WHERE value IS NOT NULL AND "
-                         "CASE WHEN __anofox_text_match_detect(value," + regionSQL +
-                         ",'__input_status')<>'ok' THEN true ELSE length(" +
+                         "CASE WHEN __anofox_text_match_input_status(value)<>'ok' THEN false ELSE length(" +
                          TrimSQL("value") + ")>0 END) d ORDER BY hash(value),value LIMIT " +
 			         std::to_string(sample ? sample->GetValue<int64_t>() : 200) + ")";
-			plans += ", " + votesTag + " AS MATERIALIZED (SELECT __anofox_text_match_detect(value," + regionSQL + "," +
-			         Literal(header) + ") kind FROM " + sampleTag + ")";
+            auto rawVotes = votesTag + "_raw";
+            plans += ", " + rawVotes + " AS MATERIALIZED (SELECT " + TrimSQL("value") + " AS value,__anofox_text_match_detect(value," +
+                     regionSQL + "," + Literal(header) + ") kind FROM " + sampleTag + ")";
+            // Column-only promotion: significant-zero identifiers establish an
+            // identifier family, unless signed/fractional numeric text is present.
+            plans += ", " + votesTag + " AS MATERIALIZED (SELECT CASE WHEN bool_or(kind='phone' AND starts_with(value,'+')) OVER() AND "
+                     "bool_and(kind IN ('phone','identifier','number','free_text','material_text') AND "
+                     "regexp_full_match(value,'[+]?[0-9 /()-]+') AND "
+                     "length(regexp_replace(value,'[^0-9]','','g')) BETWEEN 7 AND 15 AND "
+                     "(starts_with(value,'+') OR starts_with(value,'0'))) OVER() THEN 'phone' WHEN kind='number' AND "
+                     "bool_or(kind='identifier') OVER() AND NOT bool_or("
+                     "regexp_full_match(" + TrimSQL("value") + ",'[+-][0-9]+([.][0-9]+)?|[0-9]+[.][0-9]+')) OVER() "
+                     "THEN 'identifier' ELSE kind END kind FROM " + rawVotes + ")";
+
 			plans += ", " + rankTag +
 			         " AS (SELECT kind,count(*) n,sum(count(*)) OVER() total,lead(count(*),1,0) OVER(ORDER BY count(*) "
 			         "DESC,kind) runner FROM " +
@@ -262,7 +273,7 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 				call += " WHEN " + Literal(selected) + " THEN " + scalar(selected);
 				weightSQL += " WHEN " + Literal(selected) + " THEN " + std::to_string(RecordWeight(selected));
 			}
-			call += " ELSE struct_pack(score := NULL::DOUBLE,kind := 'auto',status := CASE WHEN " + filled +
+			call += " ELSE struct_pack(score := NULL::DOUBLE,kind := NULL::VARCHAR,status := CASE WHEN " + filled +
 			        " THEN 'ambiguous' ELSE 'missing' END,components := MAP {}::MAP(VARCHAR,DOUBLE),evidence := "
 			        "['unresolved_column_type'],truncated_a := false,truncated_b := false) END";
 			weightSQL += " ELSE 0 END";
@@ -270,7 +281,7 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
         // Route malformed/oversize cells through the scalar's status-only path,
         // even when column inference could not choose a comparison kind.
         auto inputStatus = [&](const string &column) {
-            return "__anofox_text_match_detect(" + column + "," + regionSQL + ",'__input_status')";
+            return "__anofox_text_match_input_status(" + column + ")";
         };
         auto badInput = "(" + inputStatus(a) + " IN ('too_long','invalid') OR " +
                         inputStatus(b) + " IN ('too_long','invalid'))";
@@ -310,11 +321,13 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 	    ", __anofox_fields AS MATERIALIZED (SELECT __anofox_id AS record_pair_id, unnest([" + fields +
 	    "]) f FROM __anofox_source" + joins + "), __anofox_agg AS (SELECT record_pair_id,";
 	sql += "count(*) FILTER(WHERE NOT f.categorical)::BIGINT m, count(*) FILTER(WHERE NOT f.categorical AND "
-	       "f.filled)::BIGINT filled, count(*) FILTER(WHERE NOT f.categorical AND f.r.status='ok')::BIGINT usable,";
+	       "f.filled AND NOT list_contains(f.r.evidence,'unresolved_column_type') AND NOT (coalesce(f.r.kind,'')='phone' AND f.r.status='invalid'))::BIGINT filled, count(*) FILTER(WHERE NOT f.categorical AND f.r.status='ok')::BIGINT usable,";
 	for (auto status : {"invalid", "ambiguous", "unavailable", "too_long"})
-		sql += "count(*) FILTER(WHERE NOT f.categorical AND f.filled AND f.r.status=" + Literal(status) +
+		sql += "count(*) FILTER(WHERE NOT f.categorical AND f.filled AND NOT list_contains(f.r.evidence,'unresolved_column_type') AND NOT (coalesce(f.r.kind,'')='phone' AND f.r.status='invalid') AND f.r.status=" + Literal(status) +
 		       ")::BIGINT n_" + status + ",";
-	sql += "bool_or(f.categorical AND f.filled AND NOT f.kind_equal) kc, sum(f.r.score*f.weight) FILTER(WHERE NOT "
+	sql += "bool_or(f.categorical AND f.r.status='invalid') kind_invalid, "
+           "bool_or(f.categorical AND f.r.status='too_long') kind_too_long, "
+           "bool_or(f.categorical AND f.filled AND NOT f.kind_equal) kc, sum(f.r.score*f.weight) FILTER(WHERE NOT "
 	       "f.categorical AND f.filled) numerator, sum(f.weight) FILTER(WHERE NOT f.categorical AND f.filled AND "
 	       "f.r.status='ok') denominator,";
 	sql +=
@@ -329,7 +342,7 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 		"['numeric_storage_lost_leading_zeros'] ELSE []::VARCHAR[] END) END,truncated_a := "
 		"coalesce(f.r.truncated_a,false),truncated_b := coalesce(f.r.truncated_b,false)) ORDER BY f.ord) record_fields "
 		"FROM __anofox_fields GROUP BY record_pair_id), __anofox_status AS (SELECT *, CASE WHEN filled<2 THEN "
-		"'insufficient' WHEN kc THEN 'ok' WHEN n_invalid>0 THEN 'invalid' WHEN n_ambiguous>0 THEN 'ambiguous' WHEN "
+		"'insufficient' WHEN kind_invalid THEN 'invalid' WHEN kind_too_long THEN 'too_long' WHEN kc THEN 'ok' WHEN n_invalid>0 THEN 'invalid' WHEN n_ambiguous>0 THEN 'ambiguous' WHEN "
 		"n_unavailable>0 THEN 'unavailable' WHEN n_too_long>0 THEN 'too_long' ELSE 'ok' END status FROM __anofox_agg) "
 		"SELECT record_pair_id, CASE WHEN status<>'ok' THEN NULL WHEN kc THEN 0 ELSE numerator/denominator END::DOUBLE "
 		"record_score,status record_status,CASE WHEN m=0 THEN 0 ELSE usable::DOUBLE/m END record_coverage,usable "
