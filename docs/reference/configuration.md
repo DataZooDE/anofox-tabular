@@ -278,6 +278,7 @@ inside each batch. Blocks and request batches are sized from that reservation.
 Spilling can start before vector bytes alone reach the limit. A block or request
 that cannot fit raises an error naming this setting. Text is capped at the
 embedder's 64 KiB UTF-8 boundary before owning staging or deduplication.
+`numbers := false` omits numeric token-node charges from that staging allowance.
 
 ```sql
 SET anofox_tab_text_catalogue_memory = '2GB';

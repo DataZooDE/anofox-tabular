@@ -261,6 +261,33 @@ Granite kind equivalence, bind-time dimensions and determinism.
 The Python review test checks one process load across expressions/statements
 and truncation logging for each model.
 
+Default CI also runs `test/sql/text_catalogue_deterministic` (Catch), which uses
+DuckDB's SQLLogicTestRunner to execute `test/sql/anofox_text_catalogue_deterministic.slt`.
+It checks the actual resident/spill mapper at 1 MB/64 MB and threads 1/4/8,
+including NULL-only input chunks forced to wait for catalogue publication, rejection, disabled numbers and two independent
+catalogue handles. Both directions of EXCEPT ALL and raw DOUBLE bit patterns must agree.
+The 64-dimensional deterministic unit-vector callback is defined only in
+`test/cpp/test_text_catalogue_sql.cpp`. The C++ runner injects it into its own
+connection's `CatalogueTestEmbedder` state; no SQL function, setting, environment
+variable or model registry entry enables it. A normal release connection rejects
+its model name. The `.slt` suffix prevents automatic execution without that runner;
+the Catch case runs by default on both DuckDB lines, including Windows and macOS.
+
+The `WorkspaceGuard` regression checks actual concurrent holders, including
+exceptional release. Removing its lock must make `peak_holders == 1` fail.
+`__anofox_text_catalogue_metrics()` exposes active/peak holders as well as block
+load/decode and allocation counters. Read diagnostics in a statement after mapping completes. These counters describe the
+**last initialized mapper** in a query with several mappers; they are not totals
+across executions. `peak_reserved_bytes` describes configured allowances;
+`peak_holders` independently checks that only one local uses them at a time.
+
+Model-backed inference parity needs fresh processes: the first model load fixes
+its executor pool, so changing `SET threads` later tests scoring workers only.
+`tools/check_text_catalogue_matrix.py` launches each thread/budget cell separately
+and compares best/runner-up keys and score bits across builds. With `--model-mirror`,
+each cell starts with an empty HOME and provisions verified assets from a local
+file mirror. See [the recorded matrix](../../bench/text/catalogue-fresh-process-parity.md).
+
 Shared text runtime SQL contracts are in `test/sql/anofox_text_*.test`. Run the
 explicit-download test in an empty home with a verified local mirror:
 

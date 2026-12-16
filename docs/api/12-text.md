@@ -343,12 +343,15 @@ concurrent local states. Callers take turns using it; workers run in parallel
 within its budget-sized batches. A block or request that cannot fit raises an
 error naming the setting. Text is capped at 64 KiB on a UTF-8 boundary before
 owning staging or deduplication; original input and match output texts are retained.
+With `numbers := false`, numeric token nodes are neither built nor charged to text-staging workspace.
 
+Result row order is unspecified; use `ORDER BY` on an input key when order matters.
 The catalogue source is collected once into spillable storage. Small catalogues
 publish immutable blocks for concurrent scoring. Larger ones retain embedded
 blocks on spillable storage and buffer embedded requests. Each bounded request
 batch is decoded once; every block is loaded once for that batch and shared
-read-only across workers. Batch results are emitted immediately. Resident scoring
+read-only across workers. Each spillable request buffer is drained before advancing its input batch,
+so parallel inserts retain valid DuckDB batch indexes. Batch results are emitted immediately. Resident scoring
 splits blocks among workers and merges their distinct-key states. Each description is embedded at
 most once per execution. Concurrent singleton submissions feed the shared model executor with coalescing
 disabled, keeping each forward’s shape fixed; prepared weight layouts are reused. Bounded execution-local caches reuse identical catalogue

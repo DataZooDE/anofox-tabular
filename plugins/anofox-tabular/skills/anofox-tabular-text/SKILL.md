@@ -164,9 +164,11 @@ keys must be orderable. Rename conflicting match output names in a view.
   are ignored. Thousands separators, scientific notation, non-ASCII digits, bare inches,
   mixed-unit tuples, ranges/tolerances and unlisted NPS conversions are unsupported; partial
   matches can remain. Consult `docs/api/12-text.md` for the frozen table and full rule order.
+- Result row order is unspecified; use `ORDER BY` on an input key when needed.
 - Exact block scoring visits every partition; fixed summation and distinct-key merging preserve score bits and tie order across budgets/threads.
 - `anofox_tab_text_catalogue_memory` defaults to 25% of DuckDB's `memory_limit`; an absolute size such as `'2GB'` is accepted. One reservation covers the entire execution, regardless of threads or concurrent locals, including blocks, request batches, text staging and the shared cache. Spilled requests are decoded once per batch; workers share each block loaded once per batch. Too small for one block or request is an error. Model/runtime and DuckDB input/output buffers have separate accounting, so this is not a process RSS cap. Text staging is capped at 64 KiB before copies; original output text is preserved.
 - On the measured Ryzen 9 host at eight threads, 10k unique requests against 10k/100k development descriptions took 7.0/34.2 minutes including inference (64 MB catalogue budget). See `bench/text/catalogue-scale.md` for phase costs, execution counters, total RSS and historical thread scaling.
+- With `numbers := false`, numeric token nodes are not built or charged to the text-staging allowance.
 - A best/runner-up state costs 64 bytes per decoded request, plus one 64-byte partial state per worker for resident scoring. These states, request vectors and numeric sets are budgeted by batch; no result array grows with the whole request table.
 - Model/provisioning settings are shared with `text_embed`; `anofox_tab_text_match_model` has no effect.
 

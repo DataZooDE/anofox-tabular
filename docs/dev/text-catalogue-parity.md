@@ -106,3 +106,14 @@ The development golden fixture compares all 5,400 v2-select and v2-confirm reque
 and catalogue texts with the frozen Python normalizer. This establishes normalization
 parity, not mapping quality. Inputs now have a 64 KiB UTF-8-boundary cap, consistent
 with the embedding byte cap; the development texts fit within it.
+
+## Fresh-process thread and budget matrix
+
+The first inference-pool load fixes executor concurrency for that process. The
+in-process SQL matrix validates catalogue scoring; it cannot change that initial
+inference pool. The [fresh-process development matrix](../../bench/text/catalogue-fresh-process-parity.md)
+uses threads 1/4/8 × budgets 1MB/64MB on Linux DuckDB 2.0.1 and v1.5.6, with a
+separate CLI per cell. It compares all best and runner-up keys and DOUBLE score
+bits, in addition to the 1e-6 reference-score tolerance and 1,920 first hits.
+No held-out files are used. Windows/macOS inference parity is not claimed by this
+Linux run; their default CI exercises both mapper paths via the C++ test hook.
