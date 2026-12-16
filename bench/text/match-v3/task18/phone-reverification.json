@@ -1,0 +1,19 @@
+{
+  "reference_version": "9.0.43",
+  "nonmissing": 1050,
+  "validity_counts": {
+    "GB:False": 0,
+    "GB:True": 510,
+    "DE:False": 0,
+    "DE:True": 540
+  },
+  "parity_mismatches": {},
+  "invalid_records": {},
+  "missed_positive_pairs": [],
+  "region_invariant": true,
+  "generator_finding": "Repaired fixture at 61cf6de: all 1050 populated phones valid in SQL and phonenumbers 9.0.43; zero positive pairs rejected for phone validity.",
+  "source_sha256": {
+    "customers.csv": "3a025393a3088ce4a3b5d709c2375606a020af9cef445316c9d16a5b8b104eb6",
+    "customer_pairs.csv": "bb272d548c11678ba4b4d3907f82f4de4fd884ae086cfe872a9cd4e940b0f7cf"
+  }
+}

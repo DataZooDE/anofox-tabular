@@ -1,0 +1,665 @@
+{
+  "parameters": {
+    "tau": 0.6,
+    "mu": 0.2,
+    "enabled": [],
+    "positive_residual": 0.0,
+    "partof_cap": 0.25,
+    "role_cap": 0.6,
+    "status": "frozen abstaining baseline; no mechanism admitted",
+    "model_revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+    "source_sha256": "aa1efe5f0798207471dd6eba72a79e40ead503b8c932b7d96515f87a75c1f25b"
+  },
+  "parameter_sha256": "bc68ba755e6a99d67a7a62f88a2ef6d5e18dfd7afe613087d005d8952c265300",
+  "folds": [
+    {
+      "family": "assembly_complete",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "assembly_drive",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_balance_disc",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_bearing_cover",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_bearing_seat",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_coupling_guard",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_diffuser",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_discharge_flange",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_filter_cartridge",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_foot",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_housing",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 60,
+      "templates": 12,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_impeller",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_lantern",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_mounting_bracket",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_oil_reservoir",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_seal_carrier",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_seal_cover",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_shaft",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_shaft_sleeve",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_stuffing_box",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_suction_flange",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_volute_cover",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "component_wear_ring",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_conversion",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 40,
+      "templates": 8,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_fastener_kit",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 30,
+      "templates": 6,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_inspection",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 40,
+      "templates": 8,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_installation",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 40,
+      "templates": 8,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_overhaul",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 40,
+      "templates": 8,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_repair",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 150,
+      "templates": 30,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_retrofit",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 40,
+      "templates": 8,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_seal_kit",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 40,
+      "templates": 8,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_service",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 70,
+      "templates": 14,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_spare",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 250,
+      "templates": 50,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "family": "role_wear",
+      "parameters": {
+        "tau": 0.6,
+        "mu": 0.2,
+        "enabled": [],
+        "positive_residual": 0.0
+      },
+      "n": 110,
+      "templates": 22,
+      "positive_caps": 0,
+      "negative_hits": 0
+    }
+  ],
+  "summary": [
+    {
+      "language": "DE",
+      "cohort": "a",
+      "n": 225,
+      "templates": 45,
+      "positives": 0,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "language": "DE",
+      "cohort": "b",
+      "n": 320,
+      "templates": 64,
+      "positives": 0,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "language": "DE",
+      "cohort": "c",
+      "n": 240,
+      "templates": 48,
+      "positives": 240,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "language": "DE",
+      "cohort": "legacy",
+      "n": 2208,
+      "templates": 13,
+      "positives": 480,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "language": "DE_EN",
+      "cohort": "legacy",
+      "n": 192,
+      "templates": 1,
+      "positives": 192,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "language": "EN",
+      "cohort": "a",
+      "n": 225,
+      "templates": 45,
+      "positives": 0,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "language": "EN",
+      "cohort": "b",
+      "n": 320,
+      "templates": 64,
+      "positives": 0,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "language": "EN",
+      "cohort": "c",
+      "n": 240,
+      "templates": 48,
+      "positives": 240,
+      "positive_caps": 0,
+      "negative_hits": 0
+    },
+    {
+      "language": "EN",
+      "cohort": "legacy",
+      "n": 2208,
+      "templates": 13,
+      "positives": 480,
+      "positive_caps": 0,
+      "negative_hits": 0
+    }
+  ],
+  "alignment_grid": [
+    {
+      "tau": 1.0,
+      "positive_residual": 0.3180147058823529
+    },
+    {
+      "tau": 0.95,
+      "positive_residual": 0.3180147058823529
+    },
+    {
+      "tau": 0.9,
+      "positive_residual": 0.3161764705882353
+    },
+    {
+      "tau": 0.85,
+      "positive_residual": 0.28799019607843135
+    },
+    {
+      "tau": 0.8,
+      "positive_residual": 0.2702205882352941
+    },
+    {
+      "tau": 0.75,
+      "positive_residual": 0.23039215686274508
+    },
+    {
+      "tau": 0.7,
+      "positive_residual": 0.09375
+    },
+    {
+      "tau": 0.65,
+      "positive_residual": 0.015931372549019607
+    },
+    {
+      "tau": 0.6,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.55,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.5,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.45,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.4,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.35,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.3,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.25,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.2,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.15,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.1,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": 0.05,
+      "positive_residual": 0.0
+    },
+    {
+      "tau": -0.0,
+      "positive_residual": 0.0
+    }
+  ],
+  "input_hashes": {
+    "product_kind_pairs.csv": "ea49ef8f83dba44f84c5f969ab6cfb6ed92f94209c4b754e5434c5d551210d11",
+    "product_kind_cases.csv": "a4c0836db8abb96b9fbf9f73f57a6823a85dde3e4bdbe0d7ff82f1dfc82ecbfe"
+  },
+  "excluded_families": [
+    {
+      "family_id": "undecidable_0",
+      "fold": "2",
+      "cohorts": "d",
+      "series": "VARO",
+      "generation_seed": "202612180601",
+      "reason": "undecidable-only; no binary evaluation rows, excluding this family leaves training unchanged; no AUC or recall inferred"
+    },
+    {
+      "family_id": "undecidable_1",
+      "fold": "4",
+      "cohorts": "d",
+      "series": "VARO",
+      "generation_seed": "202612180601",
+      "reason": "undecidable-only; no binary evaluation rows, excluding this family leaves training unchanged; no AUC or recall inferred"
+    },
+    {
+      "family_id": "undecidable_2",
+      "fold": "3",
+      "cohorts": "d",
+      "series": "VARO",
+      "generation_seed": "202612180601",
+      "reason": "undecidable-only; no binary evaluation rows, excluding this family leaves training unchanged; no AUC or recall inferred"
+    },
+    {
+      "family_id": "undecidable_3",
+      "fold": "2",
+      "cohorts": "d",
+      "series": "VARO",
+      "generation_seed": "202612180601",
+      "reason": "undecidable-only; no binary evaluation rows, excluding this family leaves training unchanged; no AUC or recall inferred"
+    }
+  ]
+}

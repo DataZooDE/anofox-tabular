@@ -1,0 +1,1355 @@
+{
+  "all_gates_pass": false,
+  "candidate_model": "intfloat/multilingual-e5-small",
+  "candidate_precision": "HF fp32",
+  "candidate_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "confidence_intervals": {
+    "gleif.alias.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 153,
+      "negative": 124,
+      "positive": 29
+    },
+    "material.DE.recall50": {
+      "confidence": 0.95,
+      "high": 0.998038980406592,
+      "low": 0.9743348269530735,
+      "method": "Wilson score",
+      "n": 280,
+      "successes": 278
+    },
+    "material.DE.top1": {
+      "confidence": 0.95,
+      "high": 0.8870722473560377,
+      "low": 0.8034540796095218,
+      "method": "Wilson score",
+      "n": 280,
+      "successes": 238
+    },
+    "material.DE_to_EN.top1": {
+      "confidence": 0.95,
+      "high": 0.6476023146686639,
+      "low": 0.44729289373397435,
+      "method": "Wilson score",
+      "n": 91,
+      "successes": 50
+    },
+    "material.EN.recall50": {
+      "confidence": 0.95,
+      "high": 0.9999999999999999,
+      "low": 0.9854402759980766,
+      "method": "Wilson score",
+      "n": 260,
+      "successes": 260
+    },
+    "material.EN.top1": {
+      "confidence": 0.95,
+      "high": 0.9048900303624472,
+      "low": 0.8228197119130556,
+      "method": "Wilson score",
+      "n": 260,
+      "successes": 226
+    },
+    "material.EN_to_DE.top1": {
+      "confidence": 0.95,
+      "high": 0.633224760888189,
+      "low": 0.4068599735260268,
+      "method": "Wilson score",
+      "n": 71,
+      "successes": 37
+    },
+    "vendor.DE.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 0.9987534751948609,
+      "low": 0.9937742337507586,
+      "method": "DeLong normal, pair-level independence",
+      "n": 911,
+      "negative": 777,
+      "positive": 134
+    },
+    "vendor.EN.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 144,
+      "negative": 119,
+      "positive": 25
+    },
+    "vendor.all.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 0.9989803864931492,
+      "low": 0.9959783669440643,
+      "method": "DeLong normal, pair-level independence",
+      "n": 1283,
+      "negative": 1091,
+      "positive": 192
+    },
+    "vendor.country:AT.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 40,
+      "negative": 16,
+      "positive": 24
+    },
+    "vendor.country:CH.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 31,
+      "negative": 28,
+      "positive": 3
+    },
+    "vendor.country:CZ.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 63,
+      "negative": 54,
+      "positive": 9
+    },
+    "vendor.country:DE.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 0.9983834308757539,
+      "low": 0.9911103908641948,
+      "method": "DeLong normal, pair-level independence",
+      "n": 703,
+      "negative": 596,
+      "positive": 107
+    },
+    "vendor.country:GB.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 81,
+      "negative": 68,
+      "positive": 13
+    },
+    "vendor.country:IT.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 106,
+      "negative": 90,
+      "positive": 16
+    },
+    "vendor.country:PL.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 59,
+      "negative": 51,
+      "positive": 8
+    },
+    "vendor.country:US.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 61,
+      "negative": 49,
+      "positive": 12
+    },
+    "vendor.language:CS.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 63,
+      "negative": 54,
+      "positive": 9
+    },
+    "vendor.language:DE.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 0.9987534751948609,
+      "low": 0.9937742337507586,
+      "method": "DeLong normal, pair-level independence",
+      "n": 911,
+      "negative": 777,
+      "positive": 134
+    },
+    "vendor.language:EN.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 144,
+      "negative": 119,
+      "positive": 25
+    },
+    "vendor.language:IT.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 106,
+      "negative": 90,
+      "positive": 16
+    },
+    "vendor.language:PL.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 59,
+      "negative": 51,
+      "positive": 8
+    },
+    "vendor.other.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 228,
+      "negative": 195,
+      "positive": 33
+    }
+  },
+  "e5_candidate_recall_at_50": {
+    "DE": {
+      "n": 280,
+      "recall_at_50": 0.9928571428571429
+    },
+    "DE_cross": {
+      "n": 91,
+      "recall_at_50": 0.978021978021978
+    },
+    "EN": {
+      "n": 260,
+      "recall_at_50": 1.0
+    },
+    "EN_cross": {
+      "n": 71,
+      "recall_at_50": 1.0
+    },
+    "all": {
+      "n": 540,
+      "recall_at_50": 0.9962962962962963
+    },
+    "cross": {
+      "n": 162,
+      "recall_at_50": 0.9876543209876543
+    }
+  },
+  "e5_execution": {
+    "pairs": 30062,
+    "queries": 540,
+    "records": 1913,
+    "source_files": {
+      "config.json": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959",
+      "model.safetensors": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+      "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+    }
+  },
+  "evidence_hashes": {
+    "e5-rankings.json": "346af032ddb62f1d6c4898c518fdf864eac1ae36116e3c5e09fbedb843cfcdb1",
+    "e5-vectors.npy": "17730ac327bf72f18283446157ce02e31a71388945e6a90b2dd4256c47440228",
+    "ggml.json": "b55dfadabc0cad21c63d1ddfb61236392367bddcfb516435e6c7a54755f20252",
+    "hf.json": "ee8c9019c449119f09aa4ebea15ead9d5f1af97cf13e6baee4c5c39627dc4e26",
+    "inputs.json": "31c4d4ff9ebfac0b21ad208cb311c893b44b8d08578d45dcf7d5804862e40f28",
+    "pairs.json": "15b319816e5cfcf818397b5e6766d30fbbc20499814ac140aaae725ffbfe7fff"
+  },
+  "freeze_commit": "195f67e",
+  "future_default_embedder": "GTE-multilingual-base; not used in this frozen evaluation",
+  "gates": [
+    {
+      "floor": 0.98,
+      "metric": "material.EN.recall50",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.85,
+      "metric": "material.EN.top1",
+      "passed": true,
+      "value": 0.8692307692307693
+    },
+    {
+      "floor": 0.98,
+      "metric": "material.DE.recall50",
+      "passed": true,
+      "value": 0.9928571428571429
+    },
+    {
+      "floor": 0.85,
+      "metric": "material.DE.top1",
+      "passed": true,
+      "value": 0.85
+    },
+    {
+      "floor": 0.5466666667,
+      "metric": "material.EN_to_DE.top1",
+      "passed": false,
+      "value": 0.5211267605633803
+    },
+    {
+      "floor": 0.7,
+      "metric": "material.DE_to_EN.top1",
+      "passed": false,
+      "value": 0.5494505494505495
+    },
+    {
+      "floor": 0.95,
+      "metric": "gleif.alias.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.all.auc",
+      "passed": true,
+      "value": 0.9974793767186068
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.DE.auc",
+      "passed": true,
+      "value": 0.9962638544728097
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.EN.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.other.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:AT.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:CH.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:CZ.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:DE.auc",
+      "passed": true,
+      "value": 0.9947469108699742
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:GB.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:IT.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:PL.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:US.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:CS.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:DE.auc",
+      "passed": true,
+      "value": 0.9962638544728097
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:EN.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:IT.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:PL.auc",
+      "passed": true,
+      "value": 1.0
+    }
+  ],
+  "ggml_execution": {
+    "artifacts": {
+      "f32.map.json": "fe2a359594b5cc2bccc6039c85ba5e6539dfd99cb078503f9c7dc7d9b6eeaabb",
+      "f32.safetensors": "bc476dc2eb36754e0bce357db209cc9d261c1ebdf314b7a91c1247157b5f8c21",
+      "graph.onnx": "19befa82a05d321f9a64ad10d8d8fc1c70b3de96e3a67b4b35c9b075772d890a"
+    },
+    "binary_sha256": "d70ba80e8911eafef53320b85774d61f0f321f92f5220033e5b9f79bc3cfc892",
+    "exit_code": 1,
+    "mode": "f32",
+    "output_sha256": "b55dfadabc0cad21c63d1ddfb61236392367bddcfb516435e6c7a54755f20252"
+  },
+  "gleif_zero_overlap_counts": {
+    "alias": {
+      "n": 29,
+      "zero_token_overlap": 0,
+      "zero_without_legal_form_tokens": 1
+    },
+    "all": {
+      "n": 248,
+      "zero_token_overlap": 45,
+      "zero_without_legal_form_tokens": 177
+    },
+    "negative": {
+      "n": 124,
+      "zero_token_overlap": 36,
+      "zero_without_legal_form_tokens": 120
+    },
+    "rename": {
+      "n": 95,
+      "zero_token_overlap": 9,
+      "zero_without_legal_form_tokens": 56
+    }
+  },
+  "hf_all_gates_pass": false,
+  "hf_confidence_intervals": {
+    "gleif.alias.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 153,
+      "negative": 124,
+      "positive": 29
+    },
+    "material.DE.recall50": {
+      "confidence": 0.95,
+      "high": 0.998038980406592,
+      "low": 0.9743348269530735,
+      "method": "Wilson score",
+      "n": 280,
+      "successes": 278
+    },
+    "material.DE.top1": {
+      "confidence": 0.95,
+      "high": 0.8870722473560377,
+      "low": 0.8034540796095218,
+      "method": "Wilson score",
+      "n": 280,
+      "successes": 238
+    },
+    "material.DE_to_EN.top1": {
+      "confidence": 0.95,
+      "high": 0.6476023146686639,
+      "low": 0.44729289373397435,
+      "method": "Wilson score",
+      "n": 91,
+      "successes": 50
+    },
+    "material.EN.recall50": {
+      "confidence": 0.95,
+      "high": 0.9999999999999999,
+      "low": 0.9854402759980766,
+      "method": "Wilson score",
+      "n": 260,
+      "successes": 260
+    },
+    "material.EN.top1": {
+      "confidence": 0.95,
+      "high": 0.9048900303624472,
+      "low": 0.8228197119130556,
+      "method": "Wilson score",
+      "n": 260,
+      "successes": 226
+    },
+    "material.EN_to_DE.top1": {
+      "confidence": 0.95,
+      "high": 0.633224760888189,
+      "low": 0.4068599735260268,
+      "method": "Wilson score",
+      "n": 71,
+      "successes": 37
+    },
+    "vendor.DE.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 0.9987534751948609,
+      "low": 0.9937742337507586,
+      "method": "DeLong normal, pair-level independence",
+      "n": 911,
+      "negative": 777,
+      "positive": 134
+    },
+    "vendor.EN.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 144,
+      "negative": 119,
+      "positive": 25
+    },
+    "vendor.all.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 0.9989803864931492,
+      "low": 0.9959783669440643,
+      "method": "DeLong normal, pair-level independence",
+      "n": 1283,
+      "negative": 1091,
+      "positive": 192
+    },
+    "vendor.country:AT.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 40,
+      "negative": 16,
+      "positive": 24
+    },
+    "vendor.country:CH.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 31,
+      "negative": 28,
+      "positive": 3
+    },
+    "vendor.country:CZ.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 63,
+      "negative": 54,
+      "positive": 9
+    },
+    "vendor.country:DE.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 0.9983834308757539,
+      "low": 0.9911103908641948,
+      "method": "DeLong normal, pair-level independence",
+      "n": 703,
+      "negative": 596,
+      "positive": 107
+    },
+    "vendor.country:GB.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 81,
+      "negative": 68,
+      "positive": 13
+    },
+    "vendor.country:IT.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 106,
+      "negative": 90,
+      "positive": 16
+    },
+    "vendor.country:PL.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 59,
+      "negative": 51,
+      "positive": 8
+    },
+    "vendor.country:US.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 61,
+      "negative": 49,
+      "positive": 12
+    },
+    "vendor.language:CS.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 63,
+      "negative": 54,
+      "positive": 9
+    },
+    "vendor.language:DE.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 0.9987534751948609,
+      "low": 0.9937742337507586,
+      "method": "DeLong normal, pair-level independence",
+      "n": 911,
+      "negative": 777,
+      "positive": 134
+    },
+    "vendor.language:EN.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 144,
+      "negative": 119,
+      "positive": 25
+    },
+    "vendor.language:IT.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 106,
+      "negative": 90,
+      "positive": 16
+    },
+    "vendor.language:PL.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 59,
+      "negative": 51,
+      "positive": 8
+    },
+    "vendor.other.auc": {
+      "caveat": "Pairs may share entities; not cluster adjusted. Zero estimated variance does not prove perfect population AUC.",
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 1.0,
+      "method": "DeLong normal, pair-level independence",
+      "n": 228,
+      "negative": 195,
+      "positive": 33
+    }
+  },
+  "hf_gates": [
+    {
+      "floor": 0.98,
+      "metric": "material.EN.recall50",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.85,
+      "metric": "material.EN.top1",
+      "passed": true,
+      "value": 0.8692307692307693
+    },
+    {
+      "floor": 0.98,
+      "metric": "material.DE.recall50",
+      "passed": true,
+      "value": 0.9928571428571429
+    },
+    {
+      "floor": 0.85,
+      "metric": "material.DE.top1",
+      "passed": true,
+      "value": 0.85
+    },
+    {
+      "floor": 0.5466666667,
+      "metric": "material.EN_to_DE.top1",
+      "passed": false,
+      "value": 0.5211267605633803
+    },
+    {
+      "floor": 0.7,
+      "metric": "material.DE_to_EN.top1",
+      "passed": false,
+      "value": 0.5494505494505495
+    },
+    {
+      "floor": 0.95,
+      "metric": "gleif.alias.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.all.auc",
+      "passed": true,
+      "value": 0.9974793767186068
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.DE.auc",
+      "passed": true,
+      "value": 0.9962638544728097
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.EN.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.other.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:AT.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:CH.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:CZ.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:DE.auc",
+      "passed": true,
+      "value": 0.9947469108699742
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:GB.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:IT.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:PL.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.country:US.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:CS.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:DE.auc",
+      "passed": true,
+      "value": 0.9962638544728097
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:EN.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:IT.auc",
+      "passed": true,
+      "value": 1.0
+    },
+    {
+      "floor": 0.95,
+      "metric": "vendor.language:PL.auc",
+      "passed": true,
+      "value": 1.0
+    }
+  ],
+  "hf_metrics": {
+    "gleif": {
+      "all": {
+        "auc": 0.8337018730489074,
+        "n": 248,
+        "positive": 124
+      },
+      "other_alias": {
+        "auc": 1.0,
+        "n": 153,
+        "positive": 29
+      },
+      "rename": {
+        "auc": 0.782937181663837,
+        "n": 219,
+        "positive": 95
+      },
+      "und": {
+        "auc": 0.8337018730489074,
+        "n": 248,
+        "positive": 124
+      }
+    },
+    "materials": {
+      "DE": {
+        "candidate_recall": 0.9928571428571429,
+        "n": 280,
+        "top1": 0.85
+      },
+      "DE_cross": {
+        "candidate_recall": 0.978021978021978,
+        "n": 91,
+        "top1": 0.5494505494505495
+      },
+      "EN": {
+        "candidate_recall": 1.0,
+        "n": 260,
+        "top1": 0.8692307692307693
+      },
+      "EN_cross": {
+        "candidate_recall": 1.0,
+        "n": 71,
+        "top1": 0.5211267605633803
+      },
+      "all": {
+        "candidate_recall": 0.9962962962962963,
+        "n": 540,
+        "top1": 0.8592592592592593
+      },
+      "cross": {
+        "candidate_recall": 0.9876543209876543,
+        "n": 162,
+        "top1": 0.5370370370370371
+      }
+    },
+    "vendors": {
+      "DE": {
+        "auc": 0.9962638544728097,
+        "n": 911,
+        "positive": 134
+      },
+      "EN": {
+        "auc": 1.0,
+        "n": 144,
+        "positive": 25
+      },
+      "all": {
+        "auc": 0.9974793767186068,
+        "n": 1283,
+        "positive": 192
+      },
+      "country:AT": {
+        "auc": 1.0,
+        "n": 40,
+        "positive": 24
+      },
+      "country:AT/CH": {
+        "auc": null,
+        "n": 9,
+        "positive": 0
+      },
+      "country:AT/DE": {
+        "auc": null,
+        "n": 75,
+        "positive": 0
+      },
+      "country:CH": {
+        "auc": 1.0,
+        "n": 31,
+        "positive": 3
+      },
+      "country:CH/DE": {
+        "auc": null,
+        "n": 53,
+        "positive": 0
+      },
+      "country:CZ": {
+        "auc": 1.0,
+        "n": 63,
+        "positive": 9
+      },
+      "country:DE": {
+        "auc": 0.9947469108699742,
+        "n": 703,
+        "positive": 107
+      },
+      "country:GB": {
+        "auc": 1.0,
+        "n": 81,
+        "positive": 13
+      },
+      "country:GB/US": {
+        "auc": null,
+        "n": 2,
+        "positive": 0
+      },
+      "country:IT": {
+        "auc": 1.0,
+        "n": 106,
+        "positive": 16
+      },
+      "country:PL": {
+        "auc": 1.0,
+        "n": 59,
+        "positive": 8
+      },
+      "country:US": {
+        "auc": 1.0,
+        "n": 61,
+        "positive": 12
+      },
+      "language:CS": {
+        "auc": 1.0,
+        "n": 63,
+        "positive": 9
+      },
+      "language:DE": {
+        "auc": 0.9962638544728097,
+        "n": 911,
+        "positive": 134
+      },
+      "language:EN": {
+        "auc": 1.0,
+        "n": 144,
+        "positive": 25
+      },
+      "language:IT": {
+        "auc": 1.0,
+        "n": 106,
+        "positive": 16
+      },
+      "language:PL": {
+        "auc": 1.0,
+        "n": 59,
+        "positive": 8
+      },
+      "other": {
+        "auc": 1.0,
+        "n": 228,
+        "positive": 33
+      }
+    }
+  },
+  "metrics": {
+    "gleif": {
+      "all": {
+        "auc": 0.8337018730489074,
+        "n": 248,
+        "positive": 124
+      },
+      "other_alias": {
+        "auc": 1.0,
+        "n": 153,
+        "positive": 29
+      },
+      "rename": {
+        "auc": 0.782937181663837,
+        "n": 219,
+        "positive": 95
+      },
+      "und": {
+        "auc": 0.8337018730489074,
+        "n": 248,
+        "positive": 124
+      }
+    },
+    "materials": {
+      "DE": {
+        "candidate_recall": 0.9928571428571429,
+        "n": 280,
+        "top1": 0.85
+      },
+      "DE_cross": {
+        "candidate_recall": 0.978021978021978,
+        "n": 91,
+        "top1": 0.5494505494505495
+      },
+      "EN": {
+        "candidate_recall": 1.0,
+        "n": 260,
+        "top1": 0.8692307692307693
+      },
+      "EN_cross": {
+        "candidate_recall": 1.0,
+        "n": 71,
+        "top1": 0.5211267605633803
+      },
+      "all": {
+        "candidate_recall": 0.9962962962962963,
+        "n": 540,
+        "top1": 0.8592592592592593
+      },
+      "cross": {
+        "candidate_recall": 0.9876543209876543,
+        "n": 162,
+        "top1": 0.5370370370370371
+      }
+    },
+    "vendors": {
+      "DE": {
+        "auc": 0.9962638544728097,
+        "n": 911,
+        "positive": 134
+      },
+      "EN": {
+        "auc": 1.0,
+        "n": 144,
+        "positive": 25
+      },
+      "all": {
+        "auc": 0.9974793767186068,
+        "n": 1283,
+        "positive": 192
+      },
+      "country:AT": {
+        "auc": 1.0,
+        "n": 40,
+        "positive": 24
+      },
+      "country:AT/CH": {
+        "auc": null,
+        "n": 9,
+        "positive": 0
+      },
+      "country:AT/DE": {
+        "auc": null,
+        "n": 75,
+        "positive": 0
+      },
+      "country:CH": {
+        "auc": 1.0,
+        "n": 31,
+        "positive": 3
+      },
+      "country:CH/DE": {
+        "auc": null,
+        "n": 53,
+        "positive": 0
+      },
+      "country:CZ": {
+        "auc": 1.0,
+        "n": 63,
+        "positive": 9
+      },
+      "country:DE": {
+        "auc": 0.9947469108699742,
+        "n": 703,
+        "positive": 107
+      },
+      "country:GB": {
+        "auc": 1.0,
+        "n": 81,
+        "positive": 13
+      },
+      "country:GB/US": {
+        "auc": null,
+        "n": 2,
+        "positive": 0
+      },
+      "country:IT": {
+        "auc": 1.0,
+        "n": 106,
+        "positive": 16
+      },
+      "country:PL": {
+        "auc": 1.0,
+        "n": 59,
+        "positive": 8
+      },
+      "country:US": {
+        "auc": 1.0,
+        "n": 61,
+        "positive": 12
+      },
+      "language:CS": {
+        "auc": 1.0,
+        "n": 63,
+        "positive": 9
+      },
+      "language:DE": {
+        "auc": 0.9962638544728097,
+        "n": 911,
+        "positive": 134
+      },
+      "language:EN": {
+        "auc": 1.0,
+        "n": 144,
+        "positive": 25
+      },
+      "language:IT": {
+        "auc": 1.0,
+        "n": 106,
+        "positive": 16
+      },
+      "language:PL": {
+        "auc": 1.0,
+        "n": 59,
+        "positive": 8
+      },
+      "other": {
+        "auc": 1.0,
+        "n": 228,
+        "positive": 33
+      }
+    }
+  },
+  "model": "bge-reranker-large",
+  "no_match_materials_excluded": 60,
+  "one_shot_markers": {
+    "e5.started": {
+      "plan": {
+        "batch_size": 16,
+        "inputs_sha256": "31c4d4ff9ebfac0b21ad208cb311c893b44b8d08578d45dcf7d5804862e40f28",
+        "source": {
+          "files": {
+            "config.json": {
+              "bytes": 655,
+              "sha256": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959"
+            },
+            "model.safetensors": {
+              "bytes": 470641600,
+              "sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477"
+            },
+            "special_tokens_map.json": {
+              "bytes": 167,
+              "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+            },
+            "tokenizer.json": {
+              "bytes": 17082730,
+              "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+            },
+            "tokenizer_config.json": {
+              "bytes": 443,
+              "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+            }
+          },
+          "repository": "intfloat/multilingual-e5-small",
+          "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+        }
+      },
+      "started_at": "2026-12-12T16:44:30.854933+00:00"
+    },
+    "ggml.started": {
+      "plan": {
+        "artifacts": {
+          "f32.map.json": "fe2a359594b5cc2bccc6039c85ba5e6539dfd99cb078503f9c7dc7d9b6eeaabb",
+          "f32.safetensors": "bc476dc2eb36754e0bce357db209cc9d261c1ebdf314b7a91c1247157b5f8c21",
+          "graph.onnx": "19befa82a05d321f9a64ad10d8d8fc1c70b3de96e3a67b4b35c9b075772d890a"
+        },
+        "batch_size": 16,
+        "binary_sha256": "d70ba80e8911eafef53320b85774d61f0f321f92f5220033e5b9f79bc3cfc892",
+        "inputs_sha256": "ee8c9019c449119f09aa4ebea15ead9d5f1af97cf13e6baee4c5c39627dc4e26",
+        "threads": 16
+      },
+      "started_at": "2026-12-12T18:10:01.428669+00:00"
+    },
+    "hf-bge.started": {
+      "plan": {
+        "batch_size": 16,
+        "inputs_sha256": "15b319816e5cfcf818397b5e6766d30fbbc20499814ac140aaae725ffbfe7fff",
+        "source_pins": "3465fa39d3402705e18e37c3b99d21ab2a9d8f9b7aa831917419a46f4388b296"
+      },
+      "started_at": "2026-12-12T16:45:22.995607+00:00"
+    }
+  },
+  "overall_pass": false,
+  "parity": {
+    "identical_complete_rankings": 538,
+    "material_queries": 540,
+    "max_logit_error": 0.0004134178161621094,
+    "max_score_error": 4.021162730816208e-05,
+    "metrics_exactly_equal_hf": true,
+    "passed": false,
+    "ranking_identity_interval": {
+      "confidence": 0.95,
+      "high": 0.9989837225663775,
+      "low": 0.9865976289589401,
+      "method": "Wilson score",
+      "n": 540,
+      "successes": 538
+    },
+    "ranking_mismatches": [
+      {
+        "changes": [
+          {
+            "ggml": "H2M0195:MAT-0272",
+            "ggml_scores": [
+              0.0016269254463157166,
+              0.0016269254463157166
+            ],
+            "hf": "H2M0195:MAT-0290",
+            "hf_scores": [
+              0.001626933191497849,
+              0.0016269223482531711
+            ],
+            "rank": 42
+          },
+          {
+            "ggml": "H2M0195:MAT-0290",
+            "ggml_scores": [
+              0.0016269254463157166,
+              0.0016269254463157166
+            ],
+            "hf": "H2M0195:MAT-0272",
+            "hf_scores": [
+              0.0016269223482531711,
+              0.001626933191497849
+            ],
+            "rank": 43
+          }
+        ],
+        "group": "material:H2M0195",
+        "top1_same": true
+      },
+      {
+        "changes": [
+          {
+            "ggml": "H2M0197:MAT-0010",
+            "ggml_scores": [
+              0.0794372729447863,
+              0.07943753446768471
+            ],
+            "hf": "H2M0197:MAT-0215",
+            "hf_scores": [
+              0.07943781342631015,
+              0.07943736011899835
+            ],
+            "rank": 23
+          },
+          {
+            "ggml": "H2M0197:MAT-0215",
+            "ggml_scores": [
+              0.07943753446768471,
+              0.0794372729447863
+            ],
+            "hf": "H2M0197:MAT-0010",
+            "hf_scores": [
+              0.07943736011899835,
+              0.07943781342631015
+            ],
+            "rank": 24
+          }
+        ],
+        "group": "material:H2M0197",
+        "top1_same": true
+      }
+    ],
+    "score_limit": 0.001,
+    "score_pass": true,
+    "top1_identical": 540
+  },
+  "precision": "fp32",
+  "provenance": {
+    "decision_sha256": "d99589bd50435bdda09a4755da79ae0c810b9bc72ddabbdd323b09937f11adb1",
+    "embedding_records": 1913,
+    "files": {
+      "gleif_de_pairs_heldout2.csv": "29aa59cc4d2bc69bb7f5ed1cd41608d90457060ec24a7910f9f9b15ed521b4ec",
+      "materials_catalogue.csv": "fb6f40244ef24dcddaab2247d6ae9074443ea2705648aa4c95c46bd486905722",
+      "materials_messy_heldout2.csv": "1043e5c80478666e29d57ed6cbddfbae3217eae55e055598517c16c0c879fe45",
+      "vendors_heldout2.csv": "5b7bfd17541a02684b535d7a463f7a9f911171ac09ef5f58ccdb54fe957e1b90",
+      "vendors_heldout2_hard_negatives.csv": "14c3dd8243dde3c8005bb82ebd1727161230061c3fe74198368ef3ee04cb1237",
+      "vendors_heldout2_truth.csv": "a995ccd24bfc4d6f80c272cfacbd62c1fe9cb74ce28c9baeb490d069a705b150"
+    },
+    "freeze_commit": "195f67e",
+    "identity_pairs": 3062,
+    "split": "heldout2"
+  },
+  "records": 30062,
+  "revision": "55611d7bca2a7133960a6d3b71e083071bbfc312",
+  "split": "heldout2",
+  "top_k": 50,
+  "unavailable_auc_cohorts": [
+    {
+      "cohort": "country:AT/CH",
+      "n": 9,
+      "positive": 0,
+      "reason": "AUC requires both classes"
+    },
+    {
+      "cohort": "country:AT/DE",
+      "n": 75,
+      "positive": 0,
+      "reason": "AUC requires both classes"
+    },
+    {
+      "cohort": "country:CH/DE",
+      "n": 53,
+      "positive": 0,
+      "reason": "AUC requires both classes"
+    },
+    {
+      "cohort": "country:GB/US",
+      "n": 2,
+      "positive": 0,
+      "reason": "AUC requires both classes"
+    }
+  ]
+}

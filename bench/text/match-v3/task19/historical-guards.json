@@ -1,0 +1,82 @@
+[
+  {
+    "id": "D3MP00361",
+    "a": "Sapre pump mod VARO DN40 PN25 GG25",
+    "b": "Spare pump mod VARO DN40 PN25 GG25",
+    "evidence": {
+      "residual_left": [],
+      "residual_right": [],
+      "rules": []
+    }
+  },
+  {
+    "id": "D3MP00586",
+    "a": "Sapre pump mod VARO DN50 PN63 GG25",
+    "b": "Spare pump mod VARO DN50 PN63 GG25",
+    "evidence": {
+      "residual_left": [],
+      "residual_right": [],
+      "rules": []
+    }
+  },
+  {
+    "id": "D3MP01760",
+    "a": "ERS-Pumpmod VARO DN32 PN25 GG25",
+    "b": "Ersatz-Pumpenmodul VARO DN32 PN25 GG25",
+    "evidence": {
+      "residual_left": [],
+      "residual_right": [],
+      "rules": []
+    }
+  },
+  {
+    "id": "D3MP02120",
+    "a": "ERS-Pumpmod VARO DN32 PN16 GG25",
+    "b": "Ersatz-Pumpenmodul VARO DN32 PN16 GG25",
+    "evidence": {
+      "residual_left": [],
+      "residual_right": [],
+      "rules": []
+    }
+  },
+  {
+    "id": "D3MP03649",
+    "a": "Spare pump mod VARO DN32 PN10 GG25",
+    "b": "Sapre pump mod VARO DN32 PN10 GG25",
+    "evidence": {
+      "residual_left": [],
+      "residual_right": [],
+      "rules": []
+    }
+  },
+  {
+    "id": "D3MP03996",
+    "a": "ESR-Pumpmod VARO DN40 PN16 GG25",
+    "b": "ERS-Pumpmod VARO DN40 PN16 GG25",
+    "evidence": {
+      "residual_left": [],
+      "residual_right": [],
+      "rules": []
+    }
+  },
+  {
+    "id": "D3MP04409",
+    "a": "ERS-Pumpmod VARO DN80 PN10 GG25",
+    "b": "ESR-Pumpmod VARO DN80 PN10 GG25",
+    "evidence": {
+      "residual_left": [],
+      "residual_right": [],
+      "rules": []
+    }
+  },
+  {
+    "id": "D3MP04587",
+    "a": "ERS-Pumpmod VARO DN80 PN16 GG25",
+    "b": "ESR-Pumpmod VARO DN80 PN16 GG25",
+    "evidence": {
+      "residual_left": [],
+      "residual_right": [],
+      "rules": []
+    }
+  }
+]

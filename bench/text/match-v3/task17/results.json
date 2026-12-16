@@ -1,0 +1,5403 @@
+{
+  "scope": "development descriptive results; not a new exam",
+  "selection": {
+    "protocol": {
+      "scope": "development only; fixed task16 base and explicit attribute veto",
+      "head_thresholds": [
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8
+      ],
+      "prototype_margins": [
+        0,
+        0.025,
+        0.05,
+        0.1,
+        0.15
+      ],
+      "caps": [
+        0.25,
+        0.5,
+        0.75
+      ],
+      "cv": "5 repeats x 3 source-MATNR grouped folds, seed16214; conditional fixed candidate pool",
+      "admission": "each language: <=1% positives capped, mean positive drop <=0.005, AUC drop <=0.001; each perturbation <=2.5% capped",
+      "objective": "macro mean score reduction across EN/DE x BOM/spare in validation folds",
+      "choice": "within best repeat SE prefer B, A, C_and, C_or_high, then highest cap, lowest head threshold, highest prototype margin; no-op if no benefit",
+      "intervals": "10000 paired source-cluster bootstrap draws; selected-development intervals are descriptive, not unbiased post-selection evidence",
+      "probes": "author before scoring; encode only after local selection freeze; no retuning"
+    },
+    "selected": {
+      "A": {
+        "config": {
+          "method": "A",
+          "head_threshold": 0.8,
+          "margin": 1,
+          "cap": 0.75
+        },
+        "admitted": true,
+        "mean": 0.014259412769480779,
+        "se": 3.7793365112048765e-05,
+        "repeats": [
+          0.014357860161281844,
+          0.014290644644516666,
+          0.014306292361080103,
+          0.014178724078187372,
+          0.014163542602337915
+        ]
+      },
+      "B": null,
+      "C_and": {
+        "config": {
+          "method": "C_and",
+          "head_threshold": 0.8,
+          "margin": 0,
+          "cap": 0.25
+        },
+        "admitted": true,
+        "mean": 0.051832722632642644,
+        "se": 0.0001099715708915463,
+        "repeats": [
+          0.05168810596504784,
+          0.05151207770826401,
+          0.05216004995881943,
+          0.051874379779193375,
+          0.05192899975188856
+        ]
+      },
+      "C_or_high": null
+    },
+    "winner": {
+      "config": {
+        "method": "C_and",
+        "head_threshold": 0.8,
+        "margin": 0,
+        "cap": 0.25
+      },
+      "admitted": true,
+      "mean": 0.051832722632642644,
+      "se": 0.0001099715708915463,
+      "repeats": [
+        0.05168810596504784,
+        0.05151207770826401,
+        0.05216004995881943,
+        0.051874379779193375,
+        0.05192899975188856
+      ]
+    },
+    "source_hashes": {
+      "kind17.py": "87e0b79dcaa644fb2ac9ef2e9e027eb215d5446ecb358aef1a7da1a4ba92d595",
+      "run17.py": "1b8ef6773b9e4c49df1227ea8bd497d79c012a042deb7725d7dcc656767e5851",
+      "protocol17.json": "8c7d8456a238a5965cf15d48082a7cecb87093f41f323a61c4698ad3b22f49db",
+      "probes17.json": "66ee105c60cdcf25f3f5baa233304ae537b1b7d2f8b56753fb004e7c24317171"
+    }
+  },
+  "methods": {
+    "base": {
+      "cohorts": {
+        "EN": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1283,
+          "auc": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": 0.0,
+          "paired_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "DE": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1230,
+          "auc": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": 0.0,
+          "paired_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hard_negatives": {
+        "EN/bom_parent_component": {
+          "n": 192,
+          "clusters": 177,
+          "mean": 0.700962053814973,
+          "ci95": [
+            0.6892259325560518,
+            0.7126423472881125
+          ],
+          "minimum": 0.5626481631180762,
+          "maximum": 0.8129566844004563,
+          "median": 0.6766999090083765,
+          "drop": {
+            "n": 192,
+            "clusters": 177,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 611,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 631,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_pressure": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 613,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_rubber": {
+          "n": 192,
+          "clusters": 158,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 158,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 546,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_size": {
+          "n": 192,
+          "clusters": 163,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 163,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 595,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/easy": {
+          "n": 718,
+          "clusters": 589,
+          "mean": 0.3180420236891652,
+          "ci95": [
+            0.29652717165157577,
+            0.33958217813190433
+          ],
+          "minimum": 0.0,
+          "maximum": 0.7407898172447437,
+          "median": 0.5069053374490169,
+          "drop": {
+            "n": 718,
+            "clusters": 589,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 932,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.8716387921811523,
+          "ci95": [
+            0.8709873499101697,
+            0.8722800708571724
+          ],
+          "minimum": 0.8665319997988776,
+          "maximum": 0.8772442977543572,
+          "median": 0.8716376936999719,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 511,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/bom_parent_component": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.7401792813914646,
+          "ci95": [
+            0.7292081335060336,
+            0.7515555352967418
+          ],
+          "minimum": 0.6235591205206996,
+          "maximum": 0.8552309813297604,
+          "median": 0.6955411036938051,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 556,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 577,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_pressure": {
+          "n": 192,
+          "clusters": 170,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 170,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 552,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_rubber": {
+          "n": 192,
+          "clusters": 159,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 159,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 505,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_size": {
+          "n": 192,
+          "clusters": 167,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 167,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 553,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/easy": {
+          "n": 718,
+          "clusters": 577,
+          "mean": 0.3170277957160209,
+          "ci95": [
+            0.2960600151845032,
+            0.3382530009233076
+          ],
+          "minimum": 0.0,
+          "maximum": 0.7638033103316624,
+          "median": 0.49892739468133473,
+          "drop": {
+            "n": 718,
+            "clusters": 577,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 880,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.9127788142504162,
+          "ci95": [
+            0.9121637277528875,
+            0.9133588678584571
+          ],
+          "minimum": 0.9063715615812271,
+          "maximum": 0.9161512197080492,
+          "median": 0.9131875864919938,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 461,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "positives": {
+        "EN/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9410037379893497,
+          "ci95": [
+            0.9368898352488264,
+            0.9452663961582015
+          ],
+          "minimum": 0.9131694903702781,
+          "maximum": 0.9812194877546956,
+          "median": 0.9397243546630536,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9576393330113593,
+          "ci95": [
+            0.9557849178811548,
+            0.959498499696203
+          ],
+          "minimum": 0.9379440437104491,
+          "maximum": 0.9746056230857845,
+          "median": 0.9556107594825719,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9365689923782388,
+          "ci95": [
+            0.9345546211225417,
+            0.9385877405043003
+          ],
+          "minimum": 0.9223807261938908,
+          "maximum": 0.9483658840625078,
+          "median": 0.9335580847212579,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9682043745313065,
+          "ci95": [
+            0.9640362574481577,
+            0.972032783565482
+          ],
+          "minimum": 0.9184105244884073,
+          "maximum": 0.9852104311949341,
+          "median": 0.97133998642543,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9581566415190647,
+          "ci95": [
+            0.9547199050894805,
+            0.9613919861327184
+          ],
+          "minimum": 0.9111376727314626,
+          "maximum": 0.9802623841335647,
+          "median": 0.9608781092335177,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9911174369165974,
+          "ci95": [
+            0.989647791550388,
+            0.9923978719618749
+          ],
+          "minimum": 0.9622536868769529,
+          "maximum": 0.9961633670853831,
+          "median": 0.9936066585373519,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9420622446125002,
+          "ci95": [
+            0.9382303019148233,
+            0.946029860438881
+          ],
+          "minimum": 0.9177464280390626,
+          "maximum": 0.9700955766398627,
+          "median": 0.9366919703335954,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9580732009357454,
+          "ci95": [
+            0.9560625863806058,
+            0.9600360004013268
+          ],
+          "minimum": 0.9396653821267245,
+          "maximum": 0.9752079451030569,
+          "median": 0.9579553039990194,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9317965434603371,
+          "ci95": [
+            0.9310944618194615,
+            0.9324604109271766
+          ],
+          "minimum": 0.9244537013368325,
+          "maximum": 0.9377415571505279,
+          "median": 0.9320701256606049,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9679476613949646,
+          "ci95": [
+            0.964160254891448,
+            0.9714657556191155
+          ],
+          "minimum": 0.9186598384265663,
+          "maximum": 0.9902999672691338,
+          "median": 0.9715636940298734,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9690549055734635,
+          "ci95": [
+            0.9660964473099148,
+            0.971851171751191
+          ],
+          "minimum": 0.9338447436223647,
+          "maximum": 0.9884530068631894,
+          "median": 0.9697295103102496,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9874407311181699,
+          "ci95": [
+            0.9851517224036256,
+            0.9895497989749554
+          ],
+          "minimum": 0.9620678176324573,
+          "maximum": 0.9965739422405131,
+          "median": 0.9932618141256092,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        }
+      },
+      "cross_language_report_only": {
+        "score": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.9355734093243018,
+          "ci95": [
+            0.9299540851672179,
+            0.9414296653111324
+          ],
+          "minimum": 0.8736232276089149,
+          "maximum": 1.0,
+          "median": 0.9322705259250879
+        },
+        "drop": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0
+        },
+        "auc": null,
+        "reason": "positive-only cohort"
+      }
+    },
+    "A": {
+      "cohorts": {
+        "EN": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1283,
+          "auc": 0.9996853298611111,
+          "ci95": [
+            0.9992741739121704,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": -0.00031467013888886175,
+          "paired_ci95": [
+            -0.0007258260878295285,
+            0.0
+          ]
+        },
+        "DE": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1230,
+          "auc": 0.9998933015046296,
+          "ci95": [
+            0.9996391489121018,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": -0.00010669849537037202,
+          "paired_ci95": [
+            -0.0003608510878981508,
+            0.0
+          ]
+        }
+      },
+      "hard_negatives": {
+        "EN/bom_parent_component": {
+          "n": 192,
+          "clusters": 177,
+          "mean": 0.6809113482171062,
+          "ci95": [
+            0.6721473963156755,
+            0.6895700014456491
+          ],
+          "minimum": 0.5626481631180762,
+          "maximum": 0.75,
+          "median": 0.6766999090083765,
+          "drop": {
+            "n": 192,
+            "clusters": 177,
+            "mean": 0.020050705597866994,
+            "ci95": [
+              0.016632054491939885,
+              0.023559042126921427
+            ],
+            "minimum": 0.0,
+            "maximum": 0.06295668440045632,
+            "median": 0.0
+          },
+          "capped": 74,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 611,
+            "auc": 0.9987955729166667,
+            "ci95": [
+              0.9972608510671752,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": -0.0012044270833333481,
+            "paired_ci95": [
+              -0.002739148932824781,
+              0.0
+            ]
+          }
+        },
+        "EN/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 631,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_pressure": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 613,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_rubber": {
+          "n": 192,
+          "clusters": 158,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 158,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 546,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_size": {
+          "n": 192,
+          "clusters": 163,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 163,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 595,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/easy": {
+          "n": 718,
+          "clusters": 589,
+          "mean": 0.3180420236891652,
+          "ci95": [
+            0.29652717165157577,
+            0.33958217813190433
+          ],
+          "minimum": 0.0,
+          "maximum": 0.7407898172447437,
+          "median": 0.5069053374490169,
+          "drop": {
+            "n": 718,
+            "clusters": 589,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 932,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.8716387921811523,
+          "ci95": [
+            0.8709873499101697,
+            0.8722800708571724
+          ],
+          "minimum": 0.8665319997988776,
+          "maximum": 0.8772442977543572,
+          "median": 0.8716376936999719,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 511,
+            "auc": 0.99375,
+            "ci95": [
+              0.9855364414899987,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": -0.006249999999999978,
+            "paired_ci95": [
+              -0.014463558510001202,
+              0.0
+            ]
+          }
+        },
+        "DE/bom_parent_component": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.7031372062463829,
+          "ci95": [
+            0.697678870664008,
+            0.7086217992078961
+          ],
+          "minimum": 0.6235591205206996,
+          "maximum": 0.75,
+          "median": 0.6955411036938051,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.03704207514508179,
+            "ci95": [
+              0.03099910009827087,
+              0.04314638924357137
+            ],
+            "minimum": 0.0,
+            "maximum": 0.10523098132976039,
+            "median": 0.0
+          },
+          "capped": 74,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 556,
+            "auc": 0.9995985243055555,
+            "ci95": [
+              0.9986695456879119,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": -0.0004014756944444864,
+            "paired_ci95": [
+              -0.0013304543120881169,
+              0.0
+            ]
+          }
+        },
+        "DE/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 577,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_pressure": {
+          "n": 192,
+          "clusters": 170,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 170,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 552,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_rubber": {
+          "n": 192,
+          "clusters": 159,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 159,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 505,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_size": {
+          "n": 192,
+          "clusters": 167,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 167,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 553,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/easy": {
+          "n": 718,
+          "clusters": 577,
+          "mean": 0.3169869738891538,
+          "ci95": [
+            0.2960450968903462,
+            0.33818880241699995
+          ],
+          "minimum": 0.0,
+          "maximum": 0.75,
+          "median": 0.49892739468133473,
+          "drop": {
+            "n": 718,
+            "clusters": 577,
+            "mean": 4.0821826867097464e-05,
+            "ci95": [
+              0.0,
+              9.754750346947591e-05
+            ],
+            "minimum": 0.0,
+            "maximum": 0.013803310331662377,
+            "median": 0.0
+          },
+          "capped": 3,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 880,
+            "auc": 0.999995647632312,
+            "ci95": [
+              0.9999818770019248,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": -4.352367688031933e-06,
+            "paired_ci95": [
+              -1.812299807522344e-05,
+              0.0
+            ]
+          }
+        },
+        "DE/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.9127788142504162,
+          "ci95": [
+            0.9121637277528875,
+            0.9133588678584571
+          ],
+          "minimum": 0.9063715615812271,
+          "maximum": 0.9161512197080492,
+          "median": 0.9131875864919938,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 461,
+            "auc": 0.9979166666666667,
+            "ci95": [
+              0.9935897435897436,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": -0.002083333333333326,
+            "paired_ci95": [
+              -0.0064102564102563875,
+              0.0
+            ]
+          }
+        }
+      },
+      "positives": {
+        "EN/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9381134943924161,
+          "ci95": [
+            0.9314836414478423,
+            0.9437636484938923
+          ],
+          "minimum": 0.75,
+          "maximum": 0.9762230784075754,
+          "median": 0.9395201313165482,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.002890243596933695,
+            "ci95": [
+              0.0,
+              0.008670730790801084
+            ],
+            "minimum": 0.0,
+            "maximum": 0.23121948775469559,
+            "median": 0.0
+          },
+          "capped": 1
+        },
+        "EN/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9525878669950041,
+          "ci95": [
+            0.9442648856775944,
+            0.9586250438590049
+          ],
+          "minimum": 0.75,
+          "maximum": 0.9746056230857845,
+          "median": 0.9556107594825719,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.005051466016355069,
+            "ci95": [
+              0.0,
+              0.012639973314874767
+            ],
+            "minimum": 0.0,
+            "maximum": 0.2029633025731703,
+            "median": 0.0
+          },
+          "capped": 2
+        },
+        "EN/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9365689923782388,
+          "ci95": [
+            0.9345546211225417,
+            0.9385877405043003
+          ],
+          "minimum": 0.9223807261938908,
+          "maximum": 0.9483658840625078,
+          "median": 0.9335580847212579,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9682043745313065,
+          "ci95": [
+            0.9640362574481577,
+            0.972032783565482
+          ],
+          "minimum": 0.9184105244884073,
+          "maximum": 0.9852104311949341,
+          "median": 0.97133998642543,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9581566415190647,
+          "ci95": [
+            0.9547199050894805,
+            0.9613919861327184
+          ],
+          "minimum": 0.9111376727314626,
+          "maximum": 0.9802623841335647,
+          "median": 0.9608781092335177,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9911174369165974,
+          "ci95": [
+            0.989647791550388,
+            0.9923978719618749
+          ],
+          "minimum": 0.9622536868769529,
+          "maximum": 0.9961633670853831,
+          "median": 0.9936066585373519,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9420622446125002,
+          "ci95": [
+            0.9382303019148233,
+            0.946029860438881
+          ],
+          "minimum": 0.9177464280390626,
+          "maximum": 0.9700955766398627,
+          "median": 0.9366919703335954,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9554480173315593,
+          "ci95": [
+            0.9489850609482737,
+            0.959550279338811
+          ],
+          "minimum": 0.75,
+          "maximum": 0.9752079451030569,
+          "median": 0.9576415107000847,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0026251836041863235,
+            "ci95": [
+              0.0,
+              0.00787555081255897
+            ],
+            "minimum": 0.0,
+            "maximum": 0.21001468833490589,
+            "median": 0.0
+          },
+          "capped": 1
+        },
+        "DE/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9317965434603371,
+          "ci95": [
+            0.9310944618194615,
+            0.9324604109271766
+          ],
+          "minimum": 0.9244537013368325,
+          "maximum": 0.9377415571505279,
+          "median": 0.9320701256606049,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9679476613949646,
+          "ci95": [
+            0.964160254891448,
+            0.9714657556191155
+          ],
+          "minimum": 0.9186598384265663,
+          "maximum": 0.9902999672691338,
+          "median": 0.9715636940298734,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9690549055734635,
+          "ci95": [
+            0.9660964473099148,
+            0.971851171751191
+          ],
+          "minimum": 0.9338447436223647,
+          "maximum": 0.9884530068631894,
+          "median": 0.9697295103102496,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9874407311181699,
+          "ci95": [
+            0.9851517224036256,
+            0.9895497989749554
+          ],
+          "minimum": 0.9620678176324573,
+          "maximum": 0.9965739422405131,
+          "median": 0.9932618141256092,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        }
+      },
+      "cross_language_report_only": {
+        "score": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.8922602600128835,
+          "ci95": [
+            0.8784905954354019,
+            0.9061539534665392
+          ],
+          "minimum": 0.75,
+          "maximum": 1.0,
+          "median": 0.9314087196744103
+        },
+        "drop": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.043313149311418296,
+          "ci95": [
+            0.03395273027949828,
+            0.05283608483995295
+          ],
+          "minimum": 0.0,
+          "maximum": 0.20689247612636374,
+          "median": 0.0
+        },
+        "auc": null,
+        "reason": "positive-only cohort"
+      }
+    },
+    "B": {
+      "cohorts": {
+        "EN": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1283,
+          "auc": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": 0.0,
+          "paired_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "DE": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1230,
+          "auc": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": 0.0,
+          "paired_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hard_negatives": {
+        "EN/bom_parent_component": {
+          "n": 192,
+          "clusters": 177,
+          "mean": 0.700962053814973,
+          "ci95": [
+            0.6892259325560518,
+            0.7126423472881125
+          ],
+          "minimum": 0.5626481631180762,
+          "maximum": 0.8129566844004563,
+          "median": 0.6766999090083765,
+          "drop": {
+            "n": 192,
+            "clusters": 177,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 611,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 631,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_pressure": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 613,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_rubber": {
+          "n": 192,
+          "clusters": 158,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 158,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 546,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_size": {
+          "n": 192,
+          "clusters": 163,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 163,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 595,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/easy": {
+          "n": 718,
+          "clusters": 589,
+          "mean": 0.3180420236891652,
+          "ci95": [
+            0.29652717165157577,
+            0.33958217813190433
+          ],
+          "minimum": 0.0,
+          "maximum": 0.7407898172447437,
+          "median": 0.5069053374490169,
+          "drop": {
+            "n": 718,
+            "clusters": 589,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 932,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.8716387921811523,
+          "ci95": [
+            0.8709873499101697,
+            0.8722800708571724
+          ],
+          "minimum": 0.8665319997988776,
+          "maximum": 0.8772442977543572,
+          "median": 0.8716376936999719,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 511,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/bom_parent_component": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.7401792813914646,
+          "ci95": [
+            0.7292081335060336,
+            0.7515555352967418
+          ],
+          "minimum": 0.6235591205206996,
+          "maximum": 0.8552309813297604,
+          "median": 0.6955411036938051,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 556,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 577,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_pressure": {
+          "n": 192,
+          "clusters": 170,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 170,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 552,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_rubber": {
+          "n": 192,
+          "clusters": 159,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 159,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 505,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_size": {
+          "n": 192,
+          "clusters": 167,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 167,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 553,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/easy": {
+          "n": 718,
+          "clusters": 577,
+          "mean": 0.3170277957160209,
+          "ci95": [
+            0.2960600151845032,
+            0.3382530009233076
+          ],
+          "minimum": 0.0,
+          "maximum": 0.7638033103316624,
+          "median": 0.49892739468133473,
+          "drop": {
+            "n": 718,
+            "clusters": 577,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 880,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.9127788142504162,
+          "ci95": [
+            0.9121637277528875,
+            0.9133588678584571
+          ],
+          "minimum": 0.9063715615812271,
+          "maximum": 0.9161512197080492,
+          "median": 0.9131875864919938,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 461,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "positives": {
+        "EN/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9410037379893497,
+          "ci95": [
+            0.9368898352488264,
+            0.9452663961582015
+          ],
+          "minimum": 0.9131694903702781,
+          "maximum": 0.9812194877546956,
+          "median": 0.9397243546630536,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9576393330113593,
+          "ci95": [
+            0.9557849178811548,
+            0.959498499696203
+          ],
+          "minimum": 0.9379440437104491,
+          "maximum": 0.9746056230857845,
+          "median": 0.9556107594825719,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9365689923782388,
+          "ci95": [
+            0.9345546211225417,
+            0.9385877405043003
+          ],
+          "minimum": 0.9223807261938908,
+          "maximum": 0.9483658840625078,
+          "median": 0.9335580847212579,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9682043745313065,
+          "ci95": [
+            0.9640362574481577,
+            0.972032783565482
+          ],
+          "minimum": 0.9184105244884073,
+          "maximum": 0.9852104311949341,
+          "median": 0.97133998642543,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9581566415190647,
+          "ci95": [
+            0.9547199050894805,
+            0.9613919861327184
+          ],
+          "minimum": 0.9111376727314626,
+          "maximum": 0.9802623841335647,
+          "median": 0.9608781092335177,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9911174369165974,
+          "ci95": [
+            0.989647791550388,
+            0.9923978719618749
+          ],
+          "minimum": 0.9622536868769529,
+          "maximum": 0.9961633670853831,
+          "median": 0.9936066585373519,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9420622446125002,
+          "ci95": [
+            0.9382303019148233,
+            0.946029860438881
+          ],
+          "minimum": 0.9177464280390626,
+          "maximum": 0.9700955766398627,
+          "median": 0.9366919703335954,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9580732009357454,
+          "ci95": [
+            0.9560625863806058,
+            0.9600360004013268
+          ],
+          "minimum": 0.9396653821267245,
+          "maximum": 0.9752079451030569,
+          "median": 0.9579553039990194,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9317965434603371,
+          "ci95": [
+            0.9310944618194615,
+            0.9324604109271766
+          ],
+          "minimum": 0.9244537013368325,
+          "maximum": 0.9377415571505279,
+          "median": 0.9320701256606049,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9679476613949646,
+          "ci95": [
+            0.964160254891448,
+            0.9714657556191155
+          ],
+          "minimum": 0.9186598384265663,
+          "maximum": 0.9902999672691338,
+          "median": 0.9715636940298734,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9690549055734635,
+          "ci95": [
+            0.9660964473099148,
+            0.971851171751191
+          ],
+          "minimum": 0.9338447436223647,
+          "maximum": 0.9884530068631894,
+          "median": 0.9697295103102496,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9874407311181699,
+          "ci95": [
+            0.9851517224036256,
+            0.9895497989749554
+          ],
+          "minimum": 0.9620678176324573,
+          "maximum": 0.9965739422405131,
+          "median": 0.9932618141256092,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        }
+      },
+      "cross_language_report_only": {
+        "score": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.9355734093243018,
+          "ci95": [
+            0.9299540851672179,
+            0.9414296653111324
+          ],
+          "minimum": 0.8736232276089149,
+          "maximum": 1.0,
+          "median": 0.9322705259250879
+        },
+        "drop": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0
+        },
+        "auc": null,
+        "reason": "positive-only cohort"
+      }
+    },
+    "C_and": {
+      "cohorts": {
+        "EN": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1283,
+          "auc": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": 0.0,
+          "paired_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "DE": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1230,
+          "auc": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": 0.0,
+          "paired_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hard_negatives": {
+        "EN/bom_parent_component": {
+          "n": 192,
+          "clusters": 177,
+          "mean": 0.6066144436113066,
+          "ci95": [
+            0.5748945087211332,
+            0.6374961515514619
+          ],
+          "minimum": 0.25,
+          "maximum": 0.8129566844004563,
+          "median": 0.6766999090083765,
+          "drop": {
+            "n": 192,
+            "clusters": 177,
+            "mean": 0.0943476102036665,
+            "ci95": [
+              0.07331038379998021,
+              0.11603175114929018
+            ],
+            "minimum": 0.0,
+            "maximum": 0.38979336830094435,
+            "median": 0.0
+          },
+          "capped": 52,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 611,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 631,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_pressure": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 613,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_rubber": {
+          "n": 192,
+          "clusters": 158,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 158,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 546,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_size": {
+          "n": 192,
+          "clusters": 163,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 163,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 595,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/easy": {
+          "n": 718,
+          "clusters": 589,
+          "mean": 0.2291070275719662,
+          "ci95": [
+            0.21074208241341663,
+            0.24755363716050036
+          ],
+          "minimum": 0.0,
+          "maximum": 0.7407898172447437,
+          "median": 0.25,
+          "drop": {
+            "n": 718,
+            "clusters": 589,
+            "mean": 0.08893499611719896,
+            "ci95": [
+              0.07838982756499491,
+              0.09967632501901069
+            ],
+            "minimum": 0.0,
+            "maximum": 0.4259149999273927,
+            "median": 0.0
+          },
+          "capped": 214,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 932,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.8716387921811523,
+          "ci95": [
+            0.8709873499101697,
+            0.8722800708571724
+          ],
+          "minimum": 0.8665319997988776,
+          "maximum": 0.8772442977543572,
+          "median": 0.8716376936999719,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 511,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/bom_parent_component": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.6269297218359605,
+          "ci95": [
+            0.5939565455124284,
+            0.658834124044772
+          ],
+          "minimum": 0.25,
+          "maximum": 0.8552309813297604,
+          "median": 0.6898051895333488,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.11324955955550407,
+            "ci95": [
+              0.08794597278440505,
+              0.13935926929689818
+            ],
+            "minimum": 0.0,
+            "maximum": 0.4692424858219699,
+            "median": 0.0
+          },
+          "capped": 52,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 556,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 577,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_pressure": {
+          "n": 192,
+          "clusters": 170,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 170,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 552,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_rubber": {
+          "n": 192,
+          "clusters": 159,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 159,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 505,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_size": {
+          "n": 192,
+          "clusters": 167,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 167,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 553,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/easy": {
+          "n": 718,
+          "clusters": 577,
+          "mean": 0.22878656424225438,
+          "ci95": [
+            0.2110371781320493,
+            0.24671222954547983
+          ],
+          "minimum": 0.0,
+          "maximum": 0.7638033103316624,
+          "median": 0.25,
+          "drop": {
+            "n": 718,
+            "clusters": 577,
+            "mean": 0.08824123147376656,
+            "ci95": [
+              0.07770566696563523,
+              0.09900946676777221
+            ],
+            "minimum": 0.0,
+            "maximum": 0.4708695778667574,
+            "median": 0.0
+          },
+          "capped": 211,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 880,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.9127788142504162,
+          "ci95": [
+            0.9121637277528875,
+            0.9133588678584571
+          ],
+          "minimum": 0.9063715615812271,
+          "maximum": 0.9161512197080492,
+          "median": 0.9131875864919938,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 461,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "positives": {
+        "EN/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9410037379893497,
+          "ci95": [
+            0.9368898352488264,
+            0.9452663961582015
+          ],
+          "minimum": 0.9131694903702781,
+          "maximum": 0.9812194877546956,
+          "median": 0.9397243546630536,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9576393330113593,
+          "ci95": [
+            0.9557849178811548,
+            0.959498499696203
+          ],
+          "minimum": 0.9379440437104491,
+          "maximum": 0.9746056230857845,
+          "median": 0.9556107594825719,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9365689923782388,
+          "ci95": [
+            0.9345546211225417,
+            0.9385877405043003
+          ],
+          "minimum": 0.9223807261938908,
+          "maximum": 0.9483658840625078,
+          "median": 0.9335580847212579,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9682043745313065,
+          "ci95": [
+            0.9640362574481577,
+            0.972032783565482
+          ],
+          "minimum": 0.9184105244884073,
+          "maximum": 0.9852104311949341,
+          "median": 0.97133998642543,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9581566415190647,
+          "ci95": [
+            0.9547199050894805,
+            0.9613919861327184
+          ],
+          "minimum": 0.9111376727314626,
+          "maximum": 0.9802623841335647,
+          "median": 0.9608781092335177,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9911174369165974,
+          "ci95": [
+            0.989647791550388,
+            0.9923978719618749
+          ],
+          "minimum": 0.9622536868769529,
+          "maximum": 0.9961633670853831,
+          "median": 0.9936066585373519,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9420622446125002,
+          "ci95": [
+            0.9382303019148233,
+            0.946029860438881
+          ],
+          "minimum": 0.9177464280390626,
+          "maximum": 0.9700955766398627,
+          "median": 0.9366919703335954,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9580732009357454,
+          "ci95": [
+            0.9560625863806058,
+            0.9600360004013268
+          ],
+          "minimum": 0.9396653821267245,
+          "maximum": 0.9752079451030569,
+          "median": 0.9579553039990194,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9317965434603371,
+          "ci95": [
+            0.9310944618194615,
+            0.9324604109271766
+          ],
+          "minimum": 0.9244537013368325,
+          "maximum": 0.9377415571505279,
+          "median": 0.9320701256606049,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9679476613949646,
+          "ci95": [
+            0.964160254891448,
+            0.9714657556191155
+          ],
+          "minimum": 0.9186598384265663,
+          "maximum": 0.9902999672691338,
+          "median": 0.9715636940298734,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9690549055734635,
+          "ci95": [
+            0.9660964473099148,
+            0.971851171751191
+          ],
+          "minimum": 0.9338447436223647,
+          "maximum": 0.9884530068631894,
+          "median": 0.9697295103102496,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9874407311181699,
+          "ci95": [
+            0.9851517224036256,
+            0.9895497989749554
+          ],
+          "minimum": 0.9620678176324573,
+          "maximum": 0.9965739422405131,
+          "median": 0.9932618141256092,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        }
+      },
+      "cross_language_report_only": {
+        "score": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.9355734093243018,
+          "ci95": [
+            0.9299540851672179,
+            0.9414296653111324
+          ],
+          "minimum": 0.8736232276089149,
+          "maximum": 1.0,
+          "median": 0.9322705259250879
+        },
+        "drop": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0
+        },
+        "auc": null,
+        "reason": "positive-only cohort"
+      }
+    },
+    "C_or_high": {
+      "cohorts": {
+        "EN": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1283,
+          "auc": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": 0.0,
+          "paired_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "DE": {
+          "n": 2208,
+          "positive": 480,
+          "negative": 1728,
+          "clusters": 1230,
+          "auc": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "valid_replicates": 10000,
+          "delta": 0.0,
+          "paired_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hard_negatives": {
+        "EN/bom_parent_component": {
+          "n": 192,
+          "clusters": 177,
+          "mean": 0.700962053814973,
+          "ci95": [
+            0.6892259325560518,
+            0.7126423472881125
+          ],
+          "minimum": 0.5626481631180762,
+          "maximum": 0.8129566844004563,
+          "median": 0.6766999090083765,
+          "drop": {
+            "n": 192,
+            "clusters": 177,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 611,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 631,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_pressure": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 613,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_rubber": {
+          "n": 192,
+          "clusters": 158,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 158,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 546,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/different_size": {
+          "n": 192,
+          "clusters": 163,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 163,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 595,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/easy": {
+          "n": 718,
+          "clusters": 589,
+          "mean": 0.3180420236891652,
+          "ci95": [
+            0.29652717165157577,
+            0.33958217813190433
+          ],
+          "minimum": 0.0,
+          "maximum": 0.7407898172447437,
+          "median": 0.5069053374490169,
+          "drop": {
+            "n": 718,
+            "clusters": 589,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 932,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "EN/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.8716387921811523,
+          "ci95": [
+            0.8709873499101697,
+            0.8722800708571724
+          ],
+          "minimum": 0.8665319997988776,
+          "maximum": 0.8772442977543572,
+          "median": 0.8716376936999719,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 511,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/bom_parent_component": {
+          "n": 192,
+          "clusters": 176,
+          "mean": 0.7401792813914646,
+          "ci95": [
+            0.7292081335060336,
+            0.7515555352967418
+          ],
+          "minimum": 0.6235591205206996,
+          "maximum": 0.8552309813297604,
+          "median": 0.6955411036938051,
+          "drop": {
+            "n": 192,
+            "clusters": 176,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 556,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_grade": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 192,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 577,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_pressure": {
+          "n": 192,
+          "clusters": 170,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 170,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 552,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_rubber": {
+          "n": 192,
+          "clusters": 159,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 159,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 505,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/different_size": {
+          "n": 192,
+          "clusters": 167,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0,
+          "drop": {
+            "n": 192,
+            "clusters": 167,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 672,
+            "positive": 480,
+            "negative": 192,
+            "clusters": 553,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/easy": {
+          "n": 718,
+          "clusters": 577,
+          "mean": 0.3170277957160209,
+          "ci95": [
+            0.2960600151845032,
+            0.3382530009233076
+          ],
+          "minimum": 0.0,
+          "maximum": 0.7638033103316624,
+          "median": 0.49892739468133473,
+          "drop": {
+            "n": 718,
+            "clusters": 577,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 1198,
+            "positive": 480,
+            "negative": 718,
+            "clusters": 880,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "DE/spare_vs_finished": {
+          "n": 50,
+          "clusters": 50,
+          "mean": 0.9127788142504162,
+          "ci95": [
+            0.9121637277528875,
+            0.9133588678584571
+          ],
+          "minimum": 0.9063715615812271,
+          "maximum": 0.9161512197080492,
+          "median": 0.9131875864919938,
+          "drop": {
+            "n": 50,
+            "clusters": 50,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0,
+          "auc": {
+            "n": 530,
+            "positive": 480,
+            "negative": 50,
+            "clusters": 461,
+            "auc": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_replicates": 10000,
+            "delta": 0.0,
+            "paired_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "positives": {
+        "EN/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9410037379893497,
+          "ci95": [
+            0.9368898352488264,
+            0.9452663961582015
+          ],
+          "minimum": 0.9131694903702781,
+          "maximum": 0.9812194877546956,
+          "median": 0.9397243546630536,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9576393330113593,
+          "ci95": [
+            0.9557849178811548,
+            0.959498499696203
+          ],
+          "minimum": 0.9379440437104491,
+          "maximum": 0.9746056230857845,
+          "median": 0.9556107594825719,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9365689923782388,
+          "ci95": [
+            0.9345546211225417,
+            0.9385877405043003
+          ],
+          "minimum": 0.9223807261938908,
+          "maximum": 0.9483658840625078,
+          "median": 0.9335580847212579,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9682043745313065,
+          "ci95": [
+            0.9640362574481577,
+            0.972032783565482
+          ],
+          "minimum": 0.9184105244884073,
+          "maximum": 0.9852104311949341,
+          "median": 0.97133998642543,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9581566415190647,
+          "ci95": [
+            0.9547199050894805,
+            0.9613919861327184
+          ],
+          "minimum": 0.9111376727314626,
+          "maximum": 0.9802623841335647,
+          "median": 0.9608781092335177,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "EN/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9911174369165974,
+          "ci95": [
+            0.989647791550388,
+            0.9923978719618749
+          ],
+          "minimum": 0.9622536868769529,
+          "maximum": 0.9961633670853831,
+          "median": 0.9936066585373519,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_abbreviation": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9420622446125002,
+          "ci95": [
+            0.9382303019148233,
+            0.946029860438881
+          ],
+          "minimum": 0.9177464280390626,
+          "maximum": 0.9700955766398627,
+          "median": 0.9366919703335954,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_reordered": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9580732009357454,
+          "ci95": [
+            0.9560625863806058,
+            0.9600360004013268
+          ],
+          "minimum": 0.9396653821267245,
+          "maximum": 0.9752079451030569,
+          "median": 0.9579553039990194,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_rubber_synonym": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9317965434603371,
+          "ci95": [
+            0.9310944618194615,
+            0.9324604109271766
+          ],
+          "minimum": 0.9244537013368325,
+          "maximum": 0.9377415571505279,
+          "median": 0.9320701256606049,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_typo": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9679476613949646,
+          "ci95": [
+            0.964160254891448,
+            0.9714657556191155
+          ],
+          "minimum": 0.9186598384265663,
+          "maximum": 0.9902999672691338,
+          "median": 0.9715636940298734,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_unit_spellings": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9690549055734635,
+          "ci95": [
+            0.9660964473099148,
+            0.971851171751191
+          ],
+          "minimum": 0.9338447436223647,
+          "maximum": 0.9884530068631894,
+          "median": 0.9697295103102496,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        },
+        "DE/duplicate_uppercase": {
+          "n": 80,
+          "clusters": 80,
+          "mean": 0.9874407311181699,
+          "ci95": [
+            0.9851517224036256,
+            0.9895497989749554
+          ],
+          "minimum": 0.9620678176324573,
+          "maximum": 0.9965739422405131,
+          "median": 0.9932618141256092,
+          "drop": {
+            "n": 80,
+            "clusters": 80,
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "median": 0.0
+          },
+          "capped": 0
+        }
+      },
+      "cross_language_report_only": {
+        "score": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.9355734093243018,
+          "ci95": [
+            0.9299540851672179,
+            0.9414296653111324
+          ],
+          "minimum": 0.8736232276089149,
+          "maximum": 1.0,
+          "median": 0.9322705259250879
+        },
+        "drop": {
+          "n": 192,
+          "clusters": 192,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "median": 0.0
+        },
+        "auc": null,
+        "reason": "positive-only cohort"
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "D3MP04514",
+      "a": "KR-Pumpe VARO DN40 PN10 1.4408",
+      "b": "Geh\u00e4use HERA DN40 PN10 1.4408",
+      "label": 0,
+      "difficulty": "bom_parent_component",
+      "evidence": {
+        "heads": [
+          "pumpe",
+          "geh\u00e4use"
+        ],
+        "head_available": true,
+        "head_similarity": 0.7249374985694885,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.02304863929748535
+          },
+          {
+            "kind": "spare",
+            "margin": 0.014561355113983154
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.014561355113983154
+      },
+      "scores": {
+        "base": 0.8552309813297604,
+        "A": 0.75,
+        "B": 0.8552309813297604,
+        "C_and": 0.8552309813297604,
+        "C_or_high": 0.8552309813297604
+      }
+    },
+    {
+      "id": "D3MP00166",
+      "a": "KR-Pumpe VARO DN125 PN25 GG25",
+      "b": "ERS-Pumpmod VARO DN125 PN25 GG25",
+      "label": 0,
+      "difficulty": "spare_vs_finished",
+      "evidence": {
+        "heads": [
+          "pumpe",
+          null
+        ],
+        "head_available": false,
+        "head_similarity": 0.0,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.02304863929748535
+          },
+          {
+            "kind": "spare",
+            "margin": 0.044866323471069336
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.02304863929748535
+      },
+      "scores": {
+        "base": 0.9161512197080492,
+        "A": 0.9161512197080492,
+        "B": 0.9161512197080492,
+        "C_and": 0.9161512197080492,
+        "C_or_high": 0.9161512197080492
+      }
+    },
+    {
+      "id": "D3MP03639",
+      "a": "C-pump VARO DN40 PN63 1.4408",
+      "b": "Housing HERA DN40 PN63 1.4408",
+      "label": 0,
+      "difficulty": "bom_parent_component",
+      "evidence": {
+        "heads": [
+          "pump",
+          "housing"
+        ],
+        "head_available": true,
+        "head_similarity": 0.7139480113983154,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.038149237632751465
+          },
+          {
+            "kind": "spare",
+            "margin": 0.016523361206054688
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.016523361206054688
+      },
+      "scores": {
+        "base": 0.8129566844004563,
+        "A": 0.75,
+        "B": 0.8129566844004563,
+        "C_and": 0.8129566844004563,
+        "C_or_high": 0.8129566844004563
+      }
+    },
+    {
+      "id": "D3MP00138",
+      "a": "Spare pump mod VARO DN65 PN63 GG25",
+      "b": "C-pump VARO DN65 PN63 GG25",
+      "label": 0,
+      "difficulty": "spare_vs_finished",
+      "evidence": {
+        "heads": [
+          "pump",
+          "pump"
+        ],
+        "head_available": true,
+        "head_similarity": 1.0,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.1069914698600769
+          },
+          {
+            "kind": "spare",
+            "margin": 0.038149237632751465
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.038149237632751465
+      },
+      "scores": {
+        "base": 0.8772442977543572,
+        "A": 0.8772442977543572,
+        "B": 0.8772442977543572,
+        "C_and": 0.8772442977543572,
+        "C_or_high": 0.8772442977543572
+      }
+    },
+    {
+      "id": "D3MP00003",
+      "a": "Geh\u00e4use HERA DN125 PN40 GG25 Stk",
+      "b": "Geh\u00e4use HERA DN125 PN40 GG25",
+      "label": 1,
+      "difficulty": "duplicate_unit_spellings",
+      "evidence": {
+        "heads": [
+          "geh\u00e4use",
+          "geh\u00e4use"
+        ],
+        "head_available": true,
+        "head_similarity": 1.0,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.014561355113983154
+          },
+          {
+            "kind": "spare",
+            "margin": 0.014561355113983154
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.014561355113983154
+      },
+      "scores": {
+        "base": 0.9662225951780891,
+        "A": 0.9662225951780891,
+        "B": 0.9662225951780891,
+        "C_and": 0.9662225951780891,
+        "C_or_high": 0.9662225951780891
+      }
+    },
+    {
+      "id": "D3MP03664",
+      "a": "Spare pump mod VARO DN50 PN25 GG25",
+      "b": "Spare pump module VARO DN50 PN25 GG25",
+      "label": 1,
+      "difficulty": "duplicate_abbreviation",
+      "evidence": {
+        "heads": [
+          "pump",
+          "module"
+        ],
+        "head_available": true,
+        "head_similarity": 0.6999712586402893,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.1069914698600769
+          },
+          {
+            "kind": "spare",
+            "margin": 0.0783458948135376
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.0783458948135376
+      },
+      "scores": {
+        "base": 0.9812194877546956,
+        "A": 0.75,
+        "B": 0.9812194877546956,
+        "C_and": 0.9812194877546956,
+        "C_or_high": 0.9812194877546956
+      }
+    },
+    {
+      "id": "D3MP00005",
+      "a": "Valve KARO DN50 PN25 GGG40",
+      "b": "DN50 GGG40 PN25 KARO Valve",
+      "label": 1,
+      "difficulty": "duplicate_reordered",
+      "evidence": {
+        "heads": [
+          "valve",
+          "valve"
+        ],
+        "head_available": true,
+        "head_similarity": 0.9999998807907104,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.05710947513580322
+          },
+          {
+            "kind": "spare",
+            "margin": 0.05604052543640137
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.05604052543640137
+      },
+      "scores": {
+        "base": 0.9527841407625144,
+        "A": 0.9527841407625144,
+        "B": 0.9527841407625144,
+        "C_and": 0.9527841407625144,
+        "C_or_high": 0.9527841407625144
+      }
+    },
+    {
+      "id": "D3MP00010",
+      "a": "Motor TAVO 1.1kW 400V B3 4P IE2 PC",
+      "b": "Motor TAVO 1.1kW 400V B3 4P IE2",
+      "label": 1,
+      "difficulty": "duplicate_unit_spellings",
+      "evidence": {
+        "heads": [
+          "motor",
+          "motor"
+        ],
+        "head_available": true,
+        "head_similarity": 0.9999999403953552,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.02637416124343872
+          },
+          {
+            "kind": "spare",
+            "margin": 0.02637416124343872
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.02637416124343872
+      },
+      "scores": {
+        "base": 0.9672496062711878,
+        "A": 0.9672496062711878,
+        "B": 0.9672496062711878,
+        "C_and": 0.9672496062711878,
+        "C_or_high": 0.9672496062711878
+      }
+    },
+    {
+      "id": "D3MP00012",
+      "a": "GLRD SILO 32mm PN40 Viton75",
+      "b": "GLRD SILO 32mm PN40 FKM75",
+      "label": 1,
+      "difficulty": "duplicate_rubber_synonym",
+      "evidence": {
+        "heads": [
+          "dichtung",
+          "dichtung"
+        ],
+        "head_available": true,
+        "head_similarity": 1.0000001192092896,
+        "prototypes": [
+          {
+            "kind": "raw",
+            "margin": 0.04206383228302002
+          },
+          {
+            "kind": "raw",
+            "margin": 0.04206383228302002
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.04206383228302002
+      },
+      "scores": {
+        "base": 0.9317859053724606,
+        "A": 0.9317859053724606,
+        "B": 0.9317859053724606,
+        "C_and": 0.9317859053724606,
+        "C_or_high": 0.9317859053724606
+      }
+    },
+    {
+      "id": "D3MP00048",
+      "a": "Fitting BORA DN32 ELBOW45 1.4571",
+      "b": "Pipe fitting BORA DN32 ELBOW45 1.4571",
+      "label": 1,
+      "difficulty": "duplicate_abbreviation",
+      "evidence": {
+        "heads": [
+          "fitting",
+          "fitting"
+        ],
+        "head_available": true,
+        "head_similarity": 0.9999998807907104,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.003219008445739746
+          },
+          {
+            "kind": "spare",
+            "margin": 0.0022240877151489258
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.0022240877151489258
+      },
+      "scores": {
+        "base": 0.9408822398343499,
+        "A": 0.9408822398343499,
+        "B": 0.9408822398343499,
+        "C_and": 0.9408822398343499,
+        "C_or_high": 0.9408822398343499
+      }
+    },
+    {
+      "id": "D3MP00017",
+      "a": "O-rg NERO 25X2.5mm VMQ60",
+      "b": "25X2.5mm VMQ60 NERO O-rg",
+      "label": 1,
+      "difficulty": "duplicate_reordered",
+      "evidence": {
+        "heads": [
+          "ring",
+          "ring"
+        ],
+        "head_available": true,
+        "head_similarity": 1.0,
+        "prototypes": [
+          {
+            "kind": "raw",
+            "margin": 0.03984522819519043
+          },
+          {
+            "kind": "raw",
+            "margin": 0.03720533847808838
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.03720533847808838
+      },
+      "scores": {
+        "base": 0.9731953709405989,
+        "A": 0.9731953709405989,
+        "B": 0.9731953709405989,
+        "C_and": 0.9731953709405989,
+        "C_or_high": 0.9731953709405989
+      }
+    },
+    {
+      "id": "D3MP00019",
+      "a": "Mech seal SILO 16mm PN10 Viton75",
+      "b": "Mech seal SILO 16mm PN10 FKM75",
+      "label": 1,
+      "difficulty": "duplicate_rubber_synonym",
+      "evidence": {
+        "heads": [
+          "seal",
+          "seal"
+        ],
+        "head_available": true,
+        "head_similarity": 1.0,
+        "prototypes": [
+          {
+            "kind": "raw",
+            "margin": 0.0203779935836792
+          },
+          {
+            "kind": "raw",
+            "margin": 0.0203779935836792
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.0203779935836792
+      },
+      "scores": {
+        "base": 0.9438823544604145,
+        "A": 0.9438823544604145,
+        "B": 0.9438823544604145,
+        "C_and": 0.9438823544604145,
+        "C_or_high": 0.9438823544604145
+      }
+    },
+    {
+      "id": "D3MP00182",
+      "a": "GRLD SILO 35mm PN10 VMQ60",
+      "b": "GLRD SILO 35mm PN10 VMQ60",
+      "label": 1,
+      "difficulty": "duplicate_typo",
+      "evidence": {
+        "heads": [
+          null,
+          "dichtung"
+        ],
+        "head_available": false,
+        "head_similarity": 0.0,
+        "prototypes": [
+          {
+            "kind": "raw",
+            "margin": 0.03242754936218262
+          },
+          {
+            "kind": "raw",
+            "margin": 0.04206383228302002
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.03242754936218262
+      },
+      "scores": {
+        "base": 0.9891528471463091,
+        "A": 0.9891528471463091,
+        "B": 0.9891528471463091,
+        "C_and": 0.9891528471463091,
+        "C_or_high": 0.9891528471463091
+      }
+    },
+    {
+      "id": "D3MP00074",
+      "a": "KR-Pumpe VARO DN100 PN40 1.4571 Stk",
+      "b": "KR-Pumpe VARO DN100 PN40 1.4571",
+      "label": 1,
+      "difficulty": "duplicate_unit_spellings",
+      "evidence": {
+        "heads": [
+          "pumpe",
+          "pumpe"
+        ],
+        "head_available": true,
+        "head_similarity": 1.0,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.02304863929748535
+          },
+          {
+            "kind": "spare",
+            "margin": 0.02304863929748535
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.02304863929748535
+      },
+      "scores": {
+        "base": 0.972742104858584,
+        "A": 0.972742104858584,
+        "B": 0.972742104858584,
+        "C_and": 0.972742104858584,
+        "C_or_high": 0.972742104858584
+      }
+    },
+    {
+      "id": "D3MP00038",
+      "a": "Valve KARO DN20 PN25 GGG40",
+      "b": "VALVE KARO DN20 PN25 GGG40",
+      "label": 1,
+      "difficulty": "duplicate_uppercase",
+      "evidence": {
+        "heads": [
+          "valve",
+          "valve"
+        ],
+        "head_available": true,
+        "head_similarity": 0.9999998807907104,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.05710947513580322
+          },
+          {
+            "kind": "spare",
+            "margin": 0.05710947513580322
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.05710947513580322
+      },
+      "scores": {
+        "base": 0.9951800018972694,
+        "A": 0.9951800018972694,
+        "B": 0.9951800018972694,
+        "C_and": 0.9951800018972694,
+        "C_or_high": 0.9951800018972694
+      }
+    }
+  ]
+}

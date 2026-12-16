@@ -1,0 +1,285 @@
+{
+  "status": "SHA-256 frozen by owner authorization in task19; secondary check only",
+  "freeze_commit": null,
+  "workspace_base": "5420e6e4a07362bce0b44af9ac5a929c8ce98f90",
+  "fixture_commit": "61cf6de895ef1187776124b8196f14aee9affb82",
+  "sha256": "f6cdc2e7f63780f7befc5d2fa9390f2f4b05a1505558ab4d99d7fb8b41565412",
+  "pairs": 60,
+  "positive": 20,
+  "negative": 40,
+  "language_pairs": {
+    "DE": 30,
+    "EN": 30
+  },
+  "clusters": 10,
+  "cluster_rule": "Translated concept families share f01..f10; six dependent pairs per family",
+  "novel_tokens_per_pair": {
+    "p01": [
+      "dosieraggregat",
+      "membrankopf"
+    ],
+    "p02": [
+      "dosieraggregat",
+      "reparatursatz"
+    ],
+    "p03": [
+      "dosieraggregat"
+    ],
+    "p04": [
+      "hubantriebseinheit",
+      "spindelmutter"
+    ],
+    "p05": [
+      "hubantriebseinheit",
+      "verschleissteilsatz"
+    ],
+    "p06": [
+      "hubantriebseinheit",
+      "verschleissteilsatz"
+    ],
+    "p07": [
+      "filterbaugruppe",
+      "filterkorb"
+    ],
+    "p08": [
+      "filterbaugruppe",
+      "wartungskit"
+    ],
+    "p09": [
+      "filterbaugruppe",
+      "wartungskit"
+    ],
+    "p10": [
+      "schwenkgetriebe",
+      "zahnsegment"
+    ],
+    "p11": [
+      "schwenkgetriebe",
+      "zahnsegment"
+    ],
+    "p12": [
+      "schwenkgetriebe",
+      "zahnsegment"
+    ],
+    "p13": [
+      "k\u00fchlwasserstation",
+      "sammelkasten"
+    ],
+    "p14": [
+      "k\u00fchlwasserstation"
+    ],
+    "p15": [
+      "k\u00fchlwasserstation",
+      "reparatursatz"
+    ],
+    "p16": [
+      "spannbacke",
+      "spannvorrichtung"
+    ],
+    "p17": [
+      "spannbacke",
+      "spannvorrichtung"
+    ],
+    "p18": [
+      "spannbacke",
+      "spannvorrichtung",
+      "verschleissteil"
+    ],
+    "p19": [
+      "deckelscheibe",
+      "zellenradschleuse"
+    ],
+    "p20": [
+      "deckelscheibe",
+      "zellenradschleuse"
+    ],
+    "p21": [
+      "deckelscheibe",
+      "zellenradschleuse"
+    ],
+    "p22": [
+      "flanschnabe",
+      "r\u00fchrwerksantrieb"
+    ],
+    "p23": [
+      "flanschnabe",
+      "r\u00fchrwerksantrieb"
+    ],
+    "p24": [
+      "flanschnabe",
+      "r\u00fchrwerksantrieb"
+    ],
+    "p25": [
+      "absaugapparat",
+      "leitschaufel"
+    ],
+    "p26": [
+      "absaugapparat",
+      "leitschaufeln",
+      "reparatursatz"
+    ],
+    "p27": [
+      "absaugapparat",
+      "leitschaufeln",
+      "reparatursatz"
+    ],
+    "p28": [
+      "bremsbelag",
+      "seilwindenaggregat"
+    ],
+    "p29": [
+      "bremsbel\u00e4ge",
+      "seilwindenaggregat",
+      "wartungskit"
+    ],
+    "p30": [
+      "bremsbel\u00e4ge",
+      "seilwindenaggregat",
+      "wartungskit"
+    ],
+    "p31": [
+      "diaphragm",
+      "metering"
+    ],
+    "p32": [
+      "metering",
+      "repair"
+    ],
+    "p33": [
+      "metering",
+      "repair"
+    ],
+    "p34": [
+      "actuator",
+      "lead",
+      "lifting",
+      "screw"
+    ],
+    "p35": [
+      "actuator",
+      "lifting",
+      "wear"
+    ],
+    "p36": [
+      "actuator",
+      "lifting",
+      "wear"
+    ],
+    "p37": [
+      "basket",
+      "strainer"
+    ],
+    "p38": [
+      "strainer"
+    ],
+    "p39": [
+      "strainer"
+    ],
+    "p40": [
+      "gearbox",
+      "slewing",
+      "toothed"
+    ],
+    "p41": [
+      "gearbox",
+      "slewing"
+    ],
+    "p42": [
+      "gearbox",
+      "slewing"
+    ],
+    "p43": [
+      "cooling",
+      "header",
+      "skid",
+      "tank"
+    ],
+    "p44": [
+      "cooling",
+      "maintenance",
+      "skid"
+    ],
+    "p45": [
+      "cooling",
+      "skid"
+    ],
+    "p46": [
+      "assy",
+      "clamping",
+      "fixture"
+    ],
+    "p47": [
+      "assy",
+      "clamping",
+      "fixture",
+      "wear"
+    ],
+    "p48": [
+      "assy",
+      "clamping",
+      "fixture"
+    ],
+    "p49": [
+      "airlock",
+      "plate",
+      "rotary"
+    ],
+    "p50": [
+      "airlock",
+      "plate",
+      "rotary"
+    ],
+    "p51": [
+      "airlock",
+      "plate",
+      "rotary"
+    ],
+    "p52": [
+      "agitator",
+      "drive"
+    ],
+    "p53": [
+      "agitator",
+      "drive",
+      "repair"
+    ],
+    "p54": [
+      "agitator",
+      "drive",
+      "repair"
+    ],
+    "p55": [
+      "apparatus",
+      "extraction",
+      "guide",
+      "vane"
+    ],
+    "p56": [
+      "apparatus",
+      "extraction"
+    ],
+    "p57": [
+      "apparatus",
+      "extraction"
+    ],
+    "p58": [
+      "brake",
+      "cable",
+      "lining",
+      "winch"
+    ],
+    "p59": [
+      "brake",
+      "cable",
+      "linings",
+      "winch"
+    ],
+    "p60": [
+      "brake",
+      "cable",
+      "linings",
+      "winch"
+    ]
+  },
+  "caveat": "New authored surfaces and lexical material relative to task16 practice and task17 rules/probes; not all role markers are unseen, and no claim of novelty to pretrained Granite. Self-authored, not independently blind."
+}
