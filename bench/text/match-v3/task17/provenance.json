@@ -1,0 +1,11 @@
+{
+  "input_sha256": "55bea4a40f9d52ddff8bddeef89149061ba782d4d27a25ae4afcb25c9770216b",
+  "probe_novelty_checked": [
+    "wechselkassette",
+    "austauschpatrone",
+    "bundle"
+  ],
+  "model": "ibm-granite/granite-embedding-278m-multilingual",
+  "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+  "threads": 8
+}

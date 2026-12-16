@@ -1,0 +1,2800 @@
+{
+  "reference_version": "9.0.43",
+  "nonmissing": 1050,
+  "validity_counts": {
+    "GB:False": 102,
+    "GB:True": 408,
+    "DE:False": 0,
+    "DE:True": 540
+  },
+  "parity_mismatches": {},
+  "invalid_records": {
+    "D3R0393": {
+      "phone": "0114 7933153",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147933153",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0397": {
+      "phone": "+441146315571",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146315571",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0400": {
+      "phone": "+441148787384",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148787384",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0407": {
+      "phone": "+441146560998",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146560998",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0408": {
+      "phone": "+441139612951",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139612951",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0415": {
+      "phone": "+441149581871",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149581871",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0417": {
+      "phone": "0113 7809707",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137809707",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0419": {
+      "phone": "0114 8362427",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148362427",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0421": {
+      "phone": "0121 9872187",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441219872187",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0433": {
+      "phone": "+441219033849",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441219033849",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0442": {
+      "phone": "0114 8970871",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148970871",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0447": {
+      "phone": "+441137902828",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137902828",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0471": {
+      "phone": "+441149136859",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149136859",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0478": {
+      "phone": "+441139979808",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139979808",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0489": {
+      "phone": "+441148414860",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148414860",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0491": {
+      "phone": "0114 7945867",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147945867",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0492": {
+      "phone": "+441147366305",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147366305",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0496": {
+      "phone": "+441137902828",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137902828",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0503": {
+      "phone": "0114 7137533",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147137533",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0510": {
+      "phone": "0114 7207835",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147207835",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0511": {
+      "phone": "0114 6173956",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146173956",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0522": {
+      "phone": "0114 8970871",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148970871",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0529": {
+      "phone": "0113 7249132",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137249132",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0536": {
+      "phone": "0114 9152524",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149152524",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0553": {
+      "phone": "+441219906515",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441219906515",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0652": {
+      "phone": "+441139411339",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139411339",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0653": {
+      "phone": "0114 6683573",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146683573",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0657": {
+      "phone": "0113 7058060",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137058060",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0664": {
+      "phone": "+441148349279",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148349279",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0665": {
+      "phone": "+441137254313",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137254313",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0670": {
+      "phone": "+441147741437",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147741437",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0704": {
+      "phone": "0114 9650433",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149650433",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0706": {
+      "phone": "+441149380253",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149380253",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0715": {
+      "phone": "0114 6817682",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146817682",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0735": {
+      "phone": "+441139361346",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139361346",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0742": {
+      "phone": "+441148807785",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148807785",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0791": {
+      "phone": "+441137041451",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137041451",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0800": {
+      "phone": "+441148681466",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148681466",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0811": {
+      "phone": "+441219061777",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441219061777",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0816": {
+      "phone": "0121 8487796",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441218487796",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0838": {
+      "phone": "0114 7351254",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147351254",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0846": {
+      "phone": "0113 7419549",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137419549",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0849": {
+      "phone": "0114 6113738",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146113738",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0860": {
+      "phone": "+441137382750",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137382750",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0879": {
+      "phone": "+441137125933",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137125933",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0894": {
+      "phone": "0114 6348735",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146348735",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0898": {
+      "phone": "0114 7913924",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147913924",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0902": {
+      "phone": "+441149361640",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149361640",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0908": {
+      "phone": "0114 7542594",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147542594",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0913": {
+      "phone": "0114 9946177",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149946177",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0915": {
+      "phone": "0113 9519970",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139519970",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R0934": {
+      "phone": "0114 7114913",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147114913",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1015": {
+      "phone": "0114 8681466",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148681466",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1029": {
+      "phone": "0114 9946177",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149946177",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1031": {
+      "phone": "0113 9892553",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139892553",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1081": {
+      "phone": "+441137496309",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137496309",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1084": {
+      "phone": "+441149136859",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149136859",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1087": {
+      "phone": "0121 9723253",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441219723253",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1091": {
+      "phone": "0114 6297436",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146297436",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1101": {
+      "phone": "+441136312782",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441136312782",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1120": {
+      "phone": "0114 7677360",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147677360",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1146": {
+      "phone": "0114 8995426",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148995426",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1151": {
+      "phone": "0113 6816116",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441136816116",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1155": {
+      "phone": "0113 7435042",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137435042",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1156": {
+      "phone": "0121 8853326",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441218853326",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1157": {
+      "phone": "0113 7998256",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137998256",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1160": {
+      "phone": "+441136932345",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441136932345",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1170": {
+      "phone": "+441136114923",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441136114923",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1186": {
+      "phone": "0114 9943060",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149943060",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1191": {
+      "phone": "0114 7387098",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147387098",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1202": {
+      "phone": "0113 7229700",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137229700",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1204": {
+      "phone": "0114 7115812",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147115812",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1207": {
+      "phone": "+441139964029",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139964029",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1217": {
+      "phone": "+441149361640",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149361640",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1218": {
+      "phone": "0114 8696405",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148696405",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1228": {
+      "phone": "+441219601647",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441219601647",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1235": {
+      "phone": "+441139646009",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139646009",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1247": {
+      "phone": "+441147137533",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147137533",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1324": {
+      "phone": "0113 7249132",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137249132",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1329": {
+      "phone": "0114 8095656",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148095656",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1332": {
+      "phone": "0114 9152524",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149152524",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1343": {
+      "phone": "0114 8807785",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148807785",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1351": {
+      "phone": "0113 9217249",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139217249",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1357": {
+      "phone": "0114 6348735",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146348735",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1364": {
+      "phone": "0121 9318070",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441219318070",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1365": {
+      "phone": "+441149212262",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149212262",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1368": {
+      "phone": "+441147542594",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147542594",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1369": {
+      "phone": "0114 7222871",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147222871",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1370": {
+      "phone": "0114 8954961",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441148954961",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1374": {
+      "phone": "0113 9892553",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139892553",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1386": {
+      "phone": "0121 9534888",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441219534888",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1420": {
+      "phone": "+441146101891",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441146101891",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1440": {
+      "phone": "+441147913924",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147913924",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1441": {
+      "phone": "0113 6101689",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441136101689",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1442": {
+      "phone": "0113 6166832",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441136166832",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1444": {
+      "phone": "0113 7985665",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137985665",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1454": {
+      "phone": "0113 6604133",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441136604133",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1461": {
+      "phone": "+441139411339",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441139411339",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1467": {
+      "phone": "0113 7809707",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441137809707",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1469": {
+      "phone": "0114 7114913",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441147114913",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1487": {
+      "phone": "+441149943060",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441149943060",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    },
+    "D3R1490": {
+      "phone": "0121 9957721",
+      "country": "GB",
+      "oracle_valid": false,
+      "possible": true,
+      "oracle_e164": "+441219957721",
+      "international_oracle_valid": false,
+      "sql": {
+        "valid": false,
+        "country_code": null,
+        "national_number": null,
+        "region": "GB",
+        "type": null,
+        "reason": "invalid_pattern",
+        "extension": null
+      },
+      "agrees": true
+    }
+  },
+  "missed_positive_pairs": [
+    {
+      "pair_id": "D3P1102",
+      "left_id": "D3R0400",
+      "right_id": "D3R1204",
+      "left": {
+        "phone": "+441148787384",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441148787384",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0114 7115812",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441147115812",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1110",
+      "left_id": "D3R0898",
+      "right_id": "D3R1440",
+      "left": {
+        "phone": "0114 7913924",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441147913924",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441147913924",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441147913924",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1114",
+      "left_id": "D3R0442",
+      "right_id": "D3R0522",
+      "left": {
+        "phone": "0114 8970871",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441148970871",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0114 8970871",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441148970871",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1149",
+      "left_id": "D3R0902",
+      "right_id": "D3R1217",
+      "left": {
+        "phone": "+441149361640",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149361640",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441149361640",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149361640",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1173",
+      "left_id": "D3R0934",
+      "right_id": "D3R1469",
+      "left": {
+        "phone": "0114 7114913",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441147114913",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0114 7114913",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441147114913",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1222",
+      "left_id": "D3R0503",
+      "right_id": "D3R1247",
+      "left": {
+        "phone": "0114 7137533",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441147137533",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441147137533",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441147137533",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1226",
+      "left_id": "D3R0447",
+      "right_id": "D3R0496",
+      "left": {
+        "phone": "+441137902828",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441137902828",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441137902828",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441137902828",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1260",
+      "left_id": "D3R0419",
+      "right_id": "D3R0567",
+      "left": {
+        "phone": "0114 8362427",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441148362427",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441141616583",
+        "country": "GB",
+        "oracle_valid": true,
+        "possible": true,
+        "oracle_e164": "+441141616583",
+        "international_oracle_valid": true,
+        "sql": {
+          "valid": true,
+          "country_code": 44,
+          "national_number": "1141616583",
+          "region": "GB",
+          "type": "fixed_line",
+          "reason": null,
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1274",
+      "left_id": "D3R1031",
+      "right_id": "D3R1374",
+      "left": {
+        "phone": "0113 9892553",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441139892553",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0113 9892553",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441139892553",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1297",
+      "left_id": "D3R0908",
+      "right_id": "D3R1368",
+      "left": {
+        "phone": "0114 7542594",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441147542594",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441147542594",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441147542594",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1300",
+      "left_id": "D3R0653",
+      "right_id": "D3R1025",
+      "left": {
+        "phone": "0114 6683573",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441146683573",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441141938054",
+        "country": "GB",
+        "oracle_valid": true,
+        "possible": true,
+        "oracle_e164": "+441141938054",
+        "international_oracle_valid": true,
+        "sql": {
+          "valid": true,
+          "country_code": 44,
+          "national_number": "1141938054",
+          "region": "GB",
+          "type": "fixed_line",
+          "reason": null,
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1305",
+      "left_id": "D3R0652",
+      "right_id": "D3R1461",
+      "left": {
+        "phone": "+441139411339",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441139411339",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441139411339",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441139411339",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1343",
+      "left_id": "D3R0855",
+      "right_id": "D3R1351",
+      "left": {
+        "phone": "+441130847362",
+        "country": "GB",
+        "oracle_valid": true,
+        "possible": true,
+        "oracle_e164": "+441130847362",
+        "international_oracle_valid": true,
+        "sql": {
+          "valid": true,
+          "country_code": 44,
+          "national_number": "1130847362",
+          "region": "GB",
+          "type": "fixed_line",
+          "reason": null,
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0113 9217249",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441139217249",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1353",
+      "left_id": "D3R0742",
+      "right_id": "D3R1343",
+      "left": {
+        "phone": "+441148807785",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441148807785",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0114 8807785",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441148807785",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1368",
+      "left_id": "D3R0529",
+      "right_id": "D3R1324",
+      "left": {
+        "phone": "0113 7249132",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441137249132",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0113 7249132",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441137249132",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1370",
+      "left_id": "D3R1186",
+      "right_id": "D3R1487",
+      "left": {
+        "phone": "0114 9943060",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149943060",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441149943060",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149943060",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1372",
+      "left_id": "D3R1285",
+      "right_id": "D3R1370",
+      "left": {
+        "phone": "0114 4573883",
+        "country": "GB",
+        "oracle_valid": true,
+        "possible": true,
+        "oracle_e164": "+441144573883",
+        "international_oracle_valid": true,
+        "sql": {
+          "valid": true,
+          "country_code": 44,
+          "national_number": "1144573883",
+          "region": "GB",
+          "type": "fixed_line",
+          "reason": null,
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0114 8954961",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441148954961",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1393",
+      "left_id": "D3R0536",
+      "right_id": "D3R1332",
+      "left": {
+        "phone": "0114 9152524",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149152524",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0114 9152524",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149152524",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1462",
+      "left_id": "D3R0471",
+      "right_id": "D3R1084",
+      "left": {
+        "phone": "+441149136859",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149136859",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "+441149136859",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149136859",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1470",
+      "left_id": "D3R0417",
+      "right_id": "D3R1467",
+      "left": {
+        "phone": "0113 7809707",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441137809707",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0113 7809707",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441137809707",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1508",
+      "left_id": "D3R0800",
+      "right_id": "D3R1015",
+      "left": {
+        "phone": "+441148681466",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441148681466",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0114 8681466",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441148681466",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1537",
+      "left_id": "D3R0913",
+      "right_id": "D3R1029",
+      "left": {
+        "phone": "0114 9946177",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149946177",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0114 9946177",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441149946177",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    },
+    {
+      "pair_id": "D3P1561",
+      "left_id": "D3R0894",
+      "right_id": "D3R1357",
+      "left": {
+        "phone": "0114 6348735",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441146348735",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      },
+      "right": {
+        "phone": "0114 6348735",
+        "country": "GB",
+        "oracle_valid": false,
+        "possible": true,
+        "oracle_e164": "+441146348735",
+        "international_oracle_valid": false,
+        "sql": {
+          "valid": false,
+          "country_code": null,
+          "national_number": null,
+          "region": "GB",
+          "type": null,
+          "reason": "invalid_pattern",
+          "extension": null
+        },
+        "agrees": true
+      }
+    }
+  ],
+  "region_invariant": true,
+  "generator_finding": "city_phone concatenates area prefix with arbitrary digits; no validity rejection sampler; the negative-contract cases do not designate these invalid phones",
+  "source_sha256": {
+    "customers.csv": "f0feac4cc85a12ebc47621b09a7fa07163d4f199aab2bc688bcfb9d2db9ae8f6",
+    "customer_pairs.csv": "bb272d548c11678ba4b4d3907f82f4de4fd884ae086cfe872a9cd4e940b0f7cf"
+  }
+}

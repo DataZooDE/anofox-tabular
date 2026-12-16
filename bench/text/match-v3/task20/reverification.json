@@ -1,0 +1,196 @@
+{
+  "source_commit": "0ee60b302595f985b01d1e605eb65301ec325e97",
+  "unchanged_payload_checks": {
+    "person_pairs.csv": true,
+    "address_pairs.csv": true,
+    "company_pairs.csv": true,
+    "company_link_truth.csv": true,
+    "material_pairs.csv": true,
+    "customer_pairs.csv": true
+  },
+  "new_vendor": {
+    "n": 184,
+    "positive": 46,
+    "negative": 138,
+    "clusters": 46,
+    "auc": 0.9995274102079396,
+    "ci95": [
+      0.998109640831758,
+      1.0
+    ],
+    "valid_replicates": 10000
+  },
+  "new_vendor_by_kind": {
+    "abbreviation": {
+      "n": 46,
+      "positive": 46,
+      "negative": 0,
+      "clusters": 46,
+      "auc": null,
+      "ci95": null
+    },
+    "case": {
+      "n": 46,
+      "positive": 46,
+      "negative": 0,
+      "clusters": 46,
+      "auc": null,
+      "ci95": null
+    },
+    "easy": {
+      "n": 92,
+      "positive": 46,
+      "negative": 46,
+      "clusters": 46,
+      "auc": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "valid_replicates": 10000
+    },
+    "legal_form_expansion": {
+      "n": 46,
+      "positive": 46,
+      "negative": 0,
+      "clusters": 46,
+      "auc": null,
+      "ci95": null
+    },
+    "shared_sector": {
+      "n": 92,
+      "positive": 46,
+      "negative": 46,
+      "clusters": 46,
+      "auc": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "valid_replicates": 10000
+    },
+    "similar_brand_different_business": {
+      "n": 92,
+      "positive": 46,
+      "negative": 46,
+      "clusters": 46,
+      "auc": 0.9985822306238186,
+      "ci95": [
+        0.994328922495274,
+        1.0
+      ],
+      "valid_replicates": 10000
+    },
+    "typo": {
+      "n": 46,
+      "positive": 46,
+      "negative": 0,
+      "clusters": 46,
+      "auc": null,
+      "ci95": null
+    }
+  },
+  "record_statuses": {
+    "ok": 1600
+  },
+  "records": {
+    "EN": {
+      "n": 875,
+      "positive": 200,
+      "negative": 675,
+      "clusters": 399,
+      "auc": 0.9999185185185185,
+      "ci95": [
+        0.9997345902900869,
+        1.0
+      ],
+      "valid_replicates": 10000
+    },
+    "DE": {
+      "n": 725,
+      "positive": 200,
+      "negative": 525,
+      "clusters": 368,
+      "auc": 0.9998380952380952,
+      "ci95": [
+        0.9995465750118394,
+        1.0
+      ],
+      "valid_replicates": 10000
+    }
+  },
+  "prior_cv": {
+    "company_name": {
+      "mean_auc": 0.9851471386100188,
+      "se": 0.00014158251340107744,
+      "ci95_split": [
+        0.9847540425485989,
+        0.9855402346714387
+      ],
+      "repeat_auc": [
+        0.9852684056224198,
+        0.9853780433010328,
+        0.9854612829286872,
+        0.9847358322663133,
+        0.9848921289316409
+      ]
+    },
+    "person_name": {
+      "mean_auc": 0.9813883268133734,
+      "se": 0.00017546420517271677,
+      "ci95_split": [
+        0.9809011600982427,
+        0.9818754935285041
+      ],
+      "repeat_auc": [
+        0.9807128166451213,
+        0.9815490248299502,
+        0.9814012072800794,
+        0.9815781277501386,
+        0.9817004575615779
+      ]
+    },
+    "address": {
+      "mean_auc": 1.0,
+      "se": 0.0,
+      "ci95_split": [
+        1.0,
+        1
+      ],
+      "repeat_auc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "material_text": {
+      "mean_auc": 1.0,
+      "se": 0.0,
+      "ci95_split": [
+        1.0,
+        1
+      ],
+      "repeat_auc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "combined_EN_vendor": {
+    "n": 246,
+    "positive": 60,
+    "negative": 186,
+    "clusters": 66,
+    "auc": 0.9873655913978494,
+    "ci95": [
+      0.9645312602815066,
+      1.0
+    ],
+    "valid_replicates": 10000
+  }
+}

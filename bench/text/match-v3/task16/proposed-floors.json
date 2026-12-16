@@ -1,0 +1,94 @@
+{
+  "status": "proposed; owner approval and commit required before heldout6; no old floors changed",
+  "model": "granite-embedding-278m-multilingual",
+  "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+  "mandatory_granite": {
+    "minimum": 0.05,
+    "prefer_minimum": 0.1,
+    "practical_equality": "best >=.10 within one SE of best >=.05"
+  },
+  "weights": {
+    "company_name": {
+      "C": 0.5,
+      "JW": 0.1,
+      "ME": 0.4,
+      "D": 0.0
+    },
+    "person_name": {
+      "C": 0.7,
+      "JW": 0.0,
+      "ME": 0.3,
+      "D": 0.0
+    },
+    "address": {
+      "C": 1.0,
+      "A": 0.0,
+      "JW": 0.0
+    },
+    "material_text": {
+      "C": 0.6,
+      "JW": 0.1,
+      "ME": 0.3,
+      "N": 0.0
+    }
+  },
+  "auc_minimum_support": {
+    "positive": 20,
+    "negative": 20,
+    "unsupported_mandatory_cohort": "blocks freeze/verdict"
+  },
+  "auc_floors": {
+    "gleif_visible_link": 0.95,
+    "vendors_overall": 0.95,
+    "vendors_EN": 0.95,
+    "vendors_DE": 0.95,
+    "person_EN": 0.95,
+    "person_DE": 0.95,
+    "address_EN": 0.95,
+    "address_DE": 0.95,
+    "material_EN": 0.95,
+    "material_DE": 0.95,
+    "records_scored_EN": 0.95,
+    "records_scored_DE": 0.95
+  },
+  "material_contradiction_slices": {
+    "languages": [
+      "EN",
+      "DE"
+    ],
+    "kinds": [
+      "different_size",
+      "different_pressure",
+      "different_grade",
+      "different_rubber"
+    ],
+    "minimum_negative_support": 40,
+    "zero_score_share": 0.99
+  },
+  "synthetic_contracts": {
+    "explicit_conflicts_zero": 1.0,
+    "one_sided_absent_unit_or_attribute_does_not_veto": 1.0,
+    "record_minimum_jointly_filled": 2
+  },
+  "optional_owner_decision": {
+    "positive_record_ok_share_EN_DE": 0.95
+  },
+  "report_only": [
+    "no_link_alias",
+    "material_cross_language_positive_only",
+    "BOM_spare_score_calibration",
+    "SAP_mapping_owned_by_lane_F"
+  ],
+  "parity": {
+    "quality_host": "DuckDB 2.0.1",
+    "granite_embedding_component_max_abs_error": 0.001,
+    "cosine_max_abs_error": 0.001,
+    "composite_score_max_abs_error": 0.001,
+    "classic": "identical to same host DuckDB on same normalized operands"
+  },
+  "remaining": [
+    "lane E phone repair and updated record verification",
+    "EN vendor positive support",
+    "approved evidence/synonym profile and exam scope"
+  ]
+}

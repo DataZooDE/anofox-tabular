@@ -1,0 +1,4430 @@
+[
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.2,
+      "margin": 1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.2,
+      "margin": 1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.2,
+      "margin": 1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.3,
+      "margin": 1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.3,
+      "margin": 1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.3,
+      "margin": 1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.4,
+      "margin": 1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.4,
+      "margin": 1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.4,
+      "margin": 1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.5,
+      "margin": 1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.5,
+      "margin": 1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.5,
+      "margin": 1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.6,
+      "margin": 1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.6,
+      "margin": 1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.6,
+      "margin": 1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.7,
+      "margin": 1,
+      "cap": 0.25
+    },
+    "admitted": false,
+    "mean": 0.06507055579010687,
+    "se": 0.00012964917540774968,
+    "repeats": [
+      0.06479355644349415,
+      0.0647301565899087,
+      0.06517143270026018,
+      0.06532732185277425,
+      0.06533031136409706
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.7,
+      "margin": 1,
+      "cap": 0.5
+    },
+    "admitted": false,
+    "mean": 0.026671071886044763,
+    "se": 5.576924081380935e-05,
+    "repeats": [
+      0.02656342617987573,
+      0.026512732143670698,
+      0.026724463003290493,
+      0.026770429811943216,
+      0.02678430829144368
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.7,
+      "margin": 1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.8,
+      "margin": 1,
+      "cap": 0.25
+    },
+    "admitted": false,
+    "mean": 0.23524573862923676,
+    "se": 8.501121763005749e-05,
+    "repeats": [
+      0.23544689163577137,
+      0.23528714694113664,
+      0.23539742005594247,
+      0.2350772532119616,
+      0.2350199813013718
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.8,
+      "margin": 1,
+      "cap": 0.5
+    },
+    "admitted": false,
+    "mean": 0.11024573862923677,
+    "se": 8.50112176300586e-05,
+    "repeats": [
+      0.11044689163577133,
+      0.11028714694113667,
+      0.11039742005594248,
+      0.11007725321196156,
+      0.1100199813013718
+    ]
+  },
+  {
+    "config": {
+      "method": "A",
+      "head_threshold": 0.8,
+      "margin": 1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.014259412769480779,
+    "se": 3.7793365112048765e-05,
+    "repeats": [
+      0.014357860161281844,
+      0.014290644644516666,
+      0.014306292361080103,
+      0.014178724078187372,
+      0.014163542602337915
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": false,
+    "mean": 0.051832722632642644,
+    "se": 0.0001099715708915463,
+    "repeats": [
+      0.05168810596504784,
+      0.05151207770826401,
+      0.05216004995881943,
+      0.051874379779193375,
+      0.05192899975188856
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": false,
+    "mean": 0.018026566755220956,
+    "se": 4.0674390900204794e-05,
+    "repeats": [
+      0.017973683696384874,
+      0.017928351188293407,
+      0.01817014752346045,
+      0.01803119456377134,
+      0.01802945680419472
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": false,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": false,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": false,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": false,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "B",
+      "head_threshold": 0,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.2,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.3,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.4,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.5,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.6,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.028258721084410875,
+    "se": 6.0770201371756864e-05,
+    "repeats": [
+      0.02812285800994413,
+      0.028171725092518956,
+      0.028461193272285135,
+      0.028211336443550044,
+      0.02832649260375612
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.011357653499635969,
+    "se": 2.4851466869919816e-05,
+    "repeats": [
+      0.011306055433795223,
+      0.01132346036289829,
+      0.011447304383396244,
+      0.011340302122402156,
+      0.011371145195687929
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.7,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.051832722632642644,
+    "se": 0.0001099715708915463,
+    "repeats": [
+      0.05168810596504784,
+      0.05151207770826401,
+      0.05216004995881943,
+      0.051874379779193375,
+      0.05192899975188856
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.018026566755220956,
+    "se": 4.0674390900204794e-05,
+    "repeats": [
+      0.017973683696384874,
+      0.017928351188293407,
+      0.01817014752346045,
+      0.01803119456377134,
+      0.01802945680419472
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.2,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.3,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.4,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.5,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.6,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.7,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": false,
+    "mean": 0.06507055579010687,
+    "se": 0.00012964917540774968,
+    "repeats": [
+      0.06479355644349415,
+      0.0647301565899087,
+      0.06517143270026018,
+      0.06532732185277425,
+      0.06533031136409706
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0,
+      "cap": 0.5
+    },
+    "admitted": false,
+    "mean": 0.026671071886044763,
+    "se": 5.576924081380935e-05,
+    "repeats": [
+      0.02656342617987573,
+      0.026512732143670698,
+      0.026724463003290493,
+      0.026770429811943216,
+      0.02678430829144368
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.025,
+      "cap": 0.25
+    },
+    "admitted": false,
+    "mean": 0.06507055579010687,
+    "se": 0.00012964917540774968,
+    "repeats": [
+      0.06479355644349415,
+      0.0647301565899087,
+      0.06517143270026018,
+      0.06532732185277425,
+      0.06533031136409706
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.025,
+      "cap": 0.5
+    },
+    "admitted": false,
+    "mean": 0.026671071886044763,
+    "se": 5.576924081380935e-05,
+    "repeats": [
+      0.02656342617987573,
+      0.026512732143670698,
+      0.026724463003290493,
+      0.026770429811943216,
+      0.02678430829144368
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.025,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.05,
+      "cap": 0.25
+    },
+    "admitted": false,
+    "mean": 0.06507055579010687,
+    "se": 0.00012964917540774968,
+    "repeats": [
+      0.06479355644349415,
+      0.0647301565899087,
+      0.06517143270026018,
+      0.06532732185277425,
+      0.06533031136409706
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.05,
+      "cap": 0.5
+    },
+    "admitted": false,
+    "mean": 0.026671071886044763,
+    "se": 5.576924081380935e-05,
+    "repeats": [
+      0.02656342617987573,
+      0.026512732143670698,
+      0.026724463003290493,
+      0.026770429811943216,
+      0.02678430829144368
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.05,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.1,
+      "cap": 0.25
+    },
+    "admitted": false,
+    "mean": 0.06507055579010687,
+    "se": 0.00012964917540774968,
+    "repeats": [
+      0.06479355644349415,
+      0.0647301565899087,
+      0.06517143270026018,
+      0.06532732185277425,
+      0.06533031136409706
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.1,
+      "cap": 0.5
+    },
+    "admitted": false,
+    "mean": 0.026671071886044763,
+    "se": 5.576924081380935e-05,
+    "repeats": [
+      0.02656342617987573,
+      0.026512732143670698,
+      0.026724463003290493,
+      0.026770429811943216,
+      0.02678430829144368
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.1,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.15,
+      "cap": 0.25
+    },
+    "admitted": false,
+    "mean": 0.06507055579010687,
+    "se": 0.00012964917540774968,
+    "repeats": [
+      0.06479355644349415,
+      0.0647301565899087,
+      0.06517143270026018,
+      0.06532732185277425,
+      0.06533031136409706
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.15,
+      "cap": 0.5
+    },
+    "admitted": false,
+    "mean": 0.026671071886044763,
+    "se": 5.576924081380935e-05,
+    "repeats": [
+      0.02656342617987573,
+      0.026512732143670698,
+      0.026724463003290493,
+      0.026770429811943216,
+      0.02678430829144368
+    ]
+  },
+  {
+    "config": {
+      "method": "C_or_high",
+      "head_threshold": 0.8,
+      "margin": 0.15,
+      "cap": 0.75
+    },
+    "admitted": true,
+    "mean": 0.0,
+    "se": 0.0,
+    "repeats": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+]

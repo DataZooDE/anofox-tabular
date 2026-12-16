@@ -1,0 +1,61 @@
+id	language	cluster	kind	label	a	b
+p01	DE	f01	assembly_component	0	Dosieraggregat komplett 24V	Membrankopf für Dosieraggregat 24V
+p02	DE	f01	spare_finished	0	Dosieraggregat komplett 24V	Reparatursatz für Dosieraggregat 24V
+p03	DE	f01	duplicate	1	Dosieraggregat komplett 24V	24V DOSIERAGGREGAT KOMPLETT
+p04	DE	f02	assembly_component	0	Hubantriebseinheit komplett	Spindelmutter der Hubantriebseinheit
+p05	DE	f02	spare_finished	0	Hubantriebseinheit komplett	Verschleißteilsatz für Hubantriebseinheit
+p06	DE	f02	duplicate	1	Verschleißteilsatz für Hubantriebseinheit	Für Hubantriebseinheit: Verschleißteilsatz
+p07	DE	f03	assembly_component	0	Filterbaugruppe komplett DN25	Filterkorb für Filterbaugruppe DN25
+p08	DE	f03	spare_finished	0	Filterbaugruppe komplett DN25	Wartungskit für Filterbaugruppe DN25
+p09	DE	f03	duplicate	1	Wartungskit für Filterbaugruppe DN25	DN25 WARTUNGSKIT FÜR FILTERBAUGRUPPE
+p10	DE	f04	assembly_component	0	Schwenkgetriebe komplett	Zahnsegment für Schwenkgetriebe
+p11	DE	f04	spare_finished	0	Schwenkgetriebe komplett	Ersatzteil Zahnsegment für Schwenkgetriebe
+p12	DE	f04	duplicate	1	Ersatzteil Zahnsegment für Schwenkgetriebe	Zahnsegment für Schwenkgetriebe, Ersatzteil
+p13	DE	f05	assembly_component	0	Kühlwasserstation kpl.	Sammelkasten für Kühlwasserstation
+p14	DE	f05	spare_finished	0	Kühlwasserstation kpl.	Rep.-Satz für Kühlwasserstation
+p15	DE	f05	duplicate	1	Rep.-Satz für Kühlwasserstation	Für Kühlwasserstation: Reparatursatz
+p16	DE	f06	assembly_component	0	Spannvorrichtung kpl.	Spannbacke für Spannvorrichtung
+p17	DE	f06	spare_finished	0	Spannvorrichtung kpl.	VS-Teil Spannbacke für Spannvorrichtung
+p18	DE	f06	duplicate	1	VS-Teil Spannbacke für Spannvorrichtung	Spannbacke für Spannvorrichtung, Verschleißteil
+p19	DE	f07	assembly_component	0	Zellenradschleuse komplett	Deckelscheibe für Zellenradschleuse
+p20	DE	f07	spare_finished	0	Zellenradschleuse komplett	ET Deckelscheibe für Zellenradschleuse
+p21	DE	f07	duplicate	1	ET Deckelscheibe für Zellenradschleuse	Ersatzteil Deckelscheibe für Zellenradschleuse
+p22	DE	f08	assembly_component	0	Rührwerksantrieb Bgr. komplett	Flanschnabe für Rührwerksantrieb
+p23	DE	f08	spare_finished	0	Rührwerksantrieb Bgr. komplett	Ers.-T. Flanschnabe für Rührwerksantrieb
+p24	DE	f08	duplicate	1	Ers.-T. Flanschnabe für Rührwerksantrieb	Ersatzteil Flanschnabe für Rührwerksantrieb
+p25	DE	f09	assembly_component	0	Absaugapparat komplett	Leitschaufel für Absaugapparat
+p26	DE	f09	spare_finished	0	Absaugapparat komplett	Reparatursatz Leitschaufeln für Absaugapparat
+p27	DE	f09	duplicate	1	Reparatursatz Leitschaufeln für Absaugapparat	Für Absaugapparat: Reparatursatz Leitschaufeln
+p28	DE	f10	assembly_component	0	Seilwindenaggregat komplett	Bremsbelag für Seilwindenaggregat
+p29	DE	f10	spare_finished	0	Seilwindenaggregat komplett	Wartungskit Bremsbeläge für Seilwindenaggregat
+p30	DE	f10	duplicate	1	Wartungskit Bremsbeläge für Seilwindenaggregat	WARTUNGSKIT BREMSBELÄGE FÜR SEILWINDENAGGREGAT
+p31	EN	f01	assembly_component	0	Complete metering assembly 24V	Diaphragm head for metering assembly 24V
+p32	EN	f01	spare_finished	0	Complete metering assembly 24V	Repair kit for metering assembly 24V
+p33	EN	f01	duplicate	1	Repair kit for metering assembly 24V	24V REPAIR KIT FOR METERING ASSEMBLY
+p34	EN	f02	assembly_component	0	Complete lifting actuator unit	Lead screw nut for lifting actuator unit
+p35	EN	f02	spare_finished	0	Complete lifting actuator unit	Wear part set for lifting actuator unit
+p36	EN	f02	duplicate	1	Wear part set for lifting actuator unit	For lifting actuator unit: wear part set
+p37	EN	f03	assembly_component	0	Complete strainer assembly DN25	Strainer basket for strainer assembly DN25
+p38	EN	f03	spare_finished	0	Complete strainer assembly DN25	Service kit for strainer assembly DN25
+p39	EN	f03	duplicate	1	Service kit for strainer assembly DN25	DN25 SERVICE KIT FOR STRAINER ASSEMBLY
+p40	EN	f04	assembly_component	0	Slewing gearbox cpl.	Toothed segment for slewing gearbox
+p41	EN	f04	spare_finished	0	Slewing gearbox cpl.	Spare kit for slewing gearbox
+p42	EN	f04	duplicate	1	Slewing gearbox cpl.	Complete slewing gearbox
+p43	EN	f05	assembly_component	0	Cooling skid compl.	Header tank for cooling skid
+p44	EN	f05	spare_finished	0	Cooling skid compl.	Maintenance kit for cooling skid
+p45	EN	f05	duplicate	1	Cooling skid compl.	Complete cooling skid
+p46	EN	f06	assembly_component	0	Clamping fixture assy	Clamping jaw for clamping fixture
+p47	EN	f06	spare_finished	0	Clamping fixture assy	Wear part clamping jaw for clamping fixture
+p48	EN	f06	duplicate	1	Clamping fixture assy	Clamping fixture assembly
+p49	EN	f07	assembly_component	0	Complete rotary airlock	End plate for rotary airlock
+p50	EN	f07	spare_finished	0	Complete rotary airlock	Spare part end plate for rotary airlock
+p51	EN	f07	duplicate	1	Spare part end plate for rotary airlock	For rotary airlock: spare part end plate
+p52	EN	f08	assembly_component	0	Complete agitator drive	Flange hub for agitator drive
+p53	EN	f08	spare_finished	0	Complete agitator drive	Repair set for agitator drive
+p54	EN	f08	duplicate	1	Repair set for agitator drive	REPAIR SET FOR AGITATOR DRIVE
+p55	EN	f09	assembly_component	0	Complete extraction apparatus	Guide vane for extraction apparatus
+p56	EN	f09	spare_finished	0	Complete extraction apparatus	Service kit for extraction apparatus
+p57	EN	f09	duplicate	1	Service kit for extraction apparatus	For extraction apparatus: service kit
+p58	EN	f10	assembly_component	0	Complete cable winch unit	Brake lining for cable winch unit
+p59	EN	f10	spare_finished	0	Complete cable winch unit	Spare kit brake linings for cable winch unit
+p60	EN	f10	duplicate	1	Spare kit brake linings for cable winch unit	SPARE KIT BRAKE LININGS FOR CABLE WINCH UNIT

@@ -1,0 +1,257 @@
+[
+  {
+    "repeat": 0,
+    "fold": 0,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 1,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 0,
+    "fold": 2,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 0,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 1,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 1,
+    "fold": 2,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 0,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 1,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 2,
+    "fold": 2,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 0,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 1,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 3,
+    "fold": 2,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 0,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 1,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  },
+  {
+    "repeat": 4,
+    "fold": 2,
+    "weights": {
+      "person_name": {
+        "C": 0.0,
+        "JW": 0.0,
+        "ME": 1.0,
+        "D": 0.0
+      },
+      "address": {
+        "C": 1.0,
+        "A": 0.0,
+        "JW": 0.0
+      }
+    }
+  }
+]
