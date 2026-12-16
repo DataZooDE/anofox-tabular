@@ -30,7 +30,5 @@ null means undefined (for example a single-class cohort), not zero AUC
 
 Complete cohort/CV results and worst-pair components are in dev-parity.json.
 
-Measured throughput: 61.607526257994735 pairs/s; seconds: 143.488962094998.
+Measured throughput: 67.30263337125534 pairs/s; seconds: 131.34701507497812.
 User-reported baseline: 8800 pairs / 941 seconds = 9.35 pairs/s. Different run conditions; not a controlled speedup measurement.
-
-Final review validation run overlapped the DuckDB 1.5.6 full suite. Its timing is not an isolated throughput benchmark. The R7 run without that overlap measured 66.72 pairs/s.

@@ -37,7 +37,6 @@ def main():
     p.add_argument('--reference-cache', type=Path,
                    default=Path.home()/'.cache/anofox-text-match-v3')
     p.add_argument('--output', type=Path, default=HERE/'dev-parity.json')
-    p.add_argument('--sql-cache', type=Path)
     args = p.parse_args()
     if args.data is None:
         p.error('set MATCH_DATA or --data')
@@ -73,21 +72,17 @@ def main():
     stage = staging/'input.json'
     stage.write_text(json.dumps(rows))
     start = time.monotonic()
-    if args.sql_cache:
-        sql = load(args.sql_cache)
-        elapsed = None
-    else:
-        queries = []
-        escaped = str(stage).replace("'", "''")
-        for kind in WEIGHTS:
-            queries.append(f"SELECT index, text_match_score(a,b,kind := '{kind}') result FROM read_json_auto('{escaped}') WHERE kind='{kind}'")
-        result = subprocess.run([str(ROOT/'scripts/duckdb-dev.sh'), '-json', '-c',
-                                 'SET threads=8; '+ ' UNION ALL '.join(queries)],
-                                cwd=ROOT, capture_output=True, text=True, check=True)
-        elapsed = time.monotonic()-start
-        args.output.with_suffix('.timing.json').write_text(json.dumps({'seconds': elapsed, 'pairs': len(rows)}))
-        sql = json.loads(result.stdout)
-        (staging/'sql.json').write_text(json.dumps(sql))
+    queries = []
+    escaped = str(stage).replace("'", "''")
+    for kind in WEIGHTS:
+        queries.append(f"SELECT index, text_match_score(a,b,kind := '{kind}') result FROM read_json_auto('{escaped}') WHERE kind='{kind}'")
+    result = subprocess.run([str(ROOT/'scripts/duckdb-dev.sh'), '-json', '-c',
+                             'SET threads=8; '+ ' UNION ALL '.join(queries)],
+                            cwd=ROOT, capture_output=True, text=True, check=True)
+    elapsed = time.monotonic()-start
+    args.output.with_suffix('.timing.json').write_text(json.dumps({'seconds': elapsed, 'pairs': len(rows)}))
+    sql = json.loads(result.stdout)
+    (staging/'sql.json').write_text(json.dumps(sql))
     assert len(sql) == len(rows)
     seen = set()
     for item in sql:
@@ -153,12 +148,11 @@ def main():
     vendor_input = staging/'vendors.input.json'
     vendor_sql = staging/'vendors.sql.json'
     vendor_input.write_text(json.dumps(vendors))
-    if not args.sql_cache or not vendor_sql.exists():
-        escaped = str(vendor_input).replace("'", "''")
-        result = subprocess.run([str(ROOT/'scripts/duckdb-dev.sh'), '-json', '-c',
-            f"SET threads=8; SELECT id, text_match_score(a,b,kind := 'company_name') result FROM read_json_auto('{escaped}')"],
-            cwd=ROOT, capture_output=True, text=True, check=True)
-        vendor_sql.write_text(result.stdout)
+    escaped = str(vendor_input).replace("'", "''")
+    result = subprocess.run([str(ROOT/'scripts/duckdb-dev.sh'), '-json', '-c',
+        f"SET threads=8; SELECT id, text_match_score(a,b,kind := 'company_name') result FROM read_json_auto('{escaped}')"],
+        cwd=ROOT, capture_output=True, text=True, check=True)
+    vendor_sql.write_text(result.stdout)
     vendor_results = {r['id']: r['result'] for r in load(vendor_sql)}
     assert len(vendor_results) == len(vendors)
     for r in vendors:

@@ -3,7 +3,7 @@
   "rule_version": "typed-match-dev-3",
   "hash_algorithm": "sha256",
   "hash_scope": "complete source-file bytes, including embedded resources and their interpretation",
-  "resources_sha256": "e25d20df8a3fb9346ab158d4dd9fe0518ec6b7f2a0f1f38b1658aba9be061af7",
+  "resources_sha256": "fba7523a72f1912457b95d9068fde0cda25d3369df69c282e0ae97064565653d",
   "resources": [
     {
       "path": "src/anofox_email.cpp",
@@ -68,14 +68,14 @@
     {
       "path": "src/anofox_text_match.cpp",
       "purpose": "scalar normalization, lexical punctuation, exact decimals, dates, UUIDs, host adapters",
-      "bytes": 40828,
-      "sha256": "29ce51f654a00a150d8422d0210a971e420bbd58e102b2a7cfa29f66502bb757"
+      "bytes": 43436,
+      "sha256": "9c91f64829a21c90c7b0d2704f72b9033bb5661d78b968f0b6cbcbc1005aea8b"
     },
     {
       "path": "src/anofox_text_match_records.cpp",
       "purpose": "record sampling thresholds, fixed-kind plans and aggregation policy",
-      "bytes": 23182,
-      "sha256": "2e4f337d11bd879eb27805f877c06bb20fb92caf6f6034a58a3f5d33ca643e29"
+      "bytes": 24643,
+      "sha256": "fb1366a714a22e135e75ddaf085d1b5dd1b6b41af24525bbd9403ea204a137bf"
     },
     {
       "path": "src/anofox_text_numbers.cpp",

@@ -1,0 +1,117 @@
+{
+  "source_commit": "0ee60b3",
+  "pairs": 1600,
+  "seconds": 60.90007313602837,
+  "pairs_per_second": 26.27254644548929,
+  "options": "default sample_size=200; use_decide=false; no kinds map; neutral c1..c7/d1..d7",
+  "expected_kinds": {
+    "c1": "person_name",
+    "c2": "company_name",
+    "c3": "address",
+    "c4": "email",
+    "c5": "phone",
+    "c6": "vat",
+    "c7": "iban"
+  },
+  "inferred_types": [
+    {
+      "column_name": "c1",
+      "right_column": "d1",
+      "kind": "person_name",
+      "type_method": "validator",
+      "sampled_count": 200,
+      "type_share": 0.945,
+      "type_confidence": 0.945,
+      "type_evidence": []
+    },
+    {
+      "column_name": "c2",
+      "right_column": "d2",
+      "kind": "company_name",
+      "type_method": "validator",
+      "sampled_count": 74,
+      "type_share": 1.0,
+      "type_confidence": 1.0,
+      "type_evidence": []
+    },
+    {
+      "column_name": "c3",
+      "right_column": "d3",
+      "kind": "address",
+      "type_method": "validator",
+      "sampled_count": 200,
+      "type_share": 1.0,
+      "type_confidence": 1.0,
+      "type_evidence": []
+    },
+    {
+      "column_name": "c4",
+      "right_column": "d4",
+      "kind": "email",
+      "type_method": "validator",
+      "sampled_count": 200,
+      "type_share": 1.0,
+      "type_confidence": 1.0,
+      "type_evidence": []
+    },
+    {
+      "column_name": "c5",
+      "right_column": "d5",
+      "kind": "phone",
+      "type_method": "validator",
+      "sampled_count": 200,
+      "type_share": 1.0,
+      "type_confidence": 1.0,
+      "type_evidence": []
+    },
+    {
+      "column_name": "c6",
+      "right_column": "d6",
+      "kind": "vat",
+      "type_method": "validator",
+      "sampled_count": 200,
+      "type_share": 1.0,
+      "type_confidence": 1.0,
+      "type_evidence": []
+    },
+    {
+      "column_name": "c7",
+      "right_column": "d7",
+      "kind": "iban",
+      "type_method": "validator",
+      "sampled_count": 200,
+      "type_share": 1.0,
+      "type_confidence": 1.0,
+      "type_evidence": []
+    }
+  ],
+  "input_hashes": {
+    "customers.csv": "3a025393a3088ce4a3b5d709c2375606a020af9cef445316c9d16a5b8b104eb6",
+    "customer_pairs.csv": "bb272d548c11678ba4b4d3907f82f4de4fd884ae086cfe872a9cd4e940b0f7cf",
+    "person_pairs.csv": "a99ff749310d24e2b9c8ffa2827b5fd5c0cf31913c15969d9d8cbfbc7d42f650",
+    "address_pairs.csv": "4ee49db407a5fd35d2b6a0dd2d50c76f7498fc7912f2f0c25bc6875a02513e5b"
+  },
+  "languages": {
+    "EN": {
+      "pairs": 875,
+      "scored": 875,
+      "coverage": 1.0,
+      "auc": 0.9998296296296296,
+      "reference_auc": 0.9999185185185185,
+      "statuses": {
+        "ok": 875
+      }
+    },
+    "DE": {
+      "pairs": 725,
+      "scored": 725,
+      "coverage": 1.0,
+      "auc": 0.9995714285714286,
+      "reference_auc": 0.9998380952380952,
+      "statuses": {
+        "ok": 725
+      }
+    }
+  },
+  "kind_differences": []
+}

@@ -6,8 +6,8 @@
     "material_pairs.csv": "76275f5c0dfe5524f1bef3717b873eb672487a8d8a14d05bcfd0f038aeba8276"
   },
   "pairs": 8840,
-  "seconds": 143.488962094998,
-  "pairs_per_second": 61.607526257994735,
+  "seconds": 131.34701507497812,
+  "pairs_per_second": 67.30263337125534,
   "summaries": {
     "person_name": {
       "all": {
@@ -1323,6 +1323,5 @@
   "max_delta": 3.549691828252932e-07,
   "above_1e_3": 0,
   "within_tolerance_fraction": 1.0,
-  "undefined_metrics": "null means undefined (for example a single-class cohort), not zero AUC",
-  "timing_conditions": "Final review run overlapped the 1.5.6 full unittest; not an isolated throughput benchmark. R7 standalone measurement: 66.72 pairs/s."
+  "undefined_metrics": "null means undefined (for example a single-class cohort), not zero AUC"
 }
