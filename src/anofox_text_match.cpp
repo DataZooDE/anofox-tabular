@@ -1,3 +1,5 @@
+#include "duckdb/function/function_binder.hpp"
+#include "duckdb/planner/expression/bound_reference_expression.hpp"
 #include "anofox_text_match_headers.hpp"
 #include "anofox_text_match_roles.hpp"
 #include "anofox_text_match_address.hpp"
@@ -220,32 +222,65 @@ LogicalType ResultType() {
 	                            {"truncated_b", LogicalTypeId::BOOLEAN}});
 }
 
-// Host primitives are looked up in the caller's catalog on both DuckDB lines.
-template <class F>
-auto Callback(F &fn, int) -> decltype(fn->GetFunctionCallback()) {
-	return fn->GetFunctionCallback();
-}
-template <class F>
-auto Callback(F &fn, long) -> decltype(fn.function) {
-	return fn.function;
-}
+// Each resolved host expression owns its executor/state and reusable vectors.
+struct HostCall {
+    unique_ptr<Expression> expression;
+    ExpressionExecutor executor;
+    DataChunk input, output;
+    HostCall(ClientContext &context, const std::string &name, idx_t arity, LogicalTypeId type)
+        : executor(context) {
+        vector<LogicalType> types(arity, LogicalTypeId::VARCHAR);
+        vector<unique_ptr<Expression>> children;
+        for (idx_t i = 0; i < arity; ++i)
+            children.push_back(make_uniq<BoundReferenceExpression>(LogicalTypeId::VARCHAR, i));
+        auto entry = Catalog::GetEntry<ScalarFunctionCatalogEntry>(context, QualifiedName::Parse(name),
+                                                                  OnEntryNotFound::THROW_EXCEPTION);
+        ErrorData error;
+        expression = FunctionBinder(context).BindScalarFunction(*entry, std::move(children), error);
+        if (!expression) error.Throw();
+        executor.AddExpression(*expression);
+        input.Initialize(Allocator::Get(context), types);
+        output.Initialize(Allocator::Get(context), {LogicalType(type)});
+    }
+    Value Run(const vector<Value> &values) {
+        input.Reset();
+        output.Reset();
+        duckdb_compat::SetChildCardinality(input, 1);
+        for (idx_t i = 0; i < values.size(); ++i) input.data[i].SetValue(0, values[i]);
+        executor.Execute(input, output);
+        return output.data[0].GetValue(0);
+    }
+};
+struct MatchHostState : public FunctionLocalState {
+    std::map<std::string, unique_ptr<HostCall>> calls;
+};
 Value HostValue(ExpressionState &state, const std::string &name, const vector<Value> &values, LogicalTypeId type) {
-	auto &context = state.GetContext();
-	vector<LogicalType> types(values.size(), LogicalTypeId::VARCHAR);
-	auto entry = Catalog::GetEntry<ScalarFunctionCatalogEntry>(context, QualifiedName::Parse(name),
-	                                                           OnEntryNotFound::THROW_EXCEPTION);
-	auto fn = entry->functions.GetFunctionByArguments(context, types);
-	DataChunk input;
-	input.Initialize(Allocator::Get(context), types);
-	duckdb_compat::SetChildCardinality(input, 1);
-	for (idx_t i = 0; i < values.size(); ++i)
-		input.data[i].SetValue(0, values[i]);
-	Vector output(type);
-	Callback(fn, 0)(input, state, output);
-	return output.GetValue(0);
+    auto &local = state.Cast<ExecuteFunctionState>().local_state;
+    if (!local) local = make_uniq<MatchHostState>();
+    auto &calls = local->Cast<MatchHostState>().calls;
+    const auto key = name + "/" + std::to_string(values.size());
+    auto found = calls.find(key);
+    if (found == calls.end())
+        found = calls.emplace(key, make_uniq<HostCall>(state.GetContext(), name, values.size(), type)).first;
+    return found->second->Run(values);
 }
 Value HostInteger(ExpressionState &state, const std::string &name, const vector<Value> &values) {
 	return HostValue(state, name, values, LogicalTypeId::BIGINT);
+}
+// Status eligibility is Unicode-defined, independent of host metric units.
+size_t CodePointCount(const std::string &text) {
+    size_t count = 0, offset = 0;
+    while (offset < text.size()) {
+        utf8proc_int32_t point;
+        const auto width = utf8proc_iterate(
+            reinterpret_cast<const utf8proc_uint8_t *>(text.data() + offset),
+            text.size() - offset, &point);
+        if (width <= 0)
+            throw InvalidInputException("text_match_score: invalid UTF-8");
+        offset += static_cast<size_t>(width);
+        ++count;
+    }
+    return count;
 }
 int64_t HostUnits(ExpressionState &state, const std::string &text) {
 	ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
@@ -333,7 +368,8 @@ bool Normalize(std::string &s, const std::string &kind, const std::string &regio
 		auto &registry = VATRegistry::Instance();
 		s = registry.NormalizeVAT(s);
 		auto parts = registry.SplitVAT(s);
-		return parts && registry.IsValidSyntax(parts->first, parts->second);
+		return parts && registry.IsValidSyntax(parts->first, parts->second) &&
+		       registry.IsValidChecksum(parts->first, parts->second);
 	}
 	if (kind == "iban") {
 		s.erase(std::remove_if(s.begin(), s.end(), [](char c) { return c == ' '; }), s.end());
@@ -410,24 +446,11 @@ std::string ReferenceFold(const std::string &text) {
                      UTF8PROC_CASEFOLD);
 }
 Value FuzzyText(ExpressionState &state, const std::string &a, const std::string &b, bool truncate, bool rawEqual,
-                const std::string &kind, const Attributes &addressA = {}, const Attributes &addressB = {},
-                bool unresolved = false, const double *batchCosine = nullptr) {
-	TextInterruptScope scope(&state.GetContext());
-	auto model = text_embed::LoadEmbedder(state.GetContext(), "granite-embedding-278m-multilingual");
-	bool ta = false, tb = false;
-	const auto &spec = model->Spec();
-	text_embed::Tokenize(model->Tokenizer(), a, text_embed::Kind::Passage, true, spec.vocabulary_rows, &ta,
-	                     spec.uses_prefix);
-	text_embed::Tokenize(model->Tokenizer(), b, text_embed::Kind::Passage, true, spec.vocabulary_rows, &tb,
-	                     spec.uses_prefix);
-	auto hostLength = [&](const std::string &text) {
-		return HostUnits(state, text);
-	};
-	auto status =
-	    (!truncate && (ta || tb)) || ((kind == "person_name" || kind == "company_name" || kind == "address") &&
-		                              (hostLength(a) > 512 || hostLength(b) > 512))
-	        ? "too_long"
-	        : "ok";
+                const std::string &kind, const Attributes &addressA, const Attributes &addressB,
+                bool unresolved, bool ta, bool tb, bool eligible, double dot) {
+    TextInterruptScope scope(&state.GetContext());
+    auto hostLength = [&](const std::string &text) { return HostUnits(state, text); };
+    auto status = eligible ? "ok" : "too_long";
 	vector<Value> evidence;
 	Value addressParts(LogicalTypeId::DOUBLE), addressCoverage(LogicalTypeId::DOUBLE);
 	Value numeric(LogicalTypeId::DOUBLE), present(LogicalTypeId::DOUBLE), conflict(LogicalTypeId::DOUBLE);
@@ -436,16 +459,7 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 	Value score(LogicalTypeId::DOUBLE), cosine(LogicalTypeId::DOUBLE), jw(LogicalTypeId::DOUBLE),
 	    jaccard(LogicalTypeId::DOUBLE);
 	if (std::string(status) == "ok") {
-        double dot;
-        if (batchCosine) {
-            dot = *batchCosine;
-        } else {
-            auto vectors = model->Embed({a, b}, text_embed::Kind::Passage, true, truncate);
-            dot = 0;
-            for (size_t i = 0; i < vectors[0]->size(); ++i)
-                dot += double((*vectors[0])[i]) * (*vectors[1])[i];
-            dot = std::max(-1.0, std::min(1.0, dot));
-        }
+
 		cosine = Value::DOUBLE(dot);
 		score = Value::DOUBLE(FuzzyScore(kind, dot, 0, 0));
 		auto lexical = [&](const std::string &input) {
@@ -498,7 +512,7 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 				y = canonical(y);
 			}
 		}
-		if (kind == "material_text" || (HostUnits(state, x) <= 512 && HostUnits(state, y) <= 512))
+		if (kind == "material_text" || (CodePointCount(x) <= 512 && CodePointCount(y) <= 512))
 			jw = HostValue(state, "jaro_winkler_similarity", {Value(x), Value(y)}, LogicalTypeId::DOUBLE);
 		if ((kind == "person_name" || kind == "company_name" || kind == "material_text")) {
 			auto leftTokens = StringUtil::Split(x, ' '), rightTokens = StringUtil::Split(y, ' ');
@@ -507,22 +521,24 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 					while (tokens->size() > 1 && LegalTokens().count(tokens->back()))
 						tokens->pop_back();
 			}
-			double leftSum = 0, rightSum = 0;
-			vector<double> rightBest(rightTokens.size(), 0);
-			for (const auto &left : leftTokens) {
-				TextInterruptScope::Check();
-				double best = 0;
-				for (size_t j = 0; j < rightTokens.size(); ++j) {
-					auto similarity = HostValue(state, "jaro_winkler_similarity", {Value(left), Value(rightTokens[j])},
-					                            LogicalTypeId::DOUBLE)
-					                      .GetValue<double>();
-					best = std::max(best, similarity);
-					rightBest[j] = std::max(rightBest[j], similarity);
-				}
-				leftSum += best;
-			}
-			for (auto best : rightBest)
-				rightSum += best;
+            // Resolve each distinct token pair once, retaining original-order
+            // summation so duplicates preserve the exact naive ME result.
+            std::set<std::string> uniqueLeft(leftTokens.begin(), leftTokens.end());
+            std::set<std::string> uniqueRight(rightTokens.begin(), rightTokens.end());
+            std::map<std::string, double> leftBest, rightBest;
+            for (const auto &left : uniqueLeft) {
+                TextInterruptScope::Check();
+                for (const auto &right : uniqueRight) {
+                    auto similarity = HostValue(state, "jaro_winkler_similarity",
+                        {Value(left), Value(right)}, LogicalTypeId::DOUBLE).GetValue<double>();
+                    leftBest[left] = std::max(leftBest[left], similarity);
+                    rightBest[right] = std::max(rightBest[right], similarity);
+                }
+            }
+            double leftSum = 0, rightSum = 0;
+            for (const auto &token : leftTokens) leftSum += leftBest[token];
+            for (const auto &token : rightTokens) rightSum += rightBest[token];
+
 			double tokenScore =
 			    x.empty() || y.empty() ? 0 : (leftSum / leftTokens.size() + rightSum / rightTokens.size()) / 2;
 			me = Value::DOUBLE(tokenScore);
@@ -646,6 +662,11 @@ vector<Value> ComponentKeys(const std::string &kind) {
 	}
 	return keys;
 }
+const char *InputStatus(const std::string &text) {
+    if (text.size() > 65536) return "too_long";
+    if (!Utf8Proc::IsValid(text.data(), text.size())) return "invalid";
+    return "ok";
+}
 void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
 	auto &data = Data(state.expr.Cast<BoundFunctionExpression>(), 0)->Cast<MatchBind>();
     struct Pending {
@@ -656,25 +677,27 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
     };
     std::vector<Pending> pending;
 
+    UnifiedVectorFormat leftFormat, rightFormat;
+    args.data[0].ToUnifiedFormat(args.size(), leftFormat);
+    args.data[1].ToUnifiedFormat(args.size(), rightFormat);
+    auto leftData = UnifiedVectorFormat::GetData<string_t>(leftFormat);
+    auto rightData = UnifiedVectorFormat::GetData<string_t>(rightFormat);
 	for (idx_t i = 0; i < args.size(); ++i) {
-		auto a = args.data[0].GetValue(i), b = args.data[1].GetValue(i);
-		if (a.IsNull() || b.IsNull()) {
+        auto li = leftFormat.sel->get_index(i), ri = rightFormat.sel->get_index(i);
+        if (!leftFormat.validity.RowIsValid(li) || !rightFormat.validity.RowIsValid(ri)) {
 			result.SetValue(i, Value(ResultType()));
 			continue;
 		}
-		auto x = a.ToString(), y = b.ToString();
-		for (const auto *input : {&x, &y}) {
-			if (input->size() > 65536)
-				throw InvalidInputException("text_match_score: input exceeds 64 KiB");
-			if (!Utf8Proc::IsValid(input->data(), input->size()))
-				throw InvalidInputException("text_match_score: invalid UTF-8");
-		}
-		x = std::string(TrimUnicodeSpaces(x));
-		y = std::string(TrimUnicodeSpaces(y));
-		auto kind = data.kind;
-		std::string status = "ok";
-		if (x.empty() || y.empty())
-			status = "missing";
+        auto a = leftData[li].GetString(), b = rightData[ri].GetString();
+        auto x = a, y = b;
+        auto kind = data.kind;
+        std::string status = InputStatus(x);
+        if (status == "ok") status = InputStatus(y);
+        if (status == "ok") {
+            x = std::string(TrimUnicodeSpaces(x));
+            y = std::string(TrimUnicodeSpaces(y));
+            if (x.empty() || y.empty()) status = "missing";
+        }
 		if (status == "ok" && kind == "auto") {
 			auto detect = [&](const std::string &text) {
 				return text_types::DetectScalar(
@@ -695,9 +718,19 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
 				left = DetectFuzzy(state, x);
 			if (right.kind.empty())
 				right = DetectFuzzy(state, y);
-			if (!left.valid || !right.valid || left.kind != right.kind) {
-				status = "ambiguous";
-				kind = left.kind == right.kind ? left.kind : "auto";
+			if (left.kind == right.kind && (!left.valid || !right.valid)) {
+				status = "invalid";
+				kind = left.kind;
+            } else if (left.kind != right.kind && !left.structured && !right.structured) {
+                if (left.kind == "free_text")
+                    kind = right.kind;
+                else if (right.kind == "free_text")
+                    kind = left.kind;
+                else
+                    kind = "free_text";
+            } else if (left.kind != right.kind) {
+                status = "ambiguous";
+                kind = "auto";
 			} else
 				kind = left.kind;
 		}
@@ -749,7 +782,7 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
         TextInterruptScope scope(&state.GetContext());
         auto model = text_embed::LoadEmbedder(state.GetContext(), "granite-embedding-278m-multilingual");
         std::vector<std::optional<std::string>> texts;
-        std::vector<bool> eligible;
+        std::vector<bool> eligible, truncatedA, truncatedB;
         for (auto &row : pending) {
             bool ta = false, tb = false;
             const auto &spec = model->Spec();
@@ -757,10 +790,15 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
                                  spec.vocabulary_rows, &ta, spec.uses_prefix);
             text_embed::Tokenize(model->Tokenizer(), row.b, text_embed::Kind::Passage, true,
                                  spec.vocabulary_rows, &tb, spec.uses_prefix);
-            bool ok = (data.truncate || (!ta && !tb)) &&
+            // Bound classic whole-string and token work independently of model truncation.
+            constexpr size_t MAX_CLASSIC_WORK = 262144;
+            auto unitsA = CodePointCount(row.a), unitsB = CodePointCount(row.b);
+            bool withinBudget = !unitsB || unitsA <= MAX_CLASSIC_WORK / unitsB;
+            bool ok = withinBudget && (data.truncate || (!ta && !tb)) &&
                 ((row.kind != "person_name" && row.kind != "company_name" && row.kind != "address") ||
-                 (HostUnits(state, row.a) <= 512 && HostUnits(state, row.b) <= 512));
+                 (CodePointCount(row.a) <= 512 && CodePointCount(row.b) <= 512));
             eligible.push_back(ok);
+            truncatedA.push_back(ta); truncatedB.push_back(tb);
             if (ok) { texts.emplace_back(row.a); texts.emplace_back(row.b); }
         }
         // One chunk request lets the shared embedder schedule cache misses over
@@ -777,7 +815,7 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
                 offset += 2;
             }
             result.SetValue(row.row, FuzzyText(state, row.a, row.b, data.truncate, row.equal,
-                row.kind, row.left, row.right, row.unresolved, eligible[j] ? &dot : nullptr));
+                row.kind, row.left, row.right, row.unresolved, truncatedA[j], truncatedB[j], eligible[j], dot));
         }
     }
 
@@ -787,15 +825,23 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
 // This executes validators only; it never loads embedding or postal assets.
 void DetectForRecords(DataChunk &args,ExpressionState &state,Vector &result) {
  Value setting; duckdb_compat::TryGetContextSetting(state.GetContext(),"anofox_tab_phonenumber_default_region",setting);
+ UnifiedVectorFormat format;
+ args.data[0].ToUnifiedFormat(args.size(),format);
+ auto values=UnifiedVectorFormat::GetData<string_t>(format);
  for(idx_t row=0;row<args.size();++row) {
-  auto value=args.data[0].GetValue(row),regionValue=args.data[1].GetValue(row);
-  if(value.IsNull()) { result.SetValue(row,Value(LogicalTypeId::VARCHAR)); continue; }
-  auto text=value.ToString(); text=std::string(TrimUnicodeSpaces(text));
+  auto regionValue=args.data[1].GetValue(row);
+  auto index=format.sel->get_index(row);
+  if(!format.validity.RowIsValid(index)) { result.SetValue(row,Value(LogicalTypeId::VARCHAR)); continue; }
+  auto text=values[index].GetString();
+  auto inputStatus=InputStatus(text);
+  auto header=args.data[2].GetValue(row).ToString();
+  if(header=="__input_status") { result.SetValue(row,Value(inputStatus)); continue; }
+  if(std::string(inputStatus)!="ok") { result.SetValue(row,Value("__ambiguous")); continue; }
+  text=std::string(TrimUnicodeSpaces(text));
   if(text.empty()) { result.SetValue(row,Value(LogicalTypeId::VARCHAR)); continue; }
-  if(text.size()>65536 || !Utf8Proc::IsValid(text.data(),text.size())) throw InvalidInputException("text_match_records: invalid UTF-8 or input over 64 KiB");
   auto region=phonenumber::NormalizeRegionCode(regionValue.IsNull()?setting.ToString():regionValue.ToString());
   if(!phonenumber::GetMetadataForRegion(region)) throw BinderException("text_match_records: unknown region");
-  auto header=args.data[2].GetValue(row).ToString(); auto hint=text_types::HeaderHint(header);
+  auto hint=text_types::HeaderHint(header);
   if(hint=="number" || hint=="identifier") {
    auto copy=text; result.SetValue(row,Value(Normalize(copy,hint,region)?hint:"__ambiguous")); continue;
   }
@@ -822,7 +868,14 @@ void DetectForRecords(DataChunk &args,ExpressionState &state,Vector &result) {
 } // namespace
 void RegisterMatchFunctions(ExtensionLoader &loader) {
  ScalarFunction detect("__anofox_text_match_detect",{LogicalTypeId::VARCHAR,LogicalTypeId::VARCHAR,LogicalTypeId::VARCHAR},LogicalTypeId::VARCHAR,DetectForRecords);
- SetNulls(detect,0); loader.RegisterFunction(detect);
+ duckdb_compat::SetFallible(detect);
+ duckdb_compat::NameArguments(detect, {"value", "region", "header"});
+ SetNulls(detect,0);
+ FunctionDescription detectorDescription;
+ detectorDescription.parameter_names = {"value", "region", "header"};
+ CreateScalarFunctionInfo detectorInfo(detect);
+ detectorInfo.descriptions = {std::move(detectorDescription)};
+ loader.RegisterFunction(detectorInfo);
 	ScalarFunctionSet functions("anofox_tab_text_match_score");
 	for (size_t arity = 2; arity <= 5; ++arity) {
 		ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
@@ -844,7 +897,10 @@ void RegisterMatchFunctions(ExtensionLoader &loader) {
 			Defaults(fn, 0);
 		functions.AddFunction(fn);
 	}
-	RegisterScalarFunctionSetWithAlias(loader, functions, "text_match_score", {});
+	FunctionDescription description;
+    description.parameter_names = {"a", "b", "kind", "region", "truncate"};
+    description.description = "Typed scalar comparison with validation, frozen fuzzy scores and per-field abstention.";
+    RegisterScalarFunctionSetWithAlias(loader, functions, "text_match_score", {std::move(description)});
 }
 } // namespace text_match
 } // namespace anofox

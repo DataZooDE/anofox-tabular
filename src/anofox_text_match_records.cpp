@@ -20,7 +20,7 @@ string TrimSQL(const string &expression) {
 	return "trim(" + expression +
 	       ", ' ' || chr(9) || chr(10) || chr(11) || chr(12) || chr(13) || chr(160) || chr(8199) || chr(8239))";
 }
-string NativeKind(const LogicalType &type) {
+string NativeKind(const LogicalType &type, const string &column, const string &caller = "text_match_records") {
 	if (type.id() == LogicalTypeId::VARCHAR)
 		return "";
 	if (type.id() == LogicalTypeId::DATE)
@@ -29,11 +29,11 @@ string NativeKind(const LogicalType &type) {
 		return "number";
 	if (type == LogicalType::STRUCT({{"amount", LogicalType::DECIMAL(18, 3)}, {"currency", LogicalTypeId::VARCHAR}}))
 		return "money";
-	throw BinderException("text_match_records: unsupported mapped type; serialize explicitly without losing precision");
+	throw BinderException(caller + ": column " + Literal(column) + " has unsupported mapped type " + type.ToString() + "; serialize explicitly to VARCHAR without losing precision, or select categorical kind");
 }
 string Serialize(const string &name, const LogicalType &type) {
 	auto column = QuoteSqlIdentifier(name);
-	if (NativeKind(type) == "money")
+	if (NativeKind(type, name) == "money")
 		return "CASE WHEN " + column + " IS NULL THEN NULL WHEN " + column + ".amount IS NULL OR " + column +
 		       ".currency IS NULL THEN '__invalid_money__' ELSE " + column + ".currency || ' ' || CAST(" + column +
 		       ".amount AS VARCHAR) END";
@@ -57,9 +57,9 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 	bool truncate = flag("truncate", true), decide = flag("use_decide", false), remote = flag("allow_remote", false);
 	auto sample = param("sample_size");
 	if (sample && (sample->IsNull() || sample->GetValue<int64_t>() < 20 || sample->GetValue<int64_t>() > 10000))
-		throw BinderException(fn + ": sample_size must be 20 to 10000");
+		throw BinderException(fn + ": sample_size " + sample->ToString() + " must be between 20 and 10000");
 	if (!decide && (remote || (param("decide_model") && !param("decide_model")->IsNull())))
-		throw BinderException(fn + ": unused decide options");
+		throw BinderException(fn + ": unused decide options; allow_remote/decide_model require use_decide := true");
 	string decideModel;
 	auto region = param("region");
 	Value regionSetting;
@@ -67,7 +67,7 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 	auto regionCode =
 	    phonenumber::NormalizeRegionCode(region && !region->IsNull() ? region->ToString() : regionSetting.ToString());
 	if (!phonenumber::GetMetadataForRegion(regionCode))
-		throw BinderException(fn + ": unknown region");
+		throw BinderException(fn + ": unknown region " + Literal(region && !region->IsNull() ? region->ToString() : regionSetting.ToString()) + "; use a supported phone region code");
 	string regionSQL = Literal(regionCode);
 	auto names = [&](idx_t index) {
 		if (input.inputs[index].IsNull())
@@ -110,8 +110,10 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 			auto &children = StructValue::GetChildren(entry);
 			auto key = RequireNonNullArgument(&children[0], fn, "kinds key"),
 			     kind = RequireNonNullArgument(&children[1], fn, "kind");
-			if (std::find(left.begin(), left.end(), key) == left.end() || !kinds.emplace(key, kind).second)
-				throw BinderException(fn + ": unknown or duplicate kinds key");
+			if (std::find(left.begin(), left.end(), key) == left.end())
+                throw BinderException(fn + ": unknown kinds key " + Literal(key) + "; keys must name left columns");
+            if (!kinds.emplace(key, kind).second)
+                throw BinderException(fn + ": duplicate kinds key " + Literal(key) + "; specify each left column once");
 		}
 	}
 	string fields, plans, joins, typeRows,
@@ -121,33 +123,44 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 	                                  "address", "material_text", "free_text"};
 	for (idx_t i = 0; i < left.size(); ++i) {
 		auto found = kinds.find(left[i]);
-		auto nativeLeft = NativeKind(lc[i].type), nativeRight = NativeKind(rc[i].type);
-		if (!nativeLeft.empty() && !nativeRight.empty() && nativeLeft != nativeRight)
-			throw BinderException(fn + ": incompatible native families for " + left[i]);
-		auto native = nativeLeft.empty() ? nativeRight : nativeLeft;
-		auto kind = found == kinds.end() ? "auto" : found->second;
-		auto header = StringUtil::Lower(left[i]);
-		StringUtil::Trim(header);
-		if (kind == "auto" && text_types::HeaderHint(header) == "kind")
-			kind = "kind";
+        auto kind = found == kinds.end() ? "auto" : found->second;
+        auto header = StringUtil::Lower(left[i]);
+        StringUtil::Trim(header);
+        if (kind == "auto" && text_types::HeaderHint(header) == "kind")
+            kind = "kind";
+        string native;
+        if (kind == "kind") {
+            for (auto *column : {&lc[i], &rc[i]})
+                if (column->type.IsNested())
+                    throw BinderException(fn + ": KIND requires a scalar column; " + column->name +
+                                          " has type " + column->type.ToString());
+        } else {
+            auto nativeLeft = NativeKind(lc[i].type, lc[i].name, fn), nativeRight = NativeKind(rc[i].type, rc[i].name, fn);
+            if (!nativeLeft.empty() && !nativeRight.empty() && nativeLeft != nativeRight)
+                throw BinderException(fn + ": incompatible native families for " + left[i]);
+            native = nativeLeft.empty() ? nativeRight : nativeLeft;
+        }
 		if (!native.empty()) {
 			if (kind == "auto")
 				kind = native;
 			else if (kind != native && !(kind == "identifier" && native == "number"))
-				throw BinderException(fn + ": kind contradicts native type for " + left[i]);
+				throw BinderException(fn + ": kind contradicts native type for column " + Literal(left[i]) + ": kind " + Literal(kind) + ", left type " + lc[i].type.ToString() + ", right type " + rc[i].type.ToString() + "; use the native kind or serialize explicitly");
 		}
 
 		double weight;
 		try {
 			weight = kind == "auto" ? 0 : RecordWeight(kind);
 		} catch (const std::invalid_argument &) {
-			throw BinderException(fn + ": unknown kind");
+			throw BinderException(fn + ": column " + Literal(left[i]) + ": unknown kind " + Literal(kind) + "; accepted kinds: auto, email, phone, vat, iban, number, date, money, identifier, person_name, company_name, address, material_text, free_text, kind");
 		}
 		auto a = "__anofox_left_" + std::to_string(i), b = "__anofox_right_" + std::to_string(i);
 		if (!projection.empty())
 			projection += ",";
-		projection +=
-		    Serialize(lc[i].name, lc[i].type) + " AS " + a + "," + Serialize(rc[i].name, rc[i].type) + " AS " + b;
+        auto serialize = [&](const string &name, const LogicalType &type) {
+            return kind == "kind" ? "CAST(" + QuoteSqlIdentifier(name) + " AS VARCHAR)" : Serialize(name, type);
+        };
+        projection += serialize(lc[i].name, lc[i].type) + " AS " + a + "," +
+                      serialize(rc[i].name, rc[i].type) + " AS " + b;
 		auto filled = "(" + a + " IS NOT NULL AND " + b + " IS NOT NULL AND length(" + TrimSQL(a) + ")>0 AND length(" +
 		              TrimSQL(b) + ")>0)";
 		auto scalar = [&](const string &selected) {
@@ -173,8 +186,9 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 			plans += ", " + sampleTag + " AS MATERIALIZED (SELECT value FROM (SELECT DISTINCT value FROM (SELECT " + a +
 			         " COLLATE \"binary\" AS value FROM __anofox_source WHERE __valid UNION ALL SELECT " + b +
 			         " COLLATE \"binary\" AS value FROM __anofox_source WHERE __valid) u WHERE value IS NOT NULL AND "
-			         "length(" +
-			         TrimSQL("value") + ")>0) d ORDER BY hash(value),value LIMIT " +
+                         "CASE WHEN __anofox_text_match_detect(value," + regionSQL +
+                         ",'__input_status')<>'ok' THEN true ELSE length(" +
+                         TrimSQL("value") + ")>0 END) d ORDER BY hash(value),value LIMIT " +
 			         std::to_string(sample ? sample->GetValue<int64_t>() : 200) + ")";
 			plans += ", " + votesTag + " AS MATERIALIZED (SELECT __anofox_text_match_detect(value," + regionSQL + "," +
 			         Literal(header) + ") kind FROM " + sampleTag + ")";
@@ -253,13 +267,21 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 			        "['unresolved_column_type'],truncated_a := false,truncated_b := false) END";
 			weightSQL += " ELSE 0 END";
 		}
+        // Route malformed/oversize cells through the scalar's status-only path,
+        // even when column inference could not choose a comparison kind.
+        auto inputStatus = [&](const string &column) {
+            return "__anofox_text_match_detect(" + column + "," + regionSQL + ",'__input_status')";
+        };
+        auto badInput = "(" + inputStatus(a) + " IN ('too_long','invalid') OR " +
+                        inputStatus(b) + " IN ('too_long','invalid'))";
+        call = "CASE WHEN " + badInput + " THEN " + scalar("identifier") + " ELSE " + call + " END";
 		const bool lostZeros = kind == "identifier" && native == "number";
 		if (lostZeros)
 			typeEvidence = "['numeric_storage_lost_leading_zeros']";
 		if (i)
 			typeRows += " UNION ALL ";
 		typeRows += "SELECT " + std::to_string(i) + " __ord," + Literal(left[i]) + " column_name," + Literal(right[i]) +
-		            " right_column," + typeKind + " kind," + method + " AS \"method\"," + sampled + " sampled_count," + share +
+		            " right_column," + typeKind + " kind," + method + " AS type_method," + sampled + " sampled_count," + share +
 		            " type_share," + (confidence.empty() ? share : confidence) + " type_confidence," + typeEvidence +
 		            " type_evidence" + typeFrom;
 		if (i)
@@ -267,8 +289,9 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 		fields += "struct_pack(ord := " + std::to_string(i) + ", column_name := " + Literal(left[i]) +
 		          ", right_column := " + Literal(right[i]) +
 		          ", categorical := " + string(kind == "kind" ? "true" : "false") +
-		          ", lost_zeros := " + string(lostZeros ? "true" : "false") + ", kind_equal := nfc_normalize(" +
-		          TrimSQL(a) + ")=nfc_normalize(" + TrimSQL(b) + "), filled := " + filled + ", weight := " + weightSQL +
+		          ", lost_zeros := " + string(lostZeros ? "true" : "false") + ", kind_equal := CASE WHEN " + badInput +
+              " THEN NULL ELSE nfc_normalize(" +
+		          TrimSQL(a) + ")=nfc_normalize(" + TrimSQL(b) + ") END, filled := CASE WHEN " + badInput + " THEN (" + a + " IS NOT NULL AND " + b + " IS NOT NULL) ELSE " + filled + " END" + ", weight := " + weightSQL +
 		          ", r := CASE WHEN __valid THEN " + call + " ELSE NULL END)";
 	}
 	if (decide && decideModel.empty())
@@ -296,7 +319,7 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 	       "f.r.status='ok') denominator,";
 	sql +=
 	    "count(*) FILTER(WHERE NOT f.categorical AND f.r.score=0 AND (map_contains(f.r.components,'normalized_equal') "
-		"OR coalesce(f.r.components['strict_conflict'],0)=1))::BIGINT conflicts,";
+		"OR coalesce(f.r.components['strict_conflict'],0)=1 OR coalesce(f.r.components['attribute_conflict'],0)=1))::BIGINT conflicts,";
 	sql +=
 	    "list(struct_pack(column_name := f.column_name,right_column := f.right_column,score := CASE WHEN f.categorical "
 		"THEN NULL::DOUBLE ELSE f.r.score END,status := coalesce(f.r.status,'missing'),components := CASE WHEN "
@@ -336,7 +359,9 @@ void RegisterRecordFunctions(ExtensionLoader &loader) {
 		duckdb_compat::AddNamedParameter(fn, name, LogicalTypeId::VARCHAR);
 	duckdb_compat::AddNamedParameter(fn, "sample_size", LogicalTypeId::BIGINT);
 	duckdb_compat::AddNamedParameter(fn, "kinds", LogicalType::MAP(LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR));
-	RegisterTableFunctionWithAlias(loader, fn, "text_match_records", {});
+	FunctionDescription recordDescription;
+    recordDescription.parameter_names = {"table_name", "pair_id_column", "left_columns", "right_columns"};
+    RegisterTableFunctionWithAlias(loader, fn, "text_match_records", {std::move(recordDescription)});
 	TableFunction types(
 	    "anofox_tab_text_match_types",
 	    {LogicalTypeId::VARCHAR, LogicalType::LIST(LogicalTypeId::VARCHAR), LogicalType::LIST(LogicalTypeId::VARCHAR)},
@@ -349,7 +374,9 @@ void RegisterRecordFunctions(ExtensionLoader &loader) {
 		duckdb_compat::AddNamedParameter(types, name, LogicalTypeId::VARCHAR);
 	duckdb_compat::AddNamedParameter(types, "sample_size", LogicalTypeId::BIGINT);
 	duckdb_compat::AddNamedParameter(types, "kinds", LogicalType::MAP(LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR));
-	RegisterTableFunctionWithAlias(loader, types, "text_match_types", {});
+	FunctionDescription typesDescription;
+    typesDescription.parameter_names = {"table_name", "left_columns", "right_columns"};
+    RegisterTableFunctionWithAlias(loader, types, "text_match_types", {std::move(typesDescription)});
 }
 } // namespace text_match
 } // namespace anofox

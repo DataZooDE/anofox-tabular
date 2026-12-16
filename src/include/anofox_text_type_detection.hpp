@@ -43,11 +43,15 @@ ScalarEvidence DetectScalar(const std::string &value, VALIDATE validate, VAT_COU
 	static const std::regex date("[0-9]{4}-[0-9]{2}-[0-9]{2}");
 	if (std::regex_match(value, date))
 		return candidate("date");
-	static const std::regex digits("[0-9]+"), numeric("[+-]?[0-9]+(\\.[0-9]+)?");
-	if (std::regex_match(value, digits))
-		return {"identifier", true, false};
+	static const std::regex numeric("[+-]?[0-9]+(\\.[0-9]+)?");
 	if (value.size() > 4 && currency(value.substr(0, 3)) && value[3] == ' ')
 		return candidate("money");
+    // Unsigned numeric text is authoritative before permissive phone parsing.
+    if (!value.empty() && value[0] >= '0' && value[0] <= '9' && std::regex_match(value, numeric)) {
+        if (value.size() > 1 && value[0] == '0' && value[1] != '.')
+            return {"identifier", true, false};
+        return candidate("number");
+    }
 	if (validate("phone"))
 		return {"phone", true, true};
 	static const std::regex phoneAttempt(R"((\+|00|[Tt]el[.: ]|[Pp]hone[ :]).*)");
