@@ -61,13 +61,15 @@ def literal(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def run_sql(shell: Path, extension: Path, sql: str, threads: int) -> list[dict]:
+def run_sql(shell: Path, extension: Path, sql: str, threads: int, catalogue_memory: str | None = None) -> list[dict]:
     env = dict(os.environ, DATAZOO_DISABLE_TELEMETRY="1", OMP_NUM_THREADS=str(threads))
     setup = (
         f"LOAD {literal(str(extension))};\nSET threads={threads};\n"
         "SET anofox_tab_trace_level='warn';\n"
         "SET anofox_tab_text_auto_download=false;\nSET enable_external_access=false;\n"
     )
+    if catalogue_memory is not None:
+        setup += f"SET anofox_tab_text_catalogue_memory={literal(catalogue_memory)};\n"
     result = subprocess.run(
         [str(shell), "-unsigned", "-no-agent", "-batch", "-bail", "-json"],
         input=setup + sql, text=True, capture_output=True, env=env, check=False,
@@ -94,6 +96,7 @@ def main() -> int:
     parser.add_argument("--spike", type=Path, required=True)
     parser.add_argument("--build", type=Path, default=Path("build/release"))
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--catalogue-memory", help="Force the exact mapper budget, e.g. 1MB")
     parser.add_argument("--threads", type=int, choices=range(1, 9), default=4)
     args = parser.parse_args()
     build = args.build.resolve()
@@ -157,7 +160,8 @@ def main() -> int:
     numeric = importlib.util.module_from_spec(spec)
     exec(compile(numeric_path.read_text(), str(numeric_path), "exec"), numeric.__dict__)
     catalogue_tokens = [numeric.tokens(text) for _, text in catalogue]
-    scores = np.asarray([[numeric.tversky_score(dense[i, j], numeric.tokens(text), c, .25, .75)
+    request_tokens = [numeric.tokens(text) for _, _, text in requests]
+    scores = np.asarray([[numeric.tversky_score(dense[i, j], request_tokens[i], c, .25, .75)
                           for j, c in enumerate(catalogue_tokens)] for i, (_, _, text) in enumerate(requests)])
     order = np.argsort(-scores, axis=1, kind="stable")
     winners = order[:, 0]
@@ -173,7 +177,7 @@ def main() -> int:
         "match_runner_up_id,match_runner_up_score FROM text_map_to_catalogue("
         "'parity_requests','description','parity_catalogue','id','description',numbers:=true) ORDER BY request_index;"
     )
-    actual = run_sql(shell, extension, sql, args.threads)
+    actual = run_sql(shell, extension, sql, args.threads, args.catalogue_memory)
     need(len(actual) == len(rows), "Mapper did not retain every confirmation row")
     key_index = {key: i for i, key in enumerate(keys)}
     records, mismatches, failures = [], 0, 0
@@ -230,7 +234,7 @@ def main() -> int:
                 extension_correct=sum(r["extension_correct"] for r in subset),
                 spike_recall_at_1=sum(r["spike_correct"] for r in subset) / len(subset),
                 extension_recall_at_1=sum(r["extension_correct"] for r in subset) / len(subset)))
-    report = dict(status="FAIL" if failures else "PASS", model=metadata[0], pipeline=PIPELINE,
+    report = dict(catalogue_memory=args.catalogue_memory or "25% (default)", status="FAIL" if failures else "PASS", model=metadata[0], pipeline=PIPELINE,
                   requests=len(rows), catalogue_keys=len(cats), bilingual_keys=sum(bool(c["canonical_en"] and c["canonical_de"]) for c in cats),
                   exact_hits=len(rows) - mismatches, allowed_near_ties=0,
                   failures=failures, gap_limit=GAP_LIMIT, threads=args.threads,

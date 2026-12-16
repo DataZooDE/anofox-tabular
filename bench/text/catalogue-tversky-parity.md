@@ -1,10 +1,17 @@
-# Tversky development parity: PASS
+# Catalogue Tversky development parity
 
-1920 / 1920 identical first hits; no near-tie exceptions. Maximum winning/runner-up absolute score error: 3.245457245171224e-07 (limit 1e-6).
+Status: PASS
 
-Granite cosine + 0.75 × Tversky, request-only penalty 1, catalogue-only penalty 0.25. Whole joined bilingual catalogue, 300 keys. Reference: pinned Round-6/7 scoring_rules.tversky_score. Development only; no heldout5 scoring.
+Granite cosine + 0.75 × Tversky (request-only penalty 1, catalogue-only penalty 0.25). Whole joined bilingual catalogue, 300 keys; eight configured threads. Reference: pinned Round-6/7 scoring_rules.tversky_score. Development data only.
 
-Cosine uses a clamped double-precision dot product of pre-normalized vectors; non-finite dots contribute zero.
+| Catalogue budget | First hits | Failures | Max score error | Limit |
+|---|---:|---:|---:|---:|
+| 25% (default) | 1920/1920 | 0 | 3.24752528424e-07 | 1e-6 |
+| 1MB | 1920/1920 | 0 | 3.24752528424e-07 | 1e-6 |
+
+Best and runner-up keys and score bits are identical between budgets. A fresh-process 1/4/8-thread pilot also produced identical ordered result fingerprints for 128 unique requests against 32 unique descriptions.
+
+The dot product uses eight fixed lanes of rounded float products accumulated in double, followed by a fixed lane-order reduction, with contraction and fast-math disabled. Non-finite results contribute zero. Immutable fp32 model weight layouts are prepared once and reused; inference and scoring run through a bounded work pool. Mapping disables runtime coalescing to preserve one-row forward shapes; fp32 executors each use one native thread. The forced budget exercises spill storage and small blocks. Source/extension hashes, both run summaries and all request records are in the JSON report.
 
 | Group | Cohort | n | Reference correct | Extension correct | Recall@1 |
 |---|---|---:|---:|---:|---:|
