@@ -469,21 +469,25 @@ TEST_CASE("test/cpp/text_pool_independent_rows", "[text-runtime]") {
 		}
 	});
 	std::atomic<size_t> ready {0};
-	std::vector<std::future<bool>> callers;
+	// Dedicated threads, so the four-way rendezvous cannot starve in a shared pool.
+	std::vector<char> ok(4, 0);
+	std::vector<std::thread> callers;
 	for (size_t worker = 0; worker < 4; ++worker)
-		callers.push_back(std::async(std::launch::async, [&, worker] {
+		callers.emplace_back([&, worker] {
 			++ready;
 			while (ready != 4)
 				std::this_thread::yield();
 			for (size_t i = 0; i < 32; ++i) {
 				auto id = int64_t(1 + worker * 32 + i);
 				if (IndependentForward(model, id) != std::vector<float> {float(id)})
-					return false;
+					return;
 			}
-			return true;
-		}));
+			ok[worker] = 1;
+		});
 	for (auto &caller : callers)
-		REQUIRE(caller.get());
+		caller.join();
+	for (auto value : ok)
+		REQUIRE(value == 1);
 	CHECK(rows == 128);
 	CHECK(maximum == 1);
 }

@@ -472,17 +472,19 @@ TEST_CASE("test/cpp/text_catalogue_workspace_holders", "[catalogue-partitions]")
 	duckdb::anofox::catalogue::WorkspaceUsage usage;
 	std::mutex mutex;
 	std::atomic<size_t> ready {0};
-	std::vector<std::future<void>> workers;
+	// Dedicated threads: std::async may share a bounded pool (MSVC), which would
+	// leave the eight-way rendezvous below waiting forever on small runners.
+	std::vector<std::thread> workers;
 	for (size_t i = 0; i < 8; ++i)
-		workers.push_back(std::async(std::launch::async, [&] {
+		workers.emplace_back([&] {
 			++ready;
 			while (ready != 8)
 				std::this_thread::yield();
 			duckdb::anofox::catalogue::WorkspaceGuard guard(mutex, usage);
 			std::this_thread::sleep_for(std::chrono::milliseconds(10));
-		}));
+		});
 	for (auto &worker : workers)
-		worker.get();
+		worker.join();
 	CHECK(usage.peak_holders.load() == 1);
 	CHECK(usage.active_holders.load() == 0);
 	try {
