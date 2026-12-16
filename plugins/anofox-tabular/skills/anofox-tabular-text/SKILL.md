@@ -214,9 +214,19 @@ Matching details: NULL input returns a NULL STRUCT; blank returns status missing
 Group with coalesce((r).status,'missing'). Money accepts CUR amount, dot decimal,
 at most three fractional digits. Header hints use left column names only.
 The types report exposes type_method (no reserved-word quoting required).
-KIND compares any native scalar as trimmed NFC text; 10='10', '010'!='10'.
+KIND compares any native scalar as trimmed NFC text; 10='10', '010'!='10'; DECIMAL 10.00 differs from INTEGER 10.
 VAT uses checksum validation. Material attribute vetoes count as strict conflicts.
-Oversize fields (>64 KiB) and classic work above a 262144 code-point product return
-too_long. The 512 gate counts Unicode code points on both DuckDB versions.
-Auto free_text yields; differing specific unstructured text kinds use free_text
-with unresolved_text. Same-kind invalid input returns invalid.
+Oversize fields (>64 KiB) return too_long. With truncate=false, classic work
+above a 262144 code-point product also returns too_long. With truncate=true,
+Monge–Elkan uses a 512-code-point normalized-text window without that work gate. The 512 gate counts Unicode code points on both DuckDB versions.
+Auto yielding applies only within person_name/company_name/material_text/free_text;
+other disagreements remain ambiguous. Differing specific kinds in that set use
+free_text with unresolved_text. Column samples exclude bad input and merge unsigned
+number votes into identifier when identifier evidence exists and no signed or
+fractional values occur. Bad KIND values abstain (insufficient still wins). Same-kind invalid input returns invalid.
+
+Mixed E.164/national phone columns can resolve to phone when all sampled values
+are phone-shaped and there is no conflicting structured evidence. National
+values still require a suitable region to validate. Ambiguous scalar results
+have NULL kind. Unresolved record fields retain unresolved_column_type evidence
+and are excluded from eligibility and scoring; at least two other fields must remain.

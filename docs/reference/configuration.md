@@ -423,3 +423,14 @@ See [typed matching](../api/12-text.md#typed-pair-matching).
 Fuzzy matching submits chunk-wide batches to the shared embedding pool; it adds
 no separate matching worker setting. Unknown-kind errors list the supported
 scalar kinds; the record-only categorical kind is not a scalar option.
+
+With matching `truncate := true` (the default), Monge–Elkan uses a 512-code-point
+normalized-text window. The classic work budget (262144 code-point product)
+applies only with `truncate := false`; the 64 KiB input limit always applies.
+These are per-call rules, not additional configuration settings.
+
+Mixed E.164/national phone columns can resolve to phone when all sampled values
+are phone-shaped and there is no conflicting structured evidence. National
+values still require a suitable region to validate. Ambiguous scalar results
+have NULL kind. Unresolved record fields retain unresolved_column_type evidence
+and are excluded from eligibility and scoring; at least two other fields must remain.

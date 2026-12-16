@@ -203,7 +203,9 @@ or fuzzy kinds such as `person_name` and `material_text` with the shared Granite
 runtime. Inspect the returned status, components and evidence alongside score.
 `text_match_records` compares mapped fields of paired records;
 `text_match_types` previews their inferred kinds. Records require at least two
-jointly filled ordinary fields. See [typed matching](docs/api/12-text.md#typed-pair-matching)
+jointly filled ordinary fields. KIND compares literal trimmed NFC text, so
+DECIMAL 10.00 differs from INTEGER 10. Auto column inference excludes bad input;
+truncated material matching bounds Monge–Elkan to 512 code points. See [typed matching](docs/api/12-text.md#typed-pair-matching)
 for signatures, weights, constraints and examples.
 
 Fuzzy pair matching batches each DuckDB chunk through the shared Granite pool.
@@ -457,3 +459,9 @@ Built on:
   density scoring) shaped the Isolation Forest options
 - Google's [libphonenumber](https://github.com/google/libphonenumber), the model for the phone
   module
+
+Mixed E.164/national phone columns can resolve to phone when all sampled values
+are phone-shaped and there is no conflicting structured evidence. National
+values still require a suitable region to validate. Ambiguous scalar results
+have NULL kind. Unresolved record fields retain unresolved_column_type evidence
+and are excluded from eligibility and scoring; at least two other fields must remain.

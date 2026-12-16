@@ -470,11 +470,14 @@ Granite worker pool and embedding cache. Strict and NULL paths do not enter that
 batch. Unknown-kind errors list every accepted kind (including auto); categorical
 kind is available only in records.
 
-Development measurement: 8,840 pairs in 126.90 seconds (69.66 pairs/s) after
+Development measurement: 8,840 pairs in 131.35 seconds (67.30 pairs/s) after
 chunk batching; the reported earlier run was 8,800 in 941 seconds (9.35 pairs/s).
 These runs had different cache/concurrency conditions and are not a controlled
 speedup benchmark. See bench/text/match-v3/dev-parity.md for the latest run,
 per-pair errors and the raw person-CV rounding-boundary explanation.
+The [header-less record evaluation](../../bench/text/match-v3/auto-records.md)
+also reports coverage: all seven columns now resolve as expected. National phone values without a
+suitable region abstain per field.
 
 
 NULL scalar input returns a NULL STRUCT; blank input returns status missing.
@@ -483,17 +486,30 @@ Money text uses `CUR amount`: a supported currency code, a space, and a
 dot-decimal amount with at most three fractional digits (for example EUR 12.340).
 No locale-dependent decimal parsing or silent rounding is performed.
 Record header hints read left column names only. KIND accepts native scalar
-values as trimmed NFC text: integer 10 equals VARCHAR '10', but differs from '010'.
+values as trimmed NFC text: integer 10 equals VARCHAR '10', but differs from '010'. DECIMAL 10.00 differs from INTEGER 10: KIND preserves
+the literal trimmed text rather than comparing numeric values.
 The type-report method column is `type_method` on both supported hosts.
 Material attribute vetoes count in `record_strict_conflicts`.
 Inputs over 64 KiB abstain as too_long per field. Classic similarity work is
-bounded to a 262144 code-point product; excess returns too_long even with
-truncate=true. The person/company/address gate is 512 Unicode code points.
-Auto free_text yields to another text kind; two different specific unstructured
-text kinds use free_text with unresolved_text evidence. Same-kind validation
+bounded to a 262144 code-point product when truncate=false; excess returns
+too_long. With truncate=true, Monge–Elkan uses the first 512 Unicode code
+points of the normalized text and the work budget does not reject long input. The person/company/address gate is 512 Unicode code points.
+Only person_name, company_name, material_text and free_text participate in
+text-kind yielding: free_text yields to the other kind, and differing specific
+kinds in this set use free_text with unresolved_text evidence. Every other
+kind disagreement is ambiguous. Bad input is excluded from column inference.
+In columns with identifier evidence and no signed or fractional values, unsigned
+number votes merge into identifier; scalar detection is unchanged.
+Bad KIND values make eligible records too_long/invalid; insufficient still wins. Same-kind validation
 failure returns invalid; conflicting structured evidence remains ambiguous.
 VAT comparison requires syntax and checksum validity, as vat_is_valid does.
 
 ```sql
 SELECT coalesce((text_match_score(NULL, 'x')).status, 'missing') AS status;
 ```
+
+Mixed E.164/national phone columns can resolve to phone when all sampled values
+are phone-shaped and there is no conflicting structured evidence. National
+values still require a suitable region to validate. Ambiguous scalar results
+have NULL kind. Unresolved record fields retain unresolved_column_type evidence
+and are excluded from eligibility and scoring; at least two other fields must remain.
