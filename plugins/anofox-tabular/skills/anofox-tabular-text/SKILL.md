@@ -2,9 +2,10 @@
 name: anofox-tabular-text
 description: >
   Local text-model provisioning for the anofox_tabular DuckDB extension:
-  text_embed, text_model_status, text_download_model and shared anofox_tab_text settings.
+  text_embed, text_map_to_catalogue, text_model_status, text_download_model and shared anofox_tab_text settings.
   Use when a user wants to inspect, download or provision local text models,
-  configure an offline model mirror, or migrate deprecated NER settings.
+  map messy material descriptions to catalogue keys, configure an offline model mirror,
+  or migrate deprecated NER settings.
 version: 2026.12.10
 user-invocable: false
 ---
@@ -103,7 +104,7 @@ LIMIT 10;
 
 E5-small DE→EN quality is limited: heldout2 R@1 **0.087912 < 0.12**, R@10 **0.263736 < 0.28**.
 HF fails both frozen floors too; do not describe the model as passing them. Q8 remains
-unapproved; only fp32 is registered for both models. No Granite floors are set; see `bench/text/granite-validation-results.md`.
+unapproved; only fp32 is registered for both models. The Granite heldout5 floors passed; see `bench/text/granite-heldout5.md`.
 GTE was removed after its heldout3 failure; its historical gate record is unchanged. No public mirror is configured. Set
 `anofox_tab_text_model_base_url` to a verified file/HTTPS mirror and call
 `text_download_model('granite-embedding-278m-multilingual')` (or `multilingual-e5-small`).
@@ -117,3 +118,66 @@ Resources are loaded and verified once per process per (model, revision, format)
 with interruptible waiting. The first loader fixes the pool budget. There is no
 embedding-output LRU. Literal calls are constant-foldable: planning and EXPLAIN can
 load/provision models. NULL metadata examples avoid loading.
+
+## Catalogue mapping
+
+`text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR,
+catalogue_id_column VARCHAR, catalogue_text_column VARCHAR,
+min_score DOUBLE := NULL, numbers BOOLEAN := true, embed_model VARCHAR := NULL)`
+returns every input column followed by `match_id` (original key type), `match_text`,
+`match_score`, `match_score_method`, `match_runner_up_id` (original key type),
+`match_runner_up_text`, `match_runner_up_score`. Both text columns must be VARCHAR;
+keys must be orderable. Rename conflicting match output names in a view.
+
+- Uses the selected default embedding model, query/passage kinds and batched inference.
+  Granite is the default; `kind` is validated but has no effect for it.
+  Catalogue embeddings are built once per execution. TEMP tables and uncommitted rows work.
+- Rank every eligible key by final score: no cosine shortlist and no `top_k` option.
+  Duplicate keys are one candidate; the best description under the final scoring method wins.
+  Exact duplicate key/text pairs are embedded once. Ties choose the smaller key, then text.
+  VARCHAR keys/text compare bytes, ignoring source collations (including NOCASE).
+  Catalogue token sets are precomputed; empty query sets skip Tversky.
+- To reproduce the evaluated bilingual layout, supply **one row per key** with nonempty
+  English then German canonical text joined by ` | `. The entire joined string gets one
+  embedding and one token set (not averaged vectors or per-language maxima). Granite native
+  uses no prefix, CLS pooling and L2 normalization. A missing language leaves the other text.
+  Separate language rows sharing a key instead receive separate embeddings/token sets and
+  the highest final score wins; tokens are not unioned across rows. That layout is supported
+  but can rank differently from the evaluated joined layout.
+- Score is cosine + 0.75 × normalized-number Tversky, or just cosine with `numbers := false`.
+  Weight 0.75 and catalogue-only penalty 0.25 are fixed, with no SQL weight option.
+  Method is `embedding+numbers` or `embedding`. No reranker or `rerank`/`match_model` option;
+  the optional names cross-encoder is not used.
+- `min_score := NULL` does not reject: **no calibrated threshold exists**. Score ranges are
+  [-1, 1.75] with numbers and [-1, 1] without; scores from the two settings are not comparable and are not probabilities. Below an explicit finite threshold only `match_id` becomes
+  NULL; score/text/method/runner-up stay. Every request row is kept. NULL request or empty
+  catalogue gives all NULL match columns; NULL catalogue texts/keys are skipped. A single
+  candidate gives NULL runner-up columns. Empty strings are embedded.
+- Review small `match_score - match_runner_up_score` margins; validate task-specific cutoffs on labelled data with fixed settings. Review NULL/single-candidate rows separately.
+- [Expected quality](../../../../bench/text/granite-heldout5.md): about 9 in 10 messy EN↔DE first hits, 95–99% same-language; aliases without shared words are weak (AUC ≈0.69), so review low-margin rows.
+- Number tokenization uses the first 64 KiB, ending at a UTF-8 boundary; later numbers do not contribute.
+- Number tokens use decimal comma/point and exact unit scaling; ordered 2–4 dimension tuples;
+  explicit NPS→DN nominal correspondence; DN/PN; DIN/ISO/EN; bearing-style codes; mm/cm/m,
+  W/kW, V/kV, bar/kPa/MPa; poles; compact codes B3/S1. Earlier recognized spans win.
+  Repetition does not increase weight. Empty Q contributes zero. Tversky is `|Q∩C| / (|Q∩C| + |Q\C| + 0.25 × |C\Q|)`.
+- PN-as-bar is a fixture assumption, not pressure/temperature safety equivalence. Bare numbers
+  are ignored. Thousands separators, scientific notation, non-ASCII digits, bare inches,
+  mixed-unit tuples, ranges/tolerances and unlisted NPS conversions are unsupported; partial
+  matches can remain. Consult `docs/api/12-text.md` for the frozen table and full rule order.
+- Result row order is unspecified; use `ORDER BY` on an input key when needed.
+- Exact block scoring visits every partition; fixed summation and distinct-key merging preserve score bits and tie order across budgets/threads.
+- `anofox_tab_text_catalogue_memory` defaults to 25% of DuckDB's `memory_limit`; an absolute size such as `'2GB'` is accepted. One reservation covers the entire execution, regardless of threads or concurrent locals, including blocks, request batches, text staging and the shared cache. Spilled requests are decoded once per batch; workers share each block loaded once per batch. Too small for one block or request is an error. Model/runtime and DuckDB input/output buffers have separate accounting, so this is not a process RSS cap. Text staging is capped at 64 KiB before copies; original output text is preserved.
+- On the measured Ryzen 9 host at eight threads, 10k unique requests against 10k/100k development descriptions took 7.0/34.2 minutes including inference (64 MB catalogue budget). See `bench/text/catalogue-scale.md` for phase costs, execution counters, total RSS and historical thread scaling.
+- With `numbers := false`, numeric token nodes are not built or charged to the text-staging allowance.
+- A best/runner-up state costs 64 bytes per decoded request, plus one 64-byte partial state per worker for resident scoring. These states, request vectors and numeric sets are budgeted by batch; no result array grows with the whole request table.
+- Model/provisioning settings are shared with `text_embed`; `anofox_tab_text_match_model` has no effect.
+
+```sql
+CREATE TEMP TABLE mapping_requests(description VARCHAR);
+INSERT INTO mapping_requests VALUES (NULL);
+CREATE TEMP TABLE mapping_catalogue(id INTEGER, description VARCHAR);
+SELECT * FROM text_map_to_catalogue('mapping_requests', 'description',
+                                  'mapping_catalogue', 'id', 'description');
+```
+
+Model weights and inference allocations sit outside DuckDB’s `memory_limit`; DuckDB-managed buffers count against it.

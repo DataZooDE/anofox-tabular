@@ -1,0 +1,119 @@
+# Executed by the default C++ Catch test through DuckDB's SQLLogicTestRunner.
+# Only that runner installs the C++ deterministic-embedder hook.
+query II
+SELECT catalogue_test_score_bits(1.0),catalogue_test_score_bits('-0.0'::DOUBLE)<>catalogue_test_score_bits('0.0'::DOUBLE);
+----
+4607182418800017408	1
+
+statement ok
+SET threads=1;
+
+statement ok
+CREATE TABLE cats AS SELECT i::INTEGER id, 'Flange DN' || (i%7+20)::VARCHAR || ' PN16 steel' txt FROM range(1000) r(i);
+
+statement ok
+INSERT INTO cats VALUES (0,'Adapter DN99 PN40 steel'),(2000,NULL);
+
+statement ok
+CREATE TABLE req_ids AS SELECT i FROM range(8193) r(i);
+
+statement ok
+CREATE VIEW req AS SELECT i, CASE WHEN i BETWEEN 2048 AND 6143 THEN catalogue_test_after_publish(i) ELSE 'Flange DN' || (i%7+20)::VARCHAR || ' PN16 steel' END txt FROM req_ids;
+
+statement ok
+SET anofox_tab_text_catalogue_memory='64MB';
+
+statement ok
+CREATE TABLE expected AS SELECT * FROM text_map_to_catalogue('req','txt','cats','id','txt',embed_model:='__anofox_catalogue_test_only');
+
+query I
+SELECT path='resident' AND peak_holders=1 AND active_holders=0 FROM __anofox_text_catalogue_metrics();
+----
+1
+
+statement ok
+CREATE TABLE dense_expected AS SELECT * FROM text_map_to_catalogue('req','txt','cats','id','txt',numbers:=false,embed_model:='__anofox_catalogue_test_only');
+
+foreach budget '1MB' '64MB'
+
+foreach threads 1 4 8
+
+statement ok
+SET threads={threads};
+
+statement ok
+PRAGMA verify_parallelism;
+
+statement ok
+SET anofox_tab_text_catalogue_memory={budget};
+
+statement ok
+CREATE OR REPLACE TABLE actual AS SELECT * FROM text_map_to_catalogue('req','txt','cats','id','txt',embed_model:='__anofox_catalogue_test_only');
+
+query III
+SELECT path=CASE WHEN {budget}='1MB' THEN 'spill' ELSE 'resident' END, peak_holders=1 AND active_holders=0, path='resident' OR (block_loads=block_count*request_batches AND request_decodes=8193) FROM __anofox_text_catalogue_metrics();
+----
+1	1	1
+
+query I
+SELECT count(*) FROM ((SELECT * FROM actual EXCEPT ALL SELECT * FROM expected) UNION ALL (SELECT * FROM expected EXCEPT ALL SELECT * FROM actual));
+----
+0
+
+# Inspect raw DOUBLE bits as well as EXCEPT ALL (SQL hash normalizes signed zero).
+query I
+SELECT count(*) FROM actual a JOIN expected e USING(i) WHERE catalogue_test_score_bits(a.match_score) IS DISTINCT FROM catalogue_test_score_bits(e.match_score) OR catalogue_test_score_bits(a.match_runner_up_score) IS DISTINCT FROM catalogue_test_score_bits(e.match_runner_up_score);
+----
+0
+
+statement ok
+CREATE OR REPLACE TABLE dense_actual AS SELECT * FROM text_map_to_catalogue('req','txt','cats','id','txt',numbers:=false,embed_model:='__anofox_catalogue_test_only');
+
+query I
+SELECT count(*) FROM ((SELECT * FROM dense_actual EXCEPT ALL SELECT * FROM dense_expected) UNION ALL (SELECT * FROM dense_expected EXCEPT ALL SELECT * FROM dense_actual));
+----
+0
+
+query I
+SELECT count(*) FROM dense_actual a JOIN dense_expected e USING(i) WHERE catalogue_test_score_bits(a.match_score) IS DISTINCT FROM catalogue_test_score_bits(e.match_score) OR catalogue_test_score_bits(a.match_runner_up_score) IS DISTINCT FROM catalogue_test_score_bits(e.match_runner_up_score);
+----
+0
+
+query IIII
+SELECT count(*),count(match_id),count(match_score),count(match_runner_up_id) FROM text_map_to_catalogue('req','txt','cats','id','txt',min_score:=2,embed_model:='__anofox_catalogue_test_only');
+----
+8193	0	4097	4097
+
+endloop
+
+endloop
+
+# Two independent handles in one query; metrics describe the last built mapper.
+statement ok
+SET anofox_tab_text_catalogue_memory='1MB';
+
+statement ok
+CREATE TABLE other_cats AS SELECT id+10000 AS id,txt FROM cats;
+
+query I
+SELECT count(*) FROM text_map_to_catalogue('req','txt','cats','id','txt',embed_model:='__anofox_catalogue_test_only') a JOIN text_map_to_catalogue('req','txt','other_cats','id','txt',numbers:=false,embed_model:='__anofox_catalogue_test_only') b USING(i) WHERE (a.match_id IS NULL AND b.match_id IS NULL) OR (b.match_id=a.match_id+10000 AND a.match_score=b.match_score+0.75);
+----
+8193
+
+# Disabled numbers must not allocate or charge a numeric token workspace.
+statement ok
+CREATE TABLE digits AS SELECT 1 id, repeat('1 ',1000) txt;
+
+statement ok
+SET anofox_tab_text_catalogue_memory='64MB';
+
+statement ok
+CREATE TABLE digit_expected AS SELECT * FROM text_map_to_catalogue('digits','txt','digits','id','txt',numbers:=false,embed_model:='__anofox_catalogue_test_only');
+
+statement ok
+SET anofox_tab_text_catalogue_memory='1MB';
+
+query I
+SELECT count(*) FROM ((SELECT * FROM text_map_to_catalogue('digits','txt','digits','id','txt',numbers:=false,embed_model:='__anofox_catalogue_test_only') EXCEPT ALL SELECT * FROM digit_expected) UNION ALL (SELECT * FROM digit_expected EXCEPT ALL SELECT * FROM text_map_to_catalogue('digits','txt','digits','id','txt',numbers:=false,embed_model:='__anofox_catalogue_test_only')));
+----
+0

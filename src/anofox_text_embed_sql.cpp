@@ -1,4 +1,5 @@
 #include "anofox_text_embed.hpp"
+#include "anofox_text_embed_load.hpp"
 #include "anofox_function_alias.hpp"
 #include "duckdb.hpp"
 #include "duckdb/execution/expression_executor.hpp"
@@ -258,6 +259,11 @@ void Execute(DataChunk &args, ExpressionState &state, duckdb::Vector &result) {
 	}
 }
 } // namespace
+std::shared_ptr<Embedder> LoadEmbedder(ClientContext &context, const std::string &model) {
+	EmbedBind data;
+	data.model = model;
+	return Load(context, data);
+}
 void RegisterEmbedOptions(ExtensionLoader &loader) {
 	auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
 	config.AddExtensionOption("anofox_tab_text_embed_model", "Embedding model: granite-embedding-278m-multilingual (768), multilingual-e5-small (384)",

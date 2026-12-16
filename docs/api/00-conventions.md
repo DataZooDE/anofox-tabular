@@ -75,7 +75,7 @@ ORDER BY function_name;
 | Anomaly detection | [08-anomaly-detection.md](08-anomaly-detection.md) | table |
 | Diffing | [09-diffing.md](09-diffing.md) | table |
 | Profiling | [10-profiling.md](10-profiling.md) | table |
-| Local text models | [12-text.md](12-text.md) | table, runtime status and provisioning; no table SQL |
+| Local text models | [12-text.md](12-text.md) | scalar embeddings; catalogue mapping in caller transaction; status/provisioning |
 | Integration contract | [11-integration-contract.md](11-integration-contract.md) | scalar, tags |
 
 ## Parameters
@@ -210,6 +210,7 @@ tables of your session, so these functions reject a TEMP table when the query is
 |-----------|--------|
 | `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree`, `pii_scan_table`, `pii_audit_table`, `profile_table`, `profile_summary`, `profile_correlations` | regular tables and views, not TEMP tables |
 | `profile_semantic_types` | tables, views and TEMP tables, including uncommitted rows in your transaction |
+| `text_map_to_catalogue` | input and catalogue tables/views, including TEMP tables and uncommitted rows in your transaction |
 | `run_checks` | a checks table (TEMP too, read in your transaction) or a regular checks view; the checked tables may be TEMP tables or views |
 | all other table functions | tables, views and TEMP tables |
 

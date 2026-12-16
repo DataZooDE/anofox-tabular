@@ -1,5 +1,6 @@
 #include "anofox_text_runtime.hpp"
 #include "anofox_text_embed.hpp"
+#include "anofox_text_catalogue.hpp"
 #define DUCKDB_EXTENSION_MAIN
 
 #include "anofox_tabular_extension.hpp"
@@ -155,6 +156,7 @@ void LoadInternal(ExtensionLoader &loader) {
 	anofox::RegisterTextFunctions(loader);
     anofox::text_embed::RegisterEmbedOptions(loader);
     anofox::text_embed::RegisterEmbedFunctions(loader);
+    anofox::RegisterTextCatalogueFunctions(loader);
 	anofox::RegisterPIIOptions(loader);
 	anofox::RegisterPIIFunctions(loader);
 

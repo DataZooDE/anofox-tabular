@@ -1,0 +1,97 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_text_auto_download=false;
+
+statement ok
+CREATE TABLE partition_catalogue AS SELECT i::INTEGER AS id, CASE i%4 WHEN 0 THEN 'Drehstrommotor 2,50 kW 0,4 kV 4-polig B3' WHEN 1 THEN 'Stainless steel screw M10 DIN933' WHEN 2 THEN 'Kreiselpumpe DN25 PN16 Grauguss' ELSE 'Brass pipe connector DN50 PN40' END AS txt FROM range(600) t(i);
+
+statement ok
+INSERT INTO partition_catalogue SELECT 1, 'pipe DN32 PN16';
+
+statement ok
+CREATE TABLE partition_requests AS SELECT * FROM (VALUES (1,'Induction motor 2.5 kW 400 V 4 poles B3'),(2,'Edelstahlschraube M10 DIN 933'),(3,'Cast iron centrifugal pump NPS 1 16 bar'),(4,NULL)) t(i,txt);
+
+# Repeat texts exercise execution-local reuse as well as uncached inference.
+statement ok
+INSERT INTO partition_requests SELECT i+10,txt FROM partition_requests;
+
+statement ok
+SET anofox_tab_text_catalogue_memory='64MB';
+
+statement ok
+SET threads=1;
+
+statement ok
+CREATE TABLE partition_expected AS SELECT * FROM text_map_to_catalogue('partition_requests','txt','partition_catalogue','id','txt');
+
+foreach budget '1MB' '2MB' '64MB'
+
+foreach threads 1 4 8
+
+statement ok
+SET anofox_tab_text_catalogue_memory={budget};
+
+statement ok
+SET threads={threads};
+
+query I
+SELECT count(*) FROM ((SELECT * FROM text_map_to_catalogue('partition_requests','txt','partition_catalogue','id','txt') EXCEPT ALL SELECT * FROM partition_expected) UNION ALL (SELECT * FROM partition_expected EXCEPT ALL SELECT * FROM text_map_to_catalogue('partition_requests','txt','partition_catalogue','id','txt')));
+----
+0
+
+endloop
+
+endloop
+
+statement ok
+SET anofox_tab_text_catalogue_memory='1B';
+
+statement error
+SELECT * FROM text_map_to_catalogue('partition_requests','txt','partition_catalogue','id','txt');
+----
+anofox_tab_text_catalogue_memory
+
+# A token-heavy multi-row block must split further when a single row still fits.
+statement ok
+SET anofox_tab_text_catalogue_memory='1MB';
+
+statement ok
+CREATE TABLE token_heavy_catalogue AS SELECT i AS id, (SELECT string_agg('DN' || j::VARCHAR, ' ' ORDER BY j) FROM range(1,101) n(j)) AS txt FROM range(4) r(i);
+
+query I
+SELECT count(*) FROM text_map_to_catalogue('partition_requests','txt','token_heavy_catalogue','id','txt');
+----
+8
+
+# Force multiple input tasks, including concurrent spill finalization.
+statement ok
+CREATE TABLE partition_many AS SELECT r.i, p.txt FROM range(4097) r(i) JOIN partition_requests p ON r.i%4+1=p.i;
+
+statement ok
+SET threads=1;
+
+statement ok
+SET anofox_tab_text_catalogue_memory='64MB';
+
+statement ok
+CREATE TABLE partition_many_expected AS SELECT * FROM text_map_to_catalogue('partition_many','txt','partition_catalogue','id','txt');
+
+statement ok
+SET threads=8;
+
+statement ok
+PRAGMA verify_parallelism;
+
+statement ok
+SET anofox_tab_text_catalogue_memory='2MB';
+
+query I
+SELECT count(*) FROM ((SELECT * FROM text_map_to_catalogue('partition_many','txt','partition_catalogue','id','txt') EXCEPT ALL SELECT * FROM partition_many_expected) UNION ALL (SELECT * FROM partition_many_expected EXCEPT ALL SELECT * FROM text_map_to_catalogue('partition_many','txt','partition_catalogue','id','txt')));
+----
+0

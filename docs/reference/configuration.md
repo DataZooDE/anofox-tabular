@@ -78,6 +78,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_pii_default_mask_strategy` | `VARCHAR` | `redact` | [PII](#pii) |
 | `anofox_pii_deep_validation` | `BOOLEAN` | `false` | [PII](#pii) |
 | `anofox_pii_require_checksum` | `BOOLEAN` | `true` | [PII](#pii) |
+| `anofox_tab_text_catalogue_memory` | `VARCHAR` | `25%` of DuckDB `memory_limit` | [Text models](#text-models) |
 | `anofox_tab_text_embed_model` | `VARCHAR` | `granite-embedding-278m-multilingual` | [Text models](#text-models) |
 | `anofox_tab_text_match_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
 | `anofox_tab_text_extract_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
@@ -259,6 +260,44 @@ Masking with this preset still leaves the PII that detection misses in clear tex
 residual-risk note in [`pii_audit_table`](../api/06-pii.md#pii_audit_table).
 
 ## Text models
+
+`text_map_to_catalogue` binds `embed_model` from `anofox_tab_text_embed_model` when omitted
+or NULL, and shares embedding provisioning settings. `numbers`
+(default true) and `min_score` (NULL, no rejection) are per-call named options. Every eligible
+key is ranked by final score; there is no candidate-count option.
+Mapping does not use `anofox_tab_text_match_model` or a reranker.
+
+`anofox_tab_text_catalogue_memory` controls the per-execution catalogue/scoring
+allocation budget. Its default `25%` is resolved against DuckDB's current
+`memory_limit` when execution initializes. Positive absolute sizes such as `2GB`
+and percentages in `(0,100]` are accepted. Part of the budget is reserved for
+building blocks, numeric indexes, text staging, the shared query cache and scoring
+scratch. One reservation covers the whole execution regardless of threads or
+concurrent DuckDB local states: callers take turns using it, with parallel work
+inside each batch. Blocks and request batches are sized from that reservation.
+Spilling can start before vector bytes alone reach the limit. A block or request
+that cannot fit raises an error naming this setting. Text is capped at the
+embedder's 64 KiB UTF-8 boundary before owning staging or deduplication.
+`numbers := false` omits numeric token-node charges from that staging allowance.
+
+```sql
+SET anofox_tab_text_catalogue_memory = '2GB';
+SET anofox_tab_text_catalogue_memory = '25%';
+```
+
+This is not a process RSS limit. Shared model weights/inference workspaces and
+DuckDB-managed collection/sort buffers have separate lifetimes and accounting;
+DuckDB's `memory_limit` and temporary-directory settings govern those buffers.
+Model weights and inference allocations sit outside DuckDB's `memory_limit`.
+Original input/output payloads and spilled catalogue vectors use DuckDB-managed storage.
+Spilled requests are decoded once in bounded batches; each block is loaded once
+per batch and shared read-only by workers. Results are emitted batch by batch.
+A best/runner-up state costs 64 bytes per decoded request; resident scoring also
+uses one 64-byte partial state per worker and decoded request. These states,
+float vectors (3,072 bytes per Granite request) and numeric token sets are included
+in the reservation. There is no heap result array proportional to all requests.
+No block is skipped and no approximate index is used.
+
 
 File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
 (including encoded leading separators) are rejected at SET and transfer time.

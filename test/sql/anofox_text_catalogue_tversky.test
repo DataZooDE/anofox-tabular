@@ -1,0 +1,82 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET threads=8;
+
+statement ok
+SET anofox_tab_text_auto_download=false;
+
+statement ok
+CREATE TABLE tversky_q(txt VARCHAR);
+
+statement ok
+INSERT INTO tversky_q VALUES ('DN32');
+
+statement ok
+CREATE TABLE tversky_c(id INTEGER, txt VARCHAR);
+
+statement ok
+INSERT INTO tversky_c VALUES (1,'DN32 PN16 S1');
+
+# Q={dn:32}, C={dn:32,pressure:16,code:s:1}: t=1/(1+.25*2)=2/3.
+# Subtract separately measured cosine: changing number text does NOT guarantee equal embeddings.
+query I
+SELECT abs(match_score-array_cosine_similarity(text_embed(txt),text_embed(match_text))-0.5)<1e-6 FROM text_map_to_catalogue('tversky_q','txt','tversky_c','id','txt');
+----
+true
+
+statement ok
+UPDATE tversky_c SET txt='DN32 PN16';
+
+# One extra catalogue field costs .25: .75/(1+.25)=.6.
+query I
+SELECT abs(match_score-array_cosine_similarity(text_embed(txt),text_embed(match_text))-0.6)<1e-6 FROM text_map_to_catalogue('tversky_q','txt','tversky_c','id','txt');
+----
+true
+
+statement ok
+UPDATE tversky_q SET txt='no numeric fields';
+
+query I
+SELECT abs(match_score-array_cosine_similarity(text_embed(txt),text_embed(match_text)))<1e-6 FROM text_map_to_catalogue('tversky_q','txt','tversky_c','id','txt');
+----
+true
+
+statement ok
+UPDATE tversky_q SET txt='DN32 PN16';
+
+statement ok
+UPDATE tversky_c SET txt='DN32 PN16';
+
+# Identical descriptions have cosine 1, plus the full .75 numeric boost.
+query I
+SELECT abs(match_score-1.75)<1e-6 AND match_score_method='embedding+numbers' FROM text_map_to_catalogue('tversky_q','txt','tversky_c','id','txt');
+----
+true
+
+statement ok
+CREATE TABLE tversky_correct AS SELECT 2 AS id,'DN32 PN16 S1 400V 2kW' AS txt;
+
+statement ok
+CREATE TABLE tversky_wrong AS SELECT 1 AS id,'DN32' AS txt;
+
+# Numbers-only ranking flip, with the embedding term explicitly removed:
+# correct: Jaccard=2/5, Tversky=2/(2+.25*3)=8/11, boost=6/11;
+# wrong: Jaccard=1/2, Tversky=1/(1+1)=1/2, boost=3/8.
+statement ok
+CREATE TABLE tversky_boosts AS SELECT match_id,match_score-array_cosine_similarity(text_embed(txt),text_embed(match_text)) AS boost FROM text_map_to_catalogue('tversky_q','txt','tversky_correct','id','txt') UNION ALL SELECT match_id,match_score-array_cosine_similarity(text_embed(txt),text_embed(match_text)) FROM text_map_to_catalogue('tversky_q','txt','tversky_wrong','id','txt');
+
+query I
+SELECT match_id FROM tversky_boosts ORDER BY boost DESC,match_id LIMIT 1;
+----
+2
+
+query I
+SELECT bool_and(abs(boost-CASE match_id WHEN 2 THEN 6.0/11 ELSE 3.0/8 END)<1e-6) FROM tversky_boosts;
+----
+true

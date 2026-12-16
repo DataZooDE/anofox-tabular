@@ -146,9 +146,11 @@ the frozen heldout2 fixture:
 DE→EN material recall@1 was **0.087912 < 0.12** and recall@10 **0.263736 < 0.28**.
 HF fails the same floors. [Full historical verdict](../../bench/text/embed-phase2-results.md#heldout2--single-final-evaluation).
 Those e5-small quality gates remain failed and unchanged. Granite validation is recorded in [the Granite report](../../bench/text/granite-validation-results.md);
-no Granite floors have been set. GTE is removed from the registry after its
-[heldout3 failure](../../bench/text/gte-heldout3.md);
-floors await owner approval and fresh-data evaluation remains a merge requirement.
+the Granite heldout5 floors passed in the
+[single heldout5 evaluation](../../bench/text/granite-heldout5.md). GTE remains removed
+following its [heldout3 failure](../../bench/text/gte-heldout3.md).
+Aliases without shared words remain weak (AUC about 0.69); use labelled examples
+and manual review for identity matching.
 Only fp32 is registered for either model; q8 is an unregistered experiment.
 
 Length-bucketed batches preserve exact independence from row order and thread count
@@ -167,3 +169,223 @@ a verified file/HTTPS mirror and call `text_download_model('granite-embedding-27
 Missing-mirror errors take precedence over external-access errors. Already verified
 cached resources work offline. Changing the mirror does not replace a loaded model
 with the same immutable registry key; restart the process after repairing artifacts.
+
+## `text_map_to_catalogue`
+
+Canonical name: `anofox_tab_text_map_to_catalogue`. Signature:
+`text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR,
+catalogue_id_column VARCHAR, catalogue_text_column VARCHAR,
+min_score DOUBLE := NULL, numbers BOOLEAN := true, embed_model VARCHAR := NULL)`.
+
+Maps every input row to a catalogue key. Table and column names are constant strings;
+optional arguments are named. Both text columns must be VARCHAR. Keys must be orderable, and keep their original SQL type. NULL catalogue texts and NULL keys
+are skipped. Temporary tables, views, quoted/schema-qualified names and uncommitted
+rows work: both scans run in the caller's transaction. Input columns named like any
+of the seven output columns below must first be renamed in a view.
+
+| Appended column | Type | Meaning |
+|---|---|---|
+| `match_id` | catalogue key type | Best key; NULL below `min_score` |
+| `match_text` | VARCHAR | Best catalogue description, retained on rejection |
+| `match_score` | DOUBLE | Cosine, optionally plus 0.75 × number Tversky |
+| `match_score_method` | VARCHAR | `embedding+numbers` or `embedding` |
+| `match_runner_up_id` | catalogue key type | Second distinct candidate key |
+| `match_runner_up_text` | VARCHAR | Runner-up description |
+| `match_runner_up_score` | DOUBLE | Runner-up score by the same method |
+
+Every input column precedes these columns. A NULL request or empty eligible catalogue
+produces NULL in all seven match columns. An empty string is embedded normally.
+A single eligible key has NULL runner-up columns.
+
+The catalogue descriptions are embedded once per execution with
+`kind := 'passage'`. Requests use `kind := 'query'`. Model selection
+is fixed at bind time: `embed_model`, else `anofox_tab_text_embed_model`. This uses the
+same local provisioning, resource cache, truncation and thread budget as `text_embed`.
+The default is Granite; `kind` is validated but has no effect for it, so both roles
+use the same unprefixed embedding.
+NULL-only requests and empty catalogues do not load a model. Prepared executions rebuild
+the catalogue from their current transaction; embeddings of catalogue rows are not
+cached across executions.
+
+Every eligible catalogue key is ranked by its **final score**, without a cosine shortlist.
+With `numbers := true`, every description receives `cosine + 0.75 × Tversky(Q,D)`;
+with `numbers := false`, cosine alone is used. Catalogue token sets are computed once
+per execution; an empty query token set contributes zero without computing Tversky.
+Exact duplicate key/text pairs are embedded once. When a key has multiple distinct
+descriptions, its highest final-scoring description supplies that key's score. Only
+the best and runner-up distinct keys are retained, using constant scoring scratch
+space. Ties between keys choose the smaller key; tied descriptions of the same key
+choose the lexically smaller text. VARCHAR keys and descriptions use byte comparison
+for deduplication and ordering, even if the source columns have NOCASE or another
+collation. There is no `top_k` option, **no reranker**, and
+no `rerank` or `match_model` option. The optional names cross-encoder is not used.
+
+### Bilingual catalogues
+
+Use **one row per key** for the evaluated bilingual layout. Its text is the
+nonempty `canonical_en` followed by nonempty `canonical_de`, joined with exactly
+`' | '`. It embeds this entire joined string **once**, not each language separately,
+not an average of language vectors, and not a per-language maximum. Granite's native
+path adds no prefix, uses CLS pooling and L2 normalization. Numeric tokens are extracted
+from that same joined string into one set; repeated specifications count once. Missing
+one language leaves just the other language's text.
+
+This mapper treats each supplied row as one description. Separate EN and DE rows with
+the same key are embedded and tokenized separately, then the **maximum final score**
+chooses that key's description. Their tokens are not unioned across rows. This supported
+layout is **not the evaluated bilingual representation**, and can change rankings.
+To reproduce the evaluated behavior, supply one joined row per key, preserving EN-then-DE
+order and the separator, for example:
+
+```sql
+CREATE TEMP TABLE bilingual_canonical(id INTEGER, canonical_en VARCHAR, canonical_de VARCHAR);
+INSERT INTO bilingual_canonical VALUES
+    (1, 'Induction motor 2.5 kW 400 V', 'Drehstrommotor 2,5 kW 400 V'),
+    (2, 'Steel screw M10', NULL);
+CREATE TEMP VIEW bilingual_catalogue AS
+SELECT id, concat_ws(' | ', nullif(canonical_en, ''), nullif(canonical_de, '')) AS description
+FROM bilingual_canonical;
+SELECT * FROM bilingual_catalogue ORDER BY id;
+```
+
+Pass `bilingual_catalogue`, `id`, and `description` as the catalogue arguments to the
+mapper. The source above must already have one canonical record per key.
+[Development provenance and parity checks](../dev/text-catalogue-parity.md) describe
+how this representation was evaluated.
+
+`min_score := NULL` means **no rejection**: no calibrated threshold exists. A finite
+explicit threshold only nulls `match_id` when the best score is below it; score, text,
+method and runner-up remain available for review. Scores range from **[-1, 1.75]**
+with numbers and **[-1, 1]** without. Scores from the two settings are **not comparable**
+and are not probabilities. Neither an out-of-catalogue guarantee nor an engineering safety judgment
+can be inferred from it. Establish thresholds on representative labelled task data.
+
+For review, compute `match_score - match_runner_up_score` as the margin. Sort rows
+with both candidates by ascending margin and inspect the closest alternatives first.
+Review NULL matches and single-candidate rows separately: a NULL runner-up is not
+proof of a confident match. Label a representative sample, choose score and margin
+cutoffs that meet your precision/recall needs, then validate them on a separate sample
+using the same model, catalogue layout and `numbers` setting. There is no universal
+margin cutoff.
+
+**Expected quality.** On the evaluated material fixtures, about 9 in 10 messy EN↔DE
+requests get the right key first; same-language first-hit rates are about 95–99%.
+Aliases with no shared words are weak (AUC about 0.69), so review low-margin rows.
+These are scoped results from development fixtures and
+[one heldout5 evaluation](../../bench/text/granite-heldout5.md), not a guarantee for
+other catalogues or identity-matching tasks.
+
+Number tokenization reads at most the first **64 KiB** of each request and catalogue
+description, backing up to a UTF-8 code-point boundary as `text_embed` does. Text
+beyond that cap does not contribute number tokens; embeddings also have their model
+token limit. Original input and `match_text` remain unchanged.
+
+Number matching uses a sorted set of typed tokens, so repetition and joined bilingual
+descriptions do not inflate agreement. Tversky is `|Q∩C| / (|Q∩C| + |Q\C| + 0.25 × |C\Q|)`, or zero when Q is empty.
+A request-only token costs 1; a catalogue-only token costs 0.25.
+For `DN32` versus `DN32 PN16 S1`, Tversky is 2/3 and the numeric contribution
+is 0.5. More complete catalogue entries still incur a penalty; the reduced penalty
+does not guarantee the correct winner when cosine favors another entry. Weight
+0.75 and penalty 0.25 are fixed; there is no SQL weight option. Rules run in this priority order; a later overlapping
+span is ignored:
+
+1. ASCII lowercase and `×` → `x`; decimal point/comma with exact decimal scaling and
+   insignificant fractional zeros removed.
+2. Explicit NPS integer/fraction/mixed fraction → DN through the fixed nominal table:
+   `1/8:6, 1/4:8, 3/8:10, 1/2:15, 3/4:20, 1:25, 1 1/4:32, 1 1/2:40,
+   2:50, 2 1/2:65, 3:80, 3 1/2:90, 4:100, 5:125, 6:150, 8:200, 10:250,
+   12:300, 14:350, 16:400, 18:450, 20:500, 22:550, 24:600`.
+   These are nominal designations, not physical inch conversions.
+3. DN → `dn:`; PN → `pressure:`; optional spaces/hyphens precede the decimal number.
+4. Two to four ordered dimensions ending in mm/cm/m → one `tuple:length:` token in mm.
+5. DIN/ISO/EN identifiers, including numeric hyphen/colon subparts → `standard:`.
+6. At least three digits, hyphen, alphanumeric suffix containing a letter → `code:`.
+7. Scalar mm/cm/m → mm, W/kW → W, V/kV → V, bar/kPa/MPa → bar.
+8. Integer pole/poles/polig → `poles:`; one to three letters immediately joined to a
+   decimal number → a generic `code:` token (e.g. B3 or S1).
+
+Bare numbers, quantities, positions and numeric dates are ignored. PN-as-bar is a
+**fixture notation assumption**, not a universal pressure/temperature equivalence.
+Unlisted NPS sizes have no nominal conversion. Thousands separators, scientific notation,
+non-ASCII digits, bare physical inches, mixed-unit tuples, ranges and tolerances are
+unsupported; pieces may still match the simpler rules. Missing product identity and
+invalid or adversarial specifications are not resolved. A tuple is ordered and never
+compared as independent scalar lengths. For example `2,50 kW` and `2500 W` share
+`power:2500`, while `2x3 cm` yields only `tuple:length:20,30`.
+
+After provisioning the selected embedding model:
+
+```sql
+CREATE TEMP TABLE map_requests(request_id INTEGER, description VARCHAR);
+INSERT INTO map_requests VALUES (1, 'Drehstrommotor 2,50 kW 400 V 4-polig B3');
+CREATE TEMP TABLE map_materials(material_id INTEGER, description VARCHAR);
+INSERT INTO map_materials VALUES
+    (10, 'Induction motor 2.5 kW 400 V 4 poles B3'),
+    (20, 'Induction motor 5.5 kW 400 V 4 poles B3');
+SELECT request_id, match_id, match_score, match_runner_up_id
+FROM text_map_to_catalogue('map_requests', 'description',
+                          'map_materials', 'material_id', 'description');
+```
+
+Retrieval is exact, with scoring work proportional to requests × catalogue
+descriptions × embedding dimension. Every block is visited: there is no partition
+skipping, approximate mode or nearest-neighbour index. A fixed-order dot product
+and a distinct-key top-two merge keep score bits and tie order identical across
+partition sizes and thread counts. Catalogue keys are assigned dense IDs in the
+original key order; descriptions are fetched only for the selected results.
+
+`anofox_tab_text_catalogue_memory` defaults to **25% of DuckDB's `memory_limit`**.
+Use an absolute size such as `SET anofox_tab_text_catalogue_memory = '2GB'` to set a
+fixed budget. The budget includes resident vector blocks, number indexes and
+build/scoring scratch, text staging, decoded requests and the shared query cache.
+It is one reservation **per execution**, independent of the number of threads or
+concurrent local states. Callers take turns using it; workers run in parallel
+within its budget-sized batches. A block or request that cannot fit raises an
+error naming the setting. Text is capped at 64 KiB on a UTF-8 boundary before
+owning staging or deduplication; original input and match output texts are retained.
+With `numbers := false`, numeric token nodes are neither built nor charged to text-staging workspace.
+
+Result row order is unspecified; use `ORDER BY` on an input key when order matters.
+The catalogue source is collected once into spillable storage. Small catalogues
+publish immutable blocks for concurrent scoring. Larger ones retain embedded
+blocks on spillable storage and buffer embedded requests. Each bounded request
+batch is decoded once; every block is loaded once for that batch and shared
+read-only across workers. Each spillable request buffer is drained before advancing its input batch,
+so parallel inserts retain valid DuckDB batch indexes. Batch results are emitted immediately. Resident scoring
+splits blocks among workers and merges their distinct-key states. Each description is embedded at
+most once per execution. Concurrent singleton submissions feed the shared model executor with coalescing
+disabled, keeping each forward’s shape fixed; prepared weight layouts are reused. Bounded execution-local caches reuse identical catalogue
+and request texts; unique texts still need separate inference.
+
+The budget is **not a process RSS limit**: shared model weights, inference
+workspaces and DuckDB-managed collection/sort buffers are separate. DuckDB's
+`memory_limit` and temporary directory govern its buffers; model weights and
+inference allocations sit outside `memory_limit`. Original SQL input/output
+payloads use DuckDB storage separately from the scoring reservation. A best and
+runner-up state is **64 bytes per decoded request**; resident scoring additionally
+keeps one 64-byte partial state per worker per decoded request. States, the 3,072-byte
+Granite request vector and numeric token sets are budgeted within each batch,
+not retained as a heap array for all requests. See [configuration](../reference/configuration.md#text-models).
+Interrupts are checked while building and scoring blocks.
+[Development parity evidence](../dev/text-catalogue-parity.md) covers normalization
+and ranking separately from quality evaluation. [Scale measurements](../../bench/text/catalogue-scale.md)
+separate inference from scoring and report total process RSS.
+
+Runtime depends on both text length (inference) and requests × descriptions (scoring).
+On a Ryzen 9 3950X, eight physical cores, the following runs used **10,000 unique
+requests**, unique development-based catalogue texts, a **64 MB catalogue budget**
+and DuckDB `memory_limit = '256MB'`. Times include real Granite inference.
+
+| Descriptions | Model load (s) | Embedding (s) | Scoring (s) | Output (s) | Total (minutes) | Peak RSS (MiB) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10,000 | 1.51 | 414.03 | 2.20 | 0.33 | 6.97 | 977.3 |
+| 100,000 | 1.52 | 2028.35 | 22.50 | 0.78 | 34.24 | 1212.6 |
+
+The 100k scoring phase is slower than the previous implementation (22.50 versus
+17.76 seconds), despite lower total time and RSS. These are measurements on a
+shared development host, not latency guarantees.
+Loading is serial; phase intervals can overlap. Both measured cases use the spill
+path, loading each block once per request batch. The
+[full report](../../bench/text/catalogue-scale.md) compares the previous implementation,
+reports execution counters and inference counts, and keeps earlier one/four/eight-thread
+results and estimates separately as historical evidence.

@@ -125,7 +125,7 @@ first-class, and so is matching across the two languages.
 - Supported and benchmarked up to 100k rows per block on 16 GB.
 - Interrupts are checked between batches.
 
-### `text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR, catalogue_id_column VARCHAR, catalogue_text_column VARCHAR [, top_k := 5, rerank := true, min_score := NULL, embed_model := , match_model := ])`
+### `text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR, catalogue_id_column VARCHAR, catalogue_text_column VARCHAR [, min_score := NULL, numbers := true, embed_model := ])`
 
 **Output columns**
 - Every input column.
@@ -134,14 +134,130 @@ first-class, and so is matching across the two languages.
 - `match_runner_up_id`, `match_runner_up_text`, `match_runner_up_score`.
 
 **Behaviour**
-1. The catalogue is embedded once with `kind = 'passage'`; NULL catalogue texts are left out.
-2. Candidates are distinct by key. `top_k` is capped at the catalogue size.
-3. With `rerank`, the candidates are re-scored by the cross-encoder.
-4. Ties are broken by the smaller key.
+1. The catalogue is embedded once per execution with `kind = 'passage'`; NULL texts/keys are skipped.
+2. Rank **all eligible keys** by final score; there is no cosine shortlist or `top_k` option.
+3. Score every key's descriptions with cosine + 0.75 × normalized-number Tversky when
+   `numbers := true`, otherwise cosine. Keep the highest score per key. Exact duplicate key/text
+   pairs are embedded once. Precompute catalogue token sets; skip Tversky for an empty query set.
+   Retain only the best two distinct keys while scanning. No reranker is used; there are no `rerank` or `match_model` options.
+   The optional cross-encoder is a names model that mapping does not use.
+4. Ties choose the smaller key, then the lexically smaller description within a key.
+   VARCHAR keys/descriptions are compared by bytes in SQL and C++, ignoring source collations.
+   Cosine is a clamped double-precision dot product of pre-normalized vectors; non-finite dots contribute zero.
+   Number tokenization uses the first 64 KiB at a UTF-8 boundary, matching the embedding byte cap.
+   Initialization and ranking check interrupts every 256 descriptions, regardless of key grouping.
+5. Requests stream in batches through a C++ table operator; SQL `bind_replace` reads both tables in
+   the caller's transaction, including TEMP tables and uncommitted rows. Prepared executions rebuild
+   the catalogue. Exact retrieval uses immutable blocks and buffer-managed spill collections; it has no approximate index.
+6. Bind the model from `embed_model` or the embedding setting; no model-specific default is duplicated here.
+   Reject input columns colliding with any of the seven appended names, and non-VARCHAR text columns.
+
+**Exact block execution**
+
+A collector reads distinct key/text rows once into buffer-managed storage in the
+caller’s transaction. SQL assigns int32 IDs in sorted key order and a stable
+key/text ordinal; original keys retain their SQL types in cold-path storage. An
+aggregate completion barrier passes a small execution-local handle to the mapper.
+The mapper checks the published shared catalogue before looking up that handle.
+Build/publication has its own mutex. A separate execution-wide workspace mutex
+serializes use of the shared allocation reservation; scoring workers share immutable
+blocks without copying them.
+The global state advertises parallelism through `MaxThreads()`; inheriting DuckDB’s
+default would silently cap this in/out operator at one worker.
+
+Resident blocks have 64-byte-aligned contiguous float rows, numeric-token CSR and
+an inverted token-to-row index. Eight fixed lanes accumulate rounded float products in double, followed by a fixed
+lane-order reduction. FP contraction and fast-math remain disabled. Every description receives its dot
+product; the inverted index avoids numeric work only when overlap is zero. Query
+tiles are sized from the execution workspace. Distinct-key top-two states merge by maximum score per
+key, then score descending and key ID ascending; description ordinals settle
+same-key ties. Partition order and worker count do not affect score bits.
+
+`anofox_tab_text_catalogue_memory` defaults to 25% of current `memory_limit`, or
+accepts an absolute size. One quarter is reserved for resident blocks/metadata,
+one quarter for a loaded block and construction scratch, and half for the shared
+query cache, bounded text staging, request tiles and worker scratch. There is one
+workspace owner per execution, including concurrent Scan/FinalExecute callers.
+Numeric storage and text staging are estimated before allocation; token-heavy
+blocks split further. Input prefixes are capped before owning copies and deduplication
+uses string views into a single staging vector.
+Above the resident allowance, embedded blocks and requests use buffer-managed
+ColumnDataCollections. Finalization decodes a bounded batch once, loads each block
+once for that batch, shares it across row workers and emits results immediately.
+There is no scan-and-skip, worker-specific block reload, or all-request result vector.
+Resident workers own disjoint blocks and combine partial TopTwo arrays with Merge;
+overlap scratch is reused and empty query token sets skip the inverted pass. Within
+each loaded block, cache-sized row ranges reuse the float rows across requests.
+These ranges do not cause additional block loads or change pair arithmetic. Groups
+of 16 queries prepare full-block numeric overlaps once, with their per-worker
+scratch deducted from the shared workspace allowance. Candidate float ranges target
+24 KiB so they can be reused in L1. On AVX builds, two 128-bit float products widen
+to double vectors without a cross-lane extraction; the portable fallback and AVX
+path retain the same eight accumulator lanes and final reduction order. A scalar
+oracle regression covers tails and unaligned inputs.
+Each 64-byte TopTwo state is budgeted by batch; resident scoring has one partial
+state per worker/request plus the merged state. Source chunks are cached per local
+for WriteHit. Each catalogue description
+is embedded at most once. Singleton submissions are dispatched concurrently through an execution-local work pool;
+mapping disables runtime coalescing so every forward retains its one-row shape. Bounded caches reuse repeated
+catalogue/request texts. Immutable fp32 MatMul weights are transposed once at
+model load and shared by executor forks; forward graphs reuse those layouts. On
+POSIX systems, fully copied, page-aligned portions of the original read-only mapping
+receive `MADV_DONTNEED` advice. This drops redundant resident pages without changing
+the mapping or values; boundary pages and unsupported platforms are left alone.
+After each catalogue/request embedding batch drains, clean original mapped pages
+are advised away again. Sparse vocabulary gathers otherwise retain neighboring
+fault-around pages over a long execution. Virtual addresses and values remain valid;
+later readers refault from the file cache. This is advisory and does not change
+model weights, inference shapes or the scoring rule.
+The work pool also distributes scoring when the input scan supplies only one worker.
+Fp32 embedding pools use one native thread per executor (up to eight), avoiding
+the admission limit and synchronization overhead of four two-thread executors.
+NER retains its existing executor policy.
+
+Model weights and inference allocations sit outside DuckDB’s `memory_limit`.
+This allocation setting excludes shared model/runtime storage and DuckDB’s own
+collection/sort buffers. Those buffers can spill under DuckDB’s `memory_limit`;
+the setting is not a total-process RSS cap. Benchmark reports state both limits
+and total RSS explicitly, and separate inference cost from scoring.
+
+**Evaluated catalogue representation**
+
+r4b `generate_v2.py` builds one passage per material key: nonempty `canonical_en`, then
+nonempty `canonical_de`, joined by ` | `. `embed_v2.py` embeds that whole string once;
+Granite native mode adds no prefix, takes CLS and L2-normalizes. `common.numeric_matrix`
+extracts a single set from the same joined text. Non-reranked `pipelines.apply` returns
+full-catalogue cosine + numeric scores; the candidate list computed for rerankers is unused.
+
+The SQL mapper retains its per-row representation: multiple descriptions of one key have
+separate vectors and separate token sets, with the maximum final score per key. It neither
+joins descriptions nor unions their numeric tokens. To reproduce spike behavior, users
+must supply **one joined EN | DE row per key**, as shown in the API. Separate language rows
+are supported but are not parity-equivalent. The development-only parity gate and
+source audit are in [text-catalogue-parity.md](text-catalogue-parity.md). Granite is integrated
+from `feat/text-embed` commit `5277a28`; see the [comparison report](../../bench/text/catalogue-tversky-parity.json). No inference about held-out quality follows from these checks.
+
+**Frozen number rules and limits**
+
+Port of r4b `numeric.py` / `NORMALIZATION.md`, with the owner-approved Tversky weight 0.75 and catalogue-only penalty 0.25.
+ASCII lowercase, × to x, decimal comma/point and exact base-ten unit scaling. Recognize, in order,
+explicit NPS (fixed 24-entry NPS→DN table), DN, PN, ordered 2–4 dimension mm/cm/m tuples,
+DIN/ISO/EN identifiers, digit-hyphen-alphanumeric codes containing a letter, scalar mm/cm/m,
+W/kW, V/kV and bar/kPa/MPa, pole/poles/polig, then compact 1–3-letter numeric codes.
+Earlier spans win; typed tokens form a sorted set. Tversky is `|Q∩C| / (|Q∩C| + |Q\C| + 0.25 × |C\Q|)`, zero when Q is empty.
+The full nominal table and factors are in [the API](../api/12-text.md#text_map_to_catalogue).
+PN-as-bar is a fixture assumption, not a universal pressure/temperature equivalence. Bare numbers
+are ignored. Unlisted NPS, thousands separators, scientific notation, non-ASCII digits, bare inches,
+mixed-unit tuples, ranges/tolerances, adversarial errors and invalid specifications are unsupported;
+simpler partial matches can remain. Tuples stay ordered and do not match separate scalar lengths.
+The generated parity golden covers all 5,400 v2-select/v2-confirm feed records. No held-out files
+are read to develop or tune these rules.
 
 **`match_id`**
-- NULL when the best score is below `min_score`, which defaults per method from the validation split.
-- The score and runner-up columns are still filled, so the row can be reviewed.
+- NULL when the best score is below an explicit finite `min_score`. NULL (the default) means no rejection;
+  no calibrated threshold exists. Scores may exceed 1 and are not probabilities.
+- The score, text, method and runner-up columns are still filled, so the row can be reviewed.
+- A single eligible key has NULL runner-up columns.
 - Every input row is kept. A NULL input text, or an empty catalogue, gives NULL match columns.
 
 ### `profile_semantic_types(table VARCHAR [, columns := VARCHAR[], labels := VARCHAR[], sample_size := 200, use_decide := true, allow_remote := false, model := VARCHAR])`
@@ -212,7 +328,7 @@ holds up to 3 values.
 | Setting | Default | Meaning |
 |---|---|---|
 | `anofox_tab_text_embed_model` | chosen embedder | Model for `text_embed`, blocking and mapping |
-| `anofox_tab_text_match_model` | chosen cross-encoder | Model for `text_match_score` and reranking |
+| `anofox_tab_text_match_model` | chosen cross-encoder | Optional names model for `text_match_score`; mapping does not use it |
 | `anofox_tab_text_extract_model` | chosen span model | Model for `text_extract` |
 | `anofox_tab_text_ner_model` | as today | Replaces `anofox_ner_model` |
 | `anofox_tab_text_model_base_url` | pinned mirror commit per model family | Download base for all text models, NER included: an `https://` resolve base or a `file://` directory |
@@ -291,7 +407,7 @@ the models are chosen, and recorded in `bench/text/gates.json` before any held-o
 | `text_embed` | cosine ≥ 0.999 per vector | recall@10 for duplicate candidates ≥ 0.95* |
 | `text_match_score` | \|Δ\| ≤ 1e-3 | pair AUC ≥ 0.95* |
 | `text_dedupe_clusters` | n/a | pairwise precision ≥ 0.95* and recall ≥ 0.85* over final cluster membership; invariant to row order and to the cache |
-| `text_map_to_catalogue` | n/a | top-1 accuracy ≥ 0.85*; out-of-catalogue false-accept rate ≤ 0.05* |
+| `text_map_to_catalogue` | n/a | Planned top-1 accuracy ≥ 0.85*; out-of-catalogue false-accept rate ≤ 0.05* requires future calibration. Neither gate is claimed passed; no default rejection threshold exists |
 | `text_extract` | span F1 within 0.01 of the reference | span F1 ≥ 0.80*; byte-exact offsets, including after ß, umlauts and combining marks |
 | `profile_semantic_types` | stub tests deterministic | column accuracy ≥ 0.9 with a real local decide model |
 | category imputation | n/a | accuracy ≥ 0.80* on masked labels |
@@ -347,3 +463,16 @@ Before tokenization, the prefixed UTF-8 input is capped at 64 KiB, moving back t
 a code-point boundary; then the 512-token cap includes prefix and special tokens.
 `truncate := false` rejects either truncation. One Info trace per affected chunk
 reports the number of truncated rows.
+
+
+Execution diagnostics are available through the internal
+`__anofox_text_catalogue_metrics()` table function and the `catalogue_metrics` trace
+line at query end. They report the last mapping execution on the connection:
+path, budget, block count/loads, request batches/decodes, peak reserved and block
+bytes, staged bytes, source fetch/initialization counts and observed temporary-file
+bytes. Tests assert `block_loads = block_count * request_batches`, one request decode
+per buffered row, and peaks within the execution budget. The eviction test uses
+20,001 catalogue descriptions, a 1 MB scoring budget, eight threads, a 64 MB
+DuckDB limit and a temporary directory, verifies real spill files, and compares
+positive finite scores and winners with a resident execution. ParallelMap stops
+claiming work after a failure and joins already-started callbacks before rethrowing.

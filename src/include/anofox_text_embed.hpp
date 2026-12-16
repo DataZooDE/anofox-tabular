@@ -51,7 +51,8 @@ class Embedder {
 public:
 	Embedder(const std::string &directory, const std::string &model, const std::string &format = "f32");
 	std::vector<std::optional<Vector>> Embed(const std::vector<std::optional<std::string>> &texts,
-	                                         Kind kind = Kind::Passage, bool bucketed = true, bool truncate = true);
+	                                         Kind kind = Kind::Passage, bool bucketed = true, bool truncate = true,
+	                                         bool coalesce = true);
 	const ModelSpec &Spec() const {
 		return spec_;
 	}

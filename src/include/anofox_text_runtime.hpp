@@ -94,6 +94,17 @@ struct TextModelResources {
     bool exact_batch_invariance = true;
 };
 
+// Pool policy is independent of host discovery; budget is already capped to
+// the SQL thread setting and available physical cores by ThreadBudget().
+inline int TextPoolIntraThreads(int budget, bool parallelRows) {
+    return !parallelRows && budget >= 8 ? 2 : 1;
+}
+inline int TextPoolSlots(int budget, bool parallelRows) {
+    const int available = budget / TextPoolIntraThreads(budget, parallelRows);
+    const int limit = parallelRows ? 8 : 4;
+    return available < limit ? available : limit;
+}
+
 // Owns mapped safetensors, parsed immutable graph and Fork-based executor pool.
 // Resource byte views are consumed during construction and need not outlive it.
 class TextGgmlModel {
@@ -107,10 +118,12 @@ public:
     // Queued jobs share an owned immutable copy of the output specification.
     std::vector<float> RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
                                size_t tokens, bool tokenTypes, const TextOutputSpec &output,
-                               const std::vector<int64_t> *segmentIds = nullptr);
+                               const std::vector<int64_t> *segmentIds = nullptr, bool coalesce = true);
     int ExecutionThreadCount() const;
     int PeakExecutionThreadCount() const;
     size_t CompileCount() const;
+    // Advisory release of clean mapped pages; pointers and values stay valid.
+    size_t ReleaseMappedPages() const;
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;

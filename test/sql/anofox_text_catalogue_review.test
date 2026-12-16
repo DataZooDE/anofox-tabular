@@ -1,0 +1,50 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_text_auto_download=false;
+
+statement ok
+SET anofox_tab_text_model_base_url='file:///__anofox_missing_catalogue_models__';
+
+statement ok
+CREATE TABLE review_requests(txt VARCHAR);
+
+statement ok
+INSERT INTO review_requests VALUES ('DN32');
+
+statement ok
+CREATE TABLE review_catalogue(id INTEGER, txt VARCHAR);
+
+statement ok
+INSERT INTO review_catalogue VALUES (1,'DN32');
+
+statement error
+SELECT * FROM text_map_to_catalogue('review_requests','txt','review_catalogue','id','txt');
+----
+text_download_model(
+
+statement error
+SELECT * FROM text_map_to_catalogue('review_requests','txt','review_catalogue','id','txt');
+----
+<!REGEX>:.*exception_type.*
+
+statement ok
+CREATE TABLE wrong_text(txt INTEGER);
+
+statement error
+SELECT * FROM text_map_to_catalogue('wrong_text','txt','review_catalogue','id','txt');
+----
+text_map_to_catalogue: text_column 'txt' must have type VARCHAR, got INTEGER
+
+statement error
+SELECT * FROM text_map_to_catalogue('review_requests','txt','wrong_text','txt','txt');
+----
+text_map_to_catalogue: catalogue_text_column 'txt' must have type VARCHAR, got INTEGER
+
+statement error
+SELECT * FROM text_map_to_catalogue('review_requests','txt','review_catalogue','id','txt',embed_model:='missing-model');
+----
+text_map_to_catalogue: embed_model: unknown model 'missing-model'

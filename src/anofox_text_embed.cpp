@@ -271,7 +271,7 @@ Embedder::Embedder(const std::string &directory, const std::string &model, const
 	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format + ".safetensors", resources);
 }
 std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::optional<std::string>> &texts, Kind kind,
-                                                   bool bucketed, bool truncate) {
+                                                   bool bucketed, bool truncate, bool coalesce) {
 	std::vector<std::optional<std::vector<int64_t>>> tokens;
 	size_t truncated_rows = 0;
 	for (const auto &text : texts) {
@@ -301,7 +301,8 @@ std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::option
 			for (size_t t = 0; t < b.columns; ++t)
 				lengths[r] += b.attention_mask[r * b.columns + t];
 		auto hidden =
-		    runtime_->RunBatch(b.input_ids, lengths, b.columns, true, {"hidden", {-1, -2, int64_t(spec_.dimension)}});
+		    runtime_->RunBatch(b.input_ids, lengths, b.columns, true, {"hidden", {-1, -2, int64_t(spec_.dimension)}},
+		                       nullptr, coalesce);
 		auto pooled = spec_.cls_pooling ? ClsPool(hidden, b, spec_.dimension) : MeanPool(hidden, b, spec_.dimension);
 		for (size_t r = 0; r < b.rows; ++r)
 			out[b.source_rows[r]] = Normalize(pooled[r]);

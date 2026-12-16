@@ -1,0 +1,622 @@
+{
+  "status": "PASS",
+  "optimization_evidence": {
+    "fp32_layout_profile": {
+      "before_total_ms": 351.7,
+      "before_contiguous_ms": 303.5,
+      "after_total_ms": 50.5,
+      "after_contiguous_ms": 1.4,
+      "scope": "Same short Granite input, per-operation profiling; profiled timings include instrumentation."
+    },
+    "dot_microbenchmark": {
+      "pairs": 2000000,
+      "dimensions": 768,
+      "before_seconds": 1.256,
+      "eight_lane_seconds": 0.236,
+      "scope": "Single-core standalone kernel; not end-to-end throughput."
+    }
+  },
+  "extension_sha256": "4a6df939e5ad62d72c7947216fe7be23450e634fbb60c7f57032f7f0414b760d",
+  "development_source": "round4/r4b/dev-confirm.json",
+  "development_sha256": "674b4b34523b1ab91e6580097b54fbb90b98ad044c54b4e9319ec8e641607809",
+  "cpu": "AMD Ryzen 9 3950X 16-Core Processor",
+  "created_utc": "2026-12-16T05:53:31.942877+00:00",
+  "model": "granite-embedding-278m-multilingual",
+  "catalogue_budget": "64MB",
+  "duckdb_memory_limit": "256MB",
+  "scope": "Task 11 remeasurement: only 10k and 100k descriptions, each with 10k unique development requests at eight threads. Fresh processes, real Granite inference, 64MB execution-wide catalogue budget and 256MB DuckDB memory_limit. Previous task 10 measurements are retained separately; versions are not mixed for speedups.",
+  "runs": [
+    {
+      "descriptions": 10000,
+      "requests": 10000,
+      "threads": 8,
+      "unique_catalogue_texts": 10000,
+      "unique_request_texts": 10000,
+      "wall_seconds": 418.4993624489871,
+      "peak_rss_bytes": 1024737280,
+      "phase_seconds": {
+        "model_load": 1.514621685,
+        "catalogue_embedding": 233.402795286,
+        "query_embedding": 180.624191912,
+        "scoring": 2.201218295,
+        "output": 0.334152983,
+        "embedding": 414.02698719800003
+      },
+      "cpu_seconds": 2799.771351,
+      "pairs_per_wall_second": 238948.99006492388,
+      "result_sha256": "4b7fdc50546007be9de17461fc5827dd3336d47b929c68067b7a3875fbfeb5dc",
+      "catalogue_embedding_calls": 10000,
+      "query_embedding_calls": 10000,
+      "executor_profile": {
+        "executor_workers": 8,
+        "native_threads_per_executor": [
+          1
+        ],
+        "compiles": 16,
+        "forwards": 20000,
+        "rows": 20000,
+        "max_active_threads": 8,
+        "mean_batch_size": 1.0,
+        "execute_worker_seconds": 3288.165284,
+        "queue_wait_worker_seconds": 4.02117
+      },
+      "catalogue_metrics": {
+        "path": "spill",
+        "budget_bytes": 64000000,
+        "block_count": 5,
+        "request_batches": 5,
+        "block_loads": 25,
+        "request_decodes": 10000,
+        "peak_block_bytes": 18299720,
+        "peak_reserved_bytes": 61102568,
+        "peak_staging_bytes": 28882504,
+        "source_fetches": 9066,
+        "source_chunk_inits": 1,
+        "temp_bytes_peak": 0
+      }
+    },
+    {
+      "descriptions": 100000,
+      "requests": 10000,
+      "threads": 8,
+      "unique_catalogue_texts": 100000,
+      "unique_request_texts": 10000,
+      "wall_seconds": 2054.630412662984,
+      "peak_rss_bytes": 1271496704,
+      "phase_seconds": {
+        "model_load": 1.519717012,
+        "catalogue_embedding": 1839.122509621,
+        "query_embedding": 189.227750592,
+        "scoring": 22.497807296,
+        "output": 0.778914252,
+        "embedding": 2028.3502602130002
+      },
+      "cpu_seconds": 15846.304426,
+      "pairs_per_wall_second": 486705.5378119859,
+      "result_sha256": "0ef853bd640c253d650964040507046f672b0bc63b0b7e402fc124b0af91ef36",
+      "catalogue_embedding_calls": 100000,
+      "query_embedding_calls": 10000,
+      "executor_profile": {
+        "executor_workers": 8,
+        "native_threads_per_executor": [
+          1
+        ],
+        "compiles": 16,
+        "forwards": 110000,
+        "rows": 110000,
+        "max_active_threads": 8,
+        "mean_batch_size": 1.0,
+        "execute_worker_seconds": 16121.86561,
+        "queue_wait_worker_seconds": 3.809328
+      },
+      "catalogue_metrics": {
+        "path": "spill",
+        "budget_bytes": 64000000,
+        "block_count": 49,
+        "request_batches": 5,
+        "block_loads": 245,
+        "request_decodes": 10000,
+        "peak_block_bytes": 18300072,
+        "peak_reserved_bytes": 61102920,
+        "peak_staging_bytes": 28882632,
+        "source_fetches": 15367,
+        "source_chunk_inits": 1,
+        "temp_bytes_peak": 135462912
+      }
+    }
+  ],
+  "historical_task10": {
+    "status": "PASS",
+    "optimization_evidence": {
+      "fp32_layout_profile": {
+        "before_total_ms": 351.7,
+        "before_contiguous_ms": 303.5,
+        "after_total_ms": 50.5,
+        "after_contiguous_ms": 1.4,
+        "scope": "Same short Granite input, per-operation profiling; profiled timings include instrumentation."
+      },
+      "dot_microbenchmark": {
+        "pairs": 2000000,
+        "dimensions": 768,
+        "before_seconds": 1.256,
+        "eight_lane_seconds": 0.236,
+        "scope": "Single-core standalone kernel; not end-to-end throughput."
+      }
+    },
+    "extension_sha256": "e4d59729ef6e63046b835e7c3a54e3d022f0a90601f6c805158334f21cf6dc9c",
+    "development_source": "round4/r4b/dev-confirm.json",
+    "development_sha256": "674b4b34523b1ab91e6580097b54fbb90b98ad044c54b4e9319ec8e641607809",
+    "cpu": "AMD Ryzen 9 3950X 16-Core Processor",
+    "created_utc": "2026-12-15T18:16:10.791742+00:00",
+    "model": "granite-embedding-278m-multilingual",
+    "catalogue_budget": "64MB",
+    "duckdb_memory_limit": "256MB",
+    "scope": "Development-only bilingual material catalogue and original/messy requests, varied by realistic length and surface finish. Mostly unique texts; no heldout data. Every run includes real Granite inference. Results must be bitwise identical across thread counts.",
+    "runs": [
+      {
+        "descriptions": 1000,
+        "requests": 10000,
+        "threads": 1,
+        "unique_catalogue_texts": 1000,
+        "unique_request_texts": 10000,
+        "wall_seconds": 1627.763305823959,
+        "peak_rss_bytes": 862298112,
+        "phase_seconds": {
+          "model_load": 1.917319269,
+          "catalogue_embedding": 133.345712207,
+          "query_embedding": 1489.981630568,
+          "scoring": 1.438131612,
+          "output": 0.434327012,
+          "embedding": 1623.3273427749998
+        },
+        "cpu_seconds": 1530.214813,
+        "pairs_per_wall_second": 6143.3993285271235,
+        "result_sha256": "fcbfd280a7faf88f82110ebf362dc797e15a8bbab56dd508c53f39d77fb0fa81",
+        "catalogue_embedding_calls": 1000,
+        "query_embedding_calls": 10000,
+        "executor_profile": {
+          "executor_workers": 1,
+          "native_threads_per_executor": [
+            1
+          ],
+          "compiles": 2,
+          "forwards": 11000,
+          "rows": 11000,
+          "max_active_threads": 1,
+          "mean_batch_size": 1.0,
+          "execute_worker_seconds": 1619.901035,
+          "queue_wait_worker_seconds": 0.533031
+        },
+        "execution_path": "resident",
+        "pairs_per_scoring_second": 6953466.5092947
+      },
+      {
+        "descriptions": 1000,
+        "requests": 10000,
+        "threads": 4,
+        "unique_catalogue_texts": 1000,
+        "unique_request_texts": 10000,
+        "wall_seconds": 464.06271989800734,
+        "peak_rss_bytes": 928165888,
+        "phase_seconds": {
+          "model_load": 15.564245897,
+          "catalogue_embedding": 40.615982211,
+          "query_embedding": 406.508386352,
+          "scoring": 0.613051741,
+          "output": 0.43255967,
+          "embedding": 447.124368563
+        },
+        "cpu_seconds": 1659.1840539999998,
+        "pairs_per_wall_second": 21548.81133782481,
+        "result_sha256": "fcbfd280a7faf88f82110ebf362dc797e15a8bbab56dd508c53f39d77fb0fa81",
+        "catalogue_embedding_calls": 1000,
+        "query_embedding_calls": 10000,
+        "executor_profile": {
+          "executor_workers": 4,
+          "native_threads_per_executor": [
+            1
+          ],
+          "compiles": 8,
+          "forwards": 11000,
+          "rows": 11000,
+          "max_active_threads": 4,
+          "mean_batch_size": 1.0,
+          "execute_worker_seconds": 1744.161562,
+          "queue_wait_worker_seconds": 0.744507
+        },
+        "execution_path": "resident",
+        "pairs_per_scoring_second": 16311836.882949166
+      },
+      {
+        "descriptions": 1000,
+        "requests": 10000,
+        "threads": 8,
+        "unique_catalogue_texts": 1000,
+        "unique_request_texts": 10000,
+        "wall_seconds": 349.10516453598393,
+        "peak_rss_bytes": 923926528,
+        "phase_seconds": {
+          "model_load": 9.394129288,
+          "catalogue_embedding": 23.515289233,
+          "query_embedding": 314.284326265,
+          "scoring": 0.50628099,
+          "output": 0.474346252,
+          "embedding": 337.799615498
+        },
+        "cpu_seconds": 2498.2535,
+        "pairs_per_wall_second": 28644.66360241787,
+        "result_sha256": "fcbfd280a7faf88f82110ebf362dc797e15a8bbab56dd508c53f39d77fb0fa81",
+        "catalogue_embedding_calls": 1000,
+        "query_embedding_calls": 10000,
+        "executor_profile": {
+          "executor_workers": 8,
+          "native_threads_per_executor": [
+            1
+          ],
+          "compiles": 16,
+          "forwards": 11000,
+          "rows": 11000,
+          "max_active_threads": 8,
+          "mean_batch_size": 1.0,
+          "execute_worker_seconds": 2559.08951,
+          "queue_wait_worker_seconds": 1.117689
+        },
+        "execution_path": "resident",
+        "pairs_per_scoring_second": 19751877.31224117
+      },
+      {
+        "descriptions": 10000,
+        "requests": 10000,
+        "threads": 1,
+        "unique_catalogue_texts": 10000,
+        "unique_request_texts": 10000,
+        "wall_seconds": 3756.512220144039,
+        "peak_rss_bytes": 891801600,
+        "phase_seconds": {
+          "model_load": 53.706696585,
+          "catalogue_embedding": 1973.693472931,
+          "query_embedding": 1712.209391508,
+          "scoring": 14.191144102,
+          "output": 0.926941337,
+          "embedding": 3685.902864439
+        },
+        "cpu_seconds": 3542.493018,
+        "pairs_per_wall_second": 26620.43782627855,
+        "result_sha256": "4b7fdc50546007be9de17461fc5827dd3336d47b929c68067b7a3875fbfeb5dc",
+        "catalogue_embedding_calls": 10000,
+        "query_embedding_calls": 10000,
+        "executor_profile": {
+          "executor_workers": 1,
+          "native_threads_per_executor": [
+            1
+          ],
+          "compiles": 2,
+          "forwards": 20000,
+          "rows": 20000,
+          "max_active_threads": 1,
+          "mean_batch_size": 1.0,
+          "execute_worker_seconds": 3678.126453,
+          "queue_wait_worker_seconds": 0.91998
+        },
+        "execution_path": "spill",
+        "pairs_per_scoring_second": 7046648.197019344
+      },
+      {
+        "descriptions": 10000,
+        "requests": 10000,
+        "threads": 4,
+        "unique_catalogue_texts": 10000,
+        "unique_request_texts": 10000,
+        "wall_seconds": 958.8440213180147,
+        "peak_rss_bytes": 959221760,
+        "phase_seconds": {
+          "model_load": 3.592020458,
+          "catalogue_embedding": 464.139750291,
+          "query_embedding": 485.038555552,
+          "scoring": 4.508796818,
+          "output": 0.751049286,
+          "embedding": 949.178305843
+        },
+        "cpu_seconds": 3715.8399849999996,
+        "pairs_per_wall_second": 104292.24960128685,
+        "result_sha256": "4b7fdc50546007be9de17461fc5827dd3336d47b929c68067b7a3875fbfeb5dc",
+        "catalogue_embedding_calls": 10000,
+        "query_embedding_calls": 10000,
+        "executor_profile": {
+          "executor_workers": 4,
+          "native_threads_per_executor": [
+            1
+          ],
+          "compiles": 8,
+          "forwards": 20000,
+          "rows": 20000,
+          "max_active_threads": 4,
+          "mean_batch_size": 1.0,
+          "execute_worker_seconds": 3727.140642,
+          "queue_wait_worker_seconds": 0.717152
+        },
+        "execution_path": "spill",
+        "pairs_per_scoring_second": 22178865.900716662
+      },
+      {
+        "descriptions": 10000,
+        "requests": 10000,
+        "threads": 8,
+        "unique_catalogue_texts": 10000,
+        "unique_request_texts": 10000,
+        "wall_seconds": 534.4802622239804,
+        "peak_rss_bytes": 1112428544,
+        "phase_seconds": {
+          "model_load": 1.823741695,
+          "catalogue_embedding": 283.810373658,
+          "query_embedding": 245.490289848,
+          "scoring": 2.165777774,
+          "output": 0.640337056,
+          "embedding": 529.300663506
+        },
+        "cpu_seconds": 4097.414659,
+        "pairs_per_wall_second": 187097.64806636356,
+        "result_sha256": "4b7fdc50546007be9de17461fc5827dd3336d47b929c68067b7a3875fbfeb5dc",
+        "catalogue_embedding_calls": 10000,
+        "query_embedding_calls": 10000,
+        "executor_profile": {
+          "executor_workers": 8,
+          "native_threads_per_executor": [
+            1
+          ],
+          "compiles": 16,
+          "forwards": 20000,
+          "rows": 20000,
+          "max_active_threads": 8,
+          "mean_batch_size": 1.0,
+          "execute_worker_seconds": 4084.16015,
+          "queue_wait_worker_seconds": 4.185372
+        },
+        "execution_path": "spill",
+        "pairs_per_scoring_second": 46172788.91698517
+      },
+      {
+        "descriptions": 100000,
+        "requests": 10000,
+        "threads": 8,
+        "unique_catalogue_texts": 100000,
+        "unique_request_texts": 10000,
+        "wall_seconds": 2123.3309130339767,
+        "peak_rss_bytes": 1304055808,
+        "phase_seconds": {
+          "model_load": 1.513739277,
+          "catalogue_embedding": 1897.968109352,
+          "query_embedding": 203.417645704,
+          "scoring": 17.755279939,
+          "output": 0.950406415,
+          "embedding": 2101.385755056
+        },
+        "cpu_seconds": 16371.689915,
+        "pairs_per_wall_second": 470958.1506403653,
+        "result_sha256": "0ef853bd640c253d650964040507046f672b0bc63b0b7e402fc124b0af91ef36",
+        "catalogue_embedding_calls": 100000,
+        "query_embedding_calls": 10000,
+        "executor_profile": {
+          "executor_workers": 8,
+          "native_threads_per_executor": [
+            1
+          ],
+          "compiles": 16,
+          "forwards": 110000,
+          "rows": 110000,
+          "max_active_threads": 8,
+          "mean_batch_size": 1.0,
+          "execute_worker_seconds": 16435.765928,
+          "queue_wait_worker_seconds": 5.16708
+        },
+        "execution_path": "spill",
+        "pairs_per_scoring_second": 56321274.76646934
+      }
+    ],
+    "requested_measured_cases": [
+      [
+        1000,
+        1
+      ],
+      [
+        1000,
+        4
+      ],
+      [
+        1000,
+        8
+      ],
+      [
+        10000,
+        1
+      ],
+      [
+        10000,
+        4
+      ],
+      [
+        10000,
+        8
+      ],
+      [
+        100000,
+        8
+      ]
+    ],
+    "reused_completed_cases": [
+      [
+        1000,
+        1
+      ]
+    ],
+    "estimates": [
+      {
+        "kind": "estimate",
+        "descriptions": 100000,
+        "requests": 10000,
+        "threads": 1,
+        "based_on_descriptions": 10000,
+        "phase_seconds": {
+          "model_load": 53.706696585,
+          "catalogue_embedding": 19736.93472931,
+          "query_embedding": 1712.209391508,
+          "scoring": 141.91144102,
+          "output": 0.926941337,
+          "embedding": 21449.144120818
+        },
+        "wall_seconds": 21647.47377344104,
+        "method": "Catalogue seconds per forward and scoring seconds per pair from the measured 10k-description case; query inference, load, output and residual wall time held constant. Spill I/O and RSS are not predicted."
+      },
+      {
+        "kind": "estimate",
+        "descriptions": 100000,
+        "requests": 10000,
+        "threads": 4,
+        "based_on_descriptions": 10000,
+        "phase_seconds": {
+          "model_load": 3.592020458,
+          "catalogue_embedding": 4641.39750291,
+          "query_embedding": 485.038555552,
+          "scoring": 45.087968180000004,
+          "output": 0.751049286,
+          "embedding": 5126.436058462
+        },
+        "wall_seconds": 5176.680945299015,
+        "method": "Catalogue seconds per forward and scoring seconds per pair from the measured 10k-description case; query inference, load, output and residual wall time held constant. Spill I/O and RSS are not predicted."
+      }
+    ],
+    "cpu_affinity": "CPUs 0-7, eight distinct physical cores; shared development host, not an isolated benchmark machine.",
+    "analysis": [
+      "Seven cases were measured. The completed 1k-description, one-thread case was reused after verifying the extension SHA256. The owner reduced the matrix to avoid repeating hours of inference: 1k and 10k descriptions at 1/4/8 threads, and 100k at eight threads. Only development inputs were read. Every generated catalogue and request text is unique in its table.",
+      "CPUs 0-7, eight distinct physical cores; shared development host, not an isolated benchmark machine.",
+      "The earlier roughly 0.8 seconds per short text came mainly from copying/transposing immutable fp32 linear weights on every forward. Seventy-two layouts (324 MiB) are now prepared once at model load and shared across executors. Model loading was already excluded from the old embedding timer. A repeated-text diagnostic made five catalogue forwards for 601 descriptions and three request forwards, so it did not embed every repeated row.",
+      "Parallel dispatch fixes the previous serial catalogue submission and the single-input-worker limitation. Fp32 models now use up to eight one-thread executors instead of four two-thread executors. Mapper forwards keep a fixed singleton shape; ordinary embedding callers retain coalescing. GGML was built without OpenMP. Each measured case made exactly one forward per unique catalogue/request text.",
+      "The eight-lane scoring kernel is retained. It uses rounded float products and fixed-order double accumulation with contraction disabled. Default and 1 MB development parity both preserve 1,920/1,920 first hits, maximum score error 3.2475252842445457e-7; best/runner-up keys and score bits agree between budgets. Property tests cover partitions, shuffled order and threads.",
+      "At 1,000 descriptions, embedding speedups are 3.63x / 4.81x at four/eight threads; scoring speedups are 2.35x / 2.84x. Eight-thread aggregate executor queue wait is 1.12s across 11,000 forwards. Aggregate execution time is 1.58x the one-thread value: remaining sublinear inference scaling occurs within execution, not in admission queues. Shared CPU/cache/memory resources and host contention can affect it; these measurements do not isolate their individual contributions.",
+      "At 10,000 descriptions, embedding speedups are 3.88x / 6.96x at four/eight threads; scoring speedups are 3.15x / 6.55x. Eight-thread aggregate executor queue wait is 4.19s across 20,000 forwards. Aggregate execution time is 1.11x the one-thread value: remaining sublinear inference scaling occurs within execution, not in admission queues. Shared CPU/cache/memory resources and host contention can affect it; these measurements do not isolate their individual contributions.",
+      "The measured 100k-description case uses the spill path. Peak process RSS is 1243.6 MiB with a 64 MB catalogue budget and 256 MB DuckDB memory_limit. The catalogue setting bounds blocks and workspaces, not total RSS. Model weights, prepared layouts and inference allocations sit outside DuckDB memory_limit; DuckDB-managed collection/sort buffers count against it.",
+      "To reproduce the reduced matrix with tools/benchmark_text_catalogue_scale.py, run --sizes 1000 10000 --threads 1 4 8 --requests 10000, then --sizes 100000 --threads 8 --requests 10000, using separate --output files. The published run reused its already completed 1k/one-thread case instead of rerunning it.",
+      "Estimated 100k wall times are 6.01 hours at one thread and 1.44 hours at four threads. The eight-thread 35.39-minute value is measured. Ratios between these estimates and that measurement are not presented as measured speedups."
+    ],
+    "phase_speedups_vs_one_thread": [
+      {
+        "descriptions": 1000,
+        "threads": 1,
+        "model_load": 1.0,
+        "embedding": 1.0,
+        "scoring": 1.0,
+        "output": 1.0,
+        "wall": 1.0
+      },
+      {
+        "descriptions": 1000,
+        "threads": 4,
+        "model_load": 0.12318741824617166,
+        "embedding": 3.6305946553353023,
+        "scoring": 2.345856827115674,
+        "output": 1.0040857761889823,
+        "wall": 3.507636437983452
+      },
+      {
+        "descriptions": 1000,
+        "threads": 8,
+        "model_load": 0.20409760289856466,
+        "embedding": 4.8055926303581336,
+        "scoring": 2.8405799159079623,
+        "output": 0.9156328529396707,
+        "wall": 4.662673231968694
+      },
+      {
+        "descriptions": 10000,
+        "threads": 1,
+        "model_load": 1.0,
+        "embedding": 1.0,
+        "scoring": 1.0,
+        "output": 1.0,
+        "wall": 1.0
+      },
+      {
+        "descriptions": 10000,
+        "threads": 4,
+        "model_load": 14.951667790584729,
+        "embedding": 3.8832565406827486,
+        "scoring": 3.147434820160042,
+        "output": 1.2341950845020844,
+        "wall": 3.9177511009354635
+      },
+      {
+        "descriptions": 10000,
+        "threads": 8,
+        "model_load": 29.448631202676978,
+        "embedding": 6.96372235776957,
+        "scoring": 6.55244701112165,
+        "output": 1.4475834692284308,
+        "wall": 7.028346013215035
+      }
+    ]
+  },
+  "comparison_with_previous": [
+    {
+      "descriptions": 10000,
+      "previous_wall_seconds": 534.4802622239804,
+      "current_wall_seconds": 418.4993624489871,
+      "wall_speedup": 1.2771351886805582,
+      "previous_scoring_seconds": 2.165777774,
+      "current_scoring_seconds": 2.201218295,
+      "scoring_speedup": 0.9838995882050854,
+      "previous_peak_rss_bytes": 1112428544,
+      "current_peak_rss_bytes": 1024737280,
+      "rss_change_bytes": -87691264,
+      "ordered_results_identical": true
+    },
+    {
+      "descriptions": 100000,
+      "previous_wall_seconds": 2123.3309130339767,
+      "current_wall_seconds": 2054.630412662984,
+      "wall_speedup": 1.0334369139810167,
+      "previous_scoring_seconds": 17.755279939,
+      "current_scoring_seconds": 22.497807296,
+      "scoring_speedup": 0.7892004632005538,
+      "previous_peak_rss_bytes": 1304055808,
+      "current_peak_rss_bytes": 1271496704,
+      "rss_change_bytes": -32559104,
+      "ordered_results_identical": true
+    }
+  ],
+  "execution_validation": {
+    "eviction_test": {
+      "requests": 4097,
+      "descriptions": 20001,
+      "threads": 8,
+      "duckdb_memory_limit_bytes": 64000000,
+      "path": "spill",
+      "budget_bytes": 1000000,
+      "block_count": 527,
+      "request_batches": 59,
+      "block_loads": 31093,
+      "request_decodes": 4097,
+      "peak_block_bytes": 254311,
+      "peak_reserved_bytes": 919610,
+      "peak_staging_bytes": 360200,
+      "source_fetches": 1,
+      "source_chunk_inits": 1,
+      "temp_bytes_peak": 13598720
+    },
+    "parity": {
+      "default_exact_hits": 1920,
+      "small_budget_exact_hits": 1920,
+      "small_budget": "1MB",
+      "max_score_error": 3.2475252842445457e-07,
+      "score_bits_equal": true
+    },
+    "mapped_weight_pages_released_after_layout_bytes": 339443712
+  },
+  "analysis": [
+    "Spill finalization decodes requests once in budget-sized batches and loads each block once per batch, shared read-only by workers. One execution-wide reservation covers blocks, text staging, query caches, tokens, partial results and worker scratch, independent of concurrent locals. Source chunks are cached for output.",
+    "The first task 11 attempt improved wall time but increased RSS and slightly slowed scoring. Cache-sized scoring subranges and 16-query overlap groups now sit inside budget-sized I/O blocks without extra block loads. AVX builds avoid cross-lane extraction while retaining the same eight accumulator lanes and reduction order. Fully copied immutable fp32 weight layouts release 339,443,712 bytes of redundant original mapped pages on this POSIX host; the file mapping stays valid and values are unchanged. Drained embedding batches also advise away original mapped pages, preventing sparse vocabulary fault-around pages from accumulating for the entire execution; later accesses refault the same file values.",
+    "RSS includes model allocations outside DuckDB memory_limit and the engine-managed buffers separately governed by that limit. The catalogue setting bounds catalogue allocations/workspaces, not total process RSS. Each decoded request has a 64-byte TopTwo; resident scoring adds one 64-byte partial per worker. These are batch-bounded, not proportional to the whole request table.",
+    "Historical task 10 thread scaling and estimates below use the previous binary exclusively. No new 1/4-thread, 1k-description or 1M-description run was performed. Shared-host phase measurements, especially short scoring/output intervals, are not latency guarantees.",
+    "At 100k descriptions the scoring phase regressed from 17.7553 to 22.4978 seconds (26.7% slower). Total wall time improved by 3.2%, driven by embedding time, and peak RSS fell by 31.1 MiB. The improved load/decode complexity and bounded execution reservation should not be presented as a measured scoring speedup. A contiguous-row scheduling diagnostic did not improve scoring and was reverted."
+  ],
+  "performance_status": "Overall wall time and peak RSS improved in both requested cases; the scoring-only goal is not met at 100k descriptions."
+}

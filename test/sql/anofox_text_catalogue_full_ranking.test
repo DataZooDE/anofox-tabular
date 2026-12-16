@@ -1,0 +1,47 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET threads=4;
+
+statement ok
+SET anofox_tab_text_auto_download=false;
+
+# Development-only counterexample: five distinct keys with high dense similarity,
+# but an incorrect power specification. The right key has an equivalent translated
+# description and unit-normalized specifications. No catalogue shortlist is valid.
+statement ok
+CREATE TEMP TABLE ranking_requests(txt VARCHAR);
+
+statement ok
+INSERT INTO ranking_requests VALUES ('Induction motor 2.5 kW 400 V');
+
+statement ok
+CREATE TEMP TABLE ranking_catalogue AS SELECT i AS id, 'Induction motor 2.6 kW 400 V' AS txt FROM range(1,6) t(i) UNION ALL SELECT 6,'Drehstrommotor 2500 W 0.4 kV';
+
+# Establish the regression precondition instead of assuming the embedder's ordering.
+query I
+SELECT dense_position FROM (SELECT id, row_number() OVER (ORDER BY array_cosine_similarity(text_embed(c.txt,kind:='passage'),text_embed(q.txt,kind:='query')) DESC,id) dense_position FROM ranking_catalogue c,ranking_requests q) WHERE id=6;
+----
+6
+
+# Query has {power:2500, voltage:400}; distractors share only voltage (Tversky 1/2.25).
+# Check the expected all-catalogue final-score winner independently of the mapper.
+query I
+SELECT c.id FROM ranking_catalogue c,ranking_requests q ORDER BY array_cosine_similarity(text_embed(c.txt,kind:='passage'),text_embed(q.txt,kind:='query')) + CASE WHEN c.id=6 THEN 0.75 ELSE 0.75/2.25 END DESC,c.id LIMIT 1;
+----
+6
+
+query II
+SELECT match_id,match_runner_up_id FROM text_map_to_catalogue('ranking_requests','txt','ranking_catalogue','id','txt');
+----
+6	1
+
+query II
+SELECT match_id,match_runner_up_id FROM text_map_to_catalogue('ranking_requests','txt','ranking_catalogue','id','txt',numbers:=false);
+----
+1	2

@@ -224,6 +224,18 @@ A few things that often trip people up:
   `use_decide := false`. Its named options support TEMP tables and uncommitted rows;
   hosted models require explicit `allow_remote := true`.
 
+[`text_map_to_catalogue`](docs/api/12-text.md#text_map_to_catalogue) maps messy EN/DE material
+text to distinct catalogue keys with embedding cosine plus normalized-number Tversky
+(weight 0.75, catalogue-only penalty 0.25) across every eligible key, without a cosine
+shortlist. It keeps every input
+row and reports a runner-up. For the evaluated bilingual layout, supply one joined
+English ` | ` German canonical description per key; separate language rows use a
+per-description maximum and are not equivalent. It uses no reranker;
+`min_score := NULL` means no rejection because no calibrated threshold exists. Number
+rules cover decimal commas, units and nominal sizes with documented limits.
+Exact block scoring uses `anofox_tab_text_catalogue_memory` (25% of DuckDB's memory limit by default, or a size such as `'2GB'`) and spills larger workloads; see [measured runtimes](bench/text/catalogue-scale.md). With eight threads, 10k unique requests against 10k/100k development descriptions took 7.0/34.2 minutes including inference; the budget is not a total RSS cap. Disabling numbers also removes numeric token-node charges from text staging.
+[Expected quality](bench/text/granite-heldout5.md): about 9 in 10 messy EN↔DE first hits, 95–99% same-language; aliases without shared words are weak (AUC ≈0.69), so review low-margin rows.
+
 ## Network and Privacy
 
 [`text_embed(text, kind := 'passage')`](docs/api/12-text.md#text_embed) returns local,
@@ -319,7 +331,7 @@ Install it in any Claude Code session:
 | `anofox-tabular-data-quality` | The 18 checks, `_events` outputs, `run_checks` suites with a result history, the integration contract |
 | `anofox-tabular-anomaly` | Isolation Forest, DBSCAN and OutlierTree: output modes, `id_column`, explanations, gating a pipeline |
 | `anofox-tabular-pii` | PII detection and masking, table scans and audits, NER and its settings |
-| `anofox-tabular-text` | Local text-model status, verified downloads and shared settings |
+| `anofox-tabular-text` | Embeddings, catalogue mapping, verified downloads and shared settings |
 | `anofox-tabular-master-data` | Email, phone, VAT, postal address and money validation and standardisation |
 | `anofox-tabular-diff` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` and migration sign-off |
 | `anofox-tabular-profiling` | `profile_table`, `profile_semantic_types`, `profile_summary`, `profile_correlations` |
@@ -369,7 +381,7 @@ Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md) and
 [updating DuckDB](docs/dev/updating-duckdb.md).
 The [Granite export and validation workflow](tools/export_text/granite/README.md) covers the
-default IBM Granite embedder, pinned artifacts and validation evidence. Granite has no acceptance floors yet. The single
+default IBM Granite embedder, pinned artifacts and validation evidence. The [Granite heldout5 floors passed](bench/text/granite-heldout5.md). The single
 [GTE heldout3 gate](bench/text/gte-heldout3.md) failed EN→DE recall@1; GTE is no longer registered and its record is retained. The
 [E5 workflow](tools/export_text/e5/README.md) retains the small model's frozen evidence.
 Both use shared length-bucketed inference through `text_embed`.

@@ -4,3 +4,5 @@ plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md	SET anofox_tab_text_a
 
 docs/api/12-text.md	WITH catalogue(id, description) AS (	text
 plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md	WITH candidates(id, text) AS (VALUES (1, 'steel screw'), (2, 'brass connector'))	text
+
+docs/api/12-text.md	CREATE TEMP TABLE map_requests(request_id INTEGER, description VARCHAR);	text
