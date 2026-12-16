@@ -203,3 +203,12 @@ seeing results. Report pass/fail for every floor and whether HF also fails.
 This commit freezes the rules, weights, vetoes and floors above. The precise
 normalization and attribute synonym resources are frozen with the implementation,
 by their hash, before heldout6 is run. No further weight search and no text-kind cap.
+
+Review addendum (owner decisions, 2026-12-16, before heldout6; rules and weights unchanged):
+- Auto mode, disagreeing text kinds: when neither side carries structured evidence and one side
+  is `free_text`, the other side's kind is used. Two different specific text kinds (for example
+  company against person) are compared as `free_text` with the evidence `unresolved_text`.
+  `ambiguous` is reserved for conflicting structured evidence.
+- KIND values compare as text after trimming and NFC, whatever the native column type:
+  `10` equals `'10'`, but `'010'` differs from `'10'`.
+
