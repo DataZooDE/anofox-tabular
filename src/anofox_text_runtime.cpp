@@ -3,6 +3,7 @@
 // License: licenses/anofox-decide-MIT.txt.
 // Packed tensor validation follows tools/export_ner/lower_check/main.cpp, format v2.
 #include "anofox_text_runtime.hpp"
+#include "anofox_text_weight_layout.hpp"
 #include "anofox_ner_profile.hpp"
 #include "anofox_trace.hpp"
 #include "anofox_ggml_adapter/ggml_lower.hpp"
@@ -515,6 +516,7 @@ struct TextGgmlModel::Impl {
     size_t dataOffset = 0;
     size_t maxTokens;
     ::anofox::onnxread::Graph graph;
+    TextWeightLayouts weightLayouts;
     using Executor = ::anofox::ggml_adapter::GgmlExecutor;
     struct Job {
         std::vector<int64_t> ids, segments;
@@ -524,6 +526,7 @@ struct TextGgmlModel::Impl {
         // it and its caller returns. Keep metadata alive with the job itself.
         const std::shared_ptr<const TextOutputSpec> output;
         bool tokenTypes;
+        bool coalesce = true;
         std::promise<std::vector<float>> promise;
         std::chrono::steady_clock::time_point submitted = std::chrono::steady_clock::now();
         explicit Job(const std::shared_ptr<const TextOutputSpec> &spec) : output(spec) {}
@@ -532,6 +535,7 @@ struct TextGgmlModel::Impl {
     std::mutex queueMutex;
     std::condition_variable queueChanged;
     int budget = 0, intraThreads = 1;
+    bool parallelRows = false;
     std::atomic<int> executionThreads {0}, activeThreads {0}, peakThreads {0};
     bool stopping = false;
     std::unique_ptr<Executor> weightsOwner;
@@ -555,8 +559,10 @@ struct TextGgmlModel::Impl {
 
     void InitializePool(int requested) {
         budget = requested;
-        intraThreads = budget >= 8 ? 2 : 1;
-        const int slots = (std::min)(4, budget / intraThreads);
+        // Short fp32 embedding rows scale better across independent executors:
+        // two native threads per tiny forward add barriers and halve admission.
+        intraThreads = !parallelRows && budget >= 8 ? 2 : 1;
+        const int slots = (std::min)(parallelRows ? 8 : 4, budget / intraThreads);
         stopping = false;
         peakThreads = 0;
         executionThreads = slots * intraThreads;
@@ -590,11 +596,11 @@ struct TextGgmlModel::Impl {
                 const auto limit = BatchLimit(first->tokens);
                 // A short bounded dwell lets independent callers fill a partial
                 // batch; full batches and one-executor queries run immediately.
-                if (!stopping && executors.size() > 1 && first->lengths.size() < limit) {
+                if (!stopping && first->coalesce && executors.size() > 1 && first->lengths.size() < limit) {
                     queueChanged.wait_until(lock, first->submitted + std::chrono::microseconds(500), [&] {
                         size_t available = 0;
                         for (const auto &job : queue) {
-                            if (job->tokens == first->tokens && *job->output == *first->output && job->tokenTypes == first->tokenTypes)
+                            if (job->coalesce && job->tokens == first->tokens && *job->output == *first->output && job->tokenTypes == first->tokenTypes)
                                 available += job->lengths.size();
                         }
                         return stopping || available >= limit;
@@ -605,7 +611,8 @@ struct TextGgmlModel::Impl {
                 }
                 for (auto it = queue.begin(); it != queue.end();) {
                     const auto &job = *it;
-                    if (job->tokens == first->tokens && *job->output == *first->output &&
+                    if ((job == first || (first->coalesce && job->coalesce)) &&
+                        job->tokens == first->tokens && *job->output == *first->output &&
                         job->tokenTypes == first->tokenTypes && rows + job->lengths.size() <= limit) {
                         rows += job->lengths.size();
                         const auto selected = it++;
@@ -728,18 +735,35 @@ struct TextGgmlModel::Impl {
             if (ranges[i].first < ranges[i - 1].second) throw std::runtime_error("Overlapping text model weight ranges");
         }
         ::anofox::ggml_adapter::GgmlExecutorConfig config;
+        if (!resources.quantize_f32_weights) {
+            weightLayouts = PrepareTextWeightLayouts(graph, [this](const auto &name, const auto &dims) -> const float * {
+                auto weight = Lookup(name, dims);
+                return weight.weight_type == ::anofox::ggml_adapter::WeightType::F32 ? weight.data : nullptr;
+            });
+            size_t bytes = 0;
+            for (const auto &layout : weightLayouts) bytes += layout.second.size() * sizeof(float);
+            AnofoxTrace(AnofoxLogLevel::Info, "text: prepared fp32 layouts=" + std::to_string(weightLayouts.size()) +
+                        " bytes=" + std::to_string(bytes) + " (shared across executors)");
+        }
         config.threads = 1; // weight owner never executes; siblings own bounded native pools
         config.batch_invariant = resources.exact_batch_invariance;
         config.cache_entries = 8; // six token buckets plus bounded partial-batch shapes; one arena per executor
         config.weight_type = resources.quantize_f32_weights ? ::anofox::ggml_adapter::WeightType::Q8_0
                                                        : ::anofox::ggml_adapter::WeightType::F32;
         config.gather_weight_type = ::anofox::ggml_adapter::WeightType::F32;
-        config.weights = [this](const std::string &name, const std::vector<int64_t> &dims) { return Lookup(name, dims); };
+        config.weights = [this](const std::string &name, const std::vector<int64_t> &dims) {
+            auto prepared = weightLayouts.find(name);
+            if (prepared == weightLayouts.end()) return Lookup(name, dims);
+            ::anofox::ggml_adapter::ExternalWeight weight;
+            weight.data = prepared->second.data(); weight.count = prepared->second.size();
+            return weight;
+        };
         weightsOwner = std::make_unique<Executor>(graph, config);
         weightsOwner->PreloadWeights();
         AnofoxTrace(AnofoxLogLevel::Info, "text: ggml loaded " + model + " with " + std::to_string(config.threads) +
                     " weight-owner thread, shared packed q8_0/q6_K weights (" +
                     std::to_string(weightsOwner->ResidentWeightBytes()) + " bytes)");
+        parallelRows = !resources.quantize_f32_weights;
         InitializePool(TextInterruptScope::ThreadBudget());
     }
 
@@ -820,7 +844,7 @@ size_t TextGgmlModel::CompileCount() const {
 
 std::vector<float> TextGgmlModel::RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
                                         size_t tokens, bool tokenTypes, const TextOutputSpec &output,
-                                        const std::vector<int64_t> *segmentIds) {
+                                        const std::vector<int64_t> *segmentIds, bool coalesce) {
     using namespace ::anofox::ggml_adapter;
     TextInterruptScope::Check();
     const size_t batch = lengths.size();
@@ -849,6 +873,7 @@ std::vector<float> TextGgmlModel::RunBatch(const std::vector<int64_t> &ids, cons
         if (segmentIds) job->segments.assign(segmentIds->begin() + row * tokens, segmentIds->begin() + end * tokens);
         job->tokens = tokens;
         job->tokenTypes = tokenTypes;
+        job->coalesce = coalesce;
         results.push_back(job->promise.get_future());
         submitted.push_back(std::move(job));
     }

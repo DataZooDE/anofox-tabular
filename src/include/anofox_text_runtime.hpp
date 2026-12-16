@@ -107,7 +107,7 @@ public:
     // Queued jobs share an owned immutable copy of the output specification.
     std::vector<float> RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
                                size_t tokens, bool tokenTypes, const TextOutputSpec &output,
-                               const std::vector<int64_t> *segmentIds = nullptr);
+                               const std::vector<int64_t> *segmentIds = nullptr, bool coalesce = true);
     int ExecutionThreadCount() const;
     int PeakExecutionThreadCount() const;
     size_t CompileCount() const;
