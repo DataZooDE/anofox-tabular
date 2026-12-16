@@ -1,0 +1,27 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query IT
+SELECT vat_is_valid('DE123456789'), (text_match_score('DE123456789','DE123456789',kind := 'vat')).status
+----
+false	invalid
+
+query T
+SELECT (text_match_score('DE123456789','DE123456789')).status
+----
+invalid
+
+query T
+SELECT (text_match_score('DE136695976','DE123456789')).status
+----
+invalid
+
+statement ok
+CREATE TABLE review_vat AS SELECT 1 id,'DE123456789' a,'DE123456789' b,'x' c,'x' d
+
+query TI
+SELECT record_status,record_invalid_columns FROM text_match_records('review_vat','id',['a','c'],['b','d'], kinds := MAP {'a':'vat','c':'identifier'})
+----
+invalid	1

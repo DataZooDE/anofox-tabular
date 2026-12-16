@@ -112,19 +112,19 @@ SELECT count(*) FROM text_match_records('mixed_sample','id',['a','c'],['b','d'])
 2
 
 query TTTI rowsort
-SELECT column_name,kind,"method",sampled_count FROM text_match_types('inferred_pairs',['a','code'],['b','other'])
+SELECT column_name,kind,type_method,sampled_count FROM text_match_types('inferred_pairs',['a','code'],['b','other'])
 ----
 a	email	validator	26
-code	identifier	validator	25
+code	number	validator	25
 
 query TTTI rowsort
-SELECT column_name,kind,"method",sampled_count FROM text_match_types('native_pairs',['qty','dt'],['qty_text','dt_text'])
+SELECT column_name,kind,type_method,sampled_count FROM text_match_types('native_pairs',['qty','dt'],['qty_text','dt_text'])
 ----
 dt	date	native	0
 qty	number	native	0
 
 query TTI rowsort
-SELECT column_name,"method",kind IS NULL FROM text_match_types('mixed_sample',['a','c'],['b','d'])
+SELECT column_name,type_method,kind IS NULL FROM text_match_types('mixed_sample',['a','c'],['b','d'])
 ----
 a	none	1
 c	validator	0
@@ -133,7 +133,7 @@ statement ok
 CREATE TABLE hinted_pairs AS SELECT 1 id,'1' quantity,'1.0' right_qty,'007' identifier,'007' right_code,'FERT' mtart,'HALB' other_kind
 
 query TTT rowsort
-SELECT column_name,kind,method FROM text_match_types('hinted_pairs',['quantity','identifier','mtart'],['right_qty','right_code','other_kind'])
+SELECT column_name,kind,type_method FROM text_match_types('hinted_pairs',['quantity','identifier','mtart'],['right_qty','right_code','other_kind'])
 ----
 identifier	identifier	validator
 mtart	kind	header

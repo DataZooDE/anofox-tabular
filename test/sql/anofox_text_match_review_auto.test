@@ -1,0 +1,38 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+query TTI rowsort
+SELECT r.kind,r.status,abs(r.score-explicit_score)<1e-12
+FROM (SELECT text_match_score(a,b) r,(text_match_score(a,b,kind := 'company_name')).score explicit_score
+FROM (VALUES ('Acme GmbH','Acme'),('Acme','Acme GmbH')) t(a,b))
+----
+company_name	ok	1
+company_name	ok	1
+
+query TTI
+SELECT r.kind,r.status,abs(r.score-e.score)<1e-12 FROM
+(SELECT text_match_score('Anna Müller','Müller, Anna') r,
+        text_match_score('Anna Müller','Müller, Anna',kind := 'person_name') e)
+----
+person_name	ok	1
+
+query TTII
+SELECT r.kind,r.status,list_contains(r.evidence,'unresolved_text'),
+       list_contains(r.evidence,'conflicting_structured_evidence')
+FROM (SELECT text_match_score('Acme GmbH','Anna Müller') r)
+----
+free_text	ok	1	0
+
+query T
+SELECT (text_match_score('valid@example.com','invalid@')).status
+----
+invalid
+
+query T
+SELECT (text_match_score('valid@example.com','2024-01-01')).status
+----
+ambiguous

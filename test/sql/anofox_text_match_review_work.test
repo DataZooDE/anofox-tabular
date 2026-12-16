@@ -1,0 +1,27 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+# Too much classic-metric work abstains even with embedding truncation enabled.
+query T
+SELECT (text_match_score(repeat('bolt ',500),repeat('nut ',500),kind := 'material_text')).status
+----
+too_long
+
+# Preserve occurrence-weighted symmetric ME exactly after deduplicating calls.
+query I
+SELECT (text_match_score('bolt bolt nut','bolt nut nut',kind := 'material_text')).components['token_jaro_winkler'] = 1.0
+----
+1
+
+query I
+SELECT (text_match_score('bolt bolt valve','bolts nut nut',kind := 'material_text')).components['token_jaro_winkler'] =
+((2*greatest(jaro_winkler_similarity('bolt','bolts'),jaro_winkler_similarity('bolt','nut'))+
+greatest(jaro_winkler_similarity('valve','bolts'),jaro_winkler_similarity('valve','nut')))/3+
+(greatest(jaro_winkler_similarity('bolt','bolts'),jaro_winkler_similarity('valve','bolts'))+
+2*greatest(jaro_winkler_similarity('bolt','nut'),jaro_winkler_similarity('valve','nut')))/3)/2
+----
+1

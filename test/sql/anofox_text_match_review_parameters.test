@@ -1,0 +1,16 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query I
+SELECT count(*) FROM duckdb_functions()
+WHERE function_name IN ('text_match_score','anofox_tab_text_match_score','__anofox_text_match_detect')
+AND len(list_filter(parameters, lambda p: regexp_matches(p,'^col[0-9]+$')))>0
+----
+0
+
+query T
+SELECT parameters::VARCHAR FROM duckdb_functions() WHERE function_name='__anofox_text_match_detect'
+----
+[value, region, header]

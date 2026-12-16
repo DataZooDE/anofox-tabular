@@ -1,0 +1,12 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE review_metadata AS SELECT 'a' a,'b' b
+
+query T
+SELECT type_method FROM text_match_types('review_metadata',['a'],['b'],kinds := MAP {'a':'identifier'})
+----
+override

@@ -1,0 +1,23 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+# Byte length exceeds 512, but the code-point count is exactly the allowed limit.
+query T
+SELECT (text_match_score(repeat('Я',512),repeat('Я',512),kind := 'person_name')).status
+----
+ok
+
+query T
+SELECT (text_match_score(repeat('Я',513),repeat('Я',513),kind := 'person_name')).status
+----
+too_long
+
+# Four-byte characters obey the same boundary.
+query T
+SELECT (text_match_score(repeat('😀',300),repeat('😀',300),kind := 'company_name')).status
+----
+ok

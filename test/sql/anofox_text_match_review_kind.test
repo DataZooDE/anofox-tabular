@@ -1,0 +1,42 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE review_kind AS
+SELECT * FROM (VALUES
+ (1,10,'20','a','a','b','b'),
+ (2,10,'10','a','a','b','b'),
+ (3,NULL,'20','a','a','b','b'),
+ (4,10,'20','a','a',NULL,'b'),
+ (5,10,'010','a','a','b','b')
+) t(id,mtart,other_kind,a,b,c,d)
+
+query IRT rowsort
+SELECT record_pair_id,record_score,record_status
+FROM text_match_records('review_kind','id',['a','c','mtart'],['b','d','other_kind'],
+ kinds := MAP {'a':'identifier','c':'identifier'})
+----
+1	0.0	ok
+2	1.0	ok
+3	1.0	ok
+4	NULL	insufficient
+5	0.0	ok
+
+statement ok
+CREATE TABLE scalar_kinds AS SELECT 1 id, true flag, 'true' flag_text,
+ DATE '2024-01-01' dt, '2024-01-01' dt_text, 'a' a, 'b' b
+
+query RT
+SELECT record_score,record_status
+FROM text_match_records('scalar_kinds','id',['a','b','flag','dt'],['a','b','flag_text','dt_text'],
+ kinds := MAP {'a':'identifier','b':'identifier','flag':'kind','dt':'kind'})
+----
+1.0	ok
+
+statement error
+SELECT * FROM text_match_records('scalar_kinds','id',['a','flag'],['a','flag_text'],
+ kinds := MAP {'a':'identifier','flag':'number'})
+----
+unsupported mapped type

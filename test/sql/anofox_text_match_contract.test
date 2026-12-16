@@ -13,7 +13,7 @@ ok	1
 query T
 SELECT (text_match_score('valid@example.com','invalid@',kind := 'auto')).status
 ----
-ambiguous
+invalid
 
 query I
 SELECT (text_match_score(NULL,'x',kind := 'identifier')).score IS NULL
@@ -33,7 +33,7 @@ email	1
 query T
 SELECT (text_match_score('invalid@','invalid@')).status
 ----
-ambiguous
+invalid
 
 query I
 SELECT text_match_score(NULL,'x',kind := 'email') IS NULL
@@ -76,7 +76,7 @@ SELECT (text_match_score('+1 202 555 0123','+12025550123',kind := 'phone')).scor
 1
 
 query I
-SELECT (text_match_score('DE123456789','DE 123456789',kind := 'vat')).score::INTEGER
+SELECT (text_match_score('DE136695976','DE 136695976',kind := 'vat')).score::INTEGER
 ----
 1
 
@@ -96,10 +96,10 @@ SELECT text_match_score('a','b',region := 'ZZ',kind := 'identifier')
 ----
 region
 
-statement error
-SELECT text_match_score(repeat('x',65537),'x',kind := 'identifier')
+query T
+SELECT (text_match_score(repeat('x',65537),'x',kind := 'identifier')).status
 ----
-64 KiB
+too_long
 
 statement error
 SELECT text_match_score(123,123,kind := 'identifier')
@@ -154,7 +154,7 @@ date	1
 query T
 SELECT (text_match_score('2024-02-30','2024-02-30')).status
 ----
-ambiguous
+invalid
 
 query TI
 SELECT (text_match_score('EUR 1.00','EUR 1')).kind, (text_match_score('EUR 1.00','EUR 1')).score::INTEGER
@@ -172,7 +172,7 @@ SELECT (text_match_score('DE89370400440532013000','DE89 3704 0044 0532 0130 00')
 iban	1
 
 query TI
-SELECT (text_match_score('DE123456789','DE 123456789')).kind, (text_match_score('DE123456789','DE 123456789')).score::INTEGER
+SELECT (text_match_score('DE136695976','DE 136695976')).kind, (text_match_score('DE136695976','DE 136695976')).score::INTEGER
 ----
 vat	1
 
@@ -184,7 +184,7 @@ ambiguous
 query T
 SELECT (text_match_score('EUR nonsense','EUR nonsense')).status
 ----
-ambiguous
+invalid
 
 # Region-scoped national/international normalization across a vector of 15 phones.
 query I
