@@ -61,17 +61,24 @@ def literal(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def run_sql(shell: Path, extension: Path, sql: str, threads: int, catalogue_memory: str | None = None) -> list[dict]:
+def run_sql(shell: Path, extension: Path, sql: str, threads: int, catalogue_memory: str | None = None, model_mirror: Path | None = None) -> list[dict]:
     env = dict(os.environ, DATAZOO_DISABLE_TELEMETRY="1", OMP_NUM_THREADS=str(threads))
+    env.pop("AI_AGENT", None)  # v1.5.6 has no -no-agent; prevent 2.0 agent mode through its environment.
     setup = (
         f"LOAD {literal(str(extension))};\nSET threads={threads};\n"
         "SET anofox_tab_trace_level='warn';\n"
-        "SET anofox_tab_text_auto_download=false;\nSET enable_external_access=false;\n"
+        "SET anofox_tab_text_auto_download=false;\n"
     )
+    if model_mirror is not None:
+        # Explicit local-only provisioning allows a genuinely empty HOME. No
+        # installed extensions or startup files are inherited from the real HOME.
+        setup += f"SET anofox_tab_text_model_base_url={literal(model_mirror.resolve().as_uri() + '/')};\n"
+        setup += f"CREATE TEMP TABLE provision AS SELECT * FROM text_download_model({literal(GRANITE)});\n"
+    setup += "SET enable_external_access=false;\n"
     if catalogue_memory is not None:
         setup += f"SET anofox_tab_text_catalogue_memory={literal(catalogue_memory)};\n"
     result = subprocess.run(
-        [str(shell), "-unsigned", "-no-agent", "-batch", "-bail", "-json"],
+        [str(shell), "-unsigned", "-batch", "-bail", "-json"],
         input=setup + sql, text=True, capture_output=True, env=env, check=False,
     )
     if result.returncode:
@@ -96,6 +103,7 @@ def main() -> int:
     parser.add_argument("--spike", type=Path, required=True)
     parser.add_argument("--build", type=Path, default=Path("build/release"))
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--provision-from", type=Path, help="Local verified model mirror for an empty HOME (file:// only)")
     parser.add_argument("--catalogue-memory", help="Force the exact mapper budget, e.g. 1MB")
     parser.add_argument("--threads", type=int, choices=range(1, 9), default=4)
     args = parser.parse_args()
@@ -107,7 +115,7 @@ def main() -> int:
     # Fail before reading development inputs or doing inference if Granite has not landed.
     metadata = run_sql(shell, extension,
         "SELECT current_setting('anofox_tab_text_embed_model') AS model, version() AS duckdb_version;",
-        args.threads)
+        args.threads, model_mirror=args.provision_from)
     need(len(metadata) == 1 and metadata[0]["model"] == GRANITE,
          "Granite 278M must be the built extension's default. Do not run this gate before feat/text-embed lands.")
 

@@ -1,4 +1,6 @@
 #include "anofox_text_catalogue.hpp"
+#include "anofox_text_catalogue_test.hpp"
+#include "anofox_text_catalogue_workspace.hpp"
 #include "anofox_text_catalogue_score.hpp"
 #include "anofox_text_catalogue_blocks.hpp"
 #include "anofox_text_catalogue_parallel.hpp"
@@ -100,7 +102,8 @@ unique_ptr<TableRef> Replace(ClientContext &context, TableFunctionBindInput &inp
 			model = value;
 	}
 	try {
-		text_embed::GetModelSpec(model.GetValue<string>());
+		if (!TestEmbedder(context, model.GetValue<string>()))
+			text_embed::GetModelSpec(model.GetValue<string>());
 	} catch (const std::exception &e) {
 		throw BinderException("%s: embed_model: %s", NAME, InnerMessage(e));
 	}
@@ -226,12 +229,30 @@ void ScoreResident(const Catalogue &cat, ClientContext &context,
 		for (size_t r = 0; r < tile.size(); ++r)
 			results[r].Merge(tops[r]);
 }
+OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunctionInput &data, DataChunk &output);
+OperatorResultType DrainRequests(ExecutionContext &execution, TableFunctionInput &data, DataChunk &output) {
+	auto &local = data.local_state->Cast<CatalogueLocal>();
+	// Drain while the source batch is still current. Emitting buffered
+	// rows only during operator finalization aliases terminal batch
+	// indexes across locals in DuckDB v1.5.6's ordered insert sink.
+	if (FinishScan(execution, data, output) == OperatorFinalizeResultType::HAVE_MORE_OUTPUT)
+		return OperatorResultType::HAVE_MORE_OUTPUT;
+	local.requests.reset();
+	local.request_chunk.Destroy();
+	local.output_scan = ColumnDataScanState {};
+	local.request_row = 0;
+	local.scan_started = local.draining = false;
+	duckdb_compat::SetChildCardinality(output, 0);
+	return OperatorResultType::NEED_MORE_INPUT;
+}
 OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, DataChunk &input, DataChunk &output) {
 	auto &bind = data.bind_data->Cast<CatalogueBind>();
 	auto &state = data.global_state->Cast<CatalogueState>();
 	auto &local = data.local_state->Cast<CatalogueLocal>();
 	TextInterruptScope scope(&execution.client);
 	try {
+		if (local.draining)
+			return DrainRequests(execution, data, output);
 		ReferenceRequests(input, output, bind.input_columns);
 		bool any = false;
 		for (idx_t r = 0; r < input.size(); ++r)
@@ -246,75 +267,83 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 			if (!cat) {
 				cat = BuildCatalogue(execution.client, bind, input.GetValue(bind.input_columns, 0));
 				std::atomic_store(&state.catalogue, cat);
+				if (cat->test_embedder)
+					cat->test_embedder->published = true;
 			}
 		}
-		if (!cat || !cat->embedder)
+		if (!cat || (!cat->embedder && !cat->test_embedder))
 			return OperatorResultType::NEED_MORE_INPUT;
-		auto reservation = LockInterruptibly(cat->workspace_mutex);
-		ObserveMemory(*cat);
-		if (cat->spill && !local.requests) {
-			vector<LogicalType> types;
-			for (idx_t c = 0; c < bind.input_columns; ++c)
-				types.push_back(input.data[c].GetType());
-			types.push_back(LogicalTypeId::BLOB);
-			types.push_back(LogicalType::LIST(LogicalTypeId::VARCHAR));
-			local.requests = std::make_unique<ColumnDataCollection>(execution.client, types);
-		}
-		for (size_t begin = 0; begin < input.size();) {
-			const auto end = TextTileEnd(*cat, input, bind.text_column, begin), count = end - begin;
-			std::vector<std::string> texts;
-			texts.reserve(count);
-			for (size_t row = begin; row < end; ++row)
-				if (!NullText(input, bind.text_column, row))
-					texts.emplace_back(BoundedText(input, bind.text_column, row));
-			auto started = std::chrono::steady_clock::now();
-			auto embeddings = EmbedTexts(*cat, execution.client, texts, text_embed::Kind::Query, cat->query_cache,
-			                             cat->query_cache_bytes, cat->budget / 32, local.embedding_calls);
-			local.embedding_seconds += Elapsed(started);
-			Phase("query_embedding", started);
-			std::vector<std::optional<text_embed::Vector>> tile(count);
-			std::vector<text_numbers::TokenSet> tokens(count);
-			size_t index = 0;
-			for (size_t r = 0; r < count; ++r)
-				if (!NullText(input, bind.text_column, begin + r)) {
-					tile[r] = std::move(embeddings[index]);
-					if (bind.numbers)
-						tokens[r] = text_numbers::Tokens(texts[index]);
-					++index;
-				}
-			if (cat->spill) {
-				// Reference the original payload, including large strings, instead of
-				// making an unbudgeted owning staging copy before collection append.
-				DataChunk buffered;
-				buffered.Initialize(execution.client, local.requests->Types(), count);
+		{
+			catalogue::WorkspaceGuard reservation(cat->workspace_mutex, cat->metrics->workspace);
+			ObserveMemory(*cat);
+			if (cat->spill && !local.requests) {
+				vector<LogicalType> types;
 				for (idx_t c = 0; c < bind.input_columns; ++c)
-					buffered.data[c].Slice(input.data[c], begin, end);
-				buffered.SetCardinality(count);
-				for (size_t r = 0; r < count; ++r) {
-					buffered.SetValue(bind.input_columns, r,
-					                  tile[r] ? EmbeddingValue(*tile[r]) : Value(LogicalTypeId::BLOB));
-					buffered.SetValue(bind.input_columns + 1, r, TokenValue(tokens[r]));
-				}
-				local.requests->Append(buffered);
-				ObserveSpill(execution.client, *cat);
-			} else {
-				std::vector<catalogue::TopTwo> results(count);
-				started = std::chrono::steady_clock::now();
-				ScoreResident(*cat, execution.client, tile, tokens, results);
-				local.scoring_seconds += Elapsed(started);
-				Phase("scoring", started);
-				started = std::chrono::steady_clock::now();
-				for (size_t r = 0; r < count; ++r)
-					WriteResult(*cat, local, bind, results[r], output, begin + r);
-				local.output_seconds += Elapsed(started);
-				Phase("output", started);
+					types.push_back(input.data[c].GetType());
+				types.push_back(LogicalTypeId::BLOB);
+				types.push_back(LogicalType::LIST(LogicalTypeId::VARCHAR));
+				local.requests = std::make_unique<ColumnDataCollection>(execution.client, types);
 			}
-			begin = end;
+			for (size_t begin = 0; begin < input.size();) {
+				const auto end = TextTileEnd(*cat, input, bind.text_column, begin, bind.numbers), count = end - begin;
+				std::vector<std::string> texts;
+				texts.reserve(count);
+				for (size_t row = begin; row < end; ++row)
+					if (!NullText(input, bind.text_column, row))
+						texts.emplace_back(BoundedText(input, bind.text_column, row));
+				auto started = std::chrono::steady_clock::now();
+				auto embeddings = EmbedTexts(*cat, execution.client, texts, text_embed::Kind::Query, cat->query_cache,
+				                             cat->query_cache_bytes, cat->budget / 32, local.embedding_calls);
+				local.embedding_seconds += Elapsed(started);
+				Phase("query_embedding", started);
+				std::vector<std::optional<text_embed::Vector>> tile(count);
+				std::vector<text_numbers::TokenSet> tokens(count);
+				size_t index = 0;
+				for (size_t r = 0; r < count; ++r)
+					if (!NullText(input, bind.text_column, begin + r)) {
+						tile[r] = std::move(embeddings[index]);
+						if (bind.numbers)
+							tokens[r] = text_numbers::Tokens(texts[index]);
+						++index;
+					}
+				if (cat->spill) {
+					// Reference the original payload, including large strings, instead of
+					// making an unbudgeted owning staging copy before collection append.
+					DataChunk buffered;
+					buffered.Initialize(execution.client, local.requests->Types(), count);
+					for (idx_t c = 0; c < bind.input_columns; ++c)
+						buffered.data[c].Slice(input.data[c], begin, end);
+					buffered.SetCardinality(count);
+					for (size_t r = 0; r < count; ++r) {
+						buffered.SetValue(bind.input_columns, r,
+						                  tile[r] ? EmbeddingValue(*tile[r]) : Value(LogicalTypeId::BLOB));
+						buffered.SetValue(bind.input_columns + 1, r, TokenValue(tokens[r]));
+					}
+					local.requests->Append(buffered);
+					ObserveSpill(execution.client, *cat);
+				} else {
+					std::vector<catalogue::TopTwo> results(count);
+					started = std::chrono::steady_clock::now();
+					ScoreResident(*cat, execution.client, tile, tokens, results);
+					local.scoring_seconds += Elapsed(started);
+					Phase("scoring", started);
+					started = std::chrono::steady_clock::now();
+					for (size_t r = 0; r < count; ++r)
+						WriteResult(*cat, local, bind, results[r], output, begin + r);
+					local.output_seconds += Elapsed(started);
+					Phase("output", started);
+				}
+				begin = end;
+			}
+			if (!cat->spill) {
+				duckdb_compat::SetChildCardinality(output, output.size());
+				return OperatorResultType::NEED_MORE_INPUT;
+			}
+			local.draining = true;
 		}
-		if (cat->spill)
-			output.SetCardinality(0);
-		duckdb_compat::SetChildCardinality(output, output.size());
-		return OperatorResultType::NEED_MORE_INPUT;
+		// Produce the first batch immediately: no empty HAVE_MORE_OUTPUT while
+		// an upstream caching operator is flushing its final input chunk.
+		return DrainRequests(execution, data, output);
 	} catch (const duckdb::Exception &) {
 		throw;
 	} catch (const std::exception &error) {
@@ -340,11 +369,12 @@ OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunction
 	TextInterruptScope scope(&execution.client);
 	try {
 		if (!local.requests) {
+			duckdb_compat::SetChildCardinality(output, 0);
 			ReportTiming(local);
 			return OperatorFinalizeResultType::FINISHED;
 		}
 		auto cat = std::atomic_load(&state.catalogue);
-		auto reservation = LockInterruptibly(cat->workspace_mutex);
+		catalogue::WorkspaceGuard reservation(cat->workspace_mutex, cat->metrics->workspace);
 		ObserveMemory(*cat);
 		if (!local.scan_started) {
 			local.requests->InitializeScan(local.output_scan);
@@ -353,7 +383,9 @@ OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunction
 		}
 		if (local.request_row == local.request_chunk.size()) {
 			if (!local.requests->Scan(local.output_scan, local.request_chunk)) {
-				ReportTiming(local);
+				duckdb_compat::SetChildCardinality(output, 0);
+				if (!local.draining)
+					ReportTiming(local);
 				return OperatorFinalizeResultType::FINISHED;
 			}
 			local.request_row = 0;
@@ -438,7 +470,9 @@ unique_ptr<FunctionData> BindMetrics(ClientContext &, TableFunctionBindInput &, 
 	         "peak_staging_bytes",
 	         "source_fetches",
 	         "source_chunk_inits",
-	         "temp_bytes_peak"};
+	         "temp_bytes_peak",
+	         "active_holders",
+	         "peak_holders"};
 	types.push_back(LogicalTypeId::VARCHAR);
 	for (size_t i = 1; i < names.size(); ++i)
 		types.push_back(LogicalTypeId::UBIGINT);
@@ -462,9 +496,19 @@ void ScanMetrics(ClientContext &context, TableFunctionInput &input, DataChunk &o
 		return;
 	output.SetCardinality(1);
 	output.SetValue(0, 0, Value(m->spill ? "spill" : "resident"));
-	const size_t values[] = {m->budget_bytes,    m->block_count,        m->request_batches,     m->block_loads,
-	                         m->request_decodes, m->peak_block_bytes,   m->peak_reserved_bytes, m->peak_staging_bytes,
-	                         m->source_fetches,  m->source_chunk_inits, m->temp_bytes_peak};
+	const size_t values[] = {m->budget_bytes,
+	                         m->block_count,
+	                         m->request_batches,
+	                         m->block_loads,
+	                         m->request_decodes,
+	                         m->peak_block_bytes,
+	                         m->peak_reserved_bytes,
+	                         m->peak_staging_bytes,
+	                         m->source_fetches,
+	                         m->source_chunk_inits,
+	                         m->temp_bytes_peak,
+	                         m->workspace.active_holders.load(),
+	                         m->workspace.peak_holders.load()};
 	for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i)
 		output.SetValue(i + 1, 0, Value::UBIGINT(values[i]));
 }
@@ -491,6 +535,9 @@ void RegisterTextCatalogueFunctions(ExtensionLoader &loader) {
 	scan.in_out_function = Scan;
 	scan.init_local = InitLocal;
 	scan.in_out_function_final = FinishScan;
+	// Do not promise public row order across parallel locals. Buffered rows
+	// are drained before advancing each source batch (including on v1.5.6).
+	scan.order_preservation_type = OrderPreservationType::NO_ORDER;
 	loader.RegisterFunction(scan);
 	TableFunction function("anofox_tab_text_map_to_catalogue", vector<LogicalType>(5, LogicalTypeId::VARCHAR), nullptr);
 	function.bind_replace = Replace;

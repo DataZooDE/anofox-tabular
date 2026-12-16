@@ -9,6 +9,7 @@ struct CatalogueStore {
 	std::mutex mutex;
 };
 struct CatalogueMetrics {
+	catalogue::WorkspaceUsage workspace;
 	size_t budget_bytes = 0, block_count = 0, request_batches = 0, block_loads = 0, request_decodes = 0;
 	size_t peak_block_bytes = 0, peak_reserved_bytes = 0, peak_staging_bytes = 0;
 	size_t source_fetches = 0, source_chunk_inits = 0, temp_bytes_peak = 0;
@@ -24,18 +25,19 @@ struct CatalogueRegistry : ClientContextState {
 		std::lock_guard<std::mutex> guard(mutex);
 		if (metrics_pending && metrics) {
 			const auto &m = *metrics;
-			AnofoxTrace(AnofoxLogLevel::Info, "catalogue_metrics path=" + std::string(m.spill ? "spill" : "resident") +
-			                                      " budget_bytes=" + std::to_string(m.budget_bytes) +
-			                                      " block_count=" + std::to_string(m.block_count) +
-			                                      " request_batches=" + std::to_string(m.request_batches) +
-			                                      " block_loads=" + std::to_string(m.block_loads) +
-			                                      " request_decodes=" + std::to_string(m.request_decodes) +
-			                                      " peak_block_bytes=" + std::to_string(m.peak_block_bytes) +
-			                                      " peak_reserved_bytes=" + std::to_string(m.peak_reserved_bytes) +
-			                                      " peak_staging_bytes=" + std::to_string(m.peak_staging_bytes) +
-			                                      " source_fetches=" + std::to_string(m.source_fetches) +
-			                                      " source_chunk_inits=" + std::to_string(m.source_chunk_inits) +
-			                                      " temp_bytes_peak=" + std::to_string(m.temp_bytes_peak));
+			AnofoxTrace(AnofoxLogLevel::Info,
+			            "catalogue_metrics path=" + std::string(m.spill ? "spill" : "resident") + " budget_bytes=" +
+			                std::to_string(m.budget_bytes) + " block_count=" + std::to_string(m.block_count) +
+			                " request_batches=" + std::to_string(m.request_batches) + " block_loads=" +
+			                std::to_string(m.block_loads) + " request_decodes=" + std::to_string(m.request_decodes) +
+			                " peak_block_bytes=" + std::to_string(m.peak_block_bytes) +
+			                " peak_reserved_bytes=" + std::to_string(m.peak_reserved_bytes) +
+			                " peak_staging_bytes=" + std::to_string(m.peak_staging_bytes) +
+			                " source_fetches=" + std::to_string(m.source_fetches) +
+			                " source_chunk_inits=" + std::to_string(m.source_chunk_inits) +
+			                " temp_bytes_peak=" + std::to_string(m.temp_bytes_peak) +
+			                " active_holders=" + std::to_string(m.workspace.active_holders.load()) +
+			                " peak_holders=" + std::to_string(m.workspace.peak_holders.load()));
 		}
 		metrics_pending = false;
 		stores.clear();
@@ -105,6 +107,11 @@ void SetCatalogueBudget(ClientContext &context, SetScope, Value &value) {
 		throw InvalidInputException("anofox_tab_text_catalogue_memory must not be NULL");
 	CatalogueBudget(context, value.GetValue<string>());
 }
+auto TestEmbedder(ClientContext &context, const std::string &model) {
+	return model == CatalogueTestEmbedder::MODEL
+	           ? context.registered_state->Get<CatalogueTestEmbedder>(CatalogueTestEmbedder::STATE)
+			   : nullptr;
+}
 struct Catalogue {
 	size_t budget = 0, dimension = 0, block_rows = 0, workspace_budget = 0, block_budget = 0, workers = 1;
 	size_t resident_bytes = 0;
@@ -118,6 +125,7 @@ struct Catalogue {
 	std::shared_ptr<CatalogueStore> source;
 	std::vector<uint64_t> source_offsets;
 	std::shared_ptr<text_embed::Embedder> embedder;
+	shared_ptr<CatalogueTestEmbedder> test_embedder;
 	std::shared_ptr<ColumnDataCollection> vectors;
 	std::vector<std::shared_ptr<const catalogue::Block>> blocks;
 };
@@ -133,7 +141,7 @@ struct CatalogueLocal : LocalTableFunctionState {
 	ColumnDataScanState output_scan;
 	DataChunk request_chunk, source_chunk;
 	size_t request_row = 0, source_index = NumericLimits<size_t>::Maximum();
-	bool scan_started = false;
+	bool scan_started = false, draining = false;
 	double embedding_seconds = 0, scoring_seconds = 0, output_seconds = 0;
 	size_t embedding_calls = 0;
 	bool reported = false;
@@ -178,7 +186,10 @@ bool NullText(DataChunk &chunk, idx_t column, idx_t row) {
 	chunk.data[column].ToUnifiedFormat(chunk.size(), format);
 	return !format.validity.RowIsValid(format.sel->get_index(row));
 }
-size_t TextWorkspace(std::string_view text, size_t dimension, size_t workers) {
+size_t TextWorkspace(std::string_view text, size_t dimension, size_t workers, bool numbers) {
+	const auto base = 1024 + 3 * dimension * sizeof(float) + workers * sizeof(catalogue::TopTwo) + 4 * text.size();
+	if (!numbers)
+		return base;
 	// Bound numeric set/range nodes before normalization, including repeated mentions.
 	// Each supported match contains a digit run; tuple/standard matches use fewer nodes.
 	size_t runs = 0, longest = 0, current = 0;
@@ -190,8 +201,7 @@ size_t TextWorkspace(std::string_view text, size_t dimension, size_t workers) {
 		} else
 			current = 0;
 	}
-	return 1024 + 3 * dimension * sizeof(float) + workers * sizeof(catalogue::TopTwo) + 4 * text.size() + 1024 * runs +
-	       8 * longest;
+	return base + 1024 * runs + 8 * longest;
 }
 size_t TileAllowance(const Catalogue &cat) {
 	const auto scratch =
@@ -201,11 +211,11 @@ size_t TileAllowance(const Catalogue &cat) {
 		BudgetError();
 	return cat.workspace_budget - overhead;
 }
-size_t TextTileEnd(const Catalogue &cat, DataChunk &input, idx_t column, size_t begin) {
+size_t TextTileEnd(const Catalogue &cat, DataChunk &input, idx_t column, size_t begin, bool numbers) {
 	size_t used = 0, end = begin;
 	const auto allowance = TileAllowance(cat);
 	for (; end < input.size(); ++end) {
-		const auto bytes = TextWorkspace(BoundedText(input, column, end), cat.dimension, cat.workers);
+		const auto bytes = TextWorkspace(BoundedText(input, column, end), cat.dimension, cat.workers, numbers);
 		if (bytes > allowance - used)
 			break;
 		used += bytes;
@@ -345,13 +355,15 @@ std::vector<text_embed::Vector> EmbedTexts(const Catalogue &cat, ClientContext &
 	    [&](size_t i) {
 		    TextInterruptScope scope(&context);
 		    // Keep a fixed one-row shape even when the shared runtime has other callers.
+		    if (cat.test_embedder)
+			    return cat.test_embedder->embed(texts[unique[i]]);
 		    return *cat.embedder->Embed({texts[unique[i]]}, kind, true, true, false)[0];
 	    },
 	    cat.work_pool.get());
 	// Sparse vocabulary gathers otherwise retain fault-around pages across the
 	// entire execution. All owned forwards are drained; mappings remain valid
 	// even for another reader sharing this model. Unsupported platforms do nothing.
-	if (!unique.empty())
+	if (!unique.empty() && cat.embedder)
 		cat.embedder->Runtime().ReleaseMappedPages();
 	calls += unique.size();
 	for (size_t i = 0; i < texts.size(); ++i)
@@ -371,7 +383,9 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 	Value setting, threads;
 	duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_catalogue_memory", setting);
 	cat->budget = CatalogueBudget(context, setting.GetValue<string>());
-	cat->dimension = text_embed::GetModelSpec(bind.model).dimension;
+	cat->test_embedder = TestEmbedder(context, bind.model);
+	cat->dimension =
+	    cat->test_embedder ? CatalogueTestEmbedder::DIMENSION : text_embed::GetModelSpec(bind.model).dimension;
 	duckdb_compat::TryGetContextSetting(context, "threads", threads);
 	cat->workers = std::min<int64_t>(8, std::max<int64_t>(1, threads.GetValue<int64_t>()));
 	cat->workspace_budget = cat->budget / 2;
@@ -384,8 +398,13 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 	{
 		std::lock_guard<std::mutex> guard(registry->mutex);
 		registry->metrics = cat->metrics;
-		if (!handle.IsNull())
-			cat->source = registry->stores.at(handle.GetValue<uint64_t>());
+		if (!handle.IsNull()) {
+			const auto id = handle.GetValue<uint64_t>();
+			auto found = registry->stores.find(id);
+			if (found == registry->stores.end())
+				throw InternalException("text_map_to_catalogue: missing catalogue handle %llu", id);
+			cat->source = found->second;
+		}
 	}
 	if (!cat->source || !cat->source->rows.Count())
 		return cat;
@@ -397,7 +416,8 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 	cat->resident_bytes = cat->source_offsets.capacity() * sizeof(uint64_t);
 	ObserveMemory(*cat);
 	auto load_start = std::chrono::steady_clock::now();
-	cat->embedder = text_embed::LoadEmbedder(context, bind.model);
+	if (!cat->test_embedder)
+		cat->embedder = text_embed::LoadEmbedder(context, bind.model);
 	cat->work_pool = std::make_shared<catalogue::WorkPool>(cat->workers);
 	Phase("model_load", load_start);
 	vector<LogicalType> types = {LogicalTypeId::BLOB, LogicalTypeId::INTEGER, LogicalTypeId::UBIGINT,
@@ -410,7 +430,7 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 	for (auto &chunk : cat->source->rows.Chunks()) {
 		cat->source_offsets.push_back(written);
 		for (size_t begin = 0; begin < chunk.size();) {
-			auto end = TextTileEnd(*cat, chunk, 1, begin);
+			auto end = TextTileEnd(*cat, chunk, 1, begin, bind.numbers);
 			std::vector<std::string> texts;
 			texts.reserve(end - begin);
 			for (size_t row = begin; row < end; ++row)
@@ -437,7 +457,7 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 			// Construction also uses the one reserved block area; retained blocks use
 			// at most the other quarter. No per-worker or per-local block allocations.
 			for (size_t pos = 0; pos < output.size() && !cat->spill;) {
-				auto count = FittingBlockRows(output, pos, std::min(cat->block_rows, output.size() - pos),
+				auto count = FittingBlockRows(output, pos, std::min<size_t>(cat->block_rows, output.size() - pos),
 				                              cat->dimension, cat->block_budget);
 				auto block = LoadBlock(output, pos, count, cat->dimension, cat->block_budget);
 				pos += count;
