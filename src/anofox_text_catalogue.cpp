@@ -1,5 +1,16 @@
 #include "anofox_text_catalogue.hpp"
 #include "anofox_text_catalogue_score.hpp"
+#include "anofox_text_catalogue_blocks.hpp"
+#include "anofox_text_catalogue_parallel.hpp"
+#include "duckdb/common/types/column/column_data_collection.hpp"
+#include "duckdb/common/types/column/column_data_scan_states.hpp"
+#include "duckdb/main/client_context_state.hpp"
+#include "duckdb/storage/buffer_manager.hpp"
+#include "anofox_duckdb_vectors.hpp"
+#include <atomic>
+#include <cstring>
+#include <chrono>
+#include <map>
 #include "anofox_text_embed_load.hpp"
 #include "anofox_text_numbers.hpp"
 #include "anofox_function_alias.hpp"
@@ -24,20 +35,7 @@ struct CatalogueBind : TableFunctionData {
 	Value min_score;
 	std::string model;
 };
-struct Candidate {
-	Value id;
-	std::string text;
-	text_numbers::TokenSet numbers;
-	text_embed::Vector embedding;
-};
-struct CatalogueState : GlobalTableFunctionState {
-	// One state per execution (not per bind or prepared statement). Input remains streaming.
-	std::mutex mutex;
-	bool initialized = false;
-	std::vector<Candidate> candidates;
-	std::vector<std::pair<size_t, size_t>> groups;
-	std::shared_ptr<text_embed::Embedder> embedder;
-};
+#include "anofox_text_catalogue_storage.inc"
 
 std::string Literal(const std::string &s) {
 	return "'" + EscapeSqlStringLiteral(s) + "'";
@@ -71,8 +69,8 @@ unique_ptr<TableRef> Replace(ClientContext &context, TableFunctionBindInput &inp
 	auto description_index = resolve(cat_columns, catalogue, description);
 	auto require_text = [&](const ResolvedColumn &column, const char *argument) {
 		if (column.type.id() != LogicalTypeId::VARCHAR)
-			throw BinderException("%s: %s '%s' must have type VARCHAR, got %s", NAME, argument,
-			                      column.name, column.type.ToString());
+			throw BinderException("%s: %s '%s' must have type VARCHAR, got %s", NAME, argument, column.name,
+			                      column.type.ToString());
 	};
 	require_text(source_columns[text_index], "text_column");
 	require_text(cat_columns[description_index], "catalogue_text_column");
@@ -118,45 +116,48 @@ unique_ptr<TableRef> Replace(ClientContext &context, TableFunctionBindInput &inp
 	const auto text_sql = QuoteSqlIdentifier(cat_columns[description_index].name);
 	// A VARCHAR cast alone preserves collation in DuckDB. Override it explicitly
 	// before DISTINCT, and retain that byte ordering in the aggregate as in Value.
-	const auto key_expression = cat_columns[id_index].type.id() == LogicalTypeId::VARCHAR
-	                                ? id_sql + " COLLATE \"binary\"" : id_sql;
-	auto cat_sql = "SELECT list(struct_pack(id := catalogue_key, text := catalogue_text) "
-	               "ORDER BY catalogue_key, catalogue_text) AS items FROM (SELECT DISTINCT " +
-	               key_expression + " AS catalogue_key, " + text_sql +
-	               " COLLATE \"binary\" AS catalogue_text FROM " + BuildQueryTableRef(catalogue) +
-	               " WHERE " + text_sql + " IS NOT NULL AND " + id_sql + " IS NOT NULL)";
+	const auto key_expression =
+	    cat_columns[id_index].type.id() == LogicalTypeId::VARCHAR ? id_sql + " COLLATE \"binary\"" : id_sql;
+	auto distinct_sql = "SELECT DISTINCT " + key_expression + " AS catalogue_key, " + text_sql +
+	                    " COLLATE \"binary\" AS catalogue_text FROM " + BuildQueryTableRef(catalogue) + " WHERE " +
+	                    text_sql + " IS NOT NULL AND " + id_sql + " IS NOT NULL";
+	// The max aggregate is a pipeline barrier: collection is complete before
+	// any request can dereference its tiny execution-local handle. Ranking makes
+	// the dictionary IDs and description ties independent of collector scheduling.
+	auto cat_sql = "SELECT max(handle) AS handle, first(key_template) AS key_template FROM "
+	               "__anofox_text_catalogue_collect((SELECT catalogue_key, catalogue_text, "
+	               "(dense_rank() OVER (ORDER BY catalogue_key)-1)::INTEGER AS key_id, "
+	               "row_number() OVER (ORDER BY catalogue_key, catalogue_text)::UBIGINT AS description_order "
+	               "FROM (" +
+	               distinct_sql + ")))";
 	// v1.5 evaluates table-function constants before overload resolution: the
 	// index otherwise becomes INTEGER, which cannot implicitly cast to UBIGINT.
-	auto sql = "SELECT * FROM " + std::string(INTERNAL) + "((SELECT " + projection + ", c.items FROM " +
-	           BuildQueryTableRef(source) + " s CROSS JOIN (" + cat_sql + ") c), " + std::to_string(text_index) + "::UBIGINT, " +
-	           (numbers ? "true" : "false") + ", " + (minimum.IsNull() ? "NULL::DOUBLE" : minimum.ToSQLString()) +
-	           ", " + Literal(model.GetValue<string>()) + ")";
+	auto sql = "SELECT * FROM " + std::string(INTERNAL) + "((SELECT " + projection +
+	           ", c.handle, c.key_template FROM " + BuildQueryTableRef(source) + " s CROSS JOIN (" + cat_sql +
+	           ") c), " + std::to_string(text_index) + "::UBIGINT, " + (numbers ? "true" : "false") + ", " +
+	           (minimum.IsNull() ? "NULL::DOUBLE" : minimum.ToSQLString()) + ", " + Literal(model.GetValue<string>()) +
+	           ")";
 	return ParseSubquery(sql, context, "text_map_to_catalogue: failed to bind mapping");
 }
 
 unique_ptr<FunctionData> BindScan(ClientContext &, TableFunctionBindInput &input, vector<LogicalType> &types,
                                   duckdb_compat::BindNames &names) {
 	auto data = make_uniq<CatalogueBind>();
-	if (input.input_table_types.size() < 2)
+	if (input.input_table_types.size() < 3)
 		throw BinderException("%s: invalid internal table shape", NAME);
-	data->input_columns = input.input_table_types.size() - 1;
+	data->input_columns = input.input_table_types.size() - 2;
 	data->text_column = input.inputs[1].GetValue<idx_t>();
 	data->numbers = input.inputs[2].GetValue<bool>();
 	data->min_score = input.inputs[3];
 	data->model = input.inputs[4].GetValue<string>();
-	const auto &list = input.input_table_types.back();
 	if (data->text_column >= data->input_columns ||
-	    input.input_table_types[data->text_column].id() != LogicalTypeId::VARCHAR || list.id() != LogicalTypeId::LIST)
+	    input.input_table_types[data->text_column].id() != LogicalTypeId::VARCHAR)
 		throw BinderException("%s: invalid internal arguments", NAME);
-	const auto &item = ListType::GetChildType(list);
-	if (item.id() != LogicalTypeId::STRUCT || StructType::GetChildCount(item) != 2 ||
-	    StructType::GetChildType(item, 1).id() != LogicalTypeId::VARCHAR)
-		throw BinderException("%s: invalid internal catalogue shape", NAME);
 	for (idx_t i = 0; i < data->input_columns; ++i) {
 		types.push_back(input.input_table_types[i]);
 		names.push_back(input.input_table_names[i]);
 	}
-	const auto &key = StructType::GetChildType(item, 0);
+	const auto &key = input.input_table_types.back();
 	for (const auto &type :
 	     vector<LogicalType> {key, LogicalTypeId::VARCHAR, LogicalTypeId::DOUBLE, LogicalTypeId::VARCHAR, key,
 	                          LogicalTypeId::VARCHAR, LogicalTypeId::DOUBLE})
@@ -168,144 +169,195 @@ unique_ptr<FunctionData> BindScan(ClientContext &, TableFunctionBindInput &input
 unique_ptr<GlobalTableFunctionState> InitScan(ClientContext &, TableFunctionInitInput &) {
 	return make_uniq<CatalogueState>();
 }
-void Initialize(ClientContext &context, CatalogueState &state, const CatalogueBind &bind, const Value &items) {
-	if (state.initialized)
-		return;
-	if (!items.IsNull()) {
-		size_t descriptions = 0;
-		for (const auto &item : ListValue::GetChildren(items)) {
-			if (descriptions++ % 256 == 0)
-				TextInterruptScope::Check();
-			const auto &fields = StructValue::GetChildren(item);
-			if (fields[0].IsNull() || fields[1].IsNull())
-				continue;
-			Candidate candidate;
-			candidate.id = fields[0];
-			candidate.text = fields[1].GetValue<string>();
-			if (bind.numbers)
-				candidate.numbers = text_numbers::Tokens(candidate.text);
-			state.candidates.push_back(std::move(candidate));
-		}
-	}
-	// Also enforce ordering for direct internal calls; Value compares IDs in their original type.
-	std::sort(state.candidates.begin(), state.candidates.end(),
-	          [](const Candidate &a, const Candidate &b) { return a.id == b.id ? a.text < b.text : a.id < b.id; });
-	for (size_t begin = 0; begin < state.candidates.size();) {
-		size_t end = begin + 1;
-		while (end < state.candidates.size() && state.candidates[begin].id == state.candidates[end].id)
-			++end;
-		state.groups.emplace_back(begin, end);
-		begin = end;
-	}
-	if (!state.candidates.empty()) {
-		state.embedder = text_embed::LoadEmbedder(context, bind.model);
-		for (size_t begin = 0; begin < state.candidates.size(); begin += STANDARD_VECTOR_SIZE) {
-			TextInterruptScope::Check();
-			const auto end = std::min(state.candidates.size(), begin + STANDARD_VECTOR_SIZE);
-			std::vector<std::optional<std::string>> texts;
-			for (size_t i = begin; i < end; ++i)
-				texts.emplace_back(state.candidates[i].text);
-			auto vectors = state.embedder->Embed(texts, text_embed::Kind::Passage);
-			for (size_t i = begin; i < end; ++i)
-				state.candidates[i].embedding = std::move(*vectors[i - begin]);
-		}
-	}
-	state.initialized = true;
-	AnofoxTrace(AnofoxLogLevel::Debug, "text_map_to_catalogue: embedded " + std::to_string(state.candidates.size()) +
-	                                       " descriptions for " + std::to_string(state.groups.size()) +
-	                                       " distinct keys using " + bind.model);
-}
 
-struct Rank {
-	size_t group, row;
-	double score;
-};
 OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, DataChunk &input, DataChunk &output) {
 	auto &bind = data.bind_data->Cast<CatalogueBind>();
 	auto &state = data.global_state->Cast<CatalogueState>();
+	auto &local = data.local_state->Cast<CatalogueLocal>();
 	TextInterruptScope scope(&execution.client);
-	// 1.5 table-in/out operators can have concurrent callers; protect per-execution setup and output work.
-	auto guard = LockInterruptibly(state.mutex);
 	try {
-		for (idx_t column = 0; column < bind.input_columns; ++column)
-			output.data[column].Reference(input.data[column]);
-		for (idx_t row = 0; row < input.size(); ++row)
-			for (idx_t col = bind.input_columns; col < output.ColumnCount(); ++col)
-				output.SetValue(col, row, Value(output.data[col].GetType()));
-		std::vector<std::optional<std::string>> texts;
+		ReferenceRequests(input, output, bind.input_columns);
 		bool any = false;
-		for (idx_t row = 0; row < input.size(); ++row) {
-			auto text = input.GetValue(bind.text_column, row);
-			if (text.IsNull())
-				texts.emplace_back(std::nullopt);
-			else {
-				texts.emplace_back(text.GetValue<string>());
+		for (idx_t r = 0; r < input.size(); ++r)
+			if (!input.GetValue(bind.text_column, r).IsNull()) {
 				any = true;
+				break;
+			}
+		auto cat = std::atomic_load(&state.catalogue);
+		if (!cat && any) {
+			auto guard = LockInterruptibly(state.mutex);
+			cat = std::atomic_load(&state.catalogue);
+			if (!cat) {
+				cat = BuildCatalogue(execution.client, bind, input.GetValue(bind.input_columns, 0));
+				std::atomic_store(&state.catalogue, cat);
 			}
 		}
-		if (any) {
-			Initialize(execution.client, state, bind, input.GetValue(bind.input_columns, 0));
-			if (!state.candidates.empty()) {
-				auto vectors = state.embedder->Embed(texts, text_embed::Kind::Query);
-				for (idx_t row = 0; row < input.size(); ++row) {
-					TextInterruptScope::Check();
-					if (!vectors[row])
-						continue;
-					const auto tokens = bind.numbers ? text_numbers::Tokens(*texts[row]) : text_numbers::TokenSet {};
-					// Full-catalogue final-score ranking: no cosine-only pruning. Catalogue
-					// token sets are precomputed, and an empty query set contributes zero.
-					Rank best {0, 0, -2}, second {0, 0, -2};
-					for (size_t g = 0; g < state.groups.size(); ++g) {
-						const auto group = state.groups[g];
-						Rank group_best {g, group.first, -2};
-						for (size_t c = group.first; c < group.second; ++c) {
-							if (c % 256 == 0)
-								TextInterruptScope::Check();
-							auto score = CatalogueDotScore(*vectors[row], state.candidates[c].embedding);
-							if (!tokens.empty())
-								score += 0.75 * text_numbers::Tversky(tokens, state.candidates[c].numbers);
-							// Descriptions and groups are ordered by text/key. Strict > keeps
-							// the smaller text/key on ties without sorting all scores.
-							if (score > group_best.score)
-								group_best = {g, c, score};
-						}
-						if (group_best.score > best.score) {
-							second = best;
-							best = group_best;
-						} else if (group_best.score > second.score)
-							second = group_best;
-					}
-					const auto offset = bind.input_columns;
-					const auto &candidate = state.candidates[best.row];
-					if (bind.min_score.IsNull() || best.score >= bind.min_score.GetValue<double>())
-						output.SetValue(offset, row, candidate.id);
-					output.SetValue(offset + 1, row, Value(candidate.text));
-					output.SetValue(offset + 2, row, Value::DOUBLE(best.score));
-					output.SetValue(offset + 3, row, Value(bind.numbers ? "embedding+numbers" : "embedding"));
-					if (state.groups.size() > 1) {
-						const auto &runner = state.candidates[second.row];
-						output.SetValue(offset + 4, row, runner.id);
-						output.SetValue(offset + 5, row, Value(runner.text));
-						output.SetValue(offset + 6, row, Value::DOUBLE(second.score));
-					}
+		if (!cat || !cat->embedder)
+			return OperatorResultType::NEED_MORE_INPUT;
+		if (cat->spill && !local.requests) {
+			vector<LogicalType> types;
+			for (idx_t c = 0; c < bind.input_columns; ++c)
+				types.push_back(input.data[c].GetType());
+			types.push_back(LogicalTypeId::BLOB);
+			types.push_back(LogicalType::LIST(LogicalTypeId::VARCHAR));
+			local.requests = std::make_unique<ColumnDataCollection>(execution.client, types);
+		}
+		for (idx_t begin = 0; begin < input.size(); begin += 64) {
+			auto end = std::min<idx_t>(input.size(), begin + 64);
+			std::vector<std::optional<text_embed::Vector>> tile(end - begin);
+			std::vector<text_numbers::TokenSet> tile_tokens(end - begin);
+			std::vector<catalogue::TopTwo> tile_results(end - begin);
+			DataChunk buffered;
+			if (cat->spill) {
+				buffered.Initialize(execution.client, local.requests->Types(), 64);
+				buffered.SetCardinality(end - begin);
+			}
+            std::vector<std::string> texts;
+            for (idx_t row = begin; row < end; ++row) {
+                auto value = input.GetValue(bind.text_column, row);
+                if (!value.IsNull()) texts.push_back(value.GetValue<string>());
+            }
+            auto embedding_start = std::chrono::steady_clock::now();
+            auto embeddings = EmbedTexts(*cat, execution.client, texts, text_embed::Kind::Query,
+                local.query_cache, local.query_cache_bytes, cat->workspace_budget / 8, local.embedding_calls);
+            local.embedding_seconds += Elapsed(embedding_start);
+            Phase("query_embedding", embedding_start);
+            size_t embedding_index = 0;
+			for (idx_t row = begin; row < end; ++row) {
+				TextInterruptScope::Check();
+				auto value = input.GetValue(bind.text_column, row);
+				text_numbers::TokenSet tokens;
+				std::optional<text_embed::Vector> vector;
+				if (!value.IsNull()) {
+					auto text = value.GetValue<string>();
+					vector = std::move(embeddings[embedding_index++]);
+					if (bind.numbers)
+						tokens = text_numbers::Tokens(text);
+				}
+				if (cat->spill) {
+					for (idx_t c = 0; c < bind.input_columns; ++c)
+						buffered.SetValue(c, row - begin, input.GetValue(c, row));
+					buffered.SetValue(bind.input_columns, row - begin,
+					                  vector ? EmbeddingValue(*vector)
+					                         : Value(buffered.data[bind.input_columns].GetType()));
+					buffered.SetValue(bind.input_columns + 1, row - begin, TokenValue(tokens));
+				} else {
+					tile[row - begin] = std::move(vector);
+					tile_tokens[row - begin] = std::move(tokens);
 				}
 			}
+			if (cat->spill)
+				local.requests->Append(buffered);
+			else {
+				auto started = std::chrono::steady_clock::now();
+                catalogue::ParallelMap(std::min<size_t>(cat->workers, tile.size()), cat->workers, [&](size_t worker) {
+                    TextInterruptScope scope(&execution.client);
+                    for (auto &block : cat->blocks)
+                        for (size_t r = worker; r < tile.size(); r += cat->workers)
+                            if (tile[r]) block->Score(tile[r]->data(), tile_tokens[r], tile_results[r]);
+                    return size_t(0);
+                }, cat->work_pool.get());
+				local.scoring_seconds += Elapsed(started);
+			Phase("scoring", started);
+				auto output_start = std::chrono::steady_clock::now();
+				for (size_t r = 0; r < tile.size(); ++r)
+					WriteResult(*cat, bind, tile_results[r], output, begin + r);
+				local.output_seconds += Elapsed(output_start);
+				Phase("output", output_start);
+			}
 		}
-		duckdb_compat::SetChildCardinality(output, input.size());
+		if (cat->spill)
+			output.SetCardinality(0);
+		duckdb_compat::SetChildCardinality(output, output.size());
 		return OperatorResultType::NEED_MORE_INPUT;
 	} catch (const duckdb::Exception &) {
 		throw;
-	} catch (const std::exception &e) {
-		throw InvalidInputException("%s: %s", NAME, InnerMessage(e));
+	} catch (const std::exception &error) {
+		throw InvalidInputException("%s: %s", NAME, InnerMessage(error));
 	}
 }
+OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunctionInput &data, DataChunk &output) {
+	auto &bind = data.bind_data->Cast<CatalogueBind>();
+	auto &state = data.global_state->Cast<CatalogueState>();
+	auto &local = data.local_state->Cast<CatalogueLocal>();
+	TextInterruptScope scope(&execution.client);
+	try {
+		if (!local.requests) {
+			ReportTiming(local);
+			return OperatorFinalizeResultType::FINISHED;
+		}
+		auto cat = std::atomic_load(&state.catalogue);
+		if (!local.scored) {
+			auto started = std::chrono::steady_clock::now();
+			local.results.resize(local.requests->Count());
+            catalogue::ParallelMap(cat->workers, cat->workers, [&](size_t worker) {
+                TextInterruptScope scope(&execution.client);
+                const size_t first = local.requests->Count() * worker / cat->workers;
+                const size_t last = local.requests->Count() * (worker + 1) / cat->workers;
+                VisitBlocks(*cat, [&](const catalogue::Block &block) {
+                    ColumnDataScanState scan;
+                    local.requests->InitializeScan(scan);
+                    DataChunk requests;
+                    local.requests->InitializeScanChunk(requests);
+                    size_t index = 0;
+                    while (local.requests->Scan(scan, requests)) {
+                        text_embed::Vector vector(cat->dimension);
+                        for (idx_t r = 0; r < requests.size(); ++r, ++index) {
+                            if (index < first || index >= last) continue;
+                            auto embedding = requests.GetValue(bind.input_columns, r);
+                            if (embedding.IsNull()) continue;
+                            auto bytes = StringValue::Get(embedding);
+                            if (bytes.size() != vector.size() * sizeof(float)) throw InternalException("invalid request embedding size");
+                            std::memcpy(vector.data(), bytes.data(), bytes.size());
+                            auto tokens = ReadTokens(requests.GetValue(bind.input_columns + 1, r));
+                            block.Score(vector.data(), tokens, local.results[index]);
+                        }
+                    }
+                });
+                return size_t(0);
+            }, cat->work_pool.get());
+			local.scoring_seconds += Elapsed(started);
+			Phase("scoring", started);
+			local.requests->InitializeScan(local.output_scan);
+			local.scored = true;
+		}
+		DataChunk requests;
+		local.requests->InitializeScanChunk(requests);
+		if (!local.requests->Scan(local.output_scan, requests)) {
+			ReportTiming(local);
+			return OperatorFinalizeResultType::FINISHED;
+		}
+		auto output_start = std::chrono::steady_clock::now();
+		ReferenceRequests(requests, output, bind.input_columns);
+		for (idx_t r = 0; r < requests.size(); ++r)
+			WriteResult(*cat, bind, local.results[local.output_row++], output, r);
+		local.output_seconds += Elapsed(output_start);
+		Phase("output", output_start);
+		duckdb_compat::SetChildCardinality(output, output.size());
+		return OperatorFinalizeResultType::HAVE_MORE_OUTPUT;
+	} catch (const duckdb::Exception &) {
+		throw;
+	} catch (const std::exception &error) {
+		throw InvalidInputException("%s: %s", NAME, InnerMessage(error));
+	}
+}
+
 } // namespace
 void RegisterTextCatalogueFunctions(ExtensionLoader &loader) {
+	auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
+	config.AddExtensionOption("anofox_tab_text_catalogue_memory",
+	                          "Catalogue scoring memory budget: size or percentage of memory_limit",
+	                          LogicalTypeId::VARCHAR, Value("25%"), SetCatalogueBudget);
+	TableFunction collect("__anofox_text_catalogue_collect", {LogicalTypeId::TABLE}, nullptr, BindCollect, InitCollect);
+	collect.in_out_function = Collect;
+	loader.RegisterFunction(collect);
 	TableFunction scan(duckdb_compat::FunctionName(INTERNAL),
 	                   {LogicalTypeId::TABLE, LogicalTypeId::UBIGINT, LogicalTypeId::BOOLEAN, LogicalTypeId::DOUBLE,
 	                    LogicalTypeId::VARCHAR},
 	                   nullptr, BindScan, InitScan);
 	scan.in_out_function = Scan;
+	scan.init_local = InitLocal;
+	scan.in_out_function_final = FinishScan;
 	loader.RegisterFunction(scan);
 	TableFunction function("anofox_tab_text_map_to_catalogue", vector<LogicalType>(5, LogicalTypeId::VARCHAR), nullptr);
 	function.bind_replace = Replace;
@@ -314,8 +366,9 @@ void RegisterTextCatalogueFunctions(ExtensionLoader &loader) {
 	duckdb_compat::AddNamedParameter(function, "embed_model", LogicalTypeId::VARCHAR);
 	FunctionDescription description;
 	description.parameter_names = {"table", "text_column", "catalogue", "catalogue_id_column", "catalogue_text_column"};
-	description.description = "Map every input row to distinct catalogue keys using embedding cosine plus optional "
-	                          "normalized number Tversky (weight .75, catalogue-only penalty .25). No calibrated rejection threshold.";
+	description.description =
+	    "Map every input row to distinct catalogue keys using embedding cosine plus optional "
+	    "normalized number Tversky (weight .75, catalogue-only penalty .25). No calibrated rejection threshold.";
 	RegisterTableFunctionWithAlias(loader, function, NAME, {std::move(description)});
 }
 } // namespace anofox

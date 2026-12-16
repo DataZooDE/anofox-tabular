@@ -178,6 +178,15 @@ set(EXTENSION_SOURCES
         src/anofox_curl_ca.cpp
 )
 
+# Exact catalogue scores use one summation order across all block/worker paths.
+if(MSVC)
+    set_source_files_properties(src/anofox_text_catalogue.cpp test/cpp/test_text_numbers.cpp
+        PROPERTIES COMPILE_FLAGS "/fp:strict")
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set_source_files_properties(src/anofox_text_catalogue.cpp test/cpp/test_text_numbers.cpp
+        PROPERTIES COMPILE_FLAGS "-fno-fast-math -ffp-contract=off")
+endif()
+
 add_library(anofox_trace_obj OBJECT src/anofox_trace.cpp)
 set_property(TARGET anofox_trace_obj PROPERTY INCLUDE_DIRECTORIES "")
 target_include_directories(anofox_trace_obj PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/include)
