@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "rule_version": "typed-match-dev-3",
+  "hash_algorithm": "sha256",
+  "hash_scope": "complete source-file bytes, including embedded resources and their interpretation",
+  "resources_sha256": "ee19f5330f6df0e9abcd79a23772b4a7fd7f8259dbe65f2a04a10f4f05aad629",
+  "resources": [
+    {
+      "path": "src/anofox_email.cpp",
+      "purpose": "pinned default email grammar and local syntax validation",
+      "bytes": 42059,
+      "sha256": "b7421a4f64ac23a2a99c4ca614cf6690fad1238e8ac45b25f9acb3bfb63eb8b3"
+    },
+    {
+      "path": "src/anofox_money_currency.cpp",
+      "purpose": "embedded ISO currency registry",
+      "bytes": 5912,
+      "sha256": "d37334cd27cb9ee5e6b8d58eb243fbac69f2d8ad5732948bb3b084b86713d3ca"
+    },
+    {
+      "path": "src/anofox_phonenumber.cpp",
+      "purpose": "phone normalization, region aliases, extension handling",
+      "bytes": 66290,
+      "sha256": "9fc906b7c4e19bc69fac7372d7e4e0bd45db1cce705761c4a608747d32171fdc"
+    },
+    {
+      "path": "src/anofox_phonenumber_metadata.cpp",
+      "purpose": "phone metadata interpretation and region lookup",
+      "bytes": 7577,
+      "sha256": "eea9ef5b1e508e5461290f129ad3b331ae6c3330d6e1a647970bd2b715aefb86"
+    },
+    {
+      "path": "src/anofox_phonenumber_metadata_data.inc",
+      "purpose": "generated phone region patterns and metadata",
+      "bytes": 351286,
+      "sha256": "c055a02c7fd93119593b923cc4cac31e8cd59ceb552d839a8d195d448878d379"
+    },
+    {
+      "path": "src/anofox_pii.cpp",
+      "purpose": "registered IBAN country lengths, normalization and MOD-97 validation",
+      "bytes": 254367,
+      "sha256": "83a31fab9ed8fbea9bd325403ec0c88dc09bf13bc5846321bf9d4d9f02dbada7"
+    },
+    {
+      "path": "src/anofox_postal.cpp",
+      "purpose": "shared postal parser and local-only availability policy",
+      "bytes": 32413,
+      "sha256": "ccf96786035aeb1304838ed775f465299270177e1fc2d8a4e16a5b288648ad70"
+    },
+    {
+      "path": "src/anofox_profile.cpp",
+      "purpose": "shared guarded semantic model selection and provider policy",
+      "bytes": 63781,
+      "sha256": "2d995cdd1576babbda14d27ce77da78c57a973453252430ba4bd9219285b98a9"
+    },
+    {
+      "path": "src/anofox_text_embed.cpp",
+      "purpose": "shared Granite token-window/prefix/pooling normalization and pinned model specification",
+      "bytes": 13102,
+      "sha256": "48c6756c9f8c6e59cd250d87dd9f3cc855787f0a4ed702e640ef7a5ca028caa9"
+    },
+    {
+      "path": "src/anofox_text_embed_registry.inc",
+      "purpose": "verified external embedding/tokenizer artifact SHA-256 registry",
+      "bytes": 2384,
+      "sha256": "ebfa2c5351b2e5179991c2ab803397299b42ed7f1c79dfad2f92864c22c80337"
+    },
+    {
+      "path": "src/anofox_text_match.cpp",
+      "purpose": "scalar normalization, lexical punctuation, exact decimals, dates, UUIDs, host adapters",
+      "bytes": 37403,
+      "sha256": "0fdf8af46fa8346b8503b886e3bf6e308108f2ca738b58d17bf1321cb7f3bc74"
+    },
+    {
+      "path": "src/anofox_text_match_records.cpp",
+      "purpose": "record sampling thresholds, fixed-kind plans and aggregation policy",
+      "bytes": 20278,
+      "sha256": "c6b3f7b6d473904dca9a056a1596eff7422dda3f65de3fd8011aaa98d717abe6"
+    },
+    {
+      "path": "src/anofox_text_numbers.cpp",
+      "purpose": "shared exact NUMBER normalization, NPS/DN and unit tables",
+      "bytes": 8400,
+      "sha256": "7f8949993ac0d51697794084b7363e0018001c67ecfe981d52ca15e09773f0ff"
+    },
+    {
+      "path": "src/anofox_tokenizer_unigram.cpp",
+      "purpose": "shared Unigram tokenizer normalization implementation",
+      "bytes": 45198,
+      "sha256": "58bf1c43438325ca3b8063c1b852c681d3cd48ae94d1fcc24769af2a8369cea2"
+    },
+    {
+      "path": "src/anofox_vat.cpp",
+      "purpose": "VAT normalization integration",
+      "bytes": 20847,
+      "sha256": "373c88f1b878d82e866271cc3c99c1288161af52cc444213477254347fc450bd"
+    },
+    {
+      "path": "src/anofox_vat_country.cpp",
+      "purpose": "VAT country registry, syntax and normalization",
+      "bytes": 6117,
+      "sha256": "fb43e25a87461429ffb475b6f5a2950e5995ae4bd8dc60b3e55ab0db18d04c61"
+    },
+    {
+      "path": "src/include/anofox_text_fold.hpp",
+      "purpose": "shared Unicode-space and full-width normalization",
+      "bytes": 3604,
+      "sha256": "668db8210c7c53dff1dcfe93dc33c72e6e9aa29802bf9e28bf54d973ce622fe7"
+    },
+    {
+      "path": "src/include/anofox_text_match_address.hpp",
+      "purpose": "conservative GB/DE explicit address grammar",
+      "bytes": 1876,
+      "sha256": "a28cbd01e08cd99ded1f8b93c5ee7584caa45ac23b30b7127afc22d63a76ccb9"
+    },
+    {
+      "path": "src/include/anofox_text_match_headers.hpp",
+      "purpose": "exact normalized column-header hints",
+      "bytes": 648,
+      "sha256": "54a942b1a032400011ac75a9f4b2c091f366c6cbb940eb6f91d81a4d45048ead"
+    },
+    {
+      "path": "src/include/anofox_text_match_legal.hpp",
+      "purpose": "reviewed legal-form expansions and terminal tokens",
+      "bytes": 3682,
+      "sha256": "dd7e23a79b7ffe62b165cb0d2a8d272e6d6ce4df4c4e82c0682d48c78d5a0ba9"
+    },
+    {
+      "path": "src/include/anofox_text_match_material.hpp",
+      "purpose": "explicit material attribute grammar and Viton/FKM synonym",
+      "bytes": 3002,
+      "sha256": "e49f38b50bd5671f1cfb24bdccb3de44c0fbb76d96fd4c060294c44b4819e210"
+    },
+    {
+      "path": "src/include/anofox_text_match_roles.hpp",
+      "purpose": "closed role markers and abbreviation/typo alignment",
+      "bytes": 3418,
+      "sha256": "cc9eeb3fcfeae3866383b5c9a830918559e7af9e6bb16df48715270366068968"
+    },
+    {
+      "path": "src/include/anofox_text_match_rules.hpp",
+      "purpose": "frozen scalar formulas and record weights",
+      "bytes": 2023,
+      "sha256": "b44575b59be60809fe5c0db68e0cf4f1042514504076c572315dc266ec7d457e"
+    },
+    {
+      "path": "src/include/anofox_text_numbers.hpp",
+      "purpose": "shared numeric normalization API",
+      "bytes": 763,
+      "sha256": "73d219823a744360b4d3717735f3516d7b2eaffb3dd05915f2c418948d21b839"
+    },
+    {
+      "path": "src/include/anofox_text_type_detection.hpp",
+      "purpose": "structured and fuzzy detection grammar and precedence",
+      "bytes": 5167,
+      "sha256": "36f0b9bbb3722d8750bd00a7a0c9f254746a66542efecc17bdeab5dfeac5265d"
+    },
+    {
+      "path": "src/include/anofox_tokenizer_word_ranges.inc",
+      "purpose": "embedded tokenizer Unicode word-character ranges",
+      "bytes": 18043,
+      "sha256": "23e03d80d53f0855176bcafc92c26aaeddb7cd807391252ead17bbcf362a02a2"
+    }
+  ],
+  "external_runtime_resources": [
+    {
+      "resource": "host DuckDB Unicode NFC/lower and classic string primitives",
+      "policy": "host-version dependent; validate parity against each host's built-ins"
+    },
+    {
+      "resource": "Granite tokenizer and model artifacts",
+      "model": "granite-embedding-278m-multilingual",
+      "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+      "policy": "external artifacts verified by the shared text model registry/runtime"
+    },
+    {
+      "resource": "libpostal library and data bundle",
+      "policy": "external installation; optional parser metadata must accompany retained results"
+    }
+  ]
+}

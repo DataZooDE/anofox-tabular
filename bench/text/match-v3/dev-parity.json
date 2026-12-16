@@ -1,0 +1,1327 @@
+{
+  "input_sha256": {
+    "person_pairs.csv": "a99ff749310d24e2b9c8ffa2827b5fd5c0cf31913c15969d9d8cbfbc7d42f650",
+    "company_pairs.csv": "b6489b16871d943b4dd696b5ee32f1bc1ac9ad89f9a94c57ab23302cb4ea33e1",
+    "address_pairs.csv": "4ee49db407a5fd35d2b6a0dd2d50c76f7498fc7912f2f0c25bc6875a02513e5b",
+    "material_pairs.csv": "76275f5c0dfe5524f1bef3717b873eb672487a8d8a14d05bcfd0f038aeba8276"
+  },
+  "pairs": 8840,
+  "seconds": 126.89571261499077,
+  "pairs_per_second": 69.6635041313105,
+  "summaries": {
+    "person_name": {
+      "all": {
+        "n": 1600,
+        "unavailable": 0,
+        "reference_auc": 0.9812614583333333,
+        "sql_auc": 0.9814010416666666,
+        "max_delta": 3.549691828252932e-07,
+        "above_1e_3": 0
+      },
+      "DE": {
+        "n": 725,
+        "unavailable": 0,
+        "reference_auc": 0.9785904761904762,
+        "sql_auc": 0.9787238095238096,
+        "max_delta": 3.453087795701748e-07,
+        "above_1e_3": 0
+      },
+      "EN": {
+        "n": 875,
+        "unavailable": 0,
+        "reference_auc": 0.983337037037037,
+        "sql_auc": 0.9835,
+        "max_delta": 3.549691828252932e-07,
+        "above_1e_3": 0
+      },
+      "cv_protocol": {
+        "source": "task15/person_name-selection.json.gz",
+        "sha256": "ffb795e2dcec6d0a4607625eb98593f61152e5bf9e7a829d520054b1e778673d",
+        "eligible_pairs": 1600,
+        "excluded_pairs": 0,
+        "population": "frozen selection population"
+      },
+      "cv": {
+        "reference": {
+          "mean_auc": 0.9813883268133734,
+          "se": 0.00017546420517271677,
+          "ci95_split": [
+            0.9809011600982427,
+            0.9818754935285041
+          ],
+          "repeat_auc": [
+            0.9807128166451213,
+            0.9815490248299502,
+            0.9814012072800794,
+            0.9815781277501386,
+            0.9817004575615779
+          ]
+        },
+        "sql": {
+          "mean_auc": 0.9815773880119302,
+          "se": 0.00017944457043536044,
+          "ci95_split": [
+            0.9810791700315677,
+            0.9820756059922926
+          ],
+          "repeat_auc": [
+            0.9809169040079135,
+            0.9815402196011505,
+            0.9816773204377368,
+            0.9817819999706199,
+            0.9819704960422303
+          ]
+        }
+      },
+      "cv_by_language": {
+        "DE": {
+          "reference": {
+            "mean_auc": 0.9789586067301059,
+            "se": 0.00020524275526806376,
+            "ci95_split": [
+              0.9783887615084557,
+              0.9795284519517562
+            ],
+            "repeat_auc": [
+              0.9782347282871796,
+              0.9792804275243547,
+              0.9789634672612438,
+              0.9788964211365556,
+              0.9794179894411955
+            ]
+          },
+          "sql": {
+            "mean_auc": 0.9792118141115139,
+            "se": 0.00021862411397808866,
+            "ci95_split": [
+              0.97860481628338,
+              0.9798188119396478
+            ],
+            "repeat_auc": [
+              0.9784293101760522,
+              0.9793214850614644,
+              0.9795019978204783,
+              0.9791080344304288,
+              0.9796982430691464
+            ]
+          }
+        },
+        "EN": {
+          "reference": {
+            "mean_auc": 0.983818046896641,
+            "se": 0.0001755142646390118,
+            "ci95_split": [
+              0.9833307411941553,
+              0.9843053525991267
+            ],
+            "repeat_auc": [
+              0.983190905003063,
+              0.9838176221355458,
+              0.9838389472989152,
+              0.9842598343637216,
+              0.98398292568196
+            ]
+          },
+          "sql": {
+            "mean_auc": 0.9839429619123463,
+            "se": 0.0001850682188495665,
+            "ci95_split": [
+              0.9834291301814625,
+              0.9844567936432301
+            ],
+            "repeat_auc": [
+              0.9834044978397749,
+              0.9837589541408365,
+              0.9838526430549953,
+              0.984455965510811,
+              0.9842427490153142
+            ]
+          }
+        }
+      }
+    },
+    "company_name": {
+      "all": {
+        "n": 1032,
+        "unavailable": 0,
+        "reference_auc": 0.8574805200008012,
+        "sql_auc": 0.8574805200008012,
+        "max_delta": 2.686508447924396e-07,
+        "above_1e_3": 0
+      },
+      "gleif_visible": {
+        "n": 1032,
+        "unavailable": 0,
+        "reference_auc": 0.8574805200008012,
+        "sql_auc": 0.8574805200008012,
+        "max_delta": 2.686508447924396e-07,
+        "above_1e_3": 0
+      },
+      "cv_protocol": {
+        "source": "task15/company_name-selection.json.gz",
+        "sha256": "8f0f8d1af7b03e0c942c34061b2ad2f2d6c9d29f6900601358ab9d2a01161abd",
+        "eligible_pairs": 967,
+        "excluded_pairs": 65,
+        "population": "requested file only; frozen company CV also included vendor pairs"
+      },
+      "cv": {
+        "reference": {
+          "mean_auc": 0.9703030908988672,
+          "se": 0.00028814732424449165,
+          "ci95_split": [
+            0.9695030657012053,
+            0.9711031160965292
+          ],
+          "repeat_auc": [
+            0.9705368112448397,
+            0.9707560866020657,
+            0.9709666342515222,
+            0.9694716645326267,
+            0.9697842578632817
+          ]
+        },
+        "sql": {
+          "mean_auc": 0.9703030908988672,
+          "se": 0.00028814732424449165,
+          "ci95_split": [
+            0.9695030657012053,
+            0.9711031160965292
+          ],
+          "repeat_auc": [
+            0.9705368112448397,
+            0.9707560866020657,
+            0.9709666342515222,
+            0.9694716645326267,
+            0.9697842578632817
+          ]
+        }
+      },
+      "cv_by_language": {
+        "gleif_visible": {
+          "reference": {
+            "mean_auc": 0.9703030908988672,
+            "se": 0.00028814732424449165,
+            "ci95_split": [
+              0.9695030657012053,
+              0.9711031160965292
+            ],
+            "repeat_auc": [
+              0.9705368112448397,
+              0.9707560866020657,
+              0.9709666342515222,
+              0.9694716645326267,
+              0.9697842578632817
+            ]
+          },
+          "sql": {
+            "mean_auc": 0.9703030908988672,
+            "se": 0.00028814732424449165,
+            "ci95_split": [
+              0.9695030657012053,
+              0.9711031160965292
+            ],
+            "repeat_auc": [
+              0.9705368112448397,
+              0.9707560866020657,
+              0.9709666342515222,
+              0.9694716645326267,
+              0.9697842578632817
+            ]
+          }
+        }
+      }
+    },
+    "address": {
+      "all": {
+        "n": 1600,
+        "unavailable": 0,
+        "reference_auc": 1.0,
+        "sql_auc": 1.0,
+        "max_delta": 2.3381624203455686e-07,
+        "above_1e_3": 0
+      },
+      "DE": {
+        "n": 725,
+        "unavailable": 0,
+        "reference_auc": 1.0,
+        "sql_auc": 1.0,
+        "max_delta": 1.844716457366502e-07,
+        "above_1e_3": 0
+      },
+      "EN": {
+        "n": 875,
+        "unavailable": 0,
+        "reference_auc": 1.0,
+        "sql_auc": 1.0,
+        "max_delta": 2.3381624203455686e-07,
+        "above_1e_3": 0
+      },
+      "cv_protocol": {
+        "source": "task16/address-grid.json",
+        "sha256": "0993ad67da8f2f9e8ba87d0fb4f02a7d9ce682d74f9a3e424ad131101bba9c11",
+        "eligible_pairs": 1600,
+        "excluded_pairs": 0,
+        "population": "frozen selection population"
+      },
+      "cv": {
+        "reference": {
+          "mean_auc": 1.0,
+          "se": 0.0,
+          "ci95_split": [
+            1.0,
+            1
+          ],
+          "repeat_auc": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "sql": {
+          "mean_auc": 1.0,
+          "se": 0.0,
+          "ci95_split": [
+            1.0,
+            1
+          ],
+          "repeat_auc": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "cv_by_language": {
+        "DE": {
+          "reference": {
+            "mean_auc": 1.0,
+            "se": 0.0,
+            "ci95_split": [
+              1.0,
+              1
+            ],
+            "repeat_auc": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sql": {
+            "mean_auc": 1.0,
+            "se": 0.0,
+            "ci95_split": [
+              1.0,
+              1
+            ],
+            "repeat_auc": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "EN": {
+          "reference": {
+            "mean_auc": 1.0,
+            "se": 0.0,
+            "ci95_split": [
+              1.0,
+              1
+            ],
+            "repeat_auc": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sql": {
+            "mean_auc": 1.0,
+            "se": 0.0,
+            "ci95_split": [
+              1.0,
+              1
+            ],
+            "repeat_auc": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "material_text": {
+      "all": {
+        "n": 4608,
+        "unavailable": 0,
+        "reference_auc": 0.9990259492348251,
+        "sql_auc": 0.9990259492348251,
+        "max_delta": 2.124592414221027e-07,
+        "above_1e_3": 0
+      },
+      "DE": {
+        "n": 2208,
+        "unavailable": 0,
+        "reference_auc": 1.0,
+        "sql_auc": 1.0,
+        "max_delta": 1.887288065827164e-07,
+        "above_1e_3": 0
+      },
+      "DE_EN": {
+        "n": 192,
+        "unavailable": 0,
+        "reference_auc": null,
+        "sql_auc": null,
+        "max_delta": 2.124592414221027e-07,
+        "above_1e_3": 0
+      },
+      "EN": {
+        "n": 2208,
+        "unavailable": 0,
+        "reference_auc": 1.0,
+        "sql_auc": 1.0,
+        "max_delta": 1.6312376971416853e-07,
+        "above_1e_3": 0
+      },
+      "cv_protocol": {
+        "source": "task16/material_text-grid.json.gz",
+        "sha256": "f3f18cc633e982a1309de060866f47bb2026b17f405a06e2b809823383c4c8a6",
+        "eligible_pairs": 4416,
+        "excluded_pairs": 192,
+        "population": "frozen selection population"
+      },
+      "cv": {
+        "reference": {
+          "mean_auc": 1.0,
+          "se": 0.0,
+          "ci95_split": [
+            1.0,
+            1
+          ],
+          "repeat_auc": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "sql": {
+          "mean_auc": 1.0,
+          "se": 0.0,
+          "ci95_split": [
+            1.0,
+            1
+          ],
+          "repeat_auc": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "cv_by_language": {
+        "DE": {
+          "reference": {
+            "mean_auc": 1.0,
+            "se": 0.0,
+            "ci95_split": [
+              1.0,
+              1
+            ],
+            "repeat_auc": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sql": {
+            "mean_auc": 1.0,
+            "se": 0.0,
+            "ci95_split": [
+              1.0,
+              1
+            ],
+            "repeat_auc": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "EN": {
+          "reference": {
+            "mean_auc": 1.0,
+            "se": 0.0,
+            "ci95_split": [
+              1.0,
+              1
+            ],
+            "repeat_auc": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "sql": {
+            "mean_auc": 1.0,
+            "se": 0.0,
+            "ci95_split": [
+              1.0,
+              1
+            ],
+            "repeat_auc": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "worst": [
+    {
+      "i": 2464,
+      "kind": "person_name",
+      "a": "Patrick Snow",
+      "b": "Reginald Rivera",
+      "id": "D3P1010",
+      "label": 0,
+      "cluster": "customer:D3C-f782410ba6951f87b85f14212661713258545cce303130f048f6da5fbaafd221",
+      "cohort": "EN",
+      "difficulty": "shared_city",
+      "partition": "dev",
+      "features": {
+        "JW": 0.45,
+        "D": 0.06666666666666665,
+        "C": 0.49900821961078795,
+        "ME": 0.4796626984126984
+      },
+      "reference_score": 0.4932045632513611,
+      "index": 1009,
+      "sql": {
+        "score": 0.49320420828217826,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.4990077125119554,
+          "jaro_winkler": 0.45,
+          "token_jaro_winkler": 0.4796626984126984,
+          "jaro": 0.45,
+          "levenshtein_distance": 14.0,
+          "damerau_distance": 14.0,
+          "damerau_similarity": 0.06666666666666665
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.549691828252932e-07
+    },
+    {
+      "i": 1978,
+      "kind": "person_name",
+      "a": "Justin Houston",
+      "b": "Imelda Warmer",
+      "id": "D3P0524",
+      "label": 0,
+      "cluster": "customer:D3C-50baa9f7faaee696fe333d37b70e499e7bda8f42df50076a3db52f1e3630b460",
+      "cohort": "EN",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.43223443223443225,
+        "D": 0.0714285714285714,
+        "C": 0.49251286138116407,
+        "ME": 0.0
+      },
+      "reference_score": 0.34475900296681483,
+      "index": 523,
+      "sql": {
+        "score": 0.3447586501422302,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.4925123573460432,
+          "jaro_winkler": 0.43223443223443225,
+          "token_jaro_winkler": 0.0,
+          "jaro": 0.43223443223443225,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.0714285714285714
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.528245846040612e-07
+    },
+    {
+      "i": 2945,
+      "kind": "person_name",
+      "a": "Miodrag M\u00fclichen",
+      "b": "Vittorio S\u00fc\u00dfebier",
+      "id": "D3P1491",
+      "label": 0,
+      "cluster": "customer:D3C-c0f4e6db964afd155547a0fe5f5b263bd91d8426776f0b34d9db039c6b46c7ae",
+      "cohort": "DE",
+      "difficulty": "lookalike_company",
+      "partition": "dev",
+      "features": {
+        "JW": 0.5611772486772487,
+        "D": 0.2777777777777778,
+        "C": 0.5628279147510407,
+        "ME": 0.5297619047619048
+      },
+      "reference_score": 0.5529081117542999,
+      "index": 1490,
+      "sql": {
+        "score": 0.5529077664455203,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5628274214527842,
+          "jaro_winkler": 0.5611772486772487,
+          "token_jaro_winkler": 0.5297619047619048,
+          "jaro": 0.5611772486772487,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.2777777777777778
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.453087795701748e-07
+    },
+    {
+      "i": 1482,
+      "kind": "person_name",
+      "a": "Miodrag M\u00fclichen",
+      "b": "Hilma Stumpf",
+      "id": "D3P0028",
+      "label": 0,
+      "cluster": "customer:D3C-c0f4e6db964afd155547a0fe5f5b263bd91d8426776f0b34d9db039c6b46c7ae",
+      "cohort": "DE",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.5097222222222223,
+        "D": 0.1875,
+        "C": 0.5502422018304524,
+        "ME": 0.5253968253968254
+      },
+      "reference_score": 0.5427885889003643,
+      "index": 27,
+      "sql": {
+        "score": 0.5427882455298246,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5502417113011101,
+          "jaro_winkler": 0.5097222222222223,
+          "token_jaro_winkler": 0.5253968253968254,
+          "jaro": 0.5097222222222223,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.1875
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.4337053966826403e-07
+    },
+    {
+      "i": 1553,
+      "kind": "person_name",
+      "a": "Jennifer Ramos",
+      "b": "Dylan Price",
+      "id": "D3P0099",
+      "label": 0,
+      "cluster": "customer:D3C-a51e8db0fdacf7059e11d63934ea1469bf004dfe7f053e59d824867feebe4771",
+      "cohort": "EN",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.47056277056277057,
+        "D": 0.0714285714285714,
+        "C": 0.47251057108760663,
+        "ME": 0.4541666666666666
+      },
+      "reference_score": 0.4670073997613246,
+      "index": 98,
+      "sql": {
+        "score": 0.4670070564901365,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.47251008070019507,
+          "jaro_winkler": 0.47056277056277057,
+          "token_jaro_winkler": 0.4541666666666666,
+          "jaro": 0.47056277056277057,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.0714285714285714
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.432711880857475e-07
+    },
+    {
+      "i": 1792,
+      "kind": "person_name",
+      "a": "Vassilios Spie\u00df",
+      "b": "Jill Cole",
+      "id": "D3P0338",
+      "label": 0,
+      "cluster": "customer:D3C-770aca4f6b55dc60e4c8fdf71781a64fa7bac182601fe31b658712a64f546793",
+      "cohort": "DE",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.5560185185185186,
+        "D": 0.25,
+        "C": 0.4524986394276723,
+        "ME": 0.5231481481481481
+      },
+      "reference_score": 0.47369349204381506,
+      "index": 337,
+      "sql": {
+        "score": 0.4736931595183338,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.45249816439127055,
+          "jaro_winkler": 0.5560185185185186,
+          "token_jaro_winkler": 0.5231481481481481,
+          "jaro": 0.5560185185185186,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.25
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.3252548126139203e-07
+    },
+    {
+      "i": 1941,
+      "kind": "person_name",
+      "a": "Martin Niemeier",
+      "b": "Kristi Houston",
+      "id": "D3P0487",
+      "label": 0,
+      "cluster": "customer:D3C-b5fa920f7889d5b791a2b5842a16e31a3bfb85bcbdf468a79bc80baf9988cc7a",
+      "cohort": "DE",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.4984126984126984,
+        "D": 0.1333333333333333,
+        "C": 0.46783073869021474,
+        "ME": 0.5446428571428571
+      },
+      "reference_score": 0.49087437422600744,
+      "index": 486,
+      "sql": {
+        "score": 0.4908740420417096,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.46783026414121787,
+          "jaro_winkler": 0.4984126984126984,
+          "token_jaro_winkler": 0.5446428571428571,
+          "jaro": 0.4984126984126984,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.1333333333333333
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.3218429784653836e-07
+    },
+    {
+      "i": 1701,
+      "kind": "person_name",
+      "a": "Lindsay Grant",
+      "b": "Zoltan Dussen van",
+      "id": "D3P0247",
+      "label": 0,
+      "cluster": "customer:D3C-e854ed960c3e736a004ab065a97e7da6a6877dfef0dcf9bd4d479ce3f2fcd8a1",
+      "cohort": "EN",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.5703242835595778,
+        "D": 0.2941176470588235,
+        "C": 0.5316022599278687,
+        "ME": 0.5960317460317459
+      },
+      "reference_score": 0.5509311057590318,
+      "index": 246,
+      "sql": {
+        "score": 0.5509307739254499,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5316017858798945,
+          "jaro_winkler": 0.5703242835595778,
+          "token_jaro_winkler": 0.596031746031746,
+          "jaro": 0.5703242835595778,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.2941176470588235
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.3183358194577295e-07
+    },
+    {
+      "i": 1713,
+      "kind": "person_name",
+      "a": "Rafael Ullrich",
+      "b": "Kristi Houston",
+      "id": "D3P0259",
+      "label": 0,
+      "cluster": "customer:D3C-c6bccb2439b6e2ca5411c56db6715421581a054c39046dc4205aab3e00fbe86e",
+      "cohort": "DE",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.4380952380952381,
+        "D": 0.0714285714285714,
+        "C": 0.43510908746547555,
+        "ME": 0.488095238095238
+      },
+      "reference_score": 0.4510049326544043,
+      "index": 258,
+      "sql": {
+        "score": 0.4510046015509976,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.43510861446060883,
+          "jaro_winkler": 0.4380952380952381,
+          "token_jaro_winkler": 0.488095238095238,
+          "jaro": 0.4380952380952381,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.0714285714285714
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.311034066921792e-07
+    },
+    {
+      "i": 1627,
+      "kind": "person_name",
+      "a": "Jennifer Hernandez",
+      "b": "Juergen J\u00e4kel",
+      "id": "D3P0173",
+      "label": 0,
+      "cluster": "customer:D3C-3dc3821b8f0fe2f6fce2e0802e37a184b2c13fa7aaee01302f9173807f3ea160",
+      "cohort": "EN",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.5948310948310948,
+        "D": 0.2777777777777778,
+        "C": 0.5543781018923366,
+        "ME": 0.5882275132275132
+      },
+      "reference_score": 0.5645329252928896,
+      "index": 172,
+      "sql": {
+        "score": 0.564532595202274,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5543776303343143,
+          "jaro_winkler": 0.5948310948310948,
+          "token_jaro_winkler": 0.5882275132275132,
+          "jaro": 0.5948310948310948,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.2777777777777778
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.300906156189498e-07
+    },
+    {
+      "i": 2520,
+      "kind": "person_name",
+      "a": "Dylan Lewis",
+      "b": "Christine Washington",
+      "id": "D3P1066",
+      "label": 0,
+      "cluster": "customer:D3C-2e7b76083223f396bde086625837e3bb704ddec0b15e1ff5847556264cdb9645",
+      "cohort": "EN",
+      "difficulty": "shared_city",
+      "partition": "dev",
+      "features": {
+        "JW": 0.5192640692640692,
+        "D": 0.15000000000000002,
+        "C": 0.4870516590757491,
+        "ME": 0.537037037037037
+      },
+      "reference_score": 0.5020472724641354,
+      "index": 1065,
+      "sql": {
+        "score": 0.5020469434468788,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.48705118905109684,
+          "jaro_winkler": 0.5192640692640692,
+          "token_jaro_winkler": 0.537037037037037,
+          "jaro": 0.5192640692640692,
+          "levenshtein_distance": 17.0,
+          "damerau_distance": 17.0,
+          "damerau_similarity": 0.15000000000000002
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.290172565506566e-07
+    },
+    {
+      "i": 1890,
+      "kind": "person_name",
+      "a": "Mark Price",
+      "b": "William Rogers",
+      "id": "D3P0436",
+      "label": 0,
+      "cluster": "customer:D3C-6e10f44c5f985df0fd9817a514fe496337eb69e0b606fb45a4cf8d6f08566353",
+      "cohort": "EN",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.638095238095238,
+        "D": 0.1428571428571429,
+        "C": 0.49404019614950656,
+        "ME": 0.5188492063492064
+      },
+      "reference_score": 0.5014828992094165,
+      "index": 435,
+      "sql": {
+        "score": 0.5014825717563548,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.49403972835941845,
+          "jaro_winkler": 0.638095238095238,
+          "token_jaro_winkler": 0.5188492063492064,
+          "jaro": 0.638095238095238,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.1428571428571429
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.274530616659277e-07
+    },
+    {
+      "i": 2268,
+      "kind": "person_name",
+      "a": "Christine Cole",
+      "b": "Yilmaz Gorlitz",
+      "id": "D3P0814",
+      "label": 0,
+      "cluster": "customer:D3C-a958928433c062706913e22f40b3500d2e122f397c54c3e85b91bddbc2b82f02",
+      "cohort": "EN",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.4380952380952381,
+        "D": 0.0714285714285714,
+        "C": 0.5034638284240235,
+        "ME": 0.5625
+      },
+      "reference_score": 0.5211746798968164,
+      "index": 813,
+      "sql": {
+        "score": 0.5211743557845836,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5034633654065481,
+          "jaro_winkler": 0.4380952380952381,
+          "token_jaro_winkler": 0.5625,
+          "jaro": 0.4380952380952381,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.0714285714285714
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.241122328301316e-07
+    },
+    {
+      "i": 2151,
+      "kind": "person_name",
+      "a": "Catrin Werner",
+      "b": "Yilmaz R\u00f6hricht",
+      "id": "D3P0697",
+      "label": 0,
+      "cluster": "customer:D3C-82d59a6564c3e5c2bd5f1eee2298738b59b85d0269bfcf4271c66df1d5f0ff6d",
+      "cohort": "DE",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.4393162393162393,
+        "D": 0.1333333333333333,
+        "C": 0.5814781264933928,
+        "ME": 0.39583333333333337
+      },
+      "reference_score": 0.525784688545375,
+      "index": 696,
+      "sql": {
+        "score": 0.5257843662765616,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5814776661093737,
+          "jaro_winkler": 0.4393162393162393,
+          "token_jaro_winkler": 0.39583333333333337,
+          "jaro": 0.4393162393162393,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.1333333333333333
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.2226881341301805e-07
+    },
+    {
+      "i": 1666,
+      "kind": "person_name",
+      "a": "Martha Grant",
+      "b": "Yilmaz Gorlitz",
+      "id": "D3P0212",
+      "label": 0,
+      "cluster": "customer:D3C-76312bacf2bb7840cbab9a2bbdff503365c8ed86e0ab83d00bacea716b50c0d0",
+      "cohort": "EN",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.6428571428571429,
+        "D": 0.2857142857142857,
+        "C": 0.5118025281623559,
+        "ME": 0.5869047619047618
+      },
+      "reference_score": 0.5343331982850776,
+      "index": 211,
+      "sql": {
+        "score": 0.5343328766990771,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5118020687537838,
+          "jaro_winkler": 0.6428571428571429,
+          "token_jaro_winkler": 0.5869047619047618,
+          "jaro": 0.6428571428571429,
+          "levenshtein_distance": 10.0,
+          "damerau_distance": 10.0,
+          "damerau_similarity": 0.2857142857142857
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.215860004956994e-07
+    },
+    {
+      "i": 1866,
+      "kind": "person_name",
+      "a": "S\u00f6nke Dussen van",
+      "b": "Kristi Simmons",
+      "id": "D3P0412",
+      "label": 0,
+      "cluster": "customer:D3C-25ee7a525e027349265a1456f8375cf3e9eadbb800ddb0201dbcd3cb9806b905",
+      "cohort": "DE",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.4900793650793651,
+        "D": 0.0625,
+        "C": 0.5035391151586419,
+        "ME": 0.4105820105820106
+      },
+      "reference_score": 0.4756519837856525,
+      "index": 411,
+      "sql": {
+        "score": 0.4756516625687156,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5035386562773035,
+          "jaro_winkler": 0.4900793650793651,
+          "token_jaro_winkler": 0.4105820105820106,
+          "jaro": 0.4900793650793651,
+          "levenshtein_distance": 15.0,
+          "damerau_distance": 15.0,
+          "damerau_similarity": 0.0625
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.212169368826956e-07
+    },
+    {
+      "i": 2416,
+      "kind": "person_name",
+      "a": "Ashley Lowery",
+      "b": "Justin Ramos",
+      "id": "D3P0962",
+      "label": 0,
+      "cluster": "customer:D3C-3afdc3ca0ea4976906eb9edb8fb5aa99da31c618a5250c2a4b58b8e9113fa0ea",
+      "cohort": "EN",
+      "difficulty": "shared_city",
+      "partition": "dev",
+      "features": {
+        "JW": 0.46367521367521364,
+        "D": 0.07692307692307687,
+        "C": 0.4962613567507964,
+        "ME": 0.4527777777777777
+      },
+      "reference_score": 0.48321628305889075,
+      "index": 961,
+      "sql": {
+        "score": 0.48321596493668495,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.49626090229050235,
+          "jaro_winkler": 0.46367521367521364,
+          "token_jaro_winkler": 0.4527777777777777,
+          "jaro": 0.46367521367521364,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.07692307692307687
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.1812220580018646e-07
+    },
+    {
+      "i": 1490,
+      "kind": "person_name",
+      "a": "Martha Briggs",
+      "b": "S\u00f6nke Heinrich",
+      "id": "D3P0036",
+      "label": 0,
+      "cluster": "customer:D3C-3b21f3ee42a8078929930f0f4c7bf322961288b3d3c97bd98eb4fd1cf9a50fe2",
+      "cohort": "EN",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.3644688644688645,
+        "D": 0.1428571428571429,
+        "C": 0.4745462049401249,
+        "ME": 0.35416666666666663
+      },
+      "reference_score": 0.43843234345808735,
+      "index": 35,
+      "sql": {
+        "score": 0.43843202644739154,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.4745457520677022,
+          "jaro_winkler": 0.3644688644688645,
+          "token_jaro_winkler": 0.35416666666666663,
+          "jaro": 0.3644688644688645,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.1428571428571429
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.1701069580503116e-07
+    },
+    {
+      "i": 1808,
+      "kind": "person_name",
+      "a": "Donna Brown",
+      "b": "S\u00f6ren L\u00f6ffler",
+      "id": "D3P0354",
+      "label": 0,
+      "cluster": "customer:D3C-35b2c851981bc9253e004e3c1858a4c0b50ea10494bf1c43cd8453df4b879d92",
+      "cohort": "EN",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.3900543900543901,
+        "D": 0.07692307692307687,
+        "C": 0.49499868908389777,
+        "ME": 0.41666666666666663
+      },
+      "reference_score": 0.4714990823587284,
+      "index": 353,
+      "sql": {
+        "score": 0.47149876559809073,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.4949982365687011,
+          "jaro_winkler": 0.3900543900543901,
+          "token_jaro_winkler": 0.41666666666666663,
+          "jaro": 0.3900543900543901,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.07692307692307687
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.1676063766417073e-07
+    },
+    {
+      "i": 2056,
+      "kind": "person_name",
+      "a": "Juergen M\u00fclichen",
+      "b": "Samantha Medina",
+      "id": "D3P0602",
+      "label": 0,
+      "cluster": "customer:D3C-d3cd0ec1a8e8fe5e820b41a5487636c8383d0cb616ec82812b7daf507659c075",
+      "cohort": "DE",
+      "difficulty": "easy",
+      "partition": "dev",
+      "features": {
+        "JW": 0.539484126984127,
+        "D": 0.125,
+        "C": 0.5118687402943128,
+        "ME": 0.5654761904761905
+      },
+      "reference_score": 0.5279509753488761,
+      "index": 601,
+      "sql": {
+        "score": 0.5279506587064596,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5118682879480035,
+          "jaro_winkler": 0.539484126984127,
+          "token_jaro_winkler": 0.5654761904761905,
+          "jaro": 0.539484126984127,
+          "levenshtein_distance": 14.0,
+          "damerau_distance": 14.0,
+          "damerau_similarity": 0.125
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.166424165090831e-07
+    }
+  ],
+  "published_company_cv": {
+    "pairs": 1390,
+    "supplementary_vendor_pairs": 423,
+    "vendor_input_sha256": "deaf63e6e97b30c895379a16bd0cebaa309fb287637bb6ae1aa932ee7b8cb9e2",
+    "reference": {
+      "mean_auc": 0.9851471386100188,
+      "se": 0.00014158251340107744,
+      "ci95_split": [
+        0.9847540425485989,
+        0.9855402346714387
+      ],
+      "repeat_auc": [
+        0.9852684056224198,
+        0.9853780433010328,
+        0.9854612829286872,
+        0.9847358322663133,
+        0.9848921289316409
+      ]
+    },
+    "sql": {
+      "mean_auc": 0.9851471386100188,
+      "se": 0.00014158251340107744,
+      "ci95_split": [
+        0.9847540425485989,
+        0.9855402346714387
+      ],
+      "repeat_auc": [
+        0.9852684056224198,
+        0.9853780433010328,
+        0.9854612829286872,
+        0.9847358322663133,
+        0.9848921289316409
+      ]
+    }
+  },
+  "caveat": "Company cohort gleif_visible is not a language. CV uses the stored frozen fold assignments and eligibility. Company CV is restricted to the requested company file; the published aggregate additionally includes vendor pairs. EN/DE are languages; EN-DE is cross-language and gleif_visible has no language annotation.",
+  "max_delta": 3.549691828252932e-07,
+  "above_1e_3": 0,
+  "within_tolerance_fraction": 1.0,
+  "undefined_metrics": "null means undefined (for example a single-class cohort), not zero AUC"
+}

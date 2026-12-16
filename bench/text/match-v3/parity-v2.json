@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "host": "v2.0.1",
+  "model_revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+  "source_verified": true,
+  "corpus": "fixed synthetic pairs; no evaluation fixtures",
+  "cases": [
+    {
+      "kind": "person_name",
+      "status": "ok",
+      "embedding_max_abs": 2.7008354663848877e-07,
+      "cosine_abs": 6.296517585102634e-08,
+      "score_abs": 4.407562315122959e-08,
+      "host_jw_abs": 0.0,
+      "host_me_abs": 0.0
+    },
+    {
+      "kind": "company_name",
+      "status": "ok",
+      "embedding_max_abs": 2.0489096641540527e-07,
+      "cosine_abs": 2.279460298293401e-08,
+      "score_abs": 1.1397301546978156e-08,
+      "host_jw_abs": 0.0,
+      "host_me_abs": 0.0
+    },
+    {
+      "kind": "material_text",
+      "status": "ok",
+      "embedding_max_abs": 2.0116567611694336e-07,
+      "cosine_abs": 2.4160553890872905e-08,
+      "score_abs": 1.4496332356728203e-08,
+      "host_jw_abs": 0.0,
+      "host_me_abs": 0.0
+    },
+    {
+      "kind": "free_text",
+      "status": "ok",
+      "embedding_max_abs": 3.501772880554199e-07,
+      "cosine_abs": 2.1596358956710304e-07,
+      "score_abs": 2.1596358956710304e-07,
+      "host_jw_abs": 0.0
+    },
+    {
+      "kind": "address",
+      "status": "ok",
+      "embedding_max_abs": 2.086162567138672e-07,
+      "cosine_abs": 1.0075558409816665e-07,
+      "score_abs": 1.0075558409816665e-07
+    }
+  ]
+}
