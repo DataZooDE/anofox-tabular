@@ -81,7 +81,7 @@ SELECT demand(split_part(a.content,chr(10),1)=split_part(b.content,chr(10),1),'G
  FROM read_text('test/data/text/match_dev_v3/company_pairs.csv') a,read_text('test/data/text/gleif_de_pairs_heldout5.csv') b;
 SELECT demand(split_part(a.content,chr(10),1)=split_part(b.content,chr(10),1),'GLEIF reference schema exactly matches heldout5')
  FROM read_text('test/data/text/match_dev_v3/company_reference.csv') a,read_text('test/data/text/gleif_de_sample_heldout5.csv') b;
-SELECT demand(count(*)=6447 AND count(DISTINCT (entity_domain,entity_id))=6447,'all 1100 customers, 1074 addresses and 4273 GLEIF source entities reserved for heldout6') FROM read_csv('test/data/text/match_dev_v3/exclusions.csv');
+SELECT demand(count(*)=6447 AND count(DISTINCT (entity_domain,entity_id))=6447,'all 1100 customers, 1074 addresses and 4273 GLEIF source entities reserved for heldout6') FROM read_csv('test/data/text/match_dev_v3/exclusions.csv') WHERE entity_domain IN ('customer','address','gleif');
 SELECT demand(count(*)=0,'exclusion ledger exactly covers source LEIs') FROM source_entities s FULL JOIN
  (SELECT * FROM read_csv('test/data/text/match_dev_v3/exclusions.csv') WHERE entity_domain='gleif') e ON s.lei=e.entity_id
  WHERE s.lei IS NULL OR e.entity_id IS NULL;
@@ -96,3 +96,5 @@ SELECT demand(count(*)=0,'address exclusion ledger exactly covers canonical loca
  (SELECT DISTINCT address_entity_id FROM entities) a FULL JOIN
  (SELECT * FROM read_csv('test/data/text/match_dev_v3/exclusions.csv') WHERE entity_domain='address') e ON a.address_entity_id=e.entity_id
  WHERE a.address_entity_id IS NULL OR e.entity_id IS NULL;
+
+.read tools/text_fixtures/check_materials_dev_v3.sql

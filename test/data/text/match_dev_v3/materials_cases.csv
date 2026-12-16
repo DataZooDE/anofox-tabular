@@ -1,0 +1,801 @@
+record_id,product_en,substance_en,dimension,spec,family
+D3MQ0001,Mechanical seal SILO,EPDM70,25mm,PN25,matched
+D3MQ0002,O-ring NERO,VMQ60,90X4mm,"",matched
+D3MQ0003,Shutoff valve KARO,1.4301,DN20,PN63,matched
+D3MQ0004,Pipe fitting BORA,1.4301,DN150,ELBOW45,matched
+D3MQ0005,Centrifugal pump VARO,GGG40,DN32,PN16,matched
+D3MQ0006,Electric motor TAVO,,15kW,230V B3 2P IE3,matched
+D3MQ0007,Pump impeller FERO,GG25,D125,Z8,matched
+D3MQ0008,Pipe fitting BORA,GG25,DN25,T-STUECK,matched
+D3MQ0009,Electric motor TAVO,,4kW,230V B3 2P IE3-IP66,matched
+D3MQ0010,Pipe fitting BORA,1.4571,DN80,ELBOW90,matched
+D3MQ0011,Electric motor TAVO,,3kW,400V B5 4P IE3-IP66,matched
+D3MQ0012,Pipe fitting BORA,1.4408,DN150,MUFFE,matched
+D3MQ0013,Mechanical seal SILO,EPDM70,32mm,PN40,matched
+D3MQ0014,Pipe fitting BORA,GG25,DN32,CAP,matched
+D3MQ0015,Mechanical seal SILO,FKM75,50mm,PN16,matched
+D3MQ0016,Pump housing HERA,1.4301,DN20,PN10,matched
+D3MQ0017,Shutoff valve KARO,1.4571,DN100,PN63,matched
+D3MQ0018,Shutoff valve KARO,1.4408,DN40,PN10,matched
+D3MQ0019,Pipe fitting BORA,GGG40,DN20,CAP,matched
+D3MQ0020,Electric motor TAVO,,4kW,690V B3 4P IE3-IP66,matched
+D3MQ0021,O-ring NERO,VMQ60,20X3.5mm,"",matched
+D3MQ0022,Electric motor TAVO,,5.5kW,690V B3 4P IE4,matched
+D3MQ0023,Shutoff valve KARO,1.4571,DN150,PN10,matched
+D3MQ0024,Centrifugal pump VARO,1.4301,DN150,PN63,matched
+D3MQ0025,Pump impeller FERO,GGG40,D100,Z7,matched
+D3MQ0026,Electric motor TAVO,,15kW,400V B5 4P IE3,matched
+D3MQ0027,Shutoff valve KARO,1.4408,DN20,PN10,matched
+D3MQ0028,Pipe fitting BORA,1.4571,DN125,TEE,matched
+D3MQ0029,Pump impeller FERO,1.4408,D250,Z8,matched
+D3MQ0030,Electric motor TAVO,,2.2kW,230V B3 2P IE4-IP66,matched
+D3MQ0031,Centrifugal pump VARO,1.4571,DN20,PN10,matched
+D3MQ0032,Centrifugal pump VARO,GG25,DN32,PN63,matched
+D3MQ0033,O-ring NERO,NBR90,45X3.5mm,"",matched
+D3MQ0034,Electric motor TAVO,,11kW,690V B3 4P IE4,matched
+D3MQ0035,Pump housing HERA,GGG40,DN80,PN25,matched
+D3MQ0036,Pump housing HERA,1.4571,DN125,PN25,matched
+D3MQ0037,Electric motor TAVO,,0.75kW,400V B3 4P IE3-IP66,matched
+D3MQ0038,Pump impeller FERO,GG25,D180,Z7,matched
+D3MQ0039,Centrifugal pump VARO,1.4301,DN40,PN40,matched
+D3MQ0040,Mechanical seal SILO,NBR70,32mm,PN63,matched
+D3MQ0041,O-ring NERO,NBR90,60X2mm,"",matched
+D3MQ0042,Mechanical seal SILO,NBR90,35mm,PN10,matched
+D3MQ0043,Pump housing HERA,GG25,DN40,PN10,matched
+D3MQ0044,Pump housing HERA,1.4301,DN65,PN10,matched
+D3MQ0045,Mechanical seal SILO,VMQ60,40mm,PN40,matched
+D3MQ0046,Centrifugal pump VARO,GG25,DN100,PN25,matched
+D3MQ0047,Pump impeller FERO,1.4301,D280,Z9,matched
+D3MQ0048,Shutoff valve KARO,1.4408,DN100,PN10,matched
+D3MQ0049,Pump housing HERA,1.4571,DN80,PN16,matched
+D3MQ0050,Pipe fitting BORA,GGG40,DN25,BOGEN90,matched
+D3MQ0051,Mechanical seal SILO,EPDM70,35mm,PN10,matched
+D3MQ0052,Mechanical seal SILO,VMQ60,20mm,PN63,matched
+D3MQ0053,Shutoff valve KARO,1.4408,DN65,PN40,matched
+D3MQ0054,Shutoff valve KARO,GG25,DN80,PN25,matched
+D3MQ0055,Mechanical seal SILO,NBR70,32mm,PN10,matched
+D3MQ0056,Pump housing HERA,1.4408,DN150,PN63,matched
+D3MQ0057,Pump impeller FERO,1.4301,D200,Z6,matched
+D3MQ0058,Electric motor TAVO,,2.2kW,230V B3 2P IE3,matched
+D3MQ0059,Pipe fitting BORA,GGG40,DN25,T-STUECK,matched
+D3MQ0060,O-ring NERO,VMQ60,45X3.5mm,"",matched
+D3MQ0061,Electric motor TAVO,,0.75kW,230V B3 2P IE3,matched
+D3MQ0062,Pump impeller FERO,GGG40,D180,Z6,matched
+D3MQ0063,Centrifugal pump VARO,GG25,DN80,PN10,matched
+D3MQ0064,Shutoff valve KARO,1.4571,DN65,PN25,matched
+D3MQ0065,Pipe fitting BORA,1.4571,DN32,BOGEN90,matched
+D3MQ0066,Shutoff valve KARO,1.4571,DN25,PN10,matched
+D3MQ0067,Pipe fitting BORA,GG25,DN150,T-STUECK,matched
+D3MQ0068,Mechanical seal SILO,EPDM70,32mm,PN16,matched
+D3MQ0069,Mechanical seal SILO,NBR90,25mm,PN40,matched
+D3MQ0070,Pump housing HERA,1.4571,DN50,PN25,matched
+D3MQ0071,O-ring NERO,VMQ60,25X2.5mm,"",matched
+D3MQ0072,Pump housing HERA,GG25,DN50,PN40,matched
+D3MQ0073,Pump impeller FERO,GG25,D100,Z6,matched
+D3MQ0074,Centrifugal pump VARO,1.4571,DN50,PN40,matched
+D3MQ0075,Centrifugal pump VARO,1.4408,DN100,PN10,matched
+D3MQ0076,Pipe fitting BORA,1.4408,DN25,ELBOW45,matched
+D3MQ0077,Electric motor TAVO,,1.1kW,400V B5 4P IE2,matched
+D3MQ0078,Pipe fitting BORA,GGG40,DN25,CAP,matched
+D3MQ0079,Shutoff valve KARO,GGG40,DN40,PN25,matched
+D3MQ0080,Centrifugal pump VARO,1.4408,DN50,PN40,matched
+D3MQ0081,Pipe fitting BORA,1.4301,DN80,BOGEN90,matched
+D3MQ0082,Electric motor TAVO,,1.1kW,690V B3 4P IE4-IP66,matched
+D3MQ0083,Pipe fitting BORA,1.4571,DN80,SOCKET,matched
+D3MQ0084,Pump housing HERA,1.4408,DN20,PN10,matched
+D3MQ0085,Pump housing HERA,1.4571,DN40,PN25,matched
+D3MQ0086,Centrifugal pump VARO,1.4301,DN80,PN40,matched
+D3MQ0087,Pump housing HERA,1.4408,DN150,PN25,matched
+D3MQ0088,Mechanical seal SILO,FKM75,28mm,PN16,matched
+D3MQ0089,Centrifugal pump VARO,GGG40,DN80,PN63,matched
+D3MQ0090,Shutoff valve KARO,1.4301,DN50,PN25,matched
+D3MQ0091,Shutoff valve KARO,1.4408,DN150,PN10,matched
+D3MQ0092,Pipe fitting BORA,GGG40,DN40,ELBOW90,matched
+D3MQ0093,Mechanical seal SILO,EPDM70,60mm,PN40,matched
+D3MQ0094,Pump housing HERA,1.4301,DN80,PN10,matched
+D3MQ0095,Pump housing HERA,1.4571,DN80,PN10,matched
+D3MQ0096,Shutoff valve KARO,1.4301,DN80,PN40,matched
+D3MQ0097,Mechanical seal SILO,FKM75,28mm,PN40,matched
+D3MQ0098,Mechanical seal SILO,EPDM70,16mm,PN25,matched
+D3MQ0099,Pump impeller FERO,GGG40,D112,Z5,matched
+D3MQ0100,O-ring NERO,VMQ60,90X2.5mm,"",matched
+D3MQ0101,Pipe fitting BORA,1.4301,DN40,ELBOW90,matched
+D3MQ0102,Mechanical seal SILO,NBR90,28mm,PN25,matched
+D3MQ0103,Shutoff valve KARO,1.4408,DN50,PN10,matched
+D3MQ0104,Mechanical seal SILO,NBR70,35mm,PN25,matched
+D3MQ0105,Pump impeller FERO,GG25,D250,Z6,matched
+D3MQ0106,Pump impeller FERO,GGG40,D224,Z7,matched
+D3MQ0107,Spare pump module VARO,GG25,DN65,PN16,matched
+D3MQ0108,Pump housing HERA,1.4571,DN25,PN10,matched
+D3MQ0109,Mechanical seal SILO,EPDM70,28mm,PN10,matched
+D3MQ0110,Shutoff valve KARO,1.4301,DN100,PN63,matched
+D3MQ0111,Pump impeller FERO,1.4571,D125,Z8,matched
+D3MQ0112,Shutoff valve KARO,1.4301,DN65,PN16,matched
+D3MQ0113,O-ring NERO,VMQ60,32X3.5mm,"",matched
+D3MQ0114,Pipe fitting BORA,1.4571,DN100,SOCKET,matched
+D3MQ0115,Shutoff valve KARO,1.4408,DN80,PN25,matched
+D3MQ0116,Shutoff valve KARO,GG25,DN50,PN25,matched
+D3MQ0117,Mechanical seal SILO,NBR90,32mm,PN63,matched
+D3MQ0118,Mechanical seal SILO,FKM75,60mm,PN25,matched
+D3MQ0119,Pump impeller FERO,1.4408,D200,Z6,matched
+D3MQ0120,Centrifugal pump VARO,1.4301,DN150,PN40,matched
+D3MQ0121,Electric motor TAVO,,11kW,400V B14 6P IE2,matched
+D3MQ0122,Pump impeller FERO,GG25,D160,Z8,matched
+D3MQ0123,Mechanical seal SILO,FKM75,35mm,PN63,matched
+D3MQ0124,O-ring NERO,FKM75,90X3.5mm,"",matched
+D3MQ0125,Mechanical seal SILO,NBR90,50mm,PN63,matched
+D3MQ0126,Pipe fitting BORA,1.4301,DN150,SOCKET,matched
+D3MQ0127,Mechanical seal SILO,VMQ60,50mm,PN10,matched
+D3MQ0128,Centrifugal pump VARO,1.4408,DN25,PN25,matched
+D3MQ0129,Pump housing HERA,GG25,DN32,PN25,matched
+D3MQ0130,Pipe fitting BORA,1.4571,DN50,TEE,matched
+D3MQ0131,Pump impeller FERO,1.4571,D140,Z6,matched
+D3MQ0132,Centrifugal pump VARO,GG25,DN100,PN63,matched
+D3MQ0133,Pump housing HERA,GG25,DN100,PN10,matched
+D3MQ0134,Shutoff valve KARO,1.4408,DN65,PN63,matched
+D3MQ0135,Centrifugal pump VARO,1.4571,DN100,PN16,matched
+D3MQ0136,Pump housing HERA,GG25,DN50,PN10,matched
+D3MQ0137,Centrifugal pump VARO,1.4408,DN150,PN16,matched
+D3MQ0138,Mechanical seal SILO,NBR70,40mm,PN16,matched
+D3MQ0139,O-ring NERO,FKM75,60X2mm,"",matched
+D3MQ0140,Pump housing HERA,GG25,DN50,PN25,matched
+D3MQ0141,Pump housing HERA,1.4571,DN150,PN63,matched
+D3MQ0142,Mechanical seal SILO,NBR70,50mm,PN25,matched
+D3MQ0143,Mechanical seal SILO,FKM75,16mm,PN40,matched
+D3MQ0144,Shutoff valve KARO,1.4301,DN40,PN16,matched
+D3MQ0145,O-ring NERO,NBR90,50X4mm,"",matched
+D3MQ0146,Centrifugal pump VARO,GGG40,DN20,PN25,matched
+D3MQ0147,Pump housing HERA,1.4301,DN65,PN63,matched
+D3MQ0148,Spare pump module VARO,GG25,DN80,PN63,matched
+D3MQ0149,Centrifugal pump VARO,1.4301,DN100,PN25,matched
+D3MQ0150,O-ring NERO,FKM75,60X3mm,"",matched
+D3MQ0151,O-ring NERO,NBR70,45X2.5mm,"",matched
+D3MQ0152,Electric motor TAVO,,11kW,230V B3 2P IE4,matched
+D3MQ0153,O-ring NERO,NBR70,60X2.5mm,"",matched
+D3MQ0154,Pump housing HERA,GGG40,DN150,PN25,matched
+D3MQ0155,Electric motor TAVO,,15kW,690V B3 4P IE3,matched
+D3MQ0156,Spare pump module VARO,GG25,DN100,PN40,matched
+D3MQ0157,Pump housing HERA,GGG40,DN65,PN40,matched
+D3MQ0158,Pump housing HERA,1.4408,DN25,PN40,matched
+D3MQ0159,Centrifugal pump VARO,GG25,DN150,PN16,matched
+D3MQ0160,Mechanical seal SILO,NBR90,28mm,PN63,matched
+D3MQ0161,O-ring NERO,VMQ60,45X2.5mm,"",matched
+D3MQ0162,Pump housing HERA,GG25,DN80,PN16,matched
+D3MQ0163,Pump impeller FERO,1.4408,D160,Z7,matched
+D3MQ0164,Electric motor TAVO,,4kW,690V B3 4P IE3,matched
+D3MQ0165,Pump housing HERA,GG25,DN100,PN40,matched
+D3MQ0166,Pump housing HERA,1.4571,DN50,PN40,matched
+D3MQ0167,Electric motor TAVO,,5.5kW,400V B14 6P IE2,matched
+D3MQ0168,Pump impeller FERO,GGG40,D140,Z8,matched
+D3MQ0169,Pump impeller FERO,GG25,D250,Z8,matched
+D3MQ0170,O-ring NERO,NBR70,35X2mm,"",matched
+D3MQ0171,O-ring NERO,VMQ60,60X2mm,"",matched
+D3MQ0172,Pump impeller FERO,GGG40,D160,Z7,matched
+D3MQ0173,Spare pump module VARO,GG25,DN100,PN10,matched
+D3MQ0174,Centrifugal pump VARO,1.4408,DN25,PN63,matched
+D3MQ0175,Mechanical seal SILO,VMQ60,32mm,PN40,matched
+D3MQ0176,Centrifugal pump VARO,GG25,DN32,PN16,matched
+D3MQ0177,O-ring NERO,VMQ60,50X2.5mm,"",matched
+D3MQ0178,Pump impeller FERO,GGG40,D160,Z6,matched
+D3MQ0179,Pump housing HERA,GG25,DN50,PN16,matched
+D3MQ0180,O-ring NERO,EPDM70,75X2.5mm,"",matched
+D3MQ0181,Centrifugal pump VARO,1.4408,DN32,PN16,matched
+D3MQ0182,Electric motor TAVO,,2.2kW,400V B3 4P IE3,matched
+D3MQ0183,O-ring NERO,NBR70,25X3.5mm,"",matched
+D3MQ0184,Mechanical seal SILO,NBR90,60mm,PN40,matched
+D3MQ0185,Pump impeller FERO,GGG40,D250,Z9,matched
+D3MQ0186,Pump housing HERA,1.4571,DN100,PN25,matched
+D3MQ0187,Shutoff valve KARO,GGG40,DN125,PN10,matched
+D3MQ0188,Pump impeller FERO,1.4301,D112,Z9,matched
+D3MQ0189,O-ring NERO,NBR70,40X2mm,"",matched
+D3MQ0190,O-ring NERO,FKM75,25X3.5mm,"",matched
+D3MQ0191,O-ring NERO,EPDM70,25X2.5mm,"",matched
+D3MQ0192,Pump housing HERA,1.4571,DN65,PN63,matched
+D3MQ0193,Spare pump module VARO,GG25,DN32,PN25,matched
+D3MQ0194,Electric motor TAVO,,1.1kW,400V B3 4P IE4-IP66,matched
+D3MQ0195,Centrifugal pump VARO,GGG40,DN32,PN10,matched
+D3MQ0196,Mechanical seal SILO,NBR90,50mm,PN25,matched
+D3MQ0197,Pipe fitting BORA,GGG40,DN40,CAP,matched
+D3MQ0198,Pump impeller FERO,1.4408,D250,Z6,matched
+D3MQ0199,O-ring NERO,NBR70,32X2.5mm,"",matched
+D3MQ0200,Centrifugal pump VARO,GGG40,DN50,PN10,matched
+D3MQ0201,Centrifugal pump VARO,GG25,DN20,PN40,matched
+D3MQ0202,O-ring NERO,FKM75,20X2mm,"",matched
+D3MQ0203,Spare pump module VARO,GG25,DN65,PN63,matched
+D3MQ0204,Electric motor TAVO,,5.5kW,400V B5 4P IE4,matched
+D3MQ0205,O-ring NERO,NBR90,90X2.5mm,"",matched
+D3MQ0206,Pump impeller FERO,GG25,D160,Z9,matched
+D3MQ0207,O-ring NERO,NBR90,20X4mm,"",matched
+D3MQ0208,Pump housing HERA,GG25,DN125,PN25,matched
+D3MQ0209,O-ring NERO,FKM75,90X2mm,"",matched
+D3MQ0210,Electric motor TAVO,,5.5kW,400V B3 4P IE3-IP66,matched
+D3MQ0211,Electric motor TAVO,,3kW,690V B3 4P IE2,matched
+D3MQ0212,Centrifugal pump VARO,1.4571,DN80,PN25,matched
+D3MQ0213,O-ring NERO,NBR70,60X3.5mm,"",matched
+D3MQ0214,Pump impeller FERO,GGG40,D224,Z8,matched
+D3MQ0215,Pipe fitting BORA,1.4301,DN32,SOCKET,matched
+D3MQ0216,Centrifugal pump VARO,GGG40,DN40,PN25,matched
+D3MQ0217,Pump housing HERA,1.4301,DN32,PN63,matched
+D3MQ0218,Centrifugal pump VARO,1.4301,DN80,PN16,matched
+D3MQ0219,Pump housing HERA,GG25,DN125,PN10,matched
+D3MQ0220,Pump impeller FERO,GGG40,D125,Z8,matched
+D3MQ0221,Pump housing HERA,1.4408,DN150,PN40,matched
+D3MQ0222,Centrifugal pump VARO,1.4408,DN150,PN10,matched
+D3MQ0223,O-ring NERO,EPDM70,50X4mm,"",matched
+D3MQ0224,O-ring NERO,FKM75,20X3mm,"",matched
+D3MQ0225,Pump impeller FERO,1.4301,D180,Z9,matched
+D3MQ0226,Spare pump module VARO,GG25,DN150,PN25,matched
+D3MQ0227,Mechanical seal SILO,EPDM70,50mm,PN63,matched
+D3MQ0228,Centrifugal pump VARO,GG25,DN40,PN40,matched
+D3MQ0229,Pipe fitting BORA,GG25,DN150,BOGEN45,matched
+D3MQ0230,Pump impeller FERO,1.4301,D100,Z7,matched
+D3MQ0231,O-ring NERO,FKM75,60X4mm,"",matched
+D3MQ0232,Mechanical seal SILO,VMQ60,60mm,PN25,matched
+D3MQ0233,Mechanical seal SILO,FKM75,35mm,PN40,matched
+D3MQ0234,Centrifugal pump VARO,1.4571,DN150,PN25,matched
+D3MQ0235,Shutoff valve KARO,1.4571,DN125,PN25,matched
+D3MQ0236,O-ring NERO,NBR70,90X2mm,"",matched
+D3MQ0237,Centrifugal pump VARO,GGG40,DN125,PN40,matched
+D3MQ0238,Pipe fitting BORA,1.4571,DN32,TEE,matched
+D3MQ0239,Shutoff valve KARO,GG25,DN80,PN40,matched
+D3MQ0240,Pump impeller FERO,1.4301,D140,Z5,matched
+D3MQ0241,Pump housing HERA,1.4301,DN125,PN25,matched
+D3MQ0242,Mechanical seal SILO,EPDM70,16mm,PN16,matched
+D3MQ0243,Shutoff valve KARO,1.4301,DN65,PN10,matched
+D3MQ0244,Electric motor TAVO,,11kW,400V B14 6P IE3,matched
+D3MQ0245,O-ring NERO,VMQ60,60X3mm,"",matched
+D3MQ0246,Electric motor TAVO,,4kW,400V B3 4P IE3-IP66,matched
+D3MQ0247,Pump housing HERA,GG25,DN100,PN25,matched
+D3MQ0248,Pipe fitting BORA,1.4301,DN65,TEE,matched
+D3MQ0249,Electric motor TAVO,,1.5kW,230V B3 2P IE2,matched
+D3MQ0250,Centrifugal pump VARO,1.4301,DN80,PN63,matched
+D3MQ0251,Pump housing HERA,1.4408,DN32,PN63,matched
+D3MQ0252,Shutoff valve KARO,GG25,DN150,PN10,matched
+D3MQ0253,Centrifugal pump VARO,GG25,DN32,PN40,matched
+D3MQ0254,O-ring NERO,NBR90,35X2.5mm,"",matched
+D3MQ0255,Pipe fitting BORA,GG25,DN20,SOCKET,matched
+D3MQ0256,Shutoff valve KARO,GG25,DN40,PN25,matched
+D3MQ0257,O-ring NERO,VMQ60,50X3.5mm,"",matched
+D3MQ0258,Shutoff valve KARO,1.4408,DN20,PN16,matched
+D3MQ0259,Electric motor TAVO,,11kW,400V B3 4P IE3,matched
+D3MQ0260,Electric motor TAVO,,4kW,690V B3 4P IE4-IP66,matched
+D3MQ0261,Pump impeller FERO,GG25,D125,Z5,matched
+D3MQ0262,Shutoff valve KARO,1.4301,DN25,PN25,matched
+D3MQ0263,Pump housing HERA,GGG40,DN125,PN25,matched
+D3MQ0264,Pump impeller FERO,1.4301,D112,Z7,matched
+D3MQ0265,Electric motor TAVO,,11kW,400V B5 4P IE4,matched
+D3MQ0266,Pump impeller FERO,1.4408,D180,Z8,matched
+D3MQ0267,Centrifugal pump VARO,1.4301,DN65,PN63,matched
+D3MQ0268,O-ring NERO,EPDM70,50X3mm,"",matched
+D3MQ0269,Pump impeller FERO,1.4408,D112,Z5,matched
+D3MQ0270,Spare pump module VARO,GG25,DN80,PN16,matched
+D3MQ0271,Pipe fitting BORA,GGG40,DN50,TEE,matched
+D3MQ0272,O-ring NERO,FKM75,32X3.5mm,"",matched
+D3MQ0273,O-ring NERO,VMQ60,50X4mm,"",matched
+D3MQ0274,Pump housing HERA,1.4408,DN50,PN16,matched
+D3MQ0275,Centrifugal pump VARO,1.4408,DN100,PN40,matched
+D3MQ0276,Mechanical seal SILO,VMQ60,20mm,PN25,matched
+D3MQ0277,Pump housing HERA,1.4571,DN40,PN10,matched
+D3MQ0278,Electric motor TAVO,,4kW,400V B5 4P IE4-IP66,matched
+D3MQ0279,Mechanical seal SILO,EPDM70,35mm,PN25,matched
+D3MQ0280,Pipe fitting BORA,GGG40,DN150,CAP,matched
+D3MQ0281,Centrifugal pump VARO,1.4571,DN40,PN63,matched
+D3MQ0282,O-ring NERO,EPDM70,32X3.5mm,"",matched
+D3MQ0283,Mechanical seal SILO,NBR70,28mm,PN25,matched
+D3MQ0284,Pipe fitting BORA,GG25,DN125,TEE,matched
+D3MQ0285,Shutoff valve KARO,1.4301,DN100,PN16,matched
+D3MQ0286,Pump impeller FERO,GGG40,D160,Z9,matched
+D3MQ0287,Pump impeller FERO,1.4571,D112,Z9,matched
+D3MQ0288,Mechanical seal SILO,NBR90,16mm,PN63,matched
+D3MQ0289,Shutoff valve KARO,1.4571,DN50,PN16,matched
+D3MQ0290,Mechanical seal SILO,NBR90,60mm,PN25,matched
+D3MQ0291,Pipe fitting BORA,GGG40,DN65,BOGEN90,matched
+D3MQ0292,Centrifugal pump VARO,GG25,DN65,PN63,matched
+D3MQ0293,Pump impeller FERO,1.4571,D140,Z8,matched
+D3MQ0294,Pump impeller FERO,1.4301,D160,Z5,matched
+D3MQ0295,Pump housing HERA,GGG40,DN20,PN25,matched
+D3MQ0296,Shutoff valve KARO,GGG40,DN150,PN40,matched
+D3MQ0297,Shutoff valve KARO,1.4408,DN125,PN40,matched
+D3MQ0298,Mechanical seal SILO,NBR70,28mm,PN10,matched
+D3MQ0299,Shutoff valve KARO,GGG40,DN32,PN25,matched
+D3MQ0300,Pipe fitting BORA,1.4571,DN25,MUFFE,matched
+D3MQ0301,Pump housing HERA,1.4301,DN40,PN25,matched
+D3MQ0302,Shutoff valve KARO,1.4571,DN125,PN63,matched
+D3MQ0303,Electric motor TAVO,,1.5kW,400V B3 4P IE3,matched
+D3MQ0304,Mechanical seal SILO,FKM75,28mm,PN25,matched
+D3MQ0305,Pipe fitting BORA,1.4301,DN25,MUFFE,matched
+D3MQ0306,Pump housing HERA,1.4571,DN25,PN25,matched
+D3MQ0307,Pump housing HERA,1.4571,DN65,PN40,matched
+D3MQ0308,Pump impeller FERO,GG25,D224,Z8,matched
+D3MQ0309,Shutoff valve KARO,GG25,DN32,PN16,matched
+D3MQ0310,Pipe fitting BORA,1.4571,DN50,CAP,matched
+D3MQ0311,Pump impeller FERO,1.4408,D280,Z7,matched
+D3MQ0312,Mechanical seal SILO,VMQ60,32mm,PN63,matched
+D3MQ0313,Electric motor TAVO,,3kW,400V B5 4P IE4-IP66,matched
+D3MQ0314,Pump housing HERA,1.4408,DN50,PN25,matched
+D3MQ0315,Pump housing HERA,1.4301,DN20,PN40,matched
+D3MQ0316,Pump impeller FERO,1.4408,D224,Z6,matched
+D3MQ0317,Pipe fitting BORA,1.4571,DN125,BOGEN90,matched
+D3MQ0318,Mechanical seal SILO,NBR90,40mm,PN16,matched
+D3MQ0319,Spare pump module VARO,GG25,DN65,PN10,matched
+D3MQ0320,Shutoff valve KARO,1.4301,DN32,PN40,matched
+D3MQ0321,O-ring NERO,VMQ60,40X2mm,"",matched
+D3MQ0322,Pipe fitting BORA,1.4571,DN100,KAPPE,matched
+D3MQ0323,Mechanical seal SILO,EPDM70,60mm,PN16,matched
+D3MQ0324,Pump housing HERA,1.4571,DN125,PN10,matched
+D3MQ0325,Pipe fitting BORA,GGG40,DN100,T-STUECK,matched
+D3MQ0326,O-ring NERO,EPDM70,50X2.5mm,"",matched
+D3MQ0327,Electric motor TAVO,,15kW,230V B3 2P IE2,matched
+D3MQ0328,Pipe fitting BORA,1.4571,DN125,CAP,matched
+D3MQ0329,Pump housing HERA,GGG40,DN80,PN63,matched
+D3MQ0330,O-ring NERO,EPDM70,50X3.5mm,"",matched
+D3MQ0331,O-ring NERO,FKM75,45X2mm,"",matched
+D3MQ0332,Mechanical seal SILO,VMQ60,35mm,PN10,matched
+D3MQ0333,Centrifugal pump VARO,1.4408,DN65,PN25,matched
+D3MQ0334,Pump impeller FERO,GG25,D200,Z7,matched
+D3MQ0335,Pump housing HERA,GGG40,DN125,PN63,matched
+D3MQ0336,Shutoff valve KARO,GGG40,DN50,PN40,matched
+D3MQ0337,Shutoff valve KARO,GG25,DN65,PN25,matched
+D3MQ0338,Mechanical seal SILO,NBR90,20mm,PN25,matched
+D3MQ0339,Pipe fitting BORA,GGG40,DN32,TEE,matched
+D3MQ0340,Pipe fitting BORA,GG25,DN65,TEE,matched
+D3MQ0341,Shutoff valve KARO,GGG40,DN20,PN10,matched
+D3MQ0342,O-ring NERO,NBR70,35X3.5mm,"",matched
+D3MQ0343,Centrifugal pump VARO,1.4571,DN50,PN16,matched
+D3MQ0344,Mechanical seal SILO,NBR90,60mm,PN16,matched
+D3MQ0345,Electric motor TAVO,,1.5kW,400V B5 4P IE3-IP66,matched
+D3MQ0346,O-ring NERO,VMQ60,90X2mm,"",matched
+D3MQ0347,Pump housing HERA,1.4408,DN32,PN10,matched
+D3MQ0348,Spare pump module VARO,GG25,DN40,PN16,matched
+D3MQ0349,Shutoff valve KARO,1.4301,DN40,PN10,matched
+D3MQ0350,Pump impeller FERO,1.4408,D140,Z6,matched
+D3MQ0351,Pump housing HERA,1.4301,DN50,PN63,matched
+D3MQ0352,Centrifugal pump VARO,GG25,DN100,PN40,matched
+D3MQ0353,Shutoff valve KARO,1.4571,DN32,PN40,matched
+D3MQ0354,Shutoff valve KARO,1.4408,DN32,PN16,matched
+D3MQ0355,O-ring NERO,FKM75,25X2mm,"",matched
+D3MQ0356,Pump housing HERA,1.4408,DN20,PN63,matched
+D3MQ0357,Pump housing HERA,GGG40,DN65,PN10,matched
+D3MQ0358,Pump impeller FERO,GG25,D250,Z9,matched
+D3MQ0359,Pipe fitting BORA,1.4408,DN80,ELBOW90,matched
+D3MQ0360,Pipe fitting BORA,1.4408,DN20,MUFFE,matched
+D3MQ0361,Mechanical seal SILO,VMQ60,16mm,PN16,matched
+D3MQ0362,Pump housing HERA,GG25,DN32,PN63,matched
+D3MQ0363,Pump housing HERA,1.4301,DN40,PN40,matched
+D3MQ0364,Pump housing HERA,1.4301,DN25,PN10,matched
+D3MQ0365,Electric motor TAVO,,1.1kW,400V B14 6P IE4,matched
+D3MQ0366,Electric motor TAVO,,11kW,690V B3 4P IE2,matched
+D3MQ0367,Pipe fitting BORA,1.4408,DN65,BOGEN45,matched
+D3MQ0368,Mechanical seal SILO,FKM75,40mm,PN40,matched
+D3MQ0369,O-ring NERO,EPDM70,60X2.5mm,"",matched
+D3MQ0370,Mechanical seal SILO,VMQ60,50mm,PN63,matched
+D3MQ0371,Pump housing HERA,1.4301,DN25,PN40,matched
+D3MQ0372,Pipe fitting BORA,1.4301,DN65,SOCKET,matched
+D3MQ0373,Pump impeller FERO,GG25,D100,Z8,matched
+D3MQ0374,Pump housing HERA,GGG40,DN100,PN40,matched
+D3MQ0375,Electric motor TAVO,,5.5kW,230V B3 2P IE4,matched
+D3MQ0376,Electric motor TAVO,,15kW,400V B5 4P IE4-IP66,matched
+D3MQ0377,Mechanical seal SILO,FKM75,40mm,PN10,matched
+D3MQ0378,Shutoff valve KARO,1.4571,DN80,PN10,matched
+D3MQ0379,Centrifugal pump VARO,GGG40,DN40,PN63,matched
+D3MQ0380,Pump impeller FERO,1.4571,D200,Z7,matched
+D3MQ0381,Pipe fitting BORA,GGG40,DN100,CAP,matched
+D3MQ0382,Mechanical seal SILO,FKM75,32mm,PN16,matched
+D3MQ0383,Electric motor TAVO,,7.5kW,400V B14 6P IE3-IP66,matched
+D3MQ0384,Shutoff valve KARO,GG25,DN20,PN25,matched
+D3MQ0385,Mechanical seal SILO,NBR70,25mm,PN40,matched
+D3MQ0386,Pipe fitting BORA,GG25,DN80,ELBOW90,matched
+D3MQ0387,Pipe fitting BORA,GGG40,DN65,CAP,matched
+D3MQ0388,Pump housing HERA,1.4408,DN40,PN10,matched
+D3MQ0389,Centrifugal pump VARO,GGG40,DN25,PN16,matched
+D3MQ0390,Pipe fitting BORA,1.4408,DN65,MUFFE,matched
+D3MQ0391,Pump impeller FERO,1.4301,D250,Z8,matched
+D3MQ0392,Pump impeller FERO,GG25,D224,Z6,matched
+D3MQ0393,Centrifugal pump VARO,1.4571,DN150,PN63,matched
+D3MQ0394,Pump housing HERA,GG25,DN20,PN16,matched
+D3MQ0395,Pump impeller FERO,1.4408,D180,Z7,matched
+D3MQ0396,Pump housing HERA,1.4408,DN25,PN10,matched
+D3MQ0397,Pump housing HERA,GG25,DN150,PN10,matched
+D3MQ0398,O-ring NERO,EPDM70,25X3mm,"",matched
+D3MQ0399,Pump impeller FERO,1.4408,D200,Z9,matched
+D3MQ0400,Pump impeller FERO,GGG40,D250,Z5,matched
+D3MQ0401,Shutoff valve KARO,GGG40,DN50,PN63,matched
+D3MQ0402,Mechanical seal SILO,VMQ60,16mm,PN25,matched
+D3MQ0403,Pipe fitting BORA,1.4301,DN80,T-STUECK,matched
+D3MQ0404,Centrifugal pump VARO,1.4408,DN125,PN63,matched
+D3MQ0405,Electric motor TAVO,,7.5kW,400V B3 4P IE4-IP66,matched
+D3MQ0406,Electric motor TAVO,,2.2kW,400V B14 6P IE2,matched
+D3MQ0407,Mechanical seal SILO,VMQ60,28mm,PN16,matched
+D3MQ0408,Shutoff valve KARO,1.4571,DN100,PN10,matched
+D3MQ0409,Centrifugal pump VARO,1.4571,DN40,PN25,matched
+D3MQ0410,Pump housing HERA,1.4571,DN125,PN40,matched
+D3MQ0411,Electric motor TAVO,,0.75kW,400V B3 4P IE3,matched
+D3MQ0412,Centrifugal pump VARO,1.4571,DN80,PN40,matched
+D3MQ0413,Pump housing HERA,1.4301,DN32,PN16,matched
+D3MQ0414,Mechanical seal SILO,NBR70,40mm,PN40,matched
+D3MQ0415,Pump impeller FERO,1.4571,D100,Z8,matched
+D3MQ0416,Electric motor TAVO,,5.5kW,400V B5 4P IE3-IP66,matched
+D3MQ0417,Pump impeller FERO,1.4301,D112,Z5,matched
+D3MQ0418,Pump impeller FERO,GGG40,D125,Z5,matched
+D3MQ0419,Shutoff valve KARO,1.4571,DN65,PN63,matched
+D3MQ0420,Shutoff valve KARO,1.4571,DN50,PN10,matched
+D3MQ0421,Spare pump module VARO,GG25,DN25,PN10,matched
+D3MQ0422,Pump impeller FERO,GGG40,D280,Z8,matched
+D3MQ0423,Electric motor TAVO,,3kW,400V B3 4P IE3-IP66,matched
+D3MQ0424,O-ring NERO,EPDM70,32X2mm,"",matched
+D3MQ0425,Shutoff valve KARO,1.4571,DN40,PN16,matched
+D3MQ0426,Centrifugal pump VARO,1.4571,DN25,PN25,matched
+D3MQ0427,O-ring NERO,EPDM70,60X3mm,"",matched
+D3MQ0428,Pipe fitting BORA,1.4571,DN25,ELBOW90,matched
+D3MQ0429,Pump impeller FERO,GGG40,D250,Z8,matched
+D3MQ0430,Mechanical seal SILO,EPDM70,45mm,PN25,matched
+D3MQ0431,Pump impeller FERO,GG25,D112,Z5,matched
+D3MQ0432,Pump housing HERA,GG25,DN80,PN40,matched
+D3MQ0433,Mechanical seal SILO,NBR70,45mm,PN63,matched
+D3MQ0434,Shutoff valve KARO,GGG40,DN20,PN16,matched
+D3MQ0435,Centrifugal pump VARO,GG25,DN32,PN25,matched
+D3MQ0436,O-ring NERO,VMQ60,75X2mm,"",matched
+D3MQ0437,Centrifugal pump VARO,1.4301,DN100,PN16,matched
+D3MQ0438,Electric motor TAVO,,4kW,690V B3 4P IE2,matched
+D3MQ0439,Electric motor TAVO,,1.1kW,230V B3 2P IE2,matched
+D3MQ0440,Pump housing HERA,1.4571,DN150,PN16,matched
+D3MQ0441,Electric motor TAVO,,1.5kW,690V B3 4P IE4-IP66,matched
+D3MQ0442,Electric motor TAVO,,7.5kW,400V B14 6P IE4,matched
+D3MQ0443,Mechanical seal SILO,VMQ60,25mm,PN63,matched
+D3MQ0444,Mechanical seal SILO,FKM75,40mm,PN25,matched
+D3MQ0445,Pump impeller FERO,1.4301,D224,Z6,matched
+D3MQ0446,O-ring NERO,NBR90,90X4mm,"",matched
+D3MQ0447,Electric motor TAVO,,0.75kW,690V B3 4P IE2,matched
+D3MQ0448,Shutoff valve KARO,1.4301,DN150,PN10,matched
+D3MQ0449,Electric motor TAVO,,1.5kW,400V B5 4P IE2,matched
+D3MQ0450,Electric motor TAVO,,7.5kW,690V B3 4P IE4-IP66,matched
+D3MQ0451,O-ring NERO,FKM75,35X2mm,"",matched
+D3MQ0452,Mechanical seal SILO,NBR70,40mm,PN63,matched
+D3MQ0453,Shutoff valve KARO,GG25,DN125,PN16,matched
+D3MQ0454,Pump housing HERA,1.4408,DN125,PN10,matched
+D3MQ0455,Shutoff valve KARO,1.4301,DN50,PN40,matched
+D3MQ0456,Electric motor TAVO,,7.5kW,400V B5 4P IE4-IP66,matched
+D3MQ0457,Mechanical seal SILO,NBR90,20mm,PN63,matched
+D3MQ0458,Pump housing HERA,1.4571,DN80,PN63,matched
+D3MQ0459,Mechanical seal SILO,NBR70,16mm,PN63,matched
+D3MQ0460,Pump housing HERA,1.4408,DN40,PN63,matched
+D3MQ0461,Shutoff valve KARO,1.4408,DN40,PN63,matched
+D3MQ0462,Centrifugal pump VARO,GG25,DN20,PN16,matched
+D3MQ0463,Pump housing HERA,1.4301,DN100,PN16,matched
+D3MQ0464,O-ring NERO,NBR90,90X3.5mm,"",matched
+D3MQ0465,Electric motor TAVO,,2.2kW,690V B3 4P IE4,matched
+D3MQ0466,Electric motor TAVO,,1.1kW,690V B3 4P IE2,matched
+D3MQ0467,Shutoff valve KARO,1.4408,DN40,PN16,matched
+D3MQ0468,Mechanical seal SILO,VMQ60,16mm,PN63,matched
+D3MQ0469,Shutoff valve KARO,1.4408,DN100,PN63,matched
+D3MQ0470,Electric motor TAVO,,15kW,400V B3 4P IE2,matched
+D3MQ0471,Pump housing HERA,GGG40,DN50,PN63,matched
+D3MQ0472,Pump housing HERA,1.4571,DN32,PN10,matched
+D3MQ0473,O-ring NERO,EPDM70,32X2.5mm,"",matched
+D3MQ0474,Electric motor TAVO,,4kW,400V B14 6P IE4,matched
+D3MQ0475,Pump housing HERA,GGG40,DN32,PN25,matched
+D3MQ0476,Pump impeller FERO,1.4571,D160,Z9,matched
+D3MQ0477,Pipe fitting BORA,GG25,DN100,BOGEN90,matched
+D3MQ0478,Pump housing HERA,GG25,DN150,PN25,matched
+D3MQ0479,Pump housing HERA,GGG40,DN150,PN10,matched
+D3MQ0480,Shutoff valve KARO,GG25,DN65,PN40,matched
+D3MQ0481,Pump housing HERA,1.4301,DN100,PN10,matched
+D3MQ0482,Pump impeller FERO,1.4408,D180,Z9,matched
+D3MQ0483,Electric motor TAVO,,1.1kW,400V B5 4P IE4,matched
+D3MQ0484,Pipe fitting BORA,1.4408,DN25,BOGEN90,matched
+D3MQ0485,Centrifugal pump VARO,1.4408,DN125,PN16,matched
+D3MQ0486,Pipe fitting BORA,1.4408,DN50,ELBOW45,matched
+D3MQ0487,Shutoff valve KARO,1.4571,DN40,PN25,matched
+D3MQ0488,Centrifugal pump VARO,1.4408,DN20,PN40,matched
+D3MQ0489,Shutoff valve KARO,GG25,DN40,PN16,matched
+D3MQ0490,Centrifugal pump VARO,GG25,DN80,PN16,matched
+D3MQ0491,O-ring NERO,FKM75,35X3.5mm,"",matched
+D3MQ0492,Centrifugal pump VARO,GGG40,DN80,PN40,matched
+D3MQ0493,Pipe fitting BORA,GG25,DN50,KAPPE,matched
+D3MQ0494,Centrifugal pump VARO,1.4408,DN80,PN63,matched
+D3MQ0495,Pump impeller FERO,1.4571,D280,Z7,matched
+D3MQ0496,Mechanical seal SILO,FKM75,32mm,PN63,matched
+D3MQ0497,Pipe fitting BORA,1.4408,DN100,CAP,matched
+D3MQ0498,Pump housing HERA,1.4408,DN80,PN63,matched
+D3MQ0499,Shutoff valve KARO,GG25,DN32,PN10,matched
+D3MQ0500,Electric motor TAVO,,5.5kW,400V B3 4P IE3,matched
+D3MQ0501,Spare pump module VARO,GG25,DN50,PN40,matched
+D3MQ0502,O-ring NERO,FKM75,20X2.5mm,"",matched
+D3MQ0503,Pipe fitting BORA,1.4571,DN50,MUFFE,matched
+D3MQ0504,Pump impeller FERO,1.4301,D100,Z6,matched
+D3MQ0505,Pipe fitting BORA,1.4408,DN32,TEE,matched
+D3MQ0506,Shutoff valve KARO,1.4571,DN100,PN16,matched
+D3MQ0507,Electric motor TAVO,,1.5kW,400V B3 4P IE2,matched
+D3MQ0508,Pump housing HERA,1.4571,DN20,PN10,matched
+D3MQ0509,Electric motor TAVO,,5.5kW,400V B14 6P IE3-IP66,matched
+D3MQ0510,Pipe fitting BORA,1.4408,DN150,ELBOW90,matched
+D3MQ0511,Pump impeller FERO,GGG40,D112,Z8,matched
+D3MQ0512,Shutoff valve KARO,GG25,DN100,PN40,matched
+D3MQ0513,Electric motor TAVO,,11kW,400V B14 6P IE3-IP66,matched
+D3MQ0514,Pump housing HERA,GG25,DN80,PN63,matched
+D3MQ0515,Pump impeller FERO,1.4301,D250,Z9,matched
+D3MQ0516,Pipe fitting BORA,1.4571,DN80,T-STUECK,matched
+D3MQ0517,Pipe fitting BORA,GGG40,DN125,BOGEN45,matched
+D3MQ0518,Centrifugal pump VARO,1.4408,DN40,PN63,matched
+D3MQ0519,Pump impeller FERO,1.4408,D224,Z9,matched
+D3MQ0520,Centrifugal pump VARO,1.4408,DN65,PN63,matched
+D3MQ0521,Electric motor TAVO,,3kW,230V B3 2P IE4,matched
+D3MQ0522,Pump impeller FERO,GG25,D180,Z9,matched
+D3MQ0523,Centrifugal pump VARO,1.4408,DN80,PN10,matched
+D3MQ0524,Shutoff valve KARO,GG25,DN125,PN63,matched
+D3MQ0525,Mechanical seal SILO,EPDM70,35mm,PN16,matched
+D3MQ0526,Pump impeller FERO,GGG40,D140,Z5,matched
+D3MQ0527,Shutoff valve KARO,GG25,DN80,PN63,matched
+D3MQ0528,Mechanical seal SILO,NBR90,28mm,PN40,matched
+D3MQ0529,Shutoff valve KARO,1.4408,DN32,PN63,matched
+D3MQ0530,O-ring NERO,EPDM70,20X2mm,"",matched
+D3MQ0531,Pump impeller FERO,1.4571,D180,Z6,matched
+D3MQ0532,Electric motor TAVO,,2.2kW,400V B5 4P IE3,matched
+D3MQ0533,Pump housing HERA,1.4408,DN32,PN40,matched
+D3MQ0534,Pump housing HERA,GGG40,DN25,PN25,matched
+D3MQ0535,O-ring NERO,VMQ60,75X3mm,"",matched
+D3MQ0536,Centrifugal pump VARO,GGG40,DN150,PN16,matched
+D3MQ0537,Mechanical seal SILO,EPDM70,20mm,PN25,matched
+D3MQ0538,Pump housing HERA,1.4571,DN65,PN16,matched
+D3MQ0539,Centrifugal pump VARO,GGG40,DN32,PN40,matched
+D3MQ0540,Electric motor TAVO,,3kW,400V B3 4P IE2,matched
+D3MQ0541,Pump housing HERA,1.4408,DN80,PN40,matched
+D3MQ0542,Mechanical seal SILO,VMQ60,25mm,PN16,matched
+D3MQ0543,Electric motor TAVO,,7.5kW,230V B3 2P IE4,matched
+D3MQ0544,O-ring NERO,NBR70,32X3.5mm,"",matched
+D3MQ0545,Pump housing HERA,GGG40,DN20,PN63,matched
+D3MQ0546,Pump impeller FERO,1.4408,D250,Z7,matched
+D3MQ0547,Mechanical seal SILO,NBR70,45mm,PN40,matched
+D3MQ0548,Pump housing HERA,1.4301,DN80,PN63,matched
+D3MQ0549,Pump housing HERA,GG25,DN80,PN10,matched
+D3MQ0550,O-ring NERO,NBR90,25X2mm,"",matched
+D3MQ0551,Mechanical seal SILO,VMQ60,20mm,PN10,matched
+D3MQ0552,Shutoff valve KARO,1.4408,DN25,PN25,matched
+D3MQ0553,Pump housing HERA,1.4408,DN65,PN40,matched
+D3MQ0554,Centrifugal pump VARO,1.4408,DN50,PN25,matched
+D3MQ0555,Pump impeller FERO,GG25,D125,Z7,matched
+D3MQ0556,Electric motor TAVO,,5.5kW,400V B14 6P IE4-IP66,matched
+D3MQ0557,Centrifugal pump VARO,1.4408,DN25,PN40,matched
+D3MQ0558,Pipe fitting BORA,1.4571,DN40,ELBOW45,matched
+D3MQ0559,O-ring NERO,NBR90,75X3mm,"",matched
+D3MQ0560,Shutoff valve KARO,GGG40,DN25,PN10,matched
+D3MQ0561,Electric motor TAVO,,11kW,230V B3 2P IE2,matched
+D3MQ0562,Electric motor TAVO,,1.5kW,230V B3 2P IE3-IP66,matched
+D3MQ0563,Centrifugal pump VARO,1.4408,DN100,PN16,matched
+D3MQ0564,O-ring NERO,VMQ60,75X2.5mm,"",matched
+D3MQ0565,Centrifugal pump VARO,1.4571,DN20,PN16,matched
+D3MQ0566,Pipe fitting BORA,GGG40,DN25,SOCKET,matched
+D3MQ0567,O-ring NERO,NBR70,35X3mm,"",matched
+D3MQ0568,Centrifugal pump VARO,1.4408,DN25,PN16,matched
+D3MQ0569,O-ring NERO,FKM75,32X4mm,"",matched
+D3MQ0570,Shutoff valve KARO,1.4301,DN40,PN25,matched
+D3MQ0571,Pipe fitting BORA,1.4408,DN125,CAP,matched
+D3MQ0572,Shutoff valve KARO,1.4301,DN50,PN63,matched
+D3MQ0573,Pump impeller FERO,1.4408,D140,Z9,matched
+D3MQ0574,Shutoff valve KARO,GG25,DN80,PN10,matched
+D3MQ0575,O-ring NERO,NBR70,20X2mm,"",matched
+D3MQ0576,Pump impeller FERO,1.4408,D200,Z7,matched
+D3MQ0577,Pump housing HERA,1.4301,DN80,PN16,matched
+D3MQ0578,Mechanical seal SILO,NBR70,28mm,PN63,matched
+D3MQ0579,Centrifugal pump VARO,GG25,DN150,PN25,matched
+D3MQ0580,Electric motor TAVO,,7.5kW,400V B3 4P IE2,matched
+D3MQ0581,O-ring NERO,NBR70,50X2mm,"",matched
+D3MQ0582,O-ring NERO,NBR90,90X2mm,"",matched
+D3MQ0583,Pump impeller FERO,1.4408,D224,Z5,matched
+D3MQ0584,Pipe fitting BORA,1.4301,DN50,ELBOW45,matched
+D3MQ0585,Pipe fitting BORA,1.4408,DN40,MUFFE,matched
+D3MQ0586,Spare pump module VARO,GG25,DN125,PN16,matched
+D3MQ0587,Mechanical seal SILO,NBR90,50mm,PN10,matched
+D3MQ0588,Pump housing HERA,1.4408,DN100,PN25,matched
+D3MQ0589,Pipe fitting BORA,GGG40,DN65,MUFFE,matched
+D3MQ0590,Mechanical seal SILO,VMQ60,45mm,PN10,matched
+D3MQ0591,Pipe fitting BORA,1.4408,DN40,ELBOW90,matched
+D3MQ0592,Shutoff valve KARO,1.4301,DN20,PN40,matched
+D3MQ0593,Pipe fitting BORA,1.4571,DN100,BOGEN90,matched
+D3MQ0594,Shutoff valve KARO,GGG40,DN65,PN16,matched
+D3MQ0595,Mechanical seal SILO,FKM75,20mm,PN63,matched
+D3MQ0596,Shutoff valve KARO,1.4408,DN20,PN40,matched
+D3MQ0597,Electric motor TAVO,,0.75kW,690V B3 4P IE3,matched
+D3MQ0598,O-ring NERO,EPDM70,90X4mm,"",matched
+D3MQ0599,Pump impeller FERO,GG25,D280,Z9,matched
+D3MQ0600,Pump impeller FERO,GG25,D224,Z5,matched
+D3MQ0601,Electric motor TAVO,,1.5kW,400V B5 4P IE4-IP66,matched
+D3MQ0602,Pump impeller FERO,GGG40,D224,Z9,matched
+D3MQ0603,Shutoff valve KARO,1.4571,DN25,PN16,matched
+D3MQ0604,Pump housing HERA,1.4301,DN125,PN40,matched
+D3MQ0605,Mechanical seal SILO,FKM75,60mm,PN63,matched
+D3MQ0606,Mechanical seal SILO,VMQ60,20mm,PN16,matched
+D3MQ0607,O-ring NERO,NBR90,35X3.5mm,"",matched
+D3MQ0608,Pump housing HERA,GGG40,DN100,PN10,matched
+D3MQ0609,O-ring NERO,VMQ60,32X4mm,"",matched
+D3MQ0610,Pump impeller FERO,1.4301,D200,Z8,matched
+D3MQ0611,Electric motor TAVO,,4kW,400V B3 4P IE4-IP66,matched
+D3MQ0612,Mechanical seal SILO,NBR70,16mm,PN25,matched
+D3MQ0613,Centrifugal pump VARO,1.4301,DN100,PN63,matched
+D3MQ0614,Pump housing HERA,1.4301,DN150,PN16,matched
+D3MQ0615,Shutoff valve KARO,1.4408,DN40,PN40,matched
+D3MQ0616,Centrifugal pump VARO,1.4301,DN20,PN63,matched
+D3MQ0617,Shutoff valve KARO,GG25,DN50,PN63,matched
+D3MQ0618,Pump housing HERA,GG25,DN20,PN63,matched
+D3MQ0619,O-ring NERO,EPDM70,90X2mm,"",matched
+D3MQ0620,Electric motor TAVO,,3kW,400V B3 4P IE4,matched
+D3MQ0621,Pump housing HERA,1.4571,DN40,PN16,matched
+D3MQ0622,O-ring NERO,FKM75,90X3mm,"",matched
+D3MQ0623,Pump impeller FERO,1.4571,D125,Z7,matched
+D3MQ0624,Pump impeller FERO,1.4301,D180,Z8,matched
+D3MQ0625,Shutoff valve KARO,GGG40,DN25,PN25,matched
+D3MQ0626,Electric motor TAVO,,2.2kW,400V B14 6P IE3,matched
+D3MQ0627,O-ring NERO,EPDM70,75X3.5mm,"",matched
+D3MQ0628,Pump impeller FERO,GGG40,D200,Z7,matched
+D3MQ0629,Pump impeller FERO,1.4408,D224,Z7,matched
+D3MQ0630,Pump housing HERA,1.4301,DN40,PN16,matched
+D3MQ0631,Shutoff valve KARO,GGG40,DN50,PN16,matched
+D3MQ0632,Pump impeller FERO,1.4301,D200,Z9,matched
+D3MQ0633,Pipe fitting BORA,1.4301,DN80,MUFFE,matched
+D3MQ0634,Mechanical seal SILO,EPDM70,45mm,PN63,matched
+D3MQ0635,Mechanical seal SILO,FKM75,25mm,PN16,matched
+D3MQ0636,Shutoff valve KARO,1.4408,DN25,PN10,matched
+D3MQ0637,Centrifugal pump VARO,1.4408,DN100,PN63,matched
+D3MQ0638,Pipe fitting BORA,1.4571,DN32,BOGEN45,matched
+D3MQ0639,Pump impeller FERO,GGG40,D280,Z5,matched
+D3MQ0640,Shutoff valve KARO,1.4571,DN125,PN16,matched
+D3MQ0641,O-ring NERO,FKM75,45X4mm,"",matched
+D3MQ0642,Electric motor TAVO,,5.5kW,400V B5 4P IE4-IP66,matched
+D3MQ0643,Mechanical seal SILO,VMQ60,25mm,PN25,matched
+D3MQ0644,Shutoff valve KARO,1.4571,DN32,PN25,matched
+D3MQ0645,Mechanical seal SILO,NBR90,25mm,PN10,matched
+D3MQ0646,Centrifugal pump VARO,GG25,DN25,PN63,matched
+D3MQ0647,Pump housing HERA,GGG40,DN80,PN10,matched
+D3MQ0648,Pump impeller FERO,1.4408,D125,Z7,matched
+D3MQ0649,Electric motor TAVO,,11kW,690V B3 4P IE4-IP66,matched
+D3MQ0650,Pump impeller FERO,1.4408,D280,Z6,matched
+D3MQ0651,Pipe fitting BORA,GG25,DN32,BOGEN90,matched
+D3MQ0652,O-ring NERO,FKM75,75X3.5mm,"",matched
+D3MQ0653,Centrifugal pump VARO,GGG40,DN100,PN40,matched
+D3MQ0654,Pump housing HERA,1.4301,DN40,PN10,matched
+D3MQ0655,Shutoff valve KARO,1.4301,DN80,PN63,matched
+D3MQ0656,Mechanical seal SILO,NBR70,60mm,PN40,matched
+D3MQ0657,Pipe fitting BORA,1.4301,DN100,ELBOW90,matched
+D3MQ0658,Pump housing HERA,1.4408,DN125,PN63,matched
+D3MQ0659,Pipe fitting BORA,GGG40,DN65,BOGEN45,matched
+D3MQ0660,Spare pump module VARO,GG25,DN40,PN40,matched
+D3MQ0661,Electric motor TAVO,,7.5kW,690V B3 4P IE4,matched
+D3MQ0662,Electric motor TAVO,,0.75kW,690V B3 4P IE4-IP66,matched
+D3MQ0663,Shutoff valve KARO,1.4301,DN150,PN25,matched
+D3MQ0664,Shutoff valve KARO,1.4408,DN100,PN16,matched
+D3MQ0665,Centrifugal pump VARO,GGG40,DN125,PN63,matched
+D3MQ0666,Mechanical seal SILO,FKM75,25mm,PN40,matched
+D3MQ0667,Pump impeller FERO,GG25,D140,Z6,matched
+D3MQ0668,Shutoff valve KARO,GG25,DN65,PN16,matched
+D3MQ0669,Pump housing HERA,1.4571,DN80,PN25,matched
+D3MQ0670,O-ring NERO,NBR90,45X3mm,"",matched
+D3MQ0671,Pipe fitting BORA,1.4408,DN25,TEE,matched
+D3MQ0672,Mechanical seal SILO,FKM75,45mm,PN16,matched
+D3MQ0673,Shutoff valve KARO,GGG40,DN32,PN63,matched
+D3MQ0674,Spare pump module VARO,GG25,DN20,PN63,matched
+D3MQ0675,Electric motor TAVO,,7.5kW,400V B3 4P IE3,matched
+D3MQ0676,Pump impeller FERO,1.4408,D112,Z9,matched
+D3MQ0677,Shutoff valve KARO,1.4571,DN100,PN25,matched
+D3MQ0678,Pipe fitting BORA,1.4408,DN125,BOGEN90,matched
+D3MQ0679,Mechanical seal SILO,NBR90,45mm,PN10,matched
+D3MQ0680,Centrifugal pump VARO,GG25,DN50,PN25,matched
+D3MQ0681,Pump impeller FERO,1.4571,D224,Z6,matched
+D3MQ0682,Pump housing HERA,GG25,DN40,PN25,matched
+D3MQ0683,Shutoff valve KARO,GG25,DN40,PN40,matched
+D3MQ0684,Pipe fitting BORA,GG25,DN80,KAPPE,matched
+D3MQ0685,Pump impeller FERO,1.4571,D250,Z7,matched
+D3MQ0686,Shutoff valve KARO,1.4571,DN65,PN40,matched
+D3MQ0687,Mechanical seal SILO,VMQ60,28mm,PN25,matched
+D3MQ0688,Shutoff valve KARO,GGG40,DN100,PN16,matched
+D3MQ0689,Pump impeller FERO,1.4408,D200,Z5,matched
+D3MQ0690,Pump housing HERA,GG25,DN32,PN40,matched
+D3MQ0691,Pipe fitting BORA,GGG40,DN40,BOGEN45,matched
+D3MQ0692,Pump impeller FERO,1.4301,D100,Z5,matched
+D3MQ0693,Pump impeller FERO,1.4301,D250,Z5,matched
+D3MQ0694,Mechanical seal SILO,NBR70,20mm,PN25,matched
+D3MQ0695,Pump housing HERA,1.4301,DN20,PN63,matched
+D3MQ0696,Electric motor TAVO,,2.2kW,400V B5 4P IE3-IP66,matched
+D3MQ0697,Electric motor TAVO,,0.75kW,230V B3 2P IE4,matched
+D3MQ0698,Pipe fitting BORA,1.4408,DN65,KAPPE,matched
+D3MQ0699,O-ring NERO,NBR90,50X3mm,"",matched
+D3MQ0700,Mechanical seal SILO,FKM75,45mm,PN40,matched
+D3MQ0701,Electric motor TAVO,,11kW,230V B3 2P IE3,matched
+D3MQ0702,Pump housing HERA,GG25,DN125,PN40,matched
+D3MQ0703,Mechanical seal SILO,NBR70,60mm,PN25,matched
+D3MQ0704,Shutoff valve KARO,1.4571,DN20,PN63,matched
+D3MQ0705,O-ring NERO,VMQ60,40X3.5mm,"",matched
+D3MQ0706,Shutoff valve KARO,GGG40,DN150,PN10,matched
+D3MQ0707,Mechanical seal SILO,FKM75,28mm,PN63,matched
+D3MQ0708,Electric motor TAVO,,3kW,690V B3 4P IE4-IP66,matched
+D3MQ0709,O-ring NERO,VMQ60,35X3mm,"",matched
+D3MQ0710,Pipe fitting BORA,GG25,DN125,KAPPE,matched
+D3MQ0711,Centrifugal pump VARO,1.4571,DN32,PN63,matched
+D3MQ0712,O-ring NERO,VMQ60,35X2mm,"",matched
+D3MQ0713,Pump impeller FERO,GG25,D100,Z5,matched
+D3MQ0714,Pump impeller FERO,GG25,D224,Z9,matched
+D3MQ0715,Pump housing HERA,1.4301,DN150,PN63,matched
+D3MQ0716,Pump impeller FERO,GG25,D280,Z6,matched
+D3MQ0717,Pump impeller FERO,1.4301,D200,Z7,matched
+D3MQ0718,Electric motor TAVO,,1.1kW,400V B5 4P IE3,matched
+D3MQ0719,Electric motor TAVO,,7.5kW,690V B3 4P IE2,matched
+D3MQ0720,Pump housing HERA,GGG40,DN50,PN10,matched
+D3MQ0721,Pump housing HERA,1.4301,DN25,PN25,matched
+D3MQ0722,Shutoff valve KARO,GG25,DN150,PN16,matched
+D3MQ0723,O-ring NERO,NBR90,40X2mm,"",matched
+D3MQ0724,Pump housing HERA,GG25,DN25,PN10,matched
+D3MQ0725,O-ring NERO,EPDM70,40X2.5mm,"",matched
+D3MQ0726,O-ring NERO,VMQ60,60X2.5mm,"",matched
+D3MQ0727,Centrifugal pump VARO,GG25,DN50,PN10,matched
+D3MQ0728,Shutoff valve KARO,1.4571,DN150,PN16,matched
+D3MQ0729,Shutoff valve KARO,1.4408,DN150,PN16,matched
+D3MQ0730,Electric motor TAVO,,3kW,400V B3 4P IE4-IP66,matched
+D3MQ0731,Shutoff valve KARO,1.4408,DN150,PN40,matched
+D3MQ0732,Electric motor TAVO,,5.5kW,690V B3 4P IE3,matched
+D3MQ0733,Pump impeller FERO,GGG40,D160,Z5,matched
+D3MQ0734,Pump housing HERA,1.4408,DN20,PN16,matched
+D3MQ0735,O-ring NERO,FKM75,45X2.5mm,"",matched
+D3MQ0736,Shutoff valve KARO,1.4301,DN32,PN25,matched
+D3MQ0737,Pipe fitting BORA,1.4408,DN150,BOGEN45,matched
+D3MQ0738,Shutoff valve KARO,1.4301,DN125,PN10,matched
+D3MQ0739,Centrifugal pump VARO,GGG40,DN50,PN16,matched
+D3MQ0740,Spare pump module VARO,GG25,DN40,PN10,matched
+D3MQ0741,Pump housing HERA,GGG40,DN20,PN40,matched
+D3MQ0742,Pipe fitting BORA,GG25,DN50,BOGEN90,matched
+D3MQ0743,Spare pump module VARO,GG25,DN25,PN40,matched
+D3MQ0744,Shutoff valve KARO,1.4571,DN150,PN63,matched
+D3MQ0745,Centrifugal pump VARO,GG25,DN40,PN16,matched
+D3MQ0746,Shutoff valve KARO,GGG40,DN25,PN16,matched
+D3MQ0747,Shutoff valve KARO,GG25,DN125,PN25,matched
+D3MQ0748,Mechanical seal SILO,VMQ60,40mm,PN25,matched
+D3MQ0749,Shutoff valve KARO,GGG40,DN80,PN10,matched
+D3MQ0750,Mechanical seal SILO,NBR70,25mm,PN10,matched
+D3MQ0751,Centrifugal pump VARO,1.4571,DN125,PN40,matched
+D3MQ0752,Pump housing HERA,GGG40,DN125,PN16,matched
+D3MQ0753,Spare pump module VARO,GG25,DN80,PN40,matched
+D3MQ0754,O-ring NERO,FKM75,35X3mm,"",matched
+D3MQ0755,Pump impeller FERO,GGG40,D180,Z8,matched
+D3MQ0756,Electric motor TAVO,,1.5kW,400V B14 6P IE3,matched
+D3MQ0757,Shutoff valve KARO,1.4301,DN100,PN10,matched
+D3MQ0758,Mechanical seal SILO,EPDM70,40mm,PN10,matched
+D3MQ0759,Centrifugal pump VARO,1.4301,DN32,PN16,matched
+D3MQ0760,O-ring NERO,VMQ60,35X3.5mm,"",matched
+D3MQ0761,Mechanical seal SILO,NBR90,16mm,PN40,matched
+D3MQ0762,Pump housing HERA,GG25,DN100,PN63,matched
+D3MQ0763,Electric motor TAVO,,7.5kW,400V B14 6P IE2,matched
+D3MQ0764,Shutoff valve KARO,1.4408,DN50,PN63,matched
+D3MQ0765,Mechanical seal SILO,FKM75,16mm,PN25,matched
+D3MQ0766,O-ring NERO,VMQ60,25X3mm,"",matched
+D3MQ0767,Shutoff valve KARO,GG25,DN150,PN63,matched
+D3MQ0768,Pipe fitting BORA,1.4408,DN20,BOGEN90,matched
+D3MQ0769,O-ring NERO,EPDM70,45X3mm,"",matched
+D3MQ0770,Pump impeller FERO,1.4571,D250,Z9,matched
+D3MQ0771,Mechanical seal SILO,NBR70,45mm,PN25,matched
+D3MQ0772,Pipe fitting BORA,1.4301,DN40,KAPPE,matched
+D3MQ0773,Electric motor TAVO,,5.5kW,690V B3 4P IE3-IP66,matched
+D3MQ0774,O-ring NERO,EPDM70,40X3mm,"",matched
+D3MQ0775,Mechanical seal SILO,EPDM70,32mm,PN10,matched
+D3MQ0776,O-ring NERO,EPDM70,20X4mm,"",matched
+D3MQ0777,Pump impeller FERO,1.4571,D112,Z6,matched
+D3MQ0778,Shutoff valve KARO,1.4301,DN32,PN63,matched
+D3MQ0779,Pipe fitting BORA,1.4571,DN125,ELBOW45,matched
+D3MQ0780,Pump housing HERA,1.4301,DN80,PN40,matched
+D3MQ0781,Pipe fitting BORA,1.4301,DN100,SOCKET,matched
+D3MQ0782,Pipe fitting BORA,1.4301,DN100,KAPPE,matched
+D3MQ0783,Electric motor TAVO,,0.75kW,400V B5 4P IE3-IP66,matched
+D3MQ0784,Pipe fitting BORA,1.4301,DN125,SOCKET,matched
+D3MQ0785,Pipe fitting BORA,1.4571,DN20,ELBOW45,matched
+D3MQ0786,Pipe fitting BORA,1.4408,DN32,MUFFE,matched
+D3MQ0787,Pipe fitting BORA,1.4571,DN25,CAP,matched
+D3MQ0788,Pump impeller FERO,1.4301,D250,Z6,matched
+D3MQ0789,Pipe fitting BORA,1.4408,DN50,TEE,matched
+D3MQ0790,Pump impeller FERO,GGG40,D200,Z9,matched
+D3MQ0791,O-ring NERO,NBR90,20X2mm,"",matched
+D3MQ0792,Mechanical seal SILO,NBR70,16mm,PN10,matched
+D3MQ0793,Mechanical seal SILO,EPDM70,40mm,PN25,matched
+D3MQ0794,Electric motor TAVO,,15kW,230V B3 2P IE3-IP66,matched
+D3MQ0795,Pump impeller FERO,1.4301,D280,Z8,matched
+D3MQ0796,Mechanical seal SILO,EPDM70,45mm,PN10,matched
+D3MQ0797,Pump impeller FERO,GGG40,D250,Z6,matched
+D3MQ0798,O-ring NERO,VMQ60,40X4mm,"",matched
+D3MQ0799,O-ring NERO,NBR90,35X3mm,"",matched
+D3MQ0800,Pipe fitting BORA,1.4571,DN20,TEE,matched

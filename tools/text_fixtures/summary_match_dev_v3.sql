@@ -13,3 +13,4 @@ SELECT link_class,is_match,count(*) pairs,count(DISTINCT lei) left_entities FROM
  JOIN read_csv('test/data/text/match_dev_v3/company_link_truth.csv') USING(pair_id) GROUP BY ALL ORDER BY ALL;
 SELECT difficulty,count(*) pairs FROM read_csv('test/data/text/match_dev_v3/company_difficulty.csv') GROUP BY difficulty ORDER BY difficulty;
 SELECT entity_domain,count(*) entities FROM read_csv('test/data/text/match_dev_v3/exclusions.csv') GROUP BY entity_domain ORDER BY entity_domain;
+.read tools/text_fixtures/summary_materials_dev_v3.sql

@@ -622,6 +622,28 @@ adapters are `dev3_gleif_input` (20 GB pages) and `dev3_gleif_de_input` (the thr
 DE term queries, in listed order). Normal regeneration is offline.
 
 Heldout6 must exclude every entity in `match_dev_v3/exclusions.csv`, every
-canonical person/address in `customer_entities.csv`, and all three new seeds.
+canonical person/address in `customer_entities.csv`, and every generation seed
+listed in the practice `seeds.csv`.
 The ledger includes unused GLEIF candidates, with source rows, API coordinates
 and source hashes. Do not select only pair endpoints for exclusion.
+
+
+### Match dev v3 SAP-style materials (Lane E task 12)
+
+The same practice wrapper now also reads `materials_dev_v3.sql`,
+`material_pairs_dev_v3.sql` and `material_mapping_dev_v3.sql`. It adds 2,050
+MARA-like materials, 4,100 bilingual MAKT rows, 5,060 plant/legacy observations
+with corresponding long texts, 250 MAST/750 STPO-like BOM rows, 4,608 labelled
+matching pairs, and 800 catalogue mapping requests. MAKTX/MAKTG never exceed
+40 characters; no numeric specification is truncated. Six hard-negative kinds
+include actual BOM and spare/finished relationships. Same-language positives
+number 480 per language; the 192 cross-language positives are report-only.
+
+`check_materials_dev_v3.sql` is standalone and included by the full dev check;
+`summary_materials_dev_v3.sql` reports counts without scoring. The data card
+explains the SAP-shaped subsets, full-text join, catalogue language masking,
+unique-material denominators and engineering limitations. The existing mapping
+CSV headers are retained. The combined ledger has 8,512 entries, reserving all
+MATNRs and nine product plus six order-template families for heldout6. Seeds
+202612170401/202612170402/202612170403 are new. Task-11 customer/company payloads
+and earlier registry rows are preserved. No extension API or runtime changes.

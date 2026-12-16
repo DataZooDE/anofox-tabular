@@ -6,6 +6,9 @@ COPY (SELECT * FROM (VALUES
  ('customer_generation','202612160301','1100 source entities; all vocabulary, identifiers and noise use this fresh seed'),
  ('customer_pair_sampling','202612160302','positive pairs, curated negatives, shared-city and easy candidates'),
  ('company_pair_sampling','202612160303','all source aliases; sector and easy negative sampling'),
+ ('material_generation','202612170401','2050 SAP-style material masters, bilingual short/long texts and plant/system variants'),
+ ('material_pair_sampling','202612170402','same-language, cross-language, six hard-negative kinds and easy negatives'),
+ ('material_mapping','202612170403','800 order-line requests and language-projected catalogue targets'),
  ('vocabulary_upstream','42','Faker 40.6.0 upstream vocabulary only; shared reference, not new entity sampling')
  ) s(component,seed,purpose) ORDER BY component)
  TO 'test/data/text/match_dev_v3/seeds.csv' (HEADER);
@@ -28,10 +31,27 @@ COPY (SELECT * FROM (
  row_number() OVER(ORDER BY lei),source_query||':page='||source_page||':row='||source_row,
  sha256((SELECT content FROM read_blob('tools/text_fixtures/sources/match_dev_v3/gleif_candidates.jsonl')))
  FROM read_json('tools/text_fixtures/sources/match_dev_v3/gleif_candidates.jsonl')
+ UNION ALL
+ SELECT 'material',MATNR,'202612170401','test/data/text/match_dev_v3/material_attributes.csv',
+ row_number() OVER(ORDER BY MATNR),'generator_row:'||source_row,
+ sha256((SELECT content FROM read_blob('test/data/text/match_dev_v3/material_attributes.csv')))
+ FROM read_csv('test/data/text/match_dev_v3/material_attributes.csv',all_varchar=true)
+ UNION ALL
+ SELECT 'material_text_family',text_family_id,CASE kind WHEN 'product_series' THEN '202612170401' ELSE '202612170403' END,
+ 'test/data/text/match_dev_v3/material_text_families.csv',row_number() OVER(ORDER BY text_family_id),source_key,
+ sha256((SELECT content FROM read_blob('test/data/text/match_dev_v3/material_text_families.csv')))
+ FROM read_csv('test/data/text/match_dev_v3/material_text_families.csv',all_varchar=true)
  ) ORDER BY entity_domain,entity_id)
  TO 'test/data/text/match_dev_v3/exclusions.csv' (HEADER);
 COPY (SELECT regexp_extract(filename,'[^/]+$') file,c AS "column",
- CASE WHEN ends_with(filename,'/customers.csv') THEN CASE WHEN c IN ('record_id','language','split') THEN 'metadata' ELSE 'input' END
+ CASE WHEN ends_with(filename,'/material_observations.csv') THEN CASE WHEN c IN ('record_id','WERKS','source_system','SPRAS') THEN 'metadata' WHEN c IN ('MATNR','variant') THEN 'label' ELSE 'input' END
+ WHEN ends_with(filename,'/material_makt.csv') THEN CASE WHEN c IN ('MATNR','SPRAS') THEN 'metadata' ELSE 'input' END
+ WHEN ends_with(filename,'/material_mara.csv') THEN CASE WHEN c='MATNR' THEN 'metadata' ELSE 'input' END
+ WHEN ends_with(filename,'/material_long_texts.csv') THEN CASE WHEN c='record_id' THEN 'metadata' ELSE 'input' END
+ WHEN ends_with(filename,'/material_pairs.csv') THEN CASE WHEN c IN ('left_text','right_text') THEN 'input' WHEN c IN ('pair_id','left_id','right_id','split') THEN 'metadata' ELSE 'label' END
+ WHEN ends_with(filename,'/materials_catalogue.csv') THEN 'input'
+ WHEN ends_with(filename,'/materials_messy.csv') THEN CASE WHEN c='description' THEN 'input' WHEN c IN ('record_id','language','split') THEN 'metadata' ELSE 'label' END
+ WHEN ends_with(filename,'/customers.csv') THEN CASE WHEN c IN ('record_id','language','split') THEN 'metadata' ELSE 'input' END
  WHEN ends_with(filename,'/company_reference.csv') THEN CASE WHEN c='split' THEN 'metadata' ELSE 'input' END
  WHEN ends_with(filename,'/company_pairs.csv') THEN CASE WHEN c IN ('legal_name','variant_name') THEN 'input' WHEN c IN ('pair_id','split') THEN 'metadata' ELSE 'label' END
  WHEN ends_with(filename,'/person_pairs.csv') OR ends_with(filename,'/address_pairs.csv') THEN CASE WHEN c IN ('left_text','right_text') THEN 'input' WHEN c IN ('pair_id','left_id','right_id','split') THEN 'metadata' ELSE 'label' END

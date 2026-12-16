@@ -107,5 +107,67 @@ class DevelopmentFixtures(unittest.TestCase):
             path.write_bytes(original)
             self.assertEqual(check(root).returncode, 0)
 
+    def test_material_damage_is_rejected(self):
+        material_sql = (ROOT / 'tools/text_fixtures/check_materials_dev_v3.sql').read_bytes()
+        with tempfile.TemporaryDirectory(prefix='material-dev-v3-test-') as name:
+            root = Path(name)
+            (root / 'tools').symlink_to(ROOT / 'tools', target_is_directory=True)
+            text = root / 'test/data/text'; text.mkdir(parents=True)
+            for path in (ROOT / 'test/data/text').iterdir():
+                if path.name == 'match_dev_v3': shutil.copytree(path, text / path.name)
+                else: (text / path.name).symlink_to(path, target_is_directory=path.is_dir())
+            data = text / 'match_dev_v3'
+            originals = {p.name: p.read_bytes() for p in data.glob('*.csv')}
+            def run():
+                return subprocess.run(['duckdb', '-no-agent'], input=material_sql, cwd=root,
+                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            def mutate(file, change):
+                alter_csv(data / file, lambda f, r: (f, change(r)))
+            def overlength():
+                mutate('material_makt.csv', lambda r: [dict(r[0], MAKTX='X'*41, MAKTG='X'*41)] + r[1:])
+            def wrong_grade():
+                with (data / 'material_makt.csv').open() as stream:
+                    row = next(r for r in csv.DictReader(stream) if '1.4301' in r['MAKTX'])
+                def change(rows):
+                    return [dict(r, MAKTX=r['MAKTX'].replace('1.4301','1.4571'), MAKTG=r['MAKTG'].replace('1.4301','1.4571'))
+                            if r['MATNR']==row['MATNR'] and r['SPRAS']==row['SPRAS'] and r.get('variant','canonical')=='canonical' else r for r in rows]
+                mutate('material_makt.csv', change)
+                mutate('material_observations.csv', change)
+            def self_bom():
+                with (data / 'material_mast.csv').open() as stream:
+                    parents = {r['STLNR']:r['MATNR'] for r in csv.DictReader(stream)}
+                mutate('material_stpo.csv', lambda r: [dict(r[0], IDNRK=parents[r[0]['STLNR']])] + r[1:])
+            def fake_bom_label():
+                with (data / 'material_pairs.csv').open() as stream:
+                    key = next(r['pair_id'] for r in csv.DictReader(stream) if r['difficulty']=='easy')
+                mutate('material_pairs.csv', lambda rows: [dict(r,difficulty='bom_parent_component') if r['pair_id']==key else r for r in rows])
+            def missing_material_exclusion():
+                with (data / 'exclusions.csv').open() as stream:
+                    key = next(r['entity_id'] for r in csv.DictReader(stream) if r['entity_domain']=='material')
+                mutate('exclusions.csv', lambda rows: [r for r in rows if r['entity_id']!=key])
+            def old_request():
+                with (ROOT / 'test/data/text/materials_messy_heldout5.csv').open() as stream:
+                    old = next(csv.DictReader(stream))['description']
+                mutate('materials_messy.csv', lambda rows: [dict(rows[0],description=old)]+rows[1:])
+            def wrong_projection():
+                with (data / 'materials_messy.csv').open() as stream:
+                    row = next(r for r in csv.DictReader(stream) if r['cross_language']=='true' and r['language']=='EN')
+                with (data / 'material_makt.csv').open() as stream:
+                    body = next(r['MAKTX'] for r in csv.DictReader(stream) if r['MATNR']==row['material_no'] and r['SPRAS']=='E')
+                mutate('materials_catalogue.csv', lambda rows: [dict(r,canonical_en=body) if r['material_no']==row['material_no'] else r for r in rows])
+            probes = [(overlength,'MAKT bilingual keys'), (wrong_grade,'all specification values survive'),
+                      (self_bom,'cannot self-reference'), (fake_bom_label,'BOM hard negatives are real'),
+                      (missing_material_exclusion,'all MATNRs and text families'),
+                      (old_request,'surfaces never reuse earlier fixtures'), (wrong_projection,'cross-language exposure')]
+            for mutate_files, message in probes:
+                with self.subTest(probe=mutate_files.__name__):
+                    mutate_files()
+                    result = run()
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(message.encode(), result.stdout, result.stdout.decode()[-1500:])
+                    for file, contents in originals.items(): (data / file).write_bytes(contents)
+            result = run()
+            self.assertEqual(result.returncode, 0, result.stdout.decode()[-1500:])
+
 if __name__ == '__main__':
     unittest.main()
