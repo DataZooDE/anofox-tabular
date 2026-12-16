@@ -1,0 +1,98 @@
+[
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=21&sort=lei",
+    "retrieved_at": "2026-12-16T10:07:58.312496+00:00",
+    "raw_sha256": "0adf30e2ddf5becbca60820efedec23982af74d7161a4ee8b49f1dc694e0ef89",
+    "snapshot": "gleif_candidates_21.jsonl",
+    "snapshot_sha256": "178c70ae041898e29678033ff1fe4c74393560169cc8b37c3821c6496e4085b0",
+    "golden_copy": {
+      "publishDate": "2026-12-16T00:00:00Z"
+    },
+    "rows": 197,
+    "license": "CC0-1.0"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=22&sort=lei",
+    "retrieved_at": "2026-12-16T10:07:59.203224+00:00",
+    "raw_sha256": "22e4175b834dc6249f491ebe327c137645d2835de8daef2b0342c482f21733d8",
+    "snapshot": "gleif_candidates_22.jsonl",
+    "snapshot_sha256": "5a1728a7b79af9b763dda1a5a0549a5b70413434cb1d2543475d5e6793d0c4a5",
+    "golden_copy": {
+      "publishDate": "2026-12-16T00:00:00Z"
+    },
+    "rows": 197,
+    "license": "CC0-1.0"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=23&sort=lei",
+    "retrieved_at": "2026-12-16T10:08:00.110723+00:00",
+    "raw_sha256": "a7aa21ffb68a627fb7de4d01f0f98e12d5afa186dcfd67be1b1cf6f7e9de291b",
+    "snapshot": "gleif_candidates_23.jsonl",
+    "snapshot_sha256": "cdad333323029f0ec64820ecc075f213ba18c3701cbd870606c02cc361dd9788",
+    "golden_copy": {
+      "publishDate": "2026-12-16T00:00:00Z"
+    },
+    "rows": 198,
+    "license": "CC0-1.0"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=24&sort=lei",
+    "retrieved_at": "2026-12-16T10:08:00.957743+00:00",
+    "raw_sha256": "ec3ad47565d4d033a142111dfa2ffef266c801d071e10d131f6c709ad7aaa6ca",
+    "snapshot": "gleif_candidates_24.jsonl",
+    "snapshot_sha256": "6c13f9a7fe7fa41f25fceba5787cd4b21ef267303f4a05fb469966d82ec1231a",
+    "golden_copy": {
+      "publishDate": "2026-12-16T00:00:00Z"
+    },
+    "rows": 198,
+    "license": "CC0-1.0"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=25&sort=lei",
+    "retrieved_at": "2026-12-16T10:08:01.792777+00:00",
+    "raw_sha256": "a94bff71452f5f4c1fe7085f0fadfc4bf4042d9ec204958ef8d10ea384559b67",
+    "snapshot": "gleif_candidates_25.jsonl",
+    "snapshot_sha256": "69e56c5b07a640cabee17a94b430ade97693763e68788dc97fbbaebfe00e4d3f",
+    "golden_copy": {
+      "publishDate": "2026-12-16T00:00:00Z"
+    },
+    "rows": 200,
+    "license": "CC0-1.0"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=26&sort=lei",
+    "retrieved_at": "2026-12-16T10:08:02.704593+00:00",
+    "raw_sha256": "2ec75406f42e98e5853d961202998bda80c5a37f37f2141bd9f22098e85f8c60",
+    "snapshot": "gleif_candidates_26.jsonl",
+    "snapshot_sha256": "960e1b449e80b30d586f6ae8cb23a016432c94d64e5e9359375936d9c3eb6e21",
+    "golden_copy": {
+      "publishDate": "2026-12-16T00:00:00Z"
+    },
+    "rows": 200,
+    "license": "CC0-1.0"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=27&sort=lei",
+    "retrieved_at": "2026-12-16T10:08:03.524118+00:00",
+    "raw_sha256": "2d798d0897ca76c8d28dbd407db0a21cdca6e7075dfce9d96ef10a7523b9acc5",
+    "snapshot": "gleif_candidates_27.jsonl",
+    "snapshot_sha256": "a0ecb7ab7bf15dd50019386074a4a7d067660844c88b311f5276613749c0a546",
+    "golden_copy": {
+      "publishDate": "2026-12-16T00:00:00Z"
+    },
+    "rows": 200,
+    "license": "CC0-1.0"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=28&sort=lei",
+    "retrieved_at": "2026-12-16T10:08:04.337897+00:00",
+    "raw_sha256": "aeb9880a0a2c29bcb7cc604fff6ae9df9a91a55f21241aa95b3f391c12ef840b",
+    "snapshot": "gleif_candidates_28.jsonl",
+    "snapshot_sha256": "1dd8a9cc8bbb76e0c8dc59c11f4b9130bf5f434f61486aa80f9b32be423825e6",
+    "golden_copy": {
+      "publishDate": "2026-12-16T00:00:00Z"
+    },
+    "rows": 200,
+    "license": "CC0-1.0"
+  }
+]

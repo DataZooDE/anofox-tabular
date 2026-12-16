@@ -1,0 +1,161 @@
+pair_id,language,family_id,contract,left_name,right_name,left_email,right_email,left_kind,right_kind,expected_status,expected_score,expected_kind_conflict,compare_without_kind
+H6EDEa0,DE,h6_equipment_0,a,Plattenwärmetauscher,Plattenwärmetauscher,edge0@exam.example,edge0@exam.example,,,ok,ordinary,false,false
+H6EDEa1,DE,h6_equipment_1,a,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,edge1@exam.example,edge1@exam.example,,,ok,ordinary,false,false
+H6EDEa2,DE,h6_equipment_2,a,Zyklonabscheider,Zyklonabscheider,edge2@exam.example,edge2@exam.example,,,ok,ordinary,false,false
+H6EDEa3,DE,h6_equipment_3,a,Filterpresse,Filterpresse,edge3@exam.example,edge3@exam.example,,,ok,ordinary,false,false
+H6EDEa4,DE,h6_equipment_4,a,Bandfilter,Bandfilter,edge4@exam.example,edge4@exam.example,,,ok,ordinary,false,false
+H6EDEa5,DE,h6_equipment_5,a,Dekanterzentrifuge,Dekanterzentrifuge,edge5@exam.example,edge5@exam.example,,,ok,ordinary,false,false
+H6EDEa6,DE,h6_equipment_6,a,Dünnschichtverdampfer,Dünnschichtverdampfer,edge6@exam.example,edge6@exam.example,,,ok,ordinary,false,false
+H6EDEa7,DE,h6_equipment_7,a,Sprühtrockner,Sprühtrockner,edge7@exam.example,edge7@exam.example,,,ok,ordinary,false,false
+H6EDEa8,DE,h6_equipment_8,a,Vakuumtrockner,Vakuumtrockner,edge8@exam.example,edge8@exam.example,,,ok,ordinary,false,false
+H6EDEa9,DE,h6_equipment_9,a,Dampfstrahlverdichter,Dampfstrahlverdichter,edge9@exam.example,edge9@exam.example,,,ok,ordinary,false,false
+H6EDEb0,DE,h6_equipment_0,b,Plattenwärmetauscher,Plattenwärmetauscher,edge0@exam.example,,,,insufficient,null,false,false
+H6EDEb1,DE,h6_equipment_1,b,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,edge1@exam.example,,,,insufficient,null,false,false
+H6EDEb2,DE,h6_equipment_2,b,Zyklonabscheider,Zyklonabscheider,edge2@exam.example,,,,insufficient,null,false,false
+H6EDEb3,DE,h6_equipment_3,b,Filterpresse,Filterpresse,edge3@exam.example,,,,insufficient,null,false,false
+H6EDEb4,DE,h6_equipment_4,b,Bandfilter,Bandfilter,edge4@exam.example,,,,insufficient,null,false,false
+H6EDEb5,DE,h6_equipment_5,b,Dekanterzentrifuge,Dekanterzentrifuge,edge5@exam.example,,,,insufficient,null,false,false
+H6EDEb6,DE,h6_equipment_6,b,Dünnschichtverdampfer,Dünnschichtverdampfer,edge6@exam.example,,,,insufficient,null,false,false
+H6EDEb7,DE,h6_equipment_7,b,Sprühtrockner,Sprühtrockner,edge7@exam.example,,,,insufficient,null,false,false
+H6EDEb8,DE,h6_equipment_8,b,Vakuumtrockner,Vakuumtrockner,edge8@exam.example,,,,insufficient,null,false,false
+H6EDEb9,DE,h6_equipment_9,b,Dampfstrahlverdichter,Dampfstrahlverdichter,edge9@exam.example,,,,insufficient,null,false,false
+H6EDEc0,DE,h6_equipment_0,c,Plattenwärmetauscher,,edge0@exam.example,,,,insufficient,null,false,false
+H6EDEc1,DE,h6_equipment_1,c,Rohrbündelwärmetauscher,,edge1@exam.example,,,,insufficient,null,false,false
+H6EDEc2,DE,h6_equipment_2,c,Zyklonabscheider,,edge2@exam.example,,,,insufficient,null,false,false
+H6EDEc3,DE,h6_equipment_3,c,Filterpresse,,edge3@exam.example,,,,insufficient,null,false,false
+H6EDEc4,DE,h6_equipment_4,c,Bandfilter,,edge4@exam.example,,,,insufficient,null,false,false
+H6EDEc5,DE,h6_equipment_5,c,Dekanterzentrifuge,,edge5@exam.example,,,,insufficient,null,false,false
+H6EDEc6,DE,h6_equipment_6,c,Dünnschichtverdampfer,,edge6@exam.example,,,,insufficient,null,false,false
+H6EDEc7,DE,h6_equipment_7,c,Sprühtrockner,,edge7@exam.example,,,,insufficient,null,false,false
+H6EDEc8,DE,h6_equipment_8,c,Vakuumtrockner,,edge8@exam.example,,,,insufficient,null,false,false
+H6EDEc9,DE,h6_equipment_9,c,Dampfstrahlverdichter,,edge9@exam.example,,,,insufficient,null,false,false
+H6EDEd0,DE,h6_equipment_0,d,Plattenwärmetauscher,Plattenwärmetauscher,edge0@exam.example,,Plattenwärmetauscher,Rohrbündelwärmetauscher,insufficient,null,true,false
+H6EDEd1,DE,h6_equipment_1,d,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,edge1@exam.example,,Rohrbündelwärmetauscher,Zyklonabscheider,insufficient,null,true,false
+H6EDEd2,DE,h6_equipment_2,d,Zyklonabscheider,Zyklonabscheider,edge2@exam.example,,Zyklonabscheider,Filterpresse,insufficient,null,true,false
+H6EDEd3,DE,h6_equipment_3,d,Filterpresse,Filterpresse,edge3@exam.example,,Filterpresse,Bandfilter,insufficient,null,true,false
+H6EDEd4,DE,h6_equipment_4,d,Bandfilter,Bandfilter,edge4@exam.example,,Bandfilter,Dekanterzentrifuge,insufficient,null,true,false
+H6EDEd5,DE,h6_equipment_5,d,Dekanterzentrifuge,Dekanterzentrifuge,edge5@exam.example,,Dekanterzentrifuge,Dünnschichtverdampfer,insufficient,null,true,false
+H6EDEd6,DE,h6_equipment_6,d,Dünnschichtverdampfer,Dünnschichtverdampfer,edge6@exam.example,,Dünnschichtverdampfer,Sprühtrockner,insufficient,null,true,false
+H6EDEd7,DE,h6_equipment_7,d,Sprühtrockner,Sprühtrockner,edge7@exam.example,,Sprühtrockner,Vakuumtrockner,insufficient,null,true,false
+H6EDEd8,DE,h6_equipment_8,d,Vakuumtrockner,Vakuumtrockner,edge8@exam.example,,Vakuumtrockner,Dampfstrahlverdichter,insufficient,null,true,false
+H6EDEd9,DE,h6_equipment_9,d,Dampfstrahlverdichter,Dampfstrahlverdichter,edge9@exam.example,,Dampfstrahlverdichter,Flüssigkeitsmischer,insufficient,null,true,false
+H6EDEe0,DE,h6_equipment_0,e,Plattenwärmetauscher,Plattenwärmetauscher,edge0@exam.example,edge0@exam.example,Plattenwärmetauscher,Rohrbündelwärmetauscher,ok,0,true,false
+H6EDEe1,DE,h6_equipment_1,e,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,edge1@exam.example,edge1@exam.example,Rohrbündelwärmetauscher,Zyklonabscheider,ok,0,true,false
+H6EDEe2,DE,h6_equipment_2,e,Zyklonabscheider,Zyklonabscheider,edge2@exam.example,edge2@exam.example,Zyklonabscheider,Filterpresse,ok,0,true,false
+H6EDEe3,DE,h6_equipment_3,e,Filterpresse,Filterpresse,edge3@exam.example,edge3@exam.example,Filterpresse,Bandfilter,ok,0,true,false
+H6EDEe4,DE,h6_equipment_4,e,Bandfilter,Bandfilter,edge4@exam.example,edge4@exam.example,Bandfilter,Dekanterzentrifuge,ok,0,true,false
+H6EDEe5,DE,h6_equipment_5,e,Dekanterzentrifuge,Dekanterzentrifuge,edge5@exam.example,edge5@exam.example,Dekanterzentrifuge,Dünnschichtverdampfer,ok,0,true,false
+H6EDEe6,DE,h6_equipment_6,e,Dünnschichtverdampfer,Dünnschichtverdampfer,edge6@exam.example,edge6@exam.example,Dünnschichtverdampfer,Sprühtrockner,ok,0,true,false
+H6EDEe7,DE,h6_equipment_7,e,Sprühtrockner,Sprühtrockner,edge7@exam.example,edge7@exam.example,Sprühtrockner,Vakuumtrockner,ok,0,true,false
+H6EDEe8,DE,h6_equipment_8,e,Vakuumtrockner,Vakuumtrockner,edge8@exam.example,edge8@exam.example,Vakuumtrockner,Dampfstrahlverdichter,ok,0,true,false
+H6EDEe9,DE,h6_equipment_9,e,Dampfstrahlverdichter,Dampfstrahlverdichter,edge9@exam.example,edge9@exam.example,Dampfstrahlverdichter,Flüssigkeitsmischer,ok,0,true,false
+H6EDEf0,DE,h6_equipment_0,f,Plattenwärmetauscher,Plattenwärmetauscher,edge0@exam.example,edge0@exam.example,Plattenwärmetauscher,,ok,ordinary,false,false
+H6EDEf1,DE,h6_equipment_1,f,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,edge1@exam.example,edge1@exam.example,Rohrbündelwärmetauscher,,ok,ordinary,false,false
+H6EDEf2,DE,h6_equipment_2,f,Zyklonabscheider,Zyklonabscheider,edge2@exam.example,edge2@exam.example,Zyklonabscheider,,ok,ordinary,false,false
+H6EDEf3,DE,h6_equipment_3,f,Filterpresse,Filterpresse,edge3@exam.example,edge3@exam.example,Filterpresse,,ok,ordinary,false,false
+H6EDEf4,DE,h6_equipment_4,f,Bandfilter,Bandfilter,edge4@exam.example,edge4@exam.example,Bandfilter,,ok,ordinary,false,false
+H6EDEf5,DE,h6_equipment_5,f,Dekanterzentrifuge,Dekanterzentrifuge,edge5@exam.example,edge5@exam.example,Dekanterzentrifuge,,ok,ordinary,false,false
+H6EDEf6,DE,h6_equipment_6,f,Dünnschichtverdampfer,Dünnschichtverdampfer,edge6@exam.example,edge6@exam.example,Dünnschichtverdampfer,,ok,ordinary,false,false
+H6EDEf7,DE,h6_equipment_7,f,Sprühtrockner,Sprühtrockner,edge7@exam.example,edge7@exam.example,Sprühtrockner,,ok,ordinary,false,false
+H6EDEf8,DE,h6_equipment_8,f,Vakuumtrockner,Vakuumtrockner,edge8@exam.example,edge8@exam.example,Vakuumtrockner,,ok,ordinary,false,false
+H6EDEf9,DE,h6_equipment_9,f,Dampfstrahlverdichter,Dampfstrahlverdichter,edge9@exam.example,edge9@exam.example,Dampfstrahlverdichter,,ok,ordinary,false,false
+H6EDEg0,DE,h6_equipment_0,g,Plattenwärmetauscher,Plattenwärmetauscher,edge0@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEg1,DE,h6_equipment_1,g,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,edge1@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEg2,DE,h6_equipment_2,g,Zyklonabscheider,Zyklonabscheider,edge2@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEg3,DE,h6_equipment_3,g,Filterpresse,Filterpresse,edge3@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEg4,DE,h6_equipment_4,g,Bandfilter,Bandfilter,edge4@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEg5,DE,h6_equipment_5,g,Dekanterzentrifuge,Dekanterzentrifuge,edge5@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEg6,DE,h6_equipment_6,g,Dünnschichtverdampfer,Dünnschichtverdampfer,edge6@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEg7,DE,h6_equipment_7,g,Sprühtrockner,Sprühtrockner,edge7@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEg8,DE,h6_equipment_8,g,Vakuumtrockner,Vakuumtrockner,edge8@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEg9,DE,h6_equipment_9,g,Dampfstrahlverdichter,Dampfstrahlverdichter,edge9@exam.example,invalid@@,,,insufficient,null,false,false
+H6EDEh0,DE,h6_equipment_0,h,Plattenwärmetauscher,Plattenwärmetauscher,edge0@exam.example,edge0@exam.example,Plattenwärmetauscher,Plattenwärmetauscher,ok,ordinary,false,true
+H6EDEh1,DE,h6_equipment_1,h,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,edge1@exam.example,edge1@exam.example,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,ok,ordinary,false,true
+H6EDEh2,DE,h6_equipment_2,h,Zyklonabscheider,Zyklonabscheider,edge2@exam.example,edge2@exam.example,Zyklonabscheider,Zyklonabscheider,ok,ordinary,false,true
+H6EDEh3,DE,h6_equipment_3,h,Filterpresse,Filterpresse,edge3@exam.example,edge3@exam.example,Filterpresse,Filterpresse,ok,ordinary,false,true
+H6EDEh4,DE,h6_equipment_4,h,Bandfilter,Bandfilter,edge4@exam.example,edge4@exam.example,Bandfilter,Bandfilter,ok,ordinary,false,true
+H6EDEh5,DE,h6_equipment_5,h,Dekanterzentrifuge,Dekanterzentrifuge,edge5@exam.example,edge5@exam.example,Dekanterzentrifuge,Dekanterzentrifuge,ok,ordinary,false,true
+H6EDEh6,DE,h6_equipment_6,h,Dünnschichtverdampfer,Dünnschichtverdampfer,edge6@exam.example,edge6@exam.example,Dünnschichtverdampfer,Dünnschichtverdampfer,ok,ordinary,false,true
+H6EDEh7,DE,h6_equipment_7,h,Sprühtrockner,Sprühtrockner,edge7@exam.example,edge7@exam.example,Sprühtrockner,Sprühtrockner,ok,ordinary,false,true
+H6EDEh8,DE,h6_equipment_8,h,Vakuumtrockner,Vakuumtrockner,edge8@exam.example,edge8@exam.example,Vakuumtrockner,Vakuumtrockner,ok,ordinary,false,true
+H6EDEh9,DE,h6_equipment_9,h,Dampfstrahlverdichter,Dampfstrahlverdichter,edge9@exam.example,edge9@exam.example,Dampfstrahlverdichter,Dampfstrahlverdichter,ok,ordinary,false,true
+H6EENa0,EN,h6_equipment_0,a,plate heat exchanger,plate heat exchanger,edge0@exam.example,edge0@exam.example,,,ok,ordinary,false,false
+H6EENa1,EN,h6_equipment_1,a,shell and tube exchanger,shell and tube exchanger,edge1@exam.example,edge1@exam.example,,,ok,ordinary,false,false
+H6EENa2,EN,h6_equipment_2,a,cyclone separator,cyclone separator,edge2@exam.example,edge2@exam.example,,,ok,ordinary,false,false
+H6EENa3,EN,h6_equipment_3,a,filter press,filter press,edge3@exam.example,edge3@exam.example,,,ok,ordinary,false,false
+H6EENa4,EN,h6_equipment_4,a,belt filter,belt filter,edge4@exam.example,edge4@exam.example,,,ok,ordinary,false,false
+H6EENa5,EN,h6_equipment_5,a,decanter centrifuge,decanter centrifuge,edge5@exam.example,edge5@exam.example,,,ok,ordinary,false,false
+H6EENa6,EN,h6_equipment_6,a,thin film evaporator,thin film evaporator,edge6@exam.example,edge6@exam.example,,,ok,ordinary,false,false
+H6EENa7,EN,h6_equipment_7,a,spray dryer,spray dryer,edge7@exam.example,edge7@exam.example,,,ok,ordinary,false,false
+H6EENa8,EN,h6_equipment_8,a,vacuum dryer,vacuum dryer,edge8@exam.example,edge8@exam.example,,,ok,ordinary,false,false
+H6EENa9,EN,h6_equipment_9,a,steam jet compressor,steam jet compressor,edge9@exam.example,edge9@exam.example,,,ok,ordinary,false,false
+H6EENb0,EN,h6_equipment_0,b,plate heat exchanger,plate heat exchanger,edge0@exam.example,,,,insufficient,null,false,false
+H6EENb1,EN,h6_equipment_1,b,shell and tube exchanger,shell and tube exchanger,edge1@exam.example,,,,insufficient,null,false,false
+H6EENb2,EN,h6_equipment_2,b,cyclone separator,cyclone separator,edge2@exam.example,,,,insufficient,null,false,false
+H6EENb3,EN,h6_equipment_3,b,filter press,filter press,edge3@exam.example,,,,insufficient,null,false,false
+H6EENb4,EN,h6_equipment_4,b,belt filter,belt filter,edge4@exam.example,,,,insufficient,null,false,false
+H6EENb5,EN,h6_equipment_5,b,decanter centrifuge,decanter centrifuge,edge5@exam.example,,,,insufficient,null,false,false
+H6EENb6,EN,h6_equipment_6,b,thin film evaporator,thin film evaporator,edge6@exam.example,,,,insufficient,null,false,false
+H6EENb7,EN,h6_equipment_7,b,spray dryer,spray dryer,edge7@exam.example,,,,insufficient,null,false,false
+H6EENb8,EN,h6_equipment_8,b,vacuum dryer,vacuum dryer,edge8@exam.example,,,,insufficient,null,false,false
+H6EENb9,EN,h6_equipment_9,b,steam jet compressor,steam jet compressor,edge9@exam.example,,,,insufficient,null,false,false
+H6EENc0,EN,h6_equipment_0,c,plate heat exchanger,,edge0@exam.example,,,,insufficient,null,false,false
+H6EENc1,EN,h6_equipment_1,c,shell and tube exchanger,,edge1@exam.example,,,,insufficient,null,false,false
+H6EENc2,EN,h6_equipment_2,c,cyclone separator,,edge2@exam.example,,,,insufficient,null,false,false
+H6EENc3,EN,h6_equipment_3,c,filter press,,edge3@exam.example,,,,insufficient,null,false,false
+H6EENc4,EN,h6_equipment_4,c,belt filter,,edge4@exam.example,,,,insufficient,null,false,false
+H6EENc5,EN,h6_equipment_5,c,decanter centrifuge,,edge5@exam.example,,,,insufficient,null,false,false
+H6EENc6,EN,h6_equipment_6,c,thin film evaporator,,edge6@exam.example,,,,insufficient,null,false,false
+H6EENc7,EN,h6_equipment_7,c,spray dryer,,edge7@exam.example,,,,insufficient,null,false,false
+H6EENc8,EN,h6_equipment_8,c,vacuum dryer,,edge8@exam.example,,,,insufficient,null,false,false
+H6EENc9,EN,h6_equipment_9,c,steam jet compressor,,edge9@exam.example,,,,insufficient,null,false,false
+H6EENd0,EN,h6_equipment_0,d,plate heat exchanger,plate heat exchanger,edge0@exam.example,,plate heat exchanger,shell and tube exchanger,insufficient,null,true,false
+H6EENd1,EN,h6_equipment_1,d,shell and tube exchanger,shell and tube exchanger,edge1@exam.example,,shell and tube exchanger,cyclone separator,insufficient,null,true,false
+H6EENd2,EN,h6_equipment_2,d,cyclone separator,cyclone separator,edge2@exam.example,,cyclone separator,filter press,insufficient,null,true,false
+H6EENd3,EN,h6_equipment_3,d,filter press,filter press,edge3@exam.example,,filter press,belt filter,insufficient,null,true,false
+H6EENd4,EN,h6_equipment_4,d,belt filter,belt filter,edge4@exam.example,,belt filter,decanter centrifuge,insufficient,null,true,false
+H6EENd5,EN,h6_equipment_5,d,decanter centrifuge,decanter centrifuge,edge5@exam.example,,decanter centrifuge,thin film evaporator,insufficient,null,true,false
+H6EENd6,EN,h6_equipment_6,d,thin film evaporator,thin film evaporator,edge6@exam.example,,thin film evaporator,spray dryer,insufficient,null,true,false
+H6EENd7,EN,h6_equipment_7,d,spray dryer,spray dryer,edge7@exam.example,,spray dryer,vacuum dryer,insufficient,null,true,false
+H6EENd8,EN,h6_equipment_8,d,vacuum dryer,vacuum dryer,edge8@exam.example,,vacuum dryer,steam jet compressor,insufficient,null,true,false
+H6EENd9,EN,h6_equipment_9,d,steam jet compressor,steam jet compressor,edge9@exam.example,,steam jet compressor,liquid mixer,insufficient,null,true,false
+H6EENe0,EN,h6_equipment_0,e,plate heat exchanger,plate heat exchanger,edge0@exam.example,edge0@exam.example,plate heat exchanger,shell and tube exchanger,ok,0,true,false
+H6EENe1,EN,h6_equipment_1,e,shell and tube exchanger,shell and tube exchanger,edge1@exam.example,edge1@exam.example,shell and tube exchanger,cyclone separator,ok,0,true,false
+H6EENe2,EN,h6_equipment_2,e,cyclone separator,cyclone separator,edge2@exam.example,edge2@exam.example,cyclone separator,filter press,ok,0,true,false
+H6EENe3,EN,h6_equipment_3,e,filter press,filter press,edge3@exam.example,edge3@exam.example,filter press,belt filter,ok,0,true,false
+H6EENe4,EN,h6_equipment_4,e,belt filter,belt filter,edge4@exam.example,edge4@exam.example,belt filter,decanter centrifuge,ok,0,true,false
+H6EENe5,EN,h6_equipment_5,e,decanter centrifuge,decanter centrifuge,edge5@exam.example,edge5@exam.example,decanter centrifuge,thin film evaporator,ok,0,true,false
+H6EENe6,EN,h6_equipment_6,e,thin film evaporator,thin film evaporator,edge6@exam.example,edge6@exam.example,thin film evaporator,spray dryer,ok,0,true,false
+H6EENe7,EN,h6_equipment_7,e,spray dryer,spray dryer,edge7@exam.example,edge7@exam.example,spray dryer,vacuum dryer,ok,0,true,false
+H6EENe8,EN,h6_equipment_8,e,vacuum dryer,vacuum dryer,edge8@exam.example,edge8@exam.example,vacuum dryer,steam jet compressor,ok,0,true,false
+H6EENe9,EN,h6_equipment_9,e,steam jet compressor,steam jet compressor,edge9@exam.example,edge9@exam.example,steam jet compressor,liquid mixer,ok,0,true,false
+H6EENf0,EN,h6_equipment_0,f,plate heat exchanger,plate heat exchanger,edge0@exam.example,edge0@exam.example,plate heat exchanger,,ok,ordinary,false,false
+H6EENf1,EN,h6_equipment_1,f,shell and tube exchanger,shell and tube exchanger,edge1@exam.example,edge1@exam.example,shell and tube exchanger,,ok,ordinary,false,false
+H6EENf2,EN,h6_equipment_2,f,cyclone separator,cyclone separator,edge2@exam.example,edge2@exam.example,cyclone separator,,ok,ordinary,false,false
+H6EENf3,EN,h6_equipment_3,f,filter press,filter press,edge3@exam.example,edge3@exam.example,filter press,,ok,ordinary,false,false
+H6EENf4,EN,h6_equipment_4,f,belt filter,belt filter,edge4@exam.example,edge4@exam.example,belt filter,,ok,ordinary,false,false
+H6EENf5,EN,h6_equipment_5,f,decanter centrifuge,decanter centrifuge,edge5@exam.example,edge5@exam.example,decanter centrifuge,,ok,ordinary,false,false
+H6EENf6,EN,h6_equipment_6,f,thin film evaporator,thin film evaporator,edge6@exam.example,edge6@exam.example,thin film evaporator,,ok,ordinary,false,false
+H6EENf7,EN,h6_equipment_7,f,spray dryer,spray dryer,edge7@exam.example,edge7@exam.example,spray dryer,,ok,ordinary,false,false
+H6EENf8,EN,h6_equipment_8,f,vacuum dryer,vacuum dryer,edge8@exam.example,edge8@exam.example,vacuum dryer,,ok,ordinary,false,false
+H6EENf9,EN,h6_equipment_9,f,steam jet compressor,steam jet compressor,edge9@exam.example,edge9@exam.example,steam jet compressor,,ok,ordinary,false,false
+H6EENg0,EN,h6_equipment_0,g,plate heat exchanger,plate heat exchanger,edge0@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENg1,EN,h6_equipment_1,g,shell and tube exchanger,shell and tube exchanger,edge1@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENg2,EN,h6_equipment_2,g,cyclone separator,cyclone separator,edge2@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENg3,EN,h6_equipment_3,g,filter press,filter press,edge3@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENg4,EN,h6_equipment_4,g,belt filter,belt filter,edge4@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENg5,EN,h6_equipment_5,g,decanter centrifuge,decanter centrifuge,edge5@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENg6,EN,h6_equipment_6,g,thin film evaporator,thin film evaporator,edge6@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENg7,EN,h6_equipment_7,g,spray dryer,spray dryer,edge7@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENg8,EN,h6_equipment_8,g,vacuum dryer,vacuum dryer,edge8@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENg9,EN,h6_equipment_9,g,steam jet compressor,steam jet compressor,edge9@exam.example,invalid@@,,,insufficient,null,false,false
+H6EENh0,EN,h6_equipment_0,h,plate heat exchanger,plate heat exchanger,edge0@exam.example,edge0@exam.example,plate heat exchanger,plate heat exchanger,ok,ordinary,false,true
+H6EENh1,EN,h6_equipment_1,h,shell and tube exchanger,shell and tube exchanger,edge1@exam.example,edge1@exam.example,shell and tube exchanger,shell and tube exchanger,ok,ordinary,false,true
+H6EENh2,EN,h6_equipment_2,h,cyclone separator,cyclone separator,edge2@exam.example,edge2@exam.example,cyclone separator,cyclone separator,ok,ordinary,false,true
+H6EENh3,EN,h6_equipment_3,h,filter press,filter press,edge3@exam.example,edge3@exam.example,filter press,filter press,ok,ordinary,false,true
+H6EENh4,EN,h6_equipment_4,h,belt filter,belt filter,edge4@exam.example,edge4@exam.example,belt filter,belt filter,ok,ordinary,false,true
+H6EENh5,EN,h6_equipment_5,h,decanter centrifuge,decanter centrifuge,edge5@exam.example,edge5@exam.example,decanter centrifuge,decanter centrifuge,ok,ordinary,false,true
+H6EENh6,EN,h6_equipment_6,h,thin film evaporator,thin film evaporator,edge6@exam.example,edge6@exam.example,thin film evaporator,thin film evaporator,ok,ordinary,false,true
+H6EENh7,EN,h6_equipment_7,h,spray dryer,spray dryer,edge7@exam.example,edge7@exam.example,spray dryer,spray dryer,ok,ordinary,false,true
+H6EENh8,EN,h6_equipment_8,h,vacuum dryer,vacuum dryer,edge8@exam.example,edge8@exam.example,vacuum dryer,vacuum dryer,ok,ordinary,false,true
+H6EENh9,EN,h6_equipment_9,h,steam jet compressor,steam jet compressor,edge9@exam.example,edge9@exam.example,steam jet compressor,steam jet compressor,ok,ordinary,false,true

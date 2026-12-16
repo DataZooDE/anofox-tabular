@@ -1,0 +1,1001 @@
+record_id,name,legal_form,country,language,split
+H6VDE0000,Schieferquell Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0001,SCHIEFERQUELL TECHNIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0002,Schieferquell Technik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0003,Klippenrain Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0004,Felsenwinkel Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0010,Schieferquell Handel AG,AG,DE,DE,heldout6
+H6VDE0011,Schieferquell Handel AG,AG,DE,DE,heldout6
+H6VDE0012,Schieferquell Handel Bau AG,AG,DE,DE,heldout6
+H6VDE0013,Klippenrain Handel AG,AG,DE,DE,heldout6
+H6VDE0014,Felsenwinkel Kredit AG,AG,DE,DE,heldout6
+H6VDE0020,Schieferquell Versorgung KG,KG,DE,DE,heldout6
+H6VDE0021,Scheiferquell Versorgung KG,KG,DE,DE,heldout6
+H6VDE0022,Schieferquell Versorgung Bau KG,KG,DE,DE,heldout6
+H6VDE0023,Klippenrain Versorgung KG,KG,DE,DE,heldout6
+H6VDE0024,Felsenwinkel Kredit KG,KG,DE,DE,heldout6
+H6VDE0030,Schieferquell Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0031,OHG Schieferquell Anlagen,OHG,DE,DE,heldout6
+H6VDE0032,Schieferquell Anlagen Bau OHG,OHG,DE,DE,heldout6
+H6VDE0033,Klippenrain Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0034,Felsenwinkel Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0040,Schieferquell Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0041,SCHIEFERQUELL LOGISTIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0042,Schieferquell Logistik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0043,Klippenrain Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0044,Felsenwinkel Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0050,Schieferquell Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0051,Schieferquell Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0052,Schieferquell Werkstoffe Bau AG,AG,DE,DE,heldout6
+H6VDE0053,Klippenrain Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0054,Felsenwinkel Kredit AG,AG,DE,DE,heldout6
+H6VDE0060,Schieferquell Systeme KG,KG,DE,DE,heldout6
+H6VDE0061,Scheiferquell Systeme KG,KG,DE,DE,heldout6
+H6VDE0062,Schieferquell Systeme Bau KG,KG,DE,DE,heldout6
+H6VDE0063,Klippenrain Systeme KG,KG,DE,DE,heldout6
+H6VDE0064,Felsenwinkel Kredit KG,KG,DE,DE,heldout6
+H6VDE0070,Schieferquell Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0071,OHG Schieferquell Betrieb,OHG,DE,DE,heldout6
+H6VDE0072,Schieferquell Betrieb Bau OHG,OHG,DE,DE,heldout6
+H6VDE0073,Klippenrain Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0074,Felsenwinkel Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0080,Schieferquell Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0081,SCHIEFERQUELL SERVICE GmbH,GmbH,DE,DE,heldout6
+H6VDE0082,Schieferquell Service Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0083,Klippenrain Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0084,Felsenwinkel Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0090,Schieferquell Fertigung AG,AG,DE,DE,heldout6
+H6VDE0091,Schieferquell Fertigung AG,AG,DE,DE,heldout6
+H6VDE0092,Schieferquell Fertigung Bau AG,AG,DE,DE,heldout6
+H6VDE0093,Klippenrain Fertigung AG,AG,DE,DE,heldout6
+H6VDE0094,Felsenwinkel Kredit AG,AG,DE,DE,heldout6
+H6VDE0100,Klippenrain Technik KG,KG,DE,DE,heldout6
+H6VDE0101,Klippenrain Technik KG,KG,DE,DE,heldout6
+H6VDE0102,Klippenrain Technik Bau KG,KG,DE,DE,heldout6
+H6VDE0103,Buchensteg Technik KG,KG,DE,DE,heldout6
+H6VDE0104,Heckenfurt Kredit KG,KG,DE,DE,heldout6
+H6VDE0110,Klippenrain Handel OHG,OHG,DE,DE,heldout6
+H6VDE0111,OHG Klippenrain Handel,OHG,DE,DE,heldout6
+H6VDE0112,Klippenrain Handel Bau OHG,OHG,DE,DE,heldout6
+H6VDE0113,Buchensteg Handel OHG,OHG,DE,DE,heldout6
+H6VDE0114,Heckenfurt Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0120,Klippenrain Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0121,KLIPPENRAIN VERSORGUNG GmbH,GmbH,DE,DE,heldout6
+H6VDE0122,Klippenrain Versorgung Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0123,Buchensteg Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0124,Heckenfurt Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0130,Klippenrain Anlagen AG,AG,DE,DE,heldout6
+H6VDE0131,Klippenrain Anlagen AG,AG,DE,DE,heldout6
+H6VDE0132,Klippenrain Anlagen Bau AG,AG,DE,DE,heldout6
+H6VDE0133,Buchensteg Anlagen AG,AG,DE,DE,heldout6
+H6VDE0134,Heckenfurt Kredit AG,AG,DE,DE,heldout6
+H6VDE0140,Klippenrain Logistik KG,KG,DE,DE,heldout6
+H6VDE0141,Klippenrain Logistik KG,KG,DE,DE,heldout6
+H6VDE0142,Klippenrain Logistik Bau KG,KG,DE,DE,heldout6
+H6VDE0143,Buchensteg Logistik KG,KG,DE,DE,heldout6
+H6VDE0144,Heckenfurt Kredit KG,KG,DE,DE,heldout6
+H6VDE0150,Klippenrain Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0151,OHG Klippenrain Werkstoffe,OHG,DE,DE,heldout6
+H6VDE0152,Klippenrain Werkstoffe Bau OHG,OHG,DE,DE,heldout6
+H6VDE0153,Buchensteg Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0154,Heckenfurt Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0160,Klippenrain Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0161,KLIPPENRAIN SYSTEME GmbH,GmbH,DE,DE,heldout6
+H6VDE0162,Klippenrain Systeme Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0163,Buchensteg Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0164,Heckenfurt Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0170,Klippenrain Betrieb AG,AG,DE,DE,heldout6
+H6VDE0171,Klippenrain Betrieb AG,AG,DE,DE,heldout6
+H6VDE0172,Klippenrain Betrieb Bau AG,AG,DE,DE,heldout6
+H6VDE0173,Buchensteg Betrieb AG,AG,DE,DE,heldout6
+H6VDE0174,Heckenfurt Kredit AG,AG,DE,DE,heldout6
+H6VDE0180,Klippenrain Service KG,KG,DE,DE,heldout6
+H6VDE0181,Klippenrain Service KG,KG,DE,DE,heldout6
+H6VDE0182,Klippenrain Service Bau KG,KG,DE,DE,heldout6
+H6VDE0183,Buchensteg Service KG,KG,DE,DE,heldout6
+H6VDE0184,Heckenfurt Kredit KG,KG,DE,DE,heldout6
+H6VDE0190,Klippenrain Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0191,OHG Klippenrain Fertigung,OHG,DE,DE,heldout6
+H6VDE0192,Klippenrain Fertigung Bau OHG,OHG,DE,DE,heldout6
+H6VDE0193,Buchensteg Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0194,Heckenfurt Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0200,Buchensteg Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0201,BUCHENSTEG TECHNIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0202,Buchensteg Technik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0203,Drosselgrund Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0204,Moorzwinger Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0210,Buchensteg Handel AG,AG,DE,DE,heldout6
+H6VDE0211,Buchensteg Handel AG,AG,DE,DE,heldout6
+H6VDE0212,Buchensteg Handel Bau AG,AG,DE,DE,heldout6
+H6VDE0213,Drosselgrund Handel AG,AG,DE,DE,heldout6
+H6VDE0214,Moorzwinger Kredit AG,AG,DE,DE,heldout6
+H6VDE0220,Buchensteg Versorgung KG,KG,DE,DE,heldout6
+H6VDE0221,Bucehnsteg Versorgung KG,KG,DE,DE,heldout6
+H6VDE0222,Buchensteg Versorgung Bau KG,KG,DE,DE,heldout6
+H6VDE0223,Drosselgrund Versorgung KG,KG,DE,DE,heldout6
+H6VDE0224,Moorzwinger Kredit KG,KG,DE,DE,heldout6
+H6VDE0230,Buchensteg Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0231,OHG Buchensteg Anlagen,OHG,DE,DE,heldout6
+H6VDE0232,Buchensteg Anlagen Bau OHG,OHG,DE,DE,heldout6
+H6VDE0233,Drosselgrund Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0234,Moorzwinger Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0240,Buchensteg Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0241,BUCHENSTEG LOGISTIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0242,Buchensteg Logistik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0243,Drosselgrund Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0244,Moorzwinger Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0250,Buchensteg Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0251,Buchensteg Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0252,Buchensteg Werkstoffe Bau AG,AG,DE,DE,heldout6
+H6VDE0253,Drosselgrund Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0254,Moorzwinger Kredit AG,AG,DE,DE,heldout6
+H6VDE0260,Buchensteg Systeme KG,KG,DE,DE,heldout6
+H6VDE0261,Bucehnsteg Systeme KG,KG,DE,DE,heldout6
+H6VDE0262,Buchensteg Systeme Bau KG,KG,DE,DE,heldout6
+H6VDE0263,Drosselgrund Systeme KG,KG,DE,DE,heldout6
+H6VDE0264,Moorzwinger Kredit KG,KG,DE,DE,heldout6
+H6VDE0270,Buchensteg Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0271,OHG Buchensteg Betrieb,OHG,DE,DE,heldout6
+H6VDE0272,Buchensteg Betrieb Bau OHG,OHG,DE,DE,heldout6
+H6VDE0273,Drosselgrund Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0274,Moorzwinger Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0280,Buchensteg Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0281,BUCHENSTEG SERVICE GmbH,GmbH,DE,DE,heldout6
+H6VDE0282,Buchensteg Service Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0283,Drosselgrund Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0284,Moorzwinger Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0290,Buchensteg Fertigung AG,AG,DE,DE,heldout6
+H6VDE0291,Buchensteg Fertigung AG,AG,DE,DE,heldout6
+H6VDE0292,Buchensteg Fertigung Bau AG,AG,DE,DE,heldout6
+H6VDE0293,Drosselgrund Fertigung AG,AG,DE,DE,heldout6
+H6VDE0294,Moorzwinger Kredit AG,AG,DE,DE,heldout6
+H6VDE0300,Drosselgrund Technik KG,KG,DE,DE,heldout6
+H6VDE0301,Drosselgrund Technik KG,KG,DE,DE,heldout6
+H6VDE0302,Drosselgrund Technik Bau KG,KG,DE,DE,heldout6
+H6VDE0303,Tannenkliff Technik KG,KG,DE,DE,heldout6
+H6VDE0304,Auenwacht Kredit KG,KG,DE,DE,heldout6
+H6VDE0310,Drosselgrund Handel OHG,OHG,DE,DE,heldout6
+H6VDE0311,OHG Drosselgrund Handel,OHG,DE,DE,heldout6
+H6VDE0312,Drosselgrund Handel Bau OHG,OHG,DE,DE,heldout6
+H6VDE0313,Tannenkliff Handel OHG,OHG,DE,DE,heldout6
+H6VDE0314,Auenwacht Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0320,Drosselgrund Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0321,DROSSELGRUND VERSORGUNG GmbH,GmbH,DE,DE,heldout6
+H6VDE0322,Drosselgrund Versorgung Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0323,Tannenkliff Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0324,Auenwacht Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0330,Drosselgrund Anlagen AG,AG,DE,DE,heldout6
+H6VDE0331,Drosselgrund Anlagen AG,AG,DE,DE,heldout6
+H6VDE0332,Drosselgrund Anlagen Bau AG,AG,DE,DE,heldout6
+H6VDE0333,Tannenkliff Anlagen AG,AG,DE,DE,heldout6
+H6VDE0334,Auenwacht Kredit AG,AG,DE,DE,heldout6
+H6VDE0340,Drosselgrund Logistik KG,KG,DE,DE,heldout6
+H6VDE0341,Drosselgrund Logistik KG,KG,DE,DE,heldout6
+H6VDE0342,Drosselgrund Logistik Bau KG,KG,DE,DE,heldout6
+H6VDE0343,Tannenkliff Logistik KG,KG,DE,DE,heldout6
+H6VDE0344,Auenwacht Kredit KG,KG,DE,DE,heldout6
+H6VDE0350,Drosselgrund Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0351,OHG Drosselgrund Werkstoffe,OHG,DE,DE,heldout6
+H6VDE0352,Drosselgrund Werkstoffe Bau OHG,OHG,DE,DE,heldout6
+H6VDE0353,Tannenkliff Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0354,Auenwacht Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0360,Drosselgrund Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0361,DROSSELGRUND SYSTEME GmbH,GmbH,DE,DE,heldout6
+H6VDE0362,Drosselgrund Systeme Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0363,Tannenkliff Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0364,Auenwacht Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0370,Drosselgrund Betrieb AG,AG,DE,DE,heldout6
+H6VDE0371,Drosselgrund Betrieb AG,AG,DE,DE,heldout6
+H6VDE0372,Drosselgrund Betrieb Bau AG,AG,DE,DE,heldout6
+H6VDE0373,Tannenkliff Betrieb AG,AG,DE,DE,heldout6
+H6VDE0374,Auenwacht Kredit AG,AG,DE,DE,heldout6
+H6VDE0380,Drosselgrund Service KG,KG,DE,DE,heldout6
+H6VDE0381,Drosselgrund Service KG,KG,DE,DE,heldout6
+H6VDE0382,Drosselgrund Service Bau KG,KG,DE,DE,heldout6
+H6VDE0383,Tannenkliff Service KG,KG,DE,DE,heldout6
+H6VDE0384,Auenwacht Kredit KG,KG,DE,DE,heldout6
+H6VDE0390,Drosselgrund Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0391,OHG Drosselgrund Fertigung,OHG,DE,DE,heldout6
+H6VDE0392,Drosselgrund Fertigung Bau OHG,OHG,DE,DE,heldout6
+H6VDE0393,Tannenkliff Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0394,Auenwacht Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0400,Tannenkliff Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0401,TANNENKLIFF TECHNIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0402,Tannenkliff Technik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0403,Felsenwinkel Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0404,Kieselwarte Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0410,Tannenkliff Handel AG,AG,DE,DE,heldout6
+H6VDE0411,Tannenkliff Handel AG,AG,DE,DE,heldout6
+H6VDE0412,Tannenkliff Handel Bau AG,AG,DE,DE,heldout6
+H6VDE0413,Felsenwinkel Handel AG,AG,DE,DE,heldout6
+H6VDE0414,Kieselwarte Kredit AG,AG,DE,DE,heldout6
+H6VDE0420,Tannenkliff Versorgung KG,KG,DE,DE,heldout6
+H6VDE0421,Tanennkliff Versorgung KG,KG,DE,DE,heldout6
+H6VDE0422,Tannenkliff Versorgung Bau KG,KG,DE,DE,heldout6
+H6VDE0423,Felsenwinkel Versorgung KG,KG,DE,DE,heldout6
+H6VDE0424,Kieselwarte Kredit KG,KG,DE,DE,heldout6
+H6VDE0430,Tannenkliff Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0431,OHG Tannenkliff Anlagen,OHG,DE,DE,heldout6
+H6VDE0432,Tannenkliff Anlagen Bau OHG,OHG,DE,DE,heldout6
+H6VDE0433,Felsenwinkel Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0434,Kieselwarte Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0440,Tannenkliff Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0441,TANNENKLIFF LOGISTIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0442,Tannenkliff Logistik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0443,Felsenwinkel Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0444,Kieselwarte Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0450,Tannenkliff Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0451,Tannenkliff Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0452,Tannenkliff Werkstoffe Bau AG,AG,DE,DE,heldout6
+H6VDE0453,Felsenwinkel Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0454,Kieselwarte Kredit AG,AG,DE,DE,heldout6
+H6VDE0460,Tannenkliff Systeme KG,KG,DE,DE,heldout6
+H6VDE0461,Tanennkliff Systeme KG,KG,DE,DE,heldout6
+H6VDE0462,Tannenkliff Systeme Bau KG,KG,DE,DE,heldout6
+H6VDE0463,Felsenwinkel Systeme KG,KG,DE,DE,heldout6
+H6VDE0464,Kieselwarte Kredit KG,KG,DE,DE,heldout6
+H6VDE0470,Tannenkliff Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0471,OHG Tannenkliff Betrieb,OHG,DE,DE,heldout6
+H6VDE0472,Tannenkliff Betrieb Bau OHG,OHG,DE,DE,heldout6
+H6VDE0473,Felsenwinkel Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0474,Kieselwarte Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0480,Tannenkliff Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0481,TANNENKLIFF SERVICE GmbH,GmbH,DE,DE,heldout6
+H6VDE0482,Tannenkliff Service Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0483,Felsenwinkel Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0484,Kieselwarte Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0490,Tannenkliff Fertigung AG,AG,DE,DE,heldout6
+H6VDE0491,Tannenkliff Fertigung AG,AG,DE,DE,heldout6
+H6VDE0492,Tannenkliff Fertigung Bau AG,AG,DE,DE,heldout6
+H6VDE0493,Felsenwinkel Fertigung AG,AG,DE,DE,heldout6
+H6VDE0494,Kieselwarte Kredit AG,AG,DE,DE,heldout6
+H6VDE0500,Felsenwinkel Technik KG,KG,DE,DE,heldout6
+H6VDE0501,Felesnwinkel Technik KG,KG,DE,DE,heldout6
+H6VDE0502,Felsenwinkel Technik Bau KG,KG,DE,DE,heldout6
+H6VDE0503,Heckenfurt Technik KG,KG,DE,DE,heldout6
+H6VDE0504,Schieferquell Kredit KG,KG,DE,DE,heldout6
+H6VDE0510,Felsenwinkel Handel OHG,OHG,DE,DE,heldout6
+H6VDE0511,OHG Felsenwinkel Handel,OHG,DE,DE,heldout6
+H6VDE0512,Felsenwinkel Handel Bau OHG,OHG,DE,DE,heldout6
+H6VDE0513,Heckenfurt Handel OHG,OHG,DE,DE,heldout6
+H6VDE0514,Schieferquell Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0520,Felsenwinkel Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0521,FELSENWINKEL VERSORGUNG GmbH,GmbH,DE,DE,heldout6
+H6VDE0522,Felsenwinkel Versorgung Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0523,Heckenfurt Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0524,Schieferquell Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0530,Felsenwinkel Anlagen AG,AG,DE,DE,heldout6
+H6VDE0531,Felsenwinkel Anlagen AG,AG,DE,DE,heldout6
+H6VDE0532,Felsenwinkel Anlagen Bau AG,AG,DE,DE,heldout6
+H6VDE0533,Heckenfurt Anlagen AG,AG,DE,DE,heldout6
+H6VDE0534,Schieferquell Kredit AG,AG,DE,DE,heldout6
+H6VDE0540,Felsenwinkel Logistik KG,KG,DE,DE,heldout6
+H6VDE0541,Felesnwinkel Logistik KG,KG,DE,DE,heldout6
+H6VDE0542,Felsenwinkel Logistik Bau KG,KG,DE,DE,heldout6
+H6VDE0543,Heckenfurt Logistik KG,KG,DE,DE,heldout6
+H6VDE0544,Schieferquell Kredit KG,KG,DE,DE,heldout6
+H6VDE0550,Felsenwinkel Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0551,OHG Felsenwinkel Werkstoffe,OHG,DE,DE,heldout6
+H6VDE0552,Felsenwinkel Werkstoffe Bau OHG,OHG,DE,DE,heldout6
+H6VDE0553,Heckenfurt Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0554,Schieferquell Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0560,Felsenwinkel Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0561,FELSENWINKEL SYSTEME GmbH,GmbH,DE,DE,heldout6
+H6VDE0562,Felsenwinkel Systeme Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0563,Heckenfurt Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0564,Schieferquell Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0570,Felsenwinkel Betrieb AG,AG,DE,DE,heldout6
+H6VDE0571,Felsenwinkel Betrieb AG,AG,DE,DE,heldout6
+H6VDE0572,Felsenwinkel Betrieb Bau AG,AG,DE,DE,heldout6
+H6VDE0573,Heckenfurt Betrieb AG,AG,DE,DE,heldout6
+H6VDE0574,Schieferquell Kredit AG,AG,DE,DE,heldout6
+H6VDE0580,Felsenwinkel Service KG,KG,DE,DE,heldout6
+H6VDE0581,Felesnwinkel Service KG,KG,DE,DE,heldout6
+H6VDE0582,Felsenwinkel Service Bau KG,KG,DE,DE,heldout6
+H6VDE0583,Heckenfurt Service KG,KG,DE,DE,heldout6
+H6VDE0584,Schieferquell Kredit KG,KG,DE,DE,heldout6
+H6VDE0590,Felsenwinkel Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0591,OHG Felsenwinkel Fertigung,OHG,DE,DE,heldout6
+H6VDE0592,Felsenwinkel Fertigung Bau OHG,OHG,DE,DE,heldout6
+H6VDE0593,Heckenfurt Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0594,Schieferquell Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0600,Heckenfurt Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0601,HECKENFURT TECHNIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0602,Heckenfurt Technik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0603,Moorzwinger Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0604,Klippenrain Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0610,Heckenfurt Handel AG,AG,DE,DE,heldout6
+H6VDE0611,Heckenfurt Handel AG,AG,DE,DE,heldout6
+H6VDE0612,Heckenfurt Handel Bau AG,AG,DE,DE,heldout6
+H6VDE0613,Moorzwinger Handel AG,AG,DE,DE,heldout6
+H6VDE0614,Klippenrain Kredit AG,AG,DE,DE,heldout6
+H6VDE0620,Heckenfurt Versorgung KG,KG,DE,DE,heldout6
+H6VDE0621,Heceknfurt Versorgung KG,KG,DE,DE,heldout6
+H6VDE0622,Heckenfurt Versorgung Bau KG,KG,DE,DE,heldout6
+H6VDE0623,Moorzwinger Versorgung KG,KG,DE,DE,heldout6
+H6VDE0624,Klippenrain Kredit KG,KG,DE,DE,heldout6
+H6VDE0630,Heckenfurt Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0631,OHG Heckenfurt Anlagen,OHG,DE,DE,heldout6
+H6VDE0632,Heckenfurt Anlagen Bau OHG,OHG,DE,DE,heldout6
+H6VDE0633,Moorzwinger Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0634,Klippenrain Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0640,Heckenfurt Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0641,HECKENFURT LOGISTIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0642,Heckenfurt Logistik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0643,Moorzwinger Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0644,Klippenrain Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0650,Heckenfurt Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0651,Heckenfurt Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0652,Heckenfurt Werkstoffe Bau AG,AG,DE,DE,heldout6
+H6VDE0653,Moorzwinger Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0654,Klippenrain Kredit AG,AG,DE,DE,heldout6
+H6VDE0660,Heckenfurt Systeme KG,KG,DE,DE,heldout6
+H6VDE0661,Heceknfurt Systeme KG,KG,DE,DE,heldout6
+H6VDE0662,Heckenfurt Systeme Bau KG,KG,DE,DE,heldout6
+H6VDE0663,Moorzwinger Systeme KG,KG,DE,DE,heldout6
+H6VDE0664,Klippenrain Kredit KG,KG,DE,DE,heldout6
+H6VDE0670,Heckenfurt Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0671,OHG Heckenfurt Betrieb,OHG,DE,DE,heldout6
+H6VDE0672,Heckenfurt Betrieb Bau OHG,OHG,DE,DE,heldout6
+H6VDE0673,Moorzwinger Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0674,Klippenrain Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0680,Heckenfurt Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0681,HECKENFURT SERVICE GmbH,GmbH,DE,DE,heldout6
+H6VDE0682,Heckenfurt Service Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0683,Moorzwinger Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0684,Klippenrain Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0690,Heckenfurt Fertigung AG,AG,DE,DE,heldout6
+H6VDE0691,Heckenfurt Fertigung AG,AG,DE,DE,heldout6
+H6VDE0692,Heckenfurt Fertigung Bau AG,AG,DE,DE,heldout6
+H6VDE0693,Moorzwinger Fertigung AG,AG,DE,DE,heldout6
+H6VDE0694,Klippenrain Kredit AG,AG,DE,DE,heldout6
+H6VDE0700,Moorzwinger Technik KG,KG,DE,DE,heldout6
+H6VDE0701,Moozrwinger Technik KG,KG,DE,DE,heldout6
+H6VDE0702,Moorzwinger Technik Bau KG,KG,DE,DE,heldout6
+H6VDE0703,Auenwacht Technik KG,KG,DE,DE,heldout6
+H6VDE0704,Buchensteg Kredit KG,KG,DE,DE,heldout6
+H6VDE0710,Moorzwinger Handel OHG,OHG,DE,DE,heldout6
+H6VDE0711,OHG Moorzwinger Handel,OHG,DE,DE,heldout6
+H6VDE0712,Moorzwinger Handel Bau OHG,OHG,DE,DE,heldout6
+H6VDE0713,Auenwacht Handel OHG,OHG,DE,DE,heldout6
+H6VDE0714,Buchensteg Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0720,Moorzwinger Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0721,MOORZWINGER VERSORGUNG GmbH,GmbH,DE,DE,heldout6
+H6VDE0722,Moorzwinger Versorgung Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0723,Auenwacht Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0724,Buchensteg Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0730,Moorzwinger Anlagen AG,AG,DE,DE,heldout6
+H6VDE0731,Moorzwinger Anlagen AG,AG,DE,DE,heldout6
+H6VDE0732,Moorzwinger Anlagen Bau AG,AG,DE,DE,heldout6
+H6VDE0733,Auenwacht Anlagen AG,AG,DE,DE,heldout6
+H6VDE0734,Buchensteg Kredit AG,AG,DE,DE,heldout6
+H6VDE0740,Moorzwinger Logistik KG,KG,DE,DE,heldout6
+H6VDE0741,Moozrwinger Logistik KG,KG,DE,DE,heldout6
+H6VDE0742,Moorzwinger Logistik Bau KG,KG,DE,DE,heldout6
+H6VDE0743,Auenwacht Logistik KG,KG,DE,DE,heldout6
+H6VDE0744,Buchensteg Kredit KG,KG,DE,DE,heldout6
+H6VDE0750,Moorzwinger Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0751,OHG Moorzwinger Werkstoffe,OHG,DE,DE,heldout6
+H6VDE0752,Moorzwinger Werkstoffe Bau OHG,OHG,DE,DE,heldout6
+H6VDE0753,Auenwacht Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0754,Buchensteg Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0760,Moorzwinger Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0761,MOORZWINGER SYSTEME GmbH,GmbH,DE,DE,heldout6
+H6VDE0762,Moorzwinger Systeme Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0763,Auenwacht Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0764,Buchensteg Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0770,Moorzwinger Betrieb AG,AG,DE,DE,heldout6
+H6VDE0771,Moorzwinger Betrieb AG,AG,DE,DE,heldout6
+H6VDE0772,Moorzwinger Betrieb Bau AG,AG,DE,DE,heldout6
+H6VDE0773,Auenwacht Betrieb AG,AG,DE,DE,heldout6
+H6VDE0774,Buchensteg Kredit AG,AG,DE,DE,heldout6
+H6VDE0780,Moorzwinger Service KG,KG,DE,DE,heldout6
+H6VDE0781,Moozrwinger Service KG,KG,DE,DE,heldout6
+H6VDE0782,Moorzwinger Service Bau KG,KG,DE,DE,heldout6
+H6VDE0783,Auenwacht Service KG,KG,DE,DE,heldout6
+H6VDE0784,Buchensteg Kredit KG,KG,DE,DE,heldout6
+H6VDE0790,Moorzwinger Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0791,OHG Moorzwinger Fertigung,OHG,DE,DE,heldout6
+H6VDE0792,Moorzwinger Fertigung Bau OHG,OHG,DE,DE,heldout6
+H6VDE0793,Auenwacht Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0794,Buchensteg Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0800,Auenwacht Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0801,AUENWACHT TECHNIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0802,Auenwacht Technik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0803,Kieselwarte Technik GmbH,GmbH,DE,DE,heldout6
+H6VDE0804,Drosselgrund Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0810,Auenwacht Handel AG,AG,DE,DE,heldout6
+H6VDE0811,Auenwacht Handel AG,AG,DE,DE,heldout6
+H6VDE0812,Auenwacht Handel Bau AG,AG,DE,DE,heldout6
+H6VDE0813,Kieselwarte Handel AG,AG,DE,DE,heldout6
+H6VDE0814,Drosselgrund Kredit AG,AG,DE,DE,heldout6
+H6VDE0820,Auenwacht Versorgung KG,KG,DE,DE,heldout6
+H6VDE0821,Auewnacht Versorgung KG,KG,DE,DE,heldout6
+H6VDE0822,Auenwacht Versorgung Bau KG,KG,DE,DE,heldout6
+H6VDE0823,Kieselwarte Versorgung KG,KG,DE,DE,heldout6
+H6VDE0824,Drosselgrund Kredit KG,KG,DE,DE,heldout6
+H6VDE0830,Auenwacht Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0831,OHG Auenwacht Anlagen,OHG,DE,DE,heldout6
+H6VDE0832,Auenwacht Anlagen Bau OHG,OHG,DE,DE,heldout6
+H6VDE0833,Kieselwarte Anlagen OHG,OHG,DE,DE,heldout6
+H6VDE0834,Drosselgrund Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0840,Auenwacht Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0841,AUENWACHT LOGISTIK GmbH,GmbH,DE,DE,heldout6
+H6VDE0842,Auenwacht Logistik Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0843,Kieselwarte Logistik GmbH,GmbH,DE,DE,heldout6
+H6VDE0844,Drosselgrund Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0850,Auenwacht Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0851,Auenwacht Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0852,Auenwacht Werkstoffe Bau AG,AG,DE,DE,heldout6
+H6VDE0853,Kieselwarte Werkstoffe AG,AG,DE,DE,heldout6
+H6VDE0854,Drosselgrund Kredit AG,AG,DE,DE,heldout6
+H6VDE0860,Auenwacht Systeme KG,KG,DE,DE,heldout6
+H6VDE0861,Auewnacht Systeme KG,KG,DE,DE,heldout6
+H6VDE0862,Auenwacht Systeme Bau KG,KG,DE,DE,heldout6
+H6VDE0863,Kieselwarte Systeme KG,KG,DE,DE,heldout6
+H6VDE0864,Drosselgrund Kredit KG,KG,DE,DE,heldout6
+H6VDE0870,Auenwacht Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0871,OHG Auenwacht Betrieb,OHG,DE,DE,heldout6
+H6VDE0872,Auenwacht Betrieb Bau OHG,OHG,DE,DE,heldout6
+H6VDE0873,Kieselwarte Betrieb OHG,OHG,DE,DE,heldout6
+H6VDE0874,Drosselgrund Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0880,Auenwacht Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0881,AUENWACHT SERVICE GmbH,GmbH,DE,DE,heldout6
+H6VDE0882,Auenwacht Service Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0883,Kieselwarte Service GmbH,GmbH,DE,DE,heldout6
+H6VDE0884,Drosselgrund Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0890,Auenwacht Fertigung AG,AG,DE,DE,heldout6
+H6VDE0891,Auenwacht Fertigung AG,AG,DE,DE,heldout6
+H6VDE0892,Auenwacht Fertigung Bau AG,AG,DE,DE,heldout6
+H6VDE0893,Kieselwarte Fertigung AG,AG,DE,DE,heldout6
+H6VDE0894,Drosselgrund Kredit AG,AG,DE,DE,heldout6
+H6VDE0900,Kieselwarte Technik KG,KG,DE,DE,heldout6
+H6VDE0901,Kieeslwarte Technik KG,KG,DE,DE,heldout6
+H6VDE0902,Kieselwarte Technik Bau KG,KG,DE,DE,heldout6
+H6VDE0903,Schieferquell Technik KG,KG,DE,DE,heldout6
+H6VDE0904,Tannenkliff Kredit KG,KG,DE,DE,heldout6
+H6VDE0910,Kieselwarte Handel OHG,OHG,DE,DE,heldout6
+H6VDE0911,OHG Kieselwarte Handel,OHG,DE,DE,heldout6
+H6VDE0912,Kieselwarte Handel Bau OHG,OHG,DE,DE,heldout6
+H6VDE0913,Schieferquell Handel OHG,OHG,DE,DE,heldout6
+H6VDE0914,Tannenkliff Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0920,Kieselwarte Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0921,KIESELWARTE VERSORGUNG GmbH,GmbH,DE,DE,heldout6
+H6VDE0922,Kieselwarte Versorgung Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0923,Schieferquell Versorgung GmbH,GmbH,DE,DE,heldout6
+H6VDE0924,Tannenkliff Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0930,Kieselwarte Anlagen AG,AG,DE,DE,heldout6
+H6VDE0931,Kieselwarte Anlagen AG,AG,DE,DE,heldout6
+H6VDE0932,Kieselwarte Anlagen Bau AG,AG,DE,DE,heldout6
+H6VDE0933,Schieferquell Anlagen AG,AG,DE,DE,heldout6
+H6VDE0934,Tannenkliff Kredit AG,AG,DE,DE,heldout6
+H6VDE0940,Kieselwarte Logistik KG,KG,DE,DE,heldout6
+H6VDE0941,Kieeslwarte Logistik KG,KG,DE,DE,heldout6
+H6VDE0942,Kieselwarte Logistik Bau KG,KG,DE,DE,heldout6
+H6VDE0943,Schieferquell Logistik KG,KG,DE,DE,heldout6
+H6VDE0944,Tannenkliff Kredit KG,KG,DE,DE,heldout6
+H6VDE0950,Kieselwarte Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0951,OHG Kieselwarte Werkstoffe,OHG,DE,DE,heldout6
+H6VDE0952,Kieselwarte Werkstoffe Bau OHG,OHG,DE,DE,heldout6
+H6VDE0953,Schieferquell Werkstoffe OHG,OHG,DE,DE,heldout6
+H6VDE0954,Tannenkliff Kredit OHG,OHG,DE,DE,heldout6
+H6VDE0960,Kieselwarte Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0961,KIESELWARTE SYSTEME GmbH,GmbH,DE,DE,heldout6
+H6VDE0962,Kieselwarte Systeme Bau GmbH,GmbH,DE,DE,heldout6
+H6VDE0963,Schieferquell Systeme GmbH,GmbH,DE,DE,heldout6
+H6VDE0964,Tannenkliff Kredit GmbH,GmbH,DE,DE,heldout6
+H6VDE0970,Kieselwarte Betrieb AG,AG,DE,DE,heldout6
+H6VDE0971,Kieselwarte Betrieb AG,AG,DE,DE,heldout6
+H6VDE0972,Kieselwarte Betrieb Bau AG,AG,DE,DE,heldout6
+H6VDE0973,Schieferquell Betrieb AG,AG,DE,DE,heldout6
+H6VDE0974,Tannenkliff Kredit AG,AG,DE,DE,heldout6
+H6VDE0980,Kieselwarte Service KG,KG,DE,DE,heldout6
+H6VDE0981,Kieeslwarte Service KG,KG,DE,DE,heldout6
+H6VDE0982,Kieselwarte Service Bau KG,KG,DE,DE,heldout6
+H6VDE0983,Schieferquell Service KG,KG,DE,DE,heldout6
+H6VDE0984,Tannenkliff Kredit KG,KG,DE,DE,heldout6
+H6VDE0990,Kieselwarte Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0991,OHG Kieselwarte Fertigung,OHG,DE,DE,heldout6
+H6VDE0992,Kieselwarte Fertigung Bau OHG,OHG,DE,DE,heldout6
+H6VDE0993,Schieferquell Fertigung OHG,OHG,DE,DE,heldout6
+H6VDE0994,Tannenkliff Kredit OHG,OHG,DE,DE,heldout6
+H6VEN0000,Thornquartz Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0001,THORNQUARTZ ENGINEERING Ltd,Ltd,GB,EN,heldout6
+H6VEN0002,Thornquartz Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0003,Flintmeadow Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0004,Bramblehaven Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0010,Thornquartz Trading LLC,LLC,US,EN,heldout6
+H6VEN0011,Thornquartz Trading LLC,LLC,US,EN,heldout6
+H6VEN0012,Thornquartz Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0013,Flintmeadow Trading LLC,LLC,US,EN,heldout6
+H6VEN0014,Bramblehaven Finance LLC,LLC,US,EN,heldout6
+H6VEN0020,Thornquartz Supply Inc,Inc,US,EN,heldout6
+H6VEN0021,Thonrquartz Supply Inc,Inc,US,EN,heldout6
+H6VEN0022,Thornquartz Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0023,Flintmeadow Supply Inc,Inc,US,EN,heldout6
+H6VEN0024,Bramblehaven Finance Inc,Inc,US,EN,heldout6
+H6VEN0030,Thornquartz Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0031,PLC Thornquartz Machinery,PLC,GB,EN,heldout6
+H6VEN0032,Thornquartz Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0033,Flintmeadow Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0034,Bramblehaven Finance PLC,PLC,GB,EN,heldout6
+H6VEN0040,Thornquartz Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0041,THORNQUARTZ LOGISTICS LLP,LLP,GB,EN,heldout6
+H6VEN0042,Thornquartz Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0043,Flintmeadow Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0044,Bramblehaven Finance LLP,LLP,GB,EN,heldout6
+H6VEN0050,Thornquartz Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0051,Thornquartz Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0052,Thornquartz Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0053,Flintmeadow Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0054,Bramblehaven Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0060,Thornquartz Systems LLC,LLC,US,EN,heldout6
+H6VEN0061,Thonrquartz Systems LLC,LLC,US,EN,heldout6
+H6VEN0062,Thornquartz Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0063,Flintmeadow Systems LLC,LLC,US,EN,heldout6
+H6VEN0064,Bramblehaven Finance LLC,LLC,US,EN,heldout6
+H6VEN0070,Thornquartz Operations Inc,Inc,US,EN,heldout6
+H6VEN0071,Inc Thornquartz Operations,Inc,US,EN,heldout6
+H6VEN0072,Thornquartz Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0073,Flintmeadow Operations Inc,Inc,US,EN,heldout6
+H6VEN0074,Bramblehaven Finance Inc,Inc,US,EN,heldout6
+H6VEN0080,Thornquartz Services PLC,PLC,GB,EN,heldout6
+H6VEN0081,THORNQUARTZ SERVICES PLC,PLC,GB,EN,heldout6
+H6VEN0082,Thornquartz Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0083,Flintmeadow Services PLC,PLC,GB,EN,heldout6
+H6VEN0084,Bramblehaven Finance PLC,PLC,GB,EN,heldout6
+H6VEN0090,Thornquartz Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0091,Thornquartz Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0092,Thornquartz Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0093,Flintmeadow Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0094,Bramblehaven Finance LLP,LLP,GB,EN,heldout6
+H6VEN0100,Flintmeadow Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0101,Flitnmeadow Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0102,Flintmeadow Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0103,Shalewater Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0104,Slatewillow Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0110,Flintmeadow Trading LLC,LLC,US,EN,heldout6
+H6VEN0111,LLC Flintmeadow Trading,LLC,US,EN,heldout6
+H6VEN0112,Flintmeadow Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0113,Shalewater Trading LLC,LLC,US,EN,heldout6
+H6VEN0114,Slatewillow Finance LLC,LLC,US,EN,heldout6
+H6VEN0120,Flintmeadow Supply Inc,Inc,US,EN,heldout6
+H6VEN0121,FLINTMEADOW SUPPLY Inc,Inc,US,EN,heldout6
+H6VEN0122,Flintmeadow Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0123,Shalewater Supply Inc,Inc,US,EN,heldout6
+H6VEN0124,Slatewillow Finance Inc,Inc,US,EN,heldout6
+H6VEN0130,Flintmeadow Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0131,Flintmeadow Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0132,Flintmeadow Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0133,Shalewater Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0134,Slatewillow Finance PLC,PLC,GB,EN,heldout6
+H6VEN0140,Flintmeadow Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0141,Flitnmeadow Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0142,Flintmeadow Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0143,Shalewater Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0144,Slatewillow Finance LLP,LLP,GB,EN,heldout6
+H6VEN0150,Flintmeadow Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0151,Ltd Flintmeadow Materials,Ltd,GB,EN,heldout6
+H6VEN0152,Flintmeadow Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0153,Shalewater Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0154,Slatewillow Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0160,Flintmeadow Systems LLC,LLC,US,EN,heldout6
+H6VEN0161,FLINTMEADOW SYSTEMS LLC,LLC,US,EN,heldout6
+H6VEN0162,Flintmeadow Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0163,Shalewater Systems LLC,LLC,US,EN,heldout6
+H6VEN0164,Slatewillow Finance LLC,LLC,US,EN,heldout6
+H6VEN0170,Flintmeadow Operations Inc,Inc,US,EN,heldout6
+H6VEN0171,Flintmeadow Operations Inc,Inc,US,EN,heldout6
+H6VEN0172,Flintmeadow Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0173,Shalewater Operations Inc,Inc,US,EN,heldout6
+H6VEN0174,Slatewillow Finance Inc,Inc,US,EN,heldout6
+H6VEN0180,Flintmeadow Services PLC,PLC,GB,EN,heldout6
+H6VEN0181,Flitnmeadow Services PLC,PLC,GB,EN,heldout6
+H6VEN0182,Flintmeadow Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0183,Shalewater Services PLC,PLC,GB,EN,heldout6
+H6VEN0184,Slatewillow Finance PLC,PLC,GB,EN,heldout6
+H6VEN0190,Flintmeadow Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0191,LLP Flintmeadow Manufacturing,LLP,GB,EN,heldout6
+H6VEN0192,Flintmeadow Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0193,Shalewater Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0194,Slatewillow Finance LLP,LLP,GB,EN,heldout6
+H6VEN0200,Shalewater Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0201,SHALEWATER ENGINEERING Ltd,Ltd,GB,EN,heldout6
+H6VEN0202,Shalewater Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0203,Reedcliff Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0204,Copperfen Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0210,Shalewater Trading LLC,LLC,US,EN,heldout6
+H6VEN0211,Shalewater Trading LLC,LLC,US,EN,heldout6
+H6VEN0212,Shalewater Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0213,Reedcliff Trading LLC,LLC,US,EN,heldout6
+H6VEN0214,Copperfen Finance LLC,LLC,US,EN,heldout6
+H6VEN0220,Shalewater Supply Inc,Inc,US,EN,heldout6
+H6VEN0221,Shaelwater Supply Inc,Inc,US,EN,heldout6
+H6VEN0222,Shalewater Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0223,Reedcliff Supply Inc,Inc,US,EN,heldout6
+H6VEN0224,Copperfen Finance Inc,Inc,US,EN,heldout6
+H6VEN0230,Shalewater Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0231,PLC Shalewater Machinery,PLC,GB,EN,heldout6
+H6VEN0232,Shalewater Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0233,Reedcliff Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0234,Copperfen Finance PLC,PLC,GB,EN,heldout6
+H6VEN0240,Shalewater Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0241,SHALEWATER LOGISTICS LLP,LLP,GB,EN,heldout6
+H6VEN0242,Shalewater Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0243,Reedcliff Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0244,Copperfen Finance LLP,LLP,GB,EN,heldout6
+H6VEN0250,Shalewater Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0251,Shalewater Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0252,Shalewater Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0253,Reedcliff Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0254,Copperfen Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0260,Shalewater Systems LLC,LLC,US,EN,heldout6
+H6VEN0261,Shaelwater Systems LLC,LLC,US,EN,heldout6
+H6VEN0262,Shalewater Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0263,Reedcliff Systems LLC,LLC,US,EN,heldout6
+H6VEN0264,Copperfen Finance LLC,LLC,US,EN,heldout6
+H6VEN0270,Shalewater Operations Inc,Inc,US,EN,heldout6
+H6VEN0271,Inc Shalewater Operations,Inc,US,EN,heldout6
+H6VEN0272,Shalewater Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0273,Reedcliff Operations Inc,Inc,US,EN,heldout6
+H6VEN0274,Copperfen Finance Inc,Inc,US,EN,heldout6
+H6VEN0280,Shalewater Services PLC,PLC,GB,EN,heldout6
+H6VEN0281,SHALEWATER SERVICES PLC,PLC,GB,EN,heldout6
+H6VEN0282,Shalewater Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0283,Reedcliff Services PLC,PLC,GB,EN,heldout6
+H6VEN0284,Copperfen Finance PLC,PLC,GB,EN,heldout6
+H6VEN0290,Shalewater Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0291,Shalewater Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0292,Shalewater Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0293,Reedcliff Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0294,Copperfen Finance LLP,LLP,GB,EN,heldout6
+H6VEN0300,Reedcliff Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0301,Reecdliff Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0302,Reedcliff Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0303,Thistleharbour Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0304,Cloverwharf Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0310,Reedcliff Trading LLC,LLC,US,EN,heldout6
+H6VEN0311,LLC Reedcliff Trading,LLC,US,EN,heldout6
+H6VEN0312,Reedcliff Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0313,Thistleharbour Trading LLC,LLC,US,EN,heldout6
+H6VEN0314,Cloverwharf Finance LLC,LLC,US,EN,heldout6
+H6VEN0320,Reedcliff Supply Inc,Inc,US,EN,heldout6
+H6VEN0321,REEDCLIFF SUPPLY Inc,Inc,US,EN,heldout6
+H6VEN0322,Reedcliff Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0323,Thistleharbour Supply Inc,Inc,US,EN,heldout6
+H6VEN0324,Cloverwharf Finance Inc,Inc,US,EN,heldout6
+H6VEN0330,Reedcliff Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0331,Reedcliff Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0332,Reedcliff Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0333,Thistleharbour Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0334,Cloverwharf Finance PLC,PLC,GB,EN,heldout6
+H6VEN0340,Reedcliff Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0341,Reecdliff Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0342,Reedcliff Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0343,Thistleharbour Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0344,Cloverwharf Finance LLP,LLP,GB,EN,heldout6
+H6VEN0350,Reedcliff Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0351,Ltd Reedcliff Materials,Ltd,GB,EN,heldout6
+H6VEN0352,Reedcliff Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0353,Thistleharbour Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0354,Cloverwharf Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0360,Reedcliff Systems LLC,LLC,US,EN,heldout6
+H6VEN0361,REEDCLIFF SYSTEMS LLC,LLC,US,EN,heldout6
+H6VEN0362,Reedcliff Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0363,Thistleharbour Systems LLC,LLC,US,EN,heldout6
+H6VEN0364,Cloverwharf Finance LLC,LLC,US,EN,heldout6
+H6VEN0370,Reedcliff Operations Inc,Inc,US,EN,heldout6
+H6VEN0371,Reedcliff Operations Inc,Inc,US,EN,heldout6
+H6VEN0372,Reedcliff Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0373,Thistleharbour Operations Inc,Inc,US,EN,heldout6
+H6VEN0374,Cloverwharf Finance Inc,Inc,US,EN,heldout6
+H6VEN0380,Reedcliff Services PLC,PLC,GB,EN,heldout6
+H6VEN0381,Reecdliff Services PLC,PLC,GB,EN,heldout6
+H6VEN0382,Reedcliff Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0383,Thistleharbour Services PLC,PLC,GB,EN,heldout6
+H6VEN0384,Cloverwharf Finance PLC,PLC,GB,EN,heldout6
+H6VEN0390,Reedcliff Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0391,LLP Reedcliff Manufacturing,LLP,GB,EN,heldout6
+H6VEN0392,Reedcliff Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0393,Thistleharbour Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0394,Cloverwharf Finance LLP,LLP,GB,EN,heldout6
+H6VEN0400,Thistleharbour Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0401,THISTLEHARBOUR ENGINEERING Ltd,Ltd,GB,EN,heldout6
+H6VEN0402,Thistleharbour Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0403,Bramblehaven Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0404,Hollyreach Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0410,Thistleharbour Trading LLC,LLC,US,EN,heldout6
+H6VEN0411,Thistleharbour Trading LLC,LLC,US,EN,heldout6
+H6VEN0412,Thistleharbour Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0413,Bramblehaven Trading LLC,LLC,US,EN,heldout6
+H6VEN0414,Hollyreach Finance LLC,LLC,US,EN,heldout6
+H6VEN0420,Thistleharbour Supply Inc,Inc,US,EN,heldout6
+H6VEN0421,Thitsleharbour Supply Inc,Inc,US,EN,heldout6
+H6VEN0422,Thistleharbour Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0423,Bramblehaven Supply Inc,Inc,US,EN,heldout6
+H6VEN0424,Hollyreach Finance Inc,Inc,US,EN,heldout6
+H6VEN0430,Thistleharbour Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0431,PLC Thistleharbour Machinery,PLC,GB,EN,heldout6
+H6VEN0432,Thistleharbour Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0433,Bramblehaven Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0434,Hollyreach Finance PLC,PLC,GB,EN,heldout6
+H6VEN0440,Thistleharbour Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0441,THISTLEHARBOUR LOGISTICS LLP,LLP,GB,EN,heldout6
+H6VEN0442,Thistleharbour Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0443,Bramblehaven Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0444,Hollyreach Finance LLP,LLP,GB,EN,heldout6
+H6VEN0450,Thistleharbour Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0451,Thistleharbour Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0452,Thistleharbour Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0453,Bramblehaven Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0454,Hollyreach Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0460,Thistleharbour Systems LLC,LLC,US,EN,heldout6
+H6VEN0461,Thitsleharbour Systems LLC,LLC,US,EN,heldout6
+H6VEN0462,Thistleharbour Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0463,Bramblehaven Systems LLC,LLC,US,EN,heldout6
+H6VEN0464,Hollyreach Finance LLC,LLC,US,EN,heldout6
+H6VEN0470,Thistleharbour Operations Inc,Inc,US,EN,heldout6
+H6VEN0471,Inc Thistleharbour Operations,Inc,US,EN,heldout6
+H6VEN0472,Thistleharbour Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0473,Bramblehaven Operations Inc,Inc,US,EN,heldout6
+H6VEN0474,Hollyreach Finance Inc,Inc,US,EN,heldout6
+H6VEN0480,Thistleharbour Services PLC,PLC,GB,EN,heldout6
+H6VEN0481,THISTLEHARBOUR SERVICES PLC,PLC,GB,EN,heldout6
+H6VEN0482,Thistleharbour Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0483,Bramblehaven Services PLC,PLC,GB,EN,heldout6
+H6VEN0484,Hollyreach Finance PLC,PLC,GB,EN,heldout6
+H6VEN0490,Thistleharbour Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0491,Thistleharbour Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0492,Thistleharbour Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0493,Bramblehaven Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0494,Hollyreach Finance LLP,LLP,GB,EN,heldout6
+H6VEN0500,Bramblehaven Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0501,Brabmlehaven Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0502,Bramblehaven Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0503,Slatewillow Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0504,Thornquartz Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0510,Bramblehaven Trading LLC,LLC,US,EN,heldout6
+H6VEN0511,LLC Bramblehaven Trading,LLC,US,EN,heldout6
+H6VEN0512,Bramblehaven Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0513,Slatewillow Trading LLC,LLC,US,EN,heldout6
+H6VEN0514,Thornquartz Finance LLC,LLC,US,EN,heldout6
+H6VEN0520,Bramblehaven Supply Inc,Inc,US,EN,heldout6
+H6VEN0521,BRAMBLEHAVEN SUPPLY Inc,Inc,US,EN,heldout6
+H6VEN0522,Bramblehaven Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0523,Slatewillow Supply Inc,Inc,US,EN,heldout6
+H6VEN0524,Thornquartz Finance Inc,Inc,US,EN,heldout6
+H6VEN0530,Bramblehaven Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0531,Bramblehaven Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0532,Bramblehaven Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0533,Slatewillow Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0534,Thornquartz Finance PLC,PLC,GB,EN,heldout6
+H6VEN0540,Bramblehaven Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0541,Brabmlehaven Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0542,Bramblehaven Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0543,Slatewillow Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0544,Thornquartz Finance LLP,LLP,GB,EN,heldout6
+H6VEN0550,Bramblehaven Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0551,Ltd Bramblehaven Materials,Ltd,GB,EN,heldout6
+H6VEN0552,Bramblehaven Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0553,Slatewillow Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0554,Thornquartz Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0560,Bramblehaven Systems LLC,LLC,US,EN,heldout6
+H6VEN0561,BRAMBLEHAVEN SYSTEMS LLC,LLC,US,EN,heldout6
+H6VEN0562,Bramblehaven Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0563,Slatewillow Systems LLC,LLC,US,EN,heldout6
+H6VEN0564,Thornquartz Finance LLC,LLC,US,EN,heldout6
+H6VEN0570,Bramblehaven Operations Inc,Inc,US,EN,heldout6
+H6VEN0571,Bramblehaven Operations Inc,Inc,US,EN,heldout6
+H6VEN0572,Bramblehaven Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0573,Slatewillow Operations Inc,Inc,US,EN,heldout6
+H6VEN0574,Thornquartz Finance Inc,Inc,US,EN,heldout6
+H6VEN0580,Bramblehaven Services PLC,PLC,GB,EN,heldout6
+H6VEN0581,Brabmlehaven Services PLC,PLC,GB,EN,heldout6
+H6VEN0582,Bramblehaven Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0583,Slatewillow Services PLC,PLC,GB,EN,heldout6
+H6VEN0584,Thornquartz Finance PLC,PLC,GB,EN,heldout6
+H6VEN0590,Bramblehaven Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0591,LLP Bramblehaven Manufacturing,LLP,GB,EN,heldout6
+H6VEN0592,Bramblehaven Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0593,Slatewillow Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0594,Thornquartz Finance LLP,LLP,GB,EN,heldout6
+H6VEN0600,Slatewillow Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0601,SLATEWILLOW ENGINEERING Ltd,Ltd,GB,EN,heldout6
+H6VEN0602,Slatewillow Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0603,Copperfen Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0604,Flintmeadow Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0610,Slatewillow Trading LLC,LLC,US,EN,heldout6
+H6VEN0611,Slatewillow Trading LLC,LLC,US,EN,heldout6
+H6VEN0612,Slatewillow Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0613,Copperfen Trading LLC,LLC,US,EN,heldout6
+H6VEN0614,Flintmeadow Finance LLC,LLC,US,EN,heldout6
+H6VEN0620,Slatewillow Supply Inc,Inc,US,EN,heldout6
+H6VEN0621,Slaetwillow Supply Inc,Inc,US,EN,heldout6
+H6VEN0622,Slatewillow Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0623,Copperfen Supply Inc,Inc,US,EN,heldout6
+H6VEN0624,Flintmeadow Finance Inc,Inc,US,EN,heldout6
+H6VEN0630,Slatewillow Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0631,PLC Slatewillow Machinery,PLC,GB,EN,heldout6
+H6VEN0632,Slatewillow Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0633,Copperfen Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0634,Flintmeadow Finance PLC,PLC,GB,EN,heldout6
+H6VEN0640,Slatewillow Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0641,SLATEWILLOW LOGISTICS LLP,LLP,GB,EN,heldout6
+H6VEN0642,Slatewillow Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0643,Copperfen Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0644,Flintmeadow Finance LLP,LLP,GB,EN,heldout6
+H6VEN0650,Slatewillow Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0651,Slatewillow Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0652,Slatewillow Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0653,Copperfen Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0654,Flintmeadow Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0660,Slatewillow Systems LLC,LLC,US,EN,heldout6
+H6VEN0661,Slaetwillow Systems LLC,LLC,US,EN,heldout6
+H6VEN0662,Slatewillow Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0663,Copperfen Systems LLC,LLC,US,EN,heldout6
+H6VEN0664,Flintmeadow Finance LLC,LLC,US,EN,heldout6
+H6VEN0670,Slatewillow Operations Inc,Inc,US,EN,heldout6
+H6VEN0671,Inc Slatewillow Operations,Inc,US,EN,heldout6
+H6VEN0672,Slatewillow Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0673,Copperfen Operations Inc,Inc,US,EN,heldout6
+H6VEN0674,Flintmeadow Finance Inc,Inc,US,EN,heldout6
+H6VEN0680,Slatewillow Services PLC,PLC,GB,EN,heldout6
+H6VEN0681,SLATEWILLOW SERVICES PLC,PLC,GB,EN,heldout6
+H6VEN0682,Slatewillow Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0683,Copperfen Services PLC,PLC,GB,EN,heldout6
+H6VEN0684,Flintmeadow Finance PLC,PLC,GB,EN,heldout6
+H6VEN0690,Slatewillow Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0691,Slatewillow Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0692,Slatewillow Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0693,Copperfen Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0694,Flintmeadow Finance LLP,LLP,GB,EN,heldout6
+H6VEN0700,Copperfen Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0701,Copeprfen Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0702,Copperfen Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0703,Cloverwharf Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0704,Shalewater Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0710,Copperfen Trading LLC,LLC,US,EN,heldout6
+H6VEN0711,LLC Copperfen Trading,LLC,US,EN,heldout6
+H6VEN0712,Copperfen Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0713,Cloverwharf Trading LLC,LLC,US,EN,heldout6
+H6VEN0714,Shalewater Finance LLC,LLC,US,EN,heldout6
+H6VEN0720,Copperfen Supply Inc,Inc,US,EN,heldout6
+H6VEN0721,COPPERFEN SUPPLY Inc,Inc,US,EN,heldout6
+H6VEN0722,Copperfen Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0723,Cloverwharf Supply Inc,Inc,US,EN,heldout6
+H6VEN0724,Shalewater Finance Inc,Inc,US,EN,heldout6
+H6VEN0730,Copperfen Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0731,Copperfen Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0732,Copperfen Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0733,Cloverwharf Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0734,Shalewater Finance PLC,PLC,GB,EN,heldout6
+H6VEN0740,Copperfen Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0741,Copeprfen Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0742,Copperfen Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0743,Cloverwharf Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0744,Shalewater Finance LLP,LLP,GB,EN,heldout6
+H6VEN0750,Copperfen Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0751,Ltd Copperfen Materials,Ltd,GB,EN,heldout6
+H6VEN0752,Copperfen Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0753,Cloverwharf Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0754,Shalewater Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0760,Copperfen Systems LLC,LLC,US,EN,heldout6
+H6VEN0761,COPPERFEN SYSTEMS LLC,LLC,US,EN,heldout6
+H6VEN0762,Copperfen Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0763,Cloverwharf Systems LLC,LLC,US,EN,heldout6
+H6VEN0764,Shalewater Finance LLC,LLC,US,EN,heldout6
+H6VEN0770,Copperfen Operations Inc,Inc,US,EN,heldout6
+H6VEN0771,Copperfen Operations Inc,Inc,US,EN,heldout6
+H6VEN0772,Copperfen Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0773,Cloverwharf Operations Inc,Inc,US,EN,heldout6
+H6VEN0774,Shalewater Finance Inc,Inc,US,EN,heldout6
+H6VEN0780,Copperfen Services PLC,PLC,GB,EN,heldout6
+H6VEN0781,Copeprfen Services PLC,PLC,GB,EN,heldout6
+H6VEN0782,Copperfen Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0783,Cloverwharf Services PLC,PLC,GB,EN,heldout6
+H6VEN0784,Shalewater Finance PLC,PLC,GB,EN,heldout6
+H6VEN0790,Copperfen Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0791,LLP Copperfen Manufacturing,LLP,GB,EN,heldout6
+H6VEN0792,Copperfen Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0793,Cloverwharf Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0794,Shalewater Finance LLP,LLP,GB,EN,heldout6
+H6VEN0800,Cloverwharf Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0801,CLOVERWHARF ENGINEERING Ltd,Ltd,GB,EN,heldout6
+H6VEN0802,Cloverwharf Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0803,Hollyreach Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0804,Reedcliff Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0810,Cloverwharf Trading LLC,LLC,US,EN,heldout6
+H6VEN0811,Cloverwharf Trading LLC,LLC,US,EN,heldout6
+H6VEN0812,Cloverwharf Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0813,Hollyreach Trading LLC,LLC,US,EN,heldout6
+H6VEN0814,Reedcliff Finance LLC,LLC,US,EN,heldout6
+H6VEN0820,Cloverwharf Supply Inc,Inc,US,EN,heldout6
+H6VEN0821,Cloevrwharf Supply Inc,Inc,US,EN,heldout6
+H6VEN0822,Cloverwharf Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0823,Hollyreach Supply Inc,Inc,US,EN,heldout6
+H6VEN0824,Reedcliff Finance Inc,Inc,US,EN,heldout6
+H6VEN0830,Cloverwharf Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0831,PLC Cloverwharf Machinery,PLC,GB,EN,heldout6
+H6VEN0832,Cloverwharf Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0833,Hollyreach Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0834,Reedcliff Finance PLC,PLC,GB,EN,heldout6
+H6VEN0840,Cloverwharf Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0841,CLOVERWHARF LOGISTICS LLP,LLP,GB,EN,heldout6
+H6VEN0842,Cloverwharf Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0843,Hollyreach Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0844,Reedcliff Finance LLP,LLP,GB,EN,heldout6
+H6VEN0850,Cloverwharf Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0851,Cloverwharf Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0852,Cloverwharf Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0853,Hollyreach Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0854,Reedcliff Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0860,Cloverwharf Systems LLC,LLC,US,EN,heldout6
+H6VEN0861,Cloevrwharf Systems LLC,LLC,US,EN,heldout6
+H6VEN0862,Cloverwharf Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0863,Hollyreach Systems LLC,LLC,US,EN,heldout6
+H6VEN0864,Reedcliff Finance LLC,LLC,US,EN,heldout6
+H6VEN0870,Cloverwharf Operations Inc,Inc,US,EN,heldout6
+H6VEN0871,Inc Cloverwharf Operations,Inc,US,EN,heldout6
+H6VEN0872,Cloverwharf Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0873,Hollyreach Operations Inc,Inc,US,EN,heldout6
+H6VEN0874,Reedcliff Finance Inc,Inc,US,EN,heldout6
+H6VEN0880,Cloverwharf Services PLC,PLC,GB,EN,heldout6
+H6VEN0881,CLOVERWHARF SERVICES PLC,PLC,GB,EN,heldout6
+H6VEN0882,Cloverwharf Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0883,Hollyreach Services PLC,PLC,GB,EN,heldout6
+H6VEN0884,Reedcliff Finance PLC,PLC,GB,EN,heldout6
+H6VEN0890,Cloverwharf Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0891,Cloverwharf Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0892,Cloverwharf Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0893,Hollyreach Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0894,Reedcliff Finance LLP,LLP,GB,EN,heldout6
+H6VEN0900,Hollyreach Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0901,Holylreach Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0902,Hollyreach Engineering Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0903,Thornquartz Engineering Ltd,Ltd,GB,EN,heldout6
+H6VEN0904,Thistleharbour Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0910,Hollyreach Trading LLC,LLC,US,EN,heldout6
+H6VEN0911,LLC Hollyreach Trading,LLC,US,EN,heldout6
+H6VEN0912,Hollyreach Trading Construction LLC,LLC,US,EN,heldout6
+H6VEN0913,Thornquartz Trading LLC,LLC,US,EN,heldout6
+H6VEN0914,Thistleharbour Finance LLC,LLC,US,EN,heldout6
+H6VEN0920,Hollyreach Supply Inc,Inc,US,EN,heldout6
+H6VEN0921,HOLLYREACH SUPPLY Inc,Inc,US,EN,heldout6
+H6VEN0922,Hollyreach Supply Construction Inc,Inc,US,EN,heldout6
+H6VEN0923,Thornquartz Supply Inc,Inc,US,EN,heldout6
+H6VEN0924,Thistleharbour Finance Inc,Inc,US,EN,heldout6
+H6VEN0930,Hollyreach Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0931,Hollyreach Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0932,Hollyreach Machinery Construction PLC,PLC,GB,EN,heldout6
+H6VEN0933,Thornquartz Machinery PLC,PLC,GB,EN,heldout6
+H6VEN0934,Thistleharbour Finance PLC,PLC,GB,EN,heldout6
+H6VEN0940,Hollyreach Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0941,Holylreach Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0942,Hollyreach Logistics Construction LLP,LLP,GB,EN,heldout6
+H6VEN0943,Thornquartz Logistics LLP,LLP,GB,EN,heldout6
+H6VEN0944,Thistleharbour Finance LLP,LLP,GB,EN,heldout6
+H6VEN0950,Hollyreach Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0951,Ltd Hollyreach Materials,Ltd,GB,EN,heldout6
+H6VEN0952,Hollyreach Materials Construction Ltd,Ltd,GB,EN,heldout6
+H6VEN0953,Thornquartz Materials Ltd,Ltd,GB,EN,heldout6
+H6VEN0954,Thistleharbour Finance Ltd,Ltd,GB,EN,heldout6
+H6VEN0960,Hollyreach Systems LLC,LLC,US,EN,heldout6
+H6VEN0961,HOLLYREACH SYSTEMS LLC,LLC,US,EN,heldout6
+H6VEN0962,Hollyreach Systems Construction LLC,LLC,US,EN,heldout6
+H6VEN0963,Thornquartz Systems LLC,LLC,US,EN,heldout6
+H6VEN0964,Thistleharbour Finance LLC,LLC,US,EN,heldout6
+H6VEN0970,Hollyreach Operations Inc,Inc,US,EN,heldout6
+H6VEN0971,Hollyreach Operations Inc,Inc,US,EN,heldout6
+H6VEN0972,Hollyreach Operations Construction Inc,Inc,US,EN,heldout6
+H6VEN0973,Thornquartz Operations Inc,Inc,US,EN,heldout6
+H6VEN0974,Thistleharbour Finance Inc,Inc,US,EN,heldout6
+H6VEN0980,Hollyreach Services PLC,PLC,GB,EN,heldout6
+H6VEN0981,Holylreach Services PLC,PLC,GB,EN,heldout6
+H6VEN0982,Hollyreach Services Construction PLC,PLC,GB,EN,heldout6
+H6VEN0983,Thornquartz Services PLC,PLC,GB,EN,heldout6
+H6VEN0984,Thistleharbour Finance PLC,PLC,GB,EN,heldout6
+H6VEN0990,Hollyreach Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0991,LLP Hollyreach Manufacturing,LLP,GB,EN,heldout6
+H6VEN0992,Hollyreach Manufacturing Construction LLP,LLP,GB,EN,heldout6
+H6VEN0993,Thornquartz Manufacturing LLP,LLP,GB,EN,heldout6
+H6VEN0994,Thistleharbour Finance LLP,LLP,GB,EN,heldout6
