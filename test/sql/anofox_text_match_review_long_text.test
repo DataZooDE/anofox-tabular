@@ -1,0 +1,31 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+query T
+SELECT (text_match_score(repeat('steel ',100),repeat('valve ',100),kind := 'material_text',truncate := true)).status
+----
+ok
+
+query T
+SELECT (text_match_score(repeat('steel ',100),repeat('valve ',100),kind := 'material_text',truncate := false)).status
+----
+too_long
+
+statement ok
+CREATE TABLE literal_kind AS SELECT 1 id,'a' a,'b' b,10.00::DECIMAL(4,2) mtart,10 other_kind
+
+query R
+SELECT record_score FROM text_match_records('literal_kind','id',['a','b','mtart'],['a','b','other_kind'],kinds := MAP {'a':'identifier','b':'identifier'})
+----
+0.0
+
+# ME truncates by Unicode code points, including a partial final token.
+query I
+SELECT (text_match_score(repeat('äbc ',150),repeat('äbd ',150),kind := 'material_text',truncate := true)).components['token_jaro_winkler'] =
+(text_match_score(left(repeat('äbc ',150),512),left(repeat('äbd ',150),512),kind := 'material_text',truncate := true)).components['token_jaro_winkler']
+----
+1

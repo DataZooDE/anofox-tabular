@@ -1,0 +1,23 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE bad_kind AS SELECT 1 id,'a' a,'a' b,'c' c,'c' d,
+ repeat('A',70000) mtart,'B' other_kind
+
+query TI
+SELECT record_status,record_score IS NULL FROM
+text_match_records('bad_kind','id',['a','c','mtart'],['b','d','other_kind'],
+ kinds := MAP {'a':'identifier','c':'identifier'})
+----
+too_long	1
+
+# Insufficient ordinary data still wins.
+query T
+SELECT record_status FROM
+text_match_records('bad_kind','id',['a','mtart'],['b','other_kind'],
+ kinds := MAP {'a':'identifier'})
+----
+insufficient

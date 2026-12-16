@@ -1,0 +1,14 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query T
+SELECT (text_match_score('00123','Order 00123')).status
+----
+ambiguous
+
+query T
+SELECT (text_match_score('550e8400-e29b-41d4-a716-446655440000','item')).status
+----
+ambiguous

@@ -107,7 +107,7 @@ statement ok
 CREATE TABLE mixed_sample AS SELECT * FROM (VALUES (1,'a@example.com','a@example.com','01','01'),(2,'2024-01-01','2024-01-01','02','02')) t(id,a,b,c,d)
 
 query I
-SELECT count(*) FROM text_match_records('mixed_sample','id',['a','c'],['b','d']) WHERE record_status='ambiguous'
+SELECT count(*) FROM text_match_records('mixed_sample','id',['a','c'],['b','d']) WHERE record_status='insufficient'
 ----
 2
 

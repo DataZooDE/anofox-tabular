@@ -5,9 +5,9 @@ require-env ANOFOX_TEXT_EMBED_MODELS_READY
 statement ok
 LOAD anofox_tabular
 
-# Too much classic-metric work abstains even with embedding truncation enabled.
+# The classic work budget applies when truncation is disabled.
 query T
-SELECT (text_match_score(repeat('bolt ',500),repeat('nut ',500),kind := 'material_text')).status
+SELECT (text_match_score(repeat('bolt ',500),repeat('nut ',500),kind := 'material_text',truncate := false)).status
 ----
 too_long
 

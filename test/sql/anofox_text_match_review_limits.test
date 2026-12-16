@@ -14,8 +14,8 @@ SELECT (text_match_score(repeat('x',70000),'x',kind := 'identifier')).status
 too_long
 
 statement ok
-CREATE TABLE review_limits AS SELECT 1 id, repeat('x',70000) a, 'x' b, 'y' c, 'y' d
-UNION ALL SELECT 2,'x','x','y','y'
+CREATE TABLE review_limits AS SELECT 1 id, repeat('x',70000) a, 'a@example.com' b, 'y' c, 'y' d
+UNION ALL SELECT 2,'a@example.com','a@example.com','y','y'
 
 query ITI rowsort
 SELECT record_pair_id,record_status,record_too_long_columns
@@ -31,7 +31,7 @@ FROM text_match_records('review_limits','id',['a','c'],['b','d'],
  kinds := MAP {'c':'identifier'})
 ----
 1	too_long	1
-2	ambiguous	0
+2	ok	0
 
 query I
 SELECT count(*) FROM text_match_types('review_limits',['a'],['b'])
