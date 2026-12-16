@@ -164,8 +164,10 @@ keys must be orderable. Rename conflicting match output names in a view.
   are ignored. Thousands separators, scientific notation, non-ASCII digits, bare inches,
   mixed-unit tuples, ranges/tolerances and unlisted NPS conversions are unsupported; partial
   matches can remain. Consult `docs/api/12-text.md` for the frozen table and full rule order.
-- Exact retrieval keeps the catalogue in memory; no index or disk spill. Model/provisioning
-  settings are shared with `text_embed`; `anofox_tab_text_match_model` has no effect.
+- Exact block scoring visits every partition; fixed summation and distinct-key merging preserve score bits and tie order across budgets/threads.
+- `anofox_tab_text_catalogue_memory` defaults to 25% of DuckDB's `memory_limit`; an absolute size such as `'2GB'` is accepted. Larger catalogues and embedded requests use spillable storage. Too small for one block is an error. This bounds catalogue/scoring allocations, not process RSS: model/runtime and DuckDB buffers are separate.
+- On the measured Ryzen 9 host at eight threads, 10k unique requests against 1k/10k/100k development descriptions took 5.8/8.9/35.4 minutes including inference (64 MB catalogue budget). See `bench/text/catalogue-scale.md` for phase costs, thread scaling, total RSS and separately labelled estimates.
+- Model/provisioning settings are shared with `text_embed`; `anofox_tab_text_match_model` has no effect.
 
 ```sql
 CREATE TEMP TABLE mapping_requests(description VARCHAR);
@@ -174,3 +176,5 @@ CREATE TEMP TABLE mapping_catalogue(id INTEGER, description VARCHAR);
 SELECT * FROM text_map_to_catalogue('mapping_requests', 'description',
                                   'mapping_catalogue', 'id', 'description');
 ```
+
+Model weights and inference allocations sit outside DuckDB’s `memory_limit`; DuckDB-managed buffers count against it.

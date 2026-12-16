@@ -90,6 +90,9 @@ the built mapper on one joined row per key. Every first hit must be identical;
 no near-tie exception applies to this development check. Winning and runner-up
 score absolute errors must both be <=1e-6. Per-request results and source hashes
 are saved in the JSON report. Granite is the default; `kind` has no effect.
+Add `--catalogue-memory 1MB` with a separate output path to exercise the spill path.
+The partition report records both default and forced-small runs and compares best
+and runner-up keys plus the binary double scores between them.
 
 The original Jaccard integration run (1,920 identical first hits) remains recorded
 in [the historical report](../../bench/text/catalogue-granite-parity.md). Do not

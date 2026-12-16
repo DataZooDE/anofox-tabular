@@ -197,8 +197,8 @@ Every input column precedes these columns. A NULL request or empty eligible cata
 produces NULL in all seven match columns. An empty string is embedded normally.
 A single eligible key has NULL runner-up columns.
 
-The catalogue descriptions are embedded once per execution, in bounded batches with
-`kind := 'passage'`. Requests stream in batches with `kind := 'query'`. Model selection
+The catalogue descriptions are embedded once per execution with
+`kind := 'passage'`. Requests use `kind := 'query'`. Model selection
 is fixed at bind time: `embed_model`, else `anofox_tab_text_embed_model`. This uses the
 same local provisioning, resource cache, truncation and thread budget as `text_embed`.
 The default is Granite; `kind` is validated but has no effect for it, so both roles
@@ -327,10 +327,52 @@ FROM text_map_to_catalogue('map_requests', 'description',
                           'map_materials', 'material_id', 'description');
 ```
 
-Retrieval is exact, with time proportional to requests × catalogue descriptions ×
-embedding dimension. Catalogue strings, tokens and vectors stay in memory; no approximate
-index or disk spill is implemented. Request embedding storage is bounded by the current input chunk; scoring keeps only
-the best two distinct keys and one query token set. Interrupts are checked between
-batches and every 256 descriptions during initialization and scoring.
+Retrieval is exact, with scoring work proportional to requests × catalogue
+descriptions × embedding dimension. Every block is visited: there is no partition
+skipping, approximate mode or nearest-neighbour index. A fixed-order dot product
+and a distinct-key top-two merge keep score bits and tie order identical across
+partition sizes and thread counts. Catalogue keys are assigned dense IDs in the
+original key order; descriptions are fetched only for the selected results.
+
+`anofox_tab_text_catalogue_memory` defaults to **25% of DuckDB's `memory_limit`**.
+Use an absolute size such as `SET anofox_tab_text_catalogue_memory = '2GB'` to set a
+fixed budget. The budget includes resident vector blocks, number indexes and
+build/scoring scratch. Space is reserved for temporary work and workers, so vectors
+alone may spill before reaching the configured amount. A block that cannot fit
+raises an error naming the setting.
+
+The catalogue source is collected once into spillable storage. Small catalogues
+publish immutable blocks for concurrent scoring. Larger ones retain embedded
+blocks on spillable storage, buffer embedded requests, and scan every block while
+merging each request's best two distinct keys. Each description is embedded at
+most once per execution. Concurrent singleton submissions feed the shared model executor with coalescing
+disabled, keeping each forward’s shape fixed; prepared weight layouts are reused. Bounded execution-local caches reuse identical catalogue
+and request texts; unique texts still need separate inference.
+
+The budget is **not a process RSS limit**: shared model weights, inference
+workspaces and DuckDB-managed collection/sort buffers are separate. DuckDB's
+`memory_limit` and temporary directory govern its buffers; model weights and
+inference allocations sit outside `memory_limit`; each request also needs
+a small top-two state. See [configuration](../reference/configuration.md#text-models).
+Interrupts are checked while building and scoring blocks.
 [Development parity evidence](../dev/text-catalogue-parity.md) covers normalization
-and ranking separately from quality evaluation.
+and ranking separately from quality evaluation. [Scale measurements](../../bench/text/catalogue-scale.md)
+separate inference from scoring and report total process RSS.
+
+Runtime depends on both text length (inference) and requests × descriptions (scoring).
+On a Ryzen 9 3950X, eight physical cores, the following runs used **10,000 unique
+requests**, unique development-based catalogue texts, a **64 MB catalogue budget**
+and DuckDB `memory_limit = '256MB'`. Times include real Granite inference.
+
+| Descriptions | Model load (s) | Embedding (s) | Scoring (s) | Output (s) | Total (minutes) | Peak RSS (MiB) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 9.39 | 337.80 | 0.51 | 0.47 | 5.82 | 881.1 |
+| 10,000 | 1.82 | 529.30 | 2.17 | 0.64 | 8.91 | 1060.9 |
+| 100,000 | 1.51 | 2101.39 | 17.76 | 0.95 | 35.39 | 1243.6 |
+
+At 10,000 descriptions, embedding speedups were 3.88× / 6.96× at four/eight threads;
+scoring speedups were 3.15× / 6.55×. These are measurements on a shared development host,
+not latency guarantees. Loading is serial; phase intervals can overlap. The
+[full report](../../bench/text/catalogue-scale.md) includes one/four/eight-thread
+results, measured inference counts, and separately labelled estimates for the
+unrun 100k-description one/four-thread cases.

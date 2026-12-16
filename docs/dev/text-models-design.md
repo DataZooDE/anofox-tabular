@@ -148,9 +148,50 @@ first-class, and so is matching across the two languages.
    Initialization and ranking check interrupts every 256 descriptions, regardless of key grouping.
 5. Requests stream in batches through a C++ table operator; SQL `bind_replace` reads both tables in
    the caller's transaction, including TEMP tables and uncommitted rows. Prepared executions rebuild
-   the catalogue. Exact retrieval holds catalogue strings/tokens/vectors in memory; it has no spill/index.
+   the catalogue. Exact retrieval uses immutable blocks and buffer-managed spill collections; it has no approximate index.
 6. Bind the model from `embed_model` or the embedding setting; no model-specific default is duplicated here.
    Reject input columns colliding with any of the seven appended names, and non-VARCHAR text columns.
+
+**Exact block execution**
+
+A collector reads distinct key/text rows once into buffer-managed storage in the
+caller’s transaction. SQL assigns int32 IDs in sorted key order and a stable
+key/text ordinal; original keys retain their SQL types in cold-path storage. An
+aggregate completion barrier passes a small execution-local handle to the mapper.
+The mapper checks the published shared catalogue before looking up that handle.
+Only build/publication uses its mutex; scoring has no catalogue-wide lock or copy.
+The global state advertises parallelism through `MaxThreads()`; inheriting DuckDB’s
+default would silently cap this in/out operator at one worker.
+
+Resident blocks have 64-byte-aligned contiguous float rows, numeric-token CSR and
+an inverted token-to-row index. Eight fixed lanes accumulate rounded float products in double, followed by a fixed
+lane-order reduction. FP contraction and fast-math remain disabled. Every description receives its dot
+product; the inverted index avoids numeric work only when overlap is zero. Query
+tiles contain 64 requests. Distinct-key top-two states merge by maximum score per
+key, then score descending and key ID ascending; description ordinals settle
+same-key ties. Partition order and worker count do not affect score bits.
+
+`anofox_tab_text_catalogue_memory` defaults to 25% of current `memory_limit`, or
+accepts an absolute size. Half is reserved for resident blocks; the remainder is
+divided into worker workspaces, including a bounded repeated-request cache. Numeric
+storage is estimated before allocation and token-heavy blocks split further.
+Above the resident allowance, embedded blocks and requests use buffer-managed
+ColumnDataCollections; finalization replays all blocks and merges per-request
+states before emitting original columns and matches. Each catalogue description
+is embedded at most once. Singleton submissions are dispatched concurrently through an execution-local work pool;
+mapping disables runtime coalescing so every forward retains its one-row shape. Bounded caches reuse repeated
+catalogue/request texts. Immutable fp32 MatMul weights are transposed once at
+model load and shared by executor forks; forward graphs reuse those layouts.
+The work pool also distributes scoring when the input scan supplies only one worker.
+Fp32 embedding pools use one native thread per executor (up to eight), avoiding
+the admission limit and synchronization overhead of four two-thread executors.
+NER retains its existing executor policy.
+
+Model weights and inference allocations sit outside DuckDB’s `memory_limit`.
+This allocation setting excludes shared model/runtime storage and DuckDB’s own
+collection/sort buffers. Those buffers can spill under DuckDB’s `memory_limit`;
+the setting is not a total-process RSS cap. Benchmark reports state both limits
+and total RSS explicitly, and separate inference cost from scoring.
 
 **Evaluated catalogue representation**
 

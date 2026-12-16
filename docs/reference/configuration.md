@@ -78,6 +78,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_pii_default_mask_strategy` | `VARCHAR` | `redact` | [PII](#pii) |
 | `anofox_pii_deep_validation` | `BOOLEAN` | `false` | [PII](#pii) |
 | `anofox_pii_require_checksum` | `BOOLEAN` | `true` | [PII](#pii) |
+| `anofox_tab_text_catalogue_memory` | `VARCHAR` | `25%` of DuckDB `memory_limit` | [Text models](#text-models) |
 | `anofox_tab_text_embed_model` | `VARCHAR` | `granite-embedding-278m-multilingual` | [Text models](#text-models) |
 | `anofox_tab_text_match_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
 | `anofox_tab_text_extract_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
@@ -261,10 +262,31 @@ residual-risk note in [`pii_audit_table`](../api/06-pii.md#pii_audit_table).
 ## Text models
 
 `text_map_to_catalogue` binds `embed_model` from `anofox_tab_text_embed_model` when omitted
-or NULL, and shares embedding provisioning settings. It adds no global settings. `numbers`
+or NULL, and shares embedding provisioning settings. `numbers`
 (default true) and `min_score` (NULL, no rejection) are per-call named options. Every eligible
 key is ranked by final score; there is no candidate-count option.
 Mapping does not use `anofox_tab_text_match_model` or a reranker.
+
+`anofox_tab_text_catalogue_memory` controls the per-execution catalogue/scoring
+allocation budget. Its default `25%` is resolved against DuckDB's current
+`memory_limit` when execution initializes. Positive absolute sizes such as `2GB`
+and percentages in `(0,100]` are accepted. Part of the budget is reserved for
+building blocks, numeric indexes and per-worker scratch, so spilling can start
+before the vector bytes alone reach the limit. A budget too small for one block
+raises an error naming this setting.
+
+```sql
+SET anofox_tab_text_catalogue_memory = '2GB';
+SET anofox_tab_text_catalogue_memory = '25%';
+```
+
+This is not a process RSS limit. Shared model weights/inference workspaces and
+DuckDB-managed collection/sort buffers have separate lifetimes and accounting;
+DuckDB's `memory_limit` and temporary-directory settings govern those buffers.
+Model weights and inference allocations sit outside DuckDB's `memory_limit`.
+Requests and catalogue blocks use spillable buffer-managed storage. Small top-two
+states remain per request. No block is skipped and no approximate index is used.
+
 
 File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
 (including encoded leading separators) are rejected at SET and transfer time.
