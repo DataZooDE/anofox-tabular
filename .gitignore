@@ -31,3 +31,8 @@ test/data/tokenizer_unigram/
 # Single-use text exam local state (retain locally; never commit vectors)
 bench/text/granite-*.cache/
 bench/text/granite-*.exclusive
+
+# Transient typed-matching parity inputs and SQL caches
+bench/text/match-v3/dev-parity.input.json
+bench/text/match-v3/dev-parity.sql.json
+bench/text/match-v3/dev-parity.vendors.*.json

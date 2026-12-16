@@ -13,6 +13,7 @@ import gzip
 from pathlib import Path
 import subprocess
 import time
+import tempfile
 import numpy as np
 from selection import auc
 from analyze_practice import cv_summary
@@ -67,7 +68,9 @@ def main():
             if ref.get('conflicts'):
                 score = 0.
             rows.append(dict(ref, kind=kind, reference_score=score, index=len(rows)))
-    stage = args.output.with_suffix('.input.json')
+    temporary = tempfile.TemporaryDirectory(prefix='anofox-dev-parity-')
+    staging = Path(temporary.name)
+    stage = staging/'input.json'
     stage.write_text(json.dumps(rows))
     start = time.monotonic()
     if args.sql_cache:
@@ -84,7 +87,7 @@ def main():
         elapsed = time.monotonic()-start
         args.output.with_suffix('.timing.json').write_text(json.dumps({'seconds': elapsed, 'pairs': len(rows)}))
         sql = json.loads(result.stdout)
-        args.output.with_suffix('.sql.json').write_text(json.dumps(sql))
+        (staging/'sql.json').write_text(json.dumps(sql))
     assert len(sql) == len(rows)
     seen = set()
     for item in sql:
@@ -147,8 +150,8 @@ def main():
     vendors = [dict(r, features=features[str(r['i'])]) for r in old
                if r.get('kind') == 'company_name' and r.get('cohort') == 'vendor'
                and r.get('partition') == 'dev' and 'label' in r]
-    vendor_input = args.output.with_suffix('.vendors.input.json')
-    vendor_sql = args.output.with_suffix('.vendors.sql.json')
+    vendor_input = staging/'vendors.input.json'
+    vendor_sql = staging/'vendors.sql.json'
     vendor_input.write_text(json.dumps(vendors))
     if not args.sql_cache or not vendor_sql.exists():
         escaped = str(vendor_input).replace("'", "''")
