@@ -1,0 +1,41 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+query T
+SELECT current_setting('anofox_tab_text_catalogue_memory');
+----
+25%
+
+statement ok
+SET anofox_tab_text_catalogue_memory='1MB';
+
+statement ok
+CREATE TABLE budget_requests(txt VARCHAR);
+
+statement ok
+INSERT INTO budget_requests VALUES ('DN32'),(NULL);
+
+statement ok
+CREATE TABLE budget_catalogue(id INTEGER, txt VARCHAR);
+
+query II
+SELECT count(*), count(match_id) FROM text_map_to_catalogue('budget_requests','txt','budget_catalogue','id','txt');
+----
+2	0
+
+statement error
+SET anofox_tab_text_catalogue_memory='0B';
+----
+anofox_tab_text_catalogue_memory
+
+statement error
+SET anofox_tab_text_catalogue_memory='101%';
+----
+anofox_tab_text_catalogue_memory
+
+statement error
+SET anofox_tab_text_catalogue_memory='nonsense';
+----
+anofox_tab_text_catalogue_memory

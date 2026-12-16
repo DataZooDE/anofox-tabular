@@ -2,7 +2,35 @@
 #if __has_include("anofox_text_runtime.hpp")
 #include "anofox_text_runtime.hpp"
 #include "anofox_text_settings.hpp"
+#include "anofox_text_weight_layout.hpp"
 using namespace duckdb::anofox;
+
+TEST_CASE("test/cpp/text_weight_layout_once", "[text-runtime]") {
+    ::anofox::onnxread::Graph graph;
+    ::anofox::onnxread::Tensor weight;
+    weight.name = "weight"; weight.data_type = 1; weight.dims = {2, 3};
+    graph.initializers.push_back(weight);
+    ::anofox::onnxread::Node node;
+    node.op_type = "MatMul"; node.inputs = {"x", "weight"}; node.outputs = {"y"};
+    graph.nodes.push_back(node);
+    const float values[] = {1, 2, 3, 4, 5, 6};
+    size_t reads = 0;
+    auto layouts = PrepareTextWeightLayouts(graph, [&](const auto &, const auto &) { ++reads; return values; });
+    REQUIRE(reads == 1);
+    REQUIRE(layouts.size() == 1);
+    CHECK(layouts.begin()->second == std::vector<float>({1, 4, 2, 5, 3, 6}));
+    REQUIRE(graph.nodes.size() == 2);
+    CHECK(graph.nodes.front().op_type == "Transpose");
+    CHECK(graph.nodes.front().outputs == std::vector<std::string>{"weight"});
+    CHECK(graph.initializers[0].dims == std::vector<int64_t>({3, 2}));
+    // Re-preparing an already prepared graph must not copy again.
+    CHECK(PrepareTextWeightLayouts(graph, [&](const auto &, const auto &) { ++reads; return values; }).empty());
+    CHECK(reads == 1);
+    // Inputs/outputs and weights with mixed consumers are deliberately untouched.
+    graph.initializers = {weight}; graph.nodes = {node}; graph.outputs = {"weight"};
+    CHECK(PrepareTextWeightLayouts(graph, [&](const auto &, const auto &) { ++reads; return values; }).empty());
+    CHECK(reads == 1);
+}
 
 TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
     const auto &models = GetTextModels();
@@ -85,6 +113,8 @@ TEST_CASE("Shared text pool uses configured output name and shape", "[.][text-po
 #include <chrono>
 #include <random>
 #include <future>
+#include <atomic>
+#include <thread>
 
 namespace {
 // Minimal ONNX protobuf fixture: scores = Identity(input_ids), no learned
@@ -314,8 +344,78 @@ TEST_CASE("test/cpp/text_review_alias_race", "[text-runtime][text-review][text-a
     REQUIRE(text_alias_test::RunRace());
 }
 
+namespace {
+template<class MODEL>
+auto IndependentForward(MODEL &model, int64_t id, int)
+ -> decltype(model.RunBatch({id}, {1}, 1, false, {"scores", {-1,-2}}, nullptr, false)) {
+    return model.RunBatch({id}, {1}, 1, false, {"scores", {-1,-2}}, nullptr, false);
+}
+template<class MODEL>
+auto IndependentForward(MODEL &model, int64_t id, long)
+ -> decltype(model.RunBatch({id}, {1}, 1, false, {"scores", {-1,-2}})) {
+    return model.RunBatch({id}, {1}, 1, false, {"scores", {-1,-2}});
+}
+}
+TEST_CASE("test/cpp/text_pool_independent_rows", "[text-runtime]") {
+    IdentityFixture fixture;
+    duckdb::DuckDB db(nullptr);
+    duckdb::Connection connection(db);
+    REQUIRE(!connection.Query("SET threads=4")->HasError());
+    TextInterruptScope scope(connection.context.get());
+    TextModelResources resources {fixture.graph.data(), fixture.graph.size(), fixture.mapping.data(),
+                                  fixture.mapping.size(), "text-test-v2", 512};
+    std::atomic<size_t> maximum {0}, rows {0};
+    TextGgmlModel model("independent-fixture", fixture.path.string(), resources, [&](size_t batch) {
+        rows += batch;
+        auto previous = maximum.load();
+        while (previous < batch && !maximum.compare_exchange_weak(previous, batch)) {}
+    });
+    std::atomic<size_t> ready {0};
+    std::vector<std::future<bool>> callers;
+    for (size_t worker = 0; worker < 4; ++worker) callers.push_back(std::async(std::launch::async, [&, worker] {
+        ++ready;
+        while (ready != 4) std::this_thread::yield();
+        for (size_t i = 0; i < 32; ++i) {
+            auto id = int64_t(1 + worker*32+i);
+            if (IndependentForward(model,id,0) != std::vector<float>{float(id)}) return false;
+        }
+        return true;
+    }));
+    for (auto &caller : callers) REQUIRE(caller.get());
+    CHECK(rows == 128);
+    CHECK(maximum == 1);
+}
+
+TEST_CASE("test/cpp/text_pool_fp32_parallel_rows", "[text-runtime]") {
+    IdentityFixture fixture;
+    duckdb::DuckDB db(nullptr);
+    duckdb::Connection connection(db);
+    REQUIRE(!connection.Query("SET threads=8")->HasError());
+    TextInterruptScope scope(connection.context.get());
+    TextModelResources resources {fixture.graph.data(), fixture.graph.size(), fixture.mapping.data(),
+                                  fixture.mapping.size(), "text-test-v2", 512, false};
+    std::mutex mutex;
+    std::condition_variable changed;
+    size_t active = 0, maximum = 0;
+    TextGgmlModel model("fp32-parallel-fixture", fixture.path.string(), resources, [&](size_t) {
+        std::unique_lock<std::mutex> lock(mutex);
+        maximum = std::max(maximum, ++active);
+        changed.notify_all();
+        changed.wait_for(lock, std::chrono::milliseconds(200), [&] { return maximum == 8; });
+        --active;
+    });
+    std::vector<std::future<bool>> callers;
+    for (size_t i = 0; i < 8; ++i) callers.push_back(std::async(std::launch::async, [&, i] {
+        return IndependentForward(model,int64_t(i+1),0) == std::vector<float>{float(i+1)};
+    }));
+    for (auto &caller : callers) REQUIRE(caller.get());
+    CHECK(maximum == 8);
+    CHECK(model.ExecutionThreadCount() == 8);
+}
+
 #else
 TEST_CASE("test/cpp/text_runtime_missing", "[text-runtime]") {
     FAIL("Shared text registry and output-spec runtime API is missing");
 }
+
 #endif
