@@ -127,3 +127,9 @@ query TII
 SELECT "weird'column",items,__anofox_catalogue FROM text_map_to_catalogue('"quoted.input"','weird''column','map_catalogue','id','description',embed_model:=NULL,min_score:=NULL);
 ----
 NULL	7	8
+
+# C++ tests may inject an embedder; a normal SQL connection cannot enable it.
+statement error
+SELECT * FROM text_map_to_catalogue('map_input','description','map_catalogue','id','description',embed_model:='__anofox_catalogue_test_only');
+----
+unknown model '__anofox_catalogue_test_only'

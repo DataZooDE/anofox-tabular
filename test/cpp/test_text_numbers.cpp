@@ -466,3 +466,43 @@ TEST_CASE("test/cpp/text_catalogue_pool_drains_on_stop", "[catalogue-partitions]
 		REQUIRE_NOTHROW(future.get());
 	CHECK(completed == 100);
 }
+
+#include "anofox_text_catalogue_workspace.hpp"
+TEST_CASE("test/cpp/text_catalogue_workspace_holders", "[catalogue-partitions]") {
+	duckdb::anofox::catalogue::WorkspaceUsage usage;
+	std::mutex mutex;
+	std::atomic<size_t> ready {0};
+	std::vector<std::future<void>> workers;
+	for (size_t i = 0; i < 8; ++i)
+		workers.push_back(std::async(std::launch::async, [&] {
+			++ready;
+			while (ready != 8)
+				std::this_thread::yield();
+			duckdb::anofox::catalogue::WorkspaceGuard guard(mutex, usage);
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+		}));
+	for (auto &worker : workers)
+		worker.get();
+	CHECK(usage.peak_holders.load() == 1);
+	CHECK(usage.active_holders.load() == 0);
+	try {
+		duckdb::anofox::catalogue::WorkspaceGuard guard(mutex, usage);
+		throw std::runtime_error("release on exception");
+	} catch (const std::runtime_error &) {
+	}
+	CHECK(usage.active_holders.load() == 0);
+}
+
+TEST_CASE("test/cpp/text_catalogue_missing_handle", "[catalogue-partitions]") {
+	duckdb::DuckDB db(nullptr);
+	duckdb::ExtensionLoader loader(*db.instance, "catalogue_handle_test");
+	duckdb::anofox::text_embed::RegisterEmbedOptions(loader);
+	duckdb::anofox::RegisterTextCatalogueFunctions(loader);
+	duckdb::Connection connection(db);
+	auto result = connection.Query("SELECT * FROM __anofox_text_catalogue_scan("
+	                               "(SELECT 'DN32' txt, 987654::UBIGINT handle, NULL::INTEGER key_template),"
+	                               "0::UBIGINT,true,NULL::DOUBLE,'granite-embedding-278m-multilingual')");
+	REQUIRE(result->HasError());
+	INFO(result->GetError());
+	CHECK(result->GetError().find("missing catalogue handle 987654") != std::string::npos);
+}

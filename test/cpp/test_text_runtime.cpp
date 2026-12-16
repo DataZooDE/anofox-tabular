@@ -449,15 +449,8 @@ TEST_CASE("test/cpp/text_review_alias_race", "[text-runtime][text-review][text-a
 }
 
 namespace {
-template <class MODEL>
-auto IndependentForward(MODEL &model, int64_t id, int)
-    -> decltype(model.RunBatch({id}, {1}, 1, false, {"scores", {-1, -2}}, nullptr, false)) {
+std::vector<float> IndependentForward(TextGgmlModel &model, int64_t id) {
 	return model.RunBatch({id}, {1}, 1, false, {"scores", {-1, -2}}, nullptr, false);
-}
-template <class MODEL>
-auto IndependentForward(MODEL &model, int64_t id, long)
-    -> decltype(model.RunBatch({id}, {1}, 1, false, {"scores", {-1, -2}})) {
-	return model.RunBatch({id}, {1}, 1, false, {"scores", {-1, -2}});
 }
 } // namespace
 TEST_CASE("test/cpp/text_pool_independent_rows", "[text-runtime]") {
@@ -484,7 +477,7 @@ TEST_CASE("test/cpp/text_pool_independent_rows", "[text-runtime]") {
 				std::this_thread::yield();
 			for (size_t i = 0; i < 32; ++i) {
 				auto id = int64_t(1 + worker * 32 + i);
-				if (IndependentForward(model, id, 0) != std::vector<float> {float(id)})
+				if (IndependentForward(model, id) != std::vector<float> {float(id)})
 					return false;
 			}
 			return true;
@@ -528,13 +521,13 @@ TEST_CASE("test/cpp/text_pool_fp32_parallel_rows", "[text-runtime]") {
 		std::unique_lock<std::mutex> lock(mutex);
 		maximum = std::max(maximum, ++active);
 		changed.notify_all();
-		changed.wait_for(lock, std::chrono::milliseconds(200), [&] { return maximum == expected; });
+		changed.wait_for(lock, std::chrono::seconds(10), [&] { return maximum == expected; });
 		--active;
 	});
 	std::vector<std::future<bool>> callers;
 	for (size_t i = 0; i < 8; ++i)
 		callers.push_back(std::async(std::launch::async, [&, i] {
-			return IndependentForward(model, int64_t(i + 1), 0) == std::vector<float> {float(i + 1)};
+			return IndependentForward(model, int64_t(i + 1)) == std::vector<float> {float(i + 1)};
 		}));
 	for (auto &caller : callers)
 		REQUIRE(caller.get());

@@ -344,11 +344,14 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_tokenizer_unigram.cpp
         test/cpp/test_text_embed.cpp
         test/cpp/test_text_numbers.cpp
+        test/cpp/test_text_catalogue_sql.cpp
         test/cpp/test_text_runtime.cpp
         test/cpp/test_ner_fp32_parity.cpp
         test/cpp/test_ner_batch_coalescing.cpp
     )
     target_compile_features(anofox_tabular_unittest_tests PRIVATE cxx_std_17)
+    target_compile_definitions(anofox_tabular_unittest_tests PRIVATE ANOFOX_CATALOGUE_SQL_TEST="${CMAKE_CURRENT_SOURCE_DIR}/test/sql/anofox_text_catalogue_deterministic.slt")
+    target_include_directories(anofox_tabular_unittest_tests PRIVATE ${CMAKE_SOURCE_DIR}/test/sqlite ${CMAKE_SOURCE_DIR}/test/include)
     target_compile_definitions(anofox_tabular_unittest_tests PRIVATE ANOFOX_TEXT_EMBED_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/test/data/text_embed")
     target_compile_definitions(anofox_tabular_unittest_tests PRIVATE ANOFOX_TEXT_NUMBERS_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/test/data/text_numbers/development.golden")
     target_include_directories(anofox_tabular_unittest_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/vendor/anofox-ggml-adapter/include)
