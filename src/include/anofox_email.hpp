@@ -25,6 +25,7 @@ EmailFailureKind ClassifyEmailFailure(const std::string &reason);
 
 } // namespace email
 
+bool ValidateDefaultEmail(const std::string &input);
 void RegisterEmailOptions(ExtensionLoader &loader);
 void RegisterEmailFunctions(ExtensionLoader &loader);
 

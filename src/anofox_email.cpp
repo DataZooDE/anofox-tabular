@@ -831,6 +831,11 @@ void EmailTrace(AnofoxLogLevel level, const std::string &message) {
 	AnofoxTrace(level, std::string("email: ") + message);
 }
 
+bool ValidateDefaultEmail(const std::string &input) {
+ static const CompiledEmailPattern pattern(DEFAULT_REGEX_PATTERN, duckdb_re2::RE2::Options());
+ return ValidateRegex(TrimEmailWhitespace(input), pattern).valid;
+}
+
 void RegisterEmailOptions(ExtensionLoader &loader) {
 	auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
 	config.AddExtensionOption("anofox_tab_email_default_validation",

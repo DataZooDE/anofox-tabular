@@ -185,6 +185,25 @@ void PostalManager::EnsureInitialized(ClientContext &context) {
 	AnofoxTrace(AnofoxLogLevel::Debug, "Postal already initialized");
 }
 
+bool PostalManager::TryParseAvailable(ClientContext &context, const std::string &input,
+                                      std::map<std::string, std::vector<std::string>> &parts) {
+    {
+        std::lock_guard<std::mutex> lock(init_lock);
+        if (!initialized.load()) {
+            if (!GetStatusInternal(context).data_present) {
+                AnofoxTrace(AnofoxLogLevel::Debug, "postal: matching abstains; local data unavailable");
+                return false;
+            }
+            Initialize(context, false);
+        }
+    }
+    parts.clear();
+    ParseAddress(input, [&](char **labels, char **values, size_t count) {
+        for (size_t i = 0; i < count; ++i) parts[labels[i]].emplace_back(values[i]);
+    });
+    return true;
+}
+
 void PostalManager::SetDataDirectory(const std::string &path) {
 	std::lock_guard<std::mutex> lock(init_lock);
 	if (initialized.load()) {
@@ -407,10 +426,10 @@ PostalStatus PostalManager::GetStatusInternal(ClientContext &context) const {
 	return status;
 }
 
-void PostalManager::Initialize(ClientContext &context) {
+void PostalManager::Initialize(ClientContext &context, bool allow_download) {
 	// Caller holds init_lock.
 	auto status = GetStatusInternal(context);
-	if (!status.data_present && !auto_download.load()) {
+	if (!status.data_present && (!allow_download || !auto_download.load())) {
 		AnofoxTrace(AnofoxLogLevel::Info,
 		            "Postal data not found in '" + status.data_dir + "' and auto download is off; not downloading");
 		throw IOException("libpostal data not downloaded: anofox_tab_postal_auto_download is false and '" +

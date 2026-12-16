@@ -8,6 +8,7 @@
 #include <atomic>
 #include <functional>
 #include <mutex>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,10 @@ public:
 	static PostalManager &Instance();
 
 	void EnsureInitialized(ClientContext &context);
+    //! Matching/profiling must not implicitly download postal data. Retain all
+    //! labels, including units/sub-buildings omitted by the public six-field API.
+    bool TryParseAvailable(ClientContext &context, const std::string &input,
+                           std::map<std::string, std::vector<std::string>> &parts);
 	void LoadData(ClientContext &context);
 	//! Parses `input` and invokes `visit(labels, values, count)` on the raw
 	//! libpostal component arrays. The callback writes the values straight into
@@ -54,7 +59,7 @@ private:
 	~PostalManager();
 
 	//! Performs libpostal setup. Caller must hold init_lock.
-	void Initialize(ClientContext &context);
+	void Initialize(ClientContext &context, bool allow_download = true);
 	//! Downloads and extracts the data bundle. Caller must hold init_lock.
 	void LoadDataInternal(ClientContext &context);
 	//! Expands the configured directory; at the default, falls back to a
