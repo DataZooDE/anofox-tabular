@@ -10,6 +10,7 @@ COPY (SELECT * FROM (VALUES
  ('material_pair_sampling','202612170402','same-language, cross-language, six hard-negative kinds and easy negatives'),
  ('material_mapping','202612170403','800 order-line requests and language-projected catalogue targets'),
  ('vendor_en_generation','202612180501','92 fresh authored entities, 138 observations, 46 positive and 138 negative EN pairs'),
+ ('product_kind_generation','202612180601','frozen product-kind templates, family folds and material identities'),
  ('vocabulary_upstream','42','Faker 40.6.0 upstream vocabulary only; shared reference, not new entity sampling')
  ) s(component,seed,purpose) ORDER BY component)
  TO 'test/data/text/match_dev_v3/seeds.csv' (HEADER);
@@ -47,6 +48,16 @@ COPY (SELECT * FROM (
  row_number() OVER(ORDER BY entity_id),'authored_root_row:'||source_row||':'||authored_root||':'||sector,
  sha256((SELECT content FROM read_blob('test/data/text/match_dev_v3/vendor_en_entities.csv')))
  FROM read_csv('test/data/text/match_dev_v3/vendor_en_entities.csv',all_varchar=true)
+ UNION ALL
+ SELECT 'product_kind_material',MATNR,'202612180601','test/data/text/match_dev_v3/product_kind_entities.csv',
+ row_number() OVER(ORDER BY MATNR),entity_key,
+ sha256((SELECT content FROM read_blob('test/data/text/match_dev_v3/product_kind_entities.csv')))
+ FROM read_csv('test/data/text/match_dev_v3/product_kind_entities.csv',all_varchar=true)
+ UNION ALL
+ SELECT 'product_kind_family',family_id,'202612180601','test/data/text/match_dev_v3/product_kind_families.csv',
+ row_number() OVER(ORDER BY family_id),'family:'||family_id||':series:'||series,
+ sha256((SELECT content FROM read_blob('test/data/text/match_dev_v3/product_kind_families.csv')))
+ FROM read_csv('test/data/text/match_dev_v3/product_kind_families.csv',all_varchar=true)
  ) ORDER BY entity_domain,entity_id)
  TO 'test/data/text/match_dev_v3/exclusions.csv' (HEADER);
 COPY (SELECT regexp_extract(filename,'[^/]+$') file,c AS "column",
@@ -61,7 +72,8 @@ COPY (SELECT regexp_extract(filename,'[^/]+$') file,c AS "column",
  WHEN ends_with(filename,'/company_reference.csv') THEN CASE WHEN c='split' THEN 'metadata' ELSE 'input' END
  WHEN ends_with(filename,'/company_pairs.csv') THEN CASE WHEN c IN ('legal_name','variant_name') THEN 'input' WHEN c IN ('pair_id','split') THEN 'metadata' ELSE 'label' END
  WHEN ends_with(filename,'/vendors_en.csv') THEN CASE WHEN c IN ('record_id','language','split') THEN 'metadata' ELSE 'input' END
- WHEN ends_with(filename,'/vendor_en_pairs.csv') OR ends_with(filename,'/person_pairs.csv') OR ends_with(filename,'/address_pairs.csv') THEN CASE WHEN c IN ('left_text','right_text') THEN 'input' WHEN c IN ('pair_id','left_id','right_id','split') THEN 'metadata' ELSE 'label' END
+ WHEN ends_with(filename,'/product_kind_undecidable.csv') THEN CASE WHEN c IN ('left_text','right_text') THEN 'input' WHEN c IN ('pair_id','left_id','right_id','split') THEN 'metadata' ELSE 'label' END
+ WHEN ends_with(filename,'/product_kind_pairs.csv') OR ends_with(filename,'/vendor_en_pairs.csv') OR ends_with(filename,'/person_pairs.csv') OR ends_with(filename,'/address_pairs.csv') THEN CASE WHEN c IN ('left_text','right_text') THEN 'input' WHEN c IN ('pair_id','left_id','right_id','split') THEN 'metadata' ELSE 'label' END
  WHEN ends_with(filename,'/customer_pairs.csv') THEN CASE WHEN c IN ('pair_id','left_id','right_id','split') THEN 'metadata' ELSE 'label' END
  ELSE 'label' END role
  FROM read_text('test/data/text/match_dev_v3/*.csv'),unnest(string_split(split_part(content,chr(10),1),',')) u(c)

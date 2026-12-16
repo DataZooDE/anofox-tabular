@@ -99,3 +99,4 @@ SELECT demand(count(*)=0,'address exclusion ledger exactly covers canonical loca
 
 .read tools/text_fixtures/check_materials_dev_v3.sql
 .read tools/text_fixtures/check_vendors_en_dev_v3.sql
+.read tools/text_fixtures/check_product_kind_dev_v3.sql

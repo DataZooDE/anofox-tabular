@@ -30,9 +30,9 @@ and label columns; do not concatenate labels or registry rows into model input.
 | company_pairs.csv | 1,032 | 258 recorded trading aliases and 774 negatives; exact heldout5 pair schema |
 | company_difficulty.csv | 1,032 | Source-alias, three sector challenges, or easy negative |
 | company_link_truth.csv | 1,032 | Frozen visible-link class, reasons and rule version |
-| exclusions.csv | 8,604 | Customers, addresses, GLEIF entities, 2,050 MATNRs, 15 material text families and 92 new EN vendors reserved for heldout6 |
-| seeds.csv | 8 | Seven generation/sampling seeds plus the existing vocabulary's upstream seed |
-| columns.csv | generated | Roles for every column in the 27 other CSVs |
+| exclusions.csv | 8,917 | All earlier reservations plus 275 product-kind MATNRs and 38 product-kind families |
+| seeds.csv | 9 | Eight generation/sampling seeds plus the existing vocabulary's upstream seed |
+| columns.csv | generated | Roles for every column in the 37 other CSVs |
 
 Customer records use the existing logical customer fields `person`, `company`,
 `street`, `postal_code`, `city`, `country`, `email`, `phone`, `vat`, `iban`, with
@@ -152,11 +152,12 @@ called by normal regeneration. Raw API responses are transient, not uploaded.
 ## Heldout6 exclusion contract
 
 **Do not reuse generation seeds 202612160301, 202612160302, 202612160303,
-202612170401, 202612170402, 202612170403 or 202612180501.**
+202612170401, 202612170402, 202612170403, 202612180501 or 202612180601.**
 The shared upstream vocabulary seed 42 is documented for provenance and does
 not assign new entities. `exclusions.csv` is the authoritative union of all
 **1,100 synthetic person IDs, 1,074 address IDs, 4,273 source LEIs,
-2,050 MATNRs, 15 material text-family IDs and 92 EN vendor IDs** used or inspected here.
+2,050 original MATNRs, 15 original material text-family IDs, 92 EN vendor IDs,
+275 product-kind MATNRs and 38 product-kind family IDs** used or inspected here.
 The vendor ledger source keys also reserve all 46 authored company roots; exclude
 these roots as well as entity IDs when generating heldout6.
 Exclude the entire LEI list, not only endpoints selected into pairs.
@@ -560,7 +561,7 @@ there is no held-out partition in these new files.
 
 Disjointness checks cover IDs, record IDs, full surfaces and authored roots against
 all earlier root-level vendor fixtures, including heldout2–5. The exclusion ledger
-has **8,604 entries**, including each new vendor ID, its root/sector source key,
+had **8,604 entries after task 13**, including each new vendor ID, its root/sector source key,
 source row, generation seed and source SHA256. These 46 roots are reserved in
 addition to the 92 IDs. Schema, endpoint/gold agreement, negative strata, counts,
 ledger completeness and the 2 MB limit are checked in `check_vendors_en_dev_v3.sql`,
@@ -571,3 +572,111 @@ This addition is narrow: two sector phrases and 46 authored roots do not model
 all English vendor naming styles or real corporate ownership. Case-only variants
 are intentionally easy; the other strata are reported separately for rule
 selection. No embeddings, rerankers or matching scores are generated here.
+
+
+## Task 14: frozen product-kind cohorts
+
+These are additional **development** cohorts addressing crew findings F1, F5 and
+F10. The earlier material fixtures remain byte-identical. Their 100 spare/finished
+pairs reduce to two digits-masked templates, and their 384 BOM pairs never share
+series on both sides. Those earlier rows should not be used as evidence of
+product-kind generalisation. The new cohorts hold series, DN, PN and grade equal
+within every pair. No model or matching scores are generated.
+
+| Cohort | Language | Rows | Distinct templates (digits masked) | Semantic families | Unique left / right MATNRs |
+|---|---|---:|---:|---:|---:|
+| (a) Assembly versus component | DE | 225 | 45 | 15 | 75 / 5 |
+| (a) Assembly versus component | EN | 225 | 45 | 15 | 75 / 5 |
+| (b) Role versus finished | DE | 320 | 64 | 10 | 80 / 5 |
+| (b) Role versus finished | EN | 320 | 64 | 10 | 80 / 5 |
+| (c) Hard positives | DE | 240 | 48 | 14 | 70 / 70 |
+| (c) Hard positives | EN | 240 | 48 | 14 | 70 / 70 |
+| (d) Identical text / different MTART | DE | 20 | 4 | 4 | 20 / 20 |
+| (d) Identical text / different MTART | EN | 20 | 4 | 4 | 20 / 20 |
+
+There are **1,570 scored pairs** (480 positive, 1,090 negative), plus **40
+undecidable pairs outside AUC**. `product_kind_audit.csv` publishes these counts.
+For each ordered pair, replace every maximal ASCII digit run with `#` in each
+text, retain spelling/case/punctuation/spacing, join the two texts with one tab,
+and SHA256 the UTF-8 bytes. This is `template_id`; the reported template count is
+the number of distinct IDs. Five numeric specification variants per template
+are not five independent templates. Likewise, bilingual rows and repeated
+assembly keys are not independent materials. Report row count **and** template
+count beside each metric; group uncertainty estimates by semantic family.
+
+(a) uses 15 component families: housing, impeller, shaft, shaft sleeve, wear ring,
+bearing cover, volute cover, support foot, lantern bracket, diffuser, seal cover,
+suction flange, discharge flange, balance disc and stuffing box. Each has three
+authored compound/prepositional forms per language and five specifications.
+`Pumpengehäuse VARO DN50 PN16 GG25` versus `KR-Pumpe VARO DN50 PN16 GG25` is included,
+as are `Gehäuse f. Pumpe`, `Laufrad für Kreiselpumpe`, `pump housing` and
+`impeller for centrifugal pump`. Components inherit the assembly/interface DN,
+PN and grade description for this controlled contrast; these are not engineering
+specifications for manufacturing each component.
+
+(b) has 16 authored role-marker forms per language and four arrangements each.
+The DE vocabulary includes Ersatzteil, Verschleißteil, Reparatursatz, Wartungssatz,
+Austauschteil, Überholungssatz, Ersatz-, ET, Rep.-Satz, VS-Teil, Inspektionssatz,
+Instandsetzungssatz, Dichtungssatz, Umrüstsatz, Nachrüstsatz and Montagesatz. EN
+includes spare, wear part, repair kit, service kit, replacement, overhaul kit,
+replacement part, spare part, repair set, wear item, inspection kit, maintenance
+kit, seal kit, conversion kit, retrofit kit and installation kit. Synonyms and
+abbreviations are grouped into ten semantic families, rather than counted as
+independent families. These rows stipulate separate procurement identities for
+the role item and finished assembly. They do not establish a universal rule that
+a missing role marker proves a finished product; a replacement pump can itself
+be a complete assembly.
+
+(c) has 16 paired phrase patterns per language, with normal order, reordered
+attributes, and uppercase left-side matchcode forms. It explicitly includes
+ESR/ERS, Ersatz-Pumpenmodul/ERS-Pumpmod, Sapre/Spare, Rep.-Satz/Reparatursatz,
+kpl./komplett, and Pumpengehäuse/Pumpen-Gehäuse/Gehäuse Pumpe. Other families include
+seal carrier, coupling guard, bearing seat, filter cartridge, drive assembly,
+fastener kit, oil reservoir and mounting bracket. Both endpoints retain the same
+MATNR and MTART. The uppercase forms are full-description matchcodes; these
+cohort texts are not constrained or truncated to MAKT's 40-character short field.
+
+(d) exports exactly identical text with ERSA on the left and FERT on the right,
+different MATNRs, and `label=undecidable_from_text`. It is physically separated in
+`product_kind_undecidable.csv`, without an `is_match` column. Its case rows have
+`include_in_auc=false` and `report_only=true`. Do not concatenate it into binary
+text AUC inputs. Text alone supplies no discriminating evidence; join MTART for
+record-level decisions and report this cohort separately.
+
+### Files, folds and provenance
+
+`product_kind_pairs.csv` uses the existing eight-column pair loader schema:
+pair_id, left_id, right_id, left_text, right_text, is_match, difficulty, split.
+Join `product_kind_cases.csv` by pair_id for cohort, language, **family_id**, fold,
+template_id, source_row, variant, specification_row, endpoint MATNRs/MTARTs,
+series/specifications, label and AUC/report flags. Only left_text/right_text are
+model inputs; all gold metadata is identified in `columns.csv`.
+
+The 38 families are frozen in `product_kind_families.csv`. `fold` is
+`hash(202612180601::BIGINT, family_id::VARCHAR) % 5` under pinned DuckDB 2.0.1.
+A family keeps the same fold across languages and cohorts. For leave-one-family-
+out, exclude **all** rows with the held-out family_id, across both languages and
+all cohorts. The five stored folds are a convenience, not five equal-sized
+samples. Generic pump/kit words necessarily overlap. Required role examples and
+housing forms intentionally overlap between (a)/(b)/(c), so those semantic
+families share IDs and folds; the cohorts must not be presented as lexically
+disjoint train/test partitions. Other component vocabularies and full templates
+are distinct where possible. No exact digits-masked template crosses folds.
+
+`product_kind_entities.csv` records **275** new synthetic MATNRs and generation
+keys. The ledger appends those IDs and **38** family IDs, including series in the
+family source keys, for **8,917** total entries. All four cohorts deliberately
+share VARO, the existing development series, so a series token cannot encode
+the positive/negative cohort. Exclude these entity IDs, semantic families,
+templates and the VARO series from heldout6. The
+seed **202612180601**, source-row indices and source hashes are recorded. The
+authored SQL/vocabulary and synthetic records use the existing MIT licence;
+no external product descriptions or ABAP were copied.
+
+All six product_kind CSVs are hash-frozen by `SHA256SUMS`, with a test that verifies
+the frozen bytes. Offline regeneration uses the existing SQL-only fixture path.
+`check_product_kind_dev_v3.sql` is included in `check_match_dev_v3.sql`; it checks
+counts, schemas, same attributes/series, labels, family folds, template hashes,
+audit values, disjoint IDs, ledger coverage and separation of undecidable cases.
+The test runner also damages series, attributes, positive gold, AUC flags, folds,
+template hashes, ledger entries and template-count reports to prove rejection.

@@ -1,5 +1,6 @@
 """Structural and damaged-fixture checks; pinned phone oracle plus structural checks, no scoring."""
 import csv
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -116,6 +117,61 @@ class DevelopmentFixtures(unittest.TestCase):
             self.assertIn(b'disjoint from every earlier source', result.stdout)
             path.write_bytes(original)
             self.assertEqual(check(root).returncode, 0)
+
+    def test_product_kind_hash_freeze(self):
+        data = ROOT / 'test/data/text/match_dev_v3'
+        hashes = dict(line.split(maxsplit=1)[::-1]
+                      for line in (data / 'SHA256SUMS').read_text().splitlines())
+        for path in data.glob('product_kind_*.csv'):
+            with self.subTest(file=path.name):
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                                 hashes.get(str(path.relative_to(ROOT))))
+
+    def test_product_kind_damage_is_rejected(self):
+        sql = (ROOT / 'tools/text_fixtures/check_product_kind_dev_v3.sql').read_bytes()
+        with tempfile.TemporaryDirectory(prefix='product-kind-dev-v3-') as name:
+            root = Path(name)
+            (root / 'tools').symlink_to(ROOT / 'tools', target_is_directory=True)
+            text = root / 'test/data/text'; text.mkdir(parents=True)
+            for path in (ROOT / 'test/data/text').iterdir():
+                if path.name == 'match_dev_v3': shutil.copytree(path, text / path.name)
+                else: (text / path.name).symlink_to(path, target_is_directory=path.is_dir())
+            data = text / 'match_dev_v3'
+            probes = [
+                ('series mismatch', 'product_kind_pairs.csv',
+                 lambda f, r: (f, [dict(x, left_text=x['left_text'].replace('VARO','OTHER')) for x in r]),
+                 'same series and exact attributes'),
+                ('attribute mismatch', 'product_kind_pairs.csv',
+                 lambda f, r: (f, [dict(x, left_text=x['left_text'].replace('DN50','DN65')) for x in r]),
+                 'same series and exact attributes'),
+                ('positive gold', 'product_kind_pairs.csv',
+                 lambda f, r: (f, [dict(x, is_match='false') if x['is_match']=='true' else x for x in r]),
+                 'gold agrees with identity'),
+                ('AUC contamination', 'product_kind_cases.csv',
+                 lambda f, r: (f, [dict(x, include_in_auc='true') if x['cohort']=='d' else x for x in r]),
+                 'MTART conflicts are report only'),
+                ('family fold leakage', 'product_kind_cases.csv',
+                 lambda f, r: (f, [dict(r[0], fold=str((int(r[0]['fold'])+1)%5))]+r[1:]),
+                 'semantic families never cross folds'),
+                ('template hash', 'product_kind_cases.csv',
+                 lambda f, r: (f, [dict(r[0], template_id='wrong')]+r[1:]),
+                 'template hashes recompute'),
+                ('missing reservation', 'exclusions.csv',
+                 lambda f, r: (f, [x for x in r if x['entity_domain']!='product_kind_family']),
+                 'reserved for heldout6'),
+                ('inflated template count', 'product_kind_audit.csv',
+                 lambda f, r: (f, [dict(r[0], distinct_templates='999')]+r[1:]),
+                 'audit matches payload'),
+            ]
+            for title, file, change, error in probes:
+                with self.subTest(probe=title):
+                    path = data / file; original = path.read_bytes()
+                    alter_csv(path, change)
+                    result = subprocess.run(['duckdb', '-no-agent'], input=sql, cwd=root,
+                                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(error.encode(), result.stdout, result.stdout.decode()[-1500:])
+                    path.write_bytes(original)
 
     def test_material_damage_is_rejected(self):
         material_sql = (ROOT / 'tools/text_fixtures/check_materials_dev_v3.sql').read_bytes()
