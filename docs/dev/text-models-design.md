@@ -159,7 +159,9 @@ caller’s transaction. SQL assigns int32 IDs in sorted key order and a stable
 key/text ordinal; original keys retain their SQL types in cold-path storage. An
 aggregate completion barrier passes a small execution-local handle to the mapper.
 The mapper checks the published shared catalogue before looking up that handle.
-Only build/publication uses its mutex; scoring has no catalogue-wide lock or copy.
+Build/publication has its own mutex. A separate execution-wide workspace mutex
+serializes use of the shared allocation reservation; scoring workers share immutable
+blocks without copying them.
 The global state advertises parallelism through `MaxThreads()`; inheriting DuckDB’s
 default would silently cap this in/out operator at one worker.
 
@@ -167,21 +169,47 @@ Resident blocks have 64-byte-aligned contiguous float rows, numeric-token CSR an
 an inverted token-to-row index. Eight fixed lanes accumulate rounded float products in double, followed by a fixed
 lane-order reduction. FP contraction and fast-math remain disabled. Every description receives its dot
 product; the inverted index avoids numeric work only when overlap is zero. Query
-tiles contain 64 requests. Distinct-key top-two states merge by maximum score per
+tiles are sized from the execution workspace. Distinct-key top-two states merge by maximum score per
 key, then score descending and key ID ascending; description ordinals settle
 same-key ties. Partition order and worker count do not affect score bits.
 
 `anofox_tab_text_catalogue_memory` defaults to 25% of current `memory_limit`, or
-accepts an absolute size. Half is reserved for resident blocks; the remainder is
-divided into worker workspaces, including a bounded repeated-request cache. Numeric
-storage is estimated before allocation and token-heavy blocks split further.
+accepts an absolute size. One quarter is reserved for resident blocks/metadata,
+one quarter for a loaded block and construction scratch, and half for the shared
+query cache, bounded text staging, request tiles and worker scratch. There is one
+workspace owner per execution, including concurrent Scan/FinalExecute callers.
+Numeric storage and text staging are estimated before allocation; token-heavy
+blocks split further. Input prefixes are capped before owning copies and deduplication
+uses string views into a single staging vector.
 Above the resident allowance, embedded blocks and requests use buffer-managed
-ColumnDataCollections; finalization replays all blocks and merges per-request
-states before emitting original columns and matches. Each catalogue description
+ColumnDataCollections. Finalization decodes a bounded batch once, loads each block
+once for that batch, shares it across row workers and emits results immediately.
+There is no scan-and-skip, worker-specific block reload, or all-request result vector.
+Resident workers own disjoint blocks and combine partial TopTwo arrays with Merge;
+overlap scratch is reused and empty query token sets skip the inverted pass. Within
+each loaded block, cache-sized row ranges reuse the float rows across requests.
+These ranges do not cause additional block loads or change pair arithmetic. Groups
+of 16 queries prepare full-block numeric overlaps once, with their per-worker
+scratch deducted from the shared workspace allowance. Candidate float ranges target
+24 KiB so they can be reused in L1. On AVX builds, two 128-bit float products widen
+to double vectors without a cross-lane extraction; the portable fallback and AVX
+path retain the same eight accumulator lanes and final reduction order. A scalar
+oracle regression covers tails and unaligned inputs.
+Each 64-byte TopTwo state is budgeted by batch; resident scoring has one partial
+state per worker/request plus the merged state. Source chunks are cached per local
+for WriteHit. Each catalogue description
 is embedded at most once. Singleton submissions are dispatched concurrently through an execution-local work pool;
 mapping disables runtime coalescing so every forward retains its one-row shape. Bounded caches reuse repeated
 catalogue/request texts. Immutable fp32 MatMul weights are transposed once at
-model load and shared by executor forks; forward graphs reuse those layouts.
+model load and shared by executor forks; forward graphs reuse those layouts. On
+POSIX systems, fully copied, page-aligned portions of the original read-only mapping
+receive `MADV_DONTNEED` advice. This drops redundant resident pages without changing
+the mapping or values; boundary pages and unsupported platforms are left alone.
+After each catalogue/request embedding batch drains, clean original mapped pages
+are advised away again. Sparse vocabulary gathers otherwise retain neighboring
+fault-around pages over a long execution. Virtual addresses and values remain valid;
+later readers refault from the file cache. This is advisory and does not change
+model weights, inference shapes or the scoring rule.
 The work pool also distributes scoring when the input scan supplies only one worker.
 Fp32 embedding pools use one native thread per executor (up to eight), avoiding
 the admission limit and synchronization overhead of four two-thread executors.
@@ -435,3 +463,16 @@ Before tokenization, the prefixed UTF-8 input is capped at 64 KiB, moving back t
 a code-point boundary; then the 512-token cap includes prefix and special tokens.
 `truncate := false` rejects either truncation. One Info trace per affected chunk
 reports the number of truncated rows.
+
+
+Execution diagnostics are available through the internal
+`__anofox_text_catalogue_metrics()` table function and the `catalogue_metrics` trace
+line at query end. They report the last mapping execution on the connection:
+path, budget, block count/loads, request batches/decodes, peak reserved and block
+bytes, staged bytes, source fetch/initialization counts and observed temporary-file
+bytes. Tests assert `block_loads = block_count * request_batches`, one request decode
+per buffered row, and peaks within the execution budget. The eviction test uses
+20,001 catalogue descriptions, a 1 MB scoring budget, eight threads, a 64 MB
+DuckDB limit and a temporary directory, verifies real spill files, and compares
+positive finite scores and winners with a resident execution. ParallelMap stops
+claiming work after a failure and joins already-started callbacks before rethrowing.

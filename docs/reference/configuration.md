@@ -271,9 +271,13 @@ Mapping does not use `anofox_tab_text_match_model` or a reranker.
 allocation budget. Its default `25%` is resolved against DuckDB's current
 `memory_limit` when execution initializes. Positive absolute sizes such as `2GB`
 and percentages in `(0,100]` are accepted. Part of the budget is reserved for
-building blocks, numeric indexes and per-worker scratch, so spilling can start
-before the vector bytes alone reach the limit. A budget too small for one block
-raises an error naming this setting.
+building blocks, numeric indexes, text staging, the shared query cache and scoring
+scratch. One reservation covers the whole execution regardless of threads or
+concurrent DuckDB local states: callers take turns using it, with parallel work
+inside each batch. Blocks and request batches are sized from that reservation.
+Spilling can start before vector bytes alone reach the limit. A block or request
+that cannot fit raises an error naming this setting. Text is capped at the
+embedder's 64 KiB UTF-8 boundary before owning staging or deduplication.
 
 ```sql
 SET anofox_tab_text_catalogue_memory = '2GB';
@@ -284,8 +288,14 @@ This is not a process RSS limit. Shared model weights/inference workspaces and
 DuckDB-managed collection/sort buffers have separate lifetimes and accounting;
 DuckDB's `memory_limit` and temporary-directory settings govern those buffers.
 Model weights and inference allocations sit outside DuckDB's `memory_limit`.
-Requests and catalogue blocks use spillable buffer-managed storage. Small top-two
-states remain per request. No block is skipped and no approximate index is used.
+Original input/output payloads and spilled catalogue vectors use DuckDB-managed storage.
+Spilled requests are decoded once in bounded batches; each block is loaded once
+per batch and shared read-only by workers. Results are emitted batch by batch.
+A best/runner-up state costs 64 bytes per decoded request; resident scoring also
+uses one 64-byte partial state per worker and decoded request. These states,
+float vectors (3,072 bytes per Granite request) and numeric token sets are included
+in the reservation. There is no heap result array proportional to all requests.
+No block is skipped and no approximate index is used.
 
 
 File mirrors must have an empty host or `localhost`; remote hosts and UNC paths

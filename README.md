@@ -233,7 +233,7 @@ English ` | ` German canonical description per key; separate language rows use a
 per-description maximum and are not equivalent. It uses no reranker;
 `min_score := NULL` means no rejection because no calibrated threshold exists. Number
 rules cover decimal commas, units and nominal sizes with documented limits.
-Exact block scoring uses `anofox_tab_text_catalogue_memory` (25% of DuckDB's memory limit by default, or a size such as `'2GB'`) and spills larger workloads; see [measured runtimes](bench/text/catalogue-scale.md). With eight threads, 10k unique requests against 1k/10k/100k development descriptions took 5.8/8.9/35.4 minutes including inference; the budget is not a total RSS cap.
+Exact block scoring uses `anofox_tab_text_catalogue_memory` (25% of DuckDB's memory limit by default, or a size such as `'2GB'`) and spills larger workloads; see [measured runtimes](bench/text/catalogue-scale.md). With eight threads, 10k unique requests against 10k/100k development descriptions took 7.0/34.2 minutes including inference; the budget is not a total RSS cap.
 [Expected quality](bench/text/granite-heldout5.md): about 9 in 10 messy EN↔DE first hits, 95–99% same-language; aliases without shared words are weak (AUC ≈0.69), so review low-margin rows.
 
 ## Network and Privacy

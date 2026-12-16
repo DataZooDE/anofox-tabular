@@ -337,14 +337,19 @@ original key order; descriptions are fetched only for the selected results.
 `anofox_tab_text_catalogue_memory` defaults to **25% of DuckDB's `memory_limit`**.
 Use an absolute size such as `SET anofox_tab_text_catalogue_memory = '2GB'` to set a
 fixed budget. The budget includes resident vector blocks, number indexes and
-build/scoring scratch. Space is reserved for temporary work and workers, so vectors
-alone may spill before reaching the configured amount. A block that cannot fit
-raises an error naming the setting.
+build/scoring scratch, text staging, decoded requests and the shared query cache.
+It is one reservation **per execution**, independent of the number of threads or
+concurrent local states. Callers take turns using it; workers run in parallel
+within its budget-sized batches. A block or request that cannot fit raises an
+error naming the setting. Text is capped at 64 KiB on a UTF-8 boundary before
+owning staging or deduplication; original input and match output texts are retained.
 
 The catalogue source is collected once into spillable storage. Small catalogues
 publish immutable blocks for concurrent scoring. Larger ones retain embedded
-blocks on spillable storage, buffer embedded requests, and scan every block while
-merging each request's best two distinct keys. Each description is embedded at
+blocks on spillable storage and buffer embedded requests. Each bounded request
+batch is decoded once; every block is loaded once for that batch and shared
+read-only across workers. Batch results are emitted immediately. Resident scoring
+splits blocks among workers and merges their distinct-key states. Each description is embedded at
 most once per execution. Concurrent singleton submissions feed the shared model executor with coalescing
 disabled, keeping each forward’s shape fixed; prepared weight layouts are reused. Bounded execution-local caches reuse identical catalogue
 and request texts; unique texts still need separate inference.
@@ -352,8 +357,12 @@ and request texts; unique texts still need separate inference.
 The budget is **not a process RSS limit**: shared model weights, inference
 workspaces and DuckDB-managed collection/sort buffers are separate. DuckDB's
 `memory_limit` and temporary directory govern its buffers; model weights and
-inference allocations sit outside `memory_limit`; each request also needs
-a small top-two state. See [configuration](../reference/configuration.md#text-models).
+inference allocations sit outside `memory_limit`. Original SQL input/output
+payloads use DuckDB storage separately from the scoring reservation. A best and
+runner-up state is **64 bytes per decoded request**; resident scoring additionally
+keeps one 64-byte partial state per worker per decoded request. States, the 3,072-byte
+Granite request vector and numeric token sets are budgeted within each batch,
+not retained as a heap array for all requests. See [configuration](../reference/configuration.md#text-models).
 Interrupts are checked while building and scoring blocks.
 [Development parity evidence](../dev/text-catalogue-parity.md) covers normalization
 and ranking separately from quality evaluation. [Scale measurements](../../bench/text/catalogue-scale.md)
@@ -366,13 +375,14 @@ and DuckDB `memory_limit = '256MB'`. Times include real Granite inference.
 
 | Descriptions | Model load (s) | Embedding (s) | Scoring (s) | Output (s) | Total (minutes) | Peak RSS (MiB) |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1,000 | 9.39 | 337.80 | 0.51 | 0.47 | 5.82 | 881.1 |
-| 10,000 | 1.82 | 529.30 | 2.17 | 0.64 | 8.91 | 1060.9 |
-| 100,000 | 1.51 | 2101.39 | 17.76 | 0.95 | 35.39 | 1243.6 |
+| 10,000 | 1.51 | 414.03 | 2.20 | 0.33 | 6.97 | 977.3 |
+| 100,000 | 1.52 | 2028.35 | 22.50 | 0.78 | 34.24 | 1212.6 |
 
-At 10,000 descriptions, embedding speedups were 3.88× / 6.96× at four/eight threads;
-scoring speedups were 3.15× / 6.55×. These are measurements on a shared development host,
-not latency guarantees. Loading is serial; phase intervals can overlap. The
-[full report](../../bench/text/catalogue-scale.md) includes one/four/eight-thread
-results, measured inference counts, and separately labelled estimates for the
-unrun 100k-description one/four-thread cases.
+The 100k scoring phase is slower than the previous implementation (22.50 versus
+17.76 seconds), despite lower total time and RSS. These are measurements on a
+shared development host, not latency guarantees.
+Loading is serial; phase intervals can overlap. Both measured cases use the spill
+path, loading each block once per request batch. The
+[full report](../../bench/text/catalogue-scale.md) compares the previous implementation,
+reports execution counters and inference counts, and keeps earlier one/four/eight-thread
+results and estimates separately as historical evidence.
