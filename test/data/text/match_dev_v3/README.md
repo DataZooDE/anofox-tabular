@@ -30,8 +30,8 @@ and label columns; do not concatenate labels or registry rows into model input.
 | company_pairs.csv | 1,032 | 258 recorded trading aliases and 774 negatives; exact heldout5 pair schema |
 | company_difficulty.csv | 1,032 | Source-alias, three sector challenges, or easy negative |
 | company_link_truth.csv | 1,032 | Frozen visible-link class, reasons and rule version |
-| exclusions.csv | 8,512 | Customers, addresses, GLEIF entities, 2,050 MATNRs and 15 material text families reserved for heldout6 |
-| seeds.csv | 7 | Six generation/sampling seeds plus the existing vocabulary's upstream seed |
+| exclusions.csv | 8,604 | Customers, addresses, GLEIF entities, 2,050 MATNRs, 15 material text families and 92 new EN vendors reserved for heldout6 |
+| seeds.csv | 8 | Seven generation/sampling seeds plus the existing vocabulary's upstream seed |
 | columns.csv | generated | Roles for every column in the 27 other CSVs |
 
 Customer records use the existing logical customer fields `person`, `company`,
@@ -152,11 +152,13 @@ called by normal regeneration. Raw API responses are transient, not uploaded.
 ## Heldout6 exclusion contract
 
 **Do not reuse generation seeds 202612160301, 202612160302, 202612160303,
-202612170401, 202612170402 or 202612170403.**
+202612170401, 202612170402, 202612170403 or 202612180501.**
 The shared upstream vocabulary seed 42 is documented for provenance and does
 not assign new entities. `exclusions.csv` is the authoritative union of all
 **1,100 synthetic person IDs, 1,074 address IDs, 4,273 source LEIs,
-2,050 MATNRs and 15 material text-family IDs** used or inspected here.
+2,050 MATNRs, 15 material text-family IDs and 92 EN vendor IDs** used or inspected here.
+The vendor ledger source keys also reserve all 46 authored company roots; exclude
+these roots as well as entity IDs when generating heldout6.
 Exclude the entire LEI list, not only endpoints selected into pairs.
 
 Each ledger row records its domain, entity ID, generation/sampling seed, source
@@ -341,7 +343,7 @@ recorded in `material_mapping_cases.csv`.
 
 ### Exclusion ledger, limits and verification
 
-The ledger now contains **8,512 entries**: all 6,447 task-11 entries unchanged,
+After task 12 the ledger contained **8,512 entries**: all 6,447 task-11 entries unchanged,
 plus every one of the 2,050 MATNRs and 15 material text families. Material rows
 point to their 1-based data row in `material_attributes.csv`, retain zero-based
 generator coordinates, and pin the source-file hash. Family rows point to
@@ -499,3 +501,73 @@ by this workflow.
 | gleif                | 4273     |
 | material             | 2050     |
 | material_text_family | 15       |
+
+
+## Task 13: phone repair and English vendor practice pairs
+
+All 1,050 populated customer phones are **intended valid**; there are no intentional
+invalid-phone cases in this set. The previous generator admitted invalid GB
+geographic subscriber ranges (102 observations). For the four GB area codes in
+`vocab/phone_areas.csv`, generation now fixes the seven-digit subscriber's first
+digit to `2`, keeping the remaining six seeded digits. The existing customer seed
+202612160301 remains unchanged. DE phone generation is unchanged. This repairs
+all 510 GB observations (470 strings change, including 368 previously valid ones); all customer
+IDs, missingness, non-phone fields and gold pairs remain byte-identical. Formatting
+remains 502 E.164 / 548 national strings, with 450 phones missing. Changed-phone
+positive cases remain changed. Numbers are synthetic and format-valid, **not
+claimed unassigned, reachable or safe to contact**.
+
+`test_dev_v3_phones.py` independently validates every populated phone for its
+country using **phonenumbers==9.0.43**, the exact pin in `python/pyproject.toml` and
+`scripts/generate_phone_metadata.py`. It checks national/E.164 round trips and
+rejects two audited invalid GB examples. Before the repair it failed on exactly
+102 observations; after regeneration all 1,050 pass. This parser is an Apache-2.0
+licensed test dependency; no parser implementation or metadata is copied here.
+The normal structural test runner invokes this oracle using uv's inline pinned
+script dependency. Run separately with:
+
+```sh
+uv run --script tools/text_fixtures/test_dev_v3_phones.py
+```
+
+The EN vendor addition is separate from the GLEIF alias set and from customer
+companies. These are authored synthetic names, using the existing SQL hash/pick
+helpers and fresh seed **202612180501**. No public company records were fetched.
+The 46 roots each identify two separate businesses (Industrial Services versus
+Industrial Systems); there are 92 entities and 138 observations. These business
+suffixes carry real distinguishing information in this deliberately difficult
+cohort. Similar brand names are not evidence of duplicate identity. Legal forms
+cover Ltd, LLC, Inc, PLC and LLP; jurisdiction is not inferred from legal form.
+No contact fields are supplied for this name-only vendor task.
+
+| File | Rows | Contract |
+|---|---:|---|
+| vendors_en.csv | 138 | record_id, name, legal_form, split, language |
+| vendors_en_truth.csv | 138 | record_id, entity_id, noise (gold only) |
+| vendor_en_entities.csv | 92 | Entity IDs, authored roots, source rows, sectors, legal forms, seed |
+| vendor_en_pairs.csv | 184 | Same pair schema as person_pairs.csv; left/right IDs and texts, is_match, difficulty, split |
+
+There are **46 positives and 138 negatives** (1:3). Positive variants comprise
+12 abbreviations, 12 case changes, 11 typos and 11 legal-form expansions. Negatives
+comprise 46 similar-brand/different-business pairs, 46 shared-sector/different-root
+pairs and 46 easy pairs. Every pair is unique even ignoring endpoint order.
+This adds to lane B's existing **14 positive / 48 negative EN vendor development
+baseline**, giving **60 positives / 186 negatives** when loaded together. The
+baseline is not duplicated here, and its score/cache file was not read. Lane B
+should append `vendor_en_pairs.csv` to its vendor company-name cohort, using
+`vendors_en_truth.csv` for entity grouping. All rows are development_v3 / EN;
+there is no held-out partition in these new files.
+
+Disjointness checks cover IDs, record IDs, full surfaces and authored roots against
+all earlier root-level vendor fixtures, including heldout2–5. The exclusion ledger
+has **8,604 entries**, including each new vendor ID, its root/sector source key,
+source row, generation seed and source SHA256. These 46 roots are reserved in
+addition to the 92 IDs. Schema, endpoint/gold agreement, negative strata, counts,
+ledger completeness and the 2 MB limit are checked in `check_vendors_en_dev_v3.sql`,
+included by the existing development check. Damaged schema, gold, endpoint and
+ledger probes must fail. Earlier materials and GLEIF fixtures are unchanged.
+
+This addition is narrow: two sector phrases and 46 authored roots do not model
+all English vendor naming styles or real corporate ownership. Case-only variants
+are intentionally easy; the other strata are reported separately for rule
+selection. No embeddings, rerankers or matching scores are generated here.

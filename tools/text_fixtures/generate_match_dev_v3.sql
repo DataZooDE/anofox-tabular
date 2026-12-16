@@ -12,3 +12,4 @@ SELECT CASE WHEN version()='v2.0.1' THEN true ELSE error('Pin DuckDB 2.0.1') END
 .read tools/text_fixtures/materials_dev_v3.sql
 .read tools/text_fixtures/material_pairs_dev_v3.sql
 .read tools/text_fixtures/material_mapping_dev_v3.sql
+.read tools/text_fixtures/vendors_en_dev_v3.sql

@@ -138,7 +138,7 @@ SELECT demand(count(*)=0,'all MATNRs and text families appear exactly in heldout
  (SELECT 'material' entity_domain,MATNR entity_id FROM m3_mara UNION ALL SELECT 'material_text_family',text_family_id FROM m3_families_check) expected
  FULL JOIN (SELECT * FROM read_csv('test/data/text/match_dev_v3/exclusions.csv',all_varchar=true) WHERE entity_domain IN ('material','material_text_family')) e USING(entity_domain,entity_id)
  WHERE expected.entity_id IS NULL OR e.entity_id IS NULL;
-SELECT demand(count(*)=8512 AND count(DISTINCT (entity_domain,entity_id))=8512,'extended ledger reserves every old and new entity') FROM read_csv('test/data/text/match_dev_v3/exclusions.csv',all_varchar=true);
+SELECT demand(count(*)=8512 AND count(DISTINCT (entity_domain,entity_id))=8512,'extended ledger reserves every old and new entity') FROM read_csv('test/data/text/match_dev_v3/exclusions.csv',all_varchar=true) WHERE entity_domain <> 'vendor';
 SELECT demand(count(*)=3 AND count(DISTINCT seed)=3,'three fresh material seeds reserved') FROM read_csv('test/data/text/match_dev_v3/seeds.csv',all_varchar=true)
  WHERE (component,seed) IN (('material_generation','202612170401'),('material_pair_sampling','202612170402'),('material_mapping','202612170403'));
 SELECT demand(count(*)=0,'material labels and provenance never become input columns') FROM read_csv('test/data/text/match_dev_v3/columns.csv')

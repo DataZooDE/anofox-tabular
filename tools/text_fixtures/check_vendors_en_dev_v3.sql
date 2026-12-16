@@ -1,0 +1,25 @@
+.bail on
+SET threads=1;
+CREATE OR REPLACE MACRO demand(ok,msg) AS CASE WHEN coalesce(ok,false) THEN 'ok: '||msg ELSE error(msg) END;
+CREATE TEMP TABLE ve AS FROM read_csv('test/data/text/match_dev_v3/vendors_en.csv',all_varchar=true);
+CREATE TEMP TABLE vt AS FROM read_csv('test/data/text/match_dev_v3/vendors_en_truth.csv',all_varchar=true);
+CREATE TEMP TABLE vp AS FROM read_csv('test/data/text/match_dev_v3/vendor_en_pairs.csv',all_varchar=true);
+CREATE TEMP TABLE vv AS FROM read_csv('test/data/text/match_dev_v3/vendor_en_entities.csv',all_varchar=true);
+SELECT demand(count(*)=138 AND count(DISTINCT record_id)=138 AND bool_and(language='EN' AND split='development_v3'),'138 English observations') FROM ve;
+SELECT demand(list(column_name ORDER BY column_index)=['record_id','name','legal_form','split','language'],'vendor loader schema') FROM duckdb_columns() WHERE table_name='ve';
+SELECT demand(list(column_name ORDER BY column_index)=['pair_id','left_id','right_id','left_text','right_text','is_match','difficulty','split'],'vendor pair schema') FROM duckdb_columns() WHERE table_name='vp';
+SELECT demand(count(*)=92 AND count(DISTINCT entity_id)=92 AND count(DISTINCT authored_root)=46 AND count(DISTINCT legal_form)=5,'92 fresh companies and five legal forms') FROM vv;
+SELECT demand(count(*)=184 AND count(DISTINCT pair_id)=184 AND count(DISTINCT (least(left_id,right_id),greatest(left_id,right_id)))=184 AND count(*) FILTER(WHERE is_match='true')=46 AND count(*) FILTER(WHERE is_match='false')=138,'46 positive and 138 negative EN pairs') FROM vp;
+SELECT demand(count(*)=184 AND bool_and(p.left_text=a.name AND p.right_text=b.name AND (p.is_match='true')=(ta.entity_id=tb.entity_id) AND p.split='development_v3'),'vendor endpoints and gold agree') FROM vp p JOIN ve a ON a.record_id=p.left_id JOIN ve b ON b.record_id=p.right_id JOIN vt ta ON ta.record_id=a.record_id JOIN vt tb ON tb.record_id=b.record_id;
+SELECT demand(count(*)=3 AND min(n)=46 AND max(n)=46,'three negative strata of 46') FROM (SELECT difficulty,count(*) n FROM vp WHERE is_match='false' GROUP BY difficulty);
+SELECT demand(count(*)=0,'vendor IDs disjoint from all earlier splits') FROM vv JOIN read_csv('test/data/text/vendors*_truth.csv',union_by_name=true,all_varchar=true) old USING(entity_id);
+SELECT demand(count(*)=0,'vendor surfaces disjoint from all earlier splits') FROM ve JOIN read_csv('test/data/text/vendors*.csv',union_by_name=true,all_varchar=true) old ON lower(ve.name)=lower(old.name) OR ve.record_id=old.record_id;
+SELECT demand(count(*)=0,'authored roots absent from earlier vendor names') FROM vv,read_csv('test/data/text/vendors*.csv',union_by_name=true,all_varchar=true) old WHERE contains(lower(old.name),lower(vv.authored_root));
+SELECT demand(count(*)=92 AND bool_and(e.source_key='authored_root_row:'||v.source_row||':'||v.authored_root||':'||v.sector) AND bool_and(e.source_sha256=sha256((SELECT content FROM read_blob('test/data/text/match_dev_v3/vendor_en_entities.csv')))),'vendor exclusion ledger complete') FROM vv v JOIN read_csv('test/data/text/match_dev_v3/exclusions.csv',all_varchar=true) e ON e.entity_domain='vendor' AND e.entity_id=v.entity_id;
+SELECT demand(count(*)=1 AND min(seed)='202612180501','fresh vendor seed reserved') FROM read_csv('test/data/text/match_dev_v3/seeds.csv',all_varchar=true) WHERE component='vendor_en_generation';
+SELECT demand(count(*)=138 AND count(DISTINCT record_id)=138 AND count(DISTINCT entity_id)=92,'vendor truth covers every record once') FROM vt;
+SELECT demand(count(*)=138,'vendor truth resolves entities') FROM vt JOIN vv USING(entity_id);
+SELECT demand(count(*)=46 AND bool_and(a.authored_root=b.authored_root AND a.sector<>b.sector),'similar-brand negatives differ in business') FROM vp p JOIN vt ta ON ta.record_id=p.left_id JOIN vt tb ON tb.record_id=p.right_id JOIN vv a ON a.entity_id=ta.entity_id JOIN vv b ON b.entity_id=tb.entity_id WHERE p.difficulty='similar_brand_different_business';
+SELECT demand(count(*)=46 AND bool_and(a.authored_root<>b.authored_root AND a.sector=b.sector),'sector negatives have different roots') FROM vp p JOIN vt ta ON ta.record_id=p.left_id JOIN vt tb ON tb.record_id=p.right_id JOIN vv a ON a.entity_id=ta.entity_id JOIN vv b ON b.entity_id=tb.entity_id WHERE p.difficulty='shared_sector';
+SELECT demand(count(*)=8604 AND count(DISTINCT (entity_domain,entity_id))=8604,'full exclusion ledger contains 8604 unique entities') FROM read_csv('test/data/text/match_dev_v3/exclusions.csv',all_varchar=true);
+SELECT demand(count(*)=0,'all development payloads stay under 2 MB') FROM read_blob('test/data/text/match_dev_v3/*') WHERE size>2000000;

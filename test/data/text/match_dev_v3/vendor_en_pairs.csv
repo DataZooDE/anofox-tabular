@@ -1,0 +1,185 @@
+pair_id,left_id,right_id,left_text,right_text,is_match,difficulty,split
+D3VENP0001,D3VENR0000,D3VENR0001,Alderwick Industrial Services Ltd,Alderwick Ind. Services Ltd,true,abbreviation,development_v3
+D3VENP0002,D3VENR0016,D3VENR0017,Elmbridge Industrial Services LLP,Elmbridge Ind. Services LLP,true,abbreviation,development_v3
+D3VENP0003,D3VENR0032,D3VENR0033,Ironmere Industrial Services LLP,Ironmere Ind. Services LLP,true,abbreviation,development_v3
+D3VENP0004,D3VENR0048,D3VENR0049,Meadowcroft Industrial Services Ltd,Meadowcroft Ind. Services Ltd,true,abbreviation,development_v3
+D3VENP0005,D3VENR0064,D3VENR0065,Quarryford Industrial Services Ltd,Quarryford Ind. Services Ltd,true,abbreviation,development_v3
+D3VENP0006,D3VENR0080,D3VENR0081,Umberwick Industrial Services Ltd,Umberwick Ind. Services Ltd,true,abbreviation,development_v3
+D3VENP0007,D3VENR0096,D3VENR0097,Ashbourne Vale Industrial Services LLC,Ashbourne Vale Ind. Services LLC,true,abbreviation,development_v3
+D3VENP0008,D3VENR0112,D3VENR0113,Eastmarsh Industrial Services LLP,Eastmarsh Ind. Services LLP,true,abbreviation,development_v3
+D3VENP0009,D3VENR0128,D3VENR0129,Ivystone Industrial Services Ltd,Ivystone Ind. Services Ltd,true,abbreviation,development_v3
+D3VENP0010,D3VENR0144,D3VENR0145,Newhaven Ridge Industrial Services LLP,Newhaven Ridge Ind. Services LLP,true,abbreviation,development_v3
+D3VENP0011,D3VENR0160,D3VENR0161,Stonehaven Brook Industrial Services LLP,Stonehaven Brook Ind. Services LLP,true,abbreviation,development_v3
+D3VENP0012,D3VENR0176,D3VENR0177,Westhaven Vale Industrial Services LLC,Westhaven Vale Ind. Services LLC,true,abbreviation,development_v3
+D3VENP0013,D3VENR0004,D3VENR0005,Brackenmere Industrial Services Inc,BRACKENMERE INDUSTRIAL SERVICES INC,true,case,development_v3
+D3VENP0014,D3VENR0020,D3VENR0021,Fenwicke Industrial Services PLC,FENWICKE INDUSTRIAL SERVICES PLC,true,case,development_v3
+D3VENP0015,D3VENR0036,D3VENR0037,Juniperford Industrial Services LLP,JUNIPERFORD INDUSTRIAL SERVICES LLP,true,case,development_v3
+D3VENP0016,D3VENR0052,D3VENR0053,Northcombe Industrial Services Ltd,NORTHCOMBE INDUSTRIAL SERVICES LTD,true,case,development_v3
+D3VENP0017,D3VENR0068,D3VENR0069,Ravensholt Industrial Services LLP,RAVENSHOLT INDUSTRIAL SERVICES LLP,true,case,development_v3
+D3VENP0018,D3VENR0084,D3VENR0085,Valehurst Industrial Services LLC,VALEHURST INDUSTRIAL SERVICES LLC,true,case,development_v3
+D3VENP0019,D3VENR0100,D3VENR0101,Birchwater Industrial Services Inc,BIRCHWATER INDUSTRIAL SERVICES INC,true,case,development_v3
+D3VENP0020,D3VENR0116,D3VENR0117,Foxhaven Industrial Services Ltd,FOXHAVEN INDUSTRIAL SERVICES LTD,true,case,development_v3
+D3VENP0021,D3VENR0132,D3VENR0133,Kingfisher Vale Industrial Services PLC,KINGFISHER VALE INDUSTRIAL SERVICES PLC,true,case,development_v3
+D3VENP0022,D3VENR0148,D3VENR0149,Ottercombe Industrial Services PLC,OTTERCOMBE INDUSTRIAL SERVICES PLC,true,case,development_v3
+D3VENP0023,D3VENR0164,D3VENR0165,Timbermere Industrial Services LLP,TIMBERMERE INDUSTRIAL SERVICES LLP,true,case,development_v3
+D3VENP0024,D3VENR0180,D3VENR0181,Yellowwood Ridge Industrial Services LLC,YELLOWWOOD RIDGE INDUSTRIAL SERVICES LLC,true,case,development_v3
+D3VENP0025,D3VENR0012,D3VENR0013,Dunmere Industrial Services PLC,Dunmere Industrial Services Public Limited Company,true,legal_form_expansion,development_v3
+D3VENP0026,D3VENR0028,D3VENR0029,Hawkridge Industrial Services LLP,Hawkridge Industrial Services Limited Liability Partnership,true,legal_form_expansion,development_v3
+D3VENP0027,D3VENR0044,D3VENR0045,Larchwell Industrial Services PLC,Larchwell Industrial Services Public Limited Company,true,legal_form_expansion,development_v3
+D3VENP0028,D3VENR0060,D3VENR0061,Pinehaven Industrial Services Ltd,Pinehaven Industrial Services Limited,true,legal_form_expansion,development_v3
+D3VENP0029,D3VENR0076,D3VENR0077,Thornhaven Industrial Services Ltd,Thornhaven Industrial Services Limited,true,legal_form_expansion,development_v3
+D3VENP0030,D3VENR0092,D3VENR0093,Yewridge Industrial Services LLC,Yewridge Industrial Services Limited Liability Company,true,legal_form_expansion,development_v3
+D3VENP0031,D3VENR0108,D3VENR0109,Driftwood Vale Industrial Services LLC,Driftwood Vale Industrial Services Limited Liability Company,true,legal_form_expansion,development_v3
+D3VENP0032,D3VENR0124,D3VENR0125,Heathercombe Industrial Services Inc,Heathercombe Industrial Services Incorporated,true,legal_form_expansion,development_v3
+D3VENP0033,D3VENR0140,D3VENR0141,Mossbridge Industrial Services PLC,Mossbridge Industrial Services Public Limited Company,true,legal_form_expansion,development_v3
+D3VENP0034,D3VENR0156,D3VENR0157,Redfern Vale Industrial Services Ltd,Redfern Vale Industrial Services Limited,true,legal_form_expansion,development_v3
+D3VENP0035,D3VENR0172,D3VENR0173,Wrenbrook Industrial Services LLC,Wrenbrook Industrial Services Limited Liability Company,true,legal_form_expansion,development_v3
+D3VENP0036,D3VENR0008,D3VENR0009,Cedarholt Industrial Services PLC,Cedarholt Industrial Servcies PLC,true,typo,development_v3
+D3VENP0037,D3VENR0024,D3VENR0025,Glenbrook Industrial Services LLP,Glenbrook Industrial Servcies LLP,true,typo,development_v3
+D3VENP0038,D3VENR0040,D3VENR0041,Kestrelwick Industrial Services LLP,Kestrelwick Industrial Servcies LLP,true,typo,development_v3
+D3VENP0039,D3VENR0056,D3VENR0057,Oakminster Industrial Services Inc,Oakminster Industrial Servcies Inc,true,typo,development_v3
+D3VENP0040,D3VENR0072,D3VENR0073,Silvercombe Industrial Services Ltd,Silvercombe Industrial Servcies Ltd,true,typo,development_v3
+D3VENP0041,D3VENR0088,D3VENR0089,Willowcombe Industrial Services LLP,Willowcombe Industrial Servcies LLP,true,typo,development_v3
+D3VENP0042,D3VENR0104,D3VENR0105,Copperholt Industrial Services Inc,Copperholt Industrial Servcies Inc,true,typo,development_v3
+D3VENP0043,D3VENR0120,D3VENR0121,Granitewick Industrial Services Ltd,Granitewick Industrial Servcies Ltd,true,typo,development_v3
+D3VENP0044,D3VENR0136,D3VENR0137,Lindenbrook Industrial Services LLP,Lindenbrook Industrial Servcies LLP,true,typo,development_v3
+D3VENP0045,D3VENR0152,D3VENR0153,Pebblewick Industrial Services PLC,Pebblewick Industrial Servcies PLC,true,typo,development_v3
+D3VENP0046,D3VENR0168,D3VENR0169,Upland Grove Industrial Services LLC,Upland Grove Industrial Servcies LLC,true,typo,development_v3
+D3VENP0047,D3VENR0000,D3VENR0094,Alderwick Industrial Services Ltd,Yewridge Industrial Systems Ltd,false,easy,development_v3
+D3VENP0048,D3VENR0004,D3VENR0098,Brackenmere Industrial Services Inc,Ashbourne Vale Industrial Systems Ltd,false,easy,development_v3
+D3VENP0049,D3VENR0008,D3VENR0102,Cedarholt Industrial Services PLC,Birchwater Industrial Systems PLC,false,easy,development_v3
+D3VENP0050,D3VENR0012,D3VENR0106,Dunmere Industrial Services PLC,Copperholt Industrial Systems LLC,false,easy,development_v3
+D3VENP0051,D3VENR0016,D3VENR0110,Elmbridge Industrial Services LLP,Driftwood Vale Industrial Systems PLC,false,easy,development_v3
+D3VENP0052,D3VENR0020,D3VENR0114,Fenwicke Industrial Services PLC,Eastmarsh Industrial Systems PLC,false,easy,development_v3
+D3VENP0053,D3VENR0024,D3VENR0118,Glenbrook Industrial Services LLP,Foxhaven Industrial Systems LLC,false,easy,development_v3
+D3VENP0054,D3VENR0028,D3VENR0122,Hawkridge Industrial Services LLP,Granitewick Industrial Systems Inc,false,easy,development_v3
+D3VENP0055,D3VENR0032,D3VENR0126,Ironmere Industrial Services LLP,Heathercombe Industrial Systems Ltd,false,easy,development_v3
+D3VENP0056,D3VENR0036,D3VENR0130,Juniperford Industrial Services LLP,Ivystone Industrial Systems LLC,false,easy,development_v3
+D3VENP0057,D3VENR0040,D3VENR0134,Kestrelwick Industrial Services LLP,Kingfisher Vale Industrial Systems PLC,false,easy,development_v3
+D3VENP0058,D3VENR0044,D3VENR0138,Larchwell Industrial Services PLC,Lindenbrook Industrial Systems LLC,false,easy,development_v3
+D3VENP0059,D3VENR0048,D3VENR0142,Meadowcroft Industrial Services Ltd,Mossbridge Industrial Systems PLC,false,easy,development_v3
+D3VENP0060,D3VENR0052,D3VENR0146,Northcombe Industrial Services Ltd,Newhaven Ridge Industrial Systems PLC,false,easy,development_v3
+D3VENP0061,D3VENR0056,D3VENR0150,Oakminster Industrial Services Inc,Ottercombe Industrial Systems Ltd,false,easy,development_v3
+D3VENP0062,D3VENR0060,D3VENR0154,Pinehaven Industrial Services Ltd,Pebblewick Industrial Systems LLP,false,easy,development_v3
+D3VENP0063,D3VENR0064,D3VENR0158,Quarryford Industrial Services Ltd,Redfern Vale Industrial Systems Ltd,false,easy,development_v3
+D3VENP0064,D3VENR0068,D3VENR0162,Ravensholt Industrial Services LLP,Stonehaven Brook Industrial Systems Inc,false,easy,development_v3
+D3VENP0065,D3VENR0072,D3VENR0166,Silvercombe Industrial Services Ltd,Timbermere Industrial Systems LLC,false,easy,development_v3
+D3VENP0066,D3VENR0076,D3VENR0170,Thornhaven Industrial Services Ltd,Upland Grove Industrial Systems LLC,false,easy,development_v3
+D3VENP0067,D3VENR0080,D3VENR0174,Umberwick Industrial Services Ltd,Wrenbrook Industrial Systems LLC,false,easy,development_v3
+D3VENP0068,D3VENR0084,D3VENR0178,Valehurst Industrial Services LLC,Westhaven Vale Industrial Systems PLC,false,easy,development_v3
+D3VENP0069,D3VENR0088,D3VENR0182,Willowcombe Industrial Services LLP,Yellowwood Ridge Industrial Systems LLP,false,easy,development_v3
+D3VENP0070,D3VENR0092,D3VENR0002,Yewridge Industrial Services LLC,Alderwick Industrial Systems Ltd,false,easy,development_v3
+D3VENP0071,D3VENR0096,D3VENR0006,Ashbourne Vale Industrial Services LLC,Brackenmere Industrial Systems Ltd,false,easy,development_v3
+D3VENP0072,D3VENR0100,D3VENR0010,Birchwater Industrial Services Inc,Cedarholt Industrial Systems LLC,false,easy,development_v3
+D3VENP0073,D3VENR0104,D3VENR0014,Copperholt Industrial Services Inc,Dunmere Industrial Systems LLC,false,easy,development_v3
+D3VENP0074,D3VENR0108,D3VENR0018,Driftwood Vale Industrial Services LLC,Elmbridge Industrial Systems LLP,false,easy,development_v3
+D3VENP0075,D3VENR0112,D3VENR0022,Eastmarsh Industrial Services LLP,Fenwicke Industrial Systems PLC,false,easy,development_v3
+D3VENP0076,D3VENR0116,D3VENR0026,Foxhaven Industrial Services Ltd,Glenbrook Industrial Systems Inc,false,easy,development_v3
+D3VENP0077,D3VENR0120,D3VENR0030,Granitewick Industrial Services Ltd,Hawkridge Industrial Systems LLC,false,easy,development_v3
+D3VENP0078,D3VENR0124,D3VENR0034,Heathercombe Industrial Services Inc,Ironmere Industrial Systems Inc,false,easy,development_v3
+D3VENP0079,D3VENR0128,D3VENR0038,Ivystone Industrial Services Ltd,Juniperford Industrial Systems LLP,false,easy,development_v3
+D3VENP0080,D3VENR0132,D3VENR0042,Kingfisher Vale Industrial Services PLC,Kestrelwick Industrial Systems LLC,false,easy,development_v3
+D3VENP0081,D3VENR0136,D3VENR0046,Lindenbrook Industrial Services LLP,Larchwell Industrial Systems PLC,false,easy,development_v3
+D3VENP0082,D3VENR0140,D3VENR0050,Mossbridge Industrial Services PLC,Meadowcroft Industrial Systems PLC,false,easy,development_v3
+D3VENP0083,D3VENR0144,D3VENR0054,Newhaven Ridge Industrial Services LLP,Northcombe Industrial Systems LLP,false,easy,development_v3
+D3VENP0084,D3VENR0148,D3VENR0058,Ottercombe Industrial Services PLC,Oakminster Industrial Systems Ltd,false,easy,development_v3
+D3VENP0085,D3VENR0152,D3VENR0062,Pebblewick Industrial Services PLC,Pinehaven Industrial Systems PLC,false,easy,development_v3
+D3VENP0086,D3VENR0156,D3VENR0066,Redfern Vale Industrial Services Ltd,Quarryford Industrial Systems PLC,false,easy,development_v3
+D3VENP0087,D3VENR0160,D3VENR0070,Stonehaven Brook Industrial Services LLP,Ravensholt Industrial Systems LLC,false,easy,development_v3
+D3VENP0088,D3VENR0164,D3VENR0074,Timbermere Industrial Services LLP,Silvercombe Industrial Systems LLC,false,easy,development_v3
+D3VENP0089,D3VENR0168,D3VENR0078,Upland Grove Industrial Services LLC,Thornhaven Industrial Systems LLP,false,easy,development_v3
+D3VENP0090,D3VENR0172,D3VENR0082,Wrenbrook Industrial Services LLC,Umberwick Industrial Systems PLC,false,easy,development_v3
+D3VENP0091,D3VENR0176,D3VENR0086,Westhaven Vale Industrial Services LLC,Valehurst Industrial Systems LLC,false,easy,development_v3
+D3VENP0092,D3VENR0180,D3VENR0090,Yellowwood Ridge Industrial Services LLC,Willowcombe Industrial Systems LLP,false,easy,development_v3
+D3VENP0093,D3VENR0000,D3VENR0004,Alderwick Industrial Services Ltd,Brackenmere Industrial Services Inc,false,shared_sector,development_v3
+D3VENP0094,D3VENR0004,D3VENR0008,Brackenmere Industrial Services Inc,Cedarholt Industrial Services PLC,false,shared_sector,development_v3
+D3VENP0095,D3VENR0008,D3VENR0012,Cedarholt Industrial Services PLC,Dunmere Industrial Services PLC,false,shared_sector,development_v3
+D3VENP0096,D3VENR0012,D3VENR0016,Dunmere Industrial Services PLC,Elmbridge Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0097,D3VENR0016,D3VENR0020,Elmbridge Industrial Services LLP,Fenwicke Industrial Services PLC,false,shared_sector,development_v3
+D3VENP0098,D3VENR0020,D3VENR0024,Fenwicke Industrial Services PLC,Glenbrook Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0099,D3VENR0024,D3VENR0028,Glenbrook Industrial Services LLP,Hawkridge Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0100,D3VENR0028,D3VENR0032,Hawkridge Industrial Services LLP,Ironmere Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0101,D3VENR0032,D3VENR0036,Ironmere Industrial Services LLP,Juniperford Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0102,D3VENR0036,D3VENR0040,Juniperford Industrial Services LLP,Kestrelwick Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0103,D3VENR0040,D3VENR0044,Kestrelwick Industrial Services LLP,Larchwell Industrial Services PLC,false,shared_sector,development_v3
+D3VENP0104,D3VENR0044,D3VENR0048,Larchwell Industrial Services PLC,Meadowcroft Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0105,D3VENR0048,D3VENR0052,Meadowcroft Industrial Services Ltd,Northcombe Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0106,D3VENR0052,D3VENR0056,Northcombe Industrial Services Ltd,Oakminster Industrial Services Inc,false,shared_sector,development_v3
+D3VENP0107,D3VENR0056,D3VENR0060,Oakminster Industrial Services Inc,Pinehaven Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0108,D3VENR0060,D3VENR0064,Pinehaven Industrial Services Ltd,Quarryford Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0109,D3VENR0064,D3VENR0068,Quarryford Industrial Services Ltd,Ravensholt Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0110,D3VENR0068,D3VENR0072,Ravensholt Industrial Services LLP,Silvercombe Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0111,D3VENR0072,D3VENR0076,Silvercombe Industrial Services Ltd,Thornhaven Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0112,D3VENR0076,D3VENR0080,Thornhaven Industrial Services Ltd,Umberwick Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0113,D3VENR0080,D3VENR0084,Umberwick Industrial Services Ltd,Valehurst Industrial Services LLC,false,shared_sector,development_v3
+D3VENP0114,D3VENR0084,D3VENR0088,Valehurst Industrial Services LLC,Willowcombe Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0115,D3VENR0088,D3VENR0092,Willowcombe Industrial Services LLP,Yewridge Industrial Services LLC,false,shared_sector,development_v3
+D3VENP0116,D3VENR0092,D3VENR0096,Yewridge Industrial Services LLC,Ashbourne Vale Industrial Services LLC,false,shared_sector,development_v3
+D3VENP0117,D3VENR0096,D3VENR0100,Ashbourne Vale Industrial Services LLC,Birchwater Industrial Services Inc,false,shared_sector,development_v3
+D3VENP0118,D3VENR0100,D3VENR0104,Birchwater Industrial Services Inc,Copperholt Industrial Services Inc,false,shared_sector,development_v3
+D3VENP0119,D3VENR0104,D3VENR0108,Copperholt Industrial Services Inc,Driftwood Vale Industrial Services LLC,false,shared_sector,development_v3
+D3VENP0120,D3VENR0108,D3VENR0112,Driftwood Vale Industrial Services LLC,Eastmarsh Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0121,D3VENR0112,D3VENR0116,Eastmarsh Industrial Services LLP,Foxhaven Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0122,D3VENR0116,D3VENR0120,Foxhaven Industrial Services Ltd,Granitewick Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0123,D3VENR0120,D3VENR0124,Granitewick Industrial Services Ltd,Heathercombe Industrial Services Inc,false,shared_sector,development_v3
+D3VENP0124,D3VENR0124,D3VENR0128,Heathercombe Industrial Services Inc,Ivystone Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0125,D3VENR0128,D3VENR0132,Ivystone Industrial Services Ltd,Kingfisher Vale Industrial Services PLC,false,shared_sector,development_v3
+D3VENP0126,D3VENR0132,D3VENR0136,Kingfisher Vale Industrial Services PLC,Lindenbrook Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0127,D3VENR0136,D3VENR0140,Lindenbrook Industrial Services LLP,Mossbridge Industrial Services PLC,false,shared_sector,development_v3
+D3VENP0128,D3VENR0140,D3VENR0144,Mossbridge Industrial Services PLC,Newhaven Ridge Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0129,D3VENR0144,D3VENR0148,Newhaven Ridge Industrial Services LLP,Ottercombe Industrial Services PLC,false,shared_sector,development_v3
+D3VENP0130,D3VENR0148,D3VENR0152,Ottercombe Industrial Services PLC,Pebblewick Industrial Services PLC,false,shared_sector,development_v3
+D3VENP0131,D3VENR0152,D3VENR0156,Pebblewick Industrial Services PLC,Redfern Vale Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0132,D3VENR0156,D3VENR0160,Redfern Vale Industrial Services Ltd,Stonehaven Brook Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0133,D3VENR0160,D3VENR0164,Stonehaven Brook Industrial Services LLP,Timbermere Industrial Services LLP,false,shared_sector,development_v3
+D3VENP0134,D3VENR0164,D3VENR0168,Timbermere Industrial Services LLP,Upland Grove Industrial Services LLC,false,shared_sector,development_v3
+D3VENP0135,D3VENR0168,D3VENR0172,Upland Grove Industrial Services LLC,Wrenbrook Industrial Services LLC,false,shared_sector,development_v3
+D3VENP0136,D3VENR0172,D3VENR0176,Wrenbrook Industrial Services LLC,Westhaven Vale Industrial Services LLC,false,shared_sector,development_v3
+D3VENP0137,D3VENR0176,D3VENR0180,Westhaven Vale Industrial Services LLC,Yellowwood Ridge Industrial Services LLC,false,shared_sector,development_v3
+D3VENP0138,D3VENR0180,D3VENR0000,Yellowwood Ridge Industrial Services LLC,Alderwick Industrial Services Ltd,false,shared_sector,development_v3
+D3VENP0139,D3VENR0000,D3VENR0002,Alderwick Industrial Services Ltd,Alderwick Industrial Systems Ltd,false,similar_brand_different_business,development_v3
+D3VENP0140,D3VENR0004,D3VENR0006,Brackenmere Industrial Services Inc,Brackenmere Industrial Systems Ltd,false,similar_brand_different_business,development_v3
+D3VENP0141,D3VENR0008,D3VENR0010,Cedarholt Industrial Services PLC,Cedarholt Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0142,D3VENR0012,D3VENR0014,Dunmere Industrial Services PLC,Dunmere Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0143,D3VENR0016,D3VENR0018,Elmbridge Industrial Services LLP,Elmbridge Industrial Systems LLP,false,similar_brand_different_business,development_v3
+D3VENP0144,D3VENR0020,D3VENR0022,Fenwicke Industrial Services PLC,Fenwicke Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0145,D3VENR0024,D3VENR0026,Glenbrook Industrial Services LLP,Glenbrook Industrial Systems Inc,false,similar_brand_different_business,development_v3
+D3VENP0146,D3VENR0028,D3VENR0030,Hawkridge Industrial Services LLP,Hawkridge Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0147,D3VENR0032,D3VENR0034,Ironmere Industrial Services LLP,Ironmere Industrial Systems Inc,false,similar_brand_different_business,development_v3
+D3VENP0148,D3VENR0036,D3VENR0038,Juniperford Industrial Services LLP,Juniperford Industrial Systems LLP,false,similar_brand_different_business,development_v3
+D3VENP0149,D3VENR0040,D3VENR0042,Kestrelwick Industrial Services LLP,Kestrelwick Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0150,D3VENR0044,D3VENR0046,Larchwell Industrial Services PLC,Larchwell Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0151,D3VENR0048,D3VENR0050,Meadowcroft Industrial Services Ltd,Meadowcroft Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0152,D3VENR0052,D3VENR0054,Northcombe Industrial Services Ltd,Northcombe Industrial Systems LLP,false,similar_brand_different_business,development_v3
+D3VENP0153,D3VENR0056,D3VENR0058,Oakminster Industrial Services Inc,Oakminster Industrial Systems Ltd,false,similar_brand_different_business,development_v3
+D3VENP0154,D3VENR0060,D3VENR0062,Pinehaven Industrial Services Ltd,Pinehaven Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0155,D3VENR0064,D3VENR0066,Quarryford Industrial Services Ltd,Quarryford Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0156,D3VENR0068,D3VENR0070,Ravensholt Industrial Services LLP,Ravensholt Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0157,D3VENR0072,D3VENR0074,Silvercombe Industrial Services Ltd,Silvercombe Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0158,D3VENR0076,D3VENR0078,Thornhaven Industrial Services Ltd,Thornhaven Industrial Systems LLP,false,similar_brand_different_business,development_v3
+D3VENP0159,D3VENR0080,D3VENR0082,Umberwick Industrial Services Ltd,Umberwick Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0160,D3VENR0084,D3VENR0086,Valehurst Industrial Services LLC,Valehurst Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0161,D3VENR0088,D3VENR0090,Willowcombe Industrial Services LLP,Willowcombe Industrial Systems LLP,false,similar_brand_different_business,development_v3
+D3VENP0162,D3VENR0092,D3VENR0094,Yewridge Industrial Services LLC,Yewridge Industrial Systems Ltd,false,similar_brand_different_business,development_v3
+D3VENP0163,D3VENR0096,D3VENR0098,Ashbourne Vale Industrial Services LLC,Ashbourne Vale Industrial Systems Ltd,false,similar_brand_different_business,development_v3
+D3VENP0164,D3VENR0100,D3VENR0102,Birchwater Industrial Services Inc,Birchwater Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0165,D3VENR0104,D3VENR0106,Copperholt Industrial Services Inc,Copperholt Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0166,D3VENR0108,D3VENR0110,Driftwood Vale Industrial Services LLC,Driftwood Vale Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0167,D3VENR0112,D3VENR0114,Eastmarsh Industrial Services LLP,Eastmarsh Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0168,D3VENR0116,D3VENR0118,Foxhaven Industrial Services Ltd,Foxhaven Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0169,D3VENR0120,D3VENR0122,Granitewick Industrial Services Ltd,Granitewick Industrial Systems Inc,false,similar_brand_different_business,development_v3
+D3VENP0170,D3VENR0124,D3VENR0126,Heathercombe Industrial Services Inc,Heathercombe Industrial Systems Ltd,false,similar_brand_different_business,development_v3
+D3VENP0171,D3VENR0128,D3VENR0130,Ivystone Industrial Services Ltd,Ivystone Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0172,D3VENR0132,D3VENR0134,Kingfisher Vale Industrial Services PLC,Kingfisher Vale Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0173,D3VENR0136,D3VENR0138,Lindenbrook Industrial Services LLP,Lindenbrook Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0174,D3VENR0140,D3VENR0142,Mossbridge Industrial Services PLC,Mossbridge Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0175,D3VENR0144,D3VENR0146,Newhaven Ridge Industrial Services LLP,Newhaven Ridge Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0176,D3VENR0148,D3VENR0150,Ottercombe Industrial Services PLC,Ottercombe Industrial Systems Ltd,false,similar_brand_different_business,development_v3
+D3VENP0177,D3VENR0152,D3VENR0154,Pebblewick Industrial Services PLC,Pebblewick Industrial Systems LLP,false,similar_brand_different_business,development_v3
+D3VENP0178,D3VENR0156,D3VENR0158,Redfern Vale Industrial Services Ltd,Redfern Vale Industrial Systems Ltd,false,similar_brand_different_business,development_v3
+D3VENP0179,D3VENR0160,D3VENR0162,Stonehaven Brook Industrial Services LLP,Stonehaven Brook Industrial Systems Inc,false,similar_brand_different_business,development_v3
+D3VENP0180,D3VENR0164,D3VENR0166,Timbermere Industrial Services LLP,Timbermere Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0181,D3VENR0168,D3VENR0170,Upland Grove Industrial Services LLC,Upland Grove Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0182,D3VENR0172,D3VENR0174,Wrenbrook Industrial Services LLC,Wrenbrook Industrial Systems LLC,false,similar_brand_different_business,development_v3
+D3VENP0183,D3VENR0176,D3VENR0178,Westhaven Vale Industrial Services LLC,Westhaven Vale Industrial Systems PLC,false,similar_brand_different_business,development_v3
+D3VENP0184,D3VENR0180,D3VENR0182,Yellowwood Ridge Industrial Services LLC,Yellowwood Ridge Industrial Systems LLP,false,similar_brand_different_business,development_v3

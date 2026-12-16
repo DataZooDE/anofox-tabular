@@ -1,4 +1,4 @@
-"""Structural and damaged-fixture checks; standard library only, no scoring."""
+"""Structural and damaged-fixture checks; pinned phone oracle plus structural checks, no scoring."""
 import csv
 import json
 from pathlib import Path
@@ -30,6 +30,12 @@ class DevelopmentFixtures(unittest.TestCase):
     def test_structural_green(self):
         result = check(ROOT)
         self.assertEqual(result.returncode, 0, result.stdout.decode()[-4000:])
+
+    def test_phone_oracle(self):
+        result = subprocess.run(['uv', 'run', '--script',
+                                 'tools/text_fixtures/test_dev_v3_phones.py'],
+                                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        self.assertEqual(result.returncode, 0, result.stdout.decode())
 
     def test_frozen_labels(self):
         with (classifier.DATA / 'company_link_truth.csv').open(newline='', encoding='utf-8') as stream:
@@ -77,6 +83,10 @@ class DevelopmentFixtures(unittest.TestCase):
                 else: (text / path.name).symlink_to(path, target_is_directory=path.is_dir())
             data = text / 'match_dev_v3'
             probes = [
+                ('vendor schema', 'vendors_en.csv', lambda f, r: (f + ['unexpected'], [dict(x, unexpected='bad') for x in r]), 'vendor loader schema'),
+                ('vendor gold', 'vendor_en_pairs.csv', lambda f, r: (f, [dict(r[0], is_match='false')] + r[1:]), '46 positive and 138 negative'),
+                ('vendor ledger', 'exclusions.csv', lambda f, r: (f, [x for x in r if x['entity_id']!='D3VEN0000']), 'vendor exclusion ledger complete'),
+                ('vendor endpoint', 'vendor_en_pairs.csv', lambda f, r: (f, [dict(r[0], left_text='wrong company')] + r[1:]), 'vendor endpoints and gold agree'),
                 ('missing row', 'customers.csv', lambda f, r: (f, r[1:]), '1500 unique'),
                 ('schema', 'customers.csv', lambda f, r: (f + ['unexpected'], [dict(x, unexpected='bad') for x in r]), 'customer loader schema'),
                 ('wrong customer gold', 'customer_pairs.csv', lambda f, r: (f, [dict(r[0], is_match='false' if r[0]['is_match']=='true' else 'true')] + r[1:]), 'candidate'),

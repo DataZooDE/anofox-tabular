@@ -73,8 +73,13 @@ CREATE OR REPLACE MACRO blob_slice(b, start_byte, stop_byte) AS
 CREATE OR REPLACE MACRO entity_split(domain, entity_key) AS
     CASE WHEN hash(hash(202612160301::BIGINT,domain::VARCHAR,entity_key::VARCHAR,'split'))%2=0
         THEN 'validation' ELSE 'heldout' END;
+-- GB geographic area codes in this vocabulary admit seven-digit subscribers starting 2.
+-- Validity is independently checked with metadata pin phonenumbers 9.0.43;
+-- this is synthetic allocation, not a claim that a number is unassigned.
 CREATE OR REPLACE MACRO city_phone(c, town, id) AS (
-    SELECT international_prefix||' '||digits(202612160301,id,'phone',subscriber_digits::INTEGER)
+    SELECT international_prefix||' '||CASE WHEN c='GB' THEN
+        '2'||substring(digits(202612160301,id,'phone',subscriber_digits::INTEGER),2)
+        ELSE digits(202612160301,id,'phone',subscriber_digits::INTEGER) END
     FROM read_csv('tools/text_fixtures/vocab/phone_areas.csv') WHERE country=c AND city=town
 );
 CREATE OR REPLACE MACRO to_nfd(s) AS (
