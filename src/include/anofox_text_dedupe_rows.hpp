@@ -1,0 +1,201 @@
+#pragma once
+#include "anofox_text_record_formula.hpp"
+#include "duckdb/common/types/column/column_data_collection.hpp"
+#include <cstring>
+#include <array>
+#include "anofox_text_dedupe_storage.hpp"
+#include "duckdb/storage/buffer_manager.hpp"
+namespace duckdb {
+namespace anofox {
+namespace dedupe {
+// Byte strings are stored as BLOB, so malformed UTF-8 keeps its row status
+// without passing through DuckDB's validating VARCHAR Value constructor.
+inline Value Bytes(const std::string &text) {
+    return Value::BLOB(reinterpret_cast<const_data_ptr_t>(text.data()),text.size());
+}
+inline LogicalType PreparedFieldType() {
+    return LogicalType::STRUCT({{"is_null",LogicalTypeId::BOOLEAN},{"fuzzy",LogicalTypeId::BOOLEAN},
+        {"strings",LogicalType::LIST(LogicalTypeId::BLOB)},
+        {"address",LogicalType::MAP(LogicalTypeId::VARCHAR,LogicalType::LIST(LogicalTypeId::VARCHAR))}});
+}
+inline Value EncodeField(const text_match::PreparedRecordField &field) {
+    vector<Value> strings;
+    for (const auto *value : {&field.original,&field.text,&field.normalized,&field.categorical_value,
+                             &field.embedding_text,&field.kind,&field.input_status,&field.status,&field.equality_digest}) strings.push_back(Bytes(*value));
+    vector<Value> keys,values;
+    for (const auto &attribute : field.address) {
+        keys.emplace_back(attribute.first);
+        vector<Value> members;
+        for (const auto &member : attribute.second) members.emplace_back(member);
+        values.push_back(Value::LIST(LogicalTypeId::VARCHAR,members));
+    }
+    return Value::STRUCT({{"is_null",Value::BOOLEAN(field.is_null)},{"fuzzy",Value::BOOLEAN(field.fuzzy)},
+        {"strings",Value::LIST(LogicalTypeId::BLOB,strings)},
+        {"address",Value::MAP(LogicalTypeId::VARCHAR,LogicalType::LIST(LogicalTypeId::VARCHAR),keys,values)}});
+}
+inline text_match::PreparedRecordField DecodeField(const Value &value) {
+    text_match::PreparedRecordField field;
+    const auto &parts = StructValue::GetChildren(value);
+    field.is_null = parts[0].GetValue<bool>(); field.fuzzy = parts[1].GetValue<bool>();
+    const auto &strings = ListValue::GetChildren(parts[2]);
+    size_t i = 0;
+    for (auto *target : {&field.original,&field.text,&field.normalized,&field.categorical_value,
+                         &field.embedding_text,&field.kind,&field.input_status,&field.status,&field.equality_digest}) *target = StringValue::Get(strings.at(i++));
+    for (const auto &entry : MapValue::GetChildren(parts[3])) {
+        const auto &pair = StructValue::GetChildren(entry);
+        auto &members = field.address[pair[0].GetValue<string>()];
+        for (const auto &member : ListValue::GetChildren(pair[1])) members.insert(member.GetValue<string>());
+    }
+    return field;
+}
+struct StoredRecord {
+    Value id;
+    uint64_t block;
+    vector<text_match::PreparedRecordField> fields;
+    vector<text_match::RecordEmbedding> embeddings;
+    std::vector<float> retrieval;
+};
+class PreparedRows {
+    ClientContext &context;
+    struct Part {
+        idx_t first, bytes = 0, maximum_row_bytes = 0;
+        unique_ptr<ColumnDataCollection> rows;
+    };
+    BufferManager &manager;
+    struct RetrievalIndex { uint64_t block,vector; uint32_t dimension; };
+    ManagedAppendArray<RetrievalIndex> retrieval_index;
+    ManagedAppendArray<std::array<float,768>> retrieval_vectors;
+    vector<LogicalType> types;
+    vector<Part> parts;
+    idx_t count = 0, metadata_bytes = 0, decoded_parts = 0;
+    DataChunk append, fetched, fetched_ids;
+    idx_t fetched_id_index=NumericLimits<idx_t>::Maximum();
+    idx_t fetched_index = NumericLimits<idx_t>::Maximum();
+public:
+    PreparedRows(ClientContext &context, const LogicalType &id_type)
+        : context(context), manager(BufferManager::GetBufferManager(context)),
+          retrieval_index(manager),retrieval_vectors(manager),types {id_type,LogicalTypeId::UBIGINT,LogicalType::LIST(PreparedFieldType()),
+          LogicalType::LIST(LogicalTypeId::BLOB),LogicalType::LIST(LogicalTypeId::BOOLEAN)} {
+        append.Initialize(context,types); fetched.Initialize(context,types);
+    }
+    ~PreparedRows() { manager.FreeReservedMemory(metadata_bytes); }
+    idx_t Count() const { return count; }
+    idx_t DecodedParts() const { return decoded_parts; }
+    static idx_t RowBytes(const StoredRecord &record) {
+        idx_t bytes = 4096 + record.retrieval.size()*sizeof(float);
+        if (!record.id.IsNull() && record.id.type().id()==LogicalTypeId::VARCHAR) bytes+=StringValue::Get(record.id).size();
+        for (const auto &field : record.fields) {
+            bytes += 1024;
+            for (const auto *value : {&field.original,&field.text,&field.normalized,&field.categorical_value,
+                 &field.embedding_text,&field.kind,&field.input_status,&field.status,&field.equality_digest}) bytes += value->size();
+            for (const auto &attribute : field.address) {
+                bytes += attribute.first.size()+128;
+                for (const auto &member : attribute.second) bytes += member.size()+64;
+            }
+        }
+        for (const auto &embedding : record.embeddings) bytes += embedding.vector.size()*sizeof(float)+64;
+        return bytes;
+    }
+    static Value EncodeVector(const std::vector<float> &value) {
+        return Value::BLOB(reinterpret_cast<const_data_ptr_t>(value.data()),value.size()*sizeof(float));
+    }
+    static std::vector<float> DecodeVector(const Value &value) {
+        const auto &bytes = StringValue::Get(value);
+        if (bytes.size()%sizeof(float)) throw InternalException("text_dedupe_clusters: corrupt vector store");
+        std::vector<float> result(bytes.size()/sizeof(float));
+        if (!bytes.empty()) std::memcpy(result.data(),bytes.data(),bytes.size());
+        return result;
+    }
+    void Append(const StoredRecord &record) {
+        if (record.fields.size()!=record.embeddings.size()) throw InternalException("text_dedupe_clusters: inconsistent prepared row");
+        fetched_id_index=NumericLimits<idx_t>::Maximum();
+        fetched.Reset(); fetched_index = NumericLimits<idx_t>::Maximum();
+        const auto bytes = RowBytes(record);
+        if (bytes > 256ULL*1024*1024)
+            throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
+        // Each collection contains at most one bounded DuckDB chunk. A wide
+        // row occupies its own part, rather than pinning 2048 wide rows at once.
+        if (parts.empty() || parts.back().bytes+bytes > 1024*1024 || parts.back().rows->Count()==STANDARD_VECTOR_SIZE) {
+            constexpr idx_t allowance = 65536; // index, collection and allocator metadata
+            manager.ReserveMemory(allowance);
+            metadata_bytes += allowance;
+            Part part;
+            part.first = count;
+            part.rows = make_uniq<ColumnDataCollection>(context,types);
+            parts.push_back(std::move(part));
+        }
+        append.Reset(); append.SetCardinality(1);
+        append.SetValue(0,0,record.id); append.SetValue(1,0,Value::UBIGINT(record.block));
+        vector<Value> fields,vectors,truncated;
+        for (const auto &field : record.fields) fields.push_back(EncodeField(field));
+        for (const auto &embedding : record.embeddings) {
+            vectors.push_back(EncodeVector(embedding.vector)); truncated.push_back(Value::BOOLEAN(embedding.truncated));
+        }
+        append.SetValue(2,0,Value::LIST(PreparedFieldType(),fields));
+        append.SetValue(3,0,Value::LIST(LogicalTypeId::BLOB,vectors));
+        append.SetValue(4,0,Value::LIST(LogicalTypeId::BOOLEAN,truncated));
+        RetrievalIndex index {record.block,retrieval_vectors.Size(),static_cast<uint32_t>(record.retrieval.size())};
+        if (record.retrieval.size()>768) throw InternalException("text_dedupe_clusters: invalid retrieval dimension");
+        if (!record.retrieval.empty()) {
+            std::array<float,768> vector {};
+            std::copy(record.retrieval.begin(),record.retrieval.end(),vector.begin());
+            retrieval_vectors.Append(vector);
+        }
+        retrieval_index.Append(index);
+        parts.back().rows->Append(append);
+        parts.back().bytes += bytes; parts.back().maximum_row_bytes=std::max(parts.back().maximum_row_bytes,bytes); ++count;
+        fetched_index = NumericLimits<idx_t>::Maximum();
+    }
+    idx_t StagingBytes(idx_t ordinal) const {
+        if (ordinal>=Count()) throw OutOfRangeException("text_dedupe_clusters: prepared ordinal out of range");
+        auto found=std::upper_bound(parts.begin(),parts.end(),ordinal,
+            [](idx_t value,const Part &part) { return value<part.first; });
+        return (found-1)->maximum_row_bytes;
+    }
+    idx_t Fetch(idx_t ordinal) {
+        if (ordinal>=Count()) throw OutOfRangeException("text_dedupe_clusters: prepared ordinal out of range");
+        auto found = std::upper_bound(parts.begin(),parts.end(),ordinal,
+            [](idx_t value,const Part &part) { return value < part.first; });
+        const auto chunk = idx_t(std::distance(parts.begin(),found)-1);
+        const auto row = ordinal-parts[chunk].first;
+        if (chunk!=fetched_index) { fetched.Reset(); parts[chunk].rows->FetchChunk(0,fetched); ++decoded_parts; fetched_index=chunk; }
+        return row;
+    }
+    uint64_t GetBlock(idx_t ordinal) { return retrieval_index.Get(ordinal).block; }
+    std::vector<float> GetRetrieval(idx_t ordinal) {
+        const auto index=retrieval_index.Get(ordinal);
+        if (!index.dimension) return {};
+        const auto vector=retrieval_vectors.Get(index.vector);
+        return {vector.begin(),vector.begin()+index.dimension};
+    }
+    Value GetId(idx_t ordinal) {
+        if (ordinal>=Count()) throw OutOfRangeException("text_dedupe_clusters: prepared ordinal out of range");
+        auto found=std::upper_bound(parts.begin(),parts.end(),ordinal,
+            [](idx_t value,const Part &part) { return value<part.first; });
+        const auto index=idx_t(std::distance(parts.begin(),found)-1);
+        if (index!=fetched_id_index) {
+            ColumnDataScanState scan;
+            parts[index].rows->InitializeScan(scan,vector<column_t>{0},ColumnDataScanProperties::DISALLOW_ZERO_COPY);
+            fetched_ids.Destroy();
+            parts[index].rows->InitializeScanChunk(scan,fetched_ids);
+            parts[index].rows->Scan(scan,fetched_ids);
+            fetched_id_index=index;
+        }
+        return fetched_ids.GetValue(0,ordinal-parts[index].first);
+    }
+    StoredRecord Get(idx_t ordinal) {
+        const auto row=Fetch(ordinal);
+        StoredRecord result;
+        result.id=fetched.GetValue(0,row); result.block=fetched.GetValue(1,row).GetValue<uint64_t>();
+        const auto fields=fetched.GetValue(2,row), vectors=fetched.GetValue(3,row), truncated=fetched.GetValue(4,row);
+        for (const auto &field : ListValue::GetChildren(fields)) result.fields.push_back(DecodeField(field));
+        const auto &flags=ListValue::GetChildren(truncated);
+        idx_t i=0;
+        for (const auto &vector : ListValue::GetChildren(vectors)) result.embeddings.push_back({DecodeVector(vector),flags.at(i++).GetValue<bool>()});
+        result.retrieval=GetRetrieval(ordinal);
+        return result;
+    }
+};
+} // namespace dedupe
+} // namespace anofox
+} // namespace duckdb

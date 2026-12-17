@@ -1,3 +1,4 @@
+#include "anofox_text_dedupe_execution.hpp"
 #include "anofox_text_match.hpp"
 #include "anofox_text_runtime.hpp"
 #include "anofox_text_embed.hpp"
@@ -159,6 +160,7 @@ void LoadInternal(ExtensionLoader &loader) {
     anofox::text_embed::RegisterEmbedFunctions(loader);
     anofox::text_match::RegisterMatchFunctions(loader);
     anofox::text_match::RegisterRecordFunctions(loader);
+    anofox::dedupe::RegisterDedupeFunctions(loader);
     anofox::RegisterTextCatalogueFunctions(loader);
 	anofox::RegisterPIIOptions(loader);
 	anofox::RegisterPIIFunctions(loader);
