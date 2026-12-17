@@ -62,13 +62,16 @@ private:
 	std::string ResolveDataDirectory(ClientContext &context) const;
 	//! Computes the current status. Caller must hold init_lock.
 	PostalStatus GetStatusInternal(ClientContext &context) const;
-	//! Tears down exactly the libpostal stages that completed setup.
+	//! Tears down exactly the libpostal stages that completed setup. Caller holds postal_lock.
 	void TeardownInitializedStages();
 
 	std::atomic<bool> initialized {false};
 	//! Guards data_directory and all libpostal setup/download state.
 	//! Mutable so const accessors can lock it.
 	mutable std::mutex init_lock;
+	//! Serializes all shared libpostal state, including response destruction.
+	//! Lock order: init_lock then postal_lock; callbacks must not reenter the manager.
+	std::mutex postal_lock;
 	std::string data_directory;
 	std::atomic<bool> auto_download {true};
 	//! The legacy-directory and missing-home notices are logged once per process.

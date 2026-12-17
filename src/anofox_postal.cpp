@@ -151,6 +151,7 @@ PostalManager::PostalManager() : data_directory(DEFAULT_POSTAL_DIR) {
 }
 
 PostalManager::~PostalManager() {
+	std::lock_guard<std::mutex> lock(postal_lock);
 	TeardownInitializedStages();
 }
 
@@ -207,6 +208,7 @@ std::string PostalManager::GetDataDirectory() const {
 
 void PostalManager::ParseAddress(const std::string &input,
                                  const std::function<void(char **labels, char **values, size_t count)> &visit) {
+	std::lock_guard<std::mutex> lock(postal_lock);
 	libpostal_address_parser_options_t options = libpostal_get_address_parser_default_options();
 	// RAII (issue #60): the response is destroyed even if building the result
 	// strings throws.
@@ -230,6 +232,7 @@ void PostalManager::ParseAddress(const std::string &input,
 
 void PostalManager::ExpandAddress(const std::string &input,
                                   const std::function<void(char **expansions, size_t count)> &visit) {
+	std::lock_guard<std::mutex> lock(postal_lock);
 	libpostal_normalize_options_t options = libpostal_get_default_options();
 	// RAII (issue #60): the expansion array destroy call needs the element
 	// count, so a small dedicated guard owns both.
@@ -430,6 +433,8 @@ void PostalManager::Initialize(ClientContext &context) {
 		}
 	}
 
+	// Initialization holds init_lock first; parsing never acquires init_lock.
+	std::lock_guard<std::mutex> lock(postal_lock);
 	auto data_dir = status.data_dir;
 	auto data_dir_c = const_cast<char *>(data_dir.c_str());
 	try {

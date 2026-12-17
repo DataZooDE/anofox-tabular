@@ -244,3 +244,5 @@ has a worked example with German addresses in two spellings.
 - [Configuration: postal settings](../reference/configuration.md#postal)
 - [Troubleshooting: libpostal data missing](../reference/troubleshooting.md#libpostal-data-missing)
 - [Conventions](00-conventions.md)
+
+Postal parsing and expansion are thread-safe: calls into libpostal are serialized internally across DuckDB worker threads. Increasing `threads` does not parallelize libpostal processing.

@@ -1,0 +1,60 @@
+# name: test/sql/anofox_postal_parallel.test
+# description: Concurrent parser/expander calls match serial results (installed data only).
+# group: [anofox_tabular]
+
+require-env POSTAL_AVAILABLE
+
+require-env POSTAL_DATA_PATH
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level='warn';
+
+statement ok
+SET anofox_tab_postal_data_path='{POSTAL_DATA_PATH}';
+
+statement ok
+SET anofox_tab_postal_auto_download=false;
+
+statement ok
+CREATE TABLE addresses AS SELECT i, CASE WHEN i%2=0 THEN '10 Downing Street, London SW1A 2AA, United Kingdom' ELSE 'Unter den Linden 77, 10117 Berlin' END address FROM range(4096) t(i);
+
+statement ok
+CREATE VIEW results AS SELECT i, postal_parse_address(address) p, postal_expand_address(address) e FROM addresses UNION ALL SELECT i+4096, postal_parse_address(address), postal_expand_address(address) FROM addresses;
+
+statement ok
+SET threads=1;
+
+statement ok
+CREATE TABLE serial AS SELECT * FROM results;
+
+statement ok
+SET threads=8;
+
+statement ok
+CREATE TABLE parallel AS SELECT * FROM results;
+
+query III
+SELECT count(*), count(p), count(e) FROM parallel;
+----
+8192	8192	8192
+
+query I
+SELECT count(*) FROM (SELECT * FROM parallel EXCEPT ALL SELECT * FROM serial);
+----
+0
+
+query I
+SELECT count(*) FROM (SELECT * FROM serial EXCEPT ALL SELECT * FROM parallel);
+----
+0
+
+query TTTI rowsort
+SELECT p.house_number, p.road, p.city, count(*) FROM results GROUP BY ALL;
+----
+10	downing street	london	4096
+77	unter den linden	berlin	4096

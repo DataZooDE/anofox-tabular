@@ -320,3 +320,7 @@ The authoritative runtime throughput comparison is
 `bench/ner/results/text_runtime_lane_r_quiet_ab.json`: interleaved baseline/candidate
 runs at 4 and 16 threads on an idle host. Its verdict records every failed gate;
 contention-affected historical results are superseded, not waivers.
+
+`anofox_postal_parallel.test` checks concurrent parsing and expansion against a
+single-thread baseline. Run it in its own process with `POSTAL_AVAILABLE=1` and
+`POSTAL_DATA_PATH` pointing to an installed libpostal bundle; it never downloads data.
