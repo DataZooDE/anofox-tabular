@@ -18,6 +18,7 @@ import numpy as np
 from selection import auc
 from company_reference_batch import company_batch
 from host_classics import classical_batch
+from material_v3_reference import material_batch
 from rules16 import attributes, attribute_conflicts, address_evidence, address_conflicts
 from analyze_practice import cv_summary
 
@@ -77,6 +78,9 @@ def main():
     for r,classic in zip(classic_rows,classical_batch((r['a'],r['b']) for r in classic_rows)):
         r['features']=dict(r['features'],**classic)
         r['reference_score']=0. if r['revised_conflicts'] else sum(r['features'][k]*w for k,w in WEIGHTS[r['kind']].items())
+    materials=[r for r in rows if r['kind']=='material_text']
+    for r,new in zip(materials,material_batch((r['a'],r['b']) for r in materials)):
+        r['reference_score']=new['score'];r['features']=new['features']
     company_rows=[r for r in rows if r['kind']=='company_name']
     for r in rows:r['pre_w_score']=r['reference_score']
     for r,new in zip(company_rows,company_batch((r['a'],r['b'],r['features']['C']) for r in company_rows)):

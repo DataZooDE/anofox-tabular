@@ -1,0 +1,209 @@
+{
+  "complete": true,
+  "hosts": {
+    "2.0.1": {
+      "tests": {
+        "full": "100 skipped tests, 38515 assertions in 497 test cases",
+        "models": "1 skipped test, 455 assertions in 30 test cases",
+        "postal": "6 assertions in 1 test case"
+      },
+      "material_parity": {
+        "v3": {
+          "pairs": 4608,
+          "max_delta": 2.772409357643113e-07,
+          "above_1e_3": 0
+        },
+        "spent6": {
+          "pairs": 2120,
+          "max_delta": 2.183108744890916e-07,
+          "above_1e_3": 0
+        },
+        "spent7": {
+          "pairs": 2434,
+          "max_delta": 2.2143203337599004e-07,
+          "above_1e_3": 0
+        }
+      },
+      "material_pairs_per_second": 36.96963840517691,
+      "records": {
+        "v3": {
+          "pairs": 1600,
+          "records_changed": 215,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 2.8614211639022e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 2.8614211639022e-07,
+            "above_1e_3": 0
+          }
+        },
+        "spent6": {
+          "pairs": 1600,
+          "records_changed": 233,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 2.613143287311104e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 2.613143287311104e-07,
+            "above_1e_3": 0
+          }
+        },
+        "spent7": {
+          "pairs": 1600,
+          "records_changed": 0,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 1.5213527748692002e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 1.5213527748692002e-07,
+            "above_1e_3": 0
+          }
+        }
+      },
+      "unchanged_scalars": {
+        "address": {
+          "pairs": 3200,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        },
+        "company_name": {
+          "pairs": 2895,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        },
+        "person_name": {
+          "pairs": 3200,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        }
+      }
+    },
+    "1.5.6": {
+      "tests": {
+        "full": "110 skipped tests, 34420 assertions in 457 test cases",
+        "models": "1 skipped test, 455 assertions in 30 test cases",
+        "postal": "6 assertions in 1 test case"
+      },
+      "material_parity": {
+        "v3": {
+          "pairs": 4608,
+          "max_delta": 2.772409358753336e-07,
+          "above_1e_3": 0
+        },
+        "spent6": {
+          "pairs": 2120,
+          "max_delta": 2.183108744890916e-07,
+          "above_1e_3": 0
+        },
+        "spent7": {
+          "pairs": 2434,
+          "max_delta": 2.2143203359803465e-07,
+          "above_1e_3": 0
+        }
+      },
+      "material_pairs_per_second": 18.646952071230135,
+      "records": {
+        "v3": {
+          "pairs": 1600,
+          "records_changed": 215,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 2.8614211639022e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 2.8614211639022e-07,
+            "above_1e_3": 0
+          }
+        },
+        "spent6": {
+          "pairs": 1600,
+          "records_changed": 233,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 2.613143287311104e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 2.613143287311104e-07,
+            "above_1e_3": 0
+          }
+        },
+        "spent7": {
+          "pairs": 1600,
+          "records_changed": 14,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 1.5213527748692002e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 1.5213527748692002e-07,
+            "above_1e_3": 0
+          }
+        }
+      },
+      "unchanged_scalars": {
+        "address": {
+          "pairs": 3200,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        },
+        "company_name": {
+          "pairs": 2895,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        },
+        "person_name": {
+          "pairs": 3200,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        }
+      }
+    }
+  },
+  "records_v2": {
+    "v3": {
+      "pairs": 1600,
+      "records_changed": 215,
+      "without_company_reference_changes": 0,
+      "full": {
+        "max_delta": 2.8614211639022e-07,
+        "above_1e_3": 0
+      },
+      "without_company": {
+        "max_delta": 2.8614211639022e-07,
+        "above_1e_3": 0
+      }
+    },
+    "spent6": {
+      "pairs": 1600,
+      "records_changed": 233,
+      "without_company_reference_changes": 0,
+      "full": {
+        "max_delta": 2.613143287311104e-07,
+        "above_1e_3": 0
+      },
+      "without_company": {
+        "max_delta": 2.613143287311104e-07,
+        "above_1e_3": 0
+      }
+    }
+  },
+  "remaining": [],
+  "resource_sha256": "eebe3e6b9d9f86eafda95f6308c05d079023c5c75d9376d21e20f6c1ccd036b5",
+  "strict_and_free_text": "Full/model suites pass on both lines; production diff changes only the material_text branch and its components. These kinds have no saved whole-population pre-Y benchmark scores.",
+  "records_scope": "Explicit customer-field kinds, country-normalized phones, full and without-company projections run separately in sequential 512-row batches, threads=8; the prior large query terminated abnormally. No material fields in these customer records; scalar/material-record wiring is also covered by model suites."
+}

@@ -4,6 +4,7 @@ from pathlib import Path
 from combined_dev_v2 import score, csvrows
 from company_reference_batch import company_batch
 from host_classics import classical_batch
+from material_v3_reference import material_batch
 ROOT=Path(__file__).resolve().parents[3];HERE=Path(__file__).resolve().parent
 KINDS={'person':'person_name','company':'company_name','vendor':'company_name','address':'address','material':'material_text'}
 def main():
@@ -20,6 +21,9 @@ def main():
  for r,classic in zip(classics,classical_batch((r['a'],r['b']) for r in classics)):
   r['reference_components']=dict(r['reference_components'],**classic)
   r['reference']=score(r['kind'],r['a'],r['b'],r['reference_components'])[0]
+ materials=[r for r in rows if r['kind']=='material_text']
+ for r,new in zip(materials,material_batch((r['a'],r['b']) for r in materials)):
+  r['reference']=new['score'];r['reference_components']=new['features']
  for r in rows:r['pre_w_score']=r['reference']
  companies=[r for r in rows if r['kind']=='company_name']
  for r,new in zip(companies,company_batch((r['a'],r['b'],r['reference_components']['C']) for r in companies)):

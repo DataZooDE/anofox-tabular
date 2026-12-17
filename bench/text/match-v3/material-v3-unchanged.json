@@ -1,0 +1,20 @@
+{
+  "address": {
+    "pairs": 3200,
+    "exact_changes": 0,
+    "above_1e_6": 0,
+    "max_delta": 0.0
+  },
+  "company_name": {
+    "pairs": 2895,
+    "exact_changes": 0,
+    "above_1e_6": 0,
+    "max_delta": 0.0
+  },
+  "person_name": {
+    "pairs": 3200,
+    "exact_changes": 0,
+    "above_1e_6": 0,
+    "max_delta": 0.0
+  }
+}

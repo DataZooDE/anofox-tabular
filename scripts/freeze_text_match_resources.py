@@ -22,6 +22,8 @@ RESOURCES = {
     "src/include/anofox_tokenizer_word_ranges.inc": "embedded tokenizer Unicode word-character ranges",
     "src/anofox_text_match.cpp": "scalar normalization, lexical punctuation, exact decimals, dates, UUIDs, host adapters",
     "src/include/anofox_text_match_legal.hpp": "reviewed legal-form expansions and terminal tokens",
+    "src/include/anofox_text_match_material_v3.hpp": "selected material normalization, aliases and model-code grammar",
+    "bench/text/match-v3/material_v3_candidates.py": "independent material v3 reference transformations",
     "src/include/anofox_text_match_material.hpp": "explicit material attribute grammar and Viton/FKM synonym",
     "src/include/anofox_text_match_address.hpp": "conservative GB/DE explicit address grammar",
     "src/include/anofox_text_match_roles.hpp": "closed role markers and abbreviation/typo alignment",
