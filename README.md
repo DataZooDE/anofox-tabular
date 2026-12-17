@@ -480,3 +480,13 @@ per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
 receive core ME 1 without a token penalty. Legal conflicts are evidence, not
 vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
 unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.
+
+
+Material-v3 limitations:
+
+- At least one shared code suppresses the penalty; masked codes and shared grades can hide conflicts.
+- Uppercase words, code spelling variants and attached units can create false conflicts.
+- Seal aliases are finite (11/26 audited spellings); spelled-out names do not generally activate the strict seal veto.
+
+See the [material limitations](docs/api/12-text.md#material-v3-limitations)
+before using scores as automatic decisions.

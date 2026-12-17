@@ -568,7 +568,15 @@ Material v3 uses the same .60 cosine / .10 whole-string host Jaro–Winkler /
 .30 symmetric token Monge–Elkan weights. Seal aliases and single metric-length
 notation are normalized for both Granite and the classical measures; classical
 casefolding is retained. A fixed .10 penalty applies when both descriptions
-contain nonempty, disjoint model-code sets. Equal codes and a code stated on only
-one side do not penalize. Components expose `code_conflict` and `code_penalty`;
+contain nonempty, disjoint model-code sets. At least one shared code, or a code stated on only
+one side, prevents a code penalty. Components expose `code_conflict` and `code_penalty`;
 `material_code_conflict` is evidence, not a strict veto. Existing attribute vetoes
 still inspect the original text. Other kinds and record weights are unchanged.
+
+
+### Material v3 limitations
+
+- At least one shared code suppresses the penalty. Shared grades or slash-code prefixes can hide another conflict.
+- Some real codes are masked as dimensions/grades (C100/H200). Alphabetic codes need lowercase ASCII somewhere in the description; lowercase units can enable uppercase product words as codes.
+- Hyphen/spacing variants, attached units, seal-plus-hardness and uncovered trade names can create false conflicts.
+- Seal aliases are finite (11/26 audited spellings). Spelled-out names do not generally activate the strict seal veto, which still reads the original text.

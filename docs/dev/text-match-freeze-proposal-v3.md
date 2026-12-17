@@ -1,4 +1,4 @@
-# Material rule v3 — owner decision 2026-12-17
+# Material rule v3 — freeze proposal (pending owner decision)
 
 The selection follows preregistration 3edc7c7 and amendment 1 (7dbb28a).
 All 128 candidates were evaluated without adding grid points. The combined
@@ -45,10 +45,9 @@ cosine from a different input string.
 
 ## Heldout8 specification proposal
 
-Keep exactly the heldout7 gate definitions, floors and report-only cohorts;
-this proposal does not lower any floor or convert an additional cohort to
-report-only. Preserve the AUC .95 gates and the existing strict-zero and
-availability gates. Retain the report-only treatment of GLEIF aliases/renames/
+Preserve the heldout7 AUC .95 floors and availability gates. By owner decision,
+spelled-out-vs-abbreviation seal negatives are report-only and excluded from
+the heldout8 strict-zero slice. All other strict-zero requirements remain unchanged. Retain the report-only treatment of GLEIF aliases/renames/
 no-link cases, same-name name-only persons, ambiguous address-unit cases and
 surface cohorts already marked report-only by heldout7.
 
@@ -67,7 +66,7 @@ pairs. Retain the ordinary EN/DE material and all other-kind/record populations.
 ## Validation status
 
 Research selection, production integration and both-line validation are complete.
-The material v3 rule is ready for the owner’s freeze and blind heldout8 exam.
+Freeze pending owner decision.
 
 ## Descriptive ablation and alias coverage
 
@@ -103,3 +102,52 @@ header-less record coverage or parallel-parser safety.
 See material-v3-validation.json for per-host population counts and errors.
 All 28 resource fingerprints verify. Docs: 353 PASS / 0 FAIL / 0 STALE; plugin:
 seven skills / zero problems. No gates or report-only cohorts were relaxed.
+
+
+## Phase Z review caveats and heldout8 controls
+
+The nested AUC is an in-distribution estimate: spent7 failures informed the grid
+before selection. It is not a blind generalization estimate. No folds, candidates or selected parameters have been changed.
+
+The 9162-pair dev parity result did not cover the Unicode/underscore extraction
+failures identified in review. Targeted model-free parity now covers the 32 review inputs; a low
+dev error alone does not establish extractor equivalence. Alias coverage remains
+11/26 audited spellings. Spelled-out seals are not recognized by the strict veto
+in general; the owner decided to keep spelled-out names outside the strict veto. None of
+the strict-seal rows in v3 (384), spent6 (240), spent7 (240) use spelled-out names;
+alias preprocessing would change zero veto results on those slices.
+
+Additional heldout8 controls must include QX-12/QX12, underscore variants,
+M12x50/M12 x 50, M20×1,5, umlauts in uppercase words, attached kW/V/bar/Hz,
+Viton75/FKM75, uncovered NITRIL/PERBUNAN, shared X5CrNi18-10 or S235JR,
+masked C100/H200, AB12/34 versus AB12/56, and uppercase descriptions with
+lowercase mm. These are known false-conflict or conflict-suppression shapes,
+not new rules. Any shared code suppresses the penalty even when other codes
+conflict. See the v4 ideas note for possible future experiments; none is run.
+
+The Python reference itself has an additional Unicode exception: calling
+`codes('O-Ring NİTRILE BUTADIENE RUBBER', True)` raises `KeyError` because
+case-insensitive matching admits dotted-I while the alias lookup uses `lower()`.
+Phase Z reports this reference bug without changing the frozen Python grammar or
+expanding the alias map. Extractor equivalence is not claimed for inputs on which
+the reference is undefined. The existing strict attribute parser also retains its
+own boundary semantics; this phase changes only material-v3 normalization/codes.
+
+Outer-test diagnostics are in `material-z-review-diagnostics.json` and the
+per-fold fields of `material-v3-selection.json`. Cross-language support ranges
+from 0 to 112 positive pairs, with no negatives; AUC is therefore undefined in
+every partition. Repeat 3/fold 0 has no cross-language support. Nonempty
+outer-test mean scores range from .8810267773 to .9999999762. Each strict slice
+reports its own support and zero rate; absent slices have a null rate, not a
+claimed 100%. The full-pool .9279213288 mean is descriptive only.
+
+Expanded component validation also exposed 48 spent7 diameter controls where the
+legacy C++ millimetre attribute used an ASCII boundary after `Ø`. Matching the
+reference's Unicode boundary removes that extra attribute from `numeric_jaccard`.
+This does not change the selected material formula or the reference grammar.
+
+Phase Z final validation is recorded in `bench/text/match-v3/material-z-review.md`. Both lines pass all material components/evidence and unchanged-kind checks, full suites and text-match model suites. Freeze pending owner decision.
+
+### Heldout8 strict-seal scope — owner decision
+
+Spelled-out seal names remain outside the strict veto. Spelled-out-vs-abbreviation seal negatives do not count in the strict-zero slice; they are report-only. The implementation and selected rule are unchanged.
