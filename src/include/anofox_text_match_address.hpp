@@ -14,7 +14,7 @@ inline Attributes ExplicitAddress(const std::string &text) {
 			out[key].insert(value);
 	};
 	collect("country", R"((?:,|\s)\s*(gb|de)\s*$)");
-	collect("unit", R"(\b(?:flat|apt|apartment|unit|wohnung|whg|suite)\.?\s*([0-9]+[a-z]?)\b)");
+	collect("unit", R"(\b(?:flat|apt|apartment|unit|wohnung|whg|suite|app|og|eg)\.?\s*([0-9]+[a-z]?)\b)");
 	auto street = text.substr(0, text.find(','));
 	static const duckdb_re2::RE2 road(
 	    R"((?:street|st\.?|road|rd\.?|lane|ln\.?|avenue|ave\.?|way|drive|dr\.?|close|platz|straße|strasse|str\.?|weg|ring|allee|gasse)\b)");
@@ -24,6 +24,24 @@ inline Attributes ExplicitAddress(const std::string &text) {
 		    duckdb_re2::RE2::PartialMatch(street, duckdb_re2::RE2(R"(\b([0-9]+[a-z]?)\s*$)"), &house))
 			out["house_number"].insert(house);
 	}
+
+    if (out.count("house_number")) {
+        auto canonicalStreet = street;
+        duckdb_re2::RE2::GlobalReplace(&canonicalStreet, duckdb_re2::RE2(R"(^\s*[0-9]+[a-z]?\s+|\s+[0-9]+[a-z]?\s*$)"), "");
+        duckdb_re2::RE2::GlobalReplace(&canonicalStreet, duckdb_re2::RE2(R"(\bst\.?\b)"), "street");
+        duckdb_re2::RE2::GlobalReplace(&canonicalStreet, duckdb_re2::RE2(R"(\.)"), "");
+        duckdb_re2::RE2::GlobalReplace(&canonicalStreet, duckdb_re2::RE2(R"(\s+)"), " ");
+        duckdb_re2::RE2::GlobalReplace(&canonicalStreet, duckdb_re2::RE2(R"(^\s+|\s+$)"), "");
+        out["_street"] = {canonicalStreet};
+        if (!out.count("unit"))
+            collect("unit", R"(^[^,]+,\s*([0-9]{1,4}[a-z]?)\s*,)");
+    }
+    std::string floor;
+    if (duckdb_re2::RE2::PartialMatch(text, duckdb_re2::RE2(R"(\b([0-9]+)\.?\s*og\b)"), &floor) ||
+        duckdb_re2::RE2::PartialMatch(text, duckdb_re2::RE2(R"(\bog\.?\s*([0-9]+)\b)"), &floor))
+        out["unit"] = {"floor:" + floor};
+    else if (!out.count("unit") && duckdb_re2::RE2::PartialMatch(text, duckdb_re2::RE2(R"(\beg\b)")))
+        out["unit"] = {"floor:0"};
 	if (out["country"].count("gb"))
 		collect("postcode", R"(\b([a-z]{1,2}[0-9][a-z0-9]?\s*[0-9][a-z]{2})\b)");
 	if (out["country"].count("de"))
@@ -38,6 +56,16 @@ inline Attributes ExplicitAddress(const std::string &text) {
     }
 	out.erase("country");
 	return out;
+}
+
+inline bool CorroboratedUnit(const Attributes &a, const Attributes &b) {
+    for (auto key : {"_street", "house_number", "postcode"}) {
+        auto x = a.find(key), y = b.find(key);
+        if (x == a.end() || y == b.end() || x->second.size() != 1 ||
+            y->second.size() != 1 || x->second != y->second)
+            return false;
+    }
+    return true;
 }
 } // namespace text_match
 } // namespace anofox

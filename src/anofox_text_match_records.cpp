@@ -325,7 +325,8 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 	for (auto status : {"invalid", "ambiguous", "unavailable", "too_long"})
 		sql += "count(*) FILTER(WHERE NOT f.categorical AND f.filled AND NOT list_contains(f.r.evidence,'unresolved_column_type') AND NOT (coalesce(f.r.kind,'')='phone' AND f.r.status='invalid') AND f.r.status=" + Literal(status) +
 		       ")::BIGINT n_" + status + ",";
-	sql += "bool_or(f.categorical AND f.r.status='invalid') kind_invalid, "
+	sql += "count(*) FILTER(WHERE NOT f.categorical AND f.r.status='invalid')::BIGINT reported_invalid, "
+           "bool_or(f.categorical AND f.r.status='invalid') kind_invalid, "
            "bool_or(f.categorical AND f.r.status='too_long') kind_too_long, "
            "bool_or(f.categorical AND f.filled AND NOT f.kind_equal) kc, sum(f.r.score*f.weight) FILTER(WHERE NOT "
 	       "f.categorical AND f.filled) numerator, sum(f.weight) FILTER(WHERE NOT f.categorical AND f.filled AND "
@@ -341,12 +342,12 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 		"list_concat(coalesce(f.r.evidence,[]::VARCHAR[]),CASE WHEN f.lost_zeros THEN "
 		"['numeric_storage_lost_leading_zeros'] ELSE []::VARCHAR[] END) END,truncated_a := "
 		"coalesce(f.r.truncated_a,false),truncated_b := coalesce(f.r.truncated_b,false)) ORDER BY f.ord) record_fields "
-		"FROM __anofox_fields GROUP BY record_pair_id), __anofox_status AS (SELECT *, CASE WHEN filled<2 THEN "
+		"FROM __anofox_fields GROUP BY record_pair_id), __anofox_status AS (SELECT *, CASE WHEN usable<2 THEN "
 		"'insufficient' WHEN kind_invalid THEN 'invalid' WHEN kind_too_long THEN 'too_long' WHEN kc THEN 'ok' WHEN n_invalid>0 THEN 'invalid' WHEN n_ambiguous>0 THEN 'ambiguous' WHEN "
 		"n_unavailable>0 THEN 'unavailable' WHEN n_too_long>0 THEN 'too_long' ELSE 'ok' END status FROM __anofox_agg) "
 		"SELECT record_pair_id, CASE WHEN status<>'ok' THEN NULL WHEN kc THEN 0 ELSE numerator/denominator END::DOUBLE "
 		"record_score,status record_status,CASE WHEN m=0 THEN 0 ELSE usable::DOUBLE/m END record_coverage,usable "
-		"record_compared_columns,m record_total_columns,(m-filled)::BIGINT record_missing_columns,n_invalid "
+		"record_compared_columns,m record_total_columns,(m-filled)::BIGINT record_missing_columns,reported_invalid "
 		"record_invalid_columns,n_ambiguous record_ambiguous_columns,n_unavailable "
 		"record_unavailable_columns,n_too_long record_too_long_columns,conflicts record_strict_conflicts,record_fields "
 		"FROM __anofox_status";

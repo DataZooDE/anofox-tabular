@@ -575,6 +575,8 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 			for (auto &entry : addressB)
 				attributes.insert(entry.first);
 			for (auto &key : attributes) {
+                if (key == "_street" || (key == "unit" && !CorroboratedUnit(addressA, addressB)))
+                    continue;
 				++total;
 				auto left = addressA.find(key), right = addressB.find(key);
 				if (left == addressA.end() || right == addressB.end() || left->second.size() != 1 ||
