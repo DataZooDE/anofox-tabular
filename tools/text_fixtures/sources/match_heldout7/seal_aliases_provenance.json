@@ -1,0 +1,12 @@
+{
+  "artifact": "tools/text_fixtures/sources/match_heldout7/seal_aliases.csv",
+  "sha256": "33d637dbc7f441edda6368d75196094d3253b91b914a43bb959f9ecca27dd42e",
+  "authorship": "Independently authored terminology mapping; no matcher source, resource, test or result consulted.",
+  "sources": {
+    "parker": "https://www.parker.com/literature/O-Ring%20Division%20Literature/ORD%205700%20Parker_O-Ring_Handbook.pdf",
+    "trelleborg": "https://www.trelleborg.com/-/media/tss-media-repository/tss_website/pdf-and-other-literature/catalogs/static_seals_de.pdf?openpdf=1&rev=43b3c558ce9c4e54b882d8318af374a5",
+    "cog": "https://www.cog.de/produkte/rund-um-den-o-ring/der-richtige-dichtungswerkstoff",
+    "owner": "Owner authorization and terminology examples in this task"
+  },
+  "scope": "Rubber abbreviations follow public ISO 1629/ASTM D1418 reference terminology. PTFE is a fluoroplastic, not an ISO 1629 rubber. Trade names are contextual family aliases, not assertions that every branded grade is chemically interchangeable. Only use them in explicit sealing-material contexts. No engineering compatibility or suitability labels are implied."
+}

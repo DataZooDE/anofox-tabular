@@ -1,0 +1,801 @@
+pair_id,left_id,right_id,left_text,right_text,is_match,difficulty,split
+H7VPDE0001,H7VDE0000,H7VDE0001,Erlenkuppe Technik GmbH,ERLENKUPPE TECHNIK GmbH,true,duplicate,heldout7
+H7VPDE0002,H7VDE0000,H7VDE0002,Erlenkuppe Technik GmbH,Erlenkuppe Technik Bau GmbH,false,similar_root,heldout7
+H7VPDE0003,H7VDE0000,H7VDE0003,Erlenkuppe Technik GmbH,Föhrenhafen Technik GmbH,false,shared_sector,heldout7
+H7VPDE0004,H7VDE0000,H7VDE0004,Erlenkuppe Technik GmbH,Berglärche Kredit GmbH,false,easy,heldout7
+H7VPDE0011,H7VDE0010,H7VDE0011,Erlenkuppe Handel AG,Erlenkuppe Handel AG,true,duplicate,heldout7
+H7VPDE0012,H7VDE0010,H7VDE0012,Erlenkuppe Handel AG,Erlenkuppe Handel Bau AG,false,similar_root,heldout7
+H7VPDE0013,H7VDE0010,H7VDE0013,Erlenkuppe Handel AG,Föhrenhafen Handel AG,false,shared_sector,heldout7
+H7VPDE0014,H7VDE0010,H7VDE0014,Erlenkuppe Handel AG,Berglärche Kredit AG,false,easy,heldout7
+H7VPDE0021,H7VDE0020,H7VDE0021,Erlenkuppe Versorgung KG,Erlnekuppe Versorgung KG,true,duplicate,heldout7
+H7VPDE0022,H7VDE0020,H7VDE0022,Erlenkuppe Versorgung KG,Erlenkuppe Versorgung Bau KG,false,similar_root,heldout7
+H7VPDE0023,H7VDE0020,H7VDE0023,Erlenkuppe Versorgung KG,Föhrenhafen Versorgung KG,false,shared_sector,heldout7
+H7VPDE0024,H7VDE0020,H7VDE0024,Erlenkuppe Versorgung KG,Berglärche Kredit KG,false,easy,heldout7
+H7VPDE0031,H7VDE0030,H7VDE0031,Erlenkuppe Anlagen OHG,OHG Erlenkuppe Anlagen,true,duplicate,heldout7
+H7VPDE0032,H7VDE0030,H7VDE0032,Erlenkuppe Anlagen OHG,Erlenkuppe Anlagen Bau OHG,false,similar_root,heldout7
+H7VPDE0033,H7VDE0030,H7VDE0033,Erlenkuppe Anlagen OHG,Föhrenhafen Anlagen OHG,false,shared_sector,heldout7
+H7VPDE0034,H7VDE0030,H7VDE0034,Erlenkuppe Anlagen OHG,Berglärche Kredit OHG,false,easy,heldout7
+H7VPDE0041,H7VDE0040,H7VDE0041,Erlenkuppe Logistik GmbH,ERLENKUPPE LOGISTIK GmbH,true,duplicate,heldout7
+H7VPDE0042,H7VDE0040,H7VDE0042,Erlenkuppe Logistik GmbH,Erlenkuppe Logistik Bau GmbH,false,similar_root,heldout7
+H7VPDE0043,H7VDE0040,H7VDE0043,Erlenkuppe Logistik GmbH,Föhrenhafen Logistik GmbH,false,shared_sector,heldout7
+H7VPDE0044,H7VDE0040,H7VDE0044,Erlenkuppe Logistik GmbH,Berglärche Kredit GmbH,false,easy,heldout7
+H7VPDE0051,H7VDE0050,H7VDE0051,Erlenkuppe Werkstoffe AG,Erlenkuppe Werkstoffe AG,true,duplicate,heldout7
+H7VPDE0052,H7VDE0050,H7VDE0052,Erlenkuppe Werkstoffe AG,Erlenkuppe Werkstoffe Bau AG,false,similar_root,heldout7
+H7VPDE0053,H7VDE0050,H7VDE0053,Erlenkuppe Werkstoffe AG,Föhrenhafen Werkstoffe AG,false,shared_sector,heldout7
+H7VPDE0054,H7VDE0050,H7VDE0054,Erlenkuppe Werkstoffe AG,Berglärche Kredit AG,false,easy,heldout7
+H7VPDE0061,H7VDE0060,H7VDE0061,Erlenkuppe Systeme KG,Erlnekuppe Systeme KG,true,duplicate,heldout7
+H7VPDE0062,H7VDE0060,H7VDE0062,Erlenkuppe Systeme KG,Erlenkuppe Systeme Bau KG,false,similar_root,heldout7
+H7VPDE0063,H7VDE0060,H7VDE0063,Erlenkuppe Systeme KG,Föhrenhafen Systeme KG,false,shared_sector,heldout7
+H7VPDE0064,H7VDE0060,H7VDE0064,Erlenkuppe Systeme KG,Berglärche Kredit KG,false,easy,heldout7
+H7VPDE0071,H7VDE0070,H7VDE0071,Erlenkuppe Betrieb OHG,OHG Erlenkuppe Betrieb,true,duplicate,heldout7
+H7VPDE0072,H7VDE0070,H7VDE0072,Erlenkuppe Betrieb OHG,Erlenkuppe Betrieb Bau OHG,false,similar_root,heldout7
+H7VPDE0073,H7VDE0070,H7VDE0073,Erlenkuppe Betrieb OHG,Föhrenhafen Betrieb OHG,false,shared_sector,heldout7
+H7VPDE0074,H7VDE0070,H7VDE0074,Erlenkuppe Betrieb OHG,Berglärche Kredit OHG,false,easy,heldout7
+H7VPDE0081,H7VDE0080,H7VDE0081,Erlenkuppe Service GmbH,ERLENKUPPE SERVICE GmbH,true,duplicate,heldout7
+H7VPDE0082,H7VDE0080,H7VDE0082,Erlenkuppe Service GmbH,Erlenkuppe Service Bau GmbH,false,similar_root,heldout7
+H7VPDE0083,H7VDE0080,H7VDE0083,Erlenkuppe Service GmbH,Föhrenhafen Service GmbH,false,shared_sector,heldout7
+H7VPDE0084,H7VDE0080,H7VDE0084,Erlenkuppe Service GmbH,Berglärche Kredit GmbH,false,easy,heldout7
+H7VPDE0091,H7VDE0090,H7VDE0091,Erlenkuppe Fertigung AG,Erlenkuppe Fertigung AG,true,duplicate,heldout7
+H7VPDE0092,H7VDE0090,H7VDE0092,Erlenkuppe Fertigung AG,Erlenkuppe Fertigung Bau AG,false,similar_root,heldout7
+H7VPDE0093,H7VDE0090,H7VDE0093,Erlenkuppe Fertigung AG,Föhrenhafen Fertigung AG,false,shared_sector,heldout7
+H7VPDE0094,H7VDE0090,H7VDE0094,Erlenkuppe Fertigung AG,Berglärche Kredit AG,false,easy,heldout7
+H7VPDE0101,H7VDE0100,H7VDE0101,Föhrenhafen Technik KG,Föhernhafen Technik KG,true,duplicate,heldout7
+H7VPDE0102,H7VDE0100,H7VDE0102,Föhrenhafen Technik KG,Föhrenhafen Technik Bau KG,false,similar_root,heldout7
+H7VPDE0103,H7VDE0100,H7VDE0103,Föhrenhafen Technik KG,Zinnbach Technik KG,false,shared_sector,heldout7
+H7VPDE0104,H7VDE0100,H7VDE0104,Föhrenhafen Technik KG,Sonnenried Kredit KG,false,easy,heldout7
+H7VPDE0111,H7VDE0110,H7VDE0111,Föhrenhafen Handel OHG,OHG Föhrenhafen Handel,true,duplicate,heldout7
+H7VPDE0112,H7VDE0110,H7VDE0112,Föhrenhafen Handel OHG,Föhrenhafen Handel Bau OHG,false,similar_root,heldout7
+H7VPDE0113,H7VDE0110,H7VDE0113,Föhrenhafen Handel OHG,Zinnbach Handel OHG,false,shared_sector,heldout7
+H7VPDE0114,H7VDE0110,H7VDE0114,Föhrenhafen Handel OHG,Sonnenried Kredit OHG,false,easy,heldout7
+H7VPDE0121,H7VDE0120,H7VDE0121,Föhrenhafen Versorgung GmbH,FÖHRENHAFEN VERSORGUNG GmbH,true,duplicate,heldout7
+H7VPDE0122,H7VDE0120,H7VDE0122,Föhrenhafen Versorgung GmbH,Föhrenhafen Versorgung Bau GmbH,false,similar_root,heldout7
+H7VPDE0123,H7VDE0120,H7VDE0123,Föhrenhafen Versorgung GmbH,Zinnbach Versorgung GmbH,false,shared_sector,heldout7
+H7VPDE0124,H7VDE0120,H7VDE0124,Föhrenhafen Versorgung GmbH,Sonnenried Kredit GmbH,false,easy,heldout7
+H7VPDE0131,H7VDE0130,H7VDE0131,Föhrenhafen Anlagen AG,Föhrenhafen Anlagen AG,true,duplicate,heldout7
+H7VPDE0132,H7VDE0130,H7VDE0132,Föhrenhafen Anlagen AG,Föhrenhafen Anlagen Bau AG,false,similar_root,heldout7
+H7VPDE0133,H7VDE0130,H7VDE0133,Föhrenhafen Anlagen AG,Zinnbach Anlagen AG,false,shared_sector,heldout7
+H7VPDE0134,H7VDE0130,H7VDE0134,Föhrenhafen Anlagen AG,Sonnenried Kredit AG,false,easy,heldout7
+H7VPDE0141,H7VDE0140,H7VDE0141,Föhrenhafen Logistik KG,Föhernhafen Logistik KG,true,duplicate,heldout7
+H7VPDE0142,H7VDE0140,H7VDE0142,Föhrenhafen Logistik KG,Föhrenhafen Logistik Bau KG,false,similar_root,heldout7
+H7VPDE0143,H7VDE0140,H7VDE0143,Föhrenhafen Logistik KG,Zinnbach Logistik KG,false,shared_sector,heldout7
+H7VPDE0144,H7VDE0140,H7VDE0144,Föhrenhafen Logistik KG,Sonnenried Kredit KG,false,easy,heldout7
+H7VPDE0151,H7VDE0150,H7VDE0151,Föhrenhafen Werkstoffe OHG,OHG Föhrenhafen Werkstoffe,true,duplicate,heldout7
+H7VPDE0152,H7VDE0150,H7VDE0152,Föhrenhafen Werkstoffe OHG,Föhrenhafen Werkstoffe Bau OHG,false,similar_root,heldout7
+H7VPDE0153,H7VDE0150,H7VDE0153,Föhrenhafen Werkstoffe OHG,Zinnbach Werkstoffe OHG,false,shared_sector,heldout7
+H7VPDE0154,H7VDE0150,H7VDE0154,Föhrenhafen Werkstoffe OHG,Sonnenried Kredit OHG,false,easy,heldout7
+H7VPDE0161,H7VDE0160,H7VDE0161,Föhrenhafen Systeme GmbH,FÖHRENHAFEN SYSTEME GmbH,true,duplicate,heldout7
+H7VPDE0162,H7VDE0160,H7VDE0162,Föhrenhafen Systeme GmbH,Föhrenhafen Systeme Bau GmbH,false,similar_root,heldout7
+H7VPDE0163,H7VDE0160,H7VDE0163,Föhrenhafen Systeme GmbH,Zinnbach Systeme GmbH,false,shared_sector,heldout7
+H7VPDE0164,H7VDE0160,H7VDE0164,Föhrenhafen Systeme GmbH,Sonnenried Kredit GmbH,false,easy,heldout7
+H7VPDE0171,H7VDE0170,H7VDE0171,Föhrenhafen Betrieb AG,Föhrenhafen Betrieb AG,true,duplicate,heldout7
+H7VPDE0172,H7VDE0170,H7VDE0172,Föhrenhafen Betrieb AG,Föhrenhafen Betrieb Bau AG,false,similar_root,heldout7
+H7VPDE0173,H7VDE0170,H7VDE0173,Föhrenhafen Betrieb AG,Zinnbach Betrieb AG,false,shared_sector,heldout7
+H7VPDE0174,H7VDE0170,H7VDE0174,Föhrenhafen Betrieb AG,Sonnenried Kredit AG,false,easy,heldout7
+H7VPDE0181,H7VDE0180,H7VDE0181,Föhrenhafen Service KG,Föhernhafen Service KG,true,duplicate,heldout7
+H7VPDE0182,H7VDE0180,H7VDE0182,Föhrenhafen Service KG,Föhrenhafen Service Bau KG,false,similar_root,heldout7
+H7VPDE0183,H7VDE0180,H7VDE0183,Föhrenhafen Service KG,Zinnbach Service KG,false,shared_sector,heldout7
+H7VPDE0184,H7VDE0180,H7VDE0184,Föhrenhafen Service KG,Sonnenried Kredit KG,false,easy,heldout7
+H7VPDE0191,H7VDE0190,H7VDE0191,Föhrenhafen Fertigung OHG,OHG Föhrenhafen Fertigung,true,duplicate,heldout7
+H7VPDE0192,H7VDE0190,H7VDE0192,Föhrenhafen Fertigung OHG,Föhrenhafen Fertigung Bau OHG,false,similar_root,heldout7
+H7VPDE0193,H7VDE0190,H7VDE0193,Föhrenhafen Fertigung OHG,Zinnbach Fertigung OHG,false,shared_sector,heldout7
+H7VPDE0194,H7VDE0190,H7VDE0194,Föhrenhafen Fertigung OHG,Sonnenried Kredit OHG,false,easy,heldout7
+H7VPDE0201,H7VDE0200,H7VDE0201,Zinnbach Technik GmbH,ZINNBACH TECHNIK GmbH,true,duplicate,heldout7
+H7VPDE0202,H7VDE0200,H7VDE0202,Zinnbach Technik GmbH,Zinnbach Technik Bau GmbH,false,similar_root,heldout7
+H7VPDE0203,H7VDE0200,H7VDE0203,Zinnbach Technik GmbH,Distelwarte Technik GmbH,false,shared_sector,heldout7
+H7VPDE0204,H7VDE0200,H7VDE0204,Zinnbach Technik GmbH,Torffurt Kredit GmbH,false,easy,heldout7
+H7VPDE0211,H7VDE0210,H7VDE0211,Zinnbach Handel AG,Zinnbach Handel AG,true,duplicate,heldout7
+H7VPDE0212,H7VDE0210,H7VDE0212,Zinnbach Handel AG,Zinnbach Handel Bau AG,false,similar_root,heldout7
+H7VPDE0213,H7VDE0210,H7VDE0213,Zinnbach Handel AG,Distelwarte Handel AG,false,shared_sector,heldout7
+H7VPDE0214,H7VDE0210,H7VDE0214,Zinnbach Handel AG,Torffurt Kredit AG,false,easy,heldout7
+H7VPDE0221,H7VDE0220,H7VDE0221,Zinnbach Versorgung KG,Zinbnach Versorgung KG,true,duplicate,heldout7
+H7VPDE0222,H7VDE0220,H7VDE0222,Zinnbach Versorgung KG,Zinnbach Versorgung Bau KG,false,similar_root,heldout7
+H7VPDE0223,H7VDE0220,H7VDE0223,Zinnbach Versorgung KG,Distelwarte Versorgung KG,false,shared_sector,heldout7
+H7VPDE0224,H7VDE0220,H7VDE0224,Zinnbach Versorgung KG,Torffurt Kredit KG,false,easy,heldout7
+H7VPDE0231,H7VDE0230,H7VDE0231,Zinnbach Anlagen OHG,OHG Zinnbach Anlagen,true,duplicate,heldout7
+H7VPDE0232,H7VDE0230,H7VDE0232,Zinnbach Anlagen OHG,Zinnbach Anlagen Bau OHG,false,similar_root,heldout7
+H7VPDE0233,H7VDE0230,H7VDE0233,Zinnbach Anlagen OHG,Distelwarte Anlagen OHG,false,shared_sector,heldout7
+H7VPDE0234,H7VDE0230,H7VDE0234,Zinnbach Anlagen OHG,Torffurt Kredit OHG,false,easy,heldout7
+H7VPDE0241,H7VDE0240,H7VDE0241,Zinnbach Logistik GmbH,ZINNBACH LOGISTIK GmbH,true,duplicate,heldout7
+H7VPDE0242,H7VDE0240,H7VDE0242,Zinnbach Logistik GmbH,Zinnbach Logistik Bau GmbH,false,similar_root,heldout7
+H7VPDE0243,H7VDE0240,H7VDE0243,Zinnbach Logistik GmbH,Distelwarte Logistik GmbH,false,shared_sector,heldout7
+H7VPDE0244,H7VDE0240,H7VDE0244,Zinnbach Logistik GmbH,Torffurt Kredit GmbH,false,easy,heldout7
+H7VPDE0251,H7VDE0250,H7VDE0251,Zinnbach Werkstoffe AG,Zinnbach Werkstoffe AG,true,duplicate,heldout7
+H7VPDE0252,H7VDE0250,H7VDE0252,Zinnbach Werkstoffe AG,Zinnbach Werkstoffe Bau AG,false,similar_root,heldout7
+H7VPDE0253,H7VDE0250,H7VDE0253,Zinnbach Werkstoffe AG,Distelwarte Werkstoffe AG,false,shared_sector,heldout7
+H7VPDE0254,H7VDE0250,H7VDE0254,Zinnbach Werkstoffe AG,Torffurt Kredit AG,false,easy,heldout7
+H7VPDE0261,H7VDE0260,H7VDE0261,Zinnbach Systeme KG,Zinbnach Systeme KG,true,duplicate,heldout7
+H7VPDE0262,H7VDE0260,H7VDE0262,Zinnbach Systeme KG,Zinnbach Systeme Bau KG,false,similar_root,heldout7
+H7VPDE0263,H7VDE0260,H7VDE0263,Zinnbach Systeme KG,Distelwarte Systeme KG,false,shared_sector,heldout7
+H7VPDE0264,H7VDE0260,H7VDE0264,Zinnbach Systeme KG,Torffurt Kredit KG,false,easy,heldout7
+H7VPDE0271,H7VDE0270,H7VDE0271,Zinnbach Betrieb OHG,OHG Zinnbach Betrieb,true,duplicate,heldout7
+H7VPDE0272,H7VDE0270,H7VDE0272,Zinnbach Betrieb OHG,Zinnbach Betrieb Bau OHG,false,similar_root,heldout7
+H7VPDE0273,H7VDE0270,H7VDE0273,Zinnbach Betrieb OHG,Distelwarte Betrieb OHG,false,shared_sector,heldout7
+H7VPDE0274,H7VDE0270,H7VDE0274,Zinnbach Betrieb OHG,Torffurt Kredit OHG,false,easy,heldout7
+H7VPDE0281,H7VDE0280,H7VDE0281,Zinnbach Service GmbH,ZINNBACH SERVICE GmbH,true,duplicate,heldout7
+H7VPDE0282,H7VDE0280,H7VDE0282,Zinnbach Service GmbH,Zinnbach Service Bau GmbH,false,similar_root,heldout7
+H7VPDE0283,H7VDE0280,H7VDE0283,Zinnbach Service GmbH,Distelwarte Service GmbH,false,shared_sector,heldout7
+H7VPDE0284,H7VDE0280,H7VDE0284,Zinnbach Service GmbH,Torffurt Kredit GmbH,false,easy,heldout7
+H7VPDE0291,H7VDE0290,H7VDE0291,Zinnbach Fertigung AG,Zinnbach Fertigung AG,true,duplicate,heldout7
+H7VPDE0292,H7VDE0290,H7VDE0292,Zinnbach Fertigung AG,Zinnbach Fertigung Bau AG,false,similar_root,heldout7
+H7VPDE0293,H7VDE0290,H7VDE0293,Zinnbach Fertigung AG,Distelwarte Fertigung AG,false,shared_sector,heldout7
+H7VPDE0294,H7VDE0290,H7VDE0294,Zinnbach Fertigung AG,Torffurt Kredit AG,false,easy,heldout7
+H7VPDE0301,H7VDE0300,H7VDE0301,Distelwarte Technik KG,Disetlwarte Technik KG,true,duplicate,heldout7
+H7VPDE0302,H7VDE0300,H7VDE0302,Distelwarte Technik KG,Distelwarte Technik Bau KG,false,similar_root,heldout7
+H7VPDE0303,H7VDE0300,H7VDE0303,Distelwarte Technik KG,Ulmenklamm Technik KG,false,shared_sector,heldout7
+H7VPDE0304,H7VDE0300,H7VDE0304,Distelwarte Technik KG,Zirbelbogen Kredit KG,false,easy,heldout7
+H7VPDE0311,H7VDE0310,H7VDE0311,Distelwarte Handel OHG,OHG Distelwarte Handel,true,duplicate,heldout7
+H7VPDE0312,H7VDE0310,H7VDE0312,Distelwarte Handel OHG,Distelwarte Handel Bau OHG,false,similar_root,heldout7
+H7VPDE0313,H7VDE0310,H7VDE0313,Distelwarte Handel OHG,Ulmenklamm Handel OHG,false,shared_sector,heldout7
+H7VPDE0314,H7VDE0310,H7VDE0314,Distelwarte Handel OHG,Zirbelbogen Kredit OHG,false,easy,heldout7
+H7VPDE0321,H7VDE0320,H7VDE0321,Distelwarte Versorgung GmbH,DISTELWARTE VERSORGUNG GmbH,true,duplicate,heldout7
+H7VPDE0322,H7VDE0320,H7VDE0322,Distelwarte Versorgung GmbH,Distelwarte Versorgung Bau GmbH,false,similar_root,heldout7
+H7VPDE0323,H7VDE0320,H7VDE0323,Distelwarte Versorgung GmbH,Ulmenklamm Versorgung GmbH,false,shared_sector,heldout7
+H7VPDE0324,H7VDE0320,H7VDE0324,Distelwarte Versorgung GmbH,Zirbelbogen Kredit GmbH,false,easy,heldout7
+H7VPDE0331,H7VDE0330,H7VDE0331,Distelwarte Anlagen AG,Distelwarte Anlagen AG,true,duplicate,heldout7
+H7VPDE0332,H7VDE0330,H7VDE0332,Distelwarte Anlagen AG,Distelwarte Anlagen Bau AG,false,similar_root,heldout7
+H7VPDE0333,H7VDE0330,H7VDE0333,Distelwarte Anlagen AG,Ulmenklamm Anlagen AG,false,shared_sector,heldout7
+H7VPDE0334,H7VDE0330,H7VDE0334,Distelwarte Anlagen AG,Zirbelbogen Kredit AG,false,easy,heldout7
+H7VPDE0341,H7VDE0340,H7VDE0341,Distelwarte Logistik KG,Disetlwarte Logistik KG,true,duplicate,heldout7
+H7VPDE0342,H7VDE0340,H7VDE0342,Distelwarte Logistik KG,Distelwarte Logistik Bau KG,false,similar_root,heldout7
+H7VPDE0343,H7VDE0340,H7VDE0343,Distelwarte Logistik KG,Ulmenklamm Logistik KG,false,shared_sector,heldout7
+H7VPDE0344,H7VDE0340,H7VDE0344,Distelwarte Logistik KG,Zirbelbogen Kredit KG,false,easy,heldout7
+H7VPDE0351,H7VDE0350,H7VDE0351,Distelwarte Werkstoffe OHG,OHG Distelwarte Werkstoffe,true,duplicate,heldout7
+H7VPDE0352,H7VDE0350,H7VDE0352,Distelwarte Werkstoffe OHG,Distelwarte Werkstoffe Bau OHG,false,similar_root,heldout7
+H7VPDE0353,H7VDE0350,H7VDE0353,Distelwarte Werkstoffe OHG,Ulmenklamm Werkstoffe OHG,false,shared_sector,heldout7
+H7VPDE0354,H7VDE0350,H7VDE0354,Distelwarte Werkstoffe OHG,Zirbelbogen Kredit OHG,false,easy,heldout7
+H7VPDE0361,H7VDE0360,H7VDE0361,Distelwarte Systeme GmbH,DISTELWARTE SYSTEME GmbH,true,duplicate,heldout7
+H7VPDE0362,H7VDE0360,H7VDE0362,Distelwarte Systeme GmbH,Distelwarte Systeme Bau GmbH,false,similar_root,heldout7
+H7VPDE0363,H7VDE0360,H7VDE0363,Distelwarte Systeme GmbH,Ulmenklamm Systeme GmbH,false,shared_sector,heldout7
+H7VPDE0364,H7VDE0360,H7VDE0364,Distelwarte Systeme GmbH,Zirbelbogen Kredit GmbH,false,easy,heldout7
+H7VPDE0371,H7VDE0370,H7VDE0371,Distelwarte Betrieb AG,Distelwarte Betrieb AG,true,duplicate,heldout7
+H7VPDE0372,H7VDE0370,H7VDE0372,Distelwarte Betrieb AG,Distelwarte Betrieb Bau AG,false,similar_root,heldout7
+H7VPDE0373,H7VDE0370,H7VDE0373,Distelwarte Betrieb AG,Ulmenklamm Betrieb AG,false,shared_sector,heldout7
+H7VPDE0374,H7VDE0370,H7VDE0374,Distelwarte Betrieb AG,Zirbelbogen Kredit AG,false,easy,heldout7
+H7VPDE0381,H7VDE0380,H7VDE0381,Distelwarte Service KG,Disetlwarte Service KG,true,duplicate,heldout7
+H7VPDE0382,H7VDE0380,H7VDE0382,Distelwarte Service KG,Distelwarte Service Bau KG,false,similar_root,heldout7
+H7VPDE0383,H7VDE0380,H7VDE0383,Distelwarte Service KG,Ulmenklamm Service KG,false,shared_sector,heldout7
+H7VPDE0384,H7VDE0380,H7VDE0384,Distelwarte Service KG,Zirbelbogen Kredit KG,false,easy,heldout7
+H7VPDE0391,H7VDE0390,H7VDE0391,Distelwarte Fertigung OHG,OHG Distelwarte Fertigung,true,duplicate,heldout7
+H7VPDE0392,H7VDE0390,H7VDE0392,Distelwarte Fertigung OHG,Distelwarte Fertigung Bau OHG,false,similar_root,heldout7
+H7VPDE0393,H7VDE0390,H7VDE0393,Distelwarte Fertigung OHG,Ulmenklamm Fertigung OHG,false,shared_sector,heldout7
+H7VPDE0394,H7VDE0390,H7VDE0394,Distelwarte Fertigung OHG,Zirbelbogen Kredit OHG,false,easy,heldout7
+H7VPDE0401,H7VDE0400,H7VDE0401,Ulmenklamm Technik GmbH,ULMENKLAMM TECHNIK GmbH,true,duplicate,heldout7
+H7VPDE0402,H7VDE0400,H7VDE0402,Ulmenklamm Technik GmbH,Ulmenklamm Technik Bau GmbH,false,similar_root,heldout7
+H7VPDE0403,H7VDE0400,H7VDE0403,Ulmenklamm Technik GmbH,Berglärche Technik GmbH,false,shared_sector,heldout7
+H7VPDE0404,H7VDE0400,H7VDE0404,Ulmenklamm Technik GmbH,Eschenzoll Kredit GmbH,false,easy,heldout7
+H7VPDE0411,H7VDE0410,H7VDE0411,Ulmenklamm Handel AG,Ulmenklamm Handel AG,true,duplicate,heldout7
+H7VPDE0412,H7VDE0410,H7VDE0412,Ulmenklamm Handel AG,Ulmenklamm Handel Bau AG,false,similar_root,heldout7
+H7VPDE0413,H7VDE0410,H7VDE0413,Ulmenklamm Handel AG,Berglärche Handel AG,false,shared_sector,heldout7
+H7VPDE0414,H7VDE0410,H7VDE0414,Ulmenklamm Handel AG,Eschenzoll Kredit AG,false,easy,heldout7
+H7VPDE0421,H7VDE0420,H7VDE0421,Ulmenklamm Versorgung KG,Ulmneklamm Versorgung KG,true,duplicate,heldout7
+H7VPDE0422,H7VDE0420,H7VDE0422,Ulmenklamm Versorgung KG,Ulmenklamm Versorgung Bau KG,false,similar_root,heldout7
+H7VPDE0423,H7VDE0420,H7VDE0423,Ulmenklamm Versorgung KG,Berglärche Versorgung KG,false,shared_sector,heldout7
+H7VPDE0424,H7VDE0420,H7VDE0424,Ulmenklamm Versorgung KG,Eschenzoll Kredit KG,false,easy,heldout7
+H7VPDE0431,H7VDE0430,H7VDE0431,Ulmenklamm Anlagen OHG,OHG Ulmenklamm Anlagen,true,duplicate,heldout7
+H7VPDE0432,H7VDE0430,H7VDE0432,Ulmenklamm Anlagen OHG,Ulmenklamm Anlagen Bau OHG,false,similar_root,heldout7
+H7VPDE0433,H7VDE0430,H7VDE0433,Ulmenklamm Anlagen OHG,Berglärche Anlagen OHG,false,shared_sector,heldout7
+H7VPDE0434,H7VDE0430,H7VDE0434,Ulmenklamm Anlagen OHG,Eschenzoll Kredit OHG,false,easy,heldout7
+H7VPDE0441,H7VDE0440,H7VDE0441,Ulmenklamm Logistik GmbH,ULMENKLAMM LOGISTIK GmbH,true,duplicate,heldout7
+H7VPDE0442,H7VDE0440,H7VDE0442,Ulmenklamm Logistik GmbH,Ulmenklamm Logistik Bau GmbH,false,similar_root,heldout7
+H7VPDE0443,H7VDE0440,H7VDE0443,Ulmenklamm Logistik GmbH,Berglärche Logistik GmbH,false,shared_sector,heldout7
+H7VPDE0444,H7VDE0440,H7VDE0444,Ulmenklamm Logistik GmbH,Eschenzoll Kredit GmbH,false,easy,heldout7
+H7VPDE0451,H7VDE0450,H7VDE0451,Ulmenklamm Werkstoffe AG,Ulmenklamm Werkstoffe AG,true,duplicate,heldout7
+H7VPDE0452,H7VDE0450,H7VDE0452,Ulmenklamm Werkstoffe AG,Ulmenklamm Werkstoffe Bau AG,false,similar_root,heldout7
+H7VPDE0453,H7VDE0450,H7VDE0453,Ulmenklamm Werkstoffe AG,Berglärche Werkstoffe AG,false,shared_sector,heldout7
+H7VPDE0454,H7VDE0450,H7VDE0454,Ulmenklamm Werkstoffe AG,Eschenzoll Kredit AG,false,easy,heldout7
+H7VPDE0461,H7VDE0460,H7VDE0461,Ulmenklamm Systeme KG,Ulmneklamm Systeme KG,true,duplicate,heldout7
+H7VPDE0462,H7VDE0460,H7VDE0462,Ulmenklamm Systeme KG,Ulmenklamm Systeme Bau KG,false,similar_root,heldout7
+H7VPDE0463,H7VDE0460,H7VDE0463,Ulmenklamm Systeme KG,Berglärche Systeme KG,false,shared_sector,heldout7
+H7VPDE0464,H7VDE0460,H7VDE0464,Ulmenklamm Systeme KG,Eschenzoll Kredit KG,false,easy,heldout7
+H7VPDE0471,H7VDE0470,H7VDE0471,Ulmenklamm Betrieb OHG,OHG Ulmenklamm Betrieb,true,duplicate,heldout7
+H7VPDE0472,H7VDE0470,H7VDE0472,Ulmenklamm Betrieb OHG,Ulmenklamm Betrieb Bau OHG,false,similar_root,heldout7
+H7VPDE0473,H7VDE0470,H7VDE0473,Ulmenklamm Betrieb OHG,Berglärche Betrieb OHG,false,shared_sector,heldout7
+H7VPDE0474,H7VDE0470,H7VDE0474,Ulmenklamm Betrieb OHG,Eschenzoll Kredit OHG,false,easy,heldout7
+H7VPDE0481,H7VDE0480,H7VDE0481,Ulmenklamm Service GmbH,ULMENKLAMM SERVICE GmbH,true,duplicate,heldout7
+H7VPDE0482,H7VDE0480,H7VDE0482,Ulmenklamm Service GmbH,Ulmenklamm Service Bau GmbH,false,similar_root,heldout7
+H7VPDE0483,H7VDE0480,H7VDE0483,Ulmenklamm Service GmbH,Berglärche Service GmbH,false,shared_sector,heldout7
+H7VPDE0484,H7VDE0480,H7VDE0484,Ulmenklamm Service GmbH,Eschenzoll Kredit GmbH,false,easy,heldout7
+H7VPDE0491,H7VDE0490,H7VDE0491,Ulmenklamm Fertigung AG,Ulmenklamm Fertigung AG,true,duplicate,heldout7
+H7VPDE0492,H7VDE0490,H7VDE0492,Ulmenklamm Fertigung AG,Ulmenklamm Fertigung Bau AG,false,similar_root,heldout7
+H7VPDE0493,H7VDE0490,H7VDE0493,Ulmenklamm Fertigung AG,Berglärche Fertigung AG,false,shared_sector,heldout7
+H7VPDE0494,H7VDE0490,H7VDE0494,Ulmenklamm Fertigung AG,Eschenzoll Kredit AG,false,easy,heldout7
+H7VPDE0501,H7VDE0500,H7VDE0501,Berglärche Technik KG,Berlgärche Technik KG,true,duplicate,heldout7
+H7VPDE0502,H7VDE0500,H7VDE0502,Berglärche Technik KG,Berglärche Technik Bau KG,false,similar_root,heldout7
+H7VPDE0503,H7VDE0500,H7VDE0503,Berglärche Technik KG,Sonnenried Technik KG,false,shared_sector,heldout7
+H7VPDE0504,H7VDE0500,H7VDE0504,Berglärche Technik KG,Erlenkuppe Kredit KG,false,easy,heldout7
+H7VPDE0511,H7VDE0510,H7VDE0511,Berglärche Handel OHG,OHG Berglärche Handel,true,duplicate,heldout7
+H7VPDE0512,H7VDE0510,H7VDE0512,Berglärche Handel OHG,Berglärche Handel Bau OHG,false,similar_root,heldout7
+H7VPDE0513,H7VDE0510,H7VDE0513,Berglärche Handel OHG,Sonnenried Handel OHG,false,shared_sector,heldout7
+H7VPDE0514,H7VDE0510,H7VDE0514,Berglärche Handel OHG,Erlenkuppe Kredit OHG,false,easy,heldout7
+H7VPDE0521,H7VDE0520,H7VDE0521,Berglärche Versorgung GmbH,BERGLÄRCHE VERSORGUNG GmbH,true,duplicate,heldout7
+H7VPDE0522,H7VDE0520,H7VDE0522,Berglärche Versorgung GmbH,Berglärche Versorgung Bau GmbH,false,similar_root,heldout7
+H7VPDE0523,H7VDE0520,H7VDE0523,Berglärche Versorgung GmbH,Sonnenried Versorgung GmbH,false,shared_sector,heldout7
+H7VPDE0524,H7VDE0520,H7VDE0524,Berglärche Versorgung GmbH,Erlenkuppe Kredit GmbH,false,easy,heldout7
+H7VPDE0531,H7VDE0530,H7VDE0531,Berglärche Anlagen AG,Berglärche Anlagen AG,true,duplicate,heldout7
+H7VPDE0532,H7VDE0530,H7VDE0532,Berglärche Anlagen AG,Berglärche Anlagen Bau AG,false,similar_root,heldout7
+H7VPDE0533,H7VDE0530,H7VDE0533,Berglärche Anlagen AG,Sonnenried Anlagen AG,false,shared_sector,heldout7
+H7VPDE0534,H7VDE0530,H7VDE0534,Berglärche Anlagen AG,Erlenkuppe Kredit AG,false,easy,heldout7
+H7VPDE0541,H7VDE0540,H7VDE0541,Berglärche Logistik KG,Berlgärche Logistik KG,true,duplicate,heldout7
+H7VPDE0542,H7VDE0540,H7VDE0542,Berglärche Logistik KG,Berglärche Logistik Bau KG,false,similar_root,heldout7
+H7VPDE0543,H7VDE0540,H7VDE0543,Berglärche Logistik KG,Sonnenried Logistik KG,false,shared_sector,heldout7
+H7VPDE0544,H7VDE0540,H7VDE0544,Berglärche Logistik KG,Erlenkuppe Kredit KG,false,easy,heldout7
+H7VPDE0551,H7VDE0550,H7VDE0551,Berglärche Werkstoffe OHG,OHG Berglärche Werkstoffe,true,duplicate,heldout7
+H7VPDE0552,H7VDE0550,H7VDE0552,Berglärche Werkstoffe OHG,Berglärche Werkstoffe Bau OHG,false,similar_root,heldout7
+H7VPDE0553,H7VDE0550,H7VDE0553,Berglärche Werkstoffe OHG,Sonnenried Werkstoffe OHG,false,shared_sector,heldout7
+H7VPDE0554,H7VDE0550,H7VDE0554,Berglärche Werkstoffe OHG,Erlenkuppe Kredit OHG,false,easy,heldout7
+H7VPDE0561,H7VDE0560,H7VDE0561,Berglärche Systeme GmbH,BERGLÄRCHE SYSTEME GmbH,true,duplicate,heldout7
+H7VPDE0562,H7VDE0560,H7VDE0562,Berglärche Systeme GmbH,Berglärche Systeme Bau GmbH,false,similar_root,heldout7
+H7VPDE0563,H7VDE0560,H7VDE0563,Berglärche Systeme GmbH,Sonnenried Systeme GmbH,false,shared_sector,heldout7
+H7VPDE0564,H7VDE0560,H7VDE0564,Berglärche Systeme GmbH,Erlenkuppe Kredit GmbH,false,easy,heldout7
+H7VPDE0571,H7VDE0570,H7VDE0571,Berglärche Betrieb AG,Berglärche Betrieb AG,true,duplicate,heldout7
+H7VPDE0572,H7VDE0570,H7VDE0572,Berglärche Betrieb AG,Berglärche Betrieb Bau AG,false,similar_root,heldout7
+H7VPDE0573,H7VDE0570,H7VDE0573,Berglärche Betrieb AG,Sonnenried Betrieb AG,false,shared_sector,heldout7
+H7VPDE0574,H7VDE0570,H7VDE0574,Berglärche Betrieb AG,Erlenkuppe Kredit AG,false,easy,heldout7
+H7VPDE0581,H7VDE0580,H7VDE0581,Berglärche Service KG,Berlgärche Service KG,true,duplicate,heldout7
+H7VPDE0582,H7VDE0580,H7VDE0582,Berglärche Service KG,Berglärche Service Bau KG,false,similar_root,heldout7
+H7VPDE0583,H7VDE0580,H7VDE0583,Berglärche Service KG,Sonnenried Service KG,false,shared_sector,heldout7
+H7VPDE0584,H7VDE0580,H7VDE0584,Berglärche Service KG,Erlenkuppe Kredit KG,false,easy,heldout7
+H7VPDE0591,H7VDE0590,H7VDE0591,Berglärche Fertigung OHG,OHG Berglärche Fertigung,true,duplicate,heldout7
+H7VPDE0592,H7VDE0590,H7VDE0592,Berglärche Fertigung OHG,Berglärche Fertigung Bau OHG,false,similar_root,heldout7
+H7VPDE0593,H7VDE0590,H7VDE0593,Berglärche Fertigung OHG,Sonnenried Fertigung OHG,false,shared_sector,heldout7
+H7VPDE0594,H7VDE0590,H7VDE0594,Berglärche Fertigung OHG,Erlenkuppe Kredit OHG,false,easy,heldout7
+H7VPDE0601,H7VDE0600,H7VDE0601,Sonnenried Technik GmbH,SONNENRIED TECHNIK GmbH,true,duplicate,heldout7
+H7VPDE0602,H7VDE0600,H7VDE0602,Sonnenried Technik GmbH,Sonnenried Technik Bau GmbH,false,similar_root,heldout7
+H7VPDE0603,H7VDE0600,H7VDE0603,Sonnenried Technik GmbH,Torffurt Technik GmbH,false,shared_sector,heldout7
+H7VPDE0604,H7VDE0600,H7VDE0604,Sonnenried Technik GmbH,Föhrenhafen Kredit GmbH,false,easy,heldout7
+H7VPDE0611,H7VDE0610,H7VDE0611,Sonnenried Handel AG,Sonnenried Handel AG,true,duplicate,heldout7
+H7VPDE0612,H7VDE0610,H7VDE0612,Sonnenried Handel AG,Sonnenried Handel Bau AG,false,similar_root,heldout7
+H7VPDE0613,H7VDE0610,H7VDE0613,Sonnenried Handel AG,Torffurt Handel AG,false,shared_sector,heldout7
+H7VPDE0614,H7VDE0610,H7VDE0614,Sonnenried Handel AG,Föhrenhafen Kredit AG,false,easy,heldout7
+H7VPDE0621,H7VDE0620,H7VDE0621,Sonnenried Versorgung KG,Sonennried Versorgung KG,true,duplicate,heldout7
+H7VPDE0622,H7VDE0620,H7VDE0622,Sonnenried Versorgung KG,Sonnenried Versorgung Bau KG,false,similar_root,heldout7
+H7VPDE0623,H7VDE0620,H7VDE0623,Sonnenried Versorgung KG,Torffurt Versorgung KG,false,shared_sector,heldout7
+H7VPDE0624,H7VDE0620,H7VDE0624,Sonnenried Versorgung KG,Föhrenhafen Kredit KG,false,easy,heldout7
+H7VPDE0631,H7VDE0630,H7VDE0631,Sonnenried Anlagen OHG,OHG Sonnenried Anlagen,true,duplicate,heldout7
+H7VPDE0632,H7VDE0630,H7VDE0632,Sonnenried Anlagen OHG,Sonnenried Anlagen Bau OHG,false,similar_root,heldout7
+H7VPDE0633,H7VDE0630,H7VDE0633,Sonnenried Anlagen OHG,Torffurt Anlagen OHG,false,shared_sector,heldout7
+H7VPDE0634,H7VDE0630,H7VDE0634,Sonnenried Anlagen OHG,Föhrenhafen Kredit OHG,false,easy,heldout7
+H7VPDE0641,H7VDE0640,H7VDE0641,Sonnenried Logistik GmbH,SONNENRIED LOGISTIK GmbH,true,duplicate,heldout7
+H7VPDE0642,H7VDE0640,H7VDE0642,Sonnenried Logistik GmbH,Sonnenried Logistik Bau GmbH,false,similar_root,heldout7
+H7VPDE0643,H7VDE0640,H7VDE0643,Sonnenried Logistik GmbH,Torffurt Logistik GmbH,false,shared_sector,heldout7
+H7VPDE0644,H7VDE0640,H7VDE0644,Sonnenried Logistik GmbH,Föhrenhafen Kredit GmbH,false,easy,heldout7
+H7VPDE0651,H7VDE0650,H7VDE0651,Sonnenried Werkstoffe AG,Sonnenried Werkstoffe AG,true,duplicate,heldout7
+H7VPDE0652,H7VDE0650,H7VDE0652,Sonnenried Werkstoffe AG,Sonnenried Werkstoffe Bau AG,false,similar_root,heldout7
+H7VPDE0653,H7VDE0650,H7VDE0653,Sonnenried Werkstoffe AG,Torffurt Werkstoffe AG,false,shared_sector,heldout7
+H7VPDE0654,H7VDE0650,H7VDE0654,Sonnenried Werkstoffe AG,Föhrenhafen Kredit AG,false,easy,heldout7
+H7VPDE0661,H7VDE0660,H7VDE0661,Sonnenried Systeme KG,Sonennried Systeme KG,true,duplicate,heldout7
+H7VPDE0662,H7VDE0660,H7VDE0662,Sonnenried Systeme KG,Sonnenried Systeme Bau KG,false,similar_root,heldout7
+H7VPDE0663,H7VDE0660,H7VDE0663,Sonnenried Systeme KG,Torffurt Systeme KG,false,shared_sector,heldout7
+H7VPDE0664,H7VDE0660,H7VDE0664,Sonnenried Systeme KG,Föhrenhafen Kredit KG,false,easy,heldout7
+H7VPDE0671,H7VDE0670,H7VDE0671,Sonnenried Betrieb OHG,OHG Sonnenried Betrieb,true,duplicate,heldout7
+H7VPDE0672,H7VDE0670,H7VDE0672,Sonnenried Betrieb OHG,Sonnenried Betrieb Bau OHG,false,similar_root,heldout7
+H7VPDE0673,H7VDE0670,H7VDE0673,Sonnenried Betrieb OHG,Torffurt Betrieb OHG,false,shared_sector,heldout7
+H7VPDE0674,H7VDE0670,H7VDE0674,Sonnenried Betrieb OHG,Föhrenhafen Kredit OHG,false,easy,heldout7
+H7VPDE0681,H7VDE0680,H7VDE0681,Sonnenried Service GmbH,SONNENRIED SERVICE GmbH,true,duplicate,heldout7
+H7VPDE0682,H7VDE0680,H7VDE0682,Sonnenried Service GmbH,Sonnenried Service Bau GmbH,false,similar_root,heldout7
+H7VPDE0683,H7VDE0680,H7VDE0683,Sonnenried Service GmbH,Torffurt Service GmbH,false,shared_sector,heldout7
+H7VPDE0684,H7VDE0680,H7VDE0684,Sonnenried Service GmbH,Föhrenhafen Kredit GmbH,false,easy,heldout7
+H7VPDE0691,H7VDE0690,H7VDE0691,Sonnenried Fertigung AG,Sonnenried Fertigung AG,true,duplicate,heldout7
+H7VPDE0692,H7VDE0690,H7VDE0692,Sonnenried Fertigung AG,Sonnenried Fertigung Bau AG,false,similar_root,heldout7
+H7VPDE0693,H7VDE0690,H7VDE0693,Sonnenried Fertigung AG,Torffurt Fertigung AG,false,shared_sector,heldout7
+H7VPDE0694,H7VDE0690,H7VDE0694,Sonnenried Fertigung AG,Föhrenhafen Kredit AG,false,easy,heldout7
+H7VPDE0701,H7VDE0700,H7VDE0701,Torffurt Technik KG,Torffurt Technik KG,true,duplicate,heldout7
+H7VPDE0702,H7VDE0700,H7VDE0702,Torffurt Technik KG,Torffurt Technik Bau KG,false,similar_root,heldout7
+H7VPDE0703,H7VDE0700,H7VDE0703,Torffurt Technik KG,Zirbelbogen Technik KG,false,shared_sector,heldout7
+H7VPDE0704,H7VDE0700,H7VDE0704,Torffurt Technik KG,Zinnbach Kredit KG,false,easy,heldout7
+H7VPDE0711,H7VDE0710,H7VDE0711,Torffurt Handel OHG,OHG Torffurt Handel,true,duplicate,heldout7
+H7VPDE0712,H7VDE0710,H7VDE0712,Torffurt Handel OHG,Torffurt Handel Bau OHG,false,similar_root,heldout7
+H7VPDE0713,H7VDE0710,H7VDE0713,Torffurt Handel OHG,Zirbelbogen Handel OHG,false,shared_sector,heldout7
+H7VPDE0714,H7VDE0710,H7VDE0714,Torffurt Handel OHG,Zinnbach Kredit OHG,false,easy,heldout7
+H7VPDE0721,H7VDE0720,H7VDE0721,Torffurt Versorgung GmbH,TORFFURT VERSORGUNG GmbH,true,duplicate,heldout7
+H7VPDE0722,H7VDE0720,H7VDE0722,Torffurt Versorgung GmbH,Torffurt Versorgung Bau GmbH,false,similar_root,heldout7
+H7VPDE0723,H7VDE0720,H7VDE0723,Torffurt Versorgung GmbH,Zirbelbogen Versorgung GmbH,false,shared_sector,heldout7
+H7VPDE0724,H7VDE0720,H7VDE0724,Torffurt Versorgung GmbH,Zinnbach Kredit GmbH,false,easy,heldout7
+H7VPDE0731,H7VDE0730,H7VDE0731,Torffurt Anlagen AG,Torffurt Anlagen AG,true,duplicate,heldout7
+H7VPDE0732,H7VDE0730,H7VDE0732,Torffurt Anlagen AG,Torffurt Anlagen Bau AG,false,similar_root,heldout7
+H7VPDE0733,H7VDE0730,H7VDE0733,Torffurt Anlagen AG,Zirbelbogen Anlagen AG,false,shared_sector,heldout7
+H7VPDE0734,H7VDE0730,H7VDE0734,Torffurt Anlagen AG,Zinnbach Kredit AG,false,easy,heldout7
+H7VPDE0741,H7VDE0740,H7VDE0741,Torffurt Logistik KG,Torffurt Logistik KG,true,duplicate,heldout7
+H7VPDE0742,H7VDE0740,H7VDE0742,Torffurt Logistik KG,Torffurt Logistik Bau KG,false,similar_root,heldout7
+H7VPDE0743,H7VDE0740,H7VDE0743,Torffurt Logistik KG,Zirbelbogen Logistik KG,false,shared_sector,heldout7
+H7VPDE0744,H7VDE0740,H7VDE0744,Torffurt Logistik KG,Zinnbach Kredit KG,false,easy,heldout7
+H7VPDE0751,H7VDE0750,H7VDE0751,Torffurt Werkstoffe OHG,OHG Torffurt Werkstoffe,true,duplicate,heldout7
+H7VPDE0752,H7VDE0750,H7VDE0752,Torffurt Werkstoffe OHG,Torffurt Werkstoffe Bau OHG,false,similar_root,heldout7
+H7VPDE0753,H7VDE0750,H7VDE0753,Torffurt Werkstoffe OHG,Zirbelbogen Werkstoffe OHG,false,shared_sector,heldout7
+H7VPDE0754,H7VDE0750,H7VDE0754,Torffurt Werkstoffe OHG,Zinnbach Kredit OHG,false,easy,heldout7
+H7VPDE0761,H7VDE0760,H7VDE0761,Torffurt Systeme GmbH,TORFFURT SYSTEME GmbH,true,duplicate,heldout7
+H7VPDE0762,H7VDE0760,H7VDE0762,Torffurt Systeme GmbH,Torffurt Systeme Bau GmbH,false,similar_root,heldout7
+H7VPDE0763,H7VDE0760,H7VDE0763,Torffurt Systeme GmbH,Zirbelbogen Systeme GmbH,false,shared_sector,heldout7
+H7VPDE0764,H7VDE0760,H7VDE0764,Torffurt Systeme GmbH,Zinnbach Kredit GmbH,false,easy,heldout7
+H7VPDE0771,H7VDE0770,H7VDE0771,Torffurt Betrieb AG,Torffurt Betrieb AG,true,duplicate,heldout7
+H7VPDE0772,H7VDE0770,H7VDE0772,Torffurt Betrieb AG,Torffurt Betrieb Bau AG,false,similar_root,heldout7
+H7VPDE0773,H7VDE0770,H7VDE0773,Torffurt Betrieb AG,Zirbelbogen Betrieb AG,false,shared_sector,heldout7
+H7VPDE0774,H7VDE0770,H7VDE0774,Torffurt Betrieb AG,Zinnbach Kredit AG,false,easy,heldout7
+H7VPDE0781,H7VDE0780,H7VDE0781,Torffurt Service KG,Torffurt Service KG,true,duplicate,heldout7
+H7VPDE0782,H7VDE0780,H7VDE0782,Torffurt Service KG,Torffurt Service Bau KG,false,similar_root,heldout7
+H7VPDE0783,H7VDE0780,H7VDE0783,Torffurt Service KG,Zirbelbogen Service KG,false,shared_sector,heldout7
+H7VPDE0784,H7VDE0780,H7VDE0784,Torffurt Service KG,Zinnbach Kredit KG,false,easy,heldout7
+H7VPDE0791,H7VDE0790,H7VDE0791,Torffurt Fertigung OHG,OHG Torffurt Fertigung,true,duplicate,heldout7
+H7VPDE0792,H7VDE0790,H7VDE0792,Torffurt Fertigung OHG,Torffurt Fertigung Bau OHG,false,similar_root,heldout7
+H7VPDE0793,H7VDE0790,H7VDE0793,Torffurt Fertigung OHG,Zirbelbogen Fertigung OHG,false,shared_sector,heldout7
+H7VPDE0794,H7VDE0790,H7VDE0794,Torffurt Fertigung OHG,Zinnbach Kredit OHG,false,easy,heldout7
+H7VPDE0801,H7VDE0800,H7VDE0801,Zirbelbogen Technik GmbH,ZIRBELBOGEN TECHNIK GmbH,true,duplicate,heldout7
+H7VPDE0802,H7VDE0800,H7VDE0802,Zirbelbogen Technik GmbH,Zirbelbogen Technik Bau GmbH,false,similar_root,heldout7
+H7VPDE0803,H7VDE0800,H7VDE0803,Zirbelbogen Technik GmbH,Eschenzoll Technik GmbH,false,shared_sector,heldout7
+H7VPDE0804,H7VDE0800,H7VDE0804,Zirbelbogen Technik GmbH,Distelwarte Kredit GmbH,false,easy,heldout7
+H7VPDE0811,H7VDE0810,H7VDE0811,Zirbelbogen Handel AG,Zirbelbogen Handel AG,true,duplicate,heldout7
+H7VPDE0812,H7VDE0810,H7VDE0812,Zirbelbogen Handel AG,Zirbelbogen Handel Bau AG,false,similar_root,heldout7
+H7VPDE0813,H7VDE0810,H7VDE0813,Zirbelbogen Handel AG,Eschenzoll Handel AG,false,shared_sector,heldout7
+H7VPDE0814,H7VDE0810,H7VDE0814,Zirbelbogen Handel AG,Distelwarte Kredit AG,false,easy,heldout7
+H7VPDE0821,H7VDE0820,H7VDE0821,Zirbelbogen Versorgung KG,Zireblbogen Versorgung KG,true,duplicate,heldout7
+H7VPDE0822,H7VDE0820,H7VDE0822,Zirbelbogen Versorgung KG,Zirbelbogen Versorgung Bau KG,false,similar_root,heldout7
+H7VPDE0823,H7VDE0820,H7VDE0823,Zirbelbogen Versorgung KG,Eschenzoll Versorgung KG,false,shared_sector,heldout7
+H7VPDE0824,H7VDE0820,H7VDE0824,Zirbelbogen Versorgung KG,Distelwarte Kredit KG,false,easy,heldout7
+H7VPDE0831,H7VDE0830,H7VDE0831,Zirbelbogen Anlagen OHG,OHG Zirbelbogen Anlagen,true,duplicate,heldout7
+H7VPDE0832,H7VDE0830,H7VDE0832,Zirbelbogen Anlagen OHG,Zirbelbogen Anlagen Bau OHG,false,similar_root,heldout7
+H7VPDE0833,H7VDE0830,H7VDE0833,Zirbelbogen Anlagen OHG,Eschenzoll Anlagen OHG,false,shared_sector,heldout7
+H7VPDE0834,H7VDE0830,H7VDE0834,Zirbelbogen Anlagen OHG,Distelwarte Kredit OHG,false,easy,heldout7
+H7VPDE0841,H7VDE0840,H7VDE0841,Zirbelbogen Logistik GmbH,ZIRBELBOGEN LOGISTIK GmbH,true,duplicate,heldout7
+H7VPDE0842,H7VDE0840,H7VDE0842,Zirbelbogen Logistik GmbH,Zirbelbogen Logistik Bau GmbH,false,similar_root,heldout7
+H7VPDE0843,H7VDE0840,H7VDE0843,Zirbelbogen Logistik GmbH,Eschenzoll Logistik GmbH,false,shared_sector,heldout7
+H7VPDE0844,H7VDE0840,H7VDE0844,Zirbelbogen Logistik GmbH,Distelwarte Kredit GmbH,false,easy,heldout7
+H7VPDE0851,H7VDE0850,H7VDE0851,Zirbelbogen Werkstoffe AG,Zirbelbogen Werkstoffe AG,true,duplicate,heldout7
+H7VPDE0852,H7VDE0850,H7VDE0852,Zirbelbogen Werkstoffe AG,Zirbelbogen Werkstoffe Bau AG,false,similar_root,heldout7
+H7VPDE0853,H7VDE0850,H7VDE0853,Zirbelbogen Werkstoffe AG,Eschenzoll Werkstoffe AG,false,shared_sector,heldout7
+H7VPDE0854,H7VDE0850,H7VDE0854,Zirbelbogen Werkstoffe AG,Distelwarte Kredit AG,false,easy,heldout7
+H7VPDE0861,H7VDE0860,H7VDE0861,Zirbelbogen Systeme KG,Zireblbogen Systeme KG,true,duplicate,heldout7
+H7VPDE0862,H7VDE0860,H7VDE0862,Zirbelbogen Systeme KG,Zirbelbogen Systeme Bau KG,false,similar_root,heldout7
+H7VPDE0863,H7VDE0860,H7VDE0863,Zirbelbogen Systeme KG,Eschenzoll Systeme KG,false,shared_sector,heldout7
+H7VPDE0864,H7VDE0860,H7VDE0864,Zirbelbogen Systeme KG,Distelwarte Kredit KG,false,easy,heldout7
+H7VPDE0871,H7VDE0870,H7VDE0871,Zirbelbogen Betrieb OHG,OHG Zirbelbogen Betrieb,true,duplicate,heldout7
+H7VPDE0872,H7VDE0870,H7VDE0872,Zirbelbogen Betrieb OHG,Zirbelbogen Betrieb Bau OHG,false,similar_root,heldout7
+H7VPDE0873,H7VDE0870,H7VDE0873,Zirbelbogen Betrieb OHG,Eschenzoll Betrieb OHG,false,shared_sector,heldout7
+H7VPDE0874,H7VDE0870,H7VDE0874,Zirbelbogen Betrieb OHG,Distelwarte Kredit OHG,false,easy,heldout7
+H7VPDE0881,H7VDE0880,H7VDE0881,Zirbelbogen Service GmbH,ZIRBELBOGEN SERVICE GmbH,true,duplicate,heldout7
+H7VPDE0882,H7VDE0880,H7VDE0882,Zirbelbogen Service GmbH,Zirbelbogen Service Bau GmbH,false,similar_root,heldout7
+H7VPDE0883,H7VDE0880,H7VDE0883,Zirbelbogen Service GmbH,Eschenzoll Service GmbH,false,shared_sector,heldout7
+H7VPDE0884,H7VDE0880,H7VDE0884,Zirbelbogen Service GmbH,Distelwarte Kredit GmbH,false,easy,heldout7
+H7VPDE0891,H7VDE0890,H7VDE0891,Zirbelbogen Fertigung AG,Zirbelbogen Fertigung AG,true,duplicate,heldout7
+H7VPDE0892,H7VDE0890,H7VDE0892,Zirbelbogen Fertigung AG,Zirbelbogen Fertigung Bau AG,false,similar_root,heldout7
+H7VPDE0893,H7VDE0890,H7VDE0893,Zirbelbogen Fertigung AG,Eschenzoll Fertigung AG,false,shared_sector,heldout7
+H7VPDE0894,H7VDE0890,H7VDE0894,Zirbelbogen Fertigung AG,Distelwarte Kredit AG,false,easy,heldout7
+H7VPDE0901,H7VDE0900,H7VDE0901,Eschenzoll Technik KG,Escehnzoll Technik KG,true,duplicate,heldout7
+H7VPDE0902,H7VDE0900,H7VDE0902,Eschenzoll Technik KG,Eschenzoll Technik Bau KG,false,similar_root,heldout7
+H7VPDE0903,H7VDE0900,H7VDE0903,Eschenzoll Technik KG,Erlenkuppe Technik KG,false,shared_sector,heldout7
+H7VPDE0904,H7VDE0900,H7VDE0904,Eschenzoll Technik KG,Ulmenklamm Kredit KG,false,easy,heldout7
+H7VPDE0911,H7VDE0910,H7VDE0911,Eschenzoll Handel OHG,OHG Eschenzoll Handel,true,duplicate,heldout7
+H7VPDE0912,H7VDE0910,H7VDE0912,Eschenzoll Handel OHG,Eschenzoll Handel Bau OHG,false,similar_root,heldout7
+H7VPDE0913,H7VDE0910,H7VDE0913,Eschenzoll Handel OHG,Erlenkuppe Handel OHG,false,shared_sector,heldout7
+H7VPDE0914,H7VDE0910,H7VDE0914,Eschenzoll Handel OHG,Ulmenklamm Kredit OHG,false,easy,heldout7
+H7VPDE0921,H7VDE0920,H7VDE0921,Eschenzoll Versorgung GmbH,ESCHENZOLL VERSORGUNG GmbH,true,duplicate,heldout7
+H7VPDE0922,H7VDE0920,H7VDE0922,Eschenzoll Versorgung GmbH,Eschenzoll Versorgung Bau GmbH,false,similar_root,heldout7
+H7VPDE0923,H7VDE0920,H7VDE0923,Eschenzoll Versorgung GmbH,Erlenkuppe Versorgung GmbH,false,shared_sector,heldout7
+H7VPDE0924,H7VDE0920,H7VDE0924,Eschenzoll Versorgung GmbH,Ulmenklamm Kredit GmbH,false,easy,heldout7
+H7VPDE0931,H7VDE0930,H7VDE0931,Eschenzoll Anlagen AG,Eschenzoll Anlagen AG,true,duplicate,heldout7
+H7VPDE0932,H7VDE0930,H7VDE0932,Eschenzoll Anlagen AG,Eschenzoll Anlagen Bau AG,false,similar_root,heldout7
+H7VPDE0933,H7VDE0930,H7VDE0933,Eschenzoll Anlagen AG,Erlenkuppe Anlagen AG,false,shared_sector,heldout7
+H7VPDE0934,H7VDE0930,H7VDE0934,Eschenzoll Anlagen AG,Ulmenklamm Kredit AG,false,easy,heldout7
+H7VPDE0941,H7VDE0940,H7VDE0941,Eschenzoll Logistik KG,Escehnzoll Logistik KG,true,duplicate,heldout7
+H7VPDE0942,H7VDE0940,H7VDE0942,Eschenzoll Logistik KG,Eschenzoll Logistik Bau KG,false,similar_root,heldout7
+H7VPDE0943,H7VDE0940,H7VDE0943,Eschenzoll Logistik KG,Erlenkuppe Logistik KG,false,shared_sector,heldout7
+H7VPDE0944,H7VDE0940,H7VDE0944,Eschenzoll Logistik KG,Ulmenklamm Kredit KG,false,easy,heldout7
+H7VPDE0951,H7VDE0950,H7VDE0951,Eschenzoll Werkstoffe OHG,OHG Eschenzoll Werkstoffe,true,duplicate,heldout7
+H7VPDE0952,H7VDE0950,H7VDE0952,Eschenzoll Werkstoffe OHG,Eschenzoll Werkstoffe Bau OHG,false,similar_root,heldout7
+H7VPDE0953,H7VDE0950,H7VDE0953,Eschenzoll Werkstoffe OHG,Erlenkuppe Werkstoffe OHG,false,shared_sector,heldout7
+H7VPDE0954,H7VDE0950,H7VDE0954,Eschenzoll Werkstoffe OHG,Ulmenklamm Kredit OHG,false,easy,heldout7
+H7VPDE0961,H7VDE0960,H7VDE0961,Eschenzoll Systeme GmbH,ESCHENZOLL SYSTEME GmbH,true,duplicate,heldout7
+H7VPDE0962,H7VDE0960,H7VDE0962,Eschenzoll Systeme GmbH,Eschenzoll Systeme Bau GmbH,false,similar_root,heldout7
+H7VPDE0963,H7VDE0960,H7VDE0963,Eschenzoll Systeme GmbH,Erlenkuppe Systeme GmbH,false,shared_sector,heldout7
+H7VPDE0964,H7VDE0960,H7VDE0964,Eschenzoll Systeme GmbH,Ulmenklamm Kredit GmbH,false,easy,heldout7
+H7VPDE0971,H7VDE0970,H7VDE0971,Eschenzoll Betrieb AG,Eschenzoll Betrieb AG,true,duplicate,heldout7
+H7VPDE0972,H7VDE0970,H7VDE0972,Eschenzoll Betrieb AG,Eschenzoll Betrieb Bau AG,false,similar_root,heldout7
+H7VPDE0973,H7VDE0970,H7VDE0973,Eschenzoll Betrieb AG,Erlenkuppe Betrieb AG,false,shared_sector,heldout7
+H7VPDE0974,H7VDE0970,H7VDE0974,Eschenzoll Betrieb AG,Ulmenklamm Kredit AG,false,easy,heldout7
+H7VPDE0981,H7VDE0980,H7VDE0981,Eschenzoll Service KG,Escehnzoll Service KG,true,duplicate,heldout7
+H7VPDE0982,H7VDE0980,H7VDE0982,Eschenzoll Service KG,Eschenzoll Service Bau KG,false,similar_root,heldout7
+H7VPDE0983,H7VDE0980,H7VDE0983,Eschenzoll Service KG,Erlenkuppe Service KG,false,shared_sector,heldout7
+H7VPDE0984,H7VDE0980,H7VDE0984,Eschenzoll Service KG,Ulmenklamm Kredit KG,false,easy,heldout7
+H7VPDE0991,H7VDE0990,H7VDE0991,Eschenzoll Fertigung OHG,OHG Eschenzoll Fertigung,true,duplicate,heldout7
+H7VPDE0992,H7VDE0990,H7VDE0992,Eschenzoll Fertigung OHG,Eschenzoll Fertigung Bau OHG,false,similar_root,heldout7
+H7VPDE0993,H7VDE0990,H7VDE0993,Eschenzoll Fertigung OHG,Erlenkuppe Fertigung OHG,false,shared_sector,heldout7
+H7VPDE0994,H7VDE0990,H7VDE0994,Eschenzoll Fertigung OHG,Ulmenklamm Kredit OHG,false,easy,heldout7
+H7VPEN0001,H7VEN0000,H7VEN0001,Basaltwharf Engineering Ltd,BASALTWHARF ENGINEERING Ltd,true,duplicate,heldout7
+H7VPEN0002,H7VEN0000,H7VEN0002,Basaltwharf Engineering Ltd,Basaltwharf Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0003,H7VEN0000,H7VEN0003,Basaltwharf Engineering Ltd,Elmharbour Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0004,H7VEN0000,H7VEN0004,Basaltwharf Engineering Ltd,Oakravine Finance Ltd,false,easy,heldout7
+H7VPEN0011,H7VEN0010,H7VEN0011,Basaltwharf Trading LLC,Basaltwharf Trading LLC,true,duplicate,heldout7
+H7VPEN0012,H7VEN0010,H7VEN0012,Basaltwharf Trading LLC,Basaltwharf Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0013,H7VEN0010,H7VEN0013,Basaltwharf Trading LLC,Elmharbour Trading LLC,false,shared_sector,heldout7
+H7VPEN0014,H7VEN0010,H7VEN0014,Basaltwharf Trading LLC,Oakravine Finance LLC,false,easy,heldout7
+H7VPEN0021,H7VEN0020,H7VEN0021,Basaltwharf Supply Inc,Baslatwharf Supply Inc,true,duplicate,heldout7
+H7VPEN0022,H7VEN0020,H7VEN0022,Basaltwharf Supply Inc,Basaltwharf Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0023,H7VEN0020,H7VEN0023,Basaltwharf Supply Inc,Elmharbour Supply Inc,false,shared_sector,heldout7
+H7VPEN0024,H7VEN0020,H7VEN0024,Basaltwharf Supply Inc,Oakravine Finance Inc,false,easy,heldout7
+H7VPEN0031,H7VEN0030,H7VEN0031,Basaltwharf Machinery PLC,PLC Basaltwharf Machinery,true,duplicate,heldout7
+H7VPEN0032,H7VEN0030,H7VEN0032,Basaltwharf Machinery PLC,Basaltwharf Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0033,H7VEN0030,H7VEN0033,Basaltwharf Machinery PLC,Elmharbour Machinery PLC,false,shared_sector,heldout7
+H7VPEN0034,H7VEN0030,H7VEN0034,Basaltwharf Machinery PLC,Oakravine Finance PLC,false,easy,heldout7
+H7VPEN0041,H7VEN0040,H7VEN0041,Basaltwharf Logistics LLP,BASALTWHARF LOGISTICS LLP,true,duplicate,heldout7
+H7VPEN0042,H7VEN0040,H7VEN0042,Basaltwharf Logistics LLP,Basaltwharf Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0043,H7VEN0040,H7VEN0043,Basaltwharf Logistics LLP,Elmharbour Logistics LLP,false,shared_sector,heldout7
+H7VPEN0044,H7VEN0040,H7VEN0044,Basaltwharf Logistics LLP,Oakravine Finance LLP,false,easy,heldout7
+H7VPEN0051,H7VEN0050,H7VEN0051,Basaltwharf Materials Ltd,Basaltwharf Materials Ltd,true,duplicate,heldout7
+H7VPEN0052,H7VEN0050,H7VEN0052,Basaltwharf Materials Ltd,Basaltwharf Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0053,H7VEN0050,H7VEN0053,Basaltwharf Materials Ltd,Elmharbour Materials Ltd,false,shared_sector,heldout7
+H7VPEN0054,H7VEN0050,H7VEN0054,Basaltwharf Materials Ltd,Oakravine Finance Ltd,false,easy,heldout7
+H7VPEN0061,H7VEN0060,H7VEN0061,Basaltwharf Systems LLC,Baslatwharf Systems LLC,true,duplicate,heldout7
+H7VPEN0062,H7VEN0060,H7VEN0062,Basaltwharf Systems LLC,Basaltwharf Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0063,H7VEN0060,H7VEN0063,Basaltwharf Systems LLC,Elmharbour Systems LLC,false,shared_sector,heldout7
+H7VPEN0064,H7VEN0060,H7VEN0064,Basaltwharf Systems LLC,Oakravine Finance LLC,false,easy,heldout7
+H7VPEN0071,H7VEN0070,H7VEN0071,Basaltwharf Operations Inc,Inc Basaltwharf Operations,true,duplicate,heldout7
+H7VPEN0072,H7VEN0070,H7VEN0072,Basaltwharf Operations Inc,Basaltwharf Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0073,H7VEN0070,H7VEN0073,Basaltwharf Operations Inc,Elmharbour Operations Inc,false,shared_sector,heldout7
+H7VPEN0074,H7VEN0070,H7VEN0074,Basaltwharf Operations Inc,Oakravine Finance Inc,false,easy,heldout7
+H7VPEN0081,H7VEN0080,H7VEN0081,Basaltwharf Services PLC,BASALTWHARF SERVICES PLC,true,duplicate,heldout7
+H7VPEN0082,H7VEN0080,H7VEN0082,Basaltwharf Services PLC,Basaltwharf Services Construction PLC,false,similar_root,heldout7
+H7VPEN0083,H7VEN0080,H7VEN0083,Basaltwharf Services PLC,Elmharbour Services PLC,false,shared_sector,heldout7
+H7VPEN0084,H7VEN0080,H7VEN0084,Basaltwharf Services PLC,Oakravine Finance PLC,false,easy,heldout7
+H7VPEN0091,H7VEN0090,H7VEN0091,Basaltwharf Manufacturing LLP,Basaltwharf Manufacturing LLP,true,duplicate,heldout7
+H7VPEN0092,H7VEN0090,H7VEN0092,Basaltwharf Manufacturing LLP,Basaltwharf Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0093,H7VEN0090,H7VEN0093,Basaltwharf Manufacturing LLP,Elmharbour Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0094,H7VEN0090,H7VEN0094,Basaltwharf Manufacturing LLP,Oakravine Finance LLP,false,easy,heldout7
+H7VPEN0101,H7VEN0100,H7VEN0101,Elmharbour Engineering Ltd,Elmahrbour Engineering Ltd,true,duplicate,heldout7
+H7VPEN0102,H7VEN0100,H7VEN0102,Elmharbour Engineering Ltd,Elmharbour Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0103,H7VEN0100,H7VEN0103,Elmharbour Engineering Ltd,Tinmarsh Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0104,H7VEN0100,H7VEN0104,Elmharbour Engineering Ltd,Hawthornfen Finance Ltd,false,easy,heldout7
+H7VPEN0111,H7VEN0110,H7VEN0111,Elmharbour Trading LLC,LLC Elmharbour Trading,true,duplicate,heldout7
+H7VPEN0112,H7VEN0110,H7VEN0112,Elmharbour Trading LLC,Elmharbour Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0113,H7VEN0110,H7VEN0113,Elmharbour Trading LLC,Tinmarsh Trading LLC,false,shared_sector,heldout7
+H7VPEN0114,H7VEN0110,H7VEN0114,Elmharbour Trading LLC,Hawthornfen Finance LLC,false,easy,heldout7
+H7VPEN0121,H7VEN0120,H7VEN0121,Elmharbour Supply Inc,ELMHARBOUR SUPPLY Inc,true,duplicate,heldout7
+H7VPEN0122,H7VEN0120,H7VEN0122,Elmharbour Supply Inc,Elmharbour Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0123,H7VEN0120,H7VEN0123,Elmharbour Supply Inc,Tinmarsh Supply Inc,false,shared_sector,heldout7
+H7VPEN0124,H7VEN0120,H7VEN0124,Elmharbour Supply Inc,Hawthornfen Finance Inc,false,easy,heldout7
+H7VPEN0131,H7VEN0130,H7VEN0131,Elmharbour Machinery PLC,Elmharbour Machinery PLC,true,duplicate,heldout7
+H7VPEN0132,H7VEN0130,H7VEN0132,Elmharbour Machinery PLC,Elmharbour Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0133,H7VEN0130,H7VEN0133,Elmharbour Machinery PLC,Tinmarsh Machinery PLC,false,shared_sector,heldout7
+H7VPEN0134,H7VEN0130,H7VEN0134,Elmharbour Machinery PLC,Hawthornfen Finance PLC,false,easy,heldout7
+H7VPEN0141,H7VEN0140,H7VEN0141,Elmharbour Logistics LLP,Elmahrbour Logistics LLP,true,duplicate,heldout7
+H7VPEN0142,H7VEN0140,H7VEN0142,Elmharbour Logistics LLP,Elmharbour Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0143,H7VEN0140,H7VEN0143,Elmharbour Logistics LLP,Tinmarsh Logistics LLP,false,shared_sector,heldout7
+H7VPEN0144,H7VEN0140,H7VEN0144,Elmharbour Logistics LLP,Hawthornfen Finance LLP,false,easy,heldout7
+H7VPEN0151,H7VEN0150,H7VEN0151,Elmharbour Materials Ltd,Ltd Elmharbour Materials,true,duplicate,heldout7
+H7VPEN0152,H7VEN0150,H7VEN0152,Elmharbour Materials Ltd,Elmharbour Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0153,H7VEN0150,H7VEN0153,Elmharbour Materials Ltd,Tinmarsh Materials Ltd,false,shared_sector,heldout7
+H7VPEN0154,H7VEN0150,H7VEN0154,Elmharbour Materials Ltd,Hawthornfen Finance Ltd,false,easy,heldout7
+H7VPEN0161,H7VEN0160,H7VEN0161,Elmharbour Systems LLC,ELMHARBOUR SYSTEMS LLC,true,duplicate,heldout7
+H7VPEN0162,H7VEN0160,H7VEN0162,Elmharbour Systems LLC,Elmharbour Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0163,H7VEN0160,H7VEN0163,Elmharbour Systems LLC,Tinmarsh Systems LLC,false,shared_sector,heldout7
+H7VPEN0164,H7VEN0160,H7VEN0164,Elmharbour Systems LLC,Hawthornfen Finance LLC,false,easy,heldout7
+H7VPEN0171,H7VEN0170,H7VEN0171,Elmharbour Operations Inc,Elmharbour Operations Inc,true,duplicate,heldout7
+H7VPEN0172,H7VEN0170,H7VEN0172,Elmharbour Operations Inc,Elmharbour Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0173,H7VEN0170,H7VEN0173,Elmharbour Operations Inc,Tinmarsh Operations Inc,false,shared_sector,heldout7
+H7VPEN0174,H7VEN0170,H7VEN0174,Elmharbour Operations Inc,Hawthornfen Finance Inc,false,easy,heldout7
+H7VPEN0181,H7VEN0180,H7VEN0181,Elmharbour Services PLC,Elmahrbour Services PLC,true,duplicate,heldout7
+H7VPEN0182,H7VEN0180,H7VEN0182,Elmharbour Services PLC,Elmharbour Services Construction PLC,false,similar_root,heldout7
+H7VPEN0183,H7VEN0180,H7VEN0183,Elmharbour Services PLC,Tinmarsh Services PLC,false,shared_sector,heldout7
+H7VPEN0184,H7VEN0180,H7VEN0184,Elmharbour Services PLC,Hawthornfen Finance PLC,false,easy,heldout7
+H7VPEN0191,H7VEN0190,H7VEN0191,Elmharbour Manufacturing LLP,LLP Elmharbour Manufacturing,true,duplicate,heldout7
+H7VPEN0192,H7VEN0190,H7VEN0192,Elmharbour Manufacturing LLP,Elmharbour Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0193,H7VEN0190,H7VEN0193,Elmharbour Manufacturing LLP,Tinmarsh Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0194,H7VEN0190,H7VEN0194,Elmharbour Manufacturing LLP,Hawthornfen Finance LLP,false,easy,heldout7
+H7VPEN0201,H7VEN0200,H7VEN0201,Tinmarsh Engineering Ltd,TINMARSH ENGINEERING Ltd,true,duplicate,heldout7
+H7VPEN0202,H7VEN0200,H7VEN0202,Tinmarsh Engineering Ltd,Tinmarsh Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0203,H7VEN0200,H7VEN0203,Tinmarsh Engineering Ltd,Heatherwharf Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0204,H7VEN0200,H7VEN0204,Tinmarsh Engineering Ltd,Sedgequay Finance Ltd,false,easy,heldout7
+H7VPEN0211,H7VEN0210,H7VEN0211,Tinmarsh Trading LLC,Tinmarsh Trading LLC,true,duplicate,heldout7
+H7VPEN0212,H7VEN0210,H7VEN0212,Tinmarsh Trading LLC,Tinmarsh Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0213,H7VEN0210,H7VEN0213,Tinmarsh Trading LLC,Heatherwharf Trading LLC,false,shared_sector,heldout7
+H7VPEN0214,H7VEN0210,H7VEN0214,Tinmarsh Trading LLC,Sedgequay Finance LLC,false,easy,heldout7
+H7VPEN0221,H7VEN0220,H7VEN0221,Tinmarsh Supply Inc,Tinamrsh Supply Inc,true,duplicate,heldout7
+H7VPEN0222,H7VEN0220,H7VEN0222,Tinmarsh Supply Inc,Tinmarsh Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0223,H7VEN0220,H7VEN0223,Tinmarsh Supply Inc,Heatherwharf Supply Inc,false,shared_sector,heldout7
+H7VPEN0224,H7VEN0220,H7VEN0224,Tinmarsh Supply Inc,Sedgequay Finance Inc,false,easy,heldout7
+H7VPEN0231,H7VEN0230,H7VEN0231,Tinmarsh Machinery PLC,PLC Tinmarsh Machinery,true,duplicate,heldout7
+H7VPEN0232,H7VEN0230,H7VEN0232,Tinmarsh Machinery PLC,Tinmarsh Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0233,H7VEN0230,H7VEN0233,Tinmarsh Machinery PLC,Heatherwharf Machinery PLC,false,shared_sector,heldout7
+H7VPEN0234,H7VEN0230,H7VEN0234,Tinmarsh Machinery PLC,Sedgequay Finance PLC,false,easy,heldout7
+H7VPEN0241,H7VEN0240,H7VEN0241,Tinmarsh Logistics LLP,TINMARSH LOGISTICS LLP,true,duplicate,heldout7
+H7VPEN0242,H7VEN0240,H7VEN0242,Tinmarsh Logistics LLP,Tinmarsh Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0243,H7VEN0240,H7VEN0243,Tinmarsh Logistics LLP,Heatherwharf Logistics LLP,false,shared_sector,heldout7
+H7VPEN0244,H7VEN0240,H7VEN0244,Tinmarsh Logistics LLP,Sedgequay Finance LLP,false,easy,heldout7
+H7VPEN0251,H7VEN0250,H7VEN0251,Tinmarsh Materials Ltd,Tinmarsh Materials Ltd,true,duplicate,heldout7
+H7VPEN0252,H7VEN0250,H7VEN0252,Tinmarsh Materials Ltd,Tinmarsh Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0253,H7VEN0250,H7VEN0253,Tinmarsh Materials Ltd,Heatherwharf Materials Ltd,false,shared_sector,heldout7
+H7VPEN0254,H7VEN0250,H7VEN0254,Tinmarsh Materials Ltd,Sedgequay Finance Ltd,false,easy,heldout7
+H7VPEN0261,H7VEN0260,H7VEN0261,Tinmarsh Systems LLC,Tinamrsh Systems LLC,true,duplicate,heldout7
+H7VPEN0262,H7VEN0260,H7VEN0262,Tinmarsh Systems LLC,Tinmarsh Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0263,H7VEN0260,H7VEN0263,Tinmarsh Systems LLC,Heatherwharf Systems LLC,false,shared_sector,heldout7
+H7VPEN0264,H7VEN0260,H7VEN0264,Tinmarsh Systems LLC,Sedgequay Finance LLC,false,easy,heldout7
+H7VPEN0271,H7VEN0270,H7VEN0271,Tinmarsh Operations Inc,Inc Tinmarsh Operations,true,duplicate,heldout7
+H7VPEN0272,H7VEN0270,H7VEN0272,Tinmarsh Operations Inc,Tinmarsh Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0273,H7VEN0270,H7VEN0273,Tinmarsh Operations Inc,Heatherwharf Operations Inc,false,shared_sector,heldout7
+H7VPEN0274,H7VEN0270,H7VEN0274,Tinmarsh Operations Inc,Sedgequay Finance Inc,false,easy,heldout7
+H7VPEN0281,H7VEN0280,H7VEN0281,Tinmarsh Services PLC,TINMARSH SERVICES PLC,true,duplicate,heldout7
+H7VPEN0282,H7VEN0280,H7VEN0282,Tinmarsh Services PLC,Tinmarsh Services Construction PLC,false,similar_root,heldout7
+H7VPEN0283,H7VEN0280,H7VEN0283,Tinmarsh Services PLC,Heatherwharf Services PLC,false,shared_sector,heldout7
+H7VPEN0284,H7VEN0280,H7VEN0284,Tinmarsh Services PLC,Sedgequay Finance PLC,false,easy,heldout7
+H7VPEN0291,H7VEN0290,H7VEN0291,Tinmarsh Manufacturing LLP,Tinmarsh Manufacturing LLP,true,duplicate,heldout7
+H7VPEN0292,H7VEN0290,H7VEN0292,Tinmarsh Manufacturing LLP,Tinmarsh Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0293,H7VEN0290,H7VEN0293,Tinmarsh Manufacturing LLP,Heatherwharf Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0294,H7VEN0290,H7VEN0294,Tinmarsh Manufacturing LLP,Sedgequay Finance LLP,false,easy,heldout7
+H7VPEN0301,H7VEN0300,H7VEN0301,Heatherwharf Engineering Ltd,Heahterwharf Engineering Ltd,true,duplicate,heldout7
+H7VPEN0302,H7VEN0300,H7VEN0302,Heatherwharf Engineering Ltd,Heatherwharf Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0303,H7VEN0300,H7VEN0303,Heatherwharf Engineering Ltd,Larchhaven Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0304,H7VEN0300,H7VEN0304,Heatherwharf Engineering Ltd,Ashcove Finance Ltd,false,easy,heldout7
+H7VPEN0311,H7VEN0310,H7VEN0311,Heatherwharf Trading LLC,LLC Heatherwharf Trading,true,duplicate,heldout7
+H7VPEN0312,H7VEN0310,H7VEN0312,Heatherwharf Trading LLC,Heatherwharf Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0313,H7VEN0310,H7VEN0313,Heatherwharf Trading LLC,Larchhaven Trading LLC,false,shared_sector,heldout7
+H7VPEN0314,H7VEN0310,H7VEN0314,Heatherwharf Trading LLC,Ashcove Finance LLC,false,easy,heldout7
+H7VPEN0321,H7VEN0320,H7VEN0321,Heatherwharf Supply Inc,HEATHERWHARF SUPPLY Inc,true,duplicate,heldout7
+H7VPEN0322,H7VEN0320,H7VEN0322,Heatherwharf Supply Inc,Heatherwharf Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0323,H7VEN0320,H7VEN0323,Heatherwharf Supply Inc,Larchhaven Supply Inc,false,shared_sector,heldout7
+H7VPEN0324,H7VEN0320,H7VEN0324,Heatherwharf Supply Inc,Ashcove Finance Inc,false,easy,heldout7
+H7VPEN0331,H7VEN0330,H7VEN0331,Heatherwharf Machinery PLC,Heatherwharf Machinery PLC,true,duplicate,heldout7
+H7VPEN0332,H7VEN0330,H7VEN0332,Heatherwharf Machinery PLC,Heatherwharf Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0333,H7VEN0330,H7VEN0333,Heatherwharf Machinery PLC,Larchhaven Machinery PLC,false,shared_sector,heldout7
+H7VPEN0334,H7VEN0330,H7VEN0334,Heatherwharf Machinery PLC,Ashcove Finance PLC,false,easy,heldout7
+H7VPEN0341,H7VEN0340,H7VEN0341,Heatherwharf Logistics LLP,Heahterwharf Logistics LLP,true,duplicate,heldout7
+H7VPEN0342,H7VEN0340,H7VEN0342,Heatherwharf Logistics LLP,Heatherwharf Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0343,H7VEN0340,H7VEN0343,Heatherwharf Logistics LLP,Larchhaven Logistics LLP,false,shared_sector,heldout7
+H7VPEN0344,H7VEN0340,H7VEN0344,Heatherwharf Logistics LLP,Ashcove Finance LLP,false,easy,heldout7
+H7VPEN0351,H7VEN0350,H7VEN0351,Heatherwharf Materials Ltd,Ltd Heatherwharf Materials,true,duplicate,heldout7
+H7VPEN0352,H7VEN0350,H7VEN0352,Heatherwharf Materials Ltd,Heatherwharf Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0353,H7VEN0350,H7VEN0353,Heatherwharf Materials Ltd,Larchhaven Materials Ltd,false,shared_sector,heldout7
+H7VPEN0354,H7VEN0350,H7VEN0354,Heatherwharf Materials Ltd,Ashcove Finance Ltd,false,easy,heldout7
+H7VPEN0361,H7VEN0360,H7VEN0361,Heatherwharf Systems LLC,HEATHERWHARF SYSTEMS LLC,true,duplicate,heldout7
+H7VPEN0362,H7VEN0360,H7VEN0362,Heatherwharf Systems LLC,Heatherwharf Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0363,H7VEN0360,H7VEN0363,Heatherwharf Systems LLC,Larchhaven Systems LLC,false,shared_sector,heldout7
+H7VPEN0364,H7VEN0360,H7VEN0364,Heatherwharf Systems LLC,Ashcove Finance LLC,false,easy,heldout7
+H7VPEN0371,H7VEN0370,H7VEN0371,Heatherwharf Operations Inc,Heatherwharf Operations Inc,true,duplicate,heldout7
+H7VPEN0372,H7VEN0370,H7VEN0372,Heatherwharf Operations Inc,Heatherwharf Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0373,H7VEN0370,H7VEN0373,Heatherwharf Operations Inc,Larchhaven Operations Inc,false,shared_sector,heldout7
+H7VPEN0374,H7VEN0370,H7VEN0374,Heatherwharf Operations Inc,Ashcove Finance Inc,false,easy,heldout7
+H7VPEN0381,H7VEN0380,H7VEN0381,Heatherwharf Services PLC,Heahterwharf Services PLC,true,duplicate,heldout7
+H7VPEN0382,H7VEN0380,H7VEN0382,Heatherwharf Services PLC,Heatherwharf Services Construction PLC,false,similar_root,heldout7
+H7VPEN0383,H7VEN0380,H7VEN0383,Heatherwharf Services PLC,Larchhaven Services PLC,false,shared_sector,heldout7
+H7VPEN0384,H7VEN0380,H7VEN0384,Heatherwharf Services PLC,Ashcove Finance PLC,false,easy,heldout7
+H7VPEN0391,H7VEN0390,H7VEN0391,Heatherwharf Manufacturing LLP,LLP Heatherwharf Manufacturing,true,duplicate,heldout7
+H7VPEN0392,H7VEN0390,H7VEN0392,Heatherwharf Manufacturing LLP,Heatherwharf Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0393,H7VEN0390,H7VEN0393,Heatherwharf Manufacturing LLP,Larchhaven Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0394,H7VEN0390,H7VEN0394,Heatherwharf Manufacturing LLP,Ashcove Finance LLP,false,easy,heldout7
+H7VPEN0401,H7VEN0400,H7VEN0401,Larchhaven Engineering Ltd,LARCHHAVEN ENGINEERING Ltd,true,duplicate,heldout7
+H7VPEN0402,H7VEN0400,H7VEN0402,Larchhaven Engineering Ltd,Larchhaven Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0403,H7VEN0400,H7VEN0403,Larchhaven Engineering Ltd,Oakravine Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0404,H7VEN0400,H7VEN0404,Larchhaven Engineering Ltd,Alderflint Finance Ltd,false,easy,heldout7
+H7VPEN0411,H7VEN0410,H7VEN0411,Larchhaven Trading LLC,Larchhaven Trading LLC,true,duplicate,heldout7
+H7VPEN0412,H7VEN0410,H7VEN0412,Larchhaven Trading LLC,Larchhaven Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0413,H7VEN0410,H7VEN0413,Larchhaven Trading LLC,Oakravine Trading LLC,false,shared_sector,heldout7
+H7VPEN0414,H7VEN0410,H7VEN0414,Larchhaven Trading LLC,Alderflint Finance LLC,false,easy,heldout7
+H7VPEN0421,H7VEN0420,H7VEN0421,Larchhaven Supply Inc,Larhchaven Supply Inc,true,duplicate,heldout7
+H7VPEN0422,H7VEN0420,H7VEN0422,Larchhaven Supply Inc,Larchhaven Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0423,H7VEN0420,H7VEN0423,Larchhaven Supply Inc,Oakravine Supply Inc,false,shared_sector,heldout7
+H7VPEN0424,H7VEN0420,H7VEN0424,Larchhaven Supply Inc,Alderflint Finance Inc,false,easy,heldout7
+H7VPEN0431,H7VEN0430,H7VEN0431,Larchhaven Machinery PLC,PLC Larchhaven Machinery,true,duplicate,heldout7
+H7VPEN0432,H7VEN0430,H7VEN0432,Larchhaven Machinery PLC,Larchhaven Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0433,H7VEN0430,H7VEN0433,Larchhaven Machinery PLC,Oakravine Machinery PLC,false,shared_sector,heldout7
+H7VPEN0434,H7VEN0430,H7VEN0434,Larchhaven Machinery PLC,Alderflint Finance PLC,false,easy,heldout7
+H7VPEN0441,H7VEN0440,H7VEN0441,Larchhaven Logistics LLP,LARCHHAVEN LOGISTICS LLP,true,duplicate,heldout7
+H7VPEN0442,H7VEN0440,H7VEN0442,Larchhaven Logistics LLP,Larchhaven Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0443,H7VEN0440,H7VEN0443,Larchhaven Logistics LLP,Oakravine Logistics LLP,false,shared_sector,heldout7
+H7VPEN0444,H7VEN0440,H7VEN0444,Larchhaven Logistics LLP,Alderflint Finance LLP,false,easy,heldout7
+H7VPEN0451,H7VEN0450,H7VEN0451,Larchhaven Materials Ltd,Larchhaven Materials Ltd,true,duplicate,heldout7
+H7VPEN0452,H7VEN0450,H7VEN0452,Larchhaven Materials Ltd,Larchhaven Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0453,H7VEN0450,H7VEN0453,Larchhaven Materials Ltd,Oakravine Materials Ltd,false,shared_sector,heldout7
+H7VPEN0454,H7VEN0450,H7VEN0454,Larchhaven Materials Ltd,Alderflint Finance Ltd,false,easy,heldout7
+H7VPEN0461,H7VEN0460,H7VEN0461,Larchhaven Systems LLC,Larhchaven Systems LLC,true,duplicate,heldout7
+H7VPEN0462,H7VEN0460,H7VEN0462,Larchhaven Systems LLC,Larchhaven Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0463,H7VEN0460,H7VEN0463,Larchhaven Systems LLC,Oakravine Systems LLC,false,shared_sector,heldout7
+H7VPEN0464,H7VEN0460,H7VEN0464,Larchhaven Systems LLC,Alderflint Finance LLC,false,easy,heldout7
+H7VPEN0471,H7VEN0470,H7VEN0471,Larchhaven Operations Inc,Inc Larchhaven Operations,true,duplicate,heldout7
+H7VPEN0472,H7VEN0470,H7VEN0472,Larchhaven Operations Inc,Larchhaven Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0473,H7VEN0470,H7VEN0473,Larchhaven Operations Inc,Oakravine Operations Inc,false,shared_sector,heldout7
+H7VPEN0474,H7VEN0470,H7VEN0474,Larchhaven Operations Inc,Alderflint Finance Inc,false,easy,heldout7
+H7VPEN0481,H7VEN0480,H7VEN0481,Larchhaven Services PLC,LARCHHAVEN SERVICES PLC,true,duplicate,heldout7
+H7VPEN0482,H7VEN0480,H7VEN0482,Larchhaven Services PLC,Larchhaven Services Construction PLC,false,similar_root,heldout7
+H7VPEN0483,H7VEN0480,H7VEN0483,Larchhaven Services PLC,Oakravine Services PLC,false,shared_sector,heldout7
+H7VPEN0484,H7VEN0480,H7VEN0484,Larchhaven Services PLC,Alderflint Finance PLC,false,easy,heldout7
+H7VPEN0491,H7VEN0490,H7VEN0491,Larchhaven Manufacturing LLP,Larchhaven Manufacturing LLP,true,duplicate,heldout7
+H7VPEN0492,H7VEN0490,H7VEN0492,Larchhaven Manufacturing LLP,Larchhaven Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0493,H7VEN0490,H7VEN0493,Larchhaven Manufacturing LLP,Oakravine Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0494,H7VEN0490,H7VEN0494,Larchhaven Manufacturing LLP,Alderflint Finance LLP,false,easy,heldout7
+H7VPEN0501,H7VEN0500,H7VEN0501,Oakravine Engineering Ltd,Oakarvine Engineering Ltd,true,duplicate,heldout7
+H7VPEN0502,H7VEN0500,H7VEN0502,Oakravine Engineering Ltd,Oakravine Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0503,H7VEN0500,H7VEN0503,Oakravine Engineering Ltd,Hawthornfen Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0504,H7VEN0500,H7VEN0504,Oakravine Engineering Ltd,Basaltwharf Finance Ltd,false,easy,heldout7
+H7VPEN0511,H7VEN0510,H7VEN0511,Oakravine Trading LLC,LLC Oakravine Trading,true,duplicate,heldout7
+H7VPEN0512,H7VEN0510,H7VEN0512,Oakravine Trading LLC,Oakravine Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0513,H7VEN0510,H7VEN0513,Oakravine Trading LLC,Hawthornfen Trading LLC,false,shared_sector,heldout7
+H7VPEN0514,H7VEN0510,H7VEN0514,Oakravine Trading LLC,Basaltwharf Finance LLC,false,easy,heldout7
+H7VPEN0521,H7VEN0520,H7VEN0521,Oakravine Supply Inc,OAKRAVINE SUPPLY Inc,true,duplicate,heldout7
+H7VPEN0522,H7VEN0520,H7VEN0522,Oakravine Supply Inc,Oakravine Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0523,H7VEN0520,H7VEN0523,Oakravine Supply Inc,Hawthornfen Supply Inc,false,shared_sector,heldout7
+H7VPEN0524,H7VEN0520,H7VEN0524,Oakravine Supply Inc,Basaltwharf Finance Inc,false,easy,heldout7
+H7VPEN0531,H7VEN0530,H7VEN0531,Oakravine Machinery PLC,Oakravine Machinery PLC,true,duplicate,heldout7
+H7VPEN0532,H7VEN0530,H7VEN0532,Oakravine Machinery PLC,Oakravine Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0533,H7VEN0530,H7VEN0533,Oakravine Machinery PLC,Hawthornfen Machinery PLC,false,shared_sector,heldout7
+H7VPEN0534,H7VEN0530,H7VEN0534,Oakravine Machinery PLC,Basaltwharf Finance PLC,false,easy,heldout7
+H7VPEN0541,H7VEN0540,H7VEN0541,Oakravine Logistics LLP,Oakarvine Logistics LLP,true,duplicate,heldout7
+H7VPEN0542,H7VEN0540,H7VEN0542,Oakravine Logistics LLP,Oakravine Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0543,H7VEN0540,H7VEN0543,Oakravine Logistics LLP,Hawthornfen Logistics LLP,false,shared_sector,heldout7
+H7VPEN0544,H7VEN0540,H7VEN0544,Oakravine Logistics LLP,Basaltwharf Finance LLP,false,easy,heldout7
+H7VPEN0551,H7VEN0550,H7VEN0551,Oakravine Materials Ltd,Ltd Oakravine Materials,true,duplicate,heldout7
+H7VPEN0552,H7VEN0550,H7VEN0552,Oakravine Materials Ltd,Oakravine Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0553,H7VEN0550,H7VEN0553,Oakravine Materials Ltd,Hawthornfen Materials Ltd,false,shared_sector,heldout7
+H7VPEN0554,H7VEN0550,H7VEN0554,Oakravine Materials Ltd,Basaltwharf Finance Ltd,false,easy,heldout7
+H7VPEN0561,H7VEN0560,H7VEN0561,Oakravine Systems LLC,OAKRAVINE SYSTEMS LLC,true,duplicate,heldout7
+H7VPEN0562,H7VEN0560,H7VEN0562,Oakravine Systems LLC,Oakravine Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0563,H7VEN0560,H7VEN0563,Oakravine Systems LLC,Hawthornfen Systems LLC,false,shared_sector,heldout7
+H7VPEN0564,H7VEN0560,H7VEN0564,Oakravine Systems LLC,Basaltwharf Finance LLC,false,easy,heldout7
+H7VPEN0571,H7VEN0570,H7VEN0571,Oakravine Operations Inc,Oakravine Operations Inc,true,duplicate,heldout7
+H7VPEN0572,H7VEN0570,H7VEN0572,Oakravine Operations Inc,Oakravine Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0573,H7VEN0570,H7VEN0573,Oakravine Operations Inc,Hawthornfen Operations Inc,false,shared_sector,heldout7
+H7VPEN0574,H7VEN0570,H7VEN0574,Oakravine Operations Inc,Basaltwharf Finance Inc,false,easy,heldout7
+H7VPEN0581,H7VEN0580,H7VEN0581,Oakravine Services PLC,Oakarvine Services PLC,true,duplicate,heldout7
+H7VPEN0582,H7VEN0580,H7VEN0582,Oakravine Services PLC,Oakravine Services Construction PLC,false,similar_root,heldout7
+H7VPEN0583,H7VEN0580,H7VEN0583,Oakravine Services PLC,Hawthornfen Services PLC,false,shared_sector,heldout7
+H7VPEN0584,H7VEN0580,H7VEN0584,Oakravine Services PLC,Basaltwharf Finance PLC,false,easy,heldout7
+H7VPEN0591,H7VEN0590,H7VEN0591,Oakravine Manufacturing LLP,LLP Oakravine Manufacturing,true,duplicate,heldout7
+H7VPEN0592,H7VEN0590,H7VEN0592,Oakravine Manufacturing LLP,Oakravine Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0593,H7VEN0590,H7VEN0593,Oakravine Manufacturing LLP,Hawthornfen Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0594,H7VEN0590,H7VEN0594,Oakravine Manufacturing LLP,Basaltwharf Finance LLP,false,easy,heldout7
+H7VPEN0601,H7VEN0600,H7VEN0601,Hawthornfen Engineering Ltd,HAWTHORNFEN ENGINEERING Ltd,true,duplicate,heldout7
+H7VPEN0602,H7VEN0600,H7VEN0602,Hawthornfen Engineering Ltd,Hawthornfen Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0603,H7VEN0600,H7VEN0603,Hawthornfen Engineering Ltd,Sedgequay Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0604,H7VEN0600,H7VEN0604,Hawthornfen Engineering Ltd,Elmharbour Finance Ltd,false,easy,heldout7
+H7VPEN0611,H7VEN0610,H7VEN0611,Hawthornfen Trading LLC,Hawthornfen Trading LLC,true,duplicate,heldout7
+H7VPEN0612,H7VEN0610,H7VEN0612,Hawthornfen Trading LLC,Hawthornfen Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0613,H7VEN0610,H7VEN0613,Hawthornfen Trading LLC,Sedgequay Trading LLC,false,shared_sector,heldout7
+H7VPEN0614,H7VEN0610,H7VEN0614,Hawthornfen Trading LLC,Elmharbour Finance LLC,false,easy,heldout7
+H7VPEN0621,H7VEN0620,H7VEN0621,Hawthornfen Supply Inc,Hawhtornfen Supply Inc,true,duplicate,heldout7
+H7VPEN0622,H7VEN0620,H7VEN0622,Hawthornfen Supply Inc,Hawthornfen Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0623,H7VEN0620,H7VEN0623,Hawthornfen Supply Inc,Sedgequay Supply Inc,false,shared_sector,heldout7
+H7VPEN0624,H7VEN0620,H7VEN0624,Hawthornfen Supply Inc,Elmharbour Finance Inc,false,easy,heldout7
+H7VPEN0631,H7VEN0630,H7VEN0631,Hawthornfen Machinery PLC,PLC Hawthornfen Machinery,true,duplicate,heldout7
+H7VPEN0632,H7VEN0630,H7VEN0632,Hawthornfen Machinery PLC,Hawthornfen Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0633,H7VEN0630,H7VEN0633,Hawthornfen Machinery PLC,Sedgequay Machinery PLC,false,shared_sector,heldout7
+H7VPEN0634,H7VEN0630,H7VEN0634,Hawthornfen Machinery PLC,Elmharbour Finance PLC,false,easy,heldout7
+H7VPEN0641,H7VEN0640,H7VEN0641,Hawthornfen Logistics LLP,HAWTHORNFEN LOGISTICS LLP,true,duplicate,heldout7
+H7VPEN0642,H7VEN0640,H7VEN0642,Hawthornfen Logistics LLP,Hawthornfen Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0643,H7VEN0640,H7VEN0643,Hawthornfen Logistics LLP,Sedgequay Logistics LLP,false,shared_sector,heldout7
+H7VPEN0644,H7VEN0640,H7VEN0644,Hawthornfen Logistics LLP,Elmharbour Finance LLP,false,easy,heldout7
+H7VPEN0651,H7VEN0650,H7VEN0651,Hawthornfen Materials Ltd,Hawthornfen Materials Ltd,true,duplicate,heldout7
+H7VPEN0652,H7VEN0650,H7VEN0652,Hawthornfen Materials Ltd,Hawthornfen Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0653,H7VEN0650,H7VEN0653,Hawthornfen Materials Ltd,Sedgequay Materials Ltd,false,shared_sector,heldout7
+H7VPEN0654,H7VEN0650,H7VEN0654,Hawthornfen Materials Ltd,Elmharbour Finance Ltd,false,easy,heldout7
+H7VPEN0661,H7VEN0660,H7VEN0661,Hawthornfen Systems LLC,Hawhtornfen Systems LLC,true,duplicate,heldout7
+H7VPEN0662,H7VEN0660,H7VEN0662,Hawthornfen Systems LLC,Hawthornfen Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0663,H7VEN0660,H7VEN0663,Hawthornfen Systems LLC,Sedgequay Systems LLC,false,shared_sector,heldout7
+H7VPEN0664,H7VEN0660,H7VEN0664,Hawthornfen Systems LLC,Elmharbour Finance LLC,false,easy,heldout7
+H7VPEN0671,H7VEN0670,H7VEN0671,Hawthornfen Operations Inc,Inc Hawthornfen Operations,true,duplicate,heldout7
+H7VPEN0672,H7VEN0670,H7VEN0672,Hawthornfen Operations Inc,Hawthornfen Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0673,H7VEN0670,H7VEN0673,Hawthornfen Operations Inc,Sedgequay Operations Inc,false,shared_sector,heldout7
+H7VPEN0674,H7VEN0670,H7VEN0674,Hawthornfen Operations Inc,Elmharbour Finance Inc,false,easy,heldout7
+H7VPEN0681,H7VEN0680,H7VEN0681,Hawthornfen Services PLC,HAWTHORNFEN SERVICES PLC,true,duplicate,heldout7
+H7VPEN0682,H7VEN0680,H7VEN0682,Hawthornfen Services PLC,Hawthornfen Services Construction PLC,false,similar_root,heldout7
+H7VPEN0683,H7VEN0680,H7VEN0683,Hawthornfen Services PLC,Sedgequay Services PLC,false,shared_sector,heldout7
+H7VPEN0684,H7VEN0680,H7VEN0684,Hawthornfen Services PLC,Elmharbour Finance PLC,false,easy,heldout7
+H7VPEN0691,H7VEN0690,H7VEN0691,Hawthornfen Manufacturing LLP,Hawthornfen Manufacturing LLP,true,duplicate,heldout7
+H7VPEN0692,H7VEN0690,H7VEN0692,Hawthornfen Manufacturing LLP,Hawthornfen Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0693,H7VEN0690,H7VEN0693,Hawthornfen Manufacturing LLP,Sedgequay Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0694,H7VEN0690,H7VEN0694,Hawthornfen Manufacturing LLP,Elmharbour Finance LLP,false,easy,heldout7
+H7VPEN0701,H7VEN0700,H7VEN0701,Sedgequay Engineering Ltd,Sedegquay Engineering Ltd,true,duplicate,heldout7
+H7VPEN0702,H7VEN0700,H7VEN0702,Sedgequay Engineering Ltd,Sedgequay Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0703,H7VEN0700,H7VEN0703,Sedgequay Engineering Ltd,Ashcove Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0704,H7VEN0700,H7VEN0704,Sedgequay Engineering Ltd,Tinmarsh Finance Ltd,false,easy,heldout7
+H7VPEN0711,H7VEN0710,H7VEN0711,Sedgequay Trading LLC,LLC Sedgequay Trading,true,duplicate,heldout7
+H7VPEN0712,H7VEN0710,H7VEN0712,Sedgequay Trading LLC,Sedgequay Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0713,H7VEN0710,H7VEN0713,Sedgequay Trading LLC,Ashcove Trading LLC,false,shared_sector,heldout7
+H7VPEN0714,H7VEN0710,H7VEN0714,Sedgequay Trading LLC,Tinmarsh Finance LLC,false,easy,heldout7
+H7VPEN0721,H7VEN0720,H7VEN0721,Sedgequay Supply Inc,SEDGEQUAY SUPPLY Inc,true,duplicate,heldout7
+H7VPEN0722,H7VEN0720,H7VEN0722,Sedgequay Supply Inc,Sedgequay Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0723,H7VEN0720,H7VEN0723,Sedgequay Supply Inc,Ashcove Supply Inc,false,shared_sector,heldout7
+H7VPEN0724,H7VEN0720,H7VEN0724,Sedgequay Supply Inc,Tinmarsh Finance Inc,false,easy,heldout7
+H7VPEN0731,H7VEN0730,H7VEN0731,Sedgequay Machinery PLC,Sedgequay Machinery PLC,true,duplicate,heldout7
+H7VPEN0732,H7VEN0730,H7VEN0732,Sedgequay Machinery PLC,Sedgequay Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0733,H7VEN0730,H7VEN0733,Sedgequay Machinery PLC,Ashcove Machinery PLC,false,shared_sector,heldout7
+H7VPEN0734,H7VEN0730,H7VEN0734,Sedgequay Machinery PLC,Tinmarsh Finance PLC,false,easy,heldout7
+H7VPEN0741,H7VEN0740,H7VEN0741,Sedgequay Logistics LLP,Sedegquay Logistics LLP,true,duplicate,heldout7
+H7VPEN0742,H7VEN0740,H7VEN0742,Sedgequay Logistics LLP,Sedgequay Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0743,H7VEN0740,H7VEN0743,Sedgequay Logistics LLP,Ashcove Logistics LLP,false,shared_sector,heldout7
+H7VPEN0744,H7VEN0740,H7VEN0744,Sedgequay Logistics LLP,Tinmarsh Finance LLP,false,easy,heldout7
+H7VPEN0751,H7VEN0750,H7VEN0751,Sedgequay Materials Ltd,Ltd Sedgequay Materials,true,duplicate,heldout7
+H7VPEN0752,H7VEN0750,H7VEN0752,Sedgequay Materials Ltd,Sedgequay Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0753,H7VEN0750,H7VEN0753,Sedgequay Materials Ltd,Ashcove Materials Ltd,false,shared_sector,heldout7
+H7VPEN0754,H7VEN0750,H7VEN0754,Sedgequay Materials Ltd,Tinmarsh Finance Ltd,false,easy,heldout7
+H7VPEN0761,H7VEN0760,H7VEN0761,Sedgequay Systems LLC,SEDGEQUAY SYSTEMS LLC,true,duplicate,heldout7
+H7VPEN0762,H7VEN0760,H7VEN0762,Sedgequay Systems LLC,Sedgequay Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0763,H7VEN0760,H7VEN0763,Sedgequay Systems LLC,Ashcove Systems LLC,false,shared_sector,heldout7
+H7VPEN0764,H7VEN0760,H7VEN0764,Sedgequay Systems LLC,Tinmarsh Finance LLC,false,easy,heldout7
+H7VPEN0771,H7VEN0770,H7VEN0771,Sedgequay Operations Inc,Sedgequay Operations Inc,true,duplicate,heldout7
+H7VPEN0772,H7VEN0770,H7VEN0772,Sedgequay Operations Inc,Sedgequay Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0773,H7VEN0770,H7VEN0773,Sedgequay Operations Inc,Ashcove Operations Inc,false,shared_sector,heldout7
+H7VPEN0774,H7VEN0770,H7VEN0774,Sedgequay Operations Inc,Tinmarsh Finance Inc,false,easy,heldout7
+H7VPEN0781,H7VEN0780,H7VEN0781,Sedgequay Services PLC,Sedegquay Services PLC,true,duplicate,heldout7
+H7VPEN0782,H7VEN0780,H7VEN0782,Sedgequay Services PLC,Sedgequay Services Construction PLC,false,similar_root,heldout7
+H7VPEN0783,H7VEN0780,H7VEN0783,Sedgequay Services PLC,Ashcove Services PLC,false,shared_sector,heldout7
+H7VPEN0784,H7VEN0780,H7VEN0784,Sedgequay Services PLC,Tinmarsh Finance PLC,false,easy,heldout7
+H7VPEN0791,H7VEN0790,H7VEN0791,Sedgequay Manufacturing LLP,LLP Sedgequay Manufacturing,true,duplicate,heldout7
+H7VPEN0792,H7VEN0790,H7VEN0792,Sedgequay Manufacturing LLP,Sedgequay Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0793,H7VEN0790,H7VEN0793,Sedgequay Manufacturing LLP,Ashcove Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0794,H7VEN0790,H7VEN0794,Sedgequay Manufacturing LLP,Tinmarsh Finance LLP,false,easy,heldout7
+H7VPEN0801,H7VEN0800,H7VEN0801,Ashcove Engineering Ltd,ASHCOVE ENGINEERING Ltd,true,duplicate,heldout7
+H7VPEN0802,H7VEN0800,H7VEN0802,Ashcove Engineering Ltd,Ashcove Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0803,H7VEN0800,H7VEN0803,Ashcove Engineering Ltd,Alderflint Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0804,H7VEN0800,H7VEN0804,Ashcove Engineering Ltd,Heatherwharf Finance Ltd,false,easy,heldout7
+H7VPEN0811,H7VEN0810,H7VEN0811,Ashcove Trading LLC,Ashcove Trading LLC,true,duplicate,heldout7
+H7VPEN0812,H7VEN0810,H7VEN0812,Ashcove Trading LLC,Ashcove Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0813,H7VEN0810,H7VEN0813,Ashcove Trading LLC,Alderflint Trading LLC,false,shared_sector,heldout7
+H7VPEN0814,H7VEN0810,H7VEN0814,Ashcove Trading LLC,Heatherwharf Finance LLC,false,easy,heldout7
+H7VPEN0821,H7VEN0820,H7VEN0821,Ashcove Supply Inc,Ashocve Supply Inc,true,duplicate,heldout7
+H7VPEN0822,H7VEN0820,H7VEN0822,Ashcove Supply Inc,Ashcove Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0823,H7VEN0820,H7VEN0823,Ashcove Supply Inc,Alderflint Supply Inc,false,shared_sector,heldout7
+H7VPEN0824,H7VEN0820,H7VEN0824,Ashcove Supply Inc,Heatherwharf Finance Inc,false,easy,heldout7
+H7VPEN0831,H7VEN0830,H7VEN0831,Ashcove Machinery PLC,PLC Ashcove Machinery,true,duplicate,heldout7
+H7VPEN0832,H7VEN0830,H7VEN0832,Ashcove Machinery PLC,Ashcove Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0833,H7VEN0830,H7VEN0833,Ashcove Machinery PLC,Alderflint Machinery PLC,false,shared_sector,heldout7
+H7VPEN0834,H7VEN0830,H7VEN0834,Ashcove Machinery PLC,Heatherwharf Finance PLC,false,easy,heldout7
+H7VPEN0841,H7VEN0840,H7VEN0841,Ashcove Logistics LLP,ASHCOVE LOGISTICS LLP,true,duplicate,heldout7
+H7VPEN0842,H7VEN0840,H7VEN0842,Ashcove Logistics LLP,Ashcove Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0843,H7VEN0840,H7VEN0843,Ashcove Logistics LLP,Alderflint Logistics LLP,false,shared_sector,heldout7
+H7VPEN0844,H7VEN0840,H7VEN0844,Ashcove Logistics LLP,Heatherwharf Finance LLP,false,easy,heldout7
+H7VPEN0851,H7VEN0850,H7VEN0851,Ashcove Materials Ltd,Ashcove Materials Ltd,true,duplicate,heldout7
+H7VPEN0852,H7VEN0850,H7VEN0852,Ashcove Materials Ltd,Ashcove Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0853,H7VEN0850,H7VEN0853,Ashcove Materials Ltd,Alderflint Materials Ltd,false,shared_sector,heldout7
+H7VPEN0854,H7VEN0850,H7VEN0854,Ashcove Materials Ltd,Heatherwharf Finance Ltd,false,easy,heldout7
+H7VPEN0861,H7VEN0860,H7VEN0861,Ashcove Systems LLC,Ashocve Systems LLC,true,duplicate,heldout7
+H7VPEN0862,H7VEN0860,H7VEN0862,Ashcove Systems LLC,Ashcove Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0863,H7VEN0860,H7VEN0863,Ashcove Systems LLC,Alderflint Systems LLC,false,shared_sector,heldout7
+H7VPEN0864,H7VEN0860,H7VEN0864,Ashcove Systems LLC,Heatherwharf Finance LLC,false,easy,heldout7
+H7VPEN0871,H7VEN0870,H7VEN0871,Ashcove Operations Inc,Inc Ashcove Operations,true,duplicate,heldout7
+H7VPEN0872,H7VEN0870,H7VEN0872,Ashcove Operations Inc,Ashcove Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0873,H7VEN0870,H7VEN0873,Ashcove Operations Inc,Alderflint Operations Inc,false,shared_sector,heldout7
+H7VPEN0874,H7VEN0870,H7VEN0874,Ashcove Operations Inc,Heatherwharf Finance Inc,false,easy,heldout7
+H7VPEN0881,H7VEN0880,H7VEN0881,Ashcove Services PLC,ASHCOVE SERVICES PLC,true,duplicate,heldout7
+H7VPEN0882,H7VEN0880,H7VEN0882,Ashcove Services PLC,Ashcove Services Construction PLC,false,similar_root,heldout7
+H7VPEN0883,H7VEN0880,H7VEN0883,Ashcove Services PLC,Alderflint Services PLC,false,shared_sector,heldout7
+H7VPEN0884,H7VEN0880,H7VEN0884,Ashcove Services PLC,Heatherwharf Finance PLC,false,easy,heldout7
+H7VPEN0891,H7VEN0890,H7VEN0891,Ashcove Manufacturing LLP,Ashcove Manufacturing LLP,true,duplicate,heldout7
+H7VPEN0892,H7VEN0890,H7VEN0892,Ashcove Manufacturing LLP,Ashcove Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0893,H7VEN0890,H7VEN0893,Ashcove Manufacturing LLP,Alderflint Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0894,H7VEN0890,H7VEN0894,Ashcove Manufacturing LLP,Heatherwharf Finance LLP,false,easy,heldout7
+H7VPEN0901,H7VEN0900,H7VEN0901,Alderflint Engineering Ltd,Aldreflint Engineering Ltd,true,duplicate,heldout7
+H7VPEN0902,H7VEN0900,H7VEN0902,Alderflint Engineering Ltd,Alderflint Engineering Construction Ltd,false,similar_root,heldout7
+H7VPEN0903,H7VEN0900,H7VEN0903,Alderflint Engineering Ltd,Basaltwharf Engineering Ltd,false,shared_sector,heldout7
+H7VPEN0904,H7VEN0900,H7VEN0904,Alderflint Engineering Ltd,Larchhaven Finance Ltd,false,easy,heldout7
+H7VPEN0911,H7VEN0910,H7VEN0911,Alderflint Trading LLC,LLC Alderflint Trading,true,duplicate,heldout7
+H7VPEN0912,H7VEN0910,H7VEN0912,Alderflint Trading LLC,Alderflint Trading Construction LLC,false,similar_root,heldout7
+H7VPEN0913,H7VEN0910,H7VEN0913,Alderflint Trading LLC,Basaltwharf Trading LLC,false,shared_sector,heldout7
+H7VPEN0914,H7VEN0910,H7VEN0914,Alderflint Trading LLC,Larchhaven Finance LLC,false,easy,heldout7
+H7VPEN0921,H7VEN0920,H7VEN0921,Alderflint Supply Inc,ALDERFLINT SUPPLY Inc,true,duplicate,heldout7
+H7VPEN0922,H7VEN0920,H7VEN0922,Alderflint Supply Inc,Alderflint Supply Construction Inc,false,similar_root,heldout7
+H7VPEN0923,H7VEN0920,H7VEN0923,Alderflint Supply Inc,Basaltwharf Supply Inc,false,shared_sector,heldout7
+H7VPEN0924,H7VEN0920,H7VEN0924,Alderflint Supply Inc,Larchhaven Finance Inc,false,easy,heldout7
+H7VPEN0931,H7VEN0930,H7VEN0931,Alderflint Machinery PLC,Alderflint Machinery PLC,true,duplicate,heldout7
+H7VPEN0932,H7VEN0930,H7VEN0932,Alderflint Machinery PLC,Alderflint Machinery Construction PLC,false,similar_root,heldout7
+H7VPEN0933,H7VEN0930,H7VEN0933,Alderflint Machinery PLC,Basaltwharf Machinery PLC,false,shared_sector,heldout7
+H7VPEN0934,H7VEN0930,H7VEN0934,Alderflint Machinery PLC,Larchhaven Finance PLC,false,easy,heldout7
+H7VPEN0941,H7VEN0940,H7VEN0941,Alderflint Logistics LLP,Aldreflint Logistics LLP,true,duplicate,heldout7
+H7VPEN0942,H7VEN0940,H7VEN0942,Alderflint Logistics LLP,Alderflint Logistics Construction LLP,false,similar_root,heldout7
+H7VPEN0943,H7VEN0940,H7VEN0943,Alderflint Logistics LLP,Basaltwharf Logistics LLP,false,shared_sector,heldout7
+H7VPEN0944,H7VEN0940,H7VEN0944,Alderflint Logistics LLP,Larchhaven Finance LLP,false,easy,heldout7
+H7VPEN0951,H7VEN0950,H7VEN0951,Alderflint Materials Ltd,Ltd Alderflint Materials,true,duplicate,heldout7
+H7VPEN0952,H7VEN0950,H7VEN0952,Alderflint Materials Ltd,Alderflint Materials Construction Ltd,false,similar_root,heldout7
+H7VPEN0953,H7VEN0950,H7VEN0953,Alderflint Materials Ltd,Basaltwharf Materials Ltd,false,shared_sector,heldout7
+H7VPEN0954,H7VEN0950,H7VEN0954,Alderflint Materials Ltd,Larchhaven Finance Ltd,false,easy,heldout7
+H7VPEN0961,H7VEN0960,H7VEN0961,Alderflint Systems LLC,ALDERFLINT SYSTEMS LLC,true,duplicate,heldout7
+H7VPEN0962,H7VEN0960,H7VEN0962,Alderflint Systems LLC,Alderflint Systems Construction LLC,false,similar_root,heldout7
+H7VPEN0963,H7VEN0960,H7VEN0963,Alderflint Systems LLC,Basaltwharf Systems LLC,false,shared_sector,heldout7
+H7VPEN0964,H7VEN0960,H7VEN0964,Alderflint Systems LLC,Larchhaven Finance LLC,false,easy,heldout7
+H7VPEN0971,H7VEN0970,H7VEN0971,Alderflint Operations Inc,Alderflint Operations Inc,true,duplicate,heldout7
+H7VPEN0972,H7VEN0970,H7VEN0972,Alderflint Operations Inc,Alderflint Operations Construction Inc,false,similar_root,heldout7
+H7VPEN0973,H7VEN0970,H7VEN0973,Alderflint Operations Inc,Basaltwharf Operations Inc,false,shared_sector,heldout7
+H7VPEN0974,H7VEN0970,H7VEN0974,Alderflint Operations Inc,Larchhaven Finance Inc,false,easy,heldout7
+H7VPEN0981,H7VEN0980,H7VEN0981,Alderflint Services PLC,Aldreflint Services PLC,true,duplicate,heldout7
+H7VPEN0982,H7VEN0980,H7VEN0982,Alderflint Services PLC,Alderflint Services Construction PLC,false,similar_root,heldout7
+H7VPEN0983,H7VEN0980,H7VEN0983,Alderflint Services PLC,Basaltwharf Services PLC,false,shared_sector,heldout7
+H7VPEN0984,H7VEN0980,H7VEN0984,Alderflint Services PLC,Larchhaven Finance PLC,false,easy,heldout7
+H7VPEN0991,H7VEN0990,H7VEN0991,Alderflint Manufacturing LLP,LLP Alderflint Manufacturing,true,duplicate,heldout7
+H7VPEN0992,H7VEN0990,H7VEN0992,Alderflint Manufacturing LLP,Alderflint Manufacturing Construction LLP,false,similar_root,heldout7
+H7VPEN0993,H7VEN0990,H7VEN0993,Alderflint Manufacturing LLP,Basaltwharf Manufacturing LLP,false,shared_sector,heldout7
+H7VPEN0994,H7VEN0990,H7VEN0994,Alderflint Manufacturing LLP,Larchhaven Finance LLP,false,easy,heldout7

@@ -1,0 +1,10 @@
+component,seed,purpose
+company_pair_sampling,202612160303,all source aliases; sector and easy negative sampling
+customer_generation,202612160301,"1100 source entities; all vocabulary, identifiers and noise use this fresh seed"
+customer_pair_sampling,202612160302,"positive pairs, curated negatives, shared-city and easy candidates"
+material_generation,202612170401,"2050 SAP-style material masters, bilingual short/long texts and plant/system variants"
+material_mapping,202612170403,800 order-line requests and language-projected catalogue targets
+material_pair_sampling,202612170402,"same-language, cross-language, six hard-negative kinds and easy negatives"
+product_kind_generation,202612180601,"frozen product-kind templates, family folds and material identities"
+vendor_en_generation,202612180501,"92 fresh authored entities, 138 observations, 46 positive and 138 negative EN pairs"
+vocabulary_upstream,42,"Faker 40.6.0 upstream vocabulary only; shared reference, not new entity sampling"

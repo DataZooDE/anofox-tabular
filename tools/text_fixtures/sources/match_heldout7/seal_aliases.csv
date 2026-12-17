@@ -1,0 +1,27 @@
+abbreviation,language,alias,alias_kind,source_id
+NBR,DE,Nitrilkautschuk,generic,cog
+NBR,DE,Acrylnitril-Butadien-Kautschuk,generic,trelleborg
+NBR,EN,nitrile rubber,generic,parker
+NBR,EN,acrylonitrile butadiene rubber,generic,parker
+HNBR,DE,Hydrierter Nitrilkautschuk,generic,cog
+HNBR,EN,hydrogenated nitrile rubber,generic,parker
+FKM,DE,Fluorkautschuk,generic,trelleborg
+FKM,EN,fluorocarbon rubber,generic,parker
+FKM,EN,Viton,trade_name,owner
+VMQ,DE,Silikonkautschuk,generic,owner
+VMQ,DE,Silikon,common_short_name,owner
+VMQ,EN,silicone rubber,generic,parker
+VMQ,EN,silicone,common_short_name,owner
+EPDM,DE,Ethylen-Propylen-Dien-Kautschuk,generic,owner
+EPDM,EN,ethylene propylene diene rubber,generic,parker
+PTFE,DE,Polytetrafluorethylen,generic,cog
+PTFE,EN,polytetrafluoroethylene,generic,owner
+PTFE,EN,Teflon,trade_name,owner
+FFKM,DE,Perfluorelastomer,generic,cog
+FFKM,EN,perfluoroelastomer,generic,parker
+CR,DE,Chloropren-Kautschuk,generic,trelleborg
+CR,EN,chloroprene rubber,generic,parker
+CR,EN,Neoprene,trade_name,parker
+CR,DE,Neopren,trade_name,owner
+FVMQ,DE,Fluorsilikon-Kautschuk,generic,trelleborg
+FVMQ,EN,fluorosilicone rubber,generic,parker

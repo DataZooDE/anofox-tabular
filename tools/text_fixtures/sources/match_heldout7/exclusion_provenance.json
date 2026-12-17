@@ -1,0 +1,110 @@
+[
+  {
+    "source_commit": "44c24e0",
+    "source_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_customer_entities.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_dev3_customer_entities.csv",
+    "sha256": "d2fcf38880b3a269ec2c9dd2f9e2bea129472f52d012cfdcc6bf355b8a0254b9"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_exclusions.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_dev3_exclusions.csv",
+    "sha256": "c04de65df2393329c9ece9c6a678353da8b6b7d71df1984ce85d7cae842cb9b1"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_material_mara.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_dev3_material_mara.csv",
+    "sha256": "2ee3216fdc5763226f247e7ee9bea0a4dc61c1468f2d903b300417154672e351"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_material_surface_hashes.txt",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_dev3_material_surface_hashes.txt",
+    "sha256": "166d94bc0b72fc5754710eda6a402d4754903c28303de121b027ba5d07be3a74"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_material_text_families.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_dev3_material_text_families.csv",
+    "sha256": "c3d8983604883bd2f8bbd7b2ad39e28e35c5b552241440026419b2e8420aa509"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_product_kind_cases.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_dev3_product_kind_cases.csv",
+    "sha256": "a4c0836db8abb96b9fbf9f73f57a6823a85dde3e4bdbe0d7ff82f1dfc82ecbfe"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_product_kind_families.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_dev3_product_kind_families.csv",
+    "sha256": "0920c758aa3efa1d171c0e5c6031c2c24b15f29e0199fc5112d3fe28d8910895"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_seeds.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_dev3_seeds.csv",
+    "sha256": "01e25ae23e4fa4d82543fc6a36c84b1454940e865f9de885009f30be3c254a55"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/exclusions.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_heldout6_exclusions.csv",
+    "sha256": "2d1561a77e0713b1b7974dc2d324d874ee05a6ab2de82acd15b6fecee91e0ebd"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/seeds.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_heldout6_seeds.csv",
+    "sha256": "9ff2f7fb0a16024a5867c55476e0b3b124dce92ab1f9032dd54b81df8dd03738"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/customer_entities.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_heldout6_customer_entities.csv",
+    "sha256": "0ebb6751b124de92fc11af0eb38ac4803a1d05349289d3b5e5bfbaded3ca5a73"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/material_families.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_heldout6_material_families.csv",
+    "sha256": "055564b71267c9b45966e36ec30a548e8adc8a18d2836940b646a911561adb0d"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/materials.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout7/excluded_heldout6_materials.csv",
+    "sha256": "9098b588139e6e7945f8afdc1e7861e9a582f2483c250abe793537412902c908"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/person_pairs.csv",
+    "sha256": "abb1e61f58507e60b5dc6170e95cc7ffa67e9f326ee6b073c7b4853dddafc7cd",
+    "projection": "surface and digits-masked pair hashes"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/address_pairs.csv",
+    "sha256": "6efe76b47e92689c3190456725ee4a411a6b8441694ea8b9d8a7465d9734ea74",
+    "projection": "surface and digits-masked pair hashes"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/vendor_pairs.csv",
+    "sha256": "979e4b70151f83c124cee502fd8f8c61a712f58df56ffa88ac00d3d03b7b30ff",
+    "projection": "surface and digits-masked pair hashes"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/material_pairs.csv",
+    "sha256": "d343fd40bc88ec7c6765537ef344b43699fac53fe6f60807b747a34f3dd885b9",
+    "projection": "surface and digits-masked pair hashes"
+  },
+  {
+    "source_commit": "44c24e0",
+    "source_path": "test/data/text/match_heldout6/company_pairs.csv",
+    "sha256": "6b5f9092b37ab43819eb9e4f6373ff6c9182c446e77d952415bf65c2ea3ef820",
+    "projection": "surface and digits-masked pair hashes"
+  }
+]

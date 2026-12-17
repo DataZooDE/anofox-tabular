@@ -1,0 +1,1001 @@
+record_id,name,legal_form,country,language,split
+H7VDE0000,Erlenkuppe Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0001,ERLENKUPPE TECHNIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0002,Erlenkuppe Technik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0003,Föhrenhafen Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0004,Berglärche Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0010,Erlenkuppe Handel AG,AG,DE,DE,heldout7
+H7VDE0011,Erlenkuppe Handel AG,AG,DE,DE,heldout7
+H7VDE0012,Erlenkuppe Handel Bau AG,AG,DE,DE,heldout7
+H7VDE0013,Föhrenhafen Handel AG,AG,DE,DE,heldout7
+H7VDE0014,Berglärche Kredit AG,AG,DE,DE,heldout7
+H7VDE0020,Erlenkuppe Versorgung KG,KG,DE,DE,heldout7
+H7VDE0021,Erlnekuppe Versorgung KG,KG,DE,DE,heldout7
+H7VDE0022,Erlenkuppe Versorgung Bau KG,KG,DE,DE,heldout7
+H7VDE0023,Föhrenhafen Versorgung KG,KG,DE,DE,heldout7
+H7VDE0024,Berglärche Kredit KG,KG,DE,DE,heldout7
+H7VDE0030,Erlenkuppe Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0031,OHG Erlenkuppe Anlagen,OHG,DE,DE,heldout7
+H7VDE0032,Erlenkuppe Anlagen Bau OHG,OHG,DE,DE,heldout7
+H7VDE0033,Föhrenhafen Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0034,Berglärche Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0040,Erlenkuppe Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0041,ERLENKUPPE LOGISTIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0042,Erlenkuppe Logistik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0043,Föhrenhafen Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0044,Berglärche Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0050,Erlenkuppe Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0051,Erlenkuppe Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0052,Erlenkuppe Werkstoffe Bau AG,AG,DE,DE,heldout7
+H7VDE0053,Föhrenhafen Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0054,Berglärche Kredit AG,AG,DE,DE,heldout7
+H7VDE0060,Erlenkuppe Systeme KG,KG,DE,DE,heldout7
+H7VDE0061,Erlnekuppe Systeme KG,KG,DE,DE,heldout7
+H7VDE0062,Erlenkuppe Systeme Bau KG,KG,DE,DE,heldout7
+H7VDE0063,Föhrenhafen Systeme KG,KG,DE,DE,heldout7
+H7VDE0064,Berglärche Kredit KG,KG,DE,DE,heldout7
+H7VDE0070,Erlenkuppe Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0071,OHG Erlenkuppe Betrieb,OHG,DE,DE,heldout7
+H7VDE0072,Erlenkuppe Betrieb Bau OHG,OHG,DE,DE,heldout7
+H7VDE0073,Föhrenhafen Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0074,Berglärche Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0080,Erlenkuppe Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0081,ERLENKUPPE SERVICE GmbH,GmbH,DE,DE,heldout7
+H7VDE0082,Erlenkuppe Service Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0083,Föhrenhafen Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0084,Berglärche Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0090,Erlenkuppe Fertigung AG,AG,DE,DE,heldout7
+H7VDE0091,Erlenkuppe Fertigung AG,AG,DE,DE,heldout7
+H7VDE0092,Erlenkuppe Fertigung Bau AG,AG,DE,DE,heldout7
+H7VDE0093,Föhrenhafen Fertigung AG,AG,DE,DE,heldout7
+H7VDE0094,Berglärche Kredit AG,AG,DE,DE,heldout7
+H7VDE0100,Föhrenhafen Technik KG,KG,DE,DE,heldout7
+H7VDE0101,Föhernhafen Technik KG,KG,DE,DE,heldout7
+H7VDE0102,Föhrenhafen Technik Bau KG,KG,DE,DE,heldout7
+H7VDE0103,Zinnbach Technik KG,KG,DE,DE,heldout7
+H7VDE0104,Sonnenried Kredit KG,KG,DE,DE,heldout7
+H7VDE0110,Föhrenhafen Handel OHG,OHG,DE,DE,heldout7
+H7VDE0111,OHG Föhrenhafen Handel,OHG,DE,DE,heldout7
+H7VDE0112,Föhrenhafen Handel Bau OHG,OHG,DE,DE,heldout7
+H7VDE0113,Zinnbach Handel OHG,OHG,DE,DE,heldout7
+H7VDE0114,Sonnenried Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0120,Föhrenhafen Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0121,FÖHRENHAFEN VERSORGUNG GmbH,GmbH,DE,DE,heldout7
+H7VDE0122,Föhrenhafen Versorgung Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0123,Zinnbach Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0124,Sonnenried Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0130,Föhrenhafen Anlagen AG,AG,DE,DE,heldout7
+H7VDE0131,Föhrenhafen Anlagen AG,AG,DE,DE,heldout7
+H7VDE0132,Föhrenhafen Anlagen Bau AG,AG,DE,DE,heldout7
+H7VDE0133,Zinnbach Anlagen AG,AG,DE,DE,heldout7
+H7VDE0134,Sonnenried Kredit AG,AG,DE,DE,heldout7
+H7VDE0140,Föhrenhafen Logistik KG,KG,DE,DE,heldout7
+H7VDE0141,Föhernhafen Logistik KG,KG,DE,DE,heldout7
+H7VDE0142,Föhrenhafen Logistik Bau KG,KG,DE,DE,heldout7
+H7VDE0143,Zinnbach Logistik KG,KG,DE,DE,heldout7
+H7VDE0144,Sonnenried Kredit KG,KG,DE,DE,heldout7
+H7VDE0150,Föhrenhafen Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0151,OHG Föhrenhafen Werkstoffe,OHG,DE,DE,heldout7
+H7VDE0152,Föhrenhafen Werkstoffe Bau OHG,OHG,DE,DE,heldout7
+H7VDE0153,Zinnbach Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0154,Sonnenried Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0160,Föhrenhafen Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0161,FÖHRENHAFEN SYSTEME GmbH,GmbH,DE,DE,heldout7
+H7VDE0162,Föhrenhafen Systeme Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0163,Zinnbach Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0164,Sonnenried Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0170,Föhrenhafen Betrieb AG,AG,DE,DE,heldout7
+H7VDE0171,Föhrenhafen Betrieb AG,AG,DE,DE,heldout7
+H7VDE0172,Föhrenhafen Betrieb Bau AG,AG,DE,DE,heldout7
+H7VDE0173,Zinnbach Betrieb AG,AG,DE,DE,heldout7
+H7VDE0174,Sonnenried Kredit AG,AG,DE,DE,heldout7
+H7VDE0180,Föhrenhafen Service KG,KG,DE,DE,heldout7
+H7VDE0181,Föhernhafen Service KG,KG,DE,DE,heldout7
+H7VDE0182,Föhrenhafen Service Bau KG,KG,DE,DE,heldout7
+H7VDE0183,Zinnbach Service KG,KG,DE,DE,heldout7
+H7VDE0184,Sonnenried Kredit KG,KG,DE,DE,heldout7
+H7VDE0190,Föhrenhafen Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0191,OHG Föhrenhafen Fertigung,OHG,DE,DE,heldout7
+H7VDE0192,Föhrenhafen Fertigung Bau OHG,OHG,DE,DE,heldout7
+H7VDE0193,Zinnbach Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0194,Sonnenried Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0200,Zinnbach Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0201,ZINNBACH TECHNIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0202,Zinnbach Technik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0203,Distelwarte Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0204,Torffurt Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0210,Zinnbach Handel AG,AG,DE,DE,heldout7
+H7VDE0211,Zinnbach Handel AG,AG,DE,DE,heldout7
+H7VDE0212,Zinnbach Handel Bau AG,AG,DE,DE,heldout7
+H7VDE0213,Distelwarte Handel AG,AG,DE,DE,heldout7
+H7VDE0214,Torffurt Kredit AG,AG,DE,DE,heldout7
+H7VDE0220,Zinnbach Versorgung KG,KG,DE,DE,heldout7
+H7VDE0221,Zinbnach Versorgung KG,KG,DE,DE,heldout7
+H7VDE0222,Zinnbach Versorgung Bau KG,KG,DE,DE,heldout7
+H7VDE0223,Distelwarte Versorgung KG,KG,DE,DE,heldout7
+H7VDE0224,Torffurt Kredit KG,KG,DE,DE,heldout7
+H7VDE0230,Zinnbach Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0231,OHG Zinnbach Anlagen,OHG,DE,DE,heldout7
+H7VDE0232,Zinnbach Anlagen Bau OHG,OHG,DE,DE,heldout7
+H7VDE0233,Distelwarte Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0234,Torffurt Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0240,Zinnbach Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0241,ZINNBACH LOGISTIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0242,Zinnbach Logistik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0243,Distelwarte Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0244,Torffurt Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0250,Zinnbach Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0251,Zinnbach Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0252,Zinnbach Werkstoffe Bau AG,AG,DE,DE,heldout7
+H7VDE0253,Distelwarte Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0254,Torffurt Kredit AG,AG,DE,DE,heldout7
+H7VDE0260,Zinnbach Systeme KG,KG,DE,DE,heldout7
+H7VDE0261,Zinbnach Systeme KG,KG,DE,DE,heldout7
+H7VDE0262,Zinnbach Systeme Bau KG,KG,DE,DE,heldout7
+H7VDE0263,Distelwarte Systeme KG,KG,DE,DE,heldout7
+H7VDE0264,Torffurt Kredit KG,KG,DE,DE,heldout7
+H7VDE0270,Zinnbach Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0271,OHG Zinnbach Betrieb,OHG,DE,DE,heldout7
+H7VDE0272,Zinnbach Betrieb Bau OHG,OHG,DE,DE,heldout7
+H7VDE0273,Distelwarte Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0274,Torffurt Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0280,Zinnbach Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0281,ZINNBACH SERVICE GmbH,GmbH,DE,DE,heldout7
+H7VDE0282,Zinnbach Service Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0283,Distelwarte Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0284,Torffurt Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0290,Zinnbach Fertigung AG,AG,DE,DE,heldout7
+H7VDE0291,Zinnbach Fertigung AG,AG,DE,DE,heldout7
+H7VDE0292,Zinnbach Fertigung Bau AG,AG,DE,DE,heldout7
+H7VDE0293,Distelwarte Fertigung AG,AG,DE,DE,heldout7
+H7VDE0294,Torffurt Kredit AG,AG,DE,DE,heldout7
+H7VDE0300,Distelwarte Technik KG,KG,DE,DE,heldout7
+H7VDE0301,Disetlwarte Technik KG,KG,DE,DE,heldout7
+H7VDE0302,Distelwarte Technik Bau KG,KG,DE,DE,heldout7
+H7VDE0303,Ulmenklamm Technik KG,KG,DE,DE,heldout7
+H7VDE0304,Zirbelbogen Kredit KG,KG,DE,DE,heldout7
+H7VDE0310,Distelwarte Handel OHG,OHG,DE,DE,heldout7
+H7VDE0311,OHG Distelwarte Handel,OHG,DE,DE,heldout7
+H7VDE0312,Distelwarte Handel Bau OHG,OHG,DE,DE,heldout7
+H7VDE0313,Ulmenklamm Handel OHG,OHG,DE,DE,heldout7
+H7VDE0314,Zirbelbogen Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0320,Distelwarte Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0321,DISTELWARTE VERSORGUNG GmbH,GmbH,DE,DE,heldout7
+H7VDE0322,Distelwarte Versorgung Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0323,Ulmenklamm Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0324,Zirbelbogen Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0330,Distelwarte Anlagen AG,AG,DE,DE,heldout7
+H7VDE0331,Distelwarte Anlagen AG,AG,DE,DE,heldout7
+H7VDE0332,Distelwarte Anlagen Bau AG,AG,DE,DE,heldout7
+H7VDE0333,Ulmenklamm Anlagen AG,AG,DE,DE,heldout7
+H7VDE0334,Zirbelbogen Kredit AG,AG,DE,DE,heldout7
+H7VDE0340,Distelwarte Logistik KG,KG,DE,DE,heldout7
+H7VDE0341,Disetlwarte Logistik KG,KG,DE,DE,heldout7
+H7VDE0342,Distelwarte Logistik Bau KG,KG,DE,DE,heldout7
+H7VDE0343,Ulmenklamm Logistik KG,KG,DE,DE,heldout7
+H7VDE0344,Zirbelbogen Kredit KG,KG,DE,DE,heldout7
+H7VDE0350,Distelwarte Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0351,OHG Distelwarte Werkstoffe,OHG,DE,DE,heldout7
+H7VDE0352,Distelwarte Werkstoffe Bau OHG,OHG,DE,DE,heldout7
+H7VDE0353,Ulmenklamm Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0354,Zirbelbogen Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0360,Distelwarte Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0361,DISTELWARTE SYSTEME GmbH,GmbH,DE,DE,heldout7
+H7VDE0362,Distelwarte Systeme Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0363,Ulmenklamm Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0364,Zirbelbogen Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0370,Distelwarte Betrieb AG,AG,DE,DE,heldout7
+H7VDE0371,Distelwarte Betrieb AG,AG,DE,DE,heldout7
+H7VDE0372,Distelwarte Betrieb Bau AG,AG,DE,DE,heldout7
+H7VDE0373,Ulmenklamm Betrieb AG,AG,DE,DE,heldout7
+H7VDE0374,Zirbelbogen Kredit AG,AG,DE,DE,heldout7
+H7VDE0380,Distelwarte Service KG,KG,DE,DE,heldout7
+H7VDE0381,Disetlwarte Service KG,KG,DE,DE,heldout7
+H7VDE0382,Distelwarte Service Bau KG,KG,DE,DE,heldout7
+H7VDE0383,Ulmenklamm Service KG,KG,DE,DE,heldout7
+H7VDE0384,Zirbelbogen Kredit KG,KG,DE,DE,heldout7
+H7VDE0390,Distelwarte Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0391,OHG Distelwarte Fertigung,OHG,DE,DE,heldout7
+H7VDE0392,Distelwarte Fertigung Bau OHG,OHG,DE,DE,heldout7
+H7VDE0393,Ulmenklamm Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0394,Zirbelbogen Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0400,Ulmenklamm Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0401,ULMENKLAMM TECHNIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0402,Ulmenklamm Technik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0403,Berglärche Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0404,Eschenzoll Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0410,Ulmenklamm Handel AG,AG,DE,DE,heldout7
+H7VDE0411,Ulmenklamm Handel AG,AG,DE,DE,heldout7
+H7VDE0412,Ulmenklamm Handel Bau AG,AG,DE,DE,heldout7
+H7VDE0413,Berglärche Handel AG,AG,DE,DE,heldout7
+H7VDE0414,Eschenzoll Kredit AG,AG,DE,DE,heldout7
+H7VDE0420,Ulmenklamm Versorgung KG,KG,DE,DE,heldout7
+H7VDE0421,Ulmneklamm Versorgung KG,KG,DE,DE,heldout7
+H7VDE0422,Ulmenklamm Versorgung Bau KG,KG,DE,DE,heldout7
+H7VDE0423,Berglärche Versorgung KG,KG,DE,DE,heldout7
+H7VDE0424,Eschenzoll Kredit KG,KG,DE,DE,heldout7
+H7VDE0430,Ulmenklamm Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0431,OHG Ulmenklamm Anlagen,OHG,DE,DE,heldout7
+H7VDE0432,Ulmenklamm Anlagen Bau OHG,OHG,DE,DE,heldout7
+H7VDE0433,Berglärche Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0434,Eschenzoll Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0440,Ulmenklamm Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0441,ULMENKLAMM LOGISTIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0442,Ulmenklamm Logistik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0443,Berglärche Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0444,Eschenzoll Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0450,Ulmenklamm Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0451,Ulmenklamm Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0452,Ulmenklamm Werkstoffe Bau AG,AG,DE,DE,heldout7
+H7VDE0453,Berglärche Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0454,Eschenzoll Kredit AG,AG,DE,DE,heldout7
+H7VDE0460,Ulmenklamm Systeme KG,KG,DE,DE,heldout7
+H7VDE0461,Ulmneklamm Systeme KG,KG,DE,DE,heldout7
+H7VDE0462,Ulmenklamm Systeme Bau KG,KG,DE,DE,heldout7
+H7VDE0463,Berglärche Systeme KG,KG,DE,DE,heldout7
+H7VDE0464,Eschenzoll Kredit KG,KG,DE,DE,heldout7
+H7VDE0470,Ulmenklamm Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0471,OHG Ulmenklamm Betrieb,OHG,DE,DE,heldout7
+H7VDE0472,Ulmenklamm Betrieb Bau OHG,OHG,DE,DE,heldout7
+H7VDE0473,Berglärche Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0474,Eschenzoll Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0480,Ulmenklamm Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0481,ULMENKLAMM SERVICE GmbH,GmbH,DE,DE,heldout7
+H7VDE0482,Ulmenklamm Service Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0483,Berglärche Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0484,Eschenzoll Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0490,Ulmenklamm Fertigung AG,AG,DE,DE,heldout7
+H7VDE0491,Ulmenklamm Fertigung AG,AG,DE,DE,heldout7
+H7VDE0492,Ulmenklamm Fertigung Bau AG,AG,DE,DE,heldout7
+H7VDE0493,Berglärche Fertigung AG,AG,DE,DE,heldout7
+H7VDE0494,Eschenzoll Kredit AG,AG,DE,DE,heldout7
+H7VDE0500,Berglärche Technik KG,KG,DE,DE,heldout7
+H7VDE0501,Berlgärche Technik KG,KG,DE,DE,heldout7
+H7VDE0502,Berglärche Technik Bau KG,KG,DE,DE,heldout7
+H7VDE0503,Sonnenried Technik KG,KG,DE,DE,heldout7
+H7VDE0504,Erlenkuppe Kredit KG,KG,DE,DE,heldout7
+H7VDE0510,Berglärche Handel OHG,OHG,DE,DE,heldout7
+H7VDE0511,OHG Berglärche Handel,OHG,DE,DE,heldout7
+H7VDE0512,Berglärche Handel Bau OHG,OHG,DE,DE,heldout7
+H7VDE0513,Sonnenried Handel OHG,OHG,DE,DE,heldout7
+H7VDE0514,Erlenkuppe Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0520,Berglärche Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0521,BERGLÄRCHE VERSORGUNG GmbH,GmbH,DE,DE,heldout7
+H7VDE0522,Berglärche Versorgung Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0523,Sonnenried Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0524,Erlenkuppe Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0530,Berglärche Anlagen AG,AG,DE,DE,heldout7
+H7VDE0531,Berglärche Anlagen AG,AG,DE,DE,heldout7
+H7VDE0532,Berglärche Anlagen Bau AG,AG,DE,DE,heldout7
+H7VDE0533,Sonnenried Anlagen AG,AG,DE,DE,heldout7
+H7VDE0534,Erlenkuppe Kredit AG,AG,DE,DE,heldout7
+H7VDE0540,Berglärche Logistik KG,KG,DE,DE,heldout7
+H7VDE0541,Berlgärche Logistik KG,KG,DE,DE,heldout7
+H7VDE0542,Berglärche Logistik Bau KG,KG,DE,DE,heldout7
+H7VDE0543,Sonnenried Logistik KG,KG,DE,DE,heldout7
+H7VDE0544,Erlenkuppe Kredit KG,KG,DE,DE,heldout7
+H7VDE0550,Berglärche Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0551,OHG Berglärche Werkstoffe,OHG,DE,DE,heldout7
+H7VDE0552,Berglärche Werkstoffe Bau OHG,OHG,DE,DE,heldout7
+H7VDE0553,Sonnenried Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0554,Erlenkuppe Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0560,Berglärche Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0561,BERGLÄRCHE SYSTEME GmbH,GmbH,DE,DE,heldout7
+H7VDE0562,Berglärche Systeme Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0563,Sonnenried Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0564,Erlenkuppe Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0570,Berglärche Betrieb AG,AG,DE,DE,heldout7
+H7VDE0571,Berglärche Betrieb AG,AG,DE,DE,heldout7
+H7VDE0572,Berglärche Betrieb Bau AG,AG,DE,DE,heldout7
+H7VDE0573,Sonnenried Betrieb AG,AG,DE,DE,heldout7
+H7VDE0574,Erlenkuppe Kredit AG,AG,DE,DE,heldout7
+H7VDE0580,Berglärche Service KG,KG,DE,DE,heldout7
+H7VDE0581,Berlgärche Service KG,KG,DE,DE,heldout7
+H7VDE0582,Berglärche Service Bau KG,KG,DE,DE,heldout7
+H7VDE0583,Sonnenried Service KG,KG,DE,DE,heldout7
+H7VDE0584,Erlenkuppe Kredit KG,KG,DE,DE,heldout7
+H7VDE0590,Berglärche Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0591,OHG Berglärche Fertigung,OHG,DE,DE,heldout7
+H7VDE0592,Berglärche Fertigung Bau OHG,OHG,DE,DE,heldout7
+H7VDE0593,Sonnenried Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0594,Erlenkuppe Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0600,Sonnenried Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0601,SONNENRIED TECHNIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0602,Sonnenried Technik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0603,Torffurt Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0604,Föhrenhafen Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0610,Sonnenried Handel AG,AG,DE,DE,heldout7
+H7VDE0611,Sonnenried Handel AG,AG,DE,DE,heldout7
+H7VDE0612,Sonnenried Handel Bau AG,AG,DE,DE,heldout7
+H7VDE0613,Torffurt Handel AG,AG,DE,DE,heldout7
+H7VDE0614,Föhrenhafen Kredit AG,AG,DE,DE,heldout7
+H7VDE0620,Sonnenried Versorgung KG,KG,DE,DE,heldout7
+H7VDE0621,Sonennried Versorgung KG,KG,DE,DE,heldout7
+H7VDE0622,Sonnenried Versorgung Bau KG,KG,DE,DE,heldout7
+H7VDE0623,Torffurt Versorgung KG,KG,DE,DE,heldout7
+H7VDE0624,Föhrenhafen Kredit KG,KG,DE,DE,heldout7
+H7VDE0630,Sonnenried Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0631,OHG Sonnenried Anlagen,OHG,DE,DE,heldout7
+H7VDE0632,Sonnenried Anlagen Bau OHG,OHG,DE,DE,heldout7
+H7VDE0633,Torffurt Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0634,Föhrenhafen Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0640,Sonnenried Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0641,SONNENRIED LOGISTIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0642,Sonnenried Logistik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0643,Torffurt Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0644,Föhrenhafen Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0650,Sonnenried Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0651,Sonnenried Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0652,Sonnenried Werkstoffe Bau AG,AG,DE,DE,heldout7
+H7VDE0653,Torffurt Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0654,Föhrenhafen Kredit AG,AG,DE,DE,heldout7
+H7VDE0660,Sonnenried Systeme KG,KG,DE,DE,heldout7
+H7VDE0661,Sonennried Systeme KG,KG,DE,DE,heldout7
+H7VDE0662,Sonnenried Systeme Bau KG,KG,DE,DE,heldout7
+H7VDE0663,Torffurt Systeme KG,KG,DE,DE,heldout7
+H7VDE0664,Föhrenhafen Kredit KG,KG,DE,DE,heldout7
+H7VDE0670,Sonnenried Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0671,OHG Sonnenried Betrieb,OHG,DE,DE,heldout7
+H7VDE0672,Sonnenried Betrieb Bau OHG,OHG,DE,DE,heldout7
+H7VDE0673,Torffurt Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0674,Föhrenhafen Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0680,Sonnenried Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0681,SONNENRIED SERVICE GmbH,GmbH,DE,DE,heldout7
+H7VDE0682,Sonnenried Service Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0683,Torffurt Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0684,Föhrenhafen Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0690,Sonnenried Fertigung AG,AG,DE,DE,heldout7
+H7VDE0691,Sonnenried Fertigung AG,AG,DE,DE,heldout7
+H7VDE0692,Sonnenried Fertigung Bau AG,AG,DE,DE,heldout7
+H7VDE0693,Torffurt Fertigung AG,AG,DE,DE,heldout7
+H7VDE0694,Föhrenhafen Kredit AG,AG,DE,DE,heldout7
+H7VDE0700,Torffurt Technik KG,KG,DE,DE,heldout7
+H7VDE0701,Torffurt Technik KG,KG,DE,DE,heldout7
+H7VDE0702,Torffurt Technik Bau KG,KG,DE,DE,heldout7
+H7VDE0703,Zirbelbogen Technik KG,KG,DE,DE,heldout7
+H7VDE0704,Zinnbach Kredit KG,KG,DE,DE,heldout7
+H7VDE0710,Torffurt Handel OHG,OHG,DE,DE,heldout7
+H7VDE0711,OHG Torffurt Handel,OHG,DE,DE,heldout7
+H7VDE0712,Torffurt Handel Bau OHG,OHG,DE,DE,heldout7
+H7VDE0713,Zirbelbogen Handel OHG,OHG,DE,DE,heldout7
+H7VDE0714,Zinnbach Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0720,Torffurt Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0721,TORFFURT VERSORGUNG GmbH,GmbH,DE,DE,heldout7
+H7VDE0722,Torffurt Versorgung Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0723,Zirbelbogen Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0724,Zinnbach Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0730,Torffurt Anlagen AG,AG,DE,DE,heldout7
+H7VDE0731,Torffurt Anlagen AG,AG,DE,DE,heldout7
+H7VDE0732,Torffurt Anlagen Bau AG,AG,DE,DE,heldout7
+H7VDE0733,Zirbelbogen Anlagen AG,AG,DE,DE,heldout7
+H7VDE0734,Zinnbach Kredit AG,AG,DE,DE,heldout7
+H7VDE0740,Torffurt Logistik KG,KG,DE,DE,heldout7
+H7VDE0741,Torffurt Logistik KG,KG,DE,DE,heldout7
+H7VDE0742,Torffurt Logistik Bau KG,KG,DE,DE,heldout7
+H7VDE0743,Zirbelbogen Logistik KG,KG,DE,DE,heldout7
+H7VDE0744,Zinnbach Kredit KG,KG,DE,DE,heldout7
+H7VDE0750,Torffurt Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0751,OHG Torffurt Werkstoffe,OHG,DE,DE,heldout7
+H7VDE0752,Torffurt Werkstoffe Bau OHG,OHG,DE,DE,heldout7
+H7VDE0753,Zirbelbogen Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0754,Zinnbach Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0760,Torffurt Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0761,TORFFURT SYSTEME GmbH,GmbH,DE,DE,heldout7
+H7VDE0762,Torffurt Systeme Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0763,Zirbelbogen Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0764,Zinnbach Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0770,Torffurt Betrieb AG,AG,DE,DE,heldout7
+H7VDE0771,Torffurt Betrieb AG,AG,DE,DE,heldout7
+H7VDE0772,Torffurt Betrieb Bau AG,AG,DE,DE,heldout7
+H7VDE0773,Zirbelbogen Betrieb AG,AG,DE,DE,heldout7
+H7VDE0774,Zinnbach Kredit AG,AG,DE,DE,heldout7
+H7VDE0780,Torffurt Service KG,KG,DE,DE,heldout7
+H7VDE0781,Torffurt Service KG,KG,DE,DE,heldout7
+H7VDE0782,Torffurt Service Bau KG,KG,DE,DE,heldout7
+H7VDE0783,Zirbelbogen Service KG,KG,DE,DE,heldout7
+H7VDE0784,Zinnbach Kredit KG,KG,DE,DE,heldout7
+H7VDE0790,Torffurt Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0791,OHG Torffurt Fertigung,OHG,DE,DE,heldout7
+H7VDE0792,Torffurt Fertigung Bau OHG,OHG,DE,DE,heldout7
+H7VDE0793,Zirbelbogen Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0794,Zinnbach Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0800,Zirbelbogen Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0801,ZIRBELBOGEN TECHNIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0802,Zirbelbogen Technik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0803,Eschenzoll Technik GmbH,GmbH,DE,DE,heldout7
+H7VDE0804,Distelwarte Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0810,Zirbelbogen Handel AG,AG,DE,DE,heldout7
+H7VDE0811,Zirbelbogen Handel AG,AG,DE,DE,heldout7
+H7VDE0812,Zirbelbogen Handel Bau AG,AG,DE,DE,heldout7
+H7VDE0813,Eschenzoll Handel AG,AG,DE,DE,heldout7
+H7VDE0814,Distelwarte Kredit AG,AG,DE,DE,heldout7
+H7VDE0820,Zirbelbogen Versorgung KG,KG,DE,DE,heldout7
+H7VDE0821,Zireblbogen Versorgung KG,KG,DE,DE,heldout7
+H7VDE0822,Zirbelbogen Versorgung Bau KG,KG,DE,DE,heldout7
+H7VDE0823,Eschenzoll Versorgung KG,KG,DE,DE,heldout7
+H7VDE0824,Distelwarte Kredit KG,KG,DE,DE,heldout7
+H7VDE0830,Zirbelbogen Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0831,OHG Zirbelbogen Anlagen,OHG,DE,DE,heldout7
+H7VDE0832,Zirbelbogen Anlagen Bau OHG,OHG,DE,DE,heldout7
+H7VDE0833,Eschenzoll Anlagen OHG,OHG,DE,DE,heldout7
+H7VDE0834,Distelwarte Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0840,Zirbelbogen Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0841,ZIRBELBOGEN LOGISTIK GmbH,GmbH,DE,DE,heldout7
+H7VDE0842,Zirbelbogen Logistik Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0843,Eschenzoll Logistik GmbH,GmbH,DE,DE,heldout7
+H7VDE0844,Distelwarte Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0850,Zirbelbogen Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0851,Zirbelbogen Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0852,Zirbelbogen Werkstoffe Bau AG,AG,DE,DE,heldout7
+H7VDE0853,Eschenzoll Werkstoffe AG,AG,DE,DE,heldout7
+H7VDE0854,Distelwarte Kredit AG,AG,DE,DE,heldout7
+H7VDE0860,Zirbelbogen Systeme KG,KG,DE,DE,heldout7
+H7VDE0861,Zireblbogen Systeme KG,KG,DE,DE,heldout7
+H7VDE0862,Zirbelbogen Systeme Bau KG,KG,DE,DE,heldout7
+H7VDE0863,Eschenzoll Systeme KG,KG,DE,DE,heldout7
+H7VDE0864,Distelwarte Kredit KG,KG,DE,DE,heldout7
+H7VDE0870,Zirbelbogen Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0871,OHG Zirbelbogen Betrieb,OHG,DE,DE,heldout7
+H7VDE0872,Zirbelbogen Betrieb Bau OHG,OHG,DE,DE,heldout7
+H7VDE0873,Eschenzoll Betrieb OHG,OHG,DE,DE,heldout7
+H7VDE0874,Distelwarte Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0880,Zirbelbogen Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0881,ZIRBELBOGEN SERVICE GmbH,GmbH,DE,DE,heldout7
+H7VDE0882,Zirbelbogen Service Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0883,Eschenzoll Service GmbH,GmbH,DE,DE,heldout7
+H7VDE0884,Distelwarte Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0890,Zirbelbogen Fertigung AG,AG,DE,DE,heldout7
+H7VDE0891,Zirbelbogen Fertigung AG,AG,DE,DE,heldout7
+H7VDE0892,Zirbelbogen Fertigung Bau AG,AG,DE,DE,heldout7
+H7VDE0893,Eschenzoll Fertigung AG,AG,DE,DE,heldout7
+H7VDE0894,Distelwarte Kredit AG,AG,DE,DE,heldout7
+H7VDE0900,Eschenzoll Technik KG,KG,DE,DE,heldout7
+H7VDE0901,Escehnzoll Technik KG,KG,DE,DE,heldout7
+H7VDE0902,Eschenzoll Technik Bau KG,KG,DE,DE,heldout7
+H7VDE0903,Erlenkuppe Technik KG,KG,DE,DE,heldout7
+H7VDE0904,Ulmenklamm Kredit KG,KG,DE,DE,heldout7
+H7VDE0910,Eschenzoll Handel OHG,OHG,DE,DE,heldout7
+H7VDE0911,OHG Eschenzoll Handel,OHG,DE,DE,heldout7
+H7VDE0912,Eschenzoll Handel Bau OHG,OHG,DE,DE,heldout7
+H7VDE0913,Erlenkuppe Handel OHG,OHG,DE,DE,heldout7
+H7VDE0914,Ulmenklamm Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0920,Eschenzoll Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0921,ESCHENZOLL VERSORGUNG GmbH,GmbH,DE,DE,heldout7
+H7VDE0922,Eschenzoll Versorgung Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0923,Erlenkuppe Versorgung GmbH,GmbH,DE,DE,heldout7
+H7VDE0924,Ulmenklamm Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0930,Eschenzoll Anlagen AG,AG,DE,DE,heldout7
+H7VDE0931,Eschenzoll Anlagen AG,AG,DE,DE,heldout7
+H7VDE0932,Eschenzoll Anlagen Bau AG,AG,DE,DE,heldout7
+H7VDE0933,Erlenkuppe Anlagen AG,AG,DE,DE,heldout7
+H7VDE0934,Ulmenklamm Kredit AG,AG,DE,DE,heldout7
+H7VDE0940,Eschenzoll Logistik KG,KG,DE,DE,heldout7
+H7VDE0941,Escehnzoll Logistik KG,KG,DE,DE,heldout7
+H7VDE0942,Eschenzoll Logistik Bau KG,KG,DE,DE,heldout7
+H7VDE0943,Erlenkuppe Logistik KG,KG,DE,DE,heldout7
+H7VDE0944,Ulmenklamm Kredit KG,KG,DE,DE,heldout7
+H7VDE0950,Eschenzoll Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0951,OHG Eschenzoll Werkstoffe,OHG,DE,DE,heldout7
+H7VDE0952,Eschenzoll Werkstoffe Bau OHG,OHG,DE,DE,heldout7
+H7VDE0953,Erlenkuppe Werkstoffe OHG,OHG,DE,DE,heldout7
+H7VDE0954,Ulmenklamm Kredit OHG,OHG,DE,DE,heldout7
+H7VDE0960,Eschenzoll Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0961,ESCHENZOLL SYSTEME GmbH,GmbH,DE,DE,heldout7
+H7VDE0962,Eschenzoll Systeme Bau GmbH,GmbH,DE,DE,heldout7
+H7VDE0963,Erlenkuppe Systeme GmbH,GmbH,DE,DE,heldout7
+H7VDE0964,Ulmenklamm Kredit GmbH,GmbH,DE,DE,heldout7
+H7VDE0970,Eschenzoll Betrieb AG,AG,DE,DE,heldout7
+H7VDE0971,Eschenzoll Betrieb AG,AG,DE,DE,heldout7
+H7VDE0972,Eschenzoll Betrieb Bau AG,AG,DE,DE,heldout7
+H7VDE0973,Erlenkuppe Betrieb AG,AG,DE,DE,heldout7
+H7VDE0974,Ulmenklamm Kredit AG,AG,DE,DE,heldout7
+H7VDE0980,Eschenzoll Service KG,KG,DE,DE,heldout7
+H7VDE0981,Escehnzoll Service KG,KG,DE,DE,heldout7
+H7VDE0982,Eschenzoll Service Bau KG,KG,DE,DE,heldout7
+H7VDE0983,Erlenkuppe Service KG,KG,DE,DE,heldout7
+H7VDE0984,Ulmenklamm Kredit KG,KG,DE,DE,heldout7
+H7VDE0990,Eschenzoll Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0991,OHG Eschenzoll Fertigung,OHG,DE,DE,heldout7
+H7VDE0992,Eschenzoll Fertigung Bau OHG,OHG,DE,DE,heldout7
+H7VDE0993,Erlenkuppe Fertigung OHG,OHG,DE,DE,heldout7
+H7VDE0994,Ulmenklamm Kredit OHG,OHG,DE,DE,heldout7
+H7VEN0000,Basaltwharf Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0001,BASALTWHARF ENGINEERING Ltd,Ltd,GB,EN,heldout7
+H7VEN0002,Basaltwharf Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0003,Elmharbour Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0004,Oakravine Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0010,Basaltwharf Trading LLC,LLC,US,EN,heldout7
+H7VEN0011,Basaltwharf Trading LLC,LLC,US,EN,heldout7
+H7VEN0012,Basaltwharf Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0013,Elmharbour Trading LLC,LLC,US,EN,heldout7
+H7VEN0014,Oakravine Finance LLC,LLC,US,EN,heldout7
+H7VEN0020,Basaltwharf Supply Inc,Inc,US,EN,heldout7
+H7VEN0021,Baslatwharf Supply Inc,Inc,US,EN,heldout7
+H7VEN0022,Basaltwharf Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0023,Elmharbour Supply Inc,Inc,US,EN,heldout7
+H7VEN0024,Oakravine Finance Inc,Inc,US,EN,heldout7
+H7VEN0030,Basaltwharf Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0031,PLC Basaltwharf Machinery,PLC,GB,EN,heldout7
+H7VEN0032,Basaltwharf Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0033,Elmharbour Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0034,Oakravine Finance PLC,PLC,GB,EN,heldout7
+H7VEN0040,Basaltwharf Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0041,BASALTWHARF LOGISTICS LLP,LLP,GB,EN,heldout7
+H7VEN0042,Basaltwharf Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0043,Elmharbour Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0044,Oakravine Finance LLP,LLP,GB,EN,heldout7
+H7VEN0050,Basaltwharf Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0051,Basaltwharf Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0052,Basaltwharf Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0053,Elmharbour Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0054,Oakravine Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0060,Basaltwharf Systems LLC,LLC,US,EN,heldout7
+H7VEN0061,Baslatwharf Systems LLC,LLC,US,EN,heldout7
+H7VEN0062,Basaltwharf Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0063,Elmharbour Systems LLC,LLC,US,EN,heldout7
+H7VEN0064,Oakravine Finance LLC,LLC,US,EN,heldout7
+H7VEN0070,Basaltwharf Operations Inc,Inc,US,EN,heldout7
+H7VEN0071,Inc Basaltwharf Operations,Inc,US,EN,heldout7
+H7VEN0072,Basaltwharf Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0073,Elmharbour Operations Inc,Inc,US,EN,heldout7
+H7VEN0074,Oakravine Finance Inc,Inc,US,EN,heldout7
+H7VEN0080,Basaltwharf Services PLC,PLC,GB,EN,heldout7
+H7VEN0081,BASALTWHARF SERVICES PLC,PLC,GB,EN,heldout7
+H7VEN0082,Basaltwharf Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0083,Elmharbour Services PLC,PLC,GB,EN,heldout7
+H7VEN0084,Oakravine Finance PLC,PLC,GB,EN,heldout7
+H7VEN0090,Basaltwharf Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0091,Basaltwharf Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0092,Basaltwharf Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0093,Elmharbour Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0094,Oakravine Finance LLP,LLP,GB,EN,heldout7
+H7VEN0100,Elmharbour Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0101,Elmahrbour Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0102,Elmharbour Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0103,Tinmarsh Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0104,Hawthornfen Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0110,Elmharbour Trading LLC,LLC,US,EN,heldout7
+H7VEN0111,LLC Elmharbour Trading,LLC,US,EN,heldout7
+H7VEN0112,Elmharbour Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0113,Tinmarsh Trading LLC,LLC,US,EN,heldout7
+H7VEN0114,Hawthornfen Finance LLC,LLC,US,EN,heldout7
+H7VEN0120,Elmharbour Supply Inc,Inc,US,EN,heldout7
+H7VEN0121,ELMHARBOUR SUPPLY Inc,Inc,US,EN,heldout7
+H7VEN0122,Elmharbour Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0123,Tinmarsh Supply Inc,Inc,US,EN,heldout7
+H7VEN0124,Hawthornfen Finance Inc,Inc,US,EN,heldout7
+H7VEN0130,Elmharbour Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0131,Elmharbour Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0132,Elmharbour Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0133,Tinmarsh Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0134,Hawthornfen Finance PLC,PLC,GB,EN,heldout7
+H7VEN0140,Elmharbour Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0141,Elmahrbour Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0142,Elmharbour Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0143,Tinmarsh Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0144,Hawthornfen Finance LLP,LLP,GB,EN,heldout7
+H7VEN0150,Elmharbour Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0151,Ltd Elmharbour Materials,Ltd,GB,EN,heldout7
+H7VEN0152,Elmharbour Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0153,Tinmarsh Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0154,Hawthornfen Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0160,Elmharbour Systems LLC,LLC,US,EN,heldout7
+H7VEN0161,ELMHARBOUR SYSTEMS LLC,LLC,US,EN,heldout7
+H7VEN0162,Elmharbour Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0163,Tinmarsh Systems LLC,LLC,US,EN,heldout7
+H7VEN0164,Hawthornfen Finance LLC,LLC,US,EN,heldout7
+H7VEN0170,Elmharbour Operations Inc,Inc,US,EN,heldout7
+H7VEN0171,Elmharbour Operations Inc,Inc,US,EN,heldout7
+H7VEN0172,Elmharbour Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0173,Tinmarsh Operations Inc,Inc,US,EN,heldout7
+H7VEN0174,Hawthornfen Finance Inc,Inc,US,EN,heldout7
+H7VEN0180,Elmharbour Services PLC,PLC,GB,EN,heldout7
+H7VEN0181,Elmahrbour Services PLC,PLC,GB,EN,heldout7
+H7VEN0182,Elmharbour Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0183,Tinmarsh Services PLC,PLC,GB,EN,heldout7
+H7VEN0184,Hawthornfen Finance PLC,PLC,GB,EN,heldout7
+H7VEN0190,Elmharbour Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0191,LLP Elmharbour Manufacturing,LLP,GB,EN,heldout7
+H7VEN0192,Elmharbour Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0193,Tinmarsh Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0194,Hawthornfen Finance LLP,LLP,GB,EN,heldout7
+H7VEN0200,Tinmarsh Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0201,TINMARSH ENGINEERING Ltd,Ltd,GB,EN,heldout7
+H7VEN0202,Tinmarsh Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0203,Heatherwharf Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0204,Sedgequay Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0210,Tinmarsh Trading LLC,LLC,US,EN,heldout7
+H7VEN0211,Tinmarsh Trading LLC,LLC,US,EN,heldout7
+H7VEN0212,Tinmarsh Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0213,Heatherwharf Trading LLC,LLC,US,EN,heldout7
+H7VEN0214,Sedgequay Finance LLC,LLC,US,EN,heldout7
+H7VEN0220,Tinmarsh Supply Inc,Inc,US,EN,heldout7
+H7VEN0221,Tinamrsh Supply Inc,Inc,US,EN,heldout7
+H7VEN0222,Tinmarsh Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0223,Heatherwharf Supply Inc,Inc,US,EN,heldout7
+H7VEN0224,Sedgequay Finance Inc,Inc,US,EN,heldout7
+H7VEN0230,Tinmarsh Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0231,PLC Tinmarsh Machinery,PLC,GB,EN,heldout7
+H7VEN0232,Tinmarsh Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0233,Heatherwharf Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0234,Sedgequay Finance PLC,PLC,GB,EN,heldout7
+H7VEN0240,Tinmarsh Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0241,TINMARSH LOGISTICS LLP,LLP,GB,EN,heldout7
+H7VEN0242,Tinmarsh Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0243,Heatherwharf Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0244,Sedgequay Finance LLP,LLP,GB,EN,heldout7
+H7VEN0250,Tinmarsh Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0251,Tinmarsh Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0252,Tinmarsh Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0253,Heatherwharf Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0254,Sedgequay Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0260,Tinmarsh Systems LLC,LLC,US,EN,heldout7
+H7VEN0261,Tinamrsh Systems LLC,LLC,US,EN,heldout7
+H7VEN0262,Tinmarsh Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0263,Heatherwharf Systems LLC,LLC,US,EN,heldout7
+H7VEN0264,Sedgequay Finance LLC,LLC,US,EN,heldout7
+H7VEN0270,Tinmarsh Operations Inc,Inc,US,EN,heldout7
+H7VEN0271,Inc Tinmarsh Operations,Inc,US,EN,heldout7
+H7VEN0272,Tinmarsh Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0273,Heatherwharf Operations Inc,Inc,US,EN,heldout7
+H7VEN0274,Sedgequay Finance Inc,Inc,US,EN,heldout7
+H7VEN0280,Tinmarsh Services PLC,PLC,GB,EN,heldout7
+H7VEN0281,TINMARSH SERVICES PLC,PLC,GB,EN,heldout7
+H7VEN0282,Tinmarsh Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0283,Heatherwharf Services PLC,PLC,GB,EN,heldout7
+H7VEN0284,Sedgequay Finance PLC,PLC,GB,EN,heldout7
+H7VEN0290,Tinmarsh Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0291,Tinmarsh Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0292,Tinmarsh Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0293,Heatherwharf Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0294,Sedgequay Finance LLP,LLP,GB,EN,heldout7
+H7VEN0300,Heatherwharf Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0301,Heahterwharf Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0302,Heatherwharf Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0303,Larchhaven Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0304,Ashcove Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0310,Heatherwharf Trading LLC,LLC,US,EN,heldout7
+H7VEN0311,LLC Heatherwharf Trading,LLC,US,EN,heldout7
+H7VEN0312,Heatherwharf Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0313,Larchhaven Trading LLC,LLC,US,EN,heldout7
+H7VEN0314,Ashcove Finance LLC,LLC,US,EN,heldout7
+H7VEN0320,Heatherwharf Supply Inc,Inc,US,EN,heldout7
+H7VEN0321,HEATHERWHARF SUPPLY Inc,Inc,US,EN,heldout7
+H7VEN0322,Heatherwharf Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0323,Larchhaven Supply Inc,Inc,US,EN,heldout7
+H7VEN0324,Ashcove Finance Inc,Inc,US,EN,heldout7
+H7VEN0330,Heatherwharf Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0331,Heatherwharf Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0332,Heatherwharf Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0333,Larchhaven Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0334,Ashcove Finance PLC,PLC,GB,EN,heldout7
+H7VEN0340,Heatherwharf Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0341,Heahterwharf Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0342,Heatherwharf Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0343,Larchhaven Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0344,Ashcove Finance LLP,LLP,GB,EN,heldout7
+H7VEN0350,Heatherwharf Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0351,Ltd Heatherwharf Materials,Ltd,GB,EN,heldout7
+H7VEN0352,Heatherwharf Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0353,Larchhaven Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0354,Ashcove Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0360,Heatherwharf Systems LLC,LLC,US,EN,heldout7
+H7VEN0361,HEATHERWHARF SYSTEMS LLC,LLC,US,EN,heldout7
+H7VEN0362,Heatherwharf Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0363,Larchhaven Systems LLC,LLC,US,EN,heldout7
+H7VEN0364,Ashcove Finance LLC,LLC,US,EN,heldout7
+H7VEN0370,Heatherwharf Operations Inc,Inc,US,EN,heldout7
+H7VEN0371,Heatherwharf Operations Inc,Inc,US,EN,heldout7
+H7VEN0372,Heatherwharf Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0373,Larchhaven Operations Inc,Inc,US,EN,heldout7
+H7VEN0374,Ashcove Finance Inc,Inc,US,EN,heldout7
+H7VEN0380,Heatherwharf Services PLC,PLC,GB,EN,heldout7
+H7VEN0381,Heahterwharf Services PLC,PLC,GB,EN,heldout7
+H7VEN0382,Heatherwharf Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0383,Larchhaven Services PLC,PLC,GB,EN,heldout7
+H7VEN0384,Ashcove Finance PLC,PLC,GB,EN,heldout7
+H7VEN0390,Heatherwharf Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0391,LLP Heatherwharf Manufacturing,LLP,GB,EN,heldout7
+H7VEN0392,Heatherwharf Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0393,Larchhaven Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0394,Ashcove Finance LLP,LLP,GB,EN,heldout7
+H7VEN0400,Larchhaven Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0401,LARCHHAVEN ENGINEERING Ltd,Ltd,GB,EN,heldout7
+H7VEN0402,Larchhaven Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0403,Oakravine Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0404,Alderflint Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0410,Larchhaven Trading LLC,LLC,US,EN,heldout7
+H7VEN0411,Larchhaven Trading LLC,LLC,US,EN,heldout7
+H7VEN0412,Larchhaven Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0413,Oakravine Trading LLC,LLC,US,EN,heldout7
+H7VEN0414,Alderflint Finance LLC,LLC,US,EN,heldout7
+H7VEN0420,Larchhaven Supply Inc,Inc,US,EN,heldout7
+H7VEN0421,Larhchaven Supply Inc,Inc,US,EN,heldout7
+H7VEN0422,Larchhaven Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0423,Oakravine Supply Inc,Inc,US,EN,heldout7
+H7VEN0424,Alderflint Finance Inc,Inc,US,EN,heldout7
+H7VEN0430,Larchhaven Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0431,PLC Larchhaven Machinery,PLC,GB,EN,heldout7
+H7VEN0432,Larchhaven Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0433,Oakravine Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0434,Alderflint Finance PLC,PLC,GB,EN,heldout7
+H7VEN0440,Larchhaven Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0441,LARCHHAVEN LOGISTICS LLP,LLP,GB,EN,heldout7
+H7VEN0442,Larchhaven Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0443,Oakravine Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0444,Alderflint Finance LLP,LLP,GB,EN,heldout7
+H7VEN0450,Larchhaven Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0451,Larchhaven Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0452,Larchhaven Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0453,Oakravine Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0454,Alderflint Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0460,Larchhaven Systems LLC,LLC,US,EN,heldout7
+H7VEN0461,Larhchaven Systems LLC,LLC,US,EN,heldout7
+H7VEN0462,Larchhaven Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0463,Oakravine Systems LLC,LLC,US,EN,heldout7
+H7VEN0464,Alderflint Finance LLC,LLC,US,EN,heldout7
+H7VEN0470,Larchhaven Operations Inc,Inc,US,EN,heldout7
+H7VEN0471,Inc Larchhaven Operations,Inc,US,EN,heldout7
+H7VEN0472,Larchhaven Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0473,Oakravine Operations Inc,Inc,US,EN,heldout7
+H7VEN0474,Alderflint Finance Inc,Inc,US,EN,heldout7
+H7VEN0480,Larchhaven Services PLC,PLC,GB,EN,heldout7
+H7VEN0481,LARCHHAVEN SERVICES PLC,PLC,GB,EN,heldout7
+H7VEN0482,Larchhaven Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0483,Oakravine Services PLC,PLC,GB,EN,heldout7
+H7VEN0484,Alderflint Finance PLC,PLC,GB,EN,heldout7
+H7VEN0490,Larchhaven Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0491,Larchhaven Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0492,Larchhaven Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0493,Oakravine Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0494,Alderflint Finance LLP,LLP,GB,EN,heldout7
+H7VEN0500,Oakravine Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0501,Oakarvine Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0502,Oakravine Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0503,Hawthornfen Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0504,Basaltwharf Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0510,Oakravine Trading LLC,LLC,US,EN,heldout7
+H7VEN0511,LLC Oakravine Trading,LLC,US,EN,heldout7
+H7VEN0512,Oakravine Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0513,Hawthornfen Trading LLC,LLC,US,EN,heldout7
+H7VEN0514,Basaltwharf Finance LLC,LLC,US,EN,heldout7
+H7VEN0520,Oakravine Supply Inc,Inc,US,EN,heldout7
+H7VEN0521,OAKRAVINE SUPPLY Inc,Inc,US,EN,heldout7
+H7VEN0522,Oakravine Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0523,Hawthornfen Supply Inc,Inc,US,EN,heldout7
+H7VEN0524,Basaltwharf Finance Inc,Inc,US,EN,heldout7
+H7VEN0530,Oakravine Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0531,Oakravine Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0532,Oakravine Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0533,Hawthornfen Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0534,Basaltwharf Finance PLC,PLC,GB,EN,heldout7
+H7VEN0540,Oakravine Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0541,Oakarvine Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0542,Oakravine Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0543,Hawthornfen Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0544,Basaltwharf Finance LLP,LLP,GB,EN,heldout7
+H7VEN0550,Oakravine Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0551,Ltd Oakravine Materials,Ltd,GB,EN,heldout7
+H7VEN0552,Oakravine Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0553,Hawthornfen Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0554,Basaltwharf Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0560,Oakravine Systems LLC,LLC,US,EN,heldout7
+H7VEN0561,OAKRAVINE SYSTEMS LLC,LLC,US,EN,heldout7
+H7VEN0562,Oakravine Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0563,Hawthornfen Systems LLC,LLC,US,EN,heldout7
+H7VEN0564,Basaltwharf Finance LLC,LLC,US,EN,heldout7
+H7VEN0570,Oakravine Operations Inc,Inc,US,EN,heldout7
+H7VEN0571,Oakravine Operations Inc,Inc,US,EN,heldout7
+H7VEN0572,Oakravine Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0573,Hawthornfen Operations Inc,Inc,US,EN,heldout7
+H7VEN0574,Basaltwharf Finance Inc,Inc,US,EN,heldout7
+H7VEN0580,Oakravine Services PLC,PLC,GB,EN,heldout7
+H7VEN0581,Oakarvine Services PLC,PLC,GB,EN,heldout7
+H7VEN0582,Oakravine Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0583,Hawthornfen Services PLC,PLC,GB,EN,heldout7
+H7VEN0584,Basaltwharf Finance PLC,PLC,GB,EN,heldout7
+H7VEN0590,Oakravine Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0591,LLP Oakravine Manufacturing,LLP,GB,EN,heldout7
+H7VEN0592,Oakravine Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0593,Hawthornfen Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0594,Basaltwharf Finance LLP,LLP,GB,EN,heldout7
+H7VEN0600,Hawthornfen Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0601,HAWTHORNFEN ENGINEERING Ltd,Ltd,GB,EN,heldout7
+H7VEN0602,Hawthornfen Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0603,Sedgequay Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0604,Elmharbour Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0610,Hawthornfen Trading LLC,LLC,US,EN,heldout7
+H7VEN0611,Hawthornfen Trading LLC,LLC,US,EN,heldout7
+H7VEN0612,Hawthornfen Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0613,Sedgequay Trading LLC,LLC,US,EN,heldout7
+H7VEN0614,Elmharbour Finance LLC,LLC,US,EN,heldout7
+H7VEN0620,Hawthornfen Supply Inc,Inc,US,EN,heldout7
+H7VEN0621,Hawhtornfen Supply Inc,Inc,US,EN,heldout7
+H7VEN0622,Hawthornfen Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0623,Sedgequay Supply Inc,Inc,US,EN,heldout7
+H7VEN0624,Elmharbour Finance Inc,Inc,US,EN,heldout7
+H7VEN0630,Hawthornfen Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0631,PLC Hawthornfen Machinery,PLC,GB,EN,heldout7
+H7VEN0632,Hawthornfen Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0633,Sedgequay Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0634,Elmharbour Finance PLC,PLC,GB,EN,heldout7
+H7VEN0640,Hawthornfen Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0641,HAWTHORNFEN LOGISTICS LLP,LLP,GB,EN,heldout7
+H7VEN0642,Hawthornfen Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0643,Sedgequay Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0644,Elmharbour Finance LLP,LLP,GB,EN,heldout7
+H7VEN0650,Hawthornfen Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0651,Hawthornfen Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0652,Hawthornfen Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0653,Sedgequay Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0654,Elmharbour Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0660,Hawthornfen Systems LLC,LLC,US,EN,heldout7
+H7VEN0661,Hawhtornfen Systems LLC,LLC,US,EN,heldout7
+H7VEN0662,Hawthornfen Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0663,Sedgequay Systems LLC,LLC,US,EN,heldout7
+H7VEN0664,Elmharbour Finance LLC,LLC,US,EN,heldout7
+H7VEN0670,Hawthornfen Operations Inc,Inc,US,EN,heldout7
+H7VEN0671,Inc Hawthornfen Operations,Inc,US,EN,heldout7
+H7VEN0672,Hawthornfen Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0673,Sedgequay Operations Inc,Inc,US,EN,heldout7
+H7VEN0674,Elmharbour Finance Inc,Inc,US,EN,heldout7
+H7VEN0680,Hawthornfen Services PLC,PLC,GB,EN,heldout7
+H7VEN0681,HAWTHORNFEN SERVICES PLC,PLC,GB,EN,heldout7
+H7VEN0682,Hawthornfen Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0683,Sedgequay Services PLC,PLC,GB,EN,heldout7
+H7VEN0684,Elmharbour Finance PLC,PLC,GB,EN,heldout7
+H7VEN0690,Hawthornfen Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0691,Hawthornfen Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0692,Hawthornfen Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0693,Sedgequay Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0694,Elmharbour Finance LLP,LLP,GB,EN,heldout7
+H7VEN0700,Sedgequay Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0701,Sedegquay Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0702,Sedgequay Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0703,Ashcove Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0704,Tinmarsh Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0710,Sedgequay Trading LLC,LLC,US,EN,heldout7
+H7VEN0711,LLC Sedgequay Trading,LLC,US,EN,heldout7
+H7VEN0712,Sedgequay Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0713,Ashcove Trading LLC,LLC,US,EN,heldout7
+H7VEN0714,Tinmarsh Finance LLC,LLC,US,EN,heldout7
+H7VEN0720,Sedgequay Supply Inc,Inc,US,EN,heldout7
+H7VEN0721,SEDGEQUAY SUPPLY Inc,Inc,US,EN,heldout7
+H7VEN0722,Sedgequay Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0723,Ashcove Supply Inc,Inc,US,EN,heldout7
+H7VEN0724,Tinmarsh Finance Inc,Inc,US,EN,heldout7
+H7VEN0730,Sedgequay Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0731,Sedgequay Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0732,Sedgequay Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0733,Ashcove Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0734,Tinmarsh Finance PLC,PLC,GB,EN,heldout7
+H7VEN0740,Sedgequay Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0741,Sedegquay Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0742,Sedgequay Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0743,Ashcove Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0744,Tinmarsh Finance LLP,LLP,GB,EN,heldout7
+H7VEN0750,Sedgequay Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0751,Ltd Sedgequay Materials,Ltd,GB,EN,heldout7
+H7VEN0752,Sedgequay Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0753,Ashcove Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0754,Tinmarsh Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0760,Sedgequay Systems LLC,LLC,US,EN,heldout7
+H7VEN0761,SEDGEQUAY SYSTEMS LLC,LLC,US,EN,heldout7
+H7VEN0762,Sedgequay Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0763,Ashcove Systems LLC,LLC,US,EN,heldout7
+H7VEN0764,Tinmarsh Finance LLC,LLC,US,EN,heldout7
+H7VEN0770,Sedgequay Operations Inc,Inc,US,EN,heldout7
+H7VEN0771,Sedgequay Operations Inc,Inc,US,EN,heldout7
+H7VEN0772,Sedgequay Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0773,Ashcove Operations Inc,Inc,US,EN,heldout7
+H7VEN0774,Tinmarsh Finance Inc,Inc,US,EN,heldout7
+H7VEN0780,Sedgequay Services PLC,PLC,GB,EN,heldout7
+H7VEN0781,Sedegquay Services PLC,PLC,GB,EN,heldout7
+H7VEN0782,Sedgequay Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0783,Ashcove Services PLC,PLC,GB,EN,heldout7
+H7VEN0784,Tinmarsh Finance PLC,PLC,GB,EN,heldout7
+H7VEN0790,Sedgequay Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0791,LLP Sedgequay Manufacturing,LLP,GB,EN,heldout7
+H7VEN0792,Sedgequay Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0793,Ashcove Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0794,Tinmarsh Finance LLP,LLP,GB,EN,heldout7
+H7VEN0800,Ashcove Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0801,ASHCOVE ENGINEERING Ltd,Ltd,GB,EN,heldout7
+H7VEN0802,Ashcove Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0803,Alderflint Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0804,Heatherwharf Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0810,Ashcove Trading LLC,LLC,US,EN,heldout7
+H7VEN0811,Ashcove Trading LLC,LLC,US,EN,heldout7
+H7VEN0812,Ashcove Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0813,Alderflint Trading LLC,LLC,US,EN,heldout7
+H7VEN0814,Heatherwharf Finance LLC,LLC,US,EN,heldout7
+H7VEN0820,Ashcove Supply Inc,Inc,US,EN,heldout7
+H7VEN0821,Ashocve Supply Inc,Inc,US,EN,heldout7
+H7VEN0822,Ashcove Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0823,Alderflint Supply Inc,Inc,US,EN,heldout7
+H7VEN0824,Heatherwharf Finance Inc,Inc,US,EN,heldout7
+H7VEN0830,Ashcove Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0831,PLC Ashcove Machinery,PLC,GB,EN,heldout7
+H7VEN0832,Ashcove Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0833,Alderflint Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0834,Heatherwharf Finance PLC,PLC,GB,EN,heldout7
+H7VEN0840,Ashcove Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0841,ASHCOVE LOGISTICS LLP,LLP,GB,EN,heldout7
+H7VEN0842,Ashcove Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0843,Alderflint Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0844,Heatherwharf Finance LLP,LLP,GB,EN,heldout7
+H7VEN0850,Ashcove Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0851,Ashcove Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0852,Ashcove Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0853,Alderflint Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0854,Heatherwharf Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0860,Ashcove Systems LLC,LLC,US,EN,heldout7
+H7VEN0861,Ashocve Systems LLC,LLC,US,EN,heldout7
+H7VEN0862,Ashcove Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0863,Alderflint Systems LLC,LLC,US,EN,heldout7
+H7VEN0864,Heatherwharf Finance LLC,LLC,US,EN,heldout7
+H7VEN0870,Ashcove Operations Inc,Inc,US,EN,heldout7
+H7VEN0871,Inc Ashcove Operations,Inc,US,EN,heldout7
+H7VEN0872,Ashcove Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0873,Alderflint Operations Inc,Inc,US,EN,heldout7
+H7VEN0874,Heatherwharf Finance Inc,Inc,US,EN,heldout7
+H7VEN0880,Ashcove Services PLC,PLC,GB,EN,heldout7
+H7VEN0881,ASHCOVE SERVICES PLC,PLC,GB,EN,heldout7
+H7VEN0882,Ashcove Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0883,Alderflint Services PLC,PLC,GB,EN,heldout7
+H7VEN0884,Heatherwharf Finance PLC,PLC,GB,EN,heldout7
+H7VEN0890,Ashcove Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0891,Ashcove Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0892,Ashcove Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0893,Alderflint Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0894,Heatherwharf Finance LLP,LLP,GB,EN,heldout7
+H7VEN0900,Alderflint Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0901,Aldreflint Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0902,Alderflint Engineering Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0903,Basaltwharf Engineering Ltd,Ltd,GB,EN,heldout7
+H7VEN0904,Larchhaven Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0910,Alderflint Trading LLC,LLC,US,EN,heldout7
+H7VEN0911,LLC Alderflint Trading,LLC,US,EN,heldout7
+H7VEN0912,Alderflint Trading Construction LLC,LLC,US,EN,heldout7
+H7VEN0913,Basaltwharf Trading LLC,LLC,US,EN,heldout7
+H7VEN0914,Larchhaven Finance LLC,LLC,US,EN,heldout7
+H7VEN0920,Alderflint Supply Inc,Inc,US,EN,heldout7
+H7VEN0921,ALDERFLINT SUPPLY Inc,Inc,US,EN,heldout7
+H7VEN0922,Alderflint Supply Construction Inc,Inc,US,EN,heldout7
+H7VEN0923,Basaltwharf Supply Inc,Inc,US,EN,heldout7
+H7VEN0924,Larchhaven Finance Inc,Inc,US,EN,heldout7
+H7VEN0930,Alderflint Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0931,Alderflint Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0932,Alderflint Machinery Construction PLC,PLC,GB,EN,heldout7
+H7VEN0933,Basaltwharf Machinery PLC,PLC,GB,EN,heldout7
+H7VEN0934,Larchhaven Finance PLC,PLC,GB,EN,heldout7
+H7VEN0940,Alderflint Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0941,Aldreflint Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0942,Alderflint Logistics Construction LLP,LLP,GB,EN,heldout7
+H7VEN0943,Basaltwharf Logistics LLP,LLP,GB,EN,heldout7
+H7VEN0944,Larchhaven Finance LLP,LLP,GB,EN,heldout7
+H7VEN0950,Alderflint Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0951,Ltd Alderflint Materials,Ltd,GB,EN,heldout7
+H7VEN0952,Alderflint Materials Construction Ltd,Ltd,GB,EN,heldout7
+H7VEN0953,Basaltwharf Materials Ltd,Ltd,GB,EN,heldout7
+H7VEN0954,Larchhaven Finance Ltd,Ltd,GB,EN,heldout7
+H7VEN0960,Alderflint Systems LLC,LLC,US,EN,heldout7
+H7VEN0961,ALDERFLINT SYSTEMS LLC,LLC,US,EN,heldout7
+H7VEN0962,Alderflint Systems Construction LLC,LLC,US,EN,heldout7
+H7VEN0963,Basaltwharf Systems LLC,LLC,US,EN,heldout7
+H7VEN0964,Larchhaven Finance LLC,LLC,US,EN,heldout7
+H7VEN0970,Alderflint Operations Inc,Inc,US,EN,heldout7
+H7VEN0971,Alderflint Operations Inc,Inc,US,EN,heldout7
+H7VEN0972,Alderflint Operations Construction Inc,Inc,US,EN,heldout7
+H7VEN0973,Basaltwharf Operations Inc,Inc,US,EN,heldout7
+H7VEN0974,Larchhaven Finance Inc,Inc,US,EN,heldout7
+H7VEN0980,Alderflint Services PLC,PLC,GB,EN,heldout7
+H7VEN0981,Aldreflint Services PLC,PLC,GB,EN,heldout7
+H7VEN0982,Alderflint Services Construction PLC,PLC,GB,EN,heldout7
+H7VEN0983,Basaltwharf Services PLC,PLC,GB,EN,heldout7
+H7VEN0984,Larchhaven Finance PLC,PLC,GB,EN,heldout7
+H7VEN0990,Alderflint Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0991,LLP Alderflint Manufacturing,LLP,GB,EN,heldout7
+H7VEN0992,Alderflint Manufacturing Construction LLP,LLP,GB,EN,heldout7
+H7VEN0993,Basaltwharf Manufacturing LLP,LLP,GB,EN,heldout7
+H7VEN0994,Larchhaven Finance LLP,LLP,GB,EN,heldout7

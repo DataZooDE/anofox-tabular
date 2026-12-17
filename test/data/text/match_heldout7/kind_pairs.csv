@@ -1,0 +1,241 @@
+pair_id,language,family_id,left_name,right_name,left_email,right_email,left_kind,right_kind,cohort,expected_status,expected_score
+H7KDE000,DE,h7_equipment_0,Kondensatableiter,Kondensatableiter,orders0@exam.example,orders0@exam.example,Kondensatableiter,Druckspeicher,different_kind,ok,0
+H7KDE001,DE,h7_equipment_1,Druckspeicher,Druckspeicher,orders1@exam.example,orders1@exam.example,Druckspeicher,Entgaser,different_kind,ok,0
+H7KDE002,DE,h7_equipment_2,Entgaser,Entgaser,orders2@exam.example,orders2@exam.example,Entgaser,Entsalzungsanlage,different_kind,ok,0
+H7KDE003,DE,h7_equipment_3,Entsalzungsanlage,Entsalzungsanlage,orders3@exam.example,orders3@exam.example,Entsalzungsanlage,Umkehrosmoseanlage,different_kind,ok,0
+H7KDE004,DE,h7_equipment_4,Umkehrosmoseanlage,Umkehrosmoseanlage,orders4@exam.example,orders4@exam.example,Umkehrosmoseanlage,Ionenaustauscher,different_kind,ok,0
+H7KDE005,DE,h7_equipment_5,Ionenaustauscher,Ionenaustauscher,orders5@exam.example,orders5@exam.example,Ionenaustauscher,Dosierstation,different_kind,ok,0
+H7KDE006,DE,h7_equipment_6,Dosierstation,Dosierstation,orders6@exam.example,orders6@exam.example,Dosierstation,Wasserenthärter,different_kind,ok,0
+H7KDE007,DE,h7_equipment_7,Wasserenthärter,Wasserenthärter,orders7@exam.example,orders7@exam.example,Wasserenthärter,Ultrafiltrationsanlage,different_kind,ok,0
+H7KDE008,DE,h7_equipment_8,Ultrafiltrationsanlage,Ultrafiltrationsanlage,orders8@exam.example,orders8@exam.example,Ultrafiltrationsanlage,Nanofiltrationsanlage,different_kind,ok,0
+H7KDE009,DE,h7_equipment_9,Nanofiltrationsanlage,Nanofiltrationsanlage,orders9@exam.example,orders9@exam.example,Nanofiltrationsanlage,Flotationsanlage,different_kind,ok,0
+H7KDE010,DE,h7_equipment_10,Flotationsanlage,Flotationsanlage,orders10@exam.example,orders10@exam.example,Flotationsanlage,Ölabscheider,different_kind,ok,0
+H7KDE011,DE,h7_equipment_11,Ölabscheider,Ölabscheider,orders11@exam.example,orders11@exam.example,Ölabscheider,Sandfang,different_kind,ok,0
+H7KDE012,DE,h7_equipment_12,Sandfang,Sandfang,orders12@exam.example,orders12@exam.example,Sandfang,Neutralisationsanlage,different_kind,ok,0
+H7KDE013,DE,h7_equipment_13,Neutralisationsanlage,Neutralisationsanlage,orders13@exam.example,orders13@exam.example,Neutralisationsanlage,Elektrolyseur,different_kind,ok,0
+H7KDE014,DE,h7_equipment_14,Elektrolyseur,Elektrolyseur,orders14@exam.example,orders14@exam.example,Elektrolyseur,Befeuchter,different_kind,ok,0
+H7KDE015,DE,h7_equipment_15,Befeuchter,Befeuchter,orders15@exam.example,orders15@exam.example,Befeuchter,Entfeuchter,different_kind,ok,0
+H7KDE016,DE,h7_equipment_16,Entfeuchter,Entfeuchter,orders16@exam.example,orders16@exam.example,Entfeuchter,Rauchgaskühler,different_kind,ok,0
+H7KDE017,DE,h7_equipment_17,Rauchgaskühler,Rauchgaskühler,orders17@exam.example,orders17@exam.example,Rauchgaskühler,Quenchbehälter,different_kind,ok,0
+H7KDE018,DE,h7_equipment_18,Quenchbehälter,Quenchbehälter,orders18@exam.example,orders18@exam.example,Quenchbehälter,Solebehälter,different_kind,ok,0
+H7KDE019,DE,h7_equipment_19,Solebehälter,Solebehälter,orders19@exam.example,orders19@exam.example,Solebehälter,Dampfsammler,different_kind,ok,0
+H7KDE020,DE,h7_equipment_20,Dampfsammler,Dampfsammler,orders20@exam.example,orders20@exam.example,Dampfsammler,Druckluftbehälter,different_kind,ok,0
+H7KDE021,DE,h7_equipment_21,Druckluftbehälter,Druckluftbehälter,orders21@exam.example,orders21@exam.example,Druckluftbehälter,Schaumabscheider,different_kind,ok,0
+H7KDE022,DE,h7_equipment_22,Schaumabscheider,Schaumabscheider,orders22@exam.example,orders22@exam.example,Schaumabscheider,Kiesfilter,different_kind,ok,0
+H7KDE023,DE,h7_equipment_23,Kiesfilter,Kiesfilter,orders23@exam.example,orders23@exam.example,Kiesfilter,Kondensatableiter,different_kind,ok,0
+H7KDE024,DE,h7_equipment_0,Kondensatableiter,Kondensatableiter,orders24@exam.example,orders24@exam.example,Kondensatableiter,Druckspeicher,different_kind,ok,0
+H7KDE025,DE,h7_equipment_1,Druckspeicher,Druckspeicher,orders25@exam.example,orders25@exam.example,Druckspeicher,Entgaser,different_kind,ok,0
+H7KDE026,DE,h7_equipment_2,Entgaser,Entgaser,orders26@exam.example,orders26@exam.example,Entgaser,Entsalzungsanlage,different_kind,ok,0
+H7KDE027,DE,h7_equipment_3,Entsalzungsanlage,Entsalzungsanlage,orders27@exam.example,orders27@exam.example,Entsalzungsanlage,Umkehrosmoseanlage,different_kind,ok,0
+H7KDE028,DE,h7_equipment_4,Umkehrosmoseanlage,Umkehrosmoseanlage,orders28@exam.example,orders28@exam.example,Umkehrosmoseanlage,Ionenaustauscher,different_kind,ok,0
+H7KDE029,DE,h7_equipment_5,Ionenaustauscher,Ionenaustauscher,orders29@exam.example,orders29@exam.example,Ionenaustauscher,Dosierstation,different_kind,ok,0
+H7KDE030,DE,h7_equipment_6,Dosierstation,Dosierstation,orders30@exam.example,orders30@exam.example,Dosierstation,Wasserenthärter,different_kind,ok,0
+H7KDE031,DE,h7_equipment_7,Wasserenthärter,Wasserenthärter,orders31@exam.example,orders31@exam.example,Wasserenthärter,Ultrafiltrationsanlage,different_kind,ok,0
+H7KDE032,DE,h7_equipment_8,Ultrafiltrationsanlage,Ultrafiltrationsanlage,orders32@exam.example,orders32@exam.example,Ultrafiltrationsanlage,Nanofiltrationsanlage,different_kind,ok,0
+H7KDE033,DE,h7_equipment_9,Nanofiltrationsanlage,Nanofiltrationsanlage,orders33@exam.example,orders33@exam.example,Nanofiltrationsanlage,Flotationsanlage,different_kind,ok,0
+H7KDE034,DE,h7_equipment_10,Flotationsanlage,Flotationsanlage,orders34@exam.example,orders34@exam.example,Flotationsanlage,Ölabscheider,different_kind,ok,0
+H7KDE035,DE,h7_equipment_11,Ölabscheider,Ölabscheider,orders35@exam.example,orders35@exam.example,Ölabscheider,Sandfang,different_kind,ok,0
+H7KDE036,DE,h7_equipment_12,Sandfang,Sandfang,orders36@exam.example,orders36@exam.example,Sandfang,Neutralisationsanlage,different_kind,ok,0
+H7KDE037,DE,h7_equipment_13,Neutralisationsanlage,Neutralisationsanlage,orders37@exam.example,orders37@exam.example,Neutralisationsanlage,Elektrolyseur,different_kind,ok,0
+H7KDE038,DE,h7_equipment_14,Elektrolyseur,Elektrolyseur,orders38@exam.example,orders38@exam.example,Elektrolyseur,Befeuchter,different_kind,ok,0
+H7KDE039,DE,h7_equipment_15,Befeuchter,Befeuchter,orders39@exam.example,orders39@exam.example,Befeuchter,Entfeuchter,different_kind,ok,0
+H7KDE040,DE,h7_equipment_16,Entfeuchter,Entfeuchter,orders40@exam.example,orders40@exam.example,Entfeuchter,Entfeuchter,equal_kind,ok,ordinary
+H7KDE041,DE,h7_equipment_17,Rauchgaskühler,Rauchgaskühler,orders41@exam.example,orders41@exam.example,Rauchgaskühler,Rauchgaskühler,equal_kind,ok,ordinary
+H7KDE042,DE,h7_equipment_18,Quenchbehälter,Quenchbehälter,orders42@exam.example,orders42@exam.example,Quenchbehälter,Quenchbehälter,equal_kind,ok,ordinary
+H7KDE043,DE,h7_equipment_19,Solebehälter,Solebehälter,orders43@exam.example,orders43@exam.example,Solebehälter,Solebehälter,equal_kind,ok,ordinary
+H7KDE044,DE,h7_equipment_20,Dampfsammler,Dampfsammler,orders44@exam.example,orders44@exam.example,Dampfsammler,Dampfsammler,equal_kind,ok,ordinary
+H7KDE045,DE,h7_equipment_21,Druckluftbehälter,Druckluftbehälter,orders45@exam.example,orders45@exam.example,Druckluftbehälter,Druckluftbehälter,equal_kind,ok,ordinary
+H7KDE046,DE,h7_equipment_22,Schaumabscheider,Schaumabscheider,orders46@exam.example,orders46@exam.example,Schaumabscheider,Schaumabscheider,equal_kind,ok,ordinary
+H7KDE047,DE,h7_equipment_23,Kiesfilter,Kiesfilter,orders47@exam.example,orders47@exam.example,Kiesfilter,Kiesfilter,equal_kind,ok,ordinary
+H7KDE048,DE,h7_equipment_0,Kondensatableiter,Kondensatableiter,orders48@exam.example,orders48@exam.example,Kondensatableiter,Kondensatableiter,equal_kind,ok,ordinary
+H7KDE049,DE,h7_equipment_1,Druckspeicher,Druckspeicher,orders49@exam.example,orders49@exam.example,Druckspeicher,Druckspeicher,equal_kind,ok,ordinary
+H7KDE050,DE,h7_equipment_2,Entgaser,Entgaser,orders50@exam.example,orders50@exam.example,Entgaser,Entgaser,equal_kind,ok,ordinary
+H7KDE051,DE,h7_equipment_3,Entsalzungsanlage,Entsalzungsanlage,orders51@exam.example,orders51@exam.example,Entsalzungsanlage,Entsalzungsanlage,equal_kind,ok,ordinary
+H7KDE052,DE,h7_equipment_4,Umkehrosmoseanlage,Umkehrosmoseanlage,orders52@exam.example,orders52@exam.example,Umkehrosmoseanlage,Umkehrosmoseanlage,equal_kind,ok,ordinary
+H7KDE053,DE,h7_equipment_5,Ionenaustauscher,Ionenaustauscher,orders53@exam.example,orders53@exam.example,Ionenaustauscher,Ionenaustauscher,equal_kind,ok,ordinary
+H7KDE054,DE,h7_equipment_6,Dosierstation,Dosierstation,orders54@exam.example,orders54@exam.example,Dosierstation,Dosierstation,equal_kind,ok,ordinary
+H7KDE055,DE,h7_equipment_7,Wasserenthärter,Wasserenthärter,orders55@exam.example,orders55@exam.example,Wasserenthärter,Wasserenthärter,equal_kind,ok,ordinary
+H7KDE056,DE,h7_equipment_8,Ultrafiltrationsanlage,Ultrafiltrationsanlage,orders56@exam.example,orders56@exam.example,Ultrafiltrationsanlage,Ultrafiltrationsanlage,equal_kind,ok,ordinary
+H7KDE057,DE,h7_equipment_9,Nanofiltrationsanlage,Nanofiltrationsanlage,orders57@exam.example,orders57@exam.example,Nanofiltrationsanlage,Nanofiltrationsanlage,equal_kind,ok,ordinary
+H7KDE058,DE,h7_equipment_10,Flotationsanlage,Flotationsanlage,orders58@exam.example,orders58@exam.example,Flotationsanlage,Flotationsanlage,equal_kind,ok,ordinary
+H7KDE059,DE,h7_equipment_11,Ölabscheider,Ölabscheider,orders59@exam.example,orders59@exam.example,Ölabscheider,Ölabscheider,equal_kind,ok,ordinary
+H7KDE060,DE,h7_equipment_12,Sandfang,Sandfang,orders60@exam.example,orders60@exam.example,Sandfang,Sandfang,equal_kind,ok,ordinary
+H7KDE061,DE,h7_equipment_13,Neutralisationsanlage,Neutralisationsanlage,orders61@exam.example,orders61@exam.example,Neutralisationsanlage,Neutralisationsanlage,equal_kind,ok,ordinary
+H7KDE062,DE,h7_equipment_14,Elektrolyseur,Elektrolyseur,orders62@exam.example,orders62@exam.example,Elektrolyseur,Elektrolyseur,equal_kind,ok,ordinary
+H7KDE063,DE,h7_equipment_15,Befeuchter,Befeuchter,orders63@exam.example,orders63@exam.example,Befeuchter,Befeuchter,equal_kind,ok,ordinary
+H7KDE064,DE,h7_equipment_16,Entfeuchter,Entfeuchter,orders64@exam.example,orders64@exam.example,Entfeuchter,Entfeuchter,equal_kind,ok,ordinary
+H7KDE065,DE,h7_equipment_17,Rauchgaskühler,Rauchgaskühler,orders65@exam.example,orders65@exam.example,Rauchgaskühler,Rauchgaskühler,equal_kind,ok,ordinary
+H7KDE066,DE,h7_equipment_18,Quenchbehälter,Quenchbehälter,orders66@exam.example,orders66@exam.example,Quenchbehälter,Quenchbehälter,equal_kind,ok,ordinary
+H7KDE067,DE,h7_equipment_19,Solebehälter,Solebehälter,orders67@exam.example,orders67@exam.example,Solebehälter,Solebehälter,equal_kind,ok,ordinary
+H7KDE068,DE,h7_equipment_20,Dampfsammler,Dampfsammler,orders68@exam.example,orders68@exam.example,Dampfsammler,Dampfsammler,equal_kind,ok,ordinary
+H7KDE069,DE,h7_equipment_21,Druckluftbehälter,Druckluftbehälter,orders69@exam.example,orders69@exam.example,Druckluftbehälter,Druckluftbehälter,equal_kind,ok,ordinary
+H7KDE070,DE,h7_equipment_22,Schaumabscheider,Schaumabscheider,orders70@exam.example,orders70@exam.example,Schaumabscheider,Schaumabscheider,equal_kind,ok,ordinary
+H7KDE071,DE,h7_equipment_23,Kiesfilter,Kiesfilter,orders71@exam.example,orders71@exam.example,Kiesfilter,Kiesfilter,equal_kind,ok,ordinary
+H7KDE072,DE,h7_equipment_0,Kondensatableiter,Kondensatableiter,orders72@exam.example,orders72@exam.example,Kondensatableiter,Kondensatableiter,equal_kind,ok,ordinary
+H7KDE073,DE,h7_equipment_1,Druckspeicher,Druckspeicher,orders73@exam.example,orders73@exam.example,Druckspeicher,Druckspeicher,equal_kind,ok,ordinary
+H7KDE074,DE,h7_equipment_2,Entgaser,Entgaser,orders74@exam.example,orders74@exam.example,Entgaser,Entgaser,equal_kind,ok,ordinary
+H7KDE075,DE,h7_equipment_3,Entsalzungsanlage,Entsalzungsanlage,orders75@exam.example,orders75@exam.example,Entsalzungsanlage,Entsalzungsanlage,equal_kind,ok,ordinary
+H7KDE076,DE,h7_equipment_4,Umkehrosmoseanlage,Umkehrosmoseanlage,orders76@exam.example,orders76@exam.example,Umkehrosmoseanlage,Umkehrosmoseanlage,equal_kind,ok,ordinary
+H7KDE077,DE,h7_equipment_5,Ionenaustauscher,Ionenaustauscher,orders77@exam.example,orders77@exam.example,Ionenaustauscher,Ionenaustauscher,equal_kind,ok,ordinary
+H7KDE078,DE,h7_equipment_6,Dosierstation,Dosierstation,orders78@exam.example,orders78@exam.example,Dosierstation,Dosierstation,equal_kind,ok,ordinary
+H7KDE079,DE,h7_equipment_7,Wasserenthärter,Wasserenthärter,orders79@exam.example,orders79@exam.example,Wasserenthärter,Wasserenthärter,equal_kind,ok,ordinary
+H7KDE080,DE,h7_equipment_8,Ultrafiltrationsanlage,Ultrafiltrationsanlage,orders80@exam.example,orders80@exam.example,Ultrafiltrationsanlage,,missing_kind,ok,ordinary
+H7KDE081,DE,h7_equipment_9,Nanofiltrationsanlage,Nanofiltrationsanlage,orders81@exam.example,orders81@exam.example,Nanofiltrationsanlage,,missing_kind,ok,ordinary
+H7KDE082,DE,h7_equipment_10,Flotationsanlage,Flotationsanlage,orders82@exam.example,orders82@exam.example,Flotationsanlage,,missing_kind,ok,ordinary
+H7KDE083,DE,h7_equipment_11,Ölabscheider,Ölabscheider,orders83@exam.example,orders83@exam.example,Ölabscheider,,missing_kind,ok,ordinary
+H7KDE084,DE,h7_equipment_12,Sandfang,Sandfang,orders84@exam.example,orders84@exam.example,Sandfang,,missing_kind,ok,ordinary
+H7KDE085,DE,h7_equipment_13,Neutralisationsanlage,Neutralisationsanlage,orders85@exam.example,orders85@exam.example,Neutralisationsanlage,,missing_kind,ok,ordinary
+H7KDE086,DE,h7_equipment_14,Elektrolyseur,Elektrolyseur,orders86@exam.example,orders86@exam.example,Elektrolyseur,,missing_kind,ok,ordinary
+H7KDE087,DE,h7_equipment_15,Befeuchter,Befeuchter,orders87@exam.example,orders87@exam.example,Befeuchter,,missing_kind,ok,ordinary
+H7KDE088,DE,h7_equipment_16,Entfeuchter,Entfeuchter,orders88@exam.example,orders88@exam.example,Entfeuchter,,missing_kind,ok,ordinary
+H7KDE089,DE,h7_equipment_17,Rauchgaskühler,Rauchgaskühler,orders89@exam.example,orders89@exam.example,Rauchgaskühler,,missing_kind,ok,ordinary
+H7KDE090,DE,h7_equipment_18,Quenchbehälter,Quenchbehälter,orders90@exam.example,orders90@exam.example,Quenchbehälter,,missing_kind,ok,ordinary
+H7KDE091,DE,h7_equipment_19,Solebehälter,Solebehälter,orders91@exam.example,orders91@exam.example,Solebehälter,,missing_kind,ok,ordinary
+H7KDE092,DE,h7_equipment_20,Dampfsammler,Dampfsammler,orders92@exam.example,orders92@exam.example,Dampfsammler,,missing_kind,ok,ordinary
+H7KDE093,DE,h7_equipment_21,Druckluftbehälter,Druckluftbehälter,orders93@exam.example,orders93@exam.example,Druckluftbehälter,,missing_kind,ok,ordinary
+H7KDE094,DE,h7_equipment_22,Schaumabscheider,Schaumabscheider,orders94@exam.example,orders94@exam.example,Schaumabscheider,,missing_kind,ok,ordinary
+H7KDE095,DE,h7_equipment_23,Kiesfilter,Kiesfilter,orders95@exam.example,orders95@exam.example,Kiesfilter,,missing_kind,ok,ordinary
+H7KDE096,DE,h7_equipment_0,Kondensatableiter,Kondensatableiter,orders96@exam.example,orders96@exam.example,Kondensatableiter,,missing_kind,ok,ordinary
+H7KDE097,DE,h7_equipment_1,Druckspeicher,Druckspeicher,orders97@exam.example,orders97@exam.example,Druckspeicher,,missing_kind,ok,ordinary
+H7KDE098,DE,h7_equipment_2,Entgaser,Entgaser,orders98@exam.example,orders98@exam.example,Entgaser,,missing_kind,ok,ordinary
+H7KDE099,DE,h7_equipment_3,Entsalzungsanlage,Entsalzungsanlage,orders99@exam.example,orders99@exam.example,Entsalzungsanlage,,missing_kind,ok,ordinary
+H7KDE100,DE,h7_equipment_4,Umkehrosmoseanlage,Umkehrosmoseanlage,orders100@exam.example,orders100@exam.example,Umkehrosmoseanlage,,missing_kind,ok,ordinary
+H7KDE101,DE,h7_equipment_5,Ionenaustauscher,Ionenaustauscher,orders101@exam.example,orders101@exam.example,Ionenaustauscher,,missing_kind,ok,ordinary
+H7KDE102,DE,h7_equipment_6,Dosierstation,Dosierstation,orders102@exam.example,orders102@exam.example,Dosierstation,,missing_kind,ok,ordinary
+H7KDE103,DE,h7_equipment_7,Wasserenthärter,Wasserenthärter,orders103@exam.example,orders103@exam.example,Wasserenthärter,,missing_kind,ok,ordinary
+H7KDE104,DE,h7_equipment_8,Ultrafiltrationsanlage,Ultrafiltrationsanlage,orders104@exam.example,orders104@exam.example,Ultrafiltrationsanlage,,missing_kind,ok,ordinary
+H7KDE105,DE,h7_equipment_9,Nanofiltrationsanlage,Nanofiltrationsanlage,orders105@exam.example,orders105@exam.example,Nanofiltrationsanlage,,missing_kind,ok,ordinary
+H7KDE106,DE,h7_equipment_10,Flotationsanlage,Flotationsanlage,orders106@exam.example,orders106@exam.example,Flotationsanlage,,missing_kind,ok,ordinary
+H7KDE107,DE,h7_equipment_11,Ölabscheider,Ölabscheider,orders107@exam.example,orders107@exam.example,Ölabscheider,,missing_kind,ok,ordinary
+H7KDE108,DE,h7_equipment_12,Sandfang,Sandfang,orders108@exam.example,orders108@exam.example,Sandfang,,missing_kind,ok,ordinary
+H7KDE109,DE,h7_equipment_13,Neutralisationsanlage,Neutralisationsanlage,orders109@exam.example,orders109@exam.example,Neutralisationsanlage,,missing_kind,ok,ordinary
+H7KDE110,DE,h7_equipment_14,Elektrolyseur,Elektrolyseur,orders110@exam.example,orders110@exam.example,Elektrolyseur,,missing_kind,ok,ordinary
+H7KDE111,DE,h7_equipment_15,Befeuchter,Befeuchter,orders111@exam.example,orders111@exam.example,Befeuchter,,missing_kind,ok,ordinary
+H7KDE112,DE,h7_equipment_16,Entfeuchter,Entfeuchter,orders112@exam.example,orders112@exam.example,Entfeuchter,,missing_kind,ok,ordinary
+H7KDE113,DE,h7_equipment_17,Rauchgaskühler,Rauchgaskühler,orders113@exam.example,orders113@exam.example,Rauchgaskühler,,missing_kind,ok,ordinary
+H7KDE114,DE,h7_equipment_18,Quenchbehälter,Quenchbehälter,orders114@exam.example,orders114@exam.example,Quenchbehälter,,missing_kind,ok,ordinary
+H7KDE115,DE,h7_equipment_19,Solebehälter,Solebehälter,orders115@exam.example,orders115@exam.example,Solebehälter,,missing_kind,ok,ordinary
+H7KDE116,DE,h7_equipment_20,Dampfsammler,Dampfsammler,orders116@exam.example,orders116@exam.example,Dampfsammler,,missing_kind,ok,ordinary
+H7KDE117,DE,h7_equipment_21,Druckluftbehälter,Druckluftbehälter,orders117@exam.example,orders117@exam.example,Druckluftbehälter,,missing_kind,ok,ordinary
+H7KDE118,DE,h7_equipment_22,Schaumabscheider,Schaumabscheider,orders118@exam.example,orders118@exam.example,Schaumabscheider,,missing_kind,ok,ordinary
+H7KDE119,DE,h7_equipment_23,Kiesfilter,Kiesfilter,orders119@exam.example,orders119@exam.example,Kiesfilter,,missing_kind,ok,ordinary
+H7KEN000,EN,h7_equipment_0,condensate trap,condensate trap,orders0@exam.example,orders0@exam.example,condensate trap,pressure accumulator,different_kind,ok,0
+H7KEN001,EN,h7_equipment_1,pressure accumulator,pressure accumulator,orders1@exam.example,orders1@exam.example,pressure accumulator,deaerator,different_kind,ok,0
+H7KEN002,EN,h7_equipment_2,deaerator,deaerator,orders2@exam.example,orders2@exam.example,deaerator,desalination unit,different_kind,ok,0
+H7KEN003,EN,h7_equipment_3,desalination unit,desalination unit,orders3@exam.example,orders3@exam.example,desalination unit,reverse osmosis unit,different_kind,ok,0
+H7KEN004,EN,h7_equipment_4,reverse osmosis unit,reverse osmosis unit,orders4@exam.example,orders4@exam.example,reverse osmosis unit,ion exchanger,different_kind,ok,0
+H7KEN005,EN,h7_equipment_5,ion exchanger,ion exchanger,orders5@exam.example,orders5@exam.example,ion exchanger,dosing station,different_kind,ok,0
+H7KEN006,EN,h7_equipment_6,dosing station,dosing station,orders6@exam.example,orders6@exam.example,dosing station,water softener,different_kind,ok,0
+H7KEN007,EN,h7_equipment_7,water softener,water softener,orders7@exam.example,orders7@exam.example,water softener,ultrafiltration unit,different_kind,ok,0
+H7KEN008,EN,h7_equipment_8,ultrafiltration unit,ultrafiltration unit,orders8@exam.example,orders8@exam.example,ultrafiltration unit,nanofiltration unit,different_kind,ok,0
+H7KEN009,EN,h7_equipment_9,nanofiltration unit,nanofiltration unit,orders9@exam.example,orders9@exam.example,nanofiltration unit,flotation unit,different_kind,ok,0
+H7KEN010,EN,h7_equipment_10,flotation unit,flotation unit,orders10@exam.example,orders10@exam.example,flotation unit,oil separator,different_kind,ok,0
+H7KEN011,EN,h7_equipment_11,oil separator,oil separator,orders11@exam.example,orders11@exam.example,oil separator,grit chamber,different_kind,ok,0
+H7KEN012,EN,h7_equipment_12,grit chamber,grit chamber,orders12@exam.example,orders12@exam.example,grit chamber,neutralization unit,different_kind,ok,0
+H7KEN013,EN,h7_equipment_13,neutralization unit,neutralization unit,orders13@exam.example,orders13@exam.example,neutralization unit,electrolyzer,different_kind,ok,0
+H7KEN014,EN,h7_equipment_14,electrolyzer,electrolyzer,orders14@exam.example,orders14@exam.example,electrolyzer,humidifier,different_kind,ok,0
+H7KEN015,EN,h7_equipment_15,humidifier,humidifier,orders15@exam.example,orders15@exam.example,humidifier,dehumidifier,different_kind,ok,0
+H7KEN016,EN,h7_equipment_16,dehumidifier,dehumidifier,orders16@exam.example,orders16@exam.example,dehumidifier,flue gas cooler,different_kind,ok,0
+H7KEN017,EN,h7_equipment_17,flue gas cooler,flue gas cooler,orders17@exam.example,orders17@exam.example,flue gas cooler,quench vessel,different_kind,ok,0
+H7KEN018,EN,h7_equipment_18,quench vessel,quench vessel,orders18@exam.example,orders18@exam.example,quench vessel,brine tank,different_kind,ok,0
+H7KEN019,EN,h7_equipment_19,brine tank,brine tank,orders19@exam.example,orders19@exam.example,brine tank,steam receiver,different_kind,ok,0
+H7KEN020,EN,h7_equipment_20,steam receiver,steam receiver,orders20@exam.example,orders20@exam.example,steam receiver,air receiver,different_kind,ok,0
+H7KEN021,EN,h7_equipment_21,air receiver,air receiver,orders21@exam.example,orders21@exam.example,air receiver,foam separator,different_kind,ok,0
+H7KEN022,EN,h7_equipment_22,foam separator,foam separator,orders22@exam.example,orders22@exam.example,foam separator,gravel filter,different_kind,ok,0
+H7KEN023,EN,h7_equipment_23,gravel filter,gravel filter,orders23@exam.example,orders23@exam.example,gravel filter,condensate trap,different_kind,ok,0
+H7KEN024,EN,h7_equipment_0,condensate trap,condensate trap,orders24@exam.example,orders24@exam.example,condensate trap,pressure accumulator,different_kind,ok,0
+H7KEN025,EN,h7_equipment_1,pressure accumulator,pressure accumulator,orders25@exam.example,orders25@exam.example,pressure accumulator,deaerator,different_kind,ok,0
+H7KEN026,EN,h7_equipment_2,deaerator,deaerator,orders26@exam.example,orders26@exam.example,deaerator,desalination unit,different_kind,ok,0
+H7KEN027,EN,h7_equipment_3,desalination unit,desalination unit,orders27@exam.example,orders27@exam.example,desalination unit,reverse osmosis unit,different_kind,ok,0
+H7KEN028,EN,h7_equipment_4,reverse osmosis unit,reverse osmosis unit,orders28@exam.example,orders28@exam.example,reverse osmosis unit,ion exchanger,different_kind,ok,0
+H7KEN029,EN,h7_equipment_5,ion exchanger,ion exchanger,orders29@exam.example,orders29@exam.example,ion exchanger,dosing station,different_kind,ok,0
+H7KEN030,EN,h7_equipment_6,dosing station,dosing station,orders30@exam.example,orders30@exam.example,dosing station,water softener,different_kind,ok,0
+H7KEN031,EN,h7_equipment_7,water softener,water softener,orders31@exam.example,orders31@exam.example,water softener,ultrafiltration unit,different_kind,ok,0
+H7KEN032,EN,h7_equipment_8,ultrafiltration unit,ultrafiltration unit,orders32@exam.example,orders32@exam.example,ultrafiltration unit,nanofiltration unit,different_kind,ok,0
+H7KEN033,EN,h7_equipment_9,nanofiltration unit,nanofiltration unit,orders33@exam.example,orders33@exam.example,nanofiltration unit,flotation unit,different_kind,ok,0
+H7KEN034,EN,h7_equipment_10,flotation unit,flotation unit,orders34@exam.example,orders34@exam.example,flotation unit,oil separator,different_kind,ok,0
+H7KEN035,EN,h7_equipment_11,oil separator,oil separator,orders35@exam.example,orders35@exam.example,oil separator,grit chamber,different_kind,ok,0
+H7KEN036,EN,h7_equipment_12,grit chamber,grit chamber,orders36@exam.example,orders36@exam.example,grit chamber,neutralization unit,different_kind,ok,0
+H7KEN037,EN,h7_equipment_13,neutralization unit,neutralization unit,orders37@exam.example,orders37@exam.example,neutralization unit,electrolyzer,different_kind,ok,0
+H7KEN038,EN,h7_equipment_14,electrolyzer,electrolyzer,orders38@exam.example,orders38@exam.example,electrolyzer,humidifier,different_kind,ok,0
+H7KEN039,EN,h7_equipment_15,humidifier,humidifier,orders39@exam.example,orders39@exam.example,humidifier,dehumidifier,different_kind,ok,0
+H7KEN040,EN,h7_equipment_16,dehumidifier,dehumidifier,orders40@exam.example,orders40@exam.example,dehumidifier,dehumidifier,equal_kind,ok,ordinary
+H7KEN041,EN,h7_equipment_17,flue gas cooler,flue gas cooler,orders41@exam.example,orders41@exam.example,flue gas cooler,flue gas cooler,equal_kind,ok,ordinary
+H7KEN042,EN,h7_equipment_18,quench vessel,quench vessel,orders42@exam.example,orders42@exam.example,quench vessel,quench vessel,equal_kind,ok,ordinary
+H7KEN043,EN,h7_equipment_19,brine tank,brine tank,orders43@exam.example,orders43@exam.example,brine tank,brine tank,equal_kind,ok,ordinary
+H7KEN044,EN,h7_equipment_20,steam receiver,steam receiver,orders44@exam.example,orders44@exam.example,steam receiver,steam receiver,equal_kind,ok,ordinary
+H7KEN045,EN,h7_equipment_21,air receiver,air receiver,orders45@exam.example,orders45@exam.example,air receiver,air receiver,equal_kind,ok,ordinary
+H7KEN046,EN,h7_equipment_22,foam separator,foam separator,orders46@exam.example,orders46@exam.example,foam separator,foam separator,equal_kind,ok,ordinary
+H7KEN047,EN,h7_equipment_23,gravel filter,gravel filter,orders47@exam.example,orders47@exam.example,gravel filter,gravel filter,equal_kind,ok,ordinary
+H7KEN048,EN,h7_equipment_0,condensate trap,condensate trap,orders48@exam.example,orders48@exam.example,condensate trap,condensate trap,equal_kind,ok,ordinary
+H7KEN049,EN,h7_equipment_1,pressure accumulator,pressure accumulator,orders49@exam.example,orders49@exam.example,pressure accumulator,pressure accumulator,equal_kind,ok,ordinary
+H7KEN050,EN,h7_equipment_2,deaerator,deaerator,orders50@exam.example,orders50@exam.example,deaerator,deaerator,equal_kind,ok,ordinary
+H7KEN051,EN,h7_equipment_3,desalination unit,desalination unit,orders51@exam.example,orders51@exam.example,desalination unit,desalination unit,equal_kind,ok,ordinary
+H7KEN052,EN,h7_equipment_4,reverse osmosis unit,reverse osmosis unit,orders52@exam.example,orders52@exam.example,reverse osmosis unit,reverse osmosis unit,equal_kind,ok,ordinary
+H7KEN053,EN,h7_equipment_5,ion exchanger,ion exchanger,orders53@exam.example,orders53@exam.example,ion exchanger,ion exchanger,equal_kind,ok,ordinary
+H7KEN054,EN,h7_equipment_6,dosing station,dosing station,orders54@exam.example,orders54@exam.example,dosing station,dosing station,equal_kind,ok,ordinary
+H7KEN055,EN,h7_equipment_7,water softener,water softener,orders55@exam.example,orders55@exam.example,water softener,water softener,equal_kind,ok,ordinary
+H7KEN056,EN,h7_equipment_8,ultrafiltration unit,ultrafiltration unit,orders56@exam.example,orders56@exam.example,ultrafiltration unit,ultrafiltration unit,equal_kind,ok,ordinary
+H7KEN057,EN,h7_equipment_9,nanofiltration unit,nanofiltration unit,orders57@exam.example,orders57@exam.example,nanofiltration unit,nanofiltration unit,equal_kind,ok,ordinary
+H7KEN058,EN,h7_equipment_10,flotation unit,flotation unit,orders58@exam.example,orders58@exam.example,flotation unit,flotation unit,equal_kind,ok,ordinary
+H7KEN059,EN,h7_equipment_11,oil separator,oil separator,orders59@exam.example,orders59@exam.example,oil separator,oil separator,equal_kind,ok,ordinary
+H7KEN060,EN,h7_equipment_12,grit chamber,grit chamber,orders60@exam.example,orders60@exam.example,grit chamber,grit chamber,equal_kind,ok,ordinary
+H7KEN061,EN,h7_equipment_13,neutralization unit,neutralization unit,orders61@exam.example,orders61@exam.example,neutralization unit,neutralization unit,equal_kind,ok,ordinary
+H7KEN062,EN,h7_equipment_14,electrolyzer,electrolyzer,orders62@exam.example,orders62@exam.example,electrolyzer,electrolyzer,equal_kind,ok,ordinary
+H7KEN063,EN,h7_equipment_15,humidifier,humidifier,orders63@exam.example,orders63@exam.example,humidifier,humidifier,equal_kind,ok,ordinary
+H7KEN064,EN,h7_equipment_16,dehumidifier,dehumidifier,orders64@exam.example,orders64@exam.example,dehumidifier,dehumidifier,equal_kind,ok,ordinary
+H7KEN065,EN,h7_equipment_17,flue gas cooler,flue gas cooler,orders65@exam.example,orders65@exam.example,flue gas cooler,flue gas cooler,equal_kind,ok,ordinary
+H7KEN066,EN,h7_equipment_18,quench vessel,quench vessel,orders66@exam.example,orders66@exam.example,quench vessel,quench vessel,equal_kind,ok,ordinary
+H7KEN067,EN,h7_equipment_19,brine tank,brine tank,orders67@exam.example,orders67@exam.example,brine tank,brine tank,equal_kind,ok,ordinary
+H7KEN068,EN,h7_equipment_20,steam receiver,steam receiver,orders68@exam.example,orders68@exam.example,steam receiver,steam receiver,equal_kind,ok,ordinary
+H7KEN069,EN,h7_equipment_21,air receiver,air receiver,orders69@exam.example,orders69@exam.example,air receiver,air receiver,equal_kind,ok,ordinary
+H7KEN070,EN,h7_equipment_22,foam separator,foam separator,orders70@exam.example,orders70@exam.example,foam separator,foam separator,equal_kind,ok,ordinary
+H7KEN071,EN,h7_equipment_23,gravel filter,gravel filter,orders71@exam.example,orders71@exam.example,gravel filter,gravel filter,equal_kind,ok,ordinary
+H7KEN072,EN,h7_equipment_0,condensate trap,condensate trap,orders72@exam.example,orders72@exam.example,condensate trap,condensate trap,equal_kind,ok,ordinary
+H7KEN073,EN,h7_equipment_1,pressure accumulator,pressure accumulator,orders73@exam.example,orders73@exam.example,pressure accumulator,pressure accumulator,equal_kind,ok,ordinary
+H7KEN074,EN,h7_equipment_2,deaerator,deaerator,orders74@exam.example,orders74@exam.example,deaerator,deaerator,equal_kind,ok,ordinary
+H7KEN075,EN,h7_equipment_3,desalination unit,desalination unit,orders75@exam.example,orders75@exam.example,desalination unit,desalination unit,equal_kind,ok,ordinary
+H7KEN076,EN,h7_equipment_4,reverse osmosis unit,reverse osmosis unit,orders76@exam.example,orders76@exam.example,reverse osmosis unit,reverse osmosis unit,equal_kind,ok,ordinary
+H7KEN077,EN,h7_equipment_5,ion exchanger,ion exchanger,orders77@exam.example,orders77@exam.example,ion exchanger,ion exchanger,equal_kind,ok,ordinary
+H7KEN078,EN,h7_equipment_6,dosing station,dosing station,orders78@exam.example,orders78@exam.example,dosing station,dosing station,equal_kind,ok,ordinary
+H7KEN079,EN,h7_equipment_7,water softener,water softener,orders79@exam.example,orders79@exam.example,water softener,water softener,equal_kind,ok,ordinary
+H7KEN080,EN,h7_equipment_8,ultrafiltration unit,ultrafiltration unit,orders80@exam.example,orders80@exam.example,ultrafiltration unit,,missing_kind,ok,ordinary
+H7KEN081,EN,h7_equipment_9,nanofiltration unit,nanofiltration unit,orders81@exam.example,orders81@exam.example,nanofiltration unit,,missing_kind,ok,ordinary
+H7KEN082,EN,h7_equipment_10,flotation unit,flotation unit,orders82@exam.example,orders82@exam.example,flotation unit,,missing_kind,ok,ordinary
+H7KEN083,EN,h7_equipment_11,oil separator,oil separator,orders83@exam.example,orders83@exam.example,oil separator,,missing_kind,ok,ordinary
+H7KEN084,EN,h7_equipment_12,grit chamber,grit chamber,orders84@exam.example,orders84@exam.example,grit chamber,,missing_kind,ok,ordinary
+H7KEN085,EN,h7_equipment_13,neutralization unit,neutralization unit,orders85@exam.example,orders85@exam.example,neutralization unit,,missing_kind,ok,ordinary
+H7KEN086,EN,h7_equipment_14,electrolyzer,electrolyzer,orders86@exam.example,orders86@exam.example,electrolyzer,,missing_kind,ok,ordinary
+H7KEN087,EN,h7_equipment_15,humidifier,humidifier,orders87@exam.example,orders87@exam.example,humidifier,,missing_kind,ok,ordinary
+H7KEN088,EN,h7_equipment_16,dehumidifier,dehumidifier,orders88@exam.example,orders88@exam.example,dehumidifier,,missing_kind,ok,ordinary
+H7KEN089,EN,h7_equipment_17,flue gas cooler,flue gas cooler,orders89@exam.example,orders89@exam.example,flue gas cooler,,missing_kind,ok,ordinary
+H7KEN090,EN,h7_equipment_18,quench vessel,quench vessel,orders90@exam.example,orders90@exam.example,quench vessel,,missing_kind,ok,ordinary
+H7KEN091,EN,h7_equipment_19,brine tank,brine tank,orders91@exam.example,orders91@exam.example,brine tank,,missing_kind,ok,ordinary
+H7KEN092,EN,h7_equipment_20,steam receiver,steam receiver,orders92@exam.example,orders92@exam.example,steam receiver,,missing_kind,ok,ordinary
+H7KEN093,EN,h7_equipment_21,air receiver,air receiver,orders93@exam.example,orders93@exam.example,air receiver,,missing_kind,ok,ordinary
+H7KEN094,EN,h7_equipment_22,foam separator,foam separator,orders94@exam.example,orders94@exam.example,foam separator,,missing_kind,ok,ordinary
+H7KEN095,EN,h7_equipment_23,gravel filter,gravel filter,orders95@exam.example,orders95@exam.example,gravel filter,,missing_kind,ok,ordinary
+H7KEN096,EN,h7_equipment_0,condensate trap,condensate trap,orders96@exam.example,orders96@exam.example,condensate trap,,missing_kind,ok,ordinary
+H7KEN097,EN,h7_equipment_1,pressure accumulator,pressure accumulator,orders97@exam.example,orders97@exam.example,pressure accumulator,,missing_kind,ok,ordinary
+H7KEN098,EN,h7_equipment_2,deaerator,deaerator,orders98@exam.example,orders98@exam.example,deaerator,,missing_kind,ok,ordinary
+H7KEN099,EN,h7_equipment_3,desalination unit,desalination unit,orders99@exam.example,orders99@exam.example,desalination unit,,missing_kind,ok,ordinary
+H7KEN100,EN,h7_equipment_4,reverse osmosis unit,reverse osmosis unit,orders100@exam.example,orders100@exam.example,reverse osmosis unit,,missing_kind,ok,ordinary
+H7KEN101,EN,h7_equipment_5,ion exchanger,ion exchanger,orders101@exam.example,orders101@exam.example,ion exchanger,,missing_kind,ok,ordinary
+H7KEN102,EN,h7_equipment_6,dosing station,dosing station,orders102@exam.example,orders102@exam.example,dosing station,,missing_kind,ok,ordinary
+H7KEN103,EN,h7_equipment_7,water softener,water softener,orders103@exam.example,orders103@exam.example,water softener,,missing_kind,ok,ordinary
+H7KEN104,EN,h7_equipment_8,ultrafiltration unit,ultrafiltration unit,orders104@exam.example,orders104@exam.example,ultrafiltration unit,,missing_kind,ok,ordinary
+H7KEN105,EN,h7_equipment_9,nanofiltration unit,nanofiltration unit,orders105@exam.example,orders105@exam.example,nanofiltration unit,,missing_kind,ok,ordinary
+H7KEN106,EN,h7_equipment_10,flotation unit,flotation unit,orders106@exam.example,orders106@exam.example,flotation unit,,missing_kind,ok,ordinary
+H7KEN107,EN,h7_equipment_11,oil separator,oil separator,orders107@exam.example,orders107@exam.example,oil separator,,missing_kind,ok,ordinary
+H7KEN108,EN,h7_equipment_12,grit chamber,grit chamber,orders108@exam.example,orders108@exam.example,grit chamber,,missing_kind,ok,ordinary
+H7KEN109,EN,h7_equipment_13,neutralization unit,neutralization unit,orders109@exam.example,orders109@exam.example,neutralization unit,,missing_kind,ok,ordinary
+H7KEN110,EN,h7_equipment_14,electrolyzer,electrolyzer,orders110@exam.example,orders110@exam.example,electrolyzer,,missing_kind,ok,ordinary
+H7KEN111,EN,h7_equipment_15,humidifier,humidifier,orders111@exam.example,orders111@exam.example,humidifier,,missing_kind,ok,ordinary
+H7KEN112,EN,h7_equipment_16,dehumidifier,dehumidifier,orders112@exam.example,orders112@exam.example,dehumidifier,,missing_kind,ok,ordinary
+H7KEN113,EN,h7_equipment_17,flue gas cooler,flue gas cooler,orders113@exam.example,orders113@exam.example,flue gas cooler,,missing_kind,ok,ordinary
+H7KEN114,EN,h7_equipment_18,quench vessel,quench vessel,orders114@exam.example,orders114@exam.example,quench vessel,,missing_kind,ok,ordinary
+H7KEN115,EN,h7_equipment_19,brine tank,brine tank,orders115@exam.example,orders115@exam.example,brine tank,,missing_kind,ok,ordinary
+H7KEN116,EN,h7_equipment_20,steam receiver,steam receiver,orders116@exam.example,orders116@exam.example,steam receiver,,missing_kind,ok,ordinary
+H7KEN117,EN,h7_equipment_21,air receiver,air receiver,orders117@exam.example,orders117@exam.example,air receiver,,missing_kind,ok,ordinary
+H7KEN118,EN,h7_equipment_22,foam separator,foam separator,orders118@exam.example,orders118@exam.example,foam separator,,missing_kind,ok,ordinary
+H7KEN119,EN,h7_equipment_23,gravel filter,gravel filter,orders119@exam.example,orders119@exam.example,gravel filter,,missing_kind,ok,ordinary

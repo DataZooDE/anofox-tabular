@@ -1,0 +1,15 @@
+ordinal,column
+1,record_id
+2,person
+3,company
+4,street
+5,unit
+6,postal_code
+7,city
+8,country
+9,email
+10,phone
+11,vat
+12,iban
+13,split
+14,language

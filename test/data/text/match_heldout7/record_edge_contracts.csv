@@ -1,0 +1,161 @@
+pair_id,language,family_id,contract,left_name,right_name,left_email,right_email,left_kind,right_kind,expected_status,expected_score,expected_kind_conflict,compare_without_kind
+H7EDEa0,DE,h7_equipment_0,a,Kondensatableiter,Kondensatableiter,edge0@exam.example,edge0@exam.example,,,ok,ordinary,false,false
+H7EDEa1,DE,h7_equipment_1,a,Druckspeicher,Druckspeicher,edge1@exam.example,edge1@exam.example,,,ok,ordinary,false,false
+H7EDEa2,DE,h7_equipment_2,a,Entgaser,Entgaser,edge2@exam.example,edge2@exam.example,,,ok,ordinary,false,false
+H7EDEa3,DE,h7_equipment_3,a,Entsalzungsanlage,Entsalzungsanlage,edge3@exam.example,edge3@exam.example,,,ok,ordinary,false,false
+H7EDEa4,DE,h7_equipment_4,a,Umkehrosmoseanlage,Umkehrosmoseanlage,edge4@exam.example,edge4@exam.example,,,ok,ordinary,false,false
+H7EDEa5,DE,h7_equipment_5,a,Ionenaustauscher,Ionenaustauscher,edge5@exam.example,edge5@exam.example,,,ok,ordinary,false,false
+H7EDEa6,DE,h7_equipment_6,a,Dosierstation,Dosierstation,edge6@exam.example,edge6@exam.example,,,ok,ordinary,false,false
+H7EDEa7,DE,h7_equipment_7,a,Wasserenthärter,Wasserenthärter,edge7@exam.example,edge7@exam.example,,,ok,ordinary,false,false
+H7EDEa8,DE,h7_equipment_8,a,Ultrafiltrationsanlage,Ultrafiltrationsanlage,edge8@exam.example,edge8@exam.example,,,ok,ordinary,false,false
+H7EDEa9,DE,h7_equipment_9,a,Nanofiltrationsanlage,Nanofiltrationsanlage,edge9@exam.example,edge9@exam.example,,,ok,ordinary,false,false
+H7EDEb0,DE,h7_equipment_0,b,Kondensatableiter,Kondensatableiter,edge0@exam.example,,,,insufficient,null,false,false
+H7EDEb1,DE,h7_equipment_1,b,Druckspeicher,Druckspeicher,edge1@exam.example,,,,insufficient,null,false,false
+H7EDEb2,DE,h7_equipment_2,b,Entgaser,Entgaser,edge2@exam.example,,,,insufficient,null,false,false
+H7EDEb3,DE,h7_equipment_3,b,Entsalzungsanlage,Entsalzungsanlage,edge3@exam.example,,,,insufficient,null,false,false
+H7EDEb4,DE,h7_equipment_4,b,Umkehrosmoseanlage,Umkehrosmoseanlage,edge4@exam.example,,,,insufficient,null,false,false
+H7EDEb5,DE,h7_equipment_5,b,Ionenaustauscher,Ionenaustauscher,edge5@exam.example,,,,insufficient,null,false,false
+H7EDEb6,DE,h7_equipment_6,b,Dosierstation,Dosierstation,edge6@exam.example,,,,insufficient,null,false,false
+H7EDEb7,DE,h7_equipment_7,b,Wasserenthärter,Wasserenthärter,edge7@exam.example,,,,insufficient,null,false,false
+H7EDEb8,DE,h7_equipment_8,b,Ultrafiltrationsanlage,Ultrafiltrationsanlage,edge8@exam.example,,,,insufficient,null,false,false
+H7EDEb9,DE,h7_equipment_9,b,Nanofiltrationsanlage,Nanofiltrationsanlage,edge9@exam.example,,,,insufficient,null,false,false
+H7EDEc0,DE,h7_equipment_0,c,Kondensatableiter,,edge0@exam.example,,,,insufficient,null,false,false
+H7EDEc1,DE,h7_equipment_1,c,Druckspeicher,,edge1@exam.example,,,,insufficient,null,false,false
+H7EDEc2,DE,h7_equipment_2,c,Entgaser,,edge2@exam.example,,,,insufficient,null,false,false
+H7EDEc3,DE,h7_equipment_3,c,Entsalzungsanlage,,edge3@exam.example,,,,insufficient,null,false,false
+H7EDEc4,DE,h7_equipment_4,c,Umkehrosmoseanlage,,edge4@exam.example,,,,insufficient,null,false,false
+H7EDEc5,DE,h7_equipment_5,c,Ionenaustauscher,,edge5@exam.example,,,,insufficient,null,false,false
+H7EDEc6,DE,h7_equipment_6,c,Dosierstation,,edge6@exam.example,,,,insufficient,null,false,false
+H7EDEc7,DE,h7_equipment_7,c,Wasserenthärter,,edge7@exam.example,,,,insufficient,null,false,false
+H7EDEc8,DE,h7_equipment_8,c,Ultrafiltrationsanlage,,edge8@exam.example,,,,insufficient,null,false,false
+H7EDEc9,DE,h7_equipment_9,c,Nanofiltrationsanlage,,edge9@exam.example,,,,insufficient,null,false,false
+H7EDEd0,DE,h7_equipment_0,d,Kondensatableiter,Kondensatableiter,edge0@exam.example,,Kondensatableiter,Druckspeicher,insufficient,null,true,false
+H7EDEd1,DE,h7_equipment_1,d,Druckspeicher,Druckspeicher,edge1@exam.example,,Druckspeicher,Entgaser,insufficient,null,true,false
+H7EDEd2,DE,h7_equipment_2,d,Entgaser,Entgaser,edge2@exam.example,,Entgaser,Entsalzungsanlage,insufficient,null,true,false
+H7EDEd3,DE,h7_equipment_3,d,Entsalzungsanlage,Entsalzungsanlage,edge3@exam.example,,Entsalzungsanlage,Umkehrosmoseanlage,insufficient,null,true,false
+H7EDEd4,DE,h7_equipment_4,d,Umkehrosmoseanlage,Umkehrosmoseanlage,edge4@exam.example,,Umkehrosmoseanlage,Ionenaustauscher,insufficient,null,true,false
+H7EDEd5,DE,h7_equipment_5,d,Ionenaustauscher,Ionenaustauscher,edge5@exam.example,,Ionenaustauscher,Dosierstation,insufficient,null,true,false
+H7EDEd6,DE,h7_equipment_6,d,Dosierstation,Dosierstation,edge6@exam.example,,Dosierstation,Wasserenthärter,insufficient,null,true,false
+H7EDEd7,DE,h7_equipment_7,d,Wasserenthärter,Wasserenthärter,edge7@exam.example,,Wasserenthärter,Ultrafiltrationsanlage,insufficient,null,true,false
+H7EDEd8,DE,h7_equipment_8,d,Ultrafiltrationsanlage,Ultrafiltrationsanlage,edge8@exam.example,,Ultrafiltrationsanlage,Nanofiltrationsanlage,insufficient,null,true,false
+H7EDEd9,DE,h7_equipment_9,d,Nanofiltrationsanlage,Nanofiltrationsanlage,edge9@exam.example,,Nanofiltrationsanlage,Flotationsanlage,insufficient,null,true,false
+H7EDEe0,DE,h7_equipment_0,e,Kondensatableiter,Kondensatableiter,edge0@exam.example,edge0@exam.example,Kondensatableiter,Druckspeicher,ok,0,true,false
+H7EDEe1,DE,h7_equipment_1,e,Druckspeicher,Druckspeicher,edge1@exam.example,edge1@exam.example,Druckspeicher,Entgaser,ok,0,true,false
+H7EDEe2,DE,h7_equipment_2,e,Entgaser,Entgaser,edge2@exam.example,edge2@exam.example,Entgaser,Entsalzungsanlage,ok,0,true,false
+H7EDEe3,DE,h7_equipment_3,e,Entsalzungsanlage,Entsalzungsanlage,edge3@exam.example,edge3@exam.example,Entsalzungsanlage,Umkehrosmoseanlage,ok,0,true,false
+H7EDEe4,DE,h7_equipment_4,e,Umkehrosmoseanlage,Umkehrosmoseanlage,edge4@exam.example,edge4@exam.example,Umkehrosmoseanlage,Ionenaustauscher,ok,0,true,false
+H7EDEe5,DE,h7_equipment_5,e,Ionenaustauscher,Ionenaustauscher,edge5@exam.example,edge5@exam.example,Ionenaustauscher,Dosierstation,ok,0,true,false
+H7EDEe6,DE,h7_equipment_6,e,Dosierstation,Dosierstation,edge6@exam.example,edge6@exam.example,Dosierstation,Wasserenthärter,ok,0,true,false
+H7EDEe7,DE,h7_equipment_7,e,Wasserenthärter,Wasserenthärter,edge7@exam.example,edge7@exam.example,Wasserenthärter,Ultrafiltrationsanlage,ok,0,true,false
+H7EDEe8,DE,h7_equipment_8,e,Ultrafiltrationsanlage,Ultrafiltrationsanlage,edge8@exam.example,edge8@exam.example,Ultrafiltrationsanlage,Nanofiltrationsanlage,ok,0,true,false
+H7EDEe9,DE,h7_equipment_9,e,Nanofiltrationsanlage,Nanofiltrationsanlage,edge9@exam.example,edge9@exam.example,Nanofiltrationsanlage,Flotationsanlage,ok,0,true,false
+H7EDEf0,DE,h7_equipment_0,f,Kondensatableiter,Kondensatableiter,edge0@exam.example,edge0@exam.example,Kondensatableiter,,ok,ordinary,false,false
+H7EDEf1,DE,h7_equipment_1,f,Druckspeicher,Druckspeicher,edge1@exam.example,edge1@exam.example,Druckspeicher,,ok,ordinary,false,false
+H7EDEf2,DE,h7_equipment_2,f,Entgaser,Entgaser,edge2@exam.example,edge2@exam.example,Entgaser,,ok,ordinary,false,false
+H7EDEf3,DE,h7_equipment_3,f,Entsalzungsanlage,Entsalzungsanlage,edge3@exam.example,edge3@exam.example,Entsalzungsanlage,,ok,ordinary,false,false
+H7EDEf4,DE,h7_equipment_4,f,Umkehrosmoseanlage,Umkehrosmoseanlage,edge4@exam.example,edge4@exam.example,Umkehrosmoseanlage,,ok,ordinary,false,false
+H7EDEf5,DE,h7_equipment_5,f,Ionenaustauscher,Ionenaustauscher,edge5@exam.example,edge5@exam.example,Ionenaustauscher,,ok,ordinary,false,false
+H7EDEf6,DE,h7_equipment_6,f,Dosierstation,Dosierstation,edge6@exam.example,edge6@exam.example,Dosierstation,,ok,ordinary,false,false
+H7EDEf7,DE,h7_equipment_7,f,Wasserenthärter,Wasserenthärter,edge7@exam.example,edge7@exam.example,Wasserenthärter,,ok,ordinary,false,false
+H7EDEf8,DE,h7_equipment_8,f,Ultrafiltrationsanlage,Ultrafiltrationsanlage,edge8@exam.example,edge8@exam.example,Ultrafiltrationsanlage,,ok,ordinary,false,false
+H7EDEf9,DE,h7_equipment_9,f,Nanofiltrationsanlage,Nanofiltrationsanlage,edge9@exam.example,edge9@exam.example,Nanofiltrationsanlage,,ok,ordinary,false,false
+H7EDEg0,DE,h7_equipment_0,g,Kondensatableiter,Kondensatableiter,edge0@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEg1,DE,h7_equipment_1,g,Druckspeicher,Druckspeicher,edge1@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEg2,DE,h7_equipment_2,g,Entgaser,Entgaser,edge2@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEg3,DE,h7_equipment_3,g,Entsalzungsanlage,Entsalzungsanlage,edge3@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEg4,DE,h7_equipment_4,g,Umkehrosmoseanlage,Umkehrosmoseanlage,edge4@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEg5,DE,h7_equipment_5,g,Ionenaustauscher,Ionenaustauscher,edge5@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEg6,DE,h7_equipment_6,g,Dosierstation,Dosierstation,edge6@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEg7,DE,h7_equipment_7,g,Wasserenthärter,Wasserenthärter,edge7@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEg8,DE,h7_equipment_8,g,Ultrafiltrationsanlage,Ultrafiltrationsanlage,edge8@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEg9,DE,h7_equipment_9,g,Nanofiltrationsanlage,Nanofiltrationsanlage,edge9@exam.example,invalid@@,,,insufficient,null,false,false
+H7EDEh0,DE,h7_equipment_0,h,Kondensatableiter,Kondensatableiter,edge0@exam.example,edge0@exam.example,Kondensatableiter,Kondensatableiter,ok,ordinary,false,true
+H7EDEh1,DE,h7_equipment_1,h,Druckspeicher,Druckspeicher,edge1@exam.example,edge1@exam.example,Druckspeicher,Druckspeicher,ok,ordinary,false,true
+H7EDEh2,DE,h7_equipment_2,h,Entgaser,Entgaser,edge2@exam.example,edge2@exam.example,Entgaser,Entgaser,ok,ordinary,false,true
+H7EDEh3,DE,h7_equipment_3,h,Entsalzungsanlage,Entsalzungsanlage,edge3@exam.example,edge3@exam.example,Entsalzungsanlage,Entsalzungsanlage,ok,ordinary,false,true
+H7EDEh4,DE,h7_equipment_4,h,Umkehrosmoseanlage,Umkehrosmoseanlage,edge4@exam.example,edge4@exam.example,Umkehrosmoseanlage,Umkehrosmoseanlage,ok,ordinary,false,true
+H7EDEh5,DE,h7_equipment_5,h,Ionenaustauscher,Ionenaustauscher,edge5@exam.example,edge5@exam.example,Ionenaustauscher,Ionenaustauscher,ok,ordinary,false,true
+H7EDEh6,DE,h7_equipment_6,h,Dosierstation,Dosierstation,edge6@exam.example,edge6@exam.example,Dosierstation,Dosierstation,ok,ordinary,false,true
+H7EDEh7,DE,h7_equipment_7,h,Wasserenthärter,Wasserenthärter,edge7@exam.example,edge7@exam.example,Wasserenthärter,Wasserenthärter,ok,ordinary,false,true
+H7EDEh8,DE,h7_equipment_8,h,Ultrafiltrationsanlage,Ultrafiltrationsanlage,edge8@exam.example,edge8@exam.example,Ultrafiltrationsanlage,Ultrafiltrationsanlage,ok,ordinary,false,true
+H7EDEh9,DE,h7_equipment_9,h,Nanofiltrationsanlage,Nanofiltrationsanlage,edge9@exam.example,edge9@exam.example,Nanofiltrationsanlage,Nanofiltrationsanlage,ok,ordinary,false,true
+H7EENa0,EN,h7_equipment_0,a,condensate trap,condensate trap,edge0@exam.example,edge0@exam.example,,,ok,ordinary,false,false
+H7EENa1,EN,h7_equipment_1,a,pressure accumulator,pressure accumulator,edge1@exam.example,edge1@exam.example,,,ok,ordinary,false,false
+H7EENa2,EN,h7_equipment_2,a,deaerator,deaerator,edge2@exam.example,edge2@exam.example,,,ok,ordinary,false,false
+H7EENa3,EN,h7_equipment_3,a,desalination unit,desalination unit,edge3@exam.example,edge3@exam.example,,,ok,ordinary,false,false
+H7EENa4,EN,h7_equipment_4,a,reverse osmosis unit,reverse osmosis unit,edge4@exam.example,edge4@exam.example,,,ok,ordinary,false,false
+H7EENa5,EN,h7_equipment_5,a,ion exchanger,ion exchanger,edge5@exam.example,edge5@exam.example,,,ok,ordinary,false,false
+H7EENa6,EN,h7_equipment_6,a,dosing station,dosing station,edge6@exam.example,edge6@exam.example,,,ok,ordinary,false,false
+H7EENa7,EN,h7_equipment_7,a,water softener,water softener,edge7@exam.example,edge7@exam.example,,,ok,ordinary,false,false
+H7EENa8,EN,h7_equipment_8,a,ultrafiltration unit,ultrafiltration unit,edge8@exam.example,edge8@exam.example,,,ok,ordinary,false,false
+H7EENa9,EN,h7_equipment_9,a,nanofiltration unit,nanofiltration unit,edge9@exam.example,edge9@exam.example,,,ok,ordinary,false,false
+H7EENb0,EN,h7_equipment_0,b,condensate trap,condensate trap,edge0@exam.example,,,,insufficient,null,false,false
+H7EENb1,EN,h7_equipment_1,b,pressure accumulator,pressure accumulator,edge1@exam.example,,,,insufficient,null,false,false
+H7EENb2,EN,h7_equipment_2,b,deaerator,deaerator,edge2@exam.example,,,,insufficient,null,false,false
+H7EENb3,EN,h7_equipment_3,b,desalination unit,desalination unit,edge3@exam.example,,,,insufficient,null,false,false
+H7EENb4,EN,h7_equipment_4,b,reverse osmosis unit,reverse osmosis unit,edge4@exam.example,,,,insufficient,null,false,false
+H7EENb5,EN,h7_equipment_5,b,ion exchanger,ion exchanger,edge5@exam.example,,,,insufficient,null,false,false
+H7EENb6,EN,h7_equipment_6,b,dosing station,dosing station,edge6@exam.example,,,,insufficient,null,false,false
+H7EENb7,EN,h7_equipment_7,b,water softener,water softener,edge7@exam.example,,,,insufficient,null,false,false
+H7EENb8,EN,h7_equipment_8,b,ultrafiltration unit,ultrafiltration unit,edge8@exam.example,,,,insufficient,null,false,false
+H7EENb9,EN,h7_equipment_9,b,nanofiltration unit,nanofiltration unit,edge9@exam.example,,,,insufficient,null,false,false
+H7EENc0,EN,h7_equipment_0,c,condensate trap,,edge0@exam.example,,,,insufficient,null,false,false
+H7EENc1,EN,h7_equipment_1,c,pressure accumulator,,edge1@exam.example,,,,insufficient,null,false,false
+H7EENc2,EN,h7_equipment_2,c,deaerator,,edge2@exam.example,,,,insufficient,null,false,false
+H7EENc3,EN,h7_equipment_3,c,desalination unit,,edge3@exam.example,,,,insufficient,null,false,false
+H7EENc4,EN,h7_equipment_4,c,reverse osmosis unit,,edge4@exam.example,,,,insufficient,null,false,false
+H7EENc5,EN,h7_equipment_5,c,ion exchanger,,edge5@exam.example,,,,insufficient,null,false,false
+H7EENc6,EN,h7_equipment_6,c,dosing station,,edge6@exam.example,,,,insufficient,null,false,false
+H7EENc7,EN,h7_equipment_7,c,water softener,,edge7@exam.example,,,,insufficient,null,false,false
+H7EENc8,EN,h7_equipment_8,c,ultrafiltration unit,,edge8@exam.example,,,,insufficient,null,false,false
+H7EENc9,EN,h7_equipment_9,c,nanofiltration unit,,edge9@exam.example,,,,insufficient,null,false,false
+H7EENd0,EN,h7_equipment_0,d,condensate trap,condensate trap,edge0@exam.example,,condensate trap,pressure accumulator,insufficient,null,true,false
+H7EENd1,EN,h7_equipment_1,d,pressure accumulator,pressure accumulator,edge1@exam.example,,pressure accumulator,deaerator,insufficient,null,true,false
+H7EENd2,EN,h7_equipment_2,d,deaerator,deaerator,edge2@exam.example,,deaerator,desalination unit,insufficient,null,true,false
+H7EENd3,EN,h7_equipment_3,d,desalination unit,desalination unit,edge3@exam.example,,desalination unit,reverse osmosis unit,insufficient,null,true,false
+H7EENd4,EN,h7_equipment_4,d,reverse osmosis unit,reverse osmosis unit,edge4@exam.example,,reverse osmosis unit,ion exchanger,insufficient,null,true,false
+H7EENd5,EN,h7_equipment_5,d,ion exchanger,ion exchanger,edge5@exam.example,,ion exchanger,dosing station,insufficient,null,true,false
+H7EENd6,EN,h7_equipment_6,d,dosing station,dosing station,edge6@exam.example,,dosing station,water softener,insufficient,null,true,false
+H7EENd7,EN,h7_equipment_7,d,water softener,water softener,edge7@exam.example,,water softener,ultrafiltration unit,insufficient,null,true,false
+H7EENd8,EN,h7_equipment_8,d,ultrafiltration unit,ultrafiltration unit,edge8@exam.example,,ultrafiltration unit,nanofiltration unit,insufficient,null,true,false
+H7EENd9,EN,h7_equipment_9,d,nanofiltration unit,nanofiltration unit,edge9@exam.example,,nanofiltration unit,flotation unit,insufficient,null,true,false
+H7EENe0,EN,h7_equipment_0,e,condensate trap,condensate trap,edge0@exam.example,edge0@exam.example,condensate trap,pressure accumulator,ok,0,true,false
+H7EENe1,EN,h7_equipment_1,e,pressure accumulator,pressure accumulator,edge1@exam.example,edge1@exam.example,pressure accumulator,deaerator,ok,0,true,false
+H7EENe2,EN,h7_equipment_2,e,deaerator,deaerator,edge2@exam.example,edge2@exam.example,deaerator,desalination unit,ok,0,true,false
+H7EENe3,EN,h7_equipment_3,e,desalination unit,desalination unit,edge3@exam.example,edge3@exam.example,desalination unit,reverse osmosis unit,ok,0,true,false
+H7EENe4,EN,h7_equipment_4,e,reverse osmosis unit,reverse osmosis unit,edge4@exam.example,edge4@exam.example,reverse osmosis unit,ion exchanger,ok,0,true,false
+H7EENe5,EN,h7_equipment_5,e,ion exchanger,ion exchanger,edge5@exam.example,edge5@exam.example,ion exchanger,dosing station,ok,0,true,false
+H7EENe6,EN,h7_equipment_6,e,dosing station,dosing station,edge6@exam.example,edge6@exam.example,dosing station,water softener,ok,0,true,false
+H7EENe7,EN,h7_equipment_7,e,water softener,water softener,edge7@exam.example,edge7@exam.example,water softener,ultrafiltration unit,ok,0,true,false
+H7EENe8,EN,h7_equipment_8,e,ultrafiltration unit,ultrafiltration unit,edge8@exam.example,edge8@exam.example,ultrafiltration unit,nanofiltration unit,ok,0,true,false
+H7EENe9,EN,h7_equipment_9,e,nanofiltration unit,nanofiltration unit,edge9@exam.example,edge9@exam.example,nanofiltration unit,flotation unit,ok,0,true,false
+H7EENf0,EN,h7_equipment_0,f,condensate trap,condensate trap,edge0@exam.example,edge0@exam.example,condensate trap,,ok,ordinary,false,false
+H7EENf1,EN,h7_equipment_1,f,pressure accumulator,pressure accumulator,edge1@exam.example,edge1@exam.example,pressure accumulator,,ok,ordinary,false,false
+H7EENf2,EN,h7_equipment_2,f,deaerator,deaerator,edge2@exam.example,edge2@exam.example,deaerator,,ok,ordinary,false,false
+H7EENf3,EN,h7_equipment_3,f,desalination unit,desalination unit,edge3@exam.example,edge3@exam.example,desalination unit,,ok,ordinary,false,false
+H7EENf4,EN,h7_equipment_4,f,reverse osmosis unit,reverse osmosis unit,edge4@exam.example,edge4@exam.example,reverse osmosis unit,,ok,ordinary,false,false
+H7EENf5,EN,h7_equipment_5,f,ion exchanger,ion exchanger,edge5@exam.example,edge5@exam.example,ion exchanger,,ok,ordinary,false,false
+H7EENf6,EN,h7_equipment_6,f,dosing station,dosing station,edge6@exam.example,edge6@exam.example,dosing station,,ok,ordinary,false,false
+H7EENf7,EN,h7_equipment_7,f,water softener,water softener,edge7@exam.example,edge7@exam.example,water softener,,ok,ordinary,false,false
+H7EENf8,EN,h7_equipment_8,f,ultrafiltration unit,ultrafiltration unit,edge8@exam.example,edge8@exam.example,ultrafiltration unit,,ok,ordinary,false,false
+H7EENf9,EN,h7_equipment_9,f,nanofiltration unit,nanofiltration unit,edge9@exam.example,edge9@exam.example,nanofiltration unit,,ok,ordinary,false,false
+H7EENg0,EN,h7_equipment_0,g,condensate trap,condensate trap,edge0@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENg1,EN,h7_equipment_1,g,pressure accumulator,pressure accumulator,edge1@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENg2,EN,h7_equipment_2,g,deaerator,deaerator,edge2@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENg3,EN,h7_equipment_3,g,desalination unit,desalination unit,edge3@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENg4,EN,h7_equipment_4,g,reverse osmosis unit,reverse osmosis unit,edge4@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENg5,EN,h7_equipment_5,g,ion exchanger,ion exchanger,edge5@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENg6,EN,h7_equipment_6,g,dosing station,dosing station,edge6@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENg7,EN,h7_equipment_7,g,water softener,water softener,edge7@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENg8,EN,h7_equipment_8,g,ultrafiltration unit,ultrafiltration unit,edge8@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENg9,EN,h7_equipment_9,g,nanofiltration unit,nanofiltration unit,edge9@exam.example,invalid@@,,,insufficient,null,false,false
+H7EENh0,EN,h7_equipment_0,h,condensate trap,condensate trap,edge0@exam.example,edge0@exam.example,condensate trap,condensate trap,ok,ordinary,false,true
+H7EENh1,EN,h7_equipment_1,h,pressure accumulator,pressure accumulator,edge1@exam.example,edge1@exam.example,pressure accumulator,pressure accumulator,ok,ordinary,false,true
+H7EENh2,EN,h7_equipment_2,h,deaerator,deaerator,edge2@exam.example,edge2@exam.example,deaerator,deaerator,ok,ordinary,false,true
+H7EENh3,EN,h7_equipment_3,h,desalination unit,desalination unit,edge3@exam.example,edge3@exam.example,desalination unit,desalination unit,ok,ordinary,false,true
+H7EENh4,EN,h7_equipment_4,h,reverse osmosis unit,reverse osmosis unit,edge4@exam.example,edge4@exam.example,reverse osmosis unit,reverse osmosis unit,ok,ordinary,false,true
+H7EENh5,EN,h7_equipment_5,h,ion exchanger,ion exchanger,edge5@exam.example,edge5@exam.example,ion exchanger,ion exchanger,ok,ordinary,false,true
+H7EENh6,EN,h7_equipment_6,h,dosing station,dosing station,edge6@exam.example,edge6@exam.example,dosing station,dosing station,ok,ordinary,false,true
+H7EENh7,EN,h7_equipment_7,h,water softener,water softener,edge7@exam.example,edge7@exam.example,water softener,water softener,ok,ordinary,false,true
+H7EENh8,EN,h7_equipment_8,h,ultrafiltration unit,ultrafiltration unit,edge8@exam.example,edge8@exam.example,ultrafiltration unit,ultrafiltration unit,ok,ordinary,false,true
+H7EENh9,EN,h7_equipment_9,h,nanofiltration unit,nanofiltration unit,edge9@exam.example,edge9@exam.example,nanofiltration unit,nanofiltration unit,ok,ordinary,false,true
