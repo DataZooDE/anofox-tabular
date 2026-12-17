@@ -240,8 +240,42 @@ at least two usable ordinary fields; invalid-column counts remain reported.
 These rule changes do not change scoring weights or approve new benchmark floors.
 
 Company matching separates position-independent legal forms from core-name
-Monge–Elkan. It uses .15 cosine + .80 core ME + .05 legal Jaccard, minus .10
+Monge–Elkan. It uses .10 cosine + .85 core ME + .05 legal Jaccard, minus .10
 per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
 receive core ME 1 without a token penalty. Legal conflicts are evidence, not
 vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
 unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.
+
+Company matching clips cosine to [0,1] and uses .10 cosine + .85 core
+Monge–Elkan + .05 legal Jaccard, minus the unchanged distinctive-token penalty.
+Exact initialisms also use all non-legal words (IBM and AIG). Connective tokens
+stay in the core unless part of a recognized multi-token legal form; empty cores
+fall back to the full expanded name. Missing company results expose the same
+13 component keys. Auto detection recognizes trailing legal forms only.
+
+Apartment/unit and floor evidence are separate and only contradict attributes
+present on both sides, with matching street, house and postcode required.
+Inch evidence preserves mixed fractions and normalized double-prime markers;
+decimal spellings 1.0, 1,0 and 1 compare equally without floating-point rounding.
+
+Jaro–Winkler components and the inner measure of Monge–Elkan come from the
+host DuckDB. Scores for non-ASCII text can differ slightly between supported
+DuckDB lines. The weights and normalization rules are the same on both lines;
+parity compares against classical reference components recomputed on that host.
+
+Measured on 16,023 v3 and spent6 scalar pairs (including 423 supplementary
+vendor pairs), comparing DuckDB 2.0.1 with 1.5.6:
+
+| Kind | Pairs | Different (> 1e-6) | Max score delta | Mean score delta |
+|---|---:|---:|---:|---:|
+| address | 3200 | 0 | 0 | 0 |
+| company_name | 2895 | 206 | 0.0740537969 | 0.0003228694074 |
+| material_text | 6728 | 353 | 0.01702517789 | 7.26482589e-05 |
+| person_name | 3200 | 427 | 0.05069444444 | 0.0006234123226 |
+
+Means include unchanged pairs. Differences are usually small, but the measured
+maximum is 0.074054 for company names. These are cross-host differences, not
+SQL/reference errors: each host is checked against its own classical primitives
+with the unchanged 0.001 parity tolerance. Exact unequal counts (including
+floating-point noise) and per-population breakdowns are recorded in
+`bench/text/match-v3/host-score-differences.json`.

@@ -141,3 +141,64 @@ All 26 resource fingerprints are frozen in `frozen-resources.json`, aggregate
 SHA-256 `4846768aa48e1bbfeeecf543d5edc57cd35ab6046aab523b8a805277bebc2666`.
 The implementation and parameters are ready for owner review before the blind
 heldout7 lane; no blind heldout7 data were read.
+
+## v2.1 owner decisions 2026-12-17
+
+
+Company matching clips cosine to [0,1] and uses .10 cosine + .85 core
+Monge–Elkan + .05 legal Jaccard, minus the unchanged distinctive-token penalty.
+Exact initialisms also use all non-legal words (IBM and AIG). Connective tokens
+stay in the core unless part of a recognized multi-token legal form; empty cores
+fall back to the full expanded name. Missing company results expose the same
+13 component keys. Auto detection recognizes trailing legal forms only.
+
+Apartment/unit and floor evidence are separate and only contradict attributes
+present on both sides, with matching street, house and postcode required.
+Inch evidence preserves mixed fractions and normalized double-prime markers;
+decimal spellings 1.0, 1,0 and 1 compare equally without floating-point rounding.
+
+The owner approved adopting the unchanged selection procedure’s output. Weights
+change from .15/.80/.05 to .10/.85/.05; penalty .10 and cap .60 remain.
+The grid, 5×3 cluster folds, seed 16214 and selection objective are unchanged.
+The change follows the approved initialism, connective and cosine corrections;
+full-development selection statistics remain distinct from nested performance.
+
+| Population | Previous nested AUC | New nested AUC | New lower split |
+|---|---:|---:|---:|
+| company_all | 0.9101338743107119 | 0.9009651395979409 | 0.8905589177822325 |
+| company_EN | 0.7810285576693475 | 0.7932883269899661 | 0.6998981706053053 |
+| vendor_all | 0.9792546419348188 | 0.97868531227458 | 0.9765687465014538 |
+| vendor_EN | 0.9933948766534468 | 0.9927050264979478 | 0.9904792888406533 |
+| vendor_DE | 0.9759279810625212 | 0.9755453585037328 | 0.9731270100372756 |
+
+Scalar changes against Phase W: v3 company 806; spent6 company 566 and vendor
+771. Person/address/material scores are unchanged on these populations. See
+`bench/text/match-v3/phase-x-changes.json` and `phase-x-cv-comparison.md` for
+counts and the full combined-CV before/after table. The comparison explicitly
+labels the earlier combined-report baseline, which predates the company rule.
+
+The v2.1 resource manifest contains 26 verified fingerprints, aggregate SHA-256
+`9c9aa8109062ec0cbcc2599116123270566e2e8561964a99e1d5a92b077e4dc0`.
+The heldout7 gate and report-only cohort decisions are unchanged.
+
+Jaro–Winkler components and the inner measure of Monge–Elkan come from the
+host DuckDB. Scores for non-ASCII text can differ slightly between supported
+DuckDB lines. The weights and normalization rules are the same on both lines;
+parity compares against classical reference components recomputed on that host.
+
+Measured on 16,023 v3 and spent6 scalar pairs (including 423 supplementary
+vendor pairs), comparing DuckDB 2.0.1 with 1.5.6:
+
+| Kind | Pairs | Different (> 1e-6) | Max score delta | Mean score delta |
+|---|---:|---:|---:|---:|
+| address | 3200 | 0 | 0 | 0 |
+| company_name | 2895 | 206 | 0.0740537969 | 0.0003228694074 |
+| material_text | 6728 | 353 | 0.01702517789 | 7.26482589e-05 |
+| person_name | 3200 | 427 | 0.05069444444 | 0.0006234123226 |
+
+Means include unchanged pairs. Differences are usually small, but the measured
+maximum is 0.074054 for company names. These are cross-host differences, not
+SQL/reference errors: each host is checked against its own classical primitives
+with the unchanged 0.001 parity tolerance. Exact unequal counts (including
+floating-point noise) and per-population breakdowns are recorded in
+`bench/text/match-v3/host-score-differences.json`.
