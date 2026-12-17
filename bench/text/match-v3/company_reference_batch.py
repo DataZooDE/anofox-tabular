@@ -1,7 +1,7 @@
 """Independent W reference: frozen Granite cosine + host JW token primitives."""
 import importlib.util,json,subprocess,sys,tempfile
 from pathlib import Path
-from rules16 import company_score
+from rules16 import company_score, company_tokens
 ROOT=Path(__file__).resolve().parents[3]
 def company_batch(pairs):
     pairs=list(pairs)
@@ -11,8 +11,8 @@ def company_batch(pairs):
     forms=resource.LEGAL_TOKENS|resource.LEGAL_ABBREVIATIONS
     cross=set()
     for a,b,c in pairs:
-        left=[t for t in resource.legal_name_tokens(a) if t not in forms]
-        right=[t for t in resource.legal_name_tokens(b) if t not in forms]
+        left=company_tokens(a,resource)
+        right=company_tokens(b,resource)
         cross.update((x,y) for x in left for y in right)
     jw={}
     if cross:

@@ -504,8 +504,10 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 		if ((kind == "person_name" || kind == "company_name" || kind == "material_text")) {
 			auto name = [&](const std::string &text) {
 				auto clean = text;
+                if (kind == "company_name") duckdb_re2::RE2::GlobalReplace(&clean, duckdb_re2::RE2("&"), " & ");
 				static const duckdb_re2::RE2 punctuation("[^\\p{L}\\p{N}_]+");
-				duckdb_re2::RE2::GlobalReplace(&clean, punctuation, " ");
+				static const duckdb_re2::RE2 companyPunctuation("[^\\p{L}\\p{N}_&]+");
+				duckdb_re2::RE2::GlobalReplace(&clean, kind == "company_name" ? companyPunctuation : punctuation, " ");
 				StringUtil::Trim(clean);
 				return clean;
 			};
@@ -535,10 +537,18 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
             std::set<std::string> legalLeft, legalRight;
             if (kind == "company_name") {
                 auto extract = [](vector<string> &tokens, std::set<std::string> &forms) {
-                    tokens.erase(std::remove_if(tokens.begin(), tokens.end(), [&](const string &token) {
-                        if (!LegalTokens().count(token)) return false;
-                        forms.insert(token); return true;
-                    }), tokens.end());
+                    static const std::set<string> connective = {"und","mit","für","co","e","v","k","&"};
+                    vector<string> core;
+                    for (size_t i=0;i<tokens.size();++i) {
+                        const auto &t=tokens[i];
+                        bool phrase = ((t=="&" || t=="und") && i && LegalTokens().count(tokens[i-1]) && i+2<tokens.size() && tokens[i+1]=="co" && tokens[i+2]=="kg") || (t=="co" && i+1<tokens.size() && tokens[i+1]=="kg") ||
+                            (t=="e" && i+1<tokens.size() && (tokens[i+1]=="v" || tokens[i+1]=="k")) ||
+                            ((t=="v" || t=="k") && i && tokens[i-1]=="e") ||
+                            (t=="mit" && i && tokens[i-1]=="gesellschaft" && i+2<tokens.size() && tokens[i+1]=="beschränkter" && tokens[i+2]=="haftung");
+                        if ((LegalTokens().count(t) || t=="&") && (!connective.count(t) || phrase)) forms.insert(t);
+                        else core.push_back(t);
+                    }
+                    if (!core.empty()) tokens=std::move(core);
                 };
                 extract(leftTokens, legalLeft); extract(rightTokens, legalRight);
             }
@@ -550,8 +560,7 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
             for (const auto &left : uniqueLeft) {
                 TextInterruptScope::Check();
                 for (const auto &right : uniqueRight) {
-                    auto similarity = HostValue(state, "jaro_winkler_similarity",
-                        {Value(left), Value(right)}, LogicalTypeId::DOUBLE).GetValue<double>();
+                    auto similarity = HostValue(state, "jaro_winkler_similarity", {Value(left), Value(right)}, LogicalTypeId::DOUBLE).GetValue<double>();
                     leftBest[left] = std::max(leftBest[left], similarity);
                     rightBest[right] = std::max(rightBest[right], similarity);
                 }
@@ -566,6 +575,13 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 			score = Value::DOUBLE(FuzzyScore(kind, dot, jw.IsNull() ? 0 : jw.GetValue<double>(), tokenScore));
             if (kind == "company_name") {
                 auto acronym = [](const vector<string> &a, const vector<string> &b) {
+                    string allInitials;
+                    for (const auto &t : b) {
+                        utf8proc_int32_t point;
+                        auto width=utf8proc_iterate(reinterpret_cast<const utf8proc_uint8_t *>(t.data()),t.size(),&point);
+                        if (width>0) allInitials+=t.substr(0,width);
+                    }
+                    if (a.size()==1 && b.size()>1 && a[0]==allInitials) return true;
                     vector<string> x, y;
                     for (auto &t : a) if (!CompanyGenericTokens().count(t)) x.push_back(t);
                     for (auto &t : b) if (!CompanyGenericTokens().count(t)) y.push_back(t);
@@ -591,7 +607,7 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
                 companyCore = Value::DOUBLE(core); companyLegal = Value::DOUBLE(legal);
                 companyInitialism = Value::DOUBLE(initialism); companyUnmatched = Value::DOUBLE(unmatched);
                 companyPenalty = Value::DOUBLE(penalty);
-                score = Value::DOUBLE(std::max(0., std::min(1., .15*dot + .8*core + .05*legal - penalty)));
+                score = Value::DOUBLE(std::max(0., std::min(1., .10*std::max(0., std::min(1., dot)) + .85*core + .05*legal - penalty)));
                 if (!legalLeft.empty() && !legalRight.empty() && legalLeft != legalRight) evidence.emplace_back("legal_conflict");
                 if (unmatched) evidence.emplace_back("unmatched_distinctive_token");
             }
@@ -612,7 +628,7 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 			for (auto &entry : addressB)
 				attributes.insert(entry.first);
 			for (auto &key : attributes) {
-                if (key == "_street" || (key == "unit" && !CorroboratedUnit(addressA, addressB)))
+                if (key == "_street" || ((key == "unit" || key == "level") && !CorroboratedUnit(addressA, addressB)))
                     continue;
 				++total;
 				auto left = addressA.find(key), right = addressB.find(key);
@@ -703,6 +719,7 @@ vector<Value> ComponentKeys(const std::string &kind) {
 		for (auto key : {"cosine", "jaro_winkler", "token_jaro_winkler", "jaro", "levenshtein_distance",
 		                 "damerau_distance", "damerau_similarity"})
 			keys.emplace_back(key);
+        if (kind == "company_name") for (auto key : {"core_monge_elkan", "legal_jaccard", "initialism", "unmatched_distinctive", "distinctive_penalty"}) keys.emplace_back(key);
 	} else if (kind == "address") {
 		for (auto key : {"cosine", "address_parts", "address_part_coverage", "strict_conflict"})
 			keys.emplace_back(key);

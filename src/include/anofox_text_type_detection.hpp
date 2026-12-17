@@ -77,11 +77,7 @@ inline ScalarEvidence DetectFuzzy(const std::string &text, const std::string &lo
 	std::vector<std::string> split;
 	for(std::string token; input >> token;) split.push_back(std::move(token));
 	auto expanded = text_match::ExpandLegal(std::vector<std::string>(split.begin(), split.end()));
-	if (expanded.size() > 1 && (text_match::LegalTokens().count(expanded.back()) ||
-        std::any_of(expanded.begin(), expanded.end(), [](const std::string &token) {
-            static const std::set<std::string> connective = {"co", "und", "gesellschaft", "für", "haftung", "beschränkter", "mit", "haftungsbeschränkt"};
-            return token.size() > 1 && text_match::LegalTokens().count(token) && !connective.count(token);
-        })))
+	if (expanded.size() > 1 && text_match::LegalTokens().count(expanded.back()))
 		return {"company_name", true, false};
 	auto address = text_match::ExplicitAddress(lower);
 	if (!address.empty())
@@ -95,7 +91,8 @@ inline ScalarEvidence DetectFuzzy(const std::string &text, const std::string &lo
 	static const duckdb_re2::RE2 alphabetic(R"(\p{L}+)");
 	for (auto &token : split)
 		words += duckdb_re2::RE2::FullMatch(token, alphabetic);
-	if (words >= 2 && !text_numbers::Tokens(text).empty())
+	static const duckdb_re2::RE2 mass(R"(\b[0-9]+(?:[.,][0-9]+)?\s*kg\b)");
+	if (words >= 2 && (!text_numbers::Tokens(text).empty() || duckdb_re2::RE2::PartialMatch(lower, mass)))
 		return {"material_text", true, false};
 	static const duckdb_re2::RE2 person(R"(\p{L}[\p{L}'’.-]*(?:\s+\p{L}[\p{L}'’.-]*){1,3})");
 	if (duckdb_re2::RE2::FullMatch(text, person) && text.back() != '.')

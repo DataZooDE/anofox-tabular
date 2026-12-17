@@ -29,7 +29,7 @@ inline Attributes MaterialAttributes(std::string text) {
 	                             {"mm", R"(\b(?:l\s*)?([0-9]+(?:[.,][0-9]+)?(?:\s*x\s*[0-9]+(?:[.,][0-9]+)?)*)\s*mm\b)", false},
 	                             {"diameter", R"((?:\bd|ø)\s*([0-9]+)\b)", false},
 	                             {"dimensions", R"(\b([0-9]+(?:[.,][0-9]+)?\s*x\s*[0-9]+(?:[.,][0-9]+)?)\b)", false},
-                                 {"inch", R"inch(\b([0-9]+/[0-9]+|[0-9]+(?:[.,][0-9]+)?)\s*["″])inch", false},
+                                 {"inch", R"inch(\b([0-9]+\s+[0-9]+/[0-9]+|[0-9]+/[0-9]+|[0-9]+(?:[.,][0-9]+)?)\s*(?:"|″|′′))inch", false},
                                  {"grade", R"(\b(1\.[0-9]{4}|gg[0-9]+)\b)", false},
 	                             {"rubber", R"(\b(nbr|fkm|viton|epdm|vmq|ptfe|silicone|silikon|silikonkautschuk|hnbr|ffkm)\s*[0-9]*)", false},
 	                             {"hardness", R"(\b(?:nbr|fkm|viton|epdm|vmq|ptfe|silicone|silikon|silikonkautschuk|hnbr|ffkm)\s*([0-9]+)\b)", false},
@@ -43,7 +43,8 @@ inline Attributes MaterialAttributes(std::string text) {
 		duckdb_re2::StringPiece input(text);
 		std::string value;
 		while (duckdb_re2::RE2::FindAndConsume(&input, pattern, &value)) {
-			if (rule.number)
+			if (std::string(rule.key) == "inch" && value.find('/') == std::string::npos) value = text_numbers::NormalizeNumber(value);
+            if (rule.number)
 				value = text_numbers::NormalizeNumber(value);
 			if (std::string(rule.key) == "rubber" && value == "viton")
 				value = "fkm";

@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 from selection import folds,grid
+from rules16 import company_score,company_tokens
 ROOT=Path(__file__).resolve().parents[3];HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('frozen',ROOT/'tools/export_text/granite/scoring_rules.py');legal=importlib.util.module_from_spec(spec);sys.modules['frozen']=legal;spec.loader.exec_module(legal)
 C=Path.home()/'.cache/anofox-text-match-v3';E=Path.home()/'.cache/anofox-text-orch/exam6/scores'
@@ -16,24 +17,18 @@ cross=set()
 for r in rows:
  r['C']=features[str(old[r['id']]['i'])]['C'] if r['source']=='v3' else hf['vendor' if r['type']=='vendor' else 'company'][r['id']]['C']
  for side in ['a','b']:
-  ts=legal.legal_name_tokens(r[side]);r[side+'_legal']=set(ts)&forms;r[side+'_core']=[t for t in ts if t not in forms]
+  ts=company_tokens(r[side],legal);r[side+'_legal']=set(ts)&forms;r[side+'_core']=ts
  cross.update((a,b) for a in r['a_core'] for b in r['b_core'])
 with tempfile.TemporaryDirectory(prefix='anofox-company-v-') as tmp:
  path=Path(tmp)/'cross.json';path.write_text(json.dumps([dict(a=a,b=b) for a,b in sorted(cross)]))
  run=subprocess.run([str(ROOT/'scripts/duckdb-dev.sh'),'-json','-c',f"SELECT a,b,jaro_winkler_similarity(a,b) v FROM read_json_auto('{path}')"],cwd=ROOT,capture_output=True,text=True,check=True)
  jw={(r['a'],r['b']):r['v'] for r in json.loads(run.stdout)}
 for r in rows:
- a,b=r['a_core'],r['b_core'];la,lb=r['a_legal'],r['b_legal']
- left=[max((jw[x,y] for y in b),default=0) for x in a];right=[max((jw[x,y] for x in a),default=0) for y in b]
- me=(sum(left)/len(a)+sum(right)/len(b))/2 if a and b else 0
- def acronym(x,y):
-  x=[t for t in x if t not in stop];y=[t for t in y if t not in stop]
-  return len(x)==1 and len(y)>1 and x[0]==''.join(t[0] for t in y)
- acr=acronym(a,b) or acronym(b,a)
- unmatched=sum(t not in stop and v<.9 for t,v in zip(a,left))+sum(t not in stop and v<.9 for t,v in zip(b,right))
- r['components']=[r['C'],max(me,float(acr)),len(la&lb)/len(la|lb) if la and lb else .5]
- r['unmatched']=0 if acr else unmatched
- r['legal_conflict']=bool(la and lb and la!=lb)
+ result=company_score(r['a'],r['b'],r['C'],lambda a,b:jw[a,b])
+ cc=result['components']
+ r['components']=[max(0.,min(1.,r['C'])),cc['core_monge_elkan'],cc['legal_jaccard']]
+ r['unmatched']=cc['unmatched_distinctive']
+ r['legal_conflict']='legal_conflict' in result['evidence']
  r['cohort']=('company' if r['type']=='company_name' else 'vendor')+'_'+(r['language'] if r['language'] in ['EN','DE'] else 'other')
  # Tiny vendor languages contribute to overall metrics, without impossible per-language folds.
  if r['cohort']=='vendor_other':r['cohort']='vendor_DE'

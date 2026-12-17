@@ -14,7 +14,7 @@ inline Attributes ExplicitAddress(const std::string &text) {
 			out[key].insert(value);
 	};
 	collect("country", R"((?:,|\s)\s*(gb|de)\s*$)");
-	collect("unit", R"(\b(?:flat|apt|apartment|unit|wohnung|whg|suite|app|og|eg)\.?\s*([0-9]+[a-z]?)\b)");
+	collect("unit", R"(\b(?:flat|apt|apartment|unit|wohnung|whg|suite|app)\.?\s*([0-9]+[a-z]?)\b)");
 	auto street = text.substr(0, text.find(','));
 	static const duckdb_re2::RE2 road(
 	    R"((?:street|st\.?|road|rd\.?|lane|ln\.?|avenue|ave\.?|way|drive|dr\.?|close|platz|straße|strasse|str\.?|weg|ring|allee|gasse)\b)");
@@ -39,9 +39,9 @@ inline Attributes ExplicitAddress(const std::string &text) {
     std::string floor;
     if (duckdb_re2::RE2::PartialMatch(text, duckdb_re2::RE2(R"(\b([0-9]+)\.?\s*og\b)"), &floor) ||
         duckdb_re2::RE2::PartialMatch(text, duckdb_re2::RE2(R"(\bog\.?\s*([0-9]+)\b)"), &floor))
-        out["unit"] = {"floor:" + floor};
-    else if (!out.count("unit") && duckdb_re2::RE2::PartialMatch(text, duckdb_re2::RE2(R"(\beg\b)")))
-        out["unit"] = {"floor:0"};
+        out["level"] = {floor};
+    else if (!out.count("level") && duckdb_re2::RE2::PartialMatch(text, duckdb_re2::RE2(R"(\beg\b)")))
+        out["level"] = {"0"};
 	if (out["country"].count("gb"))
 		collect("postcode", R"(\b([a-z]{1,2}[0-9][a-z0-9]?\s*[0-9][a-z]{2})\b)");
 	if (out["country"].count("de"))

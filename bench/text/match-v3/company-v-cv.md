@@ -1,6 +1,6 @@
-# Phase V company-rule acceptance experiment
+# Company-rule nested CV — v2.1 rerun
 
-**Rejected; no implementation.** Results apply to this declared candidate family, not a proof that every possible deterministic rule is impossible. No outer-test results were used to select weights or penalties.
+**Original combined company/vendor acceptance gate is not met; the owner approved implementation with GLEIF aliases report-only and vendor gates retained.** Results apply to this declared candidate family, not a proof that every possible deterministic rule is impossible. No outer-test results were used to select weights or penalties.
 
 ## Inspection before design
 
@@ -111,8 +111,8 @@ Owner approved implementation with GLEIF report-only; vendor gates remain. Neste
 ```json
 {
   "weights": {
-    "cosine": 0.15,
-    "core_monge_elkan": 0.8,
+    "cosine": 0.1,
+    "core_monge_elkan": 0.85,
     "legal_jaccard": 0.05
   },
   "penalty": 0.1,
@@ -121,14 +121,14 @@ Owner approved implementation with GLEIF report-only; vendor gates remain. Neste
   "seed": 16214,
   "repeats": 5,
   "folds": 3,
-  "candidate_index": 120,
+  "candidate_index": 60,
   "objective": "max weakest gate AUC; then macro AUC; then original grid order",
   "training_cv_gate_auc": {
-    "company_all": 0.8617442173943869,
-    "company_EN": 0.8201129133540822,
-    "vendor_all": 0.9722108490905359,
-    "vendor_EN": 0.9909069803961571,
-    "vendor_DE": 0.9692081810407581
+    "company_all": 0.8597150941610175,
+    "company_EN": 0.832486969135319,
+    "vendor_all": 0.9724162376206783,
+    "vendor_EN": 0.9909941917257786,
+    "vendor_DE": 0.9696225798035569
   },
   "performance": "Use gates nested estimates above; these full-development selection statistics are not test performance.",
   "input_sha256": "e3fd5dc91587b4f599e30d0d0965904232c423d35e4f55b7e4d6ec0d699c1672",
