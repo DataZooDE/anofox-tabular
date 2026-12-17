@@ -1,0 +1,277 @@
+{
+  "candidate_count": 544,
+  "protocol": "nested 5x3 outer and 5x3 inner cluster folds, outer seed 16214; selection max weakest gate then macro AUC; no outer-fold selection",
+  "legal_resource_sha256": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511",
+  "rule": "C/core symmetric host-JW Monge-Elkan with exact acronym allowance/position-independent legal-set Jaccard; missing legal forms .5; unmatched distinctive token threshold .9; fixed additive penalty capped .6; C weight >=.10, core >=.10, legal >=.05; weights .05 grid; penalty [.1,.2,.3,.4] selected inside inner CV only",
+  "gates": {
+    "company_all": {
+      "n": 702,
+      "mean_auc": 0.9101338743107119,
+      "lower_split": 0.896080192116152,
+      "upper_split": 0.9241875565052718,
+      "repeat_auc": [
+        0.893055279763635,
+        0.9204974848412425,
+        0.9098706273211429,
+        0.9069548885953019,
+        0.920291091032237
+      ]
+    },
+    "company_EN": {
+      "n": 310,
+      "mean_auc": 0.7810285576693475,
+      "lower_split": 0.6874769455824988,
+      "upper_split": 0.8745801697561962,
+      "repeat_auc": [
+        0.7031858606326691,
+        0.8315994916485113,
+        0.7362505650812102,
+        0.748172514619883,
+        0.8859343563644639
+      ]
+    },
+    "vendor_all": {
+      "n": 1223,
+      "mean_auc": 0.9792546419348188,
+      "lower_split": 0.9781132889744556,
+      "upper_split": 0.980395994895182,
+      "repeat_auc": [
+        0.9795422801854915,
+        0.9788502445932914,
+        0.9782537037149259,
+        0.9806815436321256,
+        0.9789454375482597
+      ]
+    },
+    "vendor_EN": {
+      "n": 462,
+      "mean_auc": 0.9933948766534468,
+      "lower_split": 0.9922736761336355,
+      "upper_split": 0.9945160771732582,
+      "repeat_auc": [
+        0.993269635238267,
+        0.9940157881334352,
+        0.991981351981352,
+        0.9943233839956052,
+        0.9933842239185751
+      ]
+    },
+    "vendor_DE": {
+      "n": 741,
+      "mean_auc": 0.9759279810625212,
+      "lower_split": 0.974257418556803,
+      "upper_split": 0.9775985435682394,
+      "repeat_auc": [
+        0.9765552203400184,
+        0.9744210054976192,
+        0.9775076460872834,
+        0.9765361267274376,
+        0.974619906660247
+      ]
+    }
+  },
+  "selected": [
+    {
+      "repeat": 0,
+      "fold": 0,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.1,
+      "inner_min_auc": 0.7435154497168227
+    },
+    {
+      "repeat": 0,
+      "fold": 1,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.9154967770848688
+    },
+    {
+      "repeat": 0,
+      "fold": 2,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.7347152673132006
+    },
+    {
+      "repeat": 1,
+      "fold": 0,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8180051907204208
+    },
+    {
+      "repeat": 1,
+      "fold": 1,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.7929853488795943
+    },
+    {
+      "repeat": 1,
+      "fold": 2,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.867196648449064
+    },
+    {
+      "repeat": 2,
+      "fold": 0,
+      "weights": [
+        5,
+        14,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8212437278234379
+    },
+    {
+      "repeat": 2,
+      "fold": 1,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.828741932785411
+    },
+    {
+      "repeat": 2,
+      "fold": 2,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.1,
+      "inner_min_auc": 0.799218659481857
+    },
+    {
+      "repeat": 3,
+      "fold": 0,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.1,
+      "inner_min_auc": 0.8454440534410547
+    },
+    {
+      "repeat": 3,
+      "fold": 1,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8274233531721454
+    },
+    {
+      "repeat": 3,
+      "fold": 2,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8413796381488908
+    },
+    {
+      "repeat": 4,
+      "fold": 0,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8525816163618096
+    },
+    {
+      "repeat": 4,
+      "fold": 1,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.772929481680753
+    },
+    {
+      "repeat": 4,
+      "fold": 2,
+      "weights": [
+        6,
+        13,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.9192567816486242
+    }
+  ],
+  "accepted": false,
+  "diagnostic_best_full_data": {
+    "company_all": 0.9215870163973267,
+    "company_EN": 0.8093333333333333,
+    "vendor_all": 0.9791828095853063,
+    "vendor_EN": 0.9924127848356523,
+    "vendor_DE": 0.9749913431572468
+  },
+  "diagnostic_caveat": "Full-data per-gate maxima are optimistic grid bounds, not evaluated/selected nested-CV rules or proof of impossibility beyond this candidate family.",
+  "input_sha256": "e3fd5dc91587b4f599e30d0d0965904232c423d35e4f55b7e4d6ec0d699c1672",
+  "fold_stratification": "company_EN/company_other/vendor_EN/vendor_DE; tiny vendor CS/IT/PL rows share the vendor_DE fold-construction stratum only, retain their real language, and contribute only to vendor_all gate. No company language invented.",
+  "scope": "Research candidate rejected. No product, frozen reference, weights, other types or records changed.",
+  "final_selection": {
+    "weights": {
+      "cosine": 0.15,
+      "core_monge_elkan": 0.8,
+      "legal_jaccard": 0.05
+    },
+    "penalty": 0.1,
+    "penalty_cap": 0.6,
+    "unmatched_threshold": 0.9,
+    "seed": 16214,
+    "repeats": 5,
+    "folds": 3,
+    "candidate_index": 120,
+    "objective": "max weakest gate AUC; then macro AUC; then original grid order",
+    "training_cv_gate_auc": {
+      "company_all": 0.8617442173943869,
+      "company_EN": 0.8201129133540822,
+      "vendor_all": 0.9722108490905359,
+      "vendor_EN": 0.9909069803961571,
+      "vendor_DE": 0.9692081810407581
+    },
+    "performance": "Use gates nested estimates above; these full-development selection statistics are not test performance.",
+    "input_sha256": "e3fd5dc91587b4f599e30d0d0965904232c423d35e4f55b7e4d6ec0d699c1672",
+    "fold_sha256": "1211811d5d17a7243fb0eaca3861d2560a0cc33cec24f43095bd788213b73267"
+  }
+}

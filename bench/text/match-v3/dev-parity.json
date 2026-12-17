@@ -1,7 +1,13 @@
 {
+  "w_changes": {
+    "person_name": 0,
+    "company_name": 1032,
+    "address": 0,
+    "material_text": 0
+  },
   "intentional_changes": {
     "person_name": 0,
-    "company_name": 0,
+    "company_name": 1032,
     "address": 0,
     "material_text": 7
   },
@@ -12,8 +18,8 @@
     "material_pairs.csv": "76275f5c0dfe5524f1bef3717b873eb672487a8d8a14d05bcfd0f038aeba8276"
   },
   "pairs": 8840,
-  "seconds": 193.20110715500778,
-  "pairs_per_second": 45.75543137497422,
+  "seconds": 221.61390021897387,
+  "pairs_per_second": 39.88919463655172,
   "summaries": {
     "person_name": {
       "all": {
@@ -150,17 +156,17 @@
       "all": {
         "n": 1032,
         "unavailable": 0,
-        "reference_auc": 0.8574805200008012,
-        "sql_auc": 0.8574805200008012,
-        "max_delta": 2.686508447924396e-07,
+        "reference_auc": 0.8340519399875809,
+        "sql_auc": 0.8340519399875809,
+        "max_delta": 8.059525358206088e-08,
         "above_1e_3": 0
       },
       "gleif_visible": {
         "n": 1032,
         "unavailable": 0,
-        "reference_auc": 0.8574805200008012,
-        "sql_auc": 0.8574805200008012,
-        "max_delta": 2.686508447924396e-07,
+        "reference_auc": 0.8340519399875809,
+        "sql_auc": 0.8340519399875809,
+        "max_delta": 8.059525358206088e-08,
         "above_1e_3": 0
       },
       "cv_protocol": {
@@ -172,66 +178,66 @@
       },
       "cv": {
         "reference": {
-          "mean_auc": 0.9703030908988672,
-          "se": 0.00028814732424449165,
+          "mean_auc": 0.9411121272251688,
+          "se": 0.0006442783996231604,
           "ci95_split": [
-            0.9695030657012053,
-            0.9711031160965292
+            0.939323323683927,
+            0.9429009307664106
           ],
           "repeat_auc": [
-            0.9705368112448397,
-            0.9707560866020657,
-            0.9709666342515222,
-            0.9694716645326267,
-            0.9697842578632817
+            0.9433292231928915,
+            0.9410718717278884,
+            0.9410911319010404,
+            0.9407623815323732,
+            0.9393060277716497
           ]
         },
         "sql": {
-          "mean_auc": 0.9703030908988672,
-          "se": 0.00028814732424449165,
+          "mean_auc": 0.9411121272251688,
+          "se": 0.0006442783996231604,
           "ci95_split": [
-            0.9695030657012053,
-            0.9711031160965292
+            0.939323323683927,
+            0.9429009307664106
           ],
           "repeat_auc": [
-            0.9705368112448397,
-            0.9707560866020657,
-            0.9709666342515222,
-            0.9694716645326267,
-            0.9697842578632817
+            0.9433292231928915,
+            0.9410718717278884,
+            0.9410911319010404,
+            0.9407623815323732,
+            0.9393060277716497
           ]
         }
       },
       "cv_by_language": {
         "gleif_visible": {
           "reference": {
-            "mean_auc": 0.9703030908988672,
-            "se": 0.00028814732424449165,
+            "mean_auc": 0.9411121272251688,
+            "se": 0.0006442783996231604,
             "ci95_split": [
-              0.9695030657012053,
-              0.9711031160965292
+              0.939323323683927,
+              0.9429009307664106
             ],
             "repeat_auc": [
-              0.9705368112448397,
-              0.9707560866020657,
-              0.9709666342515222,
-              0.9694716645326267,
-              0.9697842578632817
+              0.9433292231928915,
+              0.9410718717278884,
+              0.9410911319010404,
+              0.9407623815323732,
+              0.9393060277716497
             ]
           },
           "sql": {
-            "mean_auc": 0.9703030908988672,
-            "se": 0.00028814732424449165,
+            "mean_auc": 0.9411121272251688,
+            "se": 0.0006442783996231604,
             "ci95_split": [
-              0.9695030657012053,
-              0.9711031160965292
+              0.939323323683927,
+              0.9429009307664106
             ],
             "repeat_auc": [
-              0.9705368112448397,
-              0.9707560866020657,
-              0.9709666342515222,
-              0.9694716645326267,
-              0.9697842578632817
+              0.9433292231928915,
+              0.9410718717278884,
+              0.9410911319010404,
+              0.9407623815323732,
+              0.9393060277716497
             ]
           }
         }
@@ -530,6 +536,7 @@
       "baseline_score": 0.4932045632513611,
       "revised_conflicts": [],
       "index": 1009,
+      "pre_w_score": 0.4932045632513611,
       "sql": {
         "score": 0.49320420828217826,
         "kind": "person_name",
@@ -571,6 +578,7 @@
       "baseline_score": 0.34475900296681483,
       "revised_conflicts": [],
       "index": 523,
+      "pre_w_score": 0.34475900296681483,
       "sql": {
         "score": 0.3447586501422302,
         "kind": "person_name",
@@ -612,6 +620,7 @@
       "baseline_score": 0.5529081117542999,
       "revised_conflicts": [],
       "index": 1490,
+      "pre_w_score": 0.5529081117542999,
       "sql": {
         "score": 0.5529077664455203,
         "kind": "person_name",
@@ -653,6 +662,7 @@
       "baseline_score": 0.5427885889003643,
       "revised_conflicts": [],
       "index": 27,
+      "pre_w_score": 0.5427885889003643,
       "sql": {
         "score": 0.5427882455298246,
         "kind": "person_name",
@@ -694,6 +704,7 @@
       "baseline_score": 0.4670073997613246,
       "revised_conflicts": [],
       "index": 98,
+      "pre_w_score": 0.4670073997613246,
       "sql": {
         "score": 0.4670070564901365,
         "kind": "person_name",
@@ -735,6 +746,7 @@
       "baseline_score": 0.47369349204381506,
       "revised_conflicts": [],
       "index": 337,
+      "pre_w_score": 0.47369349204381506,
       "sql": {
         "score": 0.4736931595183338,
         "kind": "person_name",
@@ -776,6 +788,7 @@
       "baseline_score": 0.49087437422600744,
       "revised_conflicts": [],
       "index": 486,
+      "pre_w_score": 0.49087437422600744,
       "sql": {
         "score": 0.4908740420417096,
         "kind": "person_name",
@@ -817,6 +830,7 @@
       "baseline_score": 0.5509311057590318,
       "revised_conflicts": [],
       "index": 246,
+      "pre_w_score": 0.5509311057590318,
       "sql": {
         "score": 0.5509307739254499,
         "kind": "person_name",
@@ -858,6 +872,7 @@
       "baseline_score": 0.4510049326544043,
       "revised_conflicts": [],
       "index": 258,
+      "pre_w_score": 0.4510049326544043,
       "sql": {
         "score": 0.4510046015509976,
         "kind": "person_name",
@@ -899,6 +914,7 @@
       "baseline_score": 0.5645329252928896,
       "revised_conflicts": [],
       "index": 172,
+      "pre_w_score": 0.5645329252928896,
       "sql": {
         "score": 0.564532595202274,
         "kind": "person_name",
@@ -940,6 +956,7 @@
       "baseline_score": 0.5020472724641354,
       "revised_conflicts": [],
       "index": 1065,
+      "pre_w_score": 0.5020472724641354,
       "sql": {
         "score": 0.5020469434468788,
         "kind": "person_name",
@@ -981,6 +998,7 @@
       "baseline_score": 0.5014828992094165,
       "revised_conflicts": [],
       "index": 435,
+      "pre_w_score": 0.5014828992094165,
       "sql": {
         "score": 0.5014825717563548,
         "kind": "person_name",
@@ -1022,6 +1040,7 @@
       "baseline_score": 0.5211746798968164,
       "revised_conflicts": [],
       "index": 813,
+      "pre_w_score": 0.5211746798968164,
       "sql": {
         "score": 0.5211743557845836,
         "kind": "person_name",
@@ -1063,6 +1082,7 @@
       "baseline_score": 0.525784688545375,
       "revised_conflicts": [],
       "index": 696,
+      "pre_w_score": 0.525784688545375,
       "sql": {
         "score": 0.5257843662765616,
         "kind": "person_name",
@@ -1104,6 +1124,7 @@
       "baseline_score": 0.5343331982850776,
       "revised_conflicts": [],
       "index": 211,
+      "pre_w_score": 0.5343331982850776,
       "sql": {
         "score": 0.5343328766990771,
         "kind": "person_name",
@@ -1145,6 +1166,7 @@
       "baseline_score": 0.4756519837856525,
       "revised_conflicts": [],
       "index": 411,
+      "pre_w_score": 0.4756519837856525,
       "sql": {
         "score": 0.4756516625687156,
         "kind": "person_name",
@@ -1186,6 +1208,7 @@
       "baseline_score": 0.48321628305889075,
       "revised_conflicts": [],
       "index": 961,
+      "pre_w_score": 0.48321628305889075,
       "sql": {
         "score": 0.48321596493668495,
         "kind": "person_name",
@@ -1227,6 +1250,7 @@
       "baseline_score": 0.43843234345808735,
       "revised_conflicts": [],
       "index": 35,
+      "pre_w_score": 0.43843234345808735,
       "sql": {
         "score": 0.43843202644739154,
         "kind": "person_name",
@@ -1268,6 +1292,7 @@
       "baseline_score": 0.4714990823587284,
       "revised_conflicts": [],
       "index": 353,
+      "pre_w_score": 0.4714990823587284,
       "sql": {
         "score": 0.47149876559809073,
         "kind": "person_name",
@@ -1309,6 +1334,7 @@
       "baseline_score": 0.5279509753488761,
       "revised_conflicts": [],
       "index": 601,
+      "pre_w_score": 0.5279509753488761,
       "sql": {
         "score": 0.5279506587064596,
         "kind": "person_name",
@@ -1335,34 +1361,41 @@
     "supplementary_vendor_pairs": 423,
     "vendor_input_sha256": "deaf63e6e97b30c895379a16bd0cebaa309fb287637bb6ae1aa932ee7b8cb9e2",
     "reference": {
-      "mean_auc": 0.9851471386100188,
-      "se": 0.00014158251340107744,
+      "mean_auc": 0.9695090271741723,
+      "se": 0.000318879830170951,
       "ci95_split": [
-        0.9847540425485989,
-        0.9855402346714387
+        0.9686236748640933,
+        0.9703943794842513
       ],
       "repeat_auc": [
-        0.9852684056224198,
-        0.9853780433010328,
-        0.9854612829286872,
-        0.9847358322663133,
-        0.9848921289316409
+        0.9691631444152846,
+        0.970406986798825,
+        0.9701376405425948,
+        0.969006861050843,
+        0.9688305030633141
       ]
     },
     "sql": {
-      "mean_auc": 0.9851471386100188,
-      "se": 0.00014158251340107744,
+      "mean_auc": 0.9695090271741723,
+      "se": 0.000318879830170951,
       "ci95_split": [
-        0.9847540425485989,
-        0.9855402346714387
+        0.9686236748640933,
+        0.9703943794842513
       ],
       "repeat_auc": [
-        0.9852684056224198,
-        0.9853780433010328,
-        0.9854612829286872,
-        0.9847358322663133,
-        0.9848921289316409
+        0.9691631444152846,
+        0.970406986798825,
+        0.9701376405425948,
+        0.969006861050843,
+        0.9688305030633141
       ]
+    },
+    "pre_w_frozen_reference_cv": 0.9851471386100188,
+    "interpretation": "Descriptive parity CV, not the phase V nested performance estimate.",
+    "vendor_parity": {
+      "max_delta": 7.331341622673904e-08,
+      "above_1e_3": 0,
+      "w_changes": 416
     }
   },
   "caveat": "Company cohort gleif_visible is not a language. CV uses the stored frozen fold assignments and eligibility. Company CV is restricted to the requested company file; the published aggregate additionally includes vendor pairs. EN/DE are languages; EN-DE is cross-language and gleif_visible has no language annotation.",

@@ -1,7 +1,7 @@
 {
   "scope": "all spent6 scalar pairs; explicit kinds; records and edge contracts validated separately",
   "pairs": 6760,
-  "seconds": 188.19359327998245,
+  "seconds": 188.58258495200425,
   "input_sha256": {
     "person_pairs.csv": "abb1e61f58507e60b5dc6170e95cc7ffa67e9f326ee6b073c7b4853dddafc7cd",
     "company_pairs.csv": "6b5f9092b37ab43819eb9e4f6373ff6c9182c446e77d952415bf65c2ea3ef820",
@@ -14,30 +14,35 @@
       "n": 1600,
       "max_delta": 3.7429815069600636e-07,
       "above_1e_3": 0,
+      "w_changes": 0,
       "intentional_changes": 0
     },
     "company": {
       "n": 640,
-      "max_delta": 2.5366456235520474e-07,
+      "max_delta": 7.609936869545919e-08,
       "above_1e_3": 0,
-      "intentional_changes": 0
+      "w_changes": 640,
+      "intentional_changes": 640
     },
     "vendor": {
       "n": 800,
-      "max_delta": 2.385226134382634e-07,
+      "max_delta": 7.155678405368349e-08,
       "above_1e_3": 0,
-      "intentional_changes": 0
+      "w_changes": 771,
+      "intentional_changes": 771
     },
     "address": {
       "n": 1600,
       "max_delta": 2.969183077183857e-07,
       "above_1e_3": 0,
+      "w_changes": 0,
       "intentional_changes": 84
     },
     "material": {
       "n": 2120,
       "max_delta": 1.474126684053445e-07,
       "above_1e_3": 0,
+      "w_changes": 0,
       "intentional_changes": 480
     }
   },
@@ -57,6 +62,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.5411236296502957,
       "sql": {
         "score": 0.541123255352145,
         "kind": "person_name",
@@ -92,6 +98,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.4139117581348851,
       "sql": {
         "score": 0.41391141888359007,
         "kind": "person_name",
@@ -127,6 +134,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.5316945310299098,
       "sql": {
         "score": 0.5316942002981123,
         "kind": "person_name",
@@ -162,6 +170,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.520800994805188,
       "sql": {
         "score": 0.5208006700137516,
         "kind": "person_name",
@@ -197,6 +206,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.47819152092540884,
       "sql": {
         "score": 0.4781912019219777,
         "kind": "person_name",
@@ -232,6 +242,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.5639341660817171,
       "sql": {
         "score": 0.563933849920616,
         "kind": "person_name",
@@ -267,6 +278,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.546216845506307,
       "sql": {
         "score": 0.5462165337193703,
         "kind": "person_name",
@@ -302,6 +314,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.45365585859496205,
       "sql": {
         "score": 0.4536555494890222,
         "kind": "person_name",
@@ -337,6 +350,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.48197335699215604,
       "sql": {
         "score": 0.48197304986872896,
         "kind": "person_name",
@@ -372,6 +386,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.46821313279636567,
       "sql": {
         "score": 0.4682128288063738,
         "kind": "person_name",
@@ -407,6 +422,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.5221684298359864,
       "sql": {
         "score": 0.5221681304486919,
         "kind": "person_name",
@@ -442,6 +458,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.4708328184871071,
       "sql": {
         "score": 0.4708325195630328,
         "kind": "person_name",
@@ -477,6 +494,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.5449847362445874,
       "sql": {
         "score": 0.5449844374636397,
         "kind": "person_name",
@@ -512,6 +530,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.9403482054826542,
       "sql": {
         "score": 0.9403479085643465,
         "kind": "address",
@@ -544,6 +563,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.5253155179714701,
       "sql": {
         "score": 0.5253152233300649,
         "kind": "person_name",
@@ -579,6 +599,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.43127515727114274,
       "sql": {
         "score": 0.4312748639118865,
         "kind": "person_name",
@@ -614,6 +635,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.576708918206083,
       "sql": {
         "score": 0.5767086254429595,
         "kind": "person_name",
@@ -649,6 +671,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.5688761459772782,
       "sql": {
         "score": 0.5688758543075161,
         "kind": "person_name",
@@ -684,6 +707,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.5491989632015981,
       "sql": {
         "score": 0.5491986746971542,
         "kind": "person_name",
@@ -719,6 +743,7 @@
         "conflicts": []
       },
       "conflicts": [],
+      "pre_w_score": 0.5406809714219488,
       "sql": {
         "score": 0.5406806830241574,
         "kind": "person_name",

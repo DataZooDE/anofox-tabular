@@ -2,6 +2,7 @@
 import argparse,csv,json,subprocess,tempfile,time,hashlib
 from pathlib import Path
 from combined_dev_v2 import score, csvrows
+from company_reference_batch import company_batch
 ROOT=Path(__file__).resolve().parents[3];HERE=Path(__file__).resolve().parent
 KINDS={'person':'person_name','company':'company_name','vendor':'company_name','address':'address','material':'material_text'}
 def main():
@@ -14,6 +15,10 @@ def main():
    h=hf[r['pair_id']];assert h['status']=='ok';components=json.loads(h['result'])
    value,conflicts=score(kind,r['left_text'],r['right_text'],components)
    rows.append(dict(id=r['pair_id'],type=typ,kind=kind,a=r['left_text'],b=r['right_text'],reference=value,baseline=float(h['score']),reference_components=components,conflicts=conflicts))
+ for r in rows:r['pre_w_score']=r['reference']
+ companies=[r for r in rows if r['kind']=='company_name']
+ for r,new in zip(companies,company_batch((r['a'],r['b'],r['reference_components']['C']) for r in companies)):
+  r['reference']=new['score'];r['company_reference']=new
  with tempfile.TemporaryDirectory(prefix='anofox-spent6-parity-') as tmp:
   path=Path(tmp)/'input.json';path.write_text(json.dumps(rows))
   queries=[f"SELECT id,text_match_score(a,b,kind := '{kind}') r FROM read_json_auto('{path}') WHERE kind='{kind}'" for kind in sorted(set(KINDS.values()))]
@@ -24,11 +29,11 @@ def main():
   r['sql']=sql[r['id']];r['delta']=abs(r['sql']['score']-r['reference']) if r['sql']['score'] is not None else None
  report=dict(scope='all spent6 scalar pairs; explicit kinds; records and edge contracts validated separately',pairs=len(rows),seconds=elapsed,input_sha256=hashes,types={})
  for typ in KINDS:
-  rr=[r for r in rows if r['type']==typ];report['types'][typ]=dict(n=len(rr),max_delta=max((r['delta'] or 0) for r in rr),above_1e_3=sum(r['delta'] is None or r['delta']>.001 for r in rr),intentional_changes=sum(abs(r['reference']-r['baseline'])>1e-12 for r in rr))
+  rr=[r for r in rows if r['type']==typ];report['types'][typ]=dict(n=len(rr),max_delta=max((r['delta'] or 0) for r in rr),above_1e_3=sum(r['delta'] is None or r['delta']>.001 for r in rr),w_changes=sum(abs(r['reference']-r['pre_w_score'])>1e-12 for r in rr),intentional_changes=sum(abs(r['reference']-r['baseline'])>1e-12 for r in rr))
  report['worst']=sorted(rows,key=lambda r:r['delta'] if r['delta'] is not None else float('inf'),reverse=True)[:20]
  (HERE/'spent6-parity.json').write_text(json.dumps(report,indent=2)+'\n')
- lines=['# Spent6 scalar parity','','| Type | Pairs | Max delta | Above .001 | Intentional changes |','|---|---:|---:|---:|---:|']
- for typ,r in report['types'].items():lines.append(f"| {typ} | {r['n']} | {r['max_delta']} | {r['above_1e_3']} | {r['intentional_changes']} |")
+ lines=['# Spent6 scalar parity','','| Type | Pairs | Max delta | Above .001 | Cumulative U/W changes | W changes |','|---|---:|---:|---:|---:|---:|']
+ for typ,r in report['types'].items():lines.append(f"| {typ} | {r['n']} | {r['max_delta']} | {r['above_1e_3']} | {r['intentional_changes']} | {r['w_changes']} |")
  (HERE/'spent6-parity.md').write_text('\n'.join(lines)+'\n')
  print(json.dumps(report['types'],indent=2))
  assert all(r['above_1e_3']==0 for r in report['types'].values()),'Per-pair parity failed; inspect spent6-parity.json'

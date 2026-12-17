@@ -74,3 +74,33 @@ def attribute_tokens(attrs):return {k+':'+v for k,values in attrs.items() for v 
 def attribute_agreement(a,b):
     x,y=attribute_tokens(a),attribute_tokens(b)
     return len(x&y)/len(x|y) if x or y else 0.
+
+# Phase W: fixed full-development selection; performance is the phase V nested estimate.
+def company_score(a,b,cosine,jaro_winkler):
+    import importlib.util,sys
+    from pathlib import Path
+    name='_anofox_frozen_company_legal'
+    if name not in sys.modules:
+        spec=importlib.util.spec_from_file_location(name,Path(__file__).resolve().parents[3]/'tools/export_text/granite/scoring_rules.py')
+        module=importlib.util.module_from_spec(spec);sys.modules[name]=module;spec.loader.exec_module(module)
+    resource=sys.modules[name]
+    legal=resource.LEGAL_TOKENS|resource.LEGAL_ABBREVIATIONS
+    stop=resource.GENERIC_TOKENS
+    ta,tb=resource.legal_name_tokens(a),resource.legal_name_tokens(b)
+    la,lb=set(ta)&legal,set(tb)&legal
+    x,y=[t for t in ta if t not in legal],[t for t in tb if t not in legal]
+    pairs={(t,u):jaro_winkler(t,u) for t in set(x) for u in set(y)}
+    left=[max((pairs[t,u] for u in y),default=0) for t in x]
+    right=[max((pairs[t,u] for t in x),default=0) for u in y]
+    me=(sum(left)/len(x)+sum(right)/len(y))/2 if x and y else 0
+    def acronym(x,y):
+        x=[t for t in x if t not in stop];y=[t for t in y if t not in stop]
+        return len(x)==1 and len(y)>1 and x[0]==''.join(t[0] for t in y)
+    initialism=acronym(x,y) or acronym(y,x)
+    unmatched=0 if initialism else sum(t not in stop and v<.9 for t,v in zip(x,left))+sum(t not in stop and v<.9 for t,v in zip(y,right))
+    core=max(me,float(initialism));legal_jaccard=len(la&lb)/len(la|lb) if la and lb else .5
+    penalty=min(.6,.1*unmatched)
+    evidence=[]
+    if la and lb and la!=lb:evidence.append('legal_conflict')
+    if unmatched:evidence.append('unmatched_distinctive_token')
+    return dict(score=max(0.,min(1.,.15*cosine+.8*core+.05*legal_jaccard-penalty)),components=dict(cosine=cosine,core_monge_elkan=core,legal_jaccard=legal_jaccard,initialism=float(initialism),unmatched_distinctive=float(unmatched),distinctive_penalty=penalty),evidence=evidence)

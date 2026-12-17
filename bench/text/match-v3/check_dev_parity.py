@@ -16,6 +16,7 @@ import time
 import tempfile
 import numpy as np
 from selection import auc
+from company_reference_batch import company_batch
 from rules16 import attributes, attribute_conflicts, address_evidence, address_conflicts
 from analyze_practice import cv_summary
 
@@ -71,6 +72,10 @@ def main():
             conflicts = attribute_conflicts(attributes(a), attributes(b)) if kind == 'material_text' else address_conflicts(address_evidence(a), address_evidence(b)) if kind == 'address' else []
             score = 0. if conflicts else sum(ref['features'][k]*w for k,w in WEIGHTS[kind].items())
             rows.append(dict(ref, kind=kind, reference_score=score, baseline_score=baseline, revised_conflicts=conflicts, index=len(rows)))
+    company_rows=[r for r in rows if r['kind']=='company_name']
+    for r in rows:r['pre_w_score']=r['reference_score']
+    for r,new in zip(company_rows,company_batch((r['a'],r['b'],r['features']['C']) for r in company_rows)):
+        r['reference_score']=new['score'];r['company_reference']=new
     temporary = tempfile.TemporaryDirectory(prefix='anofox-dev-parity-')
     staging = Path(temporary.name)
     stage = staging/'input.json'
@@ -161,7 +166,10 @@ def main():
     assert len(vendor_results) == len(vendors)
     for r in vendors:
         r['reference_score'] = sum(r['features'][k]*w for k,w in WEIGHTS['company_name'].items())
+        r['pre_w_score'] = r['reference_score']
         r['sql'] = vendor_results[r['id']]
+    for r,new in zip(vendors,company_batch((r['a'],r['b'],r['features']['C']) for r in vendors)):
+        r['reference_score']=new['score'];r['company_reference']=new
     company = [r for r in rows if r['kind'] == 'company_name'
                and not (r['label'] and r.get('link') == 'no_visible_link')] + vendors
     with gzip.open(HERE/'task15/company_name-selection.json.gz', 'rt') as stream:
@@ -172,9 +180,14 @@ def main():
         'reference': cv_summary(company, np.array([r['reference_score'] for r in company]), plans),
         'sql': cv_summary(company, np.array([r['sql']['score'] for r in company]), plans)}
     frozen_company = load(HERE/'task16/task16-results.json')['types']['company_name']['cv']['selected']['mean_auc']
-    assert abs(published_company['reference']['mean_auc']-frozen_company) < 1e-12
+    published_company['pre_w_frozen_reference_cv']=frozen_company
+    published_company['interpretation']='Descriptive parity CV, not the phase V nested performance estimate.'
+    published_company['vendor_parity'] = {
+        'max_delta': max(abs(r['reference_score']-r['sql']['score']) for r in vendors),
+        'above_1e_3': sum(abs(r['reference_score']-r['sql']['score'])>.001 for r in vendors),
+        'w_changes': sum(abs(r['reference_score']-r['pre_w_score'])>1e-12 for r in vendors)}
     worst = sorted(rows, key=lambda r: r['delta'] if r['delta'] is not None else float('inf'), reverse=True)[:20]
-    report = dict(intentional_changes={kind:sum(r['kind']==kind and abs(r['reference_score']-r['baseline_score'])>1e-12 for r in rows) for kind in WEIGHTS}, input_sha256=provenance, pairs=len(rows), seconds=elapsed,
+    report = dict(w_changes={kind:sum(r['kind']==kind and abs(r['reference_score']-r['pre_w_score'])>1e-12 for r in rows) for kind in WEIGHTS}, intentional_changes={kind:sum(r['kind']==kind and abs(r['reference_score']-r['baseline_score'])>1e-12 for r in rows) for kind in WEIGHTS}, input_sha256=provenance, pairs=len(rows), seconds=elapsed,
                   pairs_per_second=len(rows)/elapsed if elapsed else None,
                   summaries=summaries, worst=worst, published_company_cv=published_company,
                   caveat='Company cohort gleif_visible is not a language. CV uses the stored frozen fold assignments and eligibility. Company CV is restricted to the requested company file; the published aggregate additionally includes vendor pairs. EN/DE are languages; EN-DE is cross-language and gleif_visible has no language annotation.')
@@ -204,7 +217,8 @@ def main():
         lines.append(f"| {kind} | {summary['cv_protocol']['eligible_pairs']} | {cv['reference']['mean_auc']} | {cv['sql']['mean_auc']} |")
     lines += ['', '## Published company population',
               f"Pairs: {published_company['pairs']} (including {len(vendors)} supplementary vendor pairs).",
-              f"Reference CV: {published_company['reference']['mean_auc']}; SQL CV: {published_company['sql']['mean_auc']}."]
+              f"Reference CV: {published_company['reference']['mean_auc']}; SQL CV: {published_company['sql']['mean_auc']}.",
+              'Supplementary vendor parity: '+json.dumps(published_company['vendor_parity'])+'.']
     person = report['summaries']['person_name']['cv']
     lines += ['', '## Person CV numerical boundary',
               f"Raw reference CV: {person['reference']['mean_auc']}; raw SQL CV: {person['sql']['mean_auc']}.",
@@ -213,7 +227,9 @@ def main():
               '', 'Complete cohort/CV results and worst-pair components are in dev-parity.json.',
               '', f"Measured throughput: {report['pairs_per_second']} pairs/s; seconds: {elapsed}.",
               'User-reported baseline: 8800 pairs / 941 seconds = 9.35 pairs/s. Different run conditions; not a controlled speedup measurement.']
-    lines += ['', 'U1/U2 intentional reference score changes: '+json.dumps(report['intentional_changes'])+'.']
+    lines += ['', 'Cumulative U/W intentional reference score changes versus the pre-U baseline: '+json.dumps(report['intentional_changes'])+'.',
+              '', 'Phase W changes versus the U rules: '+json.dumps(report['w_changes'])+'.',
+              '', 'Company CV here describes parity on the v3 population. The reported selection performance remains the combined-development nested estimate in company-v-cv.md.']
     args.output.with_suffix('.md').write_text('\n'.join(lines)+'\n')
     print(json.dumps(summaries, indent=2))
 
