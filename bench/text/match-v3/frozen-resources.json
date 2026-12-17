@@ -3,7 +3,7 @@
   "rule_version": "typed-match-dev-3",
   "hash_algorithm": "sha256",
   "hash_scope": "complete source-file bytes, including embedded resources and their interpretation",
-  "resources_sha256": "eebe3e6b9d9f86eafda95f6308c05d079023c5c75d9376d21e20f6c1ccd036b5",
+  "resources_sha256": "fcf3cec70cf61e4144933a2e84b827472c10485e7199bd7184b6cc8d5ce33de9",
   "resources": [
     {
       "path": "bench/text/match-v3/material_v3_candidates.py",
@@ -74,8 +74,8 @@
     {
       "path": "src/anofox_text_match.cpp",
       "purpose": "scalar normalization, lexical punctuation, exact decimals, dates, UUIDs, host adapters",
-      "bytes": 49265,
-      "sha256": "695b12f1db291db58cee566fe6741ebf914c4696567444d26d736e32228a529b"
+      "bytes": 49341,
+      "sha256": "85237ac5b1337b13a1a8aead7061de13df3b832aa8125d71b191baef8e4c5308"
     },
     {
       "path": "src/anofox_text_match_records.cpp",
@@ -134,14 +134,14 @@
     {
       "path": "src/include/anofox_text_match_material.hpp",
       "purpose": "explicit material attribute grammar and Viton/FKM synonym",
-      "bytes": 4296,
-      "sha256": "42c10bd09058fab3fb496a5e2357e59aecbe48b75cdadd81381b47b1483145ef"
+      "bytes": 4332,
+      "sha256": "a9d4171ec2d7f5d28093ad9a2c7bcd8eedffda404236b63af4b0cd3a42d8561c"
     },
     {
       "path": "src/include/anofox_text_match_material_v3.hpp",
       "purpose": "selected material normalization, aliases and model-code grammar",
-      "bytes": 3938,
-      "sha256": "08c94fdee8a483950acf16b70e5d317673736be76bcdabc2bab34c723d68af9a"
+      "bytes": 7015,
+      "sha256": "c858eae499e987c8419d47d20865ae1c05dc0c0f498c3d3af12a1f6febef4eb1"
     },
     {
       "path": "src/include/anofox_text_match_roles.hpp",

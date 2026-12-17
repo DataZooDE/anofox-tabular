@@ -462,7 +462,8 @@ std::string ReferenceFold(const std::string &text) {
 }
 Value FuzzyText(ExpressionState &state, const std::string &a, const std::string &b, bool truncate, bool rawEqual,
                 const std::string &kind, const Attributes &addressA, const Attributes &addressB,
-                bool unresolved, bool ta, bool tb, bool eligible, double dot) {
+                bool unresolved, bool ta, bool tb, bool eligible, double dot,
+                const std::string &measureA, const std::string &measureB) {
     TextInterruptScope scope(&state.GetContext());
     auto hostLength = [&](const std::string &text) { return HostUnits(state, text); };
     auto status = eligible ? "ok" : "too_long";
@@ -481,7 +482,8 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 		score = Value::DOUBLE(FuzzyScore(kind, dot, 0, 0));
 		auto lexical = [&](const std::string &input) {
 			auto lower = ReferenceFold(input);
-			return std::regex_replace(lower, std::regex("[ \t\r\n\v\f]+"), " ");
+			duckdb_re2::RE2::GlobalReplace(&lower, duckdb_re2::RE2("[ \t\r\n\v\f]+"), " ");
+			return lower;
 		};
 		auto x = lexical(a), y = lexical(b);
 		if (kind == "material_text") {
@@ -489,8 +491,6 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 			for (auto &reason : MaterialConflicts(aa, bb))
 				evidence.emplace_back(reason);
 			conflict = Value::DOUBLE(!evidence.empty());
-			duckdb_re2::RE2::GlobalReplace(&x, duckdb_re2::RE2("viton"), "fkm");
-			duckdb_re2::RE2::GlobalReplace(&y, duckdb_re2::RE2("viton"), "fkm");
 			auto na = text_numbers::Tokens(x), nb = text_numbers::Tokens(y);
 			for (auto &attribute : aa)
 				for (auto &v : attribute.second)
@@ -500,8 +500,8 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 					nb.insert(attribute.first + ":" + v);
 			numeric = Value::DOUBLE(text_numbers::Jaccard(na, nb));
 			present = Value::DOUBLE(!na.empty() || !nb.empty());
-			x = material_v3::Measures(ReferenceFold(a));
-			y = material_v3::Measures(ReferenceFold(b));
+			x = measureA;
+			y = measureB;
 		}
 		if ((kind == "person_name" || kind == "company_name" || kind == "material_text")) {
 			auto name = [&](const std::string &text) {
@@ -755,6 +755,7 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
         std::string a, b, kind;
         bool equal, unresolved;
         Attributes left, right;
+        std::string measureA, measureB;
     };
     std::vector<Pending> pending;
 
@@ -881,8 +882,10 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
         for (auto &row : pending) {
             bool ta = false, tb = false;
             const auto &spec = model->Spec();
-            auto embedA=row.kind=="material_text"?material_v3::Measures(ReferenceFold(row.a)):row.a;
-            auto embedB=row.kind=="material_text"?material_v3::Measures(ReferenceFold(row.b)):row.b;
+            row.measureA = row.kind == "material_text" ? material_v3::Measures(ReferenceFold(row.a)) : row.a;
+            const auto &embedA = row.measureA;
+            row.measureB = row.kind == "material_text" ? material_v3::Measures(ReferenceFold(row.b)) : row.b;
+            const auto &embedB = row.measureB;
             text_embed::Tokenize(model->Tokenizer(), embedA, text_embed::Kind::Passage, true,
                                  spec.vocabulary_rows, &ta, spec.uses_prefix);
             text_embed::Tokenize(model->Tokenizer(), embedB, text_embed::Kind::Passage, true,
@@ -915,7 +918,7 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
                 offset += 2;
             }
             result.SetValue(row.row, FuzzyText(state, row.a, row.b, data.truncate, row.equal,
-                row.kind, row.left, row.right, row.unresolved, truncatedA[j], truncatedB[j], eligible[j], dot));
+                row.kind, row.left, row.right, row.unresolved, truncatedA[j], truncatedB[j], eligible[j], dot, row.measureA, row.measureB));
         }
     }
 
