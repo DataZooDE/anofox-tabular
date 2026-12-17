@@ -1,0 +1,9 @@
+cohort,language,pair_count,distinct_templates,distinct_families,left_materials,right_materials,include_in_auc
+a,DE,225,45,15,75,5,true
+a,EN,225,45,15,75,5,true
+b,DE,320,64,10,80,5,true
+b,EN,320,64,10,80,5,true
+c,DE,240,48,14,70,70,true
+c,EN,240,48,14,70,70,true
+d,DE,20,4,4,20,20,false
+d,EN,20,4,4,20,20,false

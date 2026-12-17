@@ -1,0 +1,41 @@
+pair_id,left_id,right_id,left_text,right_text,left_mtart,right_mtart,label,split
+D3KP00021,D3KP00021L,D3KP00021R,centrifugal pump VARO DN65 PN40 GG25,centrifugal pump VARO DN65 PN40 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00031,D3KP00031L,D3KP00031R,centrifugal pump VARO DN80 PN63 GG25,centrifugal pump VARO DN80 PN63 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00114,D3KP00114L,D3KP00114R,Pumpenaggregat VARO DN65 PN40 GG25,Pumpenaggregat VARO DN65 PN40 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00126,D3KP00126L,D3KP00126R,Pumpenaggregat VARO DN80 PN63 GG25,Pumpenaggregat VARO DN80 PN63 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00213,D3KP00213L,D3KP00213R,Pumpenaggregat VARO DN40 PN16 GG25,Pumpenaggregat VARO DN40 PN16 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00248,D3KP00248L,D3KP00248R,Antriebseinheit VARO DN50 PN25 GG25,Antriebseinheit VARO DN50 PN25 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00261,D3KP00261L,D3KP00261R,pump assembly VARO DN25 PN10 GG25,pump assembly VARO DN25 PN10 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00322,D3KP00322L,D3KP00322R,centrifugal pump VARO DN40 PN16 GG25,centrifugal pump VARO DN40 PN16 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00339,D3KP00339L,D3KP00339R,Antriebseinheit VARO DN25 PN10 GG25,Antriebseinheit VARO DN25 PN10 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00346,D3KP00346L,D3KP00346R,pump assembly VARO DN50 PN25 GG25,pump assembly VARO DN50 PN25 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00438,D3KP00438L,D3KP00438R,Antriebseinheit VARO DN80 PN63 GG25,Antriebseinheit VARO DN80 PN63 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00446,D3KP00446L,D3KP00446R,Antriebseinheit VARO DN65 PN40 GG25,Antriebseinheit VARO DN65 PN40 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00572,D3KP00572L,D3KP00572R,pump assembly VARO DN65 PN40 GG25,pump assembly VARO DN65 PN40 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00585,D3KP00585L,D3KP00585R,pump assembly VARO DN80 PN63 GG25,pump assembly VARO DN80 PN63 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00626,D3KP00626L,D3KP00626R,Pumpenaggregat VARO DN25 PN10 GG25,Pumpenaggregat VARO DN25 PN10 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00678,D3KP00678L,D3KP00678R,pump assembly VARO DN40 PN16 GG25,pump assembly VARO DN40 PN16 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00694,D3KP00694L,D3KP00694R,centrifugal pump VARO DN50 PN25 GG25,centrifugal pump VARO DN50 PN25 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00715,D3KP00715L,D3KP00715R,centrifugal pump VARO DN25 PN10 GG25,centrifugal pump VARO DN25 PN10 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00731,D3KP00731L,D3KP00731R,Antriebseinheit VARO DN40 PN16 GG25,Antriebseinheit VARO DN40 PN16 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00789,D3KP00789L,D3KP00789R,Pumpenaggregat VARO DN50 PN25 GG25,Pumpenaggregat VARO DN50 PN25 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00866,D3KP00866L,D3KP00866R,drive unit VARO DN65 PN40 GG25,drive unit VARO DN65 PN40 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00872,D3KP00872L,D3KP00872R,Pumpenmodul VARO DN40 PN16 GG25,Pumpenmodul VARO DN40 PN16 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00876,D3KP00876L,D3KP00876R,Kreiselpumpe VARO DN50 PN25 GG25,Kreiselpumpe VARO DN50 PN25 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00879,D3KP00879L,D3KP00879R,pump module VARO DN80 PN63 GG25,pump module VARO DN80 PN63 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00892,D3KP00892L,D3KP00892R,pump module VARO DN65 PN40 GG25,pump module VARO DN65 PN40 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00896,D3KP00896L,D3KP00896R,drive unit VARO DN80 PN63 GG25,drive unit VARO DN80 PN63 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP00955,D3KP00955L,D3KP00955R,Kreiselpumpe VARO DN25 PN10 GG25,Kreiselpumpe VARO DN25 PN10 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01180,D3KP01180L,D3KP01180R,drive unit VARO DN40 PN16 GG25,drive unit VARO DN40 PN16 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01186,D3KP01186L,D3KP01186R,Pumpenmodul VARO DN65 PN40 GG25,Pumpenmodul VARO DN65 PN40 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01192,D3KP01192L,D3KP01192R,pump module VARO DN40 PN16 GG25,pump module VARO DN40 PN16 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01196,D3KP01196L,D3KP01196R,Pumpenmodul VARO DN80 PN63 GG25,Pumpenmodul VARO DN80 PN63 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01283,D3KP01283L,D3KP01283R,Pumpenmodul VARO DN25 PN10 GG25,Pumpenmodul VARO DN25 PN10 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01349,D3KP01349L,D3KP01349R,Kreiselpumpe VARO DN40 PN16 GG25,Kreiselpumpe VARO DN40 PN16 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01354,D3KP01354L,D3KP01354R,Pumpenmodul VARO DN50 PN25 GG25,Pumpenmodul VARO DN50 PN25 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01410,D3KP01410L,D3KP01410R,pump module VARO DN50 PN25 GG25,pump module VARO DN50 PN25 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01412,D3KP01412L,D3KP01412R,Kreiselpumpe VARO DN80 PN63 GG25,Kreiselpumpe VARO DN80 PN63 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01432,D3KP01432L,D3KP01432R,drive unit VARO DN50 PN25 GG25,drive unit VARO DN50 PN25 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01444,D3KP01444L,D3KP01444R,Kreiselpumpe VARO DN65 PN40 GG25,Kreiselpumpe VARO DN65 PN40 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01559,D3KP01559L,D3KP01559R,drive unit VARO DN25 PN10 GG25,drive unit VARO DN25 PN10 GG25,ERSA,FERT,undecidable_from_text,development_v3
+D3KP01590,D3KP01590L,D3KP01590R,pump module VARO DN25 PN10 GG25,pump module VARO DN25 PN10 GG25,ERSA,FERT,undecidable_from_text,development_v3

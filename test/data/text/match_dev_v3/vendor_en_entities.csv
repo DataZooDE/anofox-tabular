@@ -1,0 +1,93 @@
+entity_id,source_row,authored_root,sector,legal_form,generation_seed
+D3VEN0000,0,Alderwick,Industrial Services,Ltd,202612180501
+D3VEN0001,0,Alderwick,Industrial Systems,Ltd,202612180501
+D3VEN0002,1,Brackenmere,Industrial Services,Inc,202612180501
+D3VEN0003,1,Brackenmere,Industrial Systems,Ltd,202612180501
+D3VEN0004,2,Cedarholt,Industrial Services,PLC,202612180501
+D3VEN0005,2,Cedarholt,Industrial Systems,LLC,202612180501
+D3VEN0006,3,Dunmere,Industrial Services,PLC,202612180501
+D3VEN0007,3,Dunmere,Industrial Systems,LLC,202612180501
+D3VEN0008,4,Elmbridge,Industrial Services,LLP,202612180501
+D3VEN0009,4,Elmbridge,Industrial Systems,LLP,202612180501
+D3VEN0010,5,Fenwicke,Industrial Services,PLC,202612180501
+D3VEN0011,5,Fenwicke,Industrial Systems,PLC,202612180501
+D3VEN0012,6,Glenbrook,Industrial Services,LLP,202612180501
+D3VEN0013,6,Glenbrook,Industrial Systems,Inc,202612180501
+D3VEN0014,7,Hawkridge,Industrial Services,LLP,202612180501
+D3VEN0015,7,Hawkridge,Industrial Systems,LLC,202612180501
+D3VEN0016,8,Ironmere,Industrial Services,LLP,202612180501
+D3VEN0017,8,Ironmere,Industrial Systems,Inc,202612180501
+D3VEN0018,9,Juniperford,Industrial Services,LLP,202612180501
+D3VEN0019,9,Juniperford,Industrial Systems,LLP,202612180501
+D3VEN0020,10,Kestrelwick,Industrial Services,LLP,202612180501
+D3VEN0021,10,Kestrelwick,Industrial Systems,LLC,202612180501
+D3VEN0022,11,Larchwell,Industrial Services,PLC,202612180501
+D3VEN0023,11,Larchwell,Industrial Systems,PLC,202612180501
+D3VEN0024,12,Meadowcroft,Industrial Services,Ltd,202612180501
+D3VEN0025,12,Meadowcroft,Industrial Systems,PLC,202612180501
+D3VEN0026,13,Northcombe,Industrial Services,Ltd,202612180501
+D3VEN0027,13,Northcombe,Industrial Systems,LLP,202612180501
+D3VEN0028,14,Oakminster,Industrial Services,Inc,202612180501
+D3VEN0029,14,Oakminster,Industrial Systems,Ltd,202612180501
+D3VEN0030,15,Pinehaven,Industrial Services,Ltd,202612180501
+D3VEN0031,15,Pinehaven,Industrial Systems,PLC,202612180501
+D3VEN0032,16,Quarryford,Industrial Services,Ltd,202612180501
+D3VEN0033,16,Quarryford,Industrial Systems,PLC,202612180501
+D3VEN0034,17,Ravensholt,Industrial Services,LLP,202612180501
+D3VEN0035,17,Ravensholt,Industrial Systems,LLC,202612180501
+D3VEN0036,18,Silvercombe,Industrial Services,Ltd,202612180501
+D3VEN0037,18,Silvercombe,Industrial Systems,LLC,202612180501
+D3VEN0038,19,Thornhaven,Industrial Services,Ltd,202612180501
+D3VEN0039,19,Thornhaven,Industrial Systems,LLP,202612180501
+D3VEN0040,20,Umberwick,Industrial Services,Ltd,202612180501
+D3VEN0041,20,Umberwick,Industrial Systems,PLC,202612180501
+D3VEN0042,21,Valehurst,Industrial Services,LLC,202612180501
+D3VEN0043,21,Valehurst,Industrial Systems,LLC,202612180501
+D3VEN0044,22,Willowcombe,Industrial Services,LLP,202612180501
+D3VEN0045,22,Willowcombe,Industrial Systems,LLP,202612180501
+D3VEN0046,23,Yewridge,Industrial Services,LLC,202612180501
+D3VEN0047,23,Yewridge,Industrial Systems,Ltd,202612180501
+D3VEN0048,24,Ashbourne Vale,Industrial Services,LLC,202612180501
+D3VEN0049,24,Ashbourne Vale,Industrial Systems,Ltd,202612180501
+D3VEN0050,25,Birchwater,Industrial Services,Inc,202612180501
+D3VEN0051,25,Birchwater,Industrial Systems,PLC,202612180501
+D3VEN0052,26,Copperholt,Industrial Services,Inc,202612180501
+D3VEN0053,26,Copperholt,Industrial Systems,LLC,202612180501
+D3VEN0054,27,Driftwood Vale,Industrial Services,LLC,202612180501
+D3VEN0055,27,Driftwood Vale,Industrial Systems,PLC,202612180501
+D3VEN0056,28,Eastmarsh,Industrial Services,LLP,202612180501
+D3VEN0057,28,Eastmarsh,Industrial Systems,PLC,202612180501
+D3VEN0058,29,Foxhaven,Industrial Services,Ltd,202612180501
+D3VEN0059,29,Foxhaven,Industrial Systems,LLC,202612180501
+D3VEN0060,30,Granitewick,Industrial Services,Ltd,202612180501
+D3VEN0061,30,Granitewick,Industrial Systems,Inc,202612180501
+D3VEN0062,31,Heathercombe,Industrial Services,Inc,202612180501
+D3VEN0063,31,Heathercombe,Industrial Systems,Ltd,202612180501
+D3VEN0064,32,Ivystone,Industrial Services,Ltd,202612180501
+D3VEN0065,32,Ivystone,Industrial Systems,LLC,202612180501
+D3VEN0066,33,Kingfisher Vale,Industrial Services,PLC,202612180501
+D3VEN0067,33,Kingfisher Vale,Industrial Systems,PLC,202612180501
+D3VEN0068,34,Lindenbrook,Industrial Services,LLP,202612180501
+D3VEN0069,34,Lindenbrook,Industrial Systems,LLC,202612180501
+D3VEN0070,35,Mossbridge,Industrial Services,PLC,202612180501
+D3VEN0071,35,Mossbridge,Industrial Systems,PLC,202612180501
+D3VEN0072,36,Newhaven Ridge,Industrial Services,LLP,202612180501
+D3VEN0073,36,Newhaven Ridge,Industrial Systems,PLC,202612180501
+D3VEN0074,37,Ottercombe,Industrial Services,PLC,202612180501
+D3VEN0075,37,Ottercombe,Industrial Systems,Ltd,202612180501
+D3VEN0076,38,Pebblewick,Industrial Services,PLC,202612180501
+D3VEN0077,38,Pebblewick,Industrial Systems,LLP,202612180501
+D3VEN0078,39,Redfern Vale,Industrial Services,Ltd,202612180501
+D3VEN0079,39,Redfern Vale,Industrial Systems,Ltd,202612180501
+D3VEN0080,40,Stonehaven Brook,Industrial Services,LLP,202612180501
+D3VEN0081,40,Stonehaven Brook,Industrial Systems,Inc,202612180501
+D3VEN0082,41,Timbermere,Industrial Services,LLP,202612180501
+D3VEN0083,41,Timbermere,Industrial Systems,LLC,202612180501
+D3VEN0084,42,Upland Grove,Industrial Services,LLC,202612180501
+D3VEN0085,42,Upland Grove,Industrial Systems,LLC,202612180501
+D3VEN0086,43,Wrenbrook,Industrial Services,LLC,202612180501
+D3VEN0087,43,Wrenbrook,Industrial Systems,LLC,202612180501
+D3VEN0088,44,Westhaven Vale,Industrial Services,LLC,202612180501
+D3VEN0089,44,Westhaven Vale,Industrial Systems,PLC,202612180501
+D3VEN0090,45,Yellowwood Ridge,Industrial Services,LLC,202612180501
+D3VEN0091,45,Yellowwood Ridge,Industrial Systems,LLP,202612180501
