@@ -106,3 +106,24 @@ material are unchanged on each host. Compare against per-host classical
 references with existing .001 tolerance. Record cosine-input ablation and code
 coverage by language, population, label and strict slice, without fitting to
 outer-test diagnostics.
+
+## Amendment 1 (orchestrator, 2026-12-17, before any candidate evaluation)
+
+The fold-feasibility audit (`material-v3-fold-audit.md`) shows that cross-family
+negative pairs connect each population into one component, so pair-level
+family/entity isolation cannot form folds. Amended rule, chosen because it is the
+only option without leakage:
+
+- Assign folds to the family/entity components formed by positive pairs and
+  same-family identities only (left and right entity of a positive pair, the
+  declared family of each entity, shared identities across sources).
+- A pair is evaluated in a training or test split only if both of its endpoint
+  components fall in that split. Cross-split pairs are excluded from that split,
+  never moved.
+- Report per outer fold and per inner fold the number and share of excluded
+  pairs by population, language, label and strict slice. Class support (EN and
+  DE positives and negatives, and every strict slice that has rows) must still
+  hold; otherwise it is an error, as before.
+- The final full-pool selection uses all pairs.
+
+Everything else in this preregistration is unchanged.
