@@ -1,23 +1,40 @@
 {
-  "seconds": 247.82498274900718,
+  "binary_sha256": "8eb8303db4c1d9bc0834f2e9d7ec6ef854d5aa9c61d52c2c65ebb5d174fb7067",
+  "input_sha256": "00c6a96a660bce1705b7394277940c4ea04c5c28aed54a01703fab1168d5a92d",
+  "seconds": 672.5164705349598,
   "pairs": 9162,
   "populations": {
     "v3": {
       "pairs": 4608,
       "max_delta": 2.772409357643113e-07,
-      "above_1e_3": 0
+      "above_1e_3": 0,
+      "max_component_delta": 4.6206822623684474e-07,
+      "component_mismatches": 0,
+      "evidence_mismatches": 0,
+      "status_mismatches": 0
     },
     "spent6": {
       "pairs": 2120,
       "max_delta": 2.183108744890916e-07,
-      "above_1e_3": 0
+      "above_1e_3": 0,
+      "max_component_delta": 3.6385145740780445e-07,
+      "component_mismatches": 0,
+      "evidence_mismatches": 0,
+      "status_mismatches": 0
     },
     "spent7": {
       "pairs": 2434,
       "max_delta": 2.2143203337599004e-07,
-      "above_1e_3": 0
+      "above_1e_3": 0,
+      "max_component_delta": 3.69053389182028e-07,
+      "component_mismatches": 0,
+      "evidence_mismatches": 0,
+      "status_mismatches": 0
     }
   },
+  "component_scope": "All material components, including legacy numeric diagnostics (frozen r4b numeric reference).",
+  "evidence_scope": "Complete evidence list, including attribute vetoes, material code conflict and role byte offsets",
+  "component_or_evidence_failures": [],
   "worst": [
     {
       "source": "v3",
@@ -44,7 +61,21 @@
           "C": 0.552896501945609,
           "JW": 0.5694444444444445,
           "ME": 0.4731481481481482
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.552896501945609,
+          "jaro_winkler": 0.5694444444444445,
+          "token_jaro_winkler": 0.4731481481481482,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.4306265128153186,
@@ -94,7 +125,21 @@
           "C": 0.552896501945609,
           "JW": 0.5694444444444445,
           "ME": 0.4731481481481482
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.552896501945609,
+          "jaro_winkler": 0.5694444444444445,
+          "token_jaro_winkler": 0.4731481481481482,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.4306265128153186,
@@ -144,7 +189,21 @@
           "C": 0.5910039193645804,
           "JW": 0.5222222222222223,
           "ME": 0.45145502645502644
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.5910039193645804,
+          "jaro_winkler": 0.5222222222222223,
+          "token_jaro_winkler": 0.45145502645502644,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.442260849502762,
@@ -194,7 +253,21 @@
           "C": 0.5910039193645804,
           "JW": 0.5222222222222223,
           "ME": 0.45145502645502644
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.5910039193645804,
+          "jaro_winkler": 0.5222222222222223,
+          "token_jaro_winkler": 0.45145502645502644,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.442260849502762,
@@ -244,7 +317,21 @@
           "C": 0.8637031928136883,
           "JW": 0.7989926739926739,
           "ME": 0.930068950657186
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8637031928136883,
+          "jaro_winkler": 0.7989926739926739,
+          "token_jaro_winkler": 0.930068950657186,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.7771416468526028,
@@ -292,7 +379,19 @@
           "C": 0.8675915006271105,
           "JW": 0.7540404040404041,
           "ME": 0.9224322552447553
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.8675915006271105,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
       },
       "sql": {
         "score": 0.8726883979022563,
@@ -338,7 +437,19 @@
           "C": 0.8675915006271105,
           "JW": 0.7540404040404041,
           "ME": 0.9224322552447553
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.8675915006271105,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
       },
       "sql": {
         "score": 0.8726883979022563,
@@ -386,7 +497,21 @@
           "C": 0.8446757680652242,
           "JW": 0.8271940352791417,
           "ME": 0.888068783068783
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8446757680652242,
+          "jaro_winkler": 0.8271940352791417,
+          "token_jaro_winkler": 0.888068783068783,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.7559452809768091,
@@ -434,7 +559,19 @@
           "C": 0.8682512949788995,
           "JW": 0.7540404040404041,
           "ME": 0.9224322552447553
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.8682512949788995,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
       },
       "sql": {
         "score": 0.8730842815913743,
@@ -480,7 +617,19 @@
           "C": 0.8682512949788995,
           "JW": 0.7540404040404041,
           "ME": 0.9224322552447553
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.8682512949788995,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
       },
       "sql": {
         "score": 0.8730842815913743,
@@ -528,7 +677,21 @@
           "C": 0.8587795064386016,
           "JW": 0.7177778804184661,
           "ME": 0.8962268518518519
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8587795064386016,
+          "jaro_winkler": 0.7177778804184661,
+          "token_jaro_winkler": 0.8962268518518519,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.7559133382636195,
@@ -578,7 +741,21 @@
           "C": 0.8485666729586665,
           "JW": 0.8100880758807588,
           "ME": 0.8898765432098765
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8485666729586665,
+          "jaro_winkler": 0.8100880758807588,
+          "token_jaro_winkler": 0.8898765432098765,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.7571115653340353,
@@ -626,7 +803,19 @@
           "C": 0.6809054632297125,
           "JW": 0.570879120879121,
           "ME": 0.5594312169312169
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.6809054632297125,
+          "jaro_winkler": 0.570879120879121,
+          "token_jaro_winkler": 0.5594312169312169,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
       },
       "sql": {
         "score": 0.63346035013979,
@@ -674,7 +863,21 @@
           "C": 0.8128917545636147,
           "JW": 0.834245893479343,
           "ME": 0.8978174603174603
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8128917545636147,
+          "jaro_winkler": 0.834245893479343,
+          "token_jaro_winkler": 0.8978174603174603,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.7405046759282073,
@@ -724,7 +927,21 @@
           "C": 0.88280265768179,
           "JW": 0.7526460942158616,
           "ME": 0.9335737179487179
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.88280265768179,
+          "jaro_winkler": 0.7526460942158616,
+          "token_jaro_winkler": 0.9335737179487179,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.785018117068814,
@@ -774,7 +991,21 @@
           "C": 0.8331683643926018,
           "JW": 0.834245893479343,
           "ME": 0.8978174603174603
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8331683643926018,
+          "jaro_winkler": 0.834245893479343,
+          "token_jaro_winkler": 0.8978174603174603,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.7526706450576226,
@@ -822,7 +1053,19 @@
           "C": 0.6376969502001086,
           "JW": 0.6444444444444444,
           "ME": 0.6460600907029478
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.125,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.6376969502001086,
+          "jaro_winkler": 0.6444444444444444,
+          "token_jaro_winkler": 0.6460600907029478,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
       },
       "sql": {
         "score": 0.6408804412227017,
@@ -870,7 +1113,21 @@
           "C": 0.5876724570010404,
           "JW": 0.49054834054834057,
           "ME": 0.40499999999999997
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.5876724570010404,
+          "jaro_winkler": 0.49054834054834057,
+          "token_jaro_winkler": 0.40499999999999997,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.42315810988063796,
@@ -920,7 +1177,21 @@
           "C": 0.5876724570010404,
           "JW": 0.49054834054834057,
           "ME": 0.40499999999999997
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.5876724570010404,
+          "jaro_winkler": 0.49054834054834057,
+          "token_jaro_winkler": 0.40499999999999997,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.42315810988063796,
@@ -970,7 +1241,21 @@
           "C": 0.8267610808852992,
           "JW": 0.834245893479343,
           "ME": 0.8978174603174603
-        }
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8267610808852992,
+          "jaro_winkler": 0.834245893479343,
+          "token_jaro_winkler": 0.8978174603174603,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
       },
       "sql": {
         "score": 0.7488262789879357,

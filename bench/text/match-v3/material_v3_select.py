@@ -30,6 +30,19 @@ def select(indices,plans):
  if not len(eligible):raise ValueError('no candidate preserves every labelled strict zero')
  best=max(eligible,key=lambda i:(means[:,i].min(),means[:,i].mean(),-i))
  return int(best),means.tolist(),eligible.tolist(),np.array(vals).tolist()
+def outer_diagnostics(plan, fold, selected):
+ test=subset(np.arange(len(rows)),plan,fold,True)
+ cross=np.array([i for i in test if rows[i]['cohort'] not in ['EN','DE']],dtype=int)
+ cross_result=dict(rows=len(cross),positive=int(labels[cross].sum()),auc=None,
+                   mean_score=float(pred[cross,selected].mean()) if len(cross) else None)
+ if len(cross) and 0<labels[cross].sum()<len(cross):cross_result['auc']=float(auc(cross)[selected])
+ slices={}
+ for name in sorted(strict_names):
+  ix=[i for i in test if rows[i]['difficulty']==name]
+  slices[name]=dict(rows=len(ix),nonzero=int(np.count_nonzero(pred[ix,selected])),
+                    zero_rate=float(np.mean(pred[ix,selected]==0)) if ix else None)
+ return dict(cross_language_test=cross_result,strict_slice_test=slices)
+
 report=dict(protocol_commit='7dbb28a',candidates=CANDIDATES,outer=[],status='RUNNING')
 all_ix=np.array([i for i,r in enumerate(rows) if r['cohort'] in ['EN','DE']])
 try:
@@ -37,7 +50,7 @@ try:
   train=subset(all_ix,out['plan'],out['fold'],False);test=subset(all_ix,out['plan'],out['fold'],True)
   plans=[out['inner'][i]['plan'] for i in range(0,15,3)]
   idx,means,eligible,fold_values=select(train,plans)
-  report['outer'].append(dict(repeat=out['repeat'],fold=out['fold'],selected=idx,inner_means=means,inner_fold_values=fold_values,eligible=eligible,auc=metrics(test)[:,idx].tolist(),strict_nonzero=int(np.count_nonzero(pred[test[strict[test]],idx]))))
+  report['outer'].append(dict(repeat=out['repeat'],fold=out['fold'],selected=idx,inner_means=means,inner_fold_values=fold_values,eligible=eligible,auc=metrics(test)[:,idx].tolist(),strict_nonzero=int(np.count_nonzero(pred[test[strict[test]],idx])),**outer_diagnostics(out['plan'],out['fold'],idx)))
  endpoints=[rows[i] for i in all_ix]+[dict(rows[i],cluster=rows[i]['right_cluster']) for i in all_ix]
  final_plans=folds(endpoints,seed=16214)
  idx,means,eligible,fold_values=select(all_ix,final_plans)
@@ -54,7 +67,7 @@ try:
   mean=float(v.mean());margin=float(2.776445*v.std(ddof=1)/np.sqrt(5))
   report['nested'][lang]=dict(mean=mean,lower=mean-margin,upper=min(1.,mean+margin),repeats=v.tolist())
  cross=np.array([i for i,r in enumerate(rows) if r['cohort'] not in ['EN','DE']],dtype=int)
- report['cross_language_report_only']=dict(rows=len(cross),positive=int(labels[cross].sum()),auc=None,reason='Only positive cross-language pairs; AUC undefined',mean_score=float(pred[cross,idx].mean()))
+ report['cross_language_report_only']=dict(scope='Descriptive full-pool statistic, not outer-test performance',rows=len(cross),positive=int(labels[cross].sum()),auc=None,reason='Only positive cross-language pairs; AUC undefined',mean_score=float(pred[cross,idx].mean()))
  report['strict_slices']={name:dict(rows=int(sum(r['difficulty']==name for r in rows)),nonzero=int(np.count_nonzero(pred[[i for i,r in enumerate(rows) if r['difficulty']==name],idx]))) for name in sorted(strict_names)}
  report['status']='PASS'
 except ValueError as e:report['status']='FAIL';report['reason']=str(e)

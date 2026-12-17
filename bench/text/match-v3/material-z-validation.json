@@ -1,0 +1,156 @@
+{
+  "phase": "Z",
+  "complete": true,
+  "selected_rule_changed": false,
+  "folds_regenerated": false,
+  "selection_rerun": false,
+  "hosts": {
+    "2.0.1": {
+      "tests": {
+        "full": "102 skipped tests, 38516 assertions in 498 test cases",
+        "models": "2 skipped tests, 490 assertions in 31 test cases"
+      },
+      "material_parity": {
+        "v3": {
+          "pairs": 4608,
+          "max_delta": 2.772409357643113e-07,
+          "above_1e_3": 0,
+          "max_component_delta": 4.6206822623684474e-07,
+          "component_mismatches": 0,
+          "evidence_mismatches": 0,
+          "status_mismatches": 0
+        },
+        "spent6": {
+          "pairs": 2120,
+          "max_delta": 2.183108744890916e-07,
+          "above_1e_3": 0,
+          "max_component_delta": 3.6385145740780445e-07,
+          "component_mismatches": 0,
+          "evidence_mismatches": 0,
+          "status_mismatches": 0
+        },
+        "spent7": {
+          "pairs": 2434,
+          "max_delta": 2.2143203337599004e-07,
+          "above_1e_3": 0,
+          "max_component_delta": 3.69053389182028e-07,
+          "component_mismatches": 0,
+          "evidence_mismatches": 0,
+          "status_mismatches": 0
+        }
+      },
+      "unchanged": {
+        "address": {
+          "pairs": 3200,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        },
+        "company_name": {
+          "pairs": 2895,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        },
+        "person_name": {
+          "pairs": 3200,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        }
+      },
+      "binary_sha256": "8eb8303db4c1d9bc0834f2e9d7ec6ef854d5aa9c61d52c2c65ebb5d174fb7067"
+    },
+    "1.5.6": {
+      "tests": {
+        "full": "112 skipped tests, 34421 assertions in 458 test cases",
+        "models": "2 skipped tests, 490 assertions in 31 test cases"
+      },
+      "material_parity": {
+        "v3": {
+          "pairs": 4608,
+          "max_delta": 2.772409358753336e-07,
+          "above_1e_3": 0,
+          "max_component_delta": 4.6206822623684474e-07,
+          "component_mismatches": 0,
+          "evidence_mismatches": 0,
+          "status_mismatches": 0
+        },
+        "spent6": {
+          "pairs": 2120,
+          "max_delta": 2.183108744890916e-07,
+          "above_1e_3": 0,
+          "max_component_delta": 3.6385145740780445e-07,
+          "component_mismatches": 0,
+          "evidence_mismatches": 0,
+          "status_mismatches": 0
+        },
+        "spent7": {
+          "pairs": 2434,
+          "max_delta": 2.2143203359803465e-07,
+          "above_1e_3": 0,
+          "max_component_delta": 3.69053389182028e-07,
+          "component_mismatches": 0,
+          "evidence_mismatches": 0,
+          "status_mismatches": 0
+        }
+      },
+      "unchanged": {
+        "address": {
+          "pairs": 3200,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        },
+        "company_name": {
+          "pairs": 2895,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        },
+        "person_name": {
+          "pairs": 3200,
+          "exact_changes": 0,
+          "above_1e_6": 0,
+          "max_delta": 0.0
+        }
+      },
+      "binary_sha256": "0ade0e1e4bb2a7749e0d31d78d2cc3017f787ebe289b7f25dc4605eb70f41b8c"
+    }
+  },
+  "full_v15_environment": "HOME=/tmp/anofox-z-test-home-v15 (isolated test home; model suites use installed model home)",
+  "model_free_fixture": {
+    "inputs": 32,
+    "checks": 64,
+    "baseline_failures": 14,
+    "green": true,
+    "registered_in_unittest": true
+  },
+  "additional_red": "\u00d825 mm numeric_jaccard SQL assertion failed before aligning the legacy mm Unicode boundary; 48 spent7 diagnostic component mismatches exposed by the expanded oracle.",
+  "strict_seal_measurement": {
+    "v3": {
+      "strict_seal_rows": 384,
+      "spelled_out_rows": 0,
+      "veto_evidence_changes_if_aliases_used": 0
+    },
+    "spent6": {
+      "strict_seal_rows": 240,
+      "spelled_out_rows": 0,
+      "veto_evidence_changes_if_aliases_used": 0
+    },
+    "spent7": {
+      "strict_seal_rows": 240,
+      "spelled_out_rows": 0,
+      "veto_evidence_changes_if_aliases_used": 0
+    }
+  },
+  "resource_sha256": "fcf3cec70cf61e4144933a2e84b827472c10485e7199bd7184b6cc8d5ce33de9",
+  "docs": "353 PASS, 0 FAIL, 0 STALE",
+  "plugin": "7 skills, 0 problems",
+  "numeric_reference_provenance": {
+    "source": "anofox-tabular-text-spike/spike/text/round4/r4b/numeric.py",
+    "sha256": "f1c0d874b33963aaa0e267b77ac1b63c1435b7a20b07866103e2a3bf8d7712bd",
+    "scope": "unchanged copy for independent diagnostic component parity"
+  },
+  "seal_policy": "Spelled-out seal names remain outside the strict veto; spelled-out-vs-abbreviation negatives are report-only, excluded from the heldout8 strict-zero slice."
+}

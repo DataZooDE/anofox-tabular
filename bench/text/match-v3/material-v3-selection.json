@@ -5103,7 +5103,60 @@
         0.9955471832119097,
         0.9963053464959437
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 80,
+        "positive": 80,
+        "auc": null,
+        "mean_score": 0.9295548224875649
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 80,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 178,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 196,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 120,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 0,
@@ -9437,7 +9490,60 @@
         0.9878285543608124,
         0.9907097408882471
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 43,
+        "positive": 43,
+        "auc": null,
+        "mean_score": 0.942714617582596
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 74,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 188,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 0,
@@ -13771,7 +13877,60 @@
         0.9971013548723293,
         0.9972803223028419
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 69,
+        "positive": 69,
+        "auc": null,
+        "mean_score": 0.9168084170714376
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 230,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 206,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 264,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 1,
@@ -18105,7 +18264,60 @@
         0.993932404628671,
         0.9950108670340759
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 85,
+        "positive": 85,
+        "auc": null,
+        "mean_score": 0.9514277068171342
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 84,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 224,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 384,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 126,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 1,
@@ -22439,7 +22651,60 @@
         0.9922630693715031,
         0.9935965269298602
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 80,
+        "positive": 80,
+        "auc": null,
+        "mean_score": 0.9065582179333228
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 228,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 76,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 120,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 1,
@@ -26773,7 +27038,60 @@
         0.9951027077497666,
         0.9956168831168831
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 27,
+        "positive": 27,
+        "auc": null,
+        "mean_score": 0.9172178747727323
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 180,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 180,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 72,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 84,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 138,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 180,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 180,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 180,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 2,
@@ -31107,7 +31425,60 @@
         0.9911451938964839,
         0.9936669340408465
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 81,
+        "positive": 81,
+        "auc": null,
+        "mean_score": 0.9578776802077297
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 158,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 122,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 188,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 126,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 2,
@@ -35441,7 +35812,60 @@
         0.9949209914673904,
         0.9951516249301876
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 57,
+        "positive": 57,
+        "auc": null,
+        "mean_score": 0.9011295875648405
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 80,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 178,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 196,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 120,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 2,
@@ -39775,7 +40199,60 @@
         0.9960153125314507,
         0.995953032375741
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 54,
+        "positive": 54,
+        "auc": null,
+        "mean_score": 0.9112669730548888
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 146,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 84,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 138,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 170,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 3,
@@ -44109,7 +44586,60 @@
         0.9964607028217499,
         0.996544664251161
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 0,
+        "positive": 0,
+        "auc": null,
+        "mean_score": null
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 190,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 190,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 190,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 190,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 190,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 3,
@@ -48443,7 +48973,60 @@
         0.995352684256251,
         0.9961478206430084
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 80,
+        "positive": 80,
+        "auc": null,
+        "mean_score": 0.9295548224875649
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 150,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 150,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 80,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 178,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 196,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 120,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 150,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 150,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 150,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 3,
@@ -52777,7 +53360,60 @@
         0.9834922749364605,
         0.9830814936799003
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 112,
+        "positive": 112,
+        "auc": null,
+        "mean_score": 0.9151474047676859
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 304,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 206,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 188,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 264,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 140,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 4,
@@ -57111,7 +57747,60 @@
         0.9948385041018846,
         0.9952825956937799
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 79,
+        "positive": 79,
+        "auc": null,
+        "mean_score": 0.8810267772636532
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 154,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 178,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 196,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 120,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 4,
@@ -61445,7 +62134,60 @@
         0.9979665087049266,
         0.9980600403632695
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 69,
+        "positive": 69,
+        "auc": null,
+        "mean_score": 0.9168084170714376
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 230,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 206,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 264,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     },
     {
       "repeat": 4,
@@ -65779,7 +66521,60 @@
         0.9868787586889173,
         0.9900265599483158
       ],
-      "strict_nonzero": 0
+      "strict_nonzero": 0,
+      "cross_language_test": {
+        "rows": 44,
+        "positive": 44,
+        "auc": null,
+        "mean_score": 0.9999999761642772
+      },
+      "strict_slice_test": {
+        "DN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "PN": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_grade": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_pressure": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "different_rubber": {
+          "rows": 188,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "different_size": {
+          "rows": 0,
+          "zero_rate": null,
+          "nonzero": 0
+        },
+        "elastomer": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "grade": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        },
+        "size": {
+          "rows": 160,
+          "zero_rate": 1.0,
+          "nonzero": 0
+        }
+      }
     }
   ],
   "status": "PASS",
@@ -80436,7 +81231,8 @@
     "positive": 192,
     "auc": null,
     "reason": "Only positive cross-language pairs; AUC undefined",
-    "mean_score": 0.9279213288176354
+    "mean_score": 0.9279213288176354,
+    "scope": "Descriptive full-pool statistic; not outer-test performance"
   },
   "strict_slices": {
     "DN": {
