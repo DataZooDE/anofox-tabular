@@ -410,7 +410,7 @@ status and evidence before using a score. Auto detection accepts a single valid
 email on each side as email; conflicting structured evidence is ambiguous.
 
 Fuzzy formulas use clipped cosine C, host Jaro–Winkler J and symmetric token
-Monge–Elkan M: person .70C+.30M, company .50C+.10J+.40M, material
+Monge–Elkan M: person .70C+.30M, company .15C+.80 core-M+.05 legal-Jaccard minus the distinctive-token penalty, material
 .60C+.10J+.30M, address/free text C. Components retain raw cosine.
 Material number conflicts and parsed address conflicts veto matches. Address
 comparison abstains when postal parsing assets are unavailable; it does not
@@ -521,3 +521,10 @@ conflicts require corroborating street, house number and postcode; bare units
 and labelled apartment/floor forms are supported. Record eligibility requires
 at least two usable ordinary fields; invalid-column counts remain reported.
 These rule changes do not change scoring weights or approve new benchmark floors.
+
+Company components additionally expose `core_monge_elkan`, `legal_jaccard`,
+`initialism`, `unmatched_distinctive` and `distinctive_penalty`. Legal forms are
+position-independent and excluded from core ME. Missing forms use legal Jaccard
+.5; differing stated forms emit `legal_conflict` without a veto. Exact initialisms
+set core ME to one and suppress the unmatched penalty. Each non-generic core
+token with best opposite-core JW below .90 incurs .10, capped at .60.

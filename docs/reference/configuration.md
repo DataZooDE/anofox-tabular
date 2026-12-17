@@ -442,3 +442,10 @@ conflicts require corroborating street, house number and postcode; bare units
 and labelled apartment/floor forms are supported. Record eligibility requires
 at least two usable ordinary fields; invalid-column counts remain reported.
 These rule changes do not change scoring weights or approve new benchmark floors.
+
+Company matching separates position-independent legal forms from core-name
+Monge–Elkan. It uses .15 cosine + .80 core ME + .05 legal Jaccard, minus .10
+per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
+receive core ME 1 without a token penalty. Legal conflicts are evidence, not
+vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
+unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.

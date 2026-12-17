@@ -80,3 +80,64 @@ Freeze the implementation, rule/resource hashes, approved eligibility specificat
   EN .781 with 10 positives). Owner decision: the company rule goes in for `company_name`, and the
   GLEIF alias cohort becomes report-only in heldout7, like renames and no-link aliases. Vendor names
   overall, EN and DE stay gated at AUC ≥ .95.
+
+## Phase W selected company rule (validated)
+
+Full-development inner selection used the unchanged phase V objective, 5×3
+cluster folds with seed 16214, the .05 weight grid and penalties [.1,.2,.3,.4].
+The selected score is clip(.15 cosine + .80 core_monge_elkan + .05 legal_jaccard
+− distinctive_penalty, 0, 1). Penalty is .10 per unmatched distinctive token,
+capped at .60; a token is unmatched when its best opposite-core JW is below .90.
+Frozen generic words and legal forms do not incur that penalty.
+Legal forms are extracted position-independently using the frozen resource.
+Jaccard is .5 if either form set is missing. A legal_conflict is evidence only.
+Core ME excludes legal forms; an exact initialism match sets the core component
+to one and removes the unmatched-token penalty. Granite remains a component.
+
+The full-data selection statistics are training statistics, not new performance.
+Reported performance remains the phase V nested estimate:
+
+| Population | Nested AUC | Lower split |
+|---|---:|---:|
+| company_all | 0.910134 | 0.896080 |
+| company_EN | 0.781029 | 0.687477 |
+| vendor_all | 0.979255 | 0.978113 |
+| vendor_EN | 0.993395 | 0.992274 |
+| vendor_DE | 0.975928 | 0.974257 |
+
+| Heldout7 cohort | Gate |
+|---|---|
+| Vendors overall, EN, DE | AUC ≥ .95 |
+| GLEIF aliases, including renames and no-link aliases | Report-only (owner approved) |
+| Name-only same-name/different-person | Report-only (owner approved) |
+| Other person, address, material, customer-record cohorts | Existing AUC ≥ .95 floors retained |
+| Strict attribute, availability, KIND and edge contracts | Existing requirements retained |
+
+Phase W validation is complete. V3 scalar parity covers 8,840 pairs (max |Δ|
+3.55e-7) plus 423 supplementary vendor pairs (7.34e-8). Spent6 covers all 6,760
+scalar pairs (3.75e-7). No pair exceeds .001. The new company rule changes
+1,032 v3 company scores and 416 supplementary vendor scores; spent6 changes
+640 company and 771 vendor scores. Person, address and material reference
+scores are unchanged from phase U.
+
+Customer-record parity covers 1,600 pairs per population, each with and without
+company fields. Company fields change 215 v3 and 233 spent6 record scores;
+without-company reference scores are unchanged. Maximum SQL/reference error is
+2.87e-7. The record check uses explicit kinds and the customer country context
+for phones, as in the original HF reference; it does not claim header-less parity.
+See `bench/text/match-v3/dev-parity.{json,md}`, `spent6-parity.{json,md}` and
+`company-w-records-parity.{json,md}` for the complete results.
+
+Both Ninja release builds and full suites pass: DuckDB 2.0.1 has 38,515 assertions
+in 497 cases (94 gated skips); 1.5.6 has 34,420 assertions in 457 cases (104 skips).
+The model-enabled text_match suite passes 418 assertions in 27 cases on each
+line, with the postal gate checked separately (6 assertions per line).
+Documentation checks pass 353 snippets with zero failures/stale entries;
+plugin checks pass all seven skills. V3 throughput is 39.889 pairs/s during
+concurrent validation; this is not a controlled comparison with the historical
+9.35 pairs/s baseline.
+
+All 26 resource fingerprints are frozen in `frozen-resources.json`, aggregate
+SHA-256 `4846768aa48e1bbfeeecf543d5edc57cd35ab6046aab523b8a805277bebc2666`.
+The implementation and parameters are ready for owner review before the blind
+heldout7 lane; no blind heldout7 data were read.
