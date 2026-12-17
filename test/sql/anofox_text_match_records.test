@@ -37,7 +37,7 @@ UPDATE native_pairs SET dt_text='invalid'
 query T
 SELECT record_status FROM text_match_records('native_pairs','id',['qty','dt'],['qty_text','dt_text'])
 ----
-invalid
+insufficient
 
 statement error
 SELECT * FROM text_match_records('native_pairs','id',['qty','dt'],['qty_text','dt_text'],sample_size := 19)
@@ -71,7 +71,7 @@ UPDATE money_pairs SET m={'amount':NULL::DECIMAL(18,3),'currency':'EUR'}
 query T
 SELECT record_status FROM text_match_records('money_pairs','id',['m','n'],['mt','nt'])
 ----
-invalid
+insufficient
 
 statement ok
 INSERT INTO native_pairs SELECT * FROM native_pairs
@@ -101,7 +101,7 @@ UPDATE inferred_pairs SET b='invalid@' WHERE id=24
 query T
 SELECT record_status FROM text_match_records('inferred_pairs','id',['a','code'],['b','other']) WHERE record_pair_id=24
 ----
-invalid
+insufficient
 
 statement ok
 CREATE TABLE mixed_sample AS SELECT * FROM (VALUES (1,'a@example.com','a@example.com','01','01'),(2,'2024-01-01','2024-01-01','02','02')) t(id,a,b,c,d)

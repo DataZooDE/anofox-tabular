@@ -1,0 +1,33 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+query I
+SELECT count(*) FROM (VALUES ('2','1'),('Flat 2','Apt. 1'),('Unit 2','Whg. 1'),('App. 2','App. 1'),('OG 2','EG 1')) p(a,b)
+WHERE list_contains((text_match_score('Victoria Street 136, '||a||', SW1A 1AA, London, GB','Victoria Street 136, '||b||', SW1A 1AA, London, GB',kind := 'address')).evidence,'address_conflict:unit')
+----
+5
+
+query I
+SELECT list_contains((text_match_score('Victoria Street 136, Flat 2, SW1A 1AA, London, GB','Other Street 136, Flat 1, SW1A 1AA, London, GB',kind := 'address')).evidence,'address_conflict:unit')
+----
+0
+
+query I
+SELECT list_contains((text_match_score('136 Victoria St., Flat 2, SW1A 1AA, London, GB','Victoria Street 136, Flat 1, SW1A 1AA, London, GB',kind := 'address')).evidence,'address_conflict:unit')
+----
+1
+
+query I
+SELECT list_contains((text_match_score('Hauptstrasse 12, 2. OG, 10115, Berlin, DE','Hauptstrasse 12, EG, 10115, Berlin, DE',kind := 'address')).evidence,'address_conflict:unit')
+----
+1
+
+# A five-digit German postcode is not a bare unit number.
+query I
+SELECT list_contains((text_match_score('Hauptstrasse 12, 10115, Berlin, DE','Hauptstrasse 12, Whg. 2, 10115, Berlin, DE',kind := 'address')).evidence,'address_conflict:unit')
+----
+0

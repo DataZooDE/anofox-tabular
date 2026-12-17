@@ -15,7 +15,7 @@ SELECT record_pair_id,record_status
 FROM text_match_records('sample_repro','id',['__input_status','c'],['b','d'])
 ----
 1	ok
-2	too_long
+2	insufficient
 3	ok
 
 query TT

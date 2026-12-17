@@ -24,4 +24,4 @@ CREATE TABLE review_vat AS SELECT 1 id,'DE123456789' a,'DE123456789' b,'x' c,'x'
 query TI
 SELECT record_status,record_invalid_columns FROM text_match_records('review_vat','id',['a','c'],['b','d'], kinds := MAP {'a':'vat','c':'identifier'})
 ----
-invalid	1
+insufficient	1

@@ -22,7 +22,7 @@ SELECT record_pair_id,record_status,record_too_long_columns
 FROM text_match_records('review_limits','id',['a','c'],['b','d'],
  kinds := MAP {'a':'identifier','c':'identifier'})
 ----
-1	too_long	1
+1	insufficient	1
 2	ok	0
 
 query ITI rowsort
@@ -30,7 +30,7 @@ SELECT record_pair_id,record_status,record_too_long_columns
 FROM text_match_records('review_limits','id',['a','c'],['b','d'],
  kinds := MAP {'c':'identifier'})
 ----
-1	too_long	1
+1	insufficient	1
 2	ok	0
 
 query I
