@@ -1,0 +1,44 @@
+[
+  {
+    "source_commit": "0ee60b302595f985b01d1e605eb65301ec325e97",
+    "source_path": "test/data/text/match_dev_v3/exclusions.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_exclusions.csv",
+    "sha256": "c04de65df2393329c9ece9c6a678353da8b6b7d71df1984ce85d7cae842cb9b1"
+  },
+  {
+    "source_commit": "0ee60b302595f985b01d1e605eb65301ec325e97",
+    "source_path": "test/data/text/match_dev_v3/seeds.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_seeds.csv",
+    "sha256": "01e25ae23e4fa4d82543fc6a36c84b1454940e865f9de885009f30be3c254a55"
+  },
+  {
+    "source_commit": "0ee60b302595f985b01d1e605eb65301ec325e97",
+    "source_path": "test/data/text/match_dev_v3/material_text_families.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_material_text_families.csv",
+    "sha256": "c3d8983604883bd2f8bbd7b2ad39e28e35c5b552241440026419b2e8420aa509"
+  },
+  {
+    "source_commit": "0ee60b302595f985b01d1e605eb65301ec325e97",
+    "source_path": "test/data/text/match_dev_v3/product_kind_families.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_product_kind_families.csv",
+    "sha256": "0920c758aa3efa1d171c0e5c6031c2c24b15f29e0199fc5112d3fe28d8910895"
+  },
+  {
+    "source_commit": "0ee60b302595f985b01d1e605eb65301ec325e97",
+    "source_path": "test/data/text/match_dev_v3/product_kind_cases.csv",
+    "local_path": "tools/text_fixtures/sources/match_heldout6/excluded_dev3_product_kind_cases.csv",
+    "sha256": "a4c0836db8abb96b9fbf9f73f57a6823a85dde3e4bdbe0d7ff82f1dfc82ecbfe"
+  },
+  {
+    "source_commit": "0ee60b302595f985b01d1e605eb65301ec325e97",
+    "source_path": "tools/text_fixtures/frozen_alias_rule.py",
+    "local_path": "tools/text_fixtures/sources/match_heldout6/frozen_alias_rule.py",
+    "sha256": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511"
+  },
+  {
+    "source_commit": "0ee60b302595f985b01d1e605eb65301ec325e97",
+    "source_path": "tools/text_fixtures/sources/match_dev_v3/alias_rule_provenance.json",
+    "local_path": "tools/text_fixtures/sources/match_heldout6/alias_rule_provenance.json",
+    "sha256": "60a9084470e200b0345d6fe67cb7540a95c3244dc8f870b8c35e81d7756bfefb"
+  }
+]

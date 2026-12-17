@@ -1,0 +1,241 @@
+pair_id,language,family_id,left_name,right_name,left_email,right_email,left_kind,right_kind,cohort,expected_status,expected_score
+H6KDE000,DE,h6_equipment_0,Plattenwärmetauscher,Plattenwärmetauscher,orders0@exam.example,orders0@exam.example,Plattenwärmetauscher,Rohrbündelwärmetauscher,different_kind,ok,0
+H6KDE001,DE,h6_equipment_1,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,orders1@exam.example,orders1@exam.example,Rohrbündelwärmetauscher,Zyklonabscheider,different_kind,ok,0
+H6KDE002,DE,h6_equipment_2,Zyklonabscheider,Zyklonabscheider,orders2@exam.example,orders2@exam.example,Zyklonabscheider,Filterpresse,different_kind,ok,0
+H6KDE003,DE,h6_equipment_3,Filterpresse,Filterpresse,orders3@exam.example,orders3@exam.example,Filterpresse,Bandfilter,different_kind,ok,0
+H6KDE004,DE,h6_equipment_4,Bandfilter,Bandfilter,orders4@exam.example,orders4@exam.example,Bandfilter,Dekanterzentrifuge,different_kind,ok,0
+H6KDE005,DE,h6_equipment_5,Dekanterzentrifuge,Dekanterzentrifuge,orders5@exam.example,orders5@exam.example,Dekanterzentrifuge,Dünnschichtverdampfer,different_kind,ok,0
+H6KDE006,DE,h6_equipment_6,Dünnschichtverdampfer,Dünnschichtverdampfer,orders6@exam.example,orders6@exam.example,Dünnschichtverdampfer,Sprühtrockner,different_kind,ok,0
+H6KDE007,DE,h6_equipment_7,Sprühtrockner,Sprühtrockner,orders7@exam.example,orders7@exam.example,Sprühtrockner,Vakuumtrockner,different_kind,ok,0
+H6KDE008,DE,h6_equipment_8,Vakuumtrockner,Vakuumtrockner,orders8@exam.example,orders8@exam.example,Vakuumtrockner,Dampfstrahlverdichter,different_kind,ok,0
+H6KDE009,DE,h6_equipment_9,Dampfstrahlverdichter,Dampfstrahlverdichter,orders9@exam.example,orders9@exam.example,Dampfstrahlverdichter,Flüssigkeitsmischer,different_kind,ok,0
+H6KDE010,DE,h6_equipment_10,Flüssigkeitsmischer,Flüssigkeitsmischer,orders10@exam.example,orders10@exam.example,Flüssigkeitsmischer,Homogenisator,different_kind,ok,0
+H6KDE011,DE,h6_equipment_11,Homogenisator,Homogenisator,orders11@exam.example,orders11@exam.example,Homogenisator,Membrankontaktor,different_kind,ok,0
+H6KDE012,DE,h6_equipment_12,Membrankontaktor,Membrankontaktor,orders12@exam.example,orders12@exam.example,Membrankontaktor,Adsorptionstrockner,different_kind,ok,0
+H6KDE013,DE,h6_equipment_13,Adsorptionstrockner,Adsorptionstrockner,orders13@exam.example,orders13@exam.example,Adsorptionstrockner,Druckwechseladsorber,different_kind,ok,0
+H6KDE014,DE,h6_equipment_14,Druckwechseladsorber,Druckwechseladsorber,orders14@exam.example,orders14@exam.example,Druckwechseladsorber,Elektroabscheider,different_kind,ok,0
+H6KDE015,DE,h6_equipment_15,Elektroabscheider,Elektroabscheider,orders15@exam.example,orders15@exam.example,Elektroabscheider,Venturiwäscher,different_kind,ok,0
+H6KDE016,DE,h6_equipment_16,Venturiwäscher,Venturiwäscher,orders16@exam.example,orders16@exam.example,Venturiwäscher,Füllkörperkolonne,different_kind,ok,0
+H6KDE017,DE,h6_equipment_17,Füllkörperkolonne,Füllkörperkolonne,orders17@exam.example,orders17@exam.example,Füllkörperkolonne,Destillationskolonne,different_kind,ok,0
+H6KDE018,DE,h6_equipment_18,Destillationskolonne,Destillationskolonne,orders18@exam.example,orders18@exam.example,Destillationskolonne,Rektifikator,different_kind,ok,0
+H6KDE019,DE,h6_equipment_19,Rektifikator,Rektifikator,orders19@exam.example,orders19@exam.example,Rektifikator,Kristallisator,different_kind,ok,0
+H6KDE020,DE,h6_equipment_20,Kristallisator,Kristallisator,orders20@exam.example,orders20@exam.example,Kristallisator,Fermenter,different_kind,ok,0
+H6KDE021,DE,h6_equipment_21,Fermenter,Fermenter,orders21@exam.example,orders21@exam.example,Fermenter,Sterilisator,different_kind,ok,0
+H6KDE022,DE,h6_equipment_22,Sterilisator,Sterilisator,orders22@exam.example,orders22@exam.example,Sterilisator,Ozonreaktor,different_kind,ok,0
+H6KDE023,DE,h6_equipment_23,Ozonreaktor,Ozonreaktor,orders23@exam.example,orders23@exam.example,Ozonreaktor,Plattenwärmetauscher,different_kind,ok,0
+H6KDE024,DE,h6_equipment_0,Plattenwärmetauscher,Plattenwärmetauscher,orders24@exam.example,orders24@exam.example,Plattenwärmetauscher,Rohrbündelwärmetauscher,different_kind,ok,0
+H6KDE025,DE,h6_equipment_1,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,orders25@exam.example,orders25@exam.example,Rohrbündelwärmetauscher,Zyklonabscheider,different_kind,ok,0
+H6KDE026,DE,h6_equipment_2,Zyklonabscheider,Zyklonabscheider,orders26@exam.example,orders26@exam.example,Zyklonabscheider,Filterpresse,different_kind,ok,0
+H6KDE027,DE,h6_equipment_3,Filterpresse,Filterpresse,orders27@exam.example,orders27@exam.example,Filterpresse,Bandfilter,different_kind,ok,0
+H6KDE028,DE,h6_equipment_4,Bandfilter,Bandfilter,orders28@exam.example,orders28@exam.example,Bandfilter,Dekanterzentrifuge,different_kind,ok,0
+H6KDE029,DE,h6_equipment_5,Dekanterzentrifuge,Dekanterzentrifuge,orders29@exam.example,orders29@exam.example,Dekanterzentrifuge,Dünnschichtverdampfer,different_kind,ok,0
+H6KDE030,DE,h6_equipment_6,Dünnschichtverdampfer,Dünnschichtverdampfer,orders30@exam.example,orders30@exam.example,Dünnschichtverdampfer,Sprühtrockner,different_kind,ok,0
+H6KDE031,DE,h6_equipment_7,Sprühtrockner,Sprühtrockner,orders31@exam.example,orders31@exam.example,Sprühtrockner,Vakuumtrockner,different_kind,ok,0
+H6KDE032,DE,h6_equipment_8,Vakuumtrockner,Vakuumtrockner,orders32@exam.example,orders32@exam.example,Vakuumtrockner,Dampfstrahlverdichter,different_kind,ok,0
+H6KDE033,DE,h6_equipment_9,Dampfstrahlverdichter,Dampfstrahlverdichter,orders33@exam.example,orders33@exam.example,Dampfstrahlverdichter,Flüssigkeitsmischer,different_kind,ok,0
+H6KDE034,DE,h6_equipment_10,Flüssigkeitsmischer,Flüssigkeitsmischer,orders34@exam.example,orders34@exam.example,Flüssigkeitsmischer,Homogenisator,different_kind,ok,0
+H6KDE035,DE,h6_equipment_11,Homogenisator,Homogenisator,orders35@exam.example,orders35@exam.example,Homogenisator,Membrankontaktor,different_kind,ok,0
+H6KDE036,DE,h6_equipment_12,Membrankontaktor,Membrankontaktor,orders36@exam.example,orders36@exam.example,Membrankontaktor,Adsorptionstrockner,different_kind,ok,0
+H6KDE037,DE,h6_equipment_13,Adsorptionstrockner,Adsorptionstrockner,orders37@exam.example,orders37@exam.example,Adsorptionstrockner,Druckwechseladsorber,different_kind,ok,0
+H6KDE038,DE,h6_equipment_14,Druckwechseladsorber,Druckwechseladsorber,orders38@exam.example,orders38@exam.example,Druckwechseladsorber,Elektroabscheider,different_kind,ok,0
+H6KDE039,DE,h6_equipment_15,Elektroabscheider,Elektroabscheider,orders39@exam.example,orders39@exam.example,Elektroabscheider,Venturiwäscher,different_kind,ok,0
+H6KDE040,DE,h6_equipment_16,Venturiwäscher,Venturiwäscher,orders40@exam.example,orders40@exam.example,Venturiwäscher,Venturiwäscher,equal_kind,ok,ordinary
+H6KDE041,DE,h6_equipment_17,Füllkörperkolonne,Füllkörperkolonne,orders41@exam.example,orders41@exam.example,Füllkörperkolonne,Füllkörperkolonne,equal_kind,ok,ordinary
+H6KDE042,DE,h6_equipment_18,Destillationskolonne,Destillationskolonne,orders42@exam.example,orders42@exam.example,Destillationskolonne,Destillationskolonne,equal_kind,ok,ordinary
+H6KDE043,DE,h6_equipment_19,Rektifikator,Rektifikator,orders43@exam.example,orders43@exam.example,Rektifikator,Rektifikator,equal_kind,ok,ordinary
+H6KDE044,DE,h6_equipment_20,Kristallisator,Kristallisator,orders44@exam.example,orders44@exam.example,Kristallisator,Kristallisator,equal_kind,ok,ordinary
+H6KDE045,DE,h6_equipment_21,Fermenter,Fermenter,orders45@exam.example,orders45@exam.example,Fermenter,Fermenter,equal_kind,ok,ordinary
+H6KDE046,DE,h6_equipment_22,Sterilisator,Sterilisator,orders46@exam.example,orders46@exam.example,Sterilisator,Sterilisator,equal_kind,ok,ordinary
+H6KDE047,DE,h6_equipment_23,Ozonreaktor,Ozonreaktor,orders47@exam.example,orders47@exam.example,Ozonreaktor,Ozonreaktor,equal_kind,ok,ordinary
+H6KDE048,DE,h6_equipment_0,Plattenwärmetauscher,Plattenwärmetauscher,orders48@exam.example,orders48@exam.example,Plattenwärmetauscher,Plattenwärmetauscher,equal_kind,ok,ordinary
+H6KDE049,DE,h6_equipment_1,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,orders49@exam.example,orders49@exam.example,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,equal_kind,ok,ordinary
+H6KDE050,DE,h6_equipment_2,Zyklonabscheider,Zyklonabscheider,orders50@exam.example,orders50@exam.example,Zyklonabscheider,Zyklonabscheider,equal_kind,ok,ordinary
+H6KDE051,DE,h6_equipment_3,Filterpresse,Filterpresse,orders51@exam.example,orders51@exam.example,Filterpresse,Filterpresse,equal_kind,ok,ordinary
+H6KDE052,DE,h6_equipment_4,Bandfilter,Bandfilter,orders52@exam.example,orders52@exam.example,Bandfilter,Bandfilter,equal_kind,ok,ordinary
+H6KDE053,DE,h6_equipment_5,Dekanterzentrifuge,Dekanterzentrifuge,orders53@exam.example,orders53@exam.example,Dekanterzentrifuge,Dekanterzentrifuge,equal_kind,ok,ordinary
+H6KDE054,DE,h6_equipment_6,Dünnschichtverdampfer,Dünnschichtverdampfer,orders54@exam.example,orders54@exam.example,Dünnschichtverdampfer,Dünnschichtverdampfer,equal_kind,ok,ordinary
+H6KDE055,DE,h6_equipment_7,Sprühtrockner,Sprühtrockner,orders55@exam.example,orders55@exam.example,Sprühtrockner,Sprühtrockner,equal_kind,ok,ordinary
+H6KDE056,DE,h6_equipment_8,Vakuumtrockner,Vakuumtrockner,orders56@exam.example,orders56@exam.example,Vakuumtrockner,Vakuumtrockner,equal_kind,ok,ordinary
+H6KDE057,DE,h6_equipment_9,Dampfstrahlverdichter,Dampfstrahlverdichter,orders57@exam.example,orders57@exam.example,Dampfstrahlverdichter,Dampfstrahlverdichter,equal_kind,ok,ordinary
+H6KDE058,DE,h6_equipment_10,Flüssigkeitsmischer,Flüssigkeitsmischer,orders58@exam.example,orders58@exam.example,Flüssigkeitsmischer,Flüssigkeitsmischer,equal_kind,ok,ordinary
+H6KDE059,DE,h6_equipment_11,Homogenisator,Homogenisator,orders59@exam.example,orders59@exam.example,Homogenisator,Homogenisator,equal_kind,ok,ordinary
+H6KDE060,DE,h6_equipment_12,Membrankontaktor,Membrankontaktor,orders60@exam.example,orders60@exam.example,Membrankontaktor,Membrankontaktor,equal_kind,ok,ordinary
+H6KDE061,DE,h6_equipment_13,Adsorptionstrockner,Adsorptionstrockner,orders61@exam.example,orders61@exam.example,Adsorptionstrockner,Adsorptionstrockner,equal_kind,ok,ordinary
+H6KDE062,DE,h6_equipment_14,Druckwechseladsorber,Druckwechseladsorber,orders62@exam.example,orders62@exam.example,Druckwechseladsorber,Druckwechseladsorber,equal_kind,ok,ordinary
+H6KDE063,DE,h6_equipment_15,Elektroabscheider,Elektroabscheider,orders63@exam.example,orders63@exam.example,Elektroabscheider,Elektroabscheider,equal_kind,ok,ordinary
+H6KDE064,DE,h6_equipment_16,Venturiwäscher,Venturiwäscher,orders64@exam.example,orders64@exam.example,Venturiwäscher,Venturiwäscher,equal_kind,ok,ordinary
+H6KDE065,DE,h6_equipment_17,Füllkörperkolonne,Füllkörperkolonne,orders65@exam.example,orders65@exam.example,Füllkörperkolonne,Füllkörperkolonne,equal_kind,ok,ordinary
+H6KDE066,DE,h6_equipment_18,Destillationskolonne,Destillationskolonne,orders66@exam.example,orders66@exam.example,Destillationskolonne,Destillationskolonne,equal_kind,ok,ordinary
+H6KDE067,DE,h6_equipment_19,Rektifikator,Rektifikator,orders67@exam.example,orders67@exam.example,Rektifikator,Rektifikator,equal_kind,ok,ordinary
+H6KDE068,DE,h6_equipment_20,Kristallisator,Kristallisator,orders68@exam.example,orders68@exam.example,Kristallisator,Kristallisator,equal_kind,ok,ordinary
+H6KDE069,DE,h6_equipment_21,Fermenter,Fermenter,orders69@exam.example,orders69@exam.example,Fermenter,Fermenter,equal_kind,ok,ordinary
+H6KDE070,DE,h6_equipment_22,Sterilisator,Sterilisator,orders70@exam.example,orders70@exam.example,Sterilisator,Sterilisator,equal_kind,ok,ordinary
+H6KDE071,DE,h6_equipment_23,Ozonreaktor,Ozonreaktor,orders71@exam.example,orders71@exam.example,Ozonreaktor,Ozonreaktor,equal_kind,ok,ordinary
+H6KDE072,DE,h6_equipment_0,Plattenwärmetauscher,Plattenwärmetauscher,orders72@exam.example,orders72@exam.example,Plattenwärmetauscher,Plattenwärmetauscher,equal_kind,ok,ordinary
+H6KDE073,DE,h6_equipment_1,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,orders73@exam.example,orders73@exam.example,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,equal_kind,ok,ordinary
+H6KDE074,DE,h6_equipment_2,Zyklonabscheider,Zyklonabscheider,orders74@exam.example,orders74@exam.example,Zyklonabscheider,Zyklonabscheider,equal_kind,ok,ordinary
+H6KDE075,DE,h6_equipment_3,Filterpresse,Filterpresse,orders75@exam.example,orders75@exam.example,Filterpresse,Filterpresse,equal_kind,ok,ordinary
+H6KDE076,DE,h6_equipment_4,Bandfilter,Bandfilter,orders76@exam.example,orders76@exam.example,Bandfilter,Bandfilter,equal_kind,ok,ordinary
+H6KDE077,DE,h6_equipment_5,Dekanterzentrifuge,Dekanterzentrifuge,orders77@exam.example,orders77@exam.example,Dekanterzentrifuge,Dekanterzentrifuge,equal_kind,ok,ordinary
+H6KDE078,DE,h6_equipment_6,Dünnschichtverdampfer,Dünnschichtverdampfer,orders78@exam.example,orders78@exam.example,Dünnschichtverdampfer,Dünnschichtverdampfer,equal_kind,ok,ordinary
+H6KDE079,DE,h6_equipment_7,Sprühtrockner,Sprühtrockner,orders79@exam.example,orders79@exam.example,Sprühtrockner,Sprühtrockner,equal_kind,ok,ordinary
+H6KDE080,DE,h6_equipment_8,Vakuumtrockner,Vakuumtrockner,orders80@exam.example,orders80@exam.example,Vakuumtrockner,,missing_kind,ok,ordinary
+H6KDE081,DE,h6_equipment_9,Dampfstrahlverdichter,Dampfstrahlverdichter,orders81@exam.example,orders81@exam.example,Dampfstrahlverdichter,,missing_kind,ok,ordinary
+H6KDE082,DE,h6_equipment_10,Flüssigkeitsmischer,Flüssigkeitsmischer,orders82@exam.example,orders82@exam.example,Flüssigkeitsmischer,,missing_kind,ok,ordinary
+H6KDE083,DE,h6_equipment_11,Homogenisator,Homogenisator,orders83@exam.example,orders83@exam.example,Homogenisator,,missing_kind,ok,ordinary
+H6KDE084,DE,h6_equipment_12,Membrankontaktor,Membrankontaktor,orders84@exam.example,orders84@exam.example,Membrankontaktor,,missing_kind,ok,ordinary
+H6KDE085,DE,h6_equipment_13,Adsorptionstrockner,Adsorptionstrockner,orders85@exam.example,orders85@exam.example,Adsorptionstrockner,,missing_kind,ok,ordinary
+H6KDE086,DE,h6_equipment_14,Druckwechseladsorber,Druckwechseladsorber,orders86@exam.example,orders86@exam.example,Druckwechseladsorber,,missing_kind,ok,ordinary
+H6KDE087,DE,h6_equipment_15,Elektroabscheider,Elektroabscheider,orders87@exam.example,orders87@exam.example,Elektroabscheider,,missing_kind,ok,ordinary
+H6KDE088,DE,h6_equipment_16,Venturiwäscher,Venturiwäscher,orders88@exam.example,orders88@exam.example,Venturiwäscher,,missing_kind,ok,ordinary
+H6KDE089,DE,h6_equipment_17,Füllkörperkolonne,Füllkörperkolonne,orders89@exam.example,orders89@exam.example,Füllkörperkolonne,,missing_kind,ok,ordinary
+H6KDE090,DE,h6_equipment_18,Destillationskolonne,Destillationskolonne,orders90@exam.example,orders90@exam.example,Destillationskolonne,,missing_kind,ok,ordinary
+H6KDE091,DE,h6_equipment_19,Rektifikator,Rektifikator,orders91@exam.example,orders91@exam.example,Rektifikator,,missing_kind,ok,ordinary
+H6KDE092,DE,h6_equipment_20,Kristallisator,Kristallisator,orders92@exam.example,orders92@exam.example,Kristallisator,,missing_kind,ok,ordinary
+H6KDE093,DE,h6_equipment_21,Fermenter,Fermenter,orders93@exam.example,orders93@exam.example,Fermenter,,missing_kind,ok,ordinary
+H6KDE094,DE,h6_equipment_22,Sterilisator,Sterilisator,orders94@exam.example,orders94@exam.example,Sterilisator,,missing_kind,ok,ordinary
+H6KDE095,DE,h6_equipment_23,Ozonreaktor,Ozonreaktor,orders95@exam.example,orders95@exam.example,Ozonreaktor,,missing_kind,ok,ordinary
+H6KDE096,DE,h6_equipment_0,Plattenwärmetauscher,Plattenwärmetauscher,orders96@exam.example,orders96@exam.example,Plattenwärmetauscher,,missing_kind,ok,ordinary
+H6KDE097,DE,h6_equipment_1,Rohrbündelwärmetauscher,Rohrbündelwärmetauscher,orders97@exam.example,orders97@exam.example,Rohrbündelwärmetauscher,,missing_kind,ok,ordinary
+H6KDE098,DE,h6_equipment_2,Zyklonabscheider,Zyklonabscheider,orders98@exam.example,orders98@exam.example,Zyklonabscheider,,missing_kind,ok,ordinary
+H6KDE099,DE,h6_equipment_3,Filterpresse,Filterpresse,orders99@exam.example,orders99@exam.example,Filterpresse,,missing_kind,ok,ordinary
+H6KDE100,DE,h6_equipment_4,Bandfilter,Bandfilter,orders100@exam.example,orders100@exam.example,Bandfilter,,missing_kind,ok,ordinary
+H6KDE101,DE,h6_equipment_5,Dekanterzentrifuge,Dekanterzentrifuge,orders101@exam.example,orders101@exam.example,Dekanterzentrifuge,,missing_kind,ok,ordinary
+H6KDE102,DE,h6_equipment_6,Dünnschichtverdampfer,Dünnschichtverdampfer,orders102@exam.example,orders102@exam.example,Dünnschichtverdampfer,,missing_kind,ok,ordinary
+H6KDE103,DE,h6_equipment_7,Sprühtrockner,Sprühtrockner,orders103@exam.example,orders103@exam.example,Sprühtrockner,,missing_kind,ok,ordinary
+H6KDE104,DE,h6_equipment_8,Vakuumtrockner,Vakuumtrockner,orders104@exam.example,orders104@exam.example,Vakuumtrockner,,missing_kind,ok,ordinary
+H6KDE105,DE,h6_equipment_9,Dampfstrahlverdichter,Dampfstrahlverdichter,orders105@exam.example,orders105@exam.example,Dampfstrahlverdichter,,missing_kind,ok,ordinary
+H6KDE106,DE,h6_equipment_10,Flüssigkeitsmischer,Flüssigkeitsmischer,orders106@exam.example,orders106@exam.example,Flüssigkeitsmischer,,missing_kind,ok,ordinary
+H6KDE107,DE,h6_equipment_11,Homogenisator,Homogenisator,orders107@exam.example,orders107@exam.example,Homogenisator,,missing_kind,ok,ordinary
+H6KDE108,DE,h6_equipment_12,Membrankontaktor,Membrankontaktor,orders108@exam.example,orders108@exam.example,Membrankontaktor,,missing_kind,ok,ordinary
+H6KDE109,DE,h6_equipment_13,Adsorptionstrockner,Adsorptionstrockner,orders109@exam.example,orders109@exam.example,Adsorptionstrockner,,missing_kind,ok,ordinary
+H6KDE110,DE,h6_equipment_14,Druckwechseladsorber,Druckwechseladsorber,orders110@exam.example,orders110@exam.example,Druckwechseladsorber,,missing_kind,ok,ordinary
+H6KDE111,DE,h6_equipment_15,Elektroabscheider,Elektroabscheider,orders111@exam.example,orders111@exam.example,Elektroabscheider,,missing_kind,ok,ordinary
+H6KDE112,DE,h6_equipment_16,Venturiwäscher,Venturiwäscher,orders112@exam.example,orders112@exam.example,Venturiwäscher,,missing_kind,ok,ordinary
+H6KDE113,DE,h6_equipment_17,Füllkörperkolonne,Füllkörperkolonne,orders113@exam.example,orders113@exam.example,Füllkörperkolonne,,missing_kind,ok,ordinary
+H6KDE114,DE,h6_equipment_18,Destillationskolonne,Destillationskolonne,orders114@exam.example,orders114@exam.example,Destillationskolonne,,missing_kind,ok,ordinary
+H6KDE115,DE,h6_equipment_19,Rektifikator,Rektifikator,orders115@exam.example,orders115@exam.example,Rektifikator,,missing_kind,ok,ordinary
+H6KDE116,DE,h6_equipment_20,Kristallisator,Kristallisator,orders116@exam.example,orders116@exam.example,Kristallisator,,missing_kind,ok,ordinary
+H6KDE117,DE,h6_equipment_21,Fermenter,Fermenter,orders117@exam.example,orders117@exam.example,Fermenter,,missing_kind,ok,ordinary
+H6KDE118,DE,h6_equipment_22,Sterilisator,Sterilisator,orders118@exam.example,orders118@exam.example,Sterilisator,,missing_kind,ok,ordinary
+H6KDE119,DE,h6_equipment_23,Ozonreaktor,Ozonreaktor,orders119@exam.example,orders119@exam.example,Ozonreaktor,,missing_kind,ok,ordinary
+H6KEN000,EN,h6_equipment_0,plate heat exchanger,plate heat exchanger,orders0@exam.example,orders0@exam.example,plate heat exchanger,shell and tube exchanger,different_kind,ok,0
+H6KEN001,EN,h6_equipment_1,shell and tube exchanger,shell and tube exchanger,orders1@exam.example,orders1@exam.example,shell and tube exchanger,cyclone separator,different_kind,ok,0
+H6KEN002,EN,h6_equipment_2,cyclone separator,cyclone separator,orders2@exam.example,orders2@exam.example,cyclone separator,filter press,different_kind,ok,0
+H6KEN003,EN,h6_equipment_3,filter press,filter press,orders3@exam.example,orders3@exam.example,filter press,belt filter,different_kind,ok,0
+H6KEN004,EN,h6_equipment_4,belt filter,belt filter,orders4@exam.example,orders4@exam.example,belt filter,decanter centrifuge,different_kind,ok,0
+H6KEN005,EN,h6_equipment_5,decanter centrifuge,decanter centrifuge,orders5@exam.example,orders5@exam.example,decanter centrifuge,thin film evaporator,different_kind,ok,0
+H6KEN006,EN,h6_equipment_6,thin film evaporator,thin film evaporator,orders6@exam.example,orders6@exam.example,thin film evaporator,spray dryer,different_kind,ok,0
+H6KEN007,EN,h6_equipment_7,spray dryer,spray dryer,orders7@exam.example,orders7@exam.example,spray dryer,vacuum dryer,different_kind,ok,0
+H6KEN008,EN,h6_equipment_8,vacuum dryer,vacuum dryer,orders8@exam.example,orders8@exam.example,vacuum dryer,steam jet compressor,different_kind,ok,0
+H6KEN009,EN,h6_equipment_9,steam jet compressor,steam jet compressor,orders9@exam.example,orders9@exam.example,steam jet compressor,liquid mixer,different_kind,ok,0
+H6KEN010,EN,h6_equipment_10,liquid mixer,liquid mixer,orders10@exam.example,orders10@exam.example,liquid mixer,homogenizer,different_kind,ok,0
+H6KEN011,EN,h6_equipment_11,homogenizer,homogenizer,orders11@exam.example,orders11@exam.example,homogenizer,membrane contactor,different_kind,ok,0
+H6KEN012,EN,h6_equipment_12,membrane contactor,membrane contactor,orders12@exam.example,orders12@exam.example,membrane contactor,adsorption dryer,different_kind,ok,0
+H6KEN013,EN,h6_equipment_13,adsorption dryer,adsorption dryer,orders13@exam.example,orders13@exam.example,adsorption dryer,pressure swing adsorber,different_kind,ok,0
+H6KEN014,EN,h6_equipment_14,pressure swing adsorber,pressure swing adsorber,orders14@exam.example,orders14@exam.example,pressure swing adsorber,electrostatic precipitator,different_kind,ok,0
+H6KEN015,EN,h6_equipment_15,electrostatic precipitator,electrostatic precipitator,orders15@exam.example,orders15@exam.example,electrostatic precipitator,venturi scrubber,different_kind,ok,0
+H6KEN016,EN,h6_equipment_16,venturi scrubber,venturi scrubber,orders16@exam.example,orders16@exam.example,venturi scrubber,packed column,different_kind,ok,0
+H6KEN017,EN,h6_equipment_17,packed column,packed column,orders17@exam.example,orders17@exam.example,packed column,distillation column,different_kind,ok,0
+H6KEN018,EN,h6_equipment_18,distillation column,distillation column,orders18@exam.example,orders18@exam.example,distillation column,rectifier,different_kind,ok,0
+H6KEN019,EN,h6_equipment_19,rectifier,rectifier,orders19@exam.example,orders19@exam.example,rectifier,crystallizer,different_kind,ok,0
+H6KEN020,EN,h6_equipment_20,crystallizer,crystallizer,orders20@exam.example,orders20@exam.example,crystallizer,fermenter,different_kind,ok,0
+H6KEN021,EN,h6_equipment_21,fermenter,fermenter,orders21@exam.example,orders21@exam.example,fermenter,sterilizer,different_kind,ok,0
+H6KEN022,EN,h6_equipment_22,sterilizer,sterilizer,orders22@exam.example,orders22@exam.example,sterilizer,ozone reactor,different_kind,ok,0
+H6KEN023,EN,h6_equipment_23,ozone reactor,ozone reactor,orders23@exam.example,orders23@exam.example,ozone reactor,plate heat exchanger,different_kind,ok,0
+H6KEN024,EN,h6_equipment_0,plate heat exchanger,plate heat exchanger,orders24@exam.example,orders24@exam.example,plate heat exchanger,shell and tube exchanger,different_kind,ok,0
+H6KEN025,EN,h6_equipment_1,shell and tube exchanger,shell and tube exchanger,orders25@exam.example,orders25@exam.example,shell and tube exchanger,cyclone separator,different_kind,ok,0
+H6KEN026,EN,h6_equipment_2,cyclone separator,cyclone separator,orders26@exam.example,orders26@exam.example,cyclone separator,filter press,different_kind,ok,0
+H6KEN027,EN,h6_equipment_3,filter press,filter press,orders27@exam.example,orders27@exam.example,filter press,belt filter,different_kind,ok,0
+H6KEN028,EN,h6_equipment_4,belt filter,belt filter,orders28@exam.example,orders28@exam.example,belt filter,decanter centrifuge,different_kind,ok,0
+H6KEN029,EN,h6_equipment_5,decanter centrifuge,decanter centrifuge,orders29@exam.example,orders29@exam.example,decanter centrifuge,thin film evaporator,different_kind,ok,0
+H6KEN030,EN,h6_equipment_6,thin film evaporator,thin film evaporator,orders30@exam.example,orders30@exam.example,thin film evaporator,spray dryer,different_kind,ok,0
+H6KEN031,EN,h6_equipment_7,spray dryer,spray dryer,orders31@exam.example,orders31@exam.example,spray dryer,vacuum dryer,different_kind,ok,0
+H6KEN032,EN,h6_equipment_8,vacuum dryer,vacuum dryer,orders32@exam.example,orders32@exam.example,vacuum dryer,steam jet compressor,different_kind,ok,0
+H6KEN033,EN,h6_equipment_9,steam jet compressor,steam jet compressor,orders33@exam.example,orders33@exam.example,steam jet compressor,liquid mixer,different_kind,ok,0
+H6KEN034,EN,h6_equipment_10,liquid mixer,liquid mixer,orders34@exam.example,orders34@exam.example,liquid mixer,homogenizer,different_kind,ok,0
+H6KEN035,EN,h6_equipment_11,homogenizer,homogenizer,orders35@exam.example,orders35@exam.example,homogenizer,membrane contactor,different_kind,ok,0
+H6KEN036,EN,h6_equipment_12,membrane contactor,membrane contactor,orders36@exam.example,orders36@exam.example,membrane contactor,adsorption dryer,different_kind,ok,0
+H6KEN037,EN,h6_equipment_13,adsorption dryer,adsorption dryer,orders37@exam.example,orders37@exam.example,adsorption dryer,pressure swing adsorber,different_kind,ok,0
+H6KEN038,EN,h6_equipment_14,pressure swing adsorber,pressure swing adsorber,orders38@exam.example,orders38@exam.example,pressure swing adsorber,electrostatic precipitator,different_kind,ok,0
+H6KEN039,EN,h6_equipment_15,electrostatic precipitator,electrostatic precipitator,orders39@exam.example,orders39@exam.example,electrostatic precipitator,venturi scrubber,different_kind,ok,0
+H6KEN040,EN,h6_equipment_16,venturi scrubber,venturi scrubber,orders40@exam.example,orders40@exam.example,venturi scrubber,venturi scrubber,equal_kind,ok,ordinary
+H6KEN041,EN,h6_equipment_17,packed column,packed column,orders41@exam.example,orders41@exam.example,packed column,packed column,equal_kind,ok,ordinary
+H6KEN042,EN,h6_equipment_18,distillation column,distillation column,orders42@exam.example,orders42@exam.example,distillation column,distillation column,equal_kind,ok,ordinary
+H6KEN043,EN,h6_equipment_19,rectifier,rectifier,orders43@exam.example,orders43@exam.example,rectifier,rectifier,equal_kind,ok,ordinary
+H6KEN044,EN,h6_equipment_20,crystallizer,crystallizer,orders44@exam.example,orders44@exam.example,crystallizer,crystallizer,equal_kind,ok,ordinary
+H6KEN045,EN,h6_equipment_21,fermenter,fermenter,orders45@exam.example,orders45@exam.example,fermenter,fermenter,equal_kind,ok,ordinary
+H6KEN046,EN,h6_equipment_22,sterilizer,sterilizer,orders46@exam.example,orders46@exam.example,sterilizer,sterilizer,equal_kind,ok,ordinary
+H6KEN047,EN,h6_equipment_23,ozone reactor,ozone reactor,orders47@exam.example,orders47@exam.example,ozone reactor,ozone reactor,equal_kind,ok,ordinary
+H6KEN048,EN,h6_equipment_0,plate heat exchanger,plate heat exchanger,orders48@exam.example,orders48@exam.example,plate heat exchanger,plate heat exchanger,equal_kind,ok,ordinary
+H6KEN049,EN,h6_equipment_1,shell and tube exchanger,shell and tube exchanger,orders49@exam.example,orders49@exam.example,shell and tube exchanger,shell and tube exchanger,equal_kind,ok,ordinary
+H6KEN050,EN,h6_equipment_2,cyclone separator,cyclone separator,orders50@exam.example,orders50@exam.example,cyclone separator,cyclone separator,equal_kind,ok,ordinary
+H6KEN051,EN,h6_equipment_3,filter press,filter press,orders51@exam.example,orders51@exam.example,filter press,filter press,equal_kind,ok,ordinary
+H6KEN052,EN,h6_equipment_4,belt filter,belt filter,orders52@exam.example,orders52@exam.example,belt filter,belt filter,equal_kind,ok,ordinary
+H6KEN053,EN,h6_equipment_5,decanter centrifuge,decanter centrifuge,orders53@exam.example,orders53@exam.example,decanter centrifuge,decanter centrifuge,equal_kind,ok,ordinary
+H6KEN054,EN,h6_equipment_6,thin film evaporator,thin film evaporator,orders54@exam.example,orders54@exam.example,thin film evaporator,thin film evaporator,equal_kind,ok,ordinary
+H6KEN055,EN,h6_equipment_7,spray dryer,spray dryer,orders55@exam.example,orders55@exam.example,spray dryer,spray dryer,equal_kind,ok,ordinary
+H6KEN056,EN,h6_equipment_8,vacuum dryer,vacuum dryer,orders56@exam.example,orders56@exam.example,vacuum dryer,vacuum dryer,equal_kind,ok,ordinary
+H6KEN057,EN,h6_equipment_9,steam jet compressor,steam jet compressor,orders57@exam.example,orders57@exam.example,steam jet compressor,steam jet compressor,equal_kind,ok,ordinary
+H6KEN058,EN,h6_equipment_10,liquid mixer,liquid mixer,orders58@exam.example,orders58@exam.example,liquid mixer,liquid mixer,equal_kind,ok,ordinary
+H6KEN059,EN,h6_equipment_11,homogenizer,homogenizer,orders59@exam.example,orders59@exam.example,homogenizer,homogenizer,equal_kind,ok,ordinary
+H6KEN060,EN,h6_equipment_12,membrane contactor,membrane contactor,orders60@exam.example,orders60@exam.example,membrane contactor,membrane contactor,equal_kind,ok,ordinary
+H6KEN061,EN,h6_equipment_13,adsorption dryer,adsorption dryer,orders61@exam.example,orders61@exam.example,adsorption dryer,adsorption dryer,equal_kind,ok,ordinary
+H6KEN062,EN,h6_equipment_14,pressure swing adsorber,pressure swing adsorber,orders62@exam.example,orders62@exam.example,pressure swing adsorber,pressure swing adsorber,equal_kind,ok,ordinary
+H6KEN063,EN,h6_equipment_15,electrostatic precipitator,electrostatic precipitator,orders63@exam.example,orders63@exam.example,electrostatic precipitator,electrostatic precipitator,equal_kind,ok,ordinary
+H6KEN064,EN,h6_equipment_16,venturi scrubber,venturi scrubber,orders64@exam.example,orders64@exam.example,venturi scrubber,venturi scrubber,equal_kind,ok,ordinary
+H6KEN065,EN,h6_equipment_17,packed column,packed column,orders65@exam.example,orders65@exam.example,packed column,packed column,equal_kind,ok,ordinary
+H6KEN066,EN,h6_equipment_18,distillation column,distillation column,orders66@exam.example,orders66@exam.example,distillation column,distillation column,equal_kind,ok,ordinary
+H6KEN067,EN,h6_equipment_19,rectifier,rectifier,orders67@exam.example,orders67@exam.example,rectifier,rectifier,equal_kind,ok,ordinary
+H6KEN068,EN,h6_equipment_20,crystallizer,crystallizer,orders68@exam.example,orders68@exam.example,crystallizer,crystallizer,equal_kind,ok,ordinary
+H6KEN069,EN,h6_equipment_21,fermenter,fermenter,orders69@exam.example,orders69@exam.example,fermenter,fermenter,equal_kind,ok,ordinary
+H6KEN070,EN,h6_equipment_22,sterilizer,sterilizer,orders70@exam.example,orders70@exam.example,sterilizer,sterilizer,equal_kind,ok,ordinary
+H6KEN071,EN,h6_equipment_23,ozone reactor,ozone reactor,orders71@exam.example,orders71@exam.example,ozone reactor,ozone reactor,equal_kind,ok,ordinary
+H6KEN072,EN,h6_equipment_0,plate heat exchanger,plate heat exchanger,orders72@exam.example,orders72@exam.example,plate heat exchanger,plate heat exchanger,equal_kind,ok,ordinary
+H6KEN073,EN,h6_equipment_1,shell and tube exchanger,shell and tube exchanger,orders73@exam.example,orders73@exam.example,shell and tube exchanger,shell and tube exchanger,equal_kind,ok,ordinary
+H6KEN074,EN,h6_equipment_2,cyclone separator,cyclone separator,orders74@exam.example,orders74@exam.example,cyclone separator,cyclone separator,equal_kind,ok,ordinary
+H6KEN075,EN,h6_equipment_3,filter press,filter press,orders75@exam.example,orders75@exam.example,filter press,filter press,equal_kind,ok,ordinary
+H6KEN076,EN,h6_equipment_4,belt filter,belt filter,orders76@exam.example,orders76@exam.example,belt filter,belt filter,equal_kind,ok,ordinary
+H6KEN077,EN,h6_equipment_5,decanter centrifuge,decanter centrifuge,orders77@exam.example,orders77@exam.example,decanter centrifuge,decanter centrifuge,equal_kind,ok,ordinary
+H6KEN078,EN,h6_equipment_6,thin film evaporator,thin film evaporator,orders78@exam.example,orders78@exam.example,thin film evaporator,thin film evaporator,equal_kind,ok,ordinary
+H6KEN079,EN,h6_equipment_7,spray dryer,spray dryer,orders79@exam.example,orders79@exam.example,spray dryer,spray dryer,equal_kind,ok,ordinary
+H6KEN080,EN,h6_equipment_8,vacuum dryer,vacuum dryer,orders80@exam.example,orders80@exam.example,vacuum dryer,,missing_kind,ok,ordinary
+H6KEN081,EN,h6_equipment_9,steam jet compressor,steam jet compressor,orders81@exam.example,orders81@exam.example,steam jet compressor,,missing_kind,ok,ordinary
+H6KEN082,EN,h6_equipment_10,liquid mixer,liquid mixer,orders82@exam.example,orders82@exam.example,liquid mixer,,missing_kind,ok,ordinary
+H6KEN083,EN,h6_equipment_11,homogenizer,homogenizer,orders83@exam.example,orders83@exam.example,homogenizer,,missing_kind,ok,ordinary
+H6KEN084,EN,h6_equipment_12,membrane contactor,membrane contactor,orders84@exam.example,orders84@exam.example,membrane contactor,,missing_kind,ok,ordinary
+H6KEN085,EN,h6_equipment_13,adsorption dryer,adsorption dryer,orders85@exam.example,orders85@exam.example,adsorption dryer,,missing_kind,ok,ordinary
+H6KEN086,EN,h6_equipment_14,pressure swing adsorber,pressure swing adsorber,orders86@exam.example,orders86@exam.example,pressure swing adsorber,,missing_kind,ok,ordinary
+H6KEN087,EN,h6_equipment_15,electrostatic precipitator,electrostatic precipitator,orders87@exam.example,orders87@exam.example,electrostatic precipitator,,missing_kind,ok,ordinary
+H6KEN088,EN,h6_equipment_16,venturi scrubber,venturi scrubber,orders88@exam.example,orders88@exam.example,venturi scrubber,,missing_kind,ok,ordinary
+H6KEN089,EN,h6_equipment_17,packed column,packed column,orders89@exam.example,orders89@exam.example,packed column,,missing_kind,ok,ordinary
+H6KEN090,EN,h6_equipment_18,distillation column,distillation column,orders90@exam.example,orders90@exam.example,distillation column,,missing_kind,ok,ordinary
+H6KEN091,EN,h6_equipment_19,rectifier,rectifier,orders91@exam.example,orders91@exam.example,rectifier,,missing_kind,ok,ordinary
+H6KEN092,EN,h6_equipment_20,crystallizer,crystallizer,orders92@exam.example,orders92@exam.example,crystallizer,,missing_kind,ok,ordinary
+H6KEN093,EN,h6_equipment_21,fermenter,fermenter,orders93@exam.example,orders93@exam.example,fermenter,,missing_kind,ok,ordinary
+H6KEN094,EN,h6_equipment_22,sterilizer,sterilizer,orders94@exam.example,orders94@exam.example,sterilizer,,missing_kind,ok,ordinary
+H6KEN095,EN,h6_equipment_23,ozone reactor,ozone reactor,orders95@exam.example,orders95@exam.example,ozone reactor,,missing_kind,ok,ordinary
+H6KEN096,EN,h6_equipment_0,plate heat exchanger,plate heat exchanger,orders96@exam.example,orders96@exam.example,plate heat exchanger,,missing_kind,ok,ordinary
+H6KEN097,EN,h6_equipment_1,shell and tube exchanger,shell and tube exchanger,orders97@exam.example,orders97@exam.example,shell and tube exchanger,,missing_kind,ok,ordinary
+H6KEN098,EN,h6_equipment_2,cyclone separator,cyclone separator,orders98@exam.example,orders98@exam.example,cyclone separator,,missing_kind,ok,ordinary
+H6KEN099,EN,h6_equipment_3,filter press,filter press,orders99@exam.example,orders99@exam.example,filter press,,missing_kind,ok,ordinary
+H6KEN100,EN,h6_equipment_4,belt filter,belt filter,orders100@exam.example,orders100@exam.example,belt filter,,missing_kind,ok,ordinary
+H6KEN101,EN,h6_equipment_5,decanter centrifuge,decanter centrifuge,orders101@exam.example,orders101@exam.example,decanter centrifuge,,missing_kind,ok,ordinary
+H6KEN102,EN,h6_equipment_6,thin film evaporator,thin film evaporator,orders102@exam.example,orders102@exam.example,thin film evaporator,,missing_kind,ok,ordinary
+H6KEN103,EN,h6_equipment_7,spray dryer,spray dryer,orders103@exam.example,orders103@exam.example,spray dryer,,missing_kind,ok,ordinary
+H6KEN104,EN,h6_equipment_8,vacuum dryer,vacuum dryer,orders104@exam.example,orders104@exam.example,vacuum dryer,,missing_kind,ok,ordinary
+H6KEN105,EN,h6_equipment_9,steam jet compressor,steam jet compressor,orders105@exam.example,orders105@exam.example,steam jet compressor,,missing_kind,ok,ordinary
+H6KEN106,EN,h6_equipment_10,liquid mixer,liquid mixer,orders106@exam.example,orders106@exam.example,liquid mixer,,missing_kind,ok,ordinary
+H6KEN107,EN,h6_equipment_11,homogenizer,homogenizer,orders107@exam.example,orders107@exam.example,homogenizer,,missing_kind,ok,ordinary
+H6KEN108,EN,h6_equipment_12,membrane contactor,membrane contactor,orders108@exam.example,orders108@exam.example,membrane contactor,,missing_kind,ok,ordinary
+H6KEN109,EN,h6_equipment_13,adsorption dryer,adsorption dryer,orders109@exam.example,orders109@exam.example,adsorption dryer,,missing_kind,ok,ordinary
+H6KEN110,EN,h6_equipment_14,pressure swing adsorber,pressure swing adsorber,orders110@exam.example,orders110@exam.example,pressure swing adsorber,,missing_kind,ok,ordinary
+H6KEN111,EN,h6_equipment_15,electrostatic precipitator,electrostatic precipitator,orders111@exam.example,orders111@exam.example,electrostatic precipitator,,missing_kind,ok,ordinary
+H6KEN112,EN,h6_equipment_16,venturi scrubber,venturi scrubber,orders112@exam.example,orders112@exam.example,venturi scrubber,,missing_kind,ok,ordinary
+H6KEN113,EN,h6_equipment_17,packed column,packed column,orders113@exam.example,orders113@exam.example,packed column,,missing_kind,ok,ordinary
+H6KEN114,EN,h6_equipment_18,distillation column,distillation column,orders114@exam.example,orders114@exam.example,distillation column,,missing_kind,ok,ordinary
+H6KEN115,EN,h6_equipment_19,rectifier,rectifier,orders115@exam.example,orders115@exam.example,rectifier,,missing_kind,ok,ordinary
+H6KEN116,EN,h6_equipment_20,crystallizer,crystallizer,orders116@exam.example,orders116@exam.example,crystallizer,,missing_kind,ok,ordinary
+H6KEN117,EN,h6_equipment_21,fermenter,fermenter,orders117@exam.example,orders117@exam.example,fermenter,,missing_kind,ok,ordinary
+H6KEN118,EN,h6_equipment_22,sterilizer,sterilizer,orders118@exam.example,orders118@exam.example,sterilizer,,missing_kind,ok,ordinary
+H6KEN119,EN,h6_equipment_23,ozone reactor,ozone reactor,orders119@exam.example,orders119@exam.example,ozone reactor,,missing_kind,ok,ordinary

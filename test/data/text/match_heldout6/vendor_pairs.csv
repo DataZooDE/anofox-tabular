@@ -1,0 +1,801 @@
+pair_id,left_id,right_id,left_text,right_text,is_match,difficulty,split
+H6VPDE0001,H6VDE0000,H6VDE0001,Schieferquell Technik GmbH,SCHIEFERQUELL TECHNIK GmbH,true,duplicate,heldout6
+H6VPDE0002,H6VDE0000,H6VDE0002,Schieferquell Technik GmbH,Schieferquell Technik Bau GmbH,false,similar_root,heldout6
+H6VPDE0003,H6VDE0000,H6VDE0003,Schieferquell Technik GmbH,Klippenrain Technik GmbH,false,shared_sector,heldout6
+H6VPDE0004,H6VDE0000,H6VDE0004,Schieferquell Technik GmbH,Felsenwinkel Kredit GmbH,false,easy,heldout6
+H6VPDE0011,H6VDE0010,H6VDE0011,Schieferquell Handel AG,Schieferquell Handel AG,true,duplicate,heldout6
+H6VPDE0012,H6VDE0010,H6VDE0012,Schieferquell Handel AG,Schieferquell Handel Bau AG,false,similar_root,heldout6
+H6VPDE0013,H6VDE0010,H6VDE0013,Schieferquell Handel AG,Klippenrain Handel AG,false,shared_sector,heldout6
+H6VPDE0014,H6VDE0010,H6VDE0014,Schieferquell Handel AG,Felsenwinkel Kredit AG,false,easy,heldout6
+H6VPDE0021,H6VDE0020,H6VDE0021,Schieferquell Versorgung KG,Scheiferquell Versorgung KG,true,duplicate,heldout6
+H6VPDE0022,H6VDE0020,H6VDE0022,Schieferquell Versorgung KG,Schieferquell Versorgung Bau KG,false,similar_root,heldout6
+H6VPDE0023,H6VDE0020,H6VDE0023,Schieferquell Versorgung KG,Klippenrain Versorgung KG,false,shared_sector,heldout6
+H6VPDE0024,H6VDE0020,H6VDE0024,Schieferquell Versorgung KG,Felsenwinkel Kredit KG,false,easy,heldout6
+H6VPDE0031,H6VDE0030,H6VDE0031,Schieferquell Anlagen OHG,OHG Schieferquell Anlagen,true,duplicate,heldout6
+H6VPDE0032,H6VDE0030,H6VDE0032,Schieferquell Anlagen OHG,Schieferquell Anlagen Bau OHG,false,similar_root,heldout6
+H6VPDE0033,H6VDE0030,H6VDE0033,Schieferquell Anlagen OHG,Klippenrain Anlagen OHG,false,shared_sector,heldout6
+H6VPDE0034,H6VDE0030,H6VDE0034,Schieferquell Anlagen OHG,Felsenwinkel Kredit OHG,false,easy,heldout6
+H6VPDE0041,H6VDE0040,H6VDE0041,Schieferquell Logistik GmbH,SCHIEFERQUELL LOGISTIK GmbH,true,duplicate,heldout6
+H6VPDE0042,H6VDE0040,H6VDE0042,Schieferquell Logistik GmbH,Schieferquell Logistik Bau GmbH,false,similar_root,heldout6
+H6VPDE0043,H6VDE0040,H6VDE0043,Schieferquell Logistik GmbH,Klippenrain Logistik GmbH,false,shared_sector,heldout6
+H6VPDE0044,H6VDE0040,H6VDE0044,Schieferquell Logistik GmbH,Felsenwinkel Kredit GmbH,false,easy,heldout6
+H6VPDE0051,H6VDE0050,H6VDE0051,Schieferquell Werkstoffe AG,Schieferquell Werkstoffe AG,true,duplicate,heldout6
+H6VPDE0052,H6VDE0050,H6VDE0052,Schieferquell Werkstoffe AG,Schieferquell Werkstoffe Bau AG,false,similar_root,heldout6
+H6VPDE0053,H6VDE0050,H6VDE0053,Schieferquell Werkstoffe AG,Klippenrain Werkstoffe AG,false,shared_sector,heldout6
+H6VPDE0054,H6VDE0050,H6VDE0054,Schieferquell Werkstoffe AG,Felsenwinkel Kredit AG,false,easy,heldout6
+H6VPDE0061,H6VDE0060,H6VDE0061,Schieferquell Systeme KG,Scheiferquell Systeme KG,true,duplicate,heldout6
+H6VPDE0062,H6VDE0060,H6VDE0062,Schieferquell Systeme KG,Schieferquell Systeme Bau KG,false,similar_root,heldout6
+H6VPDE0063,H6VDE0060,H6VDE0063,Schieferquell Systeme KG,Klippenrain Systeme KG,false,shared_sector,heldout6
+H6VPDE0064,H6VDE0060,H6VDE0064,Schieferquell Systeme KG,Felsenwinkel Kredit KG,false,easy,heldout6
+H6VPDE0071,H6VDE0070,H6VDE0071,Schieferquell Betrieb OHG,OHG Schieferquell Betrieb,true,duplicate,heldout6
+H6VPDE0072,H6VDE0070,H6VDE0072,Schieferquell Betrieb OHG,Schieferquell Betrieb Bau OHG,false,similar_root,heldout6
+H6VPDE0073,H6VDE0070,H6VDE0073,Schieferquell Betrieb OHG,Klippenrain Betrieb OHG,false,shared_sector,heldout6
+H6VPDE0074,H6VDE0070,H6VDE0074,Schieferquell Betrieb OHG,Felsenwinkel Kredit OHG,false,easy,heldout6
+H6VPDE0081,H6VDE0080,H6VDE0081,Schieferquell Service GmbH,SCHIEFERQUELL SERVICE GmbH,true,duplicate,heldout6
+H6VPDE0082,H6VDE0080,H6VDE0082,Schieferquell Service GmbH,Schieferquell Service Bau GmbH,false,similar_root,heldout6
+H6VPDE0083,H6VDE0080,H6VDE0083,Schieferquell Service GmbH,Klippenrain Service GmbH,false,shared_sector,heldout6
+H6VPDE0084,H6VDE0080,H6VDE0084,Schieferquell Service GmbH,Felsenwinkel Kredit GmbH,false,easy,heldout6
+H6VPDE0091,H6VDE0090,H6VDE0091,Schieferquell Fertigung AG,Schieferquell Fertigung AG,true,duplicate,heldout6
+H6VPDE0092,H6VDE0090,H6VDE0092,Schieferquell Fertigung AG,Schieferquell Fertigung Bau AG,false,similar_root,heldout6
+H6VPDE0093,H6VDE0090,H6VDE0093,Schieferquell Fertigung AG,Klippenrain Fertigung AG,false,shared_sector,heldout6
+H6VPDE0094,H6VDE0090,H6VDE0094,Schieferquell Fertigung AG,Felsenwinkel Kredit AG,false,easy,heldout6
+H6VPDE0101,H6VDE0100,H6VDE0101,Klippenrain Technik KG,Klippenrain Technik KG,true,duplicate,heldout6
+H6VPDE0102,H6VDE0100,H6VDE0102,Klippenrain Technik KG,Klippenrain Technik Bau KG,false,similar_root,heldout6
+H6VPDE0103,H6VDE0100,H6VDE0103,Klippenrain Technik KG,Buchensteg Technik KG,false,shared_sector,heldout6
+H6VPDE0104,H6VDE0100,H6VDE0104,Klippenrain Technik KG,Heckenfurt Kredit KG,false,easy,heldout6
+H6VPDE0111,H6VDE0110,H6VDE0111,Klippenrain Handel OHG,OHG Klippenrain Handel,true,duplicate,heldout6
+H6VPDE0112,H6VDE0110,H6VDE0112,Klippenrain Handel OHG,Klippenrain Handel Bau OHG,false,similar_root,heldout6
+H6VPDE0113,H6VDE0110,H6VDE0113,Klippenrain Handel OHG,Buchensteg Handel OHG,false,shared_sector,heldout6
+H6VPDE0114,H6VDE0110,H6VDE0114,Klippenrain Handel OHG,Heckenfurt Kredit OHG,false,easy,heldout6
+H6VPDE0121,H6VDE0120,H6VDE0121,Klippenrain Versorgung GmbH,KLIPPENRAIN VERSORGUNG GmbH,true,duplicate,heldout6
+H6VPDE0122,H6VDE0120,H6VDE0122,Klippenrain Versorgung GmbH,Klippenrain Versorgung Bau GmbH,false,similar_root,heldout6
+H6VPDE0123,H6VDE0120,H6VDE0123,Klippenrain Versorgung GmbH,Buchensteg Versorgung GmbH,false,shared_sector,heldout6
+H6VPDE0124,H6VDE0120,H6VDE0124,Klippenrain Versorgung GmbH,Heckenfurt Kredit GmbH,false,easy,heldout6
+H6VPDE0131,H6VDE0130,H6VDE0131,Klippenrain Anlagen AG,Klippenrain Anlagen AG,true,duplicate,heldout6
+H6VPDE0132,H6VDE0130,H6VDE0132,Klippenrain Anlagen AG,Klippenrain Anlagen Bau AG,false,similar_root,heldout6
+H6VPDE0133,H6VDE0130,H6VDE0133,Klippenrain Anlagen AG,Buchensteg Anlagen AG,false,shared_sector,heldout6
+H6VPDE0134,H6VDE0130,H6VDE0134,Klippenrain Anlagen AG,Heckenfurt Kredit AG,false,easy,heldout6
+H6VPDE0141,H6VDE0140,H6VDE0141,Klippenrain Logistik KG,Klippenrain Logistik KG,true,duplicate,heldout6
+H6VPDE0142,H6VDE0140,H6VDE0142,Klippenrain Logistik KG,Klippenrain Logistik Bau KG,false,similar_root,heldout6
+H6VPDE0143,H6VDE0140,H6VDE0143,Klippenrain Logistik KG,Buchensteg Logistik KG,false,shared_sector,heldout6
+H6VPDE0144,H6VDE0140,H6VDE0144,Klippenrain Logistik KG,Heckenfurt Kredit KG,false,easy,heldout6
+H6VPDE0151,H6VDE0150,H6VDE0151,Klippenrain Werkstoffe OHG,OHG Klippenrain Werkstoffe,true,duplicate,heldout6
+H6VPDE0152,H6VDE0150,H6VDE0152,Klippenrain Werkstoffe OHG,Klippenrain Werkstoffe Bau OHG,false,similar_root,heldout6
+H6VPDE0153,H6VDE0150,H6VDE0153,Klippenrain Werkstoffe OHG,Buchensteg Werkstoffe OHG,false,shared_sector,heldout6
+H6VPDE0154,H6VDE0150,H6VDE0154,Klippenrain Werkstoffe OHG,Heckenfurt Kredit OHG,false,easy,heldout6
+H6VPDE0161,H6VDE0160,H6VDE0161,Klippenrain Systeme GmbH,KLIPPENRAIN SYSTEME GmbH,true,duplicate,heldout6
+H6VPDE0162,H6VDE0160,H6VDE0162,Klippenrain Systeme GmbH,Klippenrain Systeme Bau GmbH,false,similar_root,heldout6
+H6VPDE0163,H6VDE0160,H6VDE0163,Klippenrain Systeme GmbH,Buchensteg Systeme GmbH,false,shared_sector,heldout6
+H6VPDE0164,H6VDE0160,H6VDE0164,Klippenrain Systeme GmbH,Heckenfurt Kredit GmbH,false,easy,heldout6
+H6VPDE0171,H6VDE0170,H6VDE0171,Klippenrain Betrieb AG,Klippenrain Betrieb AG,true,duplicate,heldout6
+H6VPDE0172,H6VDE0170,H6VDE0172,Klippenrain Betrieb AG,Klippenrain Betrieb Bau AG,false,similar_root,heldout6
+H6VPDE0173,H6VDE0170,H6VDE0173,Klippenrain Betrieb AG,Buchensteg Betrieb AG,false,shared_sector,heldout6
+H6VPDE0174,H6VDE0170,H6VDE0174,Klippenrain Betrieb AG,Heckenfurt Kredit AG,false,easy,heldout6
+H6VPDE0181,H6VDE0180,H6VDE0181,Klippenrain Service KG,Klippenrain Service KG,true,duplicate,heldout6
+H6VPDE0182,H6VDE0180,H6VDE0182,Klippenrain Service KG,Klippenrain Service Bau KG,false,similar_root,heldout6
+H6VPDE0183,H6VDE0180,H6VDE0183,Klippenrain Service KG,Buchensteg Service KG,false,shared_sector,heldout6
+H6VPDE0184,H6VDE0180,H6VDE0184,Klippenrain Service KG,Heckenfurt Kredit KG,false,easy,heldout6
+H6VPDE0191,H6VDE0190,H6VDE0191,Klippenrain Fertigung OHG,OHG Klippenrain Fertigung,true,duplicate,heldout6
+H6VPDE0192,H6VDE0190,H6VDE0192,Klippenrain Fertigung OHG,Klippenrain Fertigung Bau OHG,false,similar_root,heldout6
+H6VPDE0193,H6VDE0190,H6VDE0193,Klippenrain Fertigung OHG,Buchensteg Fertigung OHG,false,shared_sector,heldout6
+H6VPDE0194,H6VDE0190,H6VDE0194,Klippenrain Fertigung OHG,Heckenfurt Kredit OHG,false,easy,heldout6
+H6VPDE0201,H6VDE0200,H6VDE0201,Buchensteg Technik GmbH,BUCHENSTEG TECHNIK GmbH,true,duplicate,heldout6
+H6VPDE0202,H6VDE0200,H6VDE0202,Buchensteg Technik GmbH,Buchensteg Technik Bau GmbH,false,similar_root,heldout6
+H6VPDE0203,H6VDE0200,H6VDE0203,Buchensteg Technik GmbH,Drosselgrund Technik GmbH,false,shared_sector,heldout6
+H6VPDE0204,H6VDE0200,H6VDE0204,Buchensteg Technik GmbH,Moorzwinger Kredit GmbH,false,easy,heldout6
+H6VPDE0211,H6VDE0210,H6VDE0211,Buchensteg Handel AG,Buchensteg Handel AG,true,duplicate,heldout6
+H6VPDE0212,H6VDE0210,H6VDE0212,Buchensteg Handel AG,Buchensteg Handel Bau AG,false,similar_root,heldout6
+H6VPDE0213,H6VDE0210,H6VDE0213,Buchensteg Handel AG,Drosselgrund Handel AG,false,shared_sector,heldout6
+H6VPDE0214,H6VDE0210,H6VDE0214,Buchensteg Handel AG,Moorzwinger Kredit AG,false,easy,heldout6
+H6VPDE0221,H6VDE0220,H6VDE0221,Buchensteg Versorgung KG,Bucehnsteg Versorgung KG,true,duplicate,heldout6
+H6VPDE0222,H6VDE0220,H6VDE0222,Buchensteg Versorgung KG,Buchensteg Versorgung Bau KG,false,similar_root,heldout6
+H6VPDE0223,H6VDE0220,H6VDE0223,Buchensteg Versorgung KG,Drosselgrund Versorgung KG,false,shared_sector,heldout6
+H6VPDE0224,H6VDE0220,H6VDE0224,Buchensteg Versorgung KG,Moorzwinger Kredit KG,false,easy,heldout6
+H6VPDE0231,H6VDE0230,H6VDE0231,Buchensteg Anlagen OHG,OHG Buchensteg Anlagen,true,duplicate,heldout6
+H6VPDE0232,H6VDE0230,H6VDE0232,Buchensteg Anlagen OHG,Buchensteg Anlagen Bau OHG,false,similar_root,heldout6
+H6VPDE0233,H6VDE0230,H6VDE0233,Buchensteg Anlagen OHG,Drosselgrund Anlagen OHG,false,shared_sector,heldout6
+H6VPDE0234,H6VDE0230,H6VDE0234,Buchensteg Anlagen OHG,Moorzwinger Kredit OHG,false,easy,heldout6
+H6VPDE0241,H6VDE0240,H6VDE0241,Buchensteg Logistik GmbH,BUCHENSTEG LOGISTIK GmbH,true,duplicate,heldout6
+H6VPDE0242,H6VDE0240,H6VDE0242,Buchensteg Logistik GmbH,Buchensteg Logistik Bau GmbH,false,similar_root,heldout6
+H6VPDE0243,H6VDE0240,H6VDE0243,Buchensteg Logistik GmbH,Drosselgrund Logistik GmbH,false,shared_sector,heldout6
+H6VPDE0244,H6VDE0240,H6VDE0244,Buchensteg Logistik GmbH,Moorzwinger Kredit GmbH,false,easy,heldout6
+H6VPDE0251,H6VDE0250,H6VDE0251,Buchensteg Werkstoffe AG,Buchensteg Werkstoffe AG,true,duplicate,heldout6
+H6VPDE0252,H6VDE0250,H6VDE0252,Buchensteg Werkstoffe AG,Buchensteg Werkstoffe Bau AG,false,similar_root,heldout6
+H6VPDE0253,H6VDE0250,H6VDE0253,Buchensteg Werkstoffe AG,Drosselgrund Werkstoffe AG,false,shared_sector,heldout6
+H6VPDE0254,H6VDE0250,H6VDE0254,Buchensteg Werkstoffe AG,Moorzwinger Kredit AG,false,easy,heldout6
+H6VPDE0261,H6VDE0260,H6VDE0261,Buchensteg Systeme KG,Bucehnsteg Systeme KG,true,duplicate,heldout6
+H6VPDE0262,H6VDE0260,H6VDE0262,Buchensteg Systeme KG,Buchensteg Systeme Bau KG,false,similar_root,heldout6
+H6VPDE0263,H6VDE0260,H6VDE0263,Buchensteg Systeme KG,Drosselgrund Systeme KG,false,shared_sector,heldout6
+H6VPDE0264,H6VDE0260,H6VDE0264,Buchensteg Systeme KG,Moorzwinger Kredit KG,false,easy,heldout6
+H6VPDE0271,H6VDE0270,H6VDE0271,Buchensteg Betrieb OHG,OHG Buchensteg Betrieb,true,duplicate,heldout6
+H6VPDE0272,H6VDE0270,H6VDE0272,Buchensteg Betrieb OHG,Buchensteg Betrieb Bau OHG,false,similar_root,heldout6
+H6VPDE0273,H6VDE0270,H6VDE0273,Buchensteg Betrieb OHG,Drosselgrund Betrieb OHG,false,shared_sector,heldout6
+H6VPDE0274,H6VDE0270,H6VDE0274,Buchensteg Betrieb OHG,Moorzwinger Kredit OHG,false,easy,heldout6
+H6VPDE0281,H6VDE0280,H6VDE0281,Buchensteg Service GmbH,BUCHENSTEG SERVICE GmbH,true,duplicate,heldout6
+H6VPDE0282,H6VDE0280,H6VDE0282,Buchensteg Service GmbH,Buchensteg Service Bau GmbH,false,similar_root,heldout6
+H6VPDE0283,H6VDE0280,H6VDE0283,Buchensteg Service GmbH,Drosselgrund Service GmbH,false,shared_sector,heldout6
+H6VPDE0284,H6VDE0280,H6VDE0284,Buchensteg Service GmbH,Moorzwinger Kredit GmbH,false,easy,heldout6
+H6VPDE0291,H6VDE0290,H6VDE0291,Buchensteg Fertigung AG,Buchensteg Fertigung AG,true,duplicate,heldout6
+H6VPDE0292,H6VDE0290,H6VDE0292,Buchensteg Fertigung AG,Buchensteg Fertigung Bau AG,false,similar_root,heldout6
+H6VPDE0293,H6VDE0290,H6VDE0293,Buchensteg Fertigung AG,Drosselgrund Fertigung AG,false,shared_sector,heldout6
+H6VPDE0294,H6VDE0290,H6VDE0294,Buchensteg Fertigung AG,Moorzwinger Kredit AG,false,easy,heldout6
+H6VPDE0301,H6VDE0300,H6VDE0301,Drosselgrund Technik KG,Drosselgrund Technik KG,true,duplicate,heldout6
+H6VPDE0302,H6VDE0300,H6VDE0302,Drosselgrund Technik KG,Drosselgrund Technik Bau KG,false,similar_root,heldout6
+H6VPDE0303,H6VDE0300,H6VDE0303,Drosselgrund Technik KG,Tannenkliff Technik KG,false,shared_sector,heldout6
+H6VPDE0304,H6VDE0300,H6VDE0304,Drosselgrund Technik KG,Auenwacht Kredit KG,false,easy,heldout6
+H6VPDE0311,H6VDE0310,H6VDE0311,Drosselgrund Handel OHG,OHG Drosselgrund Handel,true,duplicate,heldout6
+H6VPDE0312,H6VDE0310,H6VDE0312,Drosselgrund Handel OHG,Drosselgrund Handel Bau OHG,false,similar_root,heldout6
+H6VPDE0313,H6VDE0310,H6VDE0313,Drosselgrund Handel OHG,Tannenkliff Handel OHG,false,shared_sector,heldout6
+H6VPDE0314,H6VDE0310,H6VDE0314,Drosselgrund Handel OHG,Auenwacht Kredit OHG,false,easy,heldout6
+H6VPDE0321,H6VDE0320,H6VDE0321,Drosselgrund Versorgung GmbH,DROSSELGRUND VERSORGUNG GmbH,true,duplicate,heldout6
+H6VPDE0322,H6VDE0320,H6VDE0322,Drosselgrund Versorgung GmbH,Drosselgrund Versorgung Bau GmbH,false,similar_root,heldout6
+H6VPDE0323,H6VDE0320,H6VDE0323,Drosselgrund Versorgung GmbH,Tannenkliff Versorgung GmbH,false,shared_sector,heldout6
+H6VPDE0324,H6VDE0320,H6VDE0324,Drosselgrund Versorgung GmbH,Auenwacht Kredit GmbH,false,easy,heldout6
+H6VPDE0331,H6VDE0330,H6VDE0331,Drosselgrund Anlagen AG,Drosselgrund Anlagen AG,true,duplicate,heldout6
+H6VPDE0332,H6VDE0330,H6VDE0332,Drosselgrund Anlagen AG,Drosselgrund Anlagen Bau AG,false,similar_root,heldout6
+H6VPDE0333,H6VDE0330,H6VDE0333,Drosselgrund Anlagen AG,Tannenkliff Anlagen AG,false,shared_sector,heldout6
+H6VPDE0334,H6VDE0330,H6VDE0334,Drosselgrund Anlagen AG,Auenwacht Kredit AG,false,easy,heldout6
+H6VPDE0341,H6VDE0340,H6VDE0341,Drosselgrund Logistik KG,Drosselgrund Logistik KG,true,duplicate,heldout6
+H6VPDE0342,H6VDE0340,H6VDE0342,Drosselgrund Logistik KG,Drosselgrund Logistik Bau KG,false,similar_root,heldout6
+H6VPDE0343,H6VDE0340,H6VDE0343,Drosselgrund Logistik KG,Tannenkliff Logistik KG,false,shared_sector,heldout6
+H6VPDE0344,H6VDE0340,H6VDE0344,Drosselgrund Logistik KG,Auenwacht Kredit KG,false,easy,heldout6
+H6VPDE0351,H6VDE0350,H6VDE0351,Drosselgrund Werkstoffe OHG,OHG Drosselgrund Werkstoffe,true,duplicate,heldout6
+H6VPDE0352,H6VDE0350,H6VDE0352,Drosselgrund Werkstoffe OHG,Drosselgrund Werkstoffe Bau OHG,false,similar_root,heldout6
+H6VPDE0353,H6VDE0350,H6VDE0353,Drosselgrund Werkstoffe OHG,Tannenkliff Werkstoffe OHG,false,shared_sector,heldout6
+H6VPDE0354,H6VDE0350,H6VDE0354,Drosselgrund Werkstoffe OHG,Auenwacht Kredit OHG,false,easy,heldout6
+H6VPDE0361,H6VDE0360,H6VDE0361,Drosselgrund Systeme GmbH,DROSSELGRUND SYSTEME GmbH,true,duplicate,heldout6
+H6VPDE0362,H6VDE0360,H6VDE0362,Drosselgrund Systeme GmbH,Drosselgrund Systeme Bau GmbH,false,similar_root,heldout6
+H6VPDE0363,H6VDE0360,H6VDE0363,Drosselgrund Systeme GmbH,Tannenkliff Systeme GmbH,false,shared_sector,heldout6
+H6VPDE0364,H6VDE0360,H6VDE0364,Drosselgrund Systeme GmbH,Auenwacht Kredit GmbH,false,easy,heldout6
+H6VPDE0371,H6VDE0370,H6VDE0371,Drosselgrund Betrieb AG,Drosselgrund Betrieb AG,true,duplicate,heldout6
+H6VPDE0372,H6VDE0370,H6VDE0372,Drosselgrund Betrieb AG,Drosselgrund Betrieb Bau AG,false,similar_root,heldout6
+H6VPDE0373,H6VDE0370,H6VDE0373,Drosselgrund Betrieb AG,Tannenkliff Betrieb AG,false,shared_sector,heldout6
+H6VPDE0374,H6VDE0370,H6VDE0374,Drosselgrund Betrieb AG,Auenwacht Kredit AG,false,easy,heldout6
+H6VPDE0381,H6VDE0380,H6VDE0381,Drosselgrund Service KG,Drosselgrund Service KG,true,duplicate,heldout6
+H6VPDE0382,H6VDE0380,H6VDE0382,Drosselgrund Service KG,Drosselgrund Service Bau KG,false,similar_root,heldout6
+H6VPDE0383,H6VDE0380,H6VDE0383,Drosselgrund Service KG,Tannenkliff Service KG,false,shared_sector,heldout6
+H6VPDE0384,H6VDE0380,H6VDE0384,Drosselgrund Service KG,Auenwacht Kredit KG,false,easy,heldout6
+H6VPDE0391,H6VDE0390,H6VDE0391,Drosselgrund Fertigung OHG,OHG Drosselgrund Fertigung,true,duplicate,heldout6
+H6VPDE0392,H6VDE0390,H6VDE0392,Drosselgrund Fertigung OHG,Drosselgrund Fertigung Bau OHG,false,similar_root,heldout6
+H6VPDE0393,H6VDE0390,H6VDE0393,Drosselgrund Fertigung OHG,Tannenkliff Fertigung OHG,false,shared_sector,heldout6
+H6VPDE0394,H6VDE0390,H6VDE0394,Drosselgrund Fertigung OHG,Auenwacht Kredit OHG,false,easy,heldout6
+H6VPDE0401,H6VDE0400,H6VDE0401,Tannenkliff Technik GmbH,TANNENKLIFF TECHNIK GmbH,true,duplicate,heldout6
+H6VPDE0402,H6VDE0400,H6VDE0402,Tannenkliff Technik GmbH,Tannenkliff Technik Bau GmbH,false,similar_root,heldout6
+H6VPDE0403,H6VDE0400,H6VDE0403,Tannenkliff Technik GmbH,Felsenwinkel Technik GmbH,false,shared_sector,heldout6
+H6VPDE0404,H6VDE0400,H6VDE0404,Tannenkliff Technik GmbH,Kieselwarte Kredit GmbH,false,easy,heldout6
+H6VPDE0411,H6VDE0410,H6VDE0411,Tannenkliff Handel AG,Tannenkliff Handel AG,true,duplicate,heldout6
+H6VPDE0412,H6VDE0410,H6VDE0412,Tannenkliff Handel AG,Tannenkliff Handel Bau AG,false,similar_root,heldout6
+H6VPDE0413,H6VDE0410,H6VDE0413,Tannenkliff Handel AG,Felsenwinkel Handel AG,false,shared_sector,heldout6
+H6VPDE0414,H6VDE0410,H6VDE0414,Tannenkliff Handel AG,Kieselwarte Kredit AG,false,easy,heldout6
+H6VPDE0421,H6VDE0420,H6VDE0421,Tannenkliff Versorgung KG,Tanennkliff Versorgung KG,true,duplicate,heldout6
+H6VPDE0422,H6VDE0420,H6VDE0422,Tannenkliff Versorgung KG,Tannenkliff Versorgung Bau KG,false,similar_root,heldout6
+H6VPDE0423,H6VDE0420,H6VDE0423,Tannenkliff Versorgung KG,Felsenwinkel Versorgung KG,false,shared_sector,heldout6
+H6VPDE0424,H6VDE0420,H6VDE0424,Tannenkliff Versorgung KG,Kieselwarte Kredit KG,false,easy,heldout6
+H6VPDE0431,H6VDE0430,H6VDE0431,Tannenkliff Anlagen OHG,OHG Tannenkliff Anlagen,true,duplicate,heldout6
+H6VPDE0432,H6VDE0430,H6VDE0432,Tannenkliff Anlagen OHG,Tannenkliff Anlagen Bau OHG,false,similar_root,heldout6
+H6VPDE0433,H6VDE0430,H6VDE0433,Tannenkliff Anlagen OHG,Felsenwinkel Anlagen OHG,false,shared_sector,heldout6
+H6VPDE0434,H6VDE0430,H6VDE0434,Tannenkliff Anlagen OHG,Kieselwarte Kredit OHG,false,easy,heldout6
+H6VPDE0441,H6VDE0440,H6VDE0441,Tannenkliff Logistik GmbH,TANNENKLIFF LOGISTIK GmbH,true,duplicate,heldout6
+H6VPDE0442,H6VDE0440,H6VDE0442,Tannenkliff Logistik GmbH,Tannenkliff Logistik Bau GmbH,false,similar_root,heldout6
+H6VPDE0443,H6VDE0440,H6VDE0443,Tannenkliff Logistik GmbH,Felsenwinkel Logistik GmbH,false,shared_sector,heldout6
+H6VPDE0444,H6VDE0440,H6VDE0444,Tannenkliff Logistik GmbH,Kieselwarte Kredit GmbH,false,easy,heldout6
+H6VPDE0451,H6VDE0450,H6VDE0451,Tannenkliff Werkstoffe AG,Tannenkliff Werkstoffe AG,true,duplicate,heldout6
+H6VPDE0452,H6VDE0450,H6VDE0452,Tannenkliff Werkstoffe AG,Tannenkliff Werkstoffe Bau AG,false,similar_root,heldout6
+H6VPDE0453,H6VDE0450,H6VDE0453,Tannenkliff Werkstoffe AG,Felsenwinkel Werkstoffe AG,false,shared_sector,heldout6
+H6VPDE0454,H6VDE0450,H6VDE0454,Tannenkliff Werkstoffe AG,Kieselwarte Kredit AG,false,easy,heldout6
+H6VPDE0461,H6VDE0460,H6VDE0461,Tannenkliff Systeme KG,Tanennkliff Systeme KG,true,duplicate,heldout6
+H6VPDE0462,H6VDE0460,H6VDE0462,Tannenkliff Systeme KG,Tannenkliff Systeme Bau KG,false,similar_root,heldout6
+H6VPDE0463,H6VDE0460,H6VDE0463,Tannenkliff Systeme KG,Felsenwinkel Systeme KG,false,shared_sector,heldout6
+H6VPDE0464,H6VDE0460,H6VDE0464,Tannenkliff Systeme KG,Kieselwarte Kredit KG,false,easy,heldout6
+H6VPDE0471,H6VDE0470,H6VDE0471,Tannenkliff Betrieb OHG,OHG Tannenkliff Betrieb,true,duplicate,heldout6
+H6VPDE0472,H6VDE0470,H6VDE0472,Tannenkliff Betrieb OHG,Tannenkliff Betrieb Bau OHG,false,similar_root,heldout6
+H6VPDE0473,H6VDE0470,H6VDE0473,Tannenkliff Betrieb OHG,Felsenwinkel Betrieb OHG,false,shared_sector,heldout6
+H6VPDE0474,H6VDE0470,H6VDE0474,Tannenkliff Betrieb OHG,Kieselwarte Kredit OHG,false,easy,heldout6
+H6VPDE0481,H6VDE0480,H6VDE0481,Tannenkliff Service GmbH,TANNENKLIFF SERVICE GmbH,true,duplicate,heldout6
+H6VPDE0482,H6VDE0480,H6VDE0482,Tannenkliff Service GmbH,Tannenkliff Service Bau GmbH,false,similar_root,heldout6
+H6VPDE0483,H6VDE0480,H6VDE0483,Tannenkliff Service GmbH,Felsenwinkel Service GmbH,false,shared_sector,heldout6
+H6VPDE0484,H6VDE0480,H6VDE0484,Tannenkliff Service GmbH,Kieselwarte Kredit GmbH,false,easy,heldout6
+H6VPDE0491,H6VDE0490,H6VDE0491,Tannenkliff Fertigung AG,Tannenkliff Fertigung AG,true,duplicate,heldout6
+H6VPDE0492,H6VDE0490,H6VDE0492,Tannenkliff Fertigung AG,Tannenkliff Fertigung Bau AG,false,similar_root,heldout6
+H6VPDE0493,H6VDE0490,H6VDE0493,Tannenkliff Fertigung AG,Felsenwinkel Fertigung AG,false,shared_sector,heldout6
+H6VPDE0494,H6VDE0490,H6VDE0494,Tannenkliff Fertigung AG,Kieselwarte Kredit AG,false,easy,heldout6
+H6VPDE0501,H6VDE0500,H6VDE0501,Felsenwinkel Technik KG,Felesnwinkel Technik KG,true,duplicate,heldout6
+H6VPDE0502,H6VDE0500,H6VDE0502,Felsenwinkel Technik KG,Felsenwinkel Technik Bau KG,false,similar_root,heldout6
+H6VPDE0503,H6VDE0500,H6VDE0503,Felsenwinkel Technik KG,Heckenfurt Technik KG,false,shared_sector,heldout6
+H6VPDE0504,H6VDE0500,H6VDE0504,Felsenwinkel Technik KG,Schieferquell Kredit KG,false,easy,heldout6
+H6VPDE0511,H6VDE0510,H6VDE0511,Felsenwinkel Handel OHG,OHG Felsenwinkel Handel,true,duplicate,heldout6
+H6VPDE0512,H6VDE0510,H6VDE0512,Felsenwinkel Handel OHG,Felsenwinkel Handel Bau OHG,false,similar_root,heldout6
+H6VPDE0513,H6VDE0510,H6VDE0513,Felsenwinkel Handel OHG,Heckenfurt Handel OHG,false,shared_sector,heldout6
+H6VPDE0514,H6VDE0510,H6VDE0514,Felsenwinkel Handel OHG,Schieferquell Kredit OHG,false,easy,heldout6
+H6VPDE0521,H6VDE0520,H6VDE0521,Felsenwinkel Versorgung GmbH,FELSENWINKEL VERSORGUNG GmbH,true,duplicate,heldout6
+H6VPDE0522,H6VDE0520,H6VDE0522,Felsenwinkel Versorgung GmbH,Felsenwinkel Versorgung Bau GmbH,false,similar_root,heldout6
+H6VPDE0523,H6VDE0520,H6VDE0523,Felsenwinkel Versorgung GmbH,Heckenfurt Versorgung GmbH,false,shared_sector,heldout6
+H6VPDE0524,H6VDE0520,H6VDE0524,Felsenwinkel Versorgung GmbH,Schieferquell Kredit GmbH,false,easy,heldout6
+H6VPDE0531,H6VDE0530,H6VDE0531,Felsenwinkel Anlagen AG,Felsenwinkel Anlagen AG,true,duplicate,heldout6
+H6VPDE0532,H6VDE0530,H6VDE0532,Felsenwinkel Anlagen AG,Felsenwinkel Anlagen Bau AG,false,similar_root,heldout6
+H6VPDE0533,H6VDE0530,H6VDE0533,Felsenwinkel Anlagen AG,Heckenfurt Anlagen AG,false,shared_sector,heldout6
+H6VPDE0534,H6VDE0530,H6VDE0534,Felsenwinkel Anlagen AG,Schieferquell Kredit AG,false,easy,heldout6
+H6VPDE0541,H6VDE0540,H6VDE0541,Felsenwinkel Logistik KG,Felesnwinkel Logistik KG,true,duplicate,heldout6
+H6VPDE0542,H6VDE0540,H6VDE0542,Felsenwinkel Logistik KG,Felsenwinkel Logistik Bau KG,false,similar_root,heldout6
+H6VPDE0543,H6VDE0540,H6VDE0543,Felsenwinkel Logistik KG,Heckenfurt Logistik KG,false,shared_sector,heldout6
+H6VPDE0544,H6VDE0540,H6VDE0544,Felsenwinkel Logistik KG,Schieferquell Kredit KG,false,easy,heldout6
+H6VPDE0551,H6VDE0550,H6VDE0551,Felsenwinkel Werkstoffe OHG,OHG Felsenwinkel Werkstoffe,true,duplicate,heldout6
+H6VPDE0552,H6VDE0550,H6VDE0552,Felsenwinkel Werkstoffe OHG,Felsenwinkel Werkstoffe Bau OHG,false,similar_root,heldout6
+H6VPDE0553,H6VDE0550,H6VDE0553,Felsenwinkel Werkstoffe OHG,Heckenfurt Werkstoffe OHG,false,shared_sector,heldout6
+H6VPDE0554,H6VDE0550,H6VDE0554,Felsenwinkel Werkstoffe OHG,Schieferquell Kredit OHG,false,easy,heldout6
+H6VPDE0561,H6VDE0560,H6VDE0561,Felsenwinkel Systeme GmbH,FELSENWINKEL SYSTEME GmbH,true,duplicate,heldout6
+H6VPDE0562,H6VDE0560,H6VDE0562,Felsenwinkel Systeme GmbH,Felsenwinkel Systeme Bau GmbH,false,similar_root,heldout6
+H6VPDE0563,H6VDE0560,H6VDE0563,Felsenwinkel Systeme GmbH,Heckenfurt Systeme GmbH,false,shared_sector,heldout6
+H6VPDE0564,H6VDE0560,H6VDE0564,Felsenwinkel Systeme GmbH,Schieferquell Kredit GmbH,false,easy,heldout6
+H6VPDE0571,H6VDE0570,H6VDE0571,Felsenwinkel Betrieb AG,Felsenwinkel Betrieb AG,true,duplicate,heldout6
+H6VPDE0572,H6VDE0570,H6VDE0572,Felsenwinkel Betrieb AG,Felsenwinkel Betrieb Bau AG,false,similar_root,heldout6
+H6VPDE0573,H6VDE0570,H6VDE0573,Felsenwinkel Betrieb AG,Heckenfurt Betrieb AG,false,shared_sector,heldout6
+H6VPDE0574,H6VDE0570,H6VDE0574,Felsenwinkel Betrieb AG,Schieferquell Kredit AG,false,easy,heldout6
+H6VPDE0581,H6VDE0580,H6VDE0581,Felsenwinkel Service KG,Felesnwinkel Service KG,true,duplicate,heldout6
+H6VPDE0582,H6VDE0580,H6VDE0582,Felsenwinkel Service KG,Felsenwinkel Service Bau KG,false,similar_root,heldout6
+H6VPDE0583,H6VDE0580,H6VDE0583,Felsenwinkel Service KG,Heckenfurt Service KG,false,shared_sector,heldout6
+H6VPDE0584,H6VDE0580,H6VDE0584,Felsenwinkel Service KG,Schieferquell Kredit KG,false,easy,heldout6
+H6VPDE0591,H6VDE0590,H6VDE0591,Felsenwinkel Fertigung OHG,OHG Felsenwinkel Fertigung,true,duplicate,heldout6
+H6VPDE0592,H6VDE0590,H6VDE0592,Felsenwinkel Fertigung OHG,Felsenwinkel Fertigung Bau OHG,false,similar_root,heldout6
+H6VPDE0593,H6VDE0590,H6VDE0593,Felsenwinkel Fertigung OHG,Heckenfurt Fertigung OHG,false,shared_sector,heldout6
+H6VPDE0594,H6VDE0590,H6VDE0594,Felsenwinkel Fertigung OHG,Schieferquell Kredit OHG,false,easy,heldout6
+H6VPDE0601,H6VDE0600,H6VDE0601,Heckenfurt Technik GmbH,HECKENFURT TECHNIK GmbH,true,duplicate,heldout6
+H6VPDE0602,H6VDE0600,H6VDE0602,Heckenfurt Technik GmbH,Heckenfurt Technik Bau GmbH,false,similar_root,heldout6
+H6VPDE0603,H6VDE0600,H6VDE0603,Heckenfurt Technik GmbH,Moorzwinger Technik GmbH,false,shared_sector,heldout6
+H6VPDE0604,H6VDE0600,H6VDE0604,Heckenfurt Technik GmbH,Klippenrain Kredit GmbH,false,easy,heldout6
+H6VPDE0611,H6VDE0610,H6VDE0611,Heckenfurt Handel AG,Heckenfurt Handel AG,true,duplicate,heldout6
+H6VPDE0612,H6VDE0610,H6VDE0612,Heckenfurt Handel AG,Heckenfurt Handel Bau AG,false,similar_root,heldout6
+H6VPDE0613,H6VDE0610,H6VDE0613,Heckenfurt Handel AG,Moorzwinger Handel AG,false,shared_sector,heldout6
+H6VPDE0614,H6VDE0610,H6VDE0614,Heckenfurt Handel AG,Klippenrain Kredit AG,false,easy,heldout6
+H6VPDE0621,H6VDE0620,H6VDE0621,Heckenfurt Versorgung KG,Heceknfurt Versorgung KG,true,duplicate,heldout6
+H6VPDE0622,H6VDE0620,H6VDE0622,Heckenfurt Versorgung KG,Heckenfurt Versorgung Bau KG,false,similar_root,heldout6
+H6VPDE0623,H6VDE0620,H6VDE0623,Heckenfurt Versorgung KG,Moorzwinger Versorgung KG,false,shared_sector,heldout6
+H6VPDE0624,H6VDE0620,H6VDE0624,Heckenfurt Versorgung KG,Klippenrain Kredit KG,false,easy,heldout6
+H6VPDE0631,H6VDE0630,H6VDE0631,Heckenfurt Anlagen OHG,OHG Heckenfurt Anlagen,true,duplicate,heldout6
+H6VPDE0632,H6VDE0630,H6VDE0632,Heckenfurt Anlagen OHG,Heckenfurt Anlagen Bau OHG,false,similar_root,heldout6
+H6VPDE0633,H6VDE0630,H6VDE0633,Heckenfurt Anlagen OHG,Moorzwinger Anlagen OHG,false,shared_sector,heldout6
+H6VPDE0634,H6VDE0630,H6VDE0634,Heckenfurt Anlagen OHG,Klippenrain Kredit OHG,false,easy,heldout6
+H6VPDE0641,H6VDE0640,H6VDE0641,Heckenfurt Logistik GmbH,HECKENFURT LOGISTIK GmbH,true,duplicate,heldout6
+H6VPDE0642,H6VDE0640,H6VDE0642,Heckenfurt Logistik GmbH,Heckenfurt Logistik Bau GmbH,false,similar_root,heldout6
+H6VPDE0643,H6VDE0640,H6VDE0643,Heckenfurt Logistik GmbH,Moorzwinger Logistik GmbH,false,shared_sector,heldout6
+H6VPDE0644,H6VDE0640,H6VDE0644,Heckenfurt Logistik GmbH,Klippenrain Kredit GmbH,false,easy,heldout6
+H6VPDE0651,H6VDE0650,H6VDE0651,Heckenfurt Werkstoffe AG,Heckenfurt Werkstoffe AG,true,duplicate,heldout6
+H6VPDE0652,H6VDE0650,H6VDE0652,Heckenfurt Werkstoffe AG,Heckenfurt Werkstoffe Bau AG,false,similar_root,heldout6
+H6VPDE0653,H6VDE0650,H6VDE0653,Heckenfurt Werkstoffe AG,Moorzwinger Werkstoffe AG,false,shared_sector,heldout6
+H6VPDE0654,H6VDE0650,H6VDE0654,Heckenfurt Werkstoffe AG,Klippenrain Kredit AG,false,easy,heldout6
+H6VPDE0661,H6VDE0660,H6VDE0661,Heckenfurt Systeme KG,Heceknfurt Systeme KG,true,duplicate,heldout6
+H6VPDE0662,H6VDE0660,H6VDE0662,Heckenfurt Systeme KG,Heckenfurt Systeme Bau KG,false,similar_root,heldout6
+H6VPDE0663,H6VDE0660,H6VDE0663,Heckenfurt Systeme KG,Moorzwinger Systeme KG,false,shared_sector,heldout6
+H6VPDE0664,H6VDE0660,H6VDE0664,Heckenfurt Systeme KG,Klippenrain Kredit KG,false,easy,heldout6
+H6VPDE0671,H6VDE0670,H6VDE0671,Heckenfurt Betrieb OHG,OHG Heckenfurt Betrieb,true,duplicate,heldout6
+H6VPDE0672,H6VDE0670,H6VDE0672,Heckenfurt Betrieb OHG,Heckenfurt Betrieb Bau OHG,false,similar_root,heldout6
+H6VPDE0673,H6VDE0670,H6VDE0673,Heckenfurt Betrieb OHG,Moorzwinger Betrieb OHG,false,shared_sector,heldout6
+H6VPDE0674,H6VDE0670,H6VDE0674,Heckenfurt Betrieb OHG,Klippenrain Kredit OHG,false,easy,heldout6
+H6VPDE0681,H6VDE0680,H6VDE0681,Heckenfurt Service GmbH,HECKENFURT SERVICE GmbH,true,duplicate,heldout6
+H6VPDE0682,H6VDE0680,H6VDE0682,Heckenfurt Service GmbH,Heckenfurt Service Bau GmbH,false,similar_root,heldout6
+H6VPDE0683,H6VDE0680,H6VDE0683,Heckenfurt Service GmbH,Moorzwinger Service GmbH,false,shared_sector,heldout6
+H6VPDE0684,H6VDE0680,H6VDE0684,Heckenfurt Service GmbH,Klippenrain Kredit GmbH,false,easy,heldout6
+H6VPDE0691,H6VDE0690,H6VDE0691,Heckenfurt Fertigung AG,Heckenfurt Fertigung AG,true,duplicate,heldout6
+H6VPDE0692,H6VDE0690,H6VDE0692,Heckenfurt Fertigung AG,Heckenfurt Fertigung Bau AG,false,similar_root,heldout6
+H6VPDE0693,H6VDE0690,H6VDE0693,Heckenfurt Fertigung AG,Moorzwinger Fertigung AG,false,shared_sector,heldout6
+H6VPDE0694,H6VDE0690,H6VDE0694,Heckenfurt Fertigung AG,Klippenrain Kredit AG,false,easy,heldout6
+H6VPDE0701,H6VDE0700,H6VDE0701,Moorzwinger Technik KG,Moozrwinger Technik KG,true,duplicate,heldout6
+H6VPDE0702,H6VDE0700,H6VDE0702,Moorzwinger Technik KG,Moorzwinger Technik Bau KG,false,similar_root,heldout6
+H6VPDE0703,H6VDE0700,H6VDE0703,Moorzwinger Technik KG,Auenwacht Technik KG,false,shared_sector,heldout6
+H6VPDE0704,H6VDE0700,H6VDE0704,Moorzwinger Technik KG,Buchensteg Kredit KG,false,easy,heldout6
+H6VPDE0711,H6VDE0710,H6VDE0711,Moorzwinger Handel OHG,OHG Moorzwinger Handel,true,duplicate,heldout6
+H6VPDE0712,H6VDE0710,H6VDE0712,Moorzwinger Handel OHG,Moorzwinger Handel Bau OHG,false,similar_root,heldout6
+H6VPDE0713,H6VDE0710,H6VDE0713,Moorzwinger Handel OHG,Auenwacht Handel OHG,false,shared_sector,heldout6
+H6VPDE0714,H6VDE0710,H6VDE0714,Moorzwinger Handel OHG,Buchensteg Kredit OHG,false,easy,heldout6
+H6VPDE0721,H6VDE0720,H6VDE0721,Moorzwinger Versorgung GmbH,MOORZWINGER VERSORGUNG GmbH,true,duplicate,heldout6
+H6VPDE0722,H6VDE0720,H6VDE0722,Moorzwinger Versorgung GmbH,Moorzwinger Versorgung Bau GmbH,false,similar_root,heldout6
+H6VPDE0723,H6VDE0720,H6VDE0723,Moorzwinger Versorgung GmbH,Auenwacht Versorgung GmbH,false,shared_sector,heldout6
+H6VPDE0724,H6VDE0720,H6VDE0724,Moorzwinger Versorgung GmbH,Buchensteg Kredit GmbH,false,easy,heldout6
+H6VPDE0731,H6VDE0730,H6VDE0731,Moorzwinger Anlagen AG,Moorzwinger Anlagen AG,true,duplicate,heldout6
+H6VPDE0732,H6VDE0730,H6VDE0732,Moorzwinger Anlagen AG,Moorzwinger Anlagen Bau AG,false,similar_root,heldout6
+H6VPDE0733,H6VDE0730,H6VDE0733,Moorzwinger Anlagen AG,Auenwacht Anlagen AG,false,shared_sector,heldout6
+H6VPDE0734,H6VDE0730,H6VDE0734,Moorzwinger Anlagen AG,Buchensteg Kredit AG,false,easy,heldout6
+H6VPDE0741,H6VDE0740,H6VDE0741,Moorzwinger Logistik KG,Moozrwinger Logistik KG,true,duplicate,heldout6
+H6VPDE0742,H6VDE0740,H6VDE0742,Moorzwinger Logistik KG,Moorzwinger Logistik Bau KG,false,similar_root,heldout6
+H6VPDE0743,H6VDE0740,H6VDE0743,Moorzwinger Logistik KG,Auenwacht Logistik KG,false,shared_sector,heldout6
+H6VPDE0744,H6VDE0740,H6VDE0744,Moorzwinger Logistik KG,Buchensteg Kredit KG,false,easy,heldout6
+H6VPDE0751,H6VDE0750,H6VDE0751,Moorzwinger Werkstoffe OHG,OHG Moorzwinger Werkstoffe,true,duplicate,heldout6
+H6VPDE0752,H6VDE0750,H6VDE0752,Moorzwinger Werkstoffe OHG,Moorzwinger Werkstoffe Bau OHG,false,similar_root,heldout6
+H6VPDE0753,H6VDE0750,H6VDE0753,Moorzwinger Werkstoffe OHG,Auenwacht Werkstoffe OHG,false,shared_sector,heldout6
+H6VPDE0754,H6VDE0750,H6VDE0754,Moorzwinger Werkstoffe OHG,Buchensteg Kredit OHG,false,easy,heldout6
+H6VPDE0761,H6VDE0760,H6VDE0761,Moorzwinger Systeme GmbH,MOORZWINGER SYSTEME GmbH,true,duplicate,heldout6
+H6VPDE0762,H6VDE0760,H6VDE0762,Moorzwinger Systeme GmbH,Moorzwinger Systeme Bau GmbH,false,similar_root,heldout6
+H6VPDE0763,H6VDE0760,H6VDE0763,Moorzwinger Systeme GmbH,Auenwacht Systeme GmbH,false,shared_sector,heldout6
+H6VPDE0764,H6VDE0760,H6VDE0764,Moorzwinger Systeme GmbH,Buchensteg Kredit GmbH,false,easy,heldout6
+H6VPDE0771,H6VDE0770,H6VDE0771,Moorzwinger Betrieb AG,Moorzwinger Betrieb AG,true,duplicate,heldout6
+H6VPDE0772,H6VDE0770,H6VDE0772,Moorzwinger Betrieb AG,Moorzwinger Betrieb Bau AG,false,similar_root,heldout6
+H6VPDE0773,H6VDE0770,H6VDE0773,Moorzwinger Betrieb AG,Auenwacht Betrieb AG,false,shared_sector,heldout6
+H6VPDE0774,H6VDE0770,H6VDE0774,Moorzwinger Betrieb AG,Buchensteg Kredit AG,false,easy,heldout6
+H6VPDE0781,H6VDE0780,H6VDE0781,Moorzwinger Service KG,Moozrwinger Service KG,true,duplicate,heldout6
+H6VPDE0782,H6VDE0780,H6VDE0782,Moorzwinger Service KG,Moorzwinger Service Bau KG,false,similar_root,heldout6
+H6VPDE0783,H6VDE0780,H6VDE0783,Moorzwinger Service KG,Auenwacht Service KG,false,shared_sector,heldout6
+H6VPDE0784,H6VDE0780,H6VDE0784,Moorzwinger Service KG,Buchensteg Kredit KG,false,easy,heldout6
+H6VPDE0791,H6VDE0790,H6VDE0791,Moorzwinger Fertigung OHG,OHG Moorzwinger Fertigung,true,duplicate,heldout6
+H6VPDE0792,H6VDE0790,H6VDE0792,Moorzwinger Fertigung OHG,Moorzwinger Fertigung Bau OHG,false,similar_root,heldout6
+H6VPDE0793,H6VDE0790,H6VDE0793,Moorzwinger Fertigung OHG,Auenwacht Fertigung OHG,false,shared_sector,heldout6
+H6VPDE0794,H6VDE0790,H6VDE0794,Moorzwinger Fertigung OHG,Buchensteg Kredit OHG,false,easy,heldout6
+H6VPDE0801,H6VDE0800,H6VDE0801,Auenwacht Technik GmbH,AUENWACHT TECHNIK GmbH,true,duplicate,heldout6
+H6VPDE0802,H6VDE0800,H6VDE0802,Auenwacht Technik GmbH,Auenwacht Technik Bau GmbH,false,similar_root,heldout6
+H6VPDE0803,H6VDE0800,H6VDE0803,Auenwacht Technik GmbH,Kieselwarte Technik GmbH,false,shared_sector,heldout6
+H6VPDE0804,H6VDE0800,H6VDE0804,Auenwacht Technik GmbH,Drosselgrund Kredit GmbH,false,easy,heldout6
+H6VPDE0811,H6VDE0810,H6VDE0811,Auenwacht Handel AG,Auenwacht Handel AG,true,duplicate,heldout6
+H6VPDE0812,H6VDE0810,H6VDE0812,Auenwacht Handel AG,Auenwacht Handel Bau AG,false,similar_root,heldout6
+H6VPDE0813,H6VDE0810,H6VDE0813,Auenwacht Handel AG,Kieselwarte Handel AG,false,shared_sector,heldout6
+H6VPDE0814,H6VDE0810,H6VDE0814,Auenwacht Handel AG,Drosselgrund Kredit AG,false,easy,heldout6
+H6VPDE0821,H6VDE0820,H6VDE0821,Auenwacht Versorgung KG,Auewnacht Versorgung KG,true,duplicate,heldout6
+H6VPDE0822,H6VDE0820,H6VDE0822,Auenwacht Versorgung KG,Auenwacht Versorgung Bau KG,false,similar_root,heldout6
+H6VPDE0823,H6VDE0820,H6VDE0823,Auenwacht Versorgung KG,Kieselwarte Versorgung KG,false,shared_sector,heldout6
+H6VPDE0824,H6VDE0820,H6VDE0824,Auenwacht Versorgung KG,Drosselgrund Kredit KG,false,easy,heldout6
+H6VPDE0831,H6VDE0830,H6VDE0831,Auenwacht Anlagen OHG,OHG Auenwacht Anlagen,true,duplicate,heldout6
+H6VPDE0832,H6VDE0830,H6VDE0832,Auenwacht Anlagen OHG,Auenwacht Anlagen Bau OHG,false,similar_root,heldout6
+H6VPDE0833,H6VDE0830,H6VDE0833,Auenwacht Anlagen OHG,Kieselwarte Anlagen OHG,false,shared_sector,heldout6
+H6VPDE0834,H6VDE0830,H6VDE0834,Auenwacht Anlagen OHG,Drosselgrund Kredit OHG,false,easy,heldout6
+H6VPDE0841,H6VDE0840,H6VDE0841,Auenwacht Logistik GmbH,AUENWACHT LOGISTIK GmbH,true,duplicate,heldout6
+H6VPDE0842,H6VDE0840,H6VDE0842,Auenwacht Logistik GmbH,Auenwacht Logistik Bau GmbH,false,similar_root,heldout6
+H6VPDE0843,H6VDE0840,H6VDE0843,Auenwacht Logistik GmbH,Kieselwarte Logistik GmbH,false,shared_sector,heldout6
+H6VPDE0844,H6VDE0840,H6VDE0844,Auenwacht Logistik GmbH,Drosselgrund Kredit GmbH,false,easy,heldout6
+H6VPDE0851,H6VDE0850,H6VDE0851,Auenwacht Werkstoffe AG,Auenwacht Werkstoffe AG,true,duplicate,heldout6
+H6VPDE0852,H6VDE0850,H6VDE0852,Auenwacht Werkstoffe AG,Auenwacht Werkstoffe Bau AG,false,similar_root,heldout6
+H6VPDE0853,H6VDE0850,H6VDE0853,Auenwacht Werkstoffe AG,Kieselwarte Werkstoffe AG,false,shared_sector,heldout6
+H6VPDE0854,H6VDE0850,H6VDE0854,Auenwacht Werkstoffe AG,Drosselgrund Kredit AG,false,easy,heldout6
+H6VPDE0861,H6VDE0860,H6VDE0861,Auenwacht Systeme KG,Auewnacht Systeme KG,true,duplicate,heldout6
+H6VPDE0862,H6VDE0860,H6VDE0862,Auenwacht Systeme KG,Auenwacht Systeme Bau KG,false,similar_root,heldout6
+H6VPDE0863,H6VDE0860,H6VDE0863,Auenwacht Systeme KG,Kieselwarte Systeme KG,false,shared_sector,heldout6
+H6VPDE0864,H6VDE0860,H6VDE0864,Auenwacht Systeme KG,Drosselgrund Kredit KG,false,easy,heldout6
+H6VPDE0871,H6VDE0870,H6VDE0871,Auenwacht Betrieb OHG,OHG Auenwacht Betrieb,true,duplicate,heldout6
+H6VPDE0872,H6VDE0870,H6VDE0872,Auenwacht Betrieb OHG,Auenwacht Betrieb Bau OHG,false,similar_root,heldout6
+H6VPDE0873,H6VDE0870,H6VDE0873,Auenwacht Betrieb OHG,Kieselwarte Betrieb OHG,false,shared_sector,heldout6
+H6VPDE0874,H6VDE0870,H6VDE0874,Auenwacht Betrieb OHG,Drosselgrund Kredit OHG,false,easy,heldout6
+H6VPDE0881,H6VDE0880,H6VDE0881,Auenwacht Service GmbH,AUENWACHT SERVICE GmbH,true,duplicate,heldout6
+H6VPDE0882,H6VDE0880,H6VDE0882,Auenwacht Service GmbH,Auenwacht Service Bau GmbH,false,similar_root,heldout6
+H6VPDE0883,H6VDE0880,H6VDE0883,Auenwacht Service GmbH,Kieselwarte Service GmbH,false,shared_sector,heldout6
+H6VPDE0884,H6VDE0880,H6VDE0884,Auenwacht Service GmbH,Drosselgrund Kredit GmbH,false,easy,heldout6
+H6VPDE0891,H6VDE0890,H6VDE0891,Auenwacht Fertigung AG,Auenwacht Fertigung AG,true,duplicate,heldout6
+H6VPDE0892,H6VDE0890,H6VDE0892,Auenwacht Fertigung AG,Auenwacht Fertigung Bau AG,false,similar_root,heldout6
+H6VPDE0893,H6VDE0890,H6VDE0893,Auenwacht Fertigung AG,Kieselwarte Fertigung AG,false,shared_sector,heldout6
+H6VPDE0894,H6VDE0890,H6VDE0894,Auenwacht Fertigung AG,Drosselgrund Kredit AG,false,easy,heldout6
+H6VPDE0901,H6VDE0900,H6VDE0901,Kieselwarte Technik KG,Kieeslwarte Technik KG,true,duplicate,heldout6
+H6VPDE0902,H6VDE0900,H6VDE0902,Kieselwarte Technik KG,Kieselwarte Technik Bau KG,false,similar_root,heldout6
+H6VPDE0903,H6VDE0900,H6VDE0903,Kieselwarte Technik KG,Schieferquell Technik KG,false,shared_sector,heldout6
+H6VPDE0904,H6VDE0900,H6VDE0904,Kieselwarte Technik KG,Tannenkliff Kredit KG,false,easy,heldout6
+H6VPDE0911,H6VDE0910,H6VDE0911,Kieselwarte Handel OHG,OHG Kieselwarte Handel,true,duplicate,heldout6
+H6VPDE0912,H6VDE0910,H6VDE0912,Kieselwarte Handel OHG,Kieselwarte Handel Bau OHG,false,similar_root,heldout6
+H6VPDE0913,H6VDE0910,H6VDE0913,Kieselwarte Handel OHG,Schieferquell Handel OHG,false,shared_sector,heldout6
+H6VPDE0914,H6VDE0910,H6VDE0914,Kieselwarte Handel OHG,Tannenkliff Kredit OHG,false,easy,heldout6
+H6VPDE0921,H6VDE0920,H6VDE0921,Kieselwarte Versorgung GmbH,KIESELWARTE VERSORGUNG GmbH,true,duplicate,heldout6
+H6VPDE0922,H6VDE0920,H6VDE0922,Kieselwarte Versorgung GmbH,Kieselwarte Versorgung Bau GmbH,false,similar_root,heldout6
+H6VPDE0923,H6VDE0920,H6VDE0923,Kieselwarte Versorgung GmbH,Schieferquell Versorgung GmbH,false,shared_sector,heldout6
+H6VPDE0924,H6VDE0920,H6VDE0924,Kieselwarte Versorgung GmbH,Tannenkliff Kredit GmbH,false,easy,heldout6
+H6VPDE0931,H6VDE0930,H6VDE0931,Kieselwarte Anlagen AG,Kieselwarte Anlagen AG,true,duplicate,heldout6
+H6VPDE0932,H6VDE0930,H6VDE0932,Kieselwarte Anlagen AG,Kieselwarte Anlagen Bau AG,false,similar_root,heldout6
+H6VPDE0933,H6VDE0930,H6VDE0933,Kieselwarte Anlagen AG,Schieferquell Anlagen AG,false,shared_sector,heldout6
+H6VPDE0934,H6VDE0930,H6VDE0934,Kieselwarte Anlagen AG,Tannenkliff Kredit AG,false,easy,heldout6
+H6VPDE0941,H6VDE0940,H6VDE0941,Kieselwarte Logistik KG,Kieeslwarte Logistik KG,true,duplicate,heldout6
+H6VPDE0942,H6VDE0940,H6VDE0942,Kieselwarte Logistik KG,Kieselwarte Logistik Bau KG,false,similar_root,heldout6
+H6VPDE0943,H6VDE0940,H6VDE0943,Kieselwarte Logistik KG,Schieferquell Logistik KG,false,shared_sector,heldout6
+H6VPDE0944,H6VDE0940,H6VDE0944,Kieselwarte Logistik KG,Tannenkliff Kredit KG,false,easy,heldout6
+H6VPDE0951,H6VDE0950,H6VDE0951,Kieselwarte Werkstoffe OHG,OHG Kieselwarte Werkstoffe,true,duplicate,heldout6
+H6VPDE0952,H6VDE0950,H6VDE0952,Kieselwarte Werkstoffe OHG,Kieselwarte Werkstoffe Bau OHG,false,similar_root,heldout6
+H6VPDE0953,H6VDE0950,H6VDE0953,Kieselwarte Werkstoffe OHG,Schieferquell Werkstoffe OHG,false,shared_sector,heldout6
+H6VPDE0954,H6VDE0950,H6VDE0954,Kieselwarte Werkstoffe OHG,Tannenkliff Kredit OHG,false,easy,heldout6
+H6VPDE0961,H6VDE0960,H6VDE0961,Kieselwarte Systeme GmbH,KIESELWARTE SYSTEME GmbH,true,duplicate,heldout6
+H6VPDE0962,H6VDE0960,H6VDE0962,Kieselwarte Systeme GmbH,Kieselwarte Systeme Bau GmbH,false,similar_root,heldout6
+H6VPDE0963,H6VDE0960,H6VDE0963,Kieselwarte Systeme GmbH,Schieferquell Systeme GmbH,false,shared_sector,heldout6
+H6VPDE0964,H6VDE0960,H6VDE0964,Kieselwarte Systeme GmbH,Tannenkliff Kredit GmbH,false,easy,heldout6
+H6VPDE0971,H6VDE0970,H6VDE0971,Kieselwarte Betrieb AG,Kieselwarte Betrieb AG,true,duplicate,heldout6
+H6VPDE0972,H6VDE0970,H6VDE0972,Kieselwarte Betrieb AG,Kieselwarte Betrieb Bau AG,false,similar_root,heldout6
+H6VPDE0973,H6VDE0970,H6VDE0973,Kieselwarte Betrieb AG,Schieferquell Betrieb AG,false,shared_sector,heldout6
+H6VPDE0974,H6VDE0970,H6VDE0974,Kieselwarte Betrieb AG,Tannenkliff Kredit AG,false,easy,heldout6
+H6VPDE0981,H6VDE0980,H6VDE0981,Kieselwarte Service KG,Kieeslwarte Service KG,true,duplicate,heldout6
+H6VPDE0982,H6VDE0980,H6VDE0982,Kieselwarte Service KG,Kieselwarte Service Bau KG,false,similar_root,heldout6
+H6VPDE0983,H6VDE0980,H6VDE0983,Kieselwarte Service KG,Schieferquell Service KG,false,shared_sector,heldout6
+H6VPDE0984,H6VDE0980,H6VDE0984,Kieselwarte Service KG,Tannenkliff Kredit KG,false,easy,heldout6
+H6VPDE0991,H6VDE0990,H6VDE0991,Kieselwarte Fertigung OHG,OHG Kieselwarte Fertigung,true,duplicate,heldout6
+H6VPDE0992,H6VDE0990,H6VDE0992,Kieselwarte Fertigung OHG,Kieselwarte Fertigung Bau OHG,false,similar_root,heldout6
+H6VPDE0993,H6VDE0990,H6VDE0993,Kieselwarte Fertigung OHG,Schieferquell Fertigung OHG,false,shared_sector,heldout6
+H6VPDE0994,H6VDE0990,H6VDE0994,Kieselwarte Fertigung OHG,Tannenkliff Kredit OHG,false,easy,heldout6
+H6VPEN0001,H6VEN0000,H6VEN0001,Thornquartz Engineering Ltd,THORNQUARTZ ENGINEERING Ltd,true,duplicate,heldout6
+H6VPEN0002,H6VEN0000,H6VEN0002,Thornquartz Engineering Ltd,Thornquartz Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0003,H6VEN0000,H6VEN0003,Thornquartz Engineering Ltd,Flintmeadow Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0004,H6VEN0000,H6VEN0004,Thornquartz Engineering Ltd,Bramblehaven Finance Ltd,false,easy,heldout6
+H6VPEN0011,H6VEN0010,H6VEN0011,Thornquartz Trading LLC,Thornquartz Trading LLC,true,duplicate,heldout6
+H6VPEN0012,H6VEN0010,H6VEN0012,Thornquartz Trading LLC,Thornquartz Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0013,H6VEN0010,H6VEN0013,Thornquartz Trading LLC,Flintmeadow Trading LLC,false,shared_sector,heldout6
+H6VPEN0014,H6VEN0010,H6VEN0014,Thornquartz Trading LLC,Bramblehaven Finance LLC,false,easy,heldout6
+H6VPEN0021,H6VEN0020,H6VEN0021,Thornquartz Supply Inc,Thonrquartz Supply Inc,true,duplicate,heldout6
+H6VPEN0022,H6VEN0020,H6VEN0022,Thornquartz Supply Inc,Thornquartz Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0023,H6VEN0020,H6VEN0023,Thornquartz Supply Inc,Flintmeadow Supply Inc,false,shared_sector,heldout6
+H6VPEN0024,H6VEN0020,H6VEN0024,Thornquartz Supply Inc,Bramblehaven Finance Inc,false,easy,heldout6
+H6VPEN0031,H6VEN0030,H6VEN0031,Thornquartz Machinery PLC,PLC Thornquartz Machinery,true,duplicate,heldout6
+H6VPEN0032,H6VEN0030,H6VEN0032,Thornquartz Machinery PLC,Thornquartz Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0033,H6VEN0030,H6VEN0033,Thornquartz Machinery PLC,Flintmeadow Machinery PLC,false,shared_sector,heldout6
+H6VPEN0034,H6VEN0030,H6VEN0034,Thornquartz Machinery PLC,Bramblehaven Finance PLC,false,easy,heldout6
+H6VPEN0041,H6VEN0040,H6VEN0041,Thornquartz Logistics LLP,THORNQUARTZ LOGISTICS LLP,true,duplicate,heldout6
+H6VPEN0042,H6VEN0040,H6VEN0042,Thornquartz Logistics LLP,Thornquartz Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0043,H6VEN0040,H6VEN0043,Thornquartz Logistics LLP,Flintmeadow Logistics LLP,false,shared_sector,heldout6
+H6VPEN0044,H6VEN0040,H6VEN0044,Thornquartz Logistics LLP,Bramblehaven Finance LLP,false,easy,heldout6
+H6VPEN0051,H6VEN0050,H6VEN0051,Thornquartz Materials Ltd,Thornquartz Materials Ltd,true,duplicate,heldout6
+H6VPEN0052,H6VEN0050,H6VEN0052,Thornquartz Materials Ltd,Thornquartz Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0053,H6VEN0050,H6VEN0053,Thornquartz Materials Ltd,Flintmeadow Materials Ltd,false,shared_sector,heldout6
+H6VPEN0054,H6VEN0050,H6VEN0054,Thornquartz Materials Ltd,Bramblehaven Finance Ltd,false,easy,heldout6
+H6VPEN0061,H6VEN0060,H6VEN0061,Thornquartz Systems LLC,Thonrquartz Systems LLC,true,duplicate,heldout6
+H6VPEN0062,H6VEN0060,H6VEN0062,Thornquartz Systems LLC,Thornquartz Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0063,H6VEN0060,H6VEN0063,Thornquartz Systems LLC,Flintmeadow Systems LLC,false,shared_sector,heldout6
+H6VPEN0064,H6VEN0060,H6VEN0064,Thornquartz Systems LLC,Bramblehaven Finance LLC,false,easy,heldout6
+H6VPEN0071,H6VEN0070,H6VEN0071,Thornquartz Operations Inc,Inc Thornquartz Operations,true,duplicate,heldout6
+H6VPEN0072,H6VEN0070,H6VEN0072,Thornquartz Operations Inc,Thornquartz Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0073,H6VEN0070,H6VEN0073,Thornquartz Operations Inc,Flintmeadow Operations Inc,false,shared_sector,heldout6
+H6VPEN0074,H6VEN0070,H6VEN0074,Thornquartz Operations Inc,Bramblehaven Finance Inc,false,easy,heldout6
+H6VPEN0081,H6VEN0080,H6VEN0081,Thornquartz Services PLC,THORNQUARTZ SERVICES PLC,true,duplicate,heldout6
+H6VPEN0082,H6VEN0080,H6VEN0082,Thornquartz Services PLC,Thornquartz Services Construction PLC,false,similar_root,heldout6
+H6VPEN0083,H6VEN0080,H6VEN0083,Thornquartz Services PLC,Flintmeadow Services PLC,false,shared_sector,heldout6
+H6VPEN0084,H6VEN0080,H6VEN0084,Thornquartz Services PLC,Bramblehaven Finance PLC,false,easy,heldout6
+H6VPEN0091,H6VEN0090,H6VEN0091,Thornquartz Manufacturing LLP,Thornquartz Manufacturing LLP,true,duplicate,heldout6
+H6VPEN0092,H6VEN0090,H6VEN0092,Thornquartz Manufacturing LLP,Thornquartz Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0093,H6VEN0090,H6VEN0093,Thornquartz Manufacturing LLP,Flintmeadow Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0094,H6VEN0090,H6VEN0094,Thornquartz Manufacturing LLP,Bramblehaven Finance LLP,false,easy,heldout6
+H6VPEN0101,H6VEN0100,H6VEN0101,Flintmeadow Engineering Ltd,Flitnmeadow Engineering Ltd,true,duplicate,heldout6
+H6VPEN0102,H6VEN0100,H6VEN0102,Flintmeadow Engineering Ltd,Flintmeadow Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0103,H6VEN0100,H6VEN0103,Flintmeadow Engineering Ltd,Shalewater Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0104,H6VEN0100,H6VEN0104,Flintmeadow Engineering Ltd,Slatewillow Finance Ltd,false,easy,heldout6
+H6VPEN0111,H6VEN0110,H6VEN0111,Flintmeadow Trading LLC,LLC Flintmeadow Trading,true,duplicate,heldout6
+H6VPEN0112,H6VEN0110,H6VEN0112,Flintmeadow Trading LLC,Flintmeadow Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0113,H6VEN0110,H6VEN0113,Flintmeadow Trading LLC,Shalewater Trading LLC,false,shared_sector,heldout6
+H6VPEN0114,H6VEN0110,H6VEN0114,Flintmeadow Trading LLC,Slatewillow Finance LLC,false,easy,heldout6
+H6VPEN0121,H6VEN0120,H6VEN0121,Flintmeadow Supply Inc,FLINTMEADOW SUPPLY Inc,true,duplicate,heldout6
+H6VPEN0122,H6VEN0120,H6VEN0122,Flintmeadow Supply Inc,Flintmeadow Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0123,H6VEN0120,H6VEN0123,Flintmeadow Supply Inc,Shalewater Supply Inc,false,shared_sector,heldout6
+H6VPEN0124,H6VEN0120,H6VEN0124,Flintmeadow Supply Inc,Slatewillow Finance Inc,false,easy,heldout6
+H6VPEN0131,H6VEN0130,H6VEN0131,Flintmeadow Machinery PLC,Flintmeadow Machinery PLC,true,duplicate,heldout6
+H6VPEN0132,H6VEN0130,H6VEN0132,Flintmeadow Machinery PLC,Flintmeadow Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0133,H6VEN0130,H6VEN0133,Flintmeadow Machinery PLC,Shalewater Machinery PLC,false,shared_sector,heldout6
+H6VPEN0134,H6VEN0130,H6VEN0134,Flintmeadow Machinery PLC,Slatewillow Finance PLC,false,easy,heldout6
+H6VPEN0141,H6VEN0140,H6VEN0141,Flintmeadow Logistics LLP,Flitnmeadow Logistics LLP,true,duplicate,heldout6
+H6VPEN0142,H6VEN0140,H6VEN0142,Flintmeadow Logistics LLP,Flintmeadow Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0143,H6VEN0140,H6VEN0143,Flintmeadow Logistics LLP,Shalewater Logistics LLP,false,shared_sector,heldout6
+H6VPEN0144,H6VEN0140,H6VEN0144,Flintmeadow Logistics LLP,Slatewillow Finance LLP,false,easy,heldout6
+H6VPEN0151,H6VEN0150,H6VEN0151,Flintmeadow Materials Ltd,Ltd Flintmeadow Materials,true,duplicate,heldout6
+H6VPEN0152,H6VEN0150,H6VEN0152,Flintmeadow Materials Ltd,Flintmeadow Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0153,H6VEN0150,H6VEN0153,Flintmeadow Materials Ltd,Shalewater Materials Ltd,false,shared_sector,heldout6
+H6VPEN0154,H6VEN0150,H6VEN0154,Flintmeadow Materials Ltd,Slatewillow Finance Ltd,false,easy,heldout6
+H6VPEN0161,H6VEN0160,H6VEN0161,Flintmeadow Systems LLC,FLINTMEADOW SYSTEMS LLC,true,duplicate,heldout6
+H6VPEN0162,H6VEN0160,H6VEN0162,Flintmeadow Systems LLC,Flintmeadow Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0163,H6VEN0160,H6VEN0163,Flintmeadow Systems LLC,Shalewater Systems LLC,false,shared_sector,heldout6
+H6VPEN0164,H6VEN0160,H6VEN0164,Flintmeadow Systems LLC,Slatewillow Finance LLC,false,easy,heldout6
+H6VPEN0171,H6VEN0170,H6VEN0171,Flintmeadow Operations Inc,Flintmeadow Operations Inc,true,duplicate,heldout6
+H6VPEN0172,H6VEN0170,H6VEN0172,Flintmeadow Operations Inc,Flintmeadow Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0173,H6VEN0170,H6VEN0173,Flintmeadow Operations Inc,Shalewater Operations Inc,false,shared_sector,heldout6
+H6VPEN0174,H6VEN0170,H6VEN0174,Flintmeadow Operations Inc,Slatewillow Finance Inc,false,easy,heldout6
+H6VPEN0181,H6VEN0180,H6VEN0181,Flintmeadow Services PLC,Flitnmeadow Services PLC,true,duplicate,heldout6
+H6VPEN0182,H6VEN0180,H6VEN0182,Flintmeadow Services PLC,Flintmeadow Services Construction PLC,false,similar_root,heldout6
+H6VPEN0183,H6VEN0180,H6VEN0183,Flintmeadow Services PLC,Shalewater Services PLC,false,shared_sector,heldout6
+H6VPEN0184,H6VEN0180,H6VEN0184,Flintmeadow Services PLC,Slatewillow Finance PLC,false,easy,heldout6
+H6VPEN0191,H6VEN0190,H6VEN0191,Flintmeadow Manufacturing LLP,LLP Flintmeadow Manufacturing,true,duplicate,heldout6
+H6VPEN0192,H6VEN0190,H6VEN0192,Flintmeadow Manufacturing LLP,Flintmeadow Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0193,H6VEN0190,H6VEN0193,Flintmeadow Manufacturing LLP,Shalewater Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0194,H6VEN0190,H6VEN0194,Flintmeadow Manufacturing LLP,Slatewillow Finance LLP,false,easy,heldout6
+H6VPEN0201,H6VEN0200,H6VEN0201,Shalewater Engineering Ltd,SHALEWATER ENGINEERING Ltd,true,duplicate,heldout6
+H6VPEN0202,H6VEN0200,H6VEN0202,Shalewater Engineering Ltd,Shalewater Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0203,H6VEN0200,H6VEN0203,Shalewater Engineering Ltd,Reedcliff Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0204,H6VEN0200,H6VEN0204,Shalewater Engineering Ltd,Copperfen Finance Ltd,false,easy,heldout6
+H6VPEN0211,H6VEN0210,H6VEN0211,Shalewater Trading LLC,Shalewater Trading LLC,true,duplicate,heldout6
+H6VPEN0212,H6VEN0210,H6VEN0212,Shalewater Trading LLC,Shalewater Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0213,H6VEN0210,H6VEN0213,Shalewater Trading LLC,Reedcliff Trading LLC,false,shared_sector,heldout6
+H6VPEN0214,H6VEN0210,H6VEN0214,Shalewater Trading LLC,Copperfen Finance LLC,false,easy,heldout6
+H6VPEN0221,H6VEN0220,H6VEN0221,Shalewater Supply Inc,Shaelwater Supply Inc,true,duplicate,heldout6
+H6VPEN0222,H6VEN0220,H6VEN0222,Shalewater Supply Inc,Shalewater Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0223,H6VEN0220,H6VEN0223,Shalewater Supply Inc,Reedcliff Supply Inc,false,shared_sector,heldout6
+H6VPEN0224,H6VEN0220,H6VEN0224,Shalewater Supply Inc,Copperfen Finance Inc,false,easy,heldout6
+H6VPEN0231,H6VEN0230,H6VEN0231,Shalewater Machinery PLC,PLC Shalewater Machinery,true,duplicate,heldout6
+H6VPEN0232,H6VEN0230,H6VEN0232,Shalewater Machinery PLC,Shalewater Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0233,H6VEN0230,H6VEN0233,Shalewater Machinery PLC,Reedcliff Machinery PLC,false,shared_sector,heldout6
+H6VPEN0234,H6VEN0230,H6VEN0234,Shalewater Machinery PLC,Copperfen Finance PLC,false,easy,heldout6
+H6VPEN0241,H6VEN0240,H6VEN0241,Shalewater Logistics LLP,SHALEWATER LOGISTICS LLP,true,duplicate,heldout6
+H6VPEN0242,H6VEN0240,H6VEN0242,Shalewater Logistics LLP,Shalewater Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0243,H6VEN0240,H6VEN0243,Shalewater Logistics LLP,Reedcliff Logistics LLP,false,shared_sector,heldout6
+H6VPEN0244,H6VEN0240,H6VEN0244,Shalewater Logistics LLP,Copperfen Finance LLP,false,easy,heldout6
+H6VPEN0251,H6VEN0250,H6VEN0251,Shalewater Materials Ltd,Shalewater Materials Ltd,true,duplicate,heldout6
+H6VPEN0252,H6VEN0250,H6VEN0252,Shalewater Materials Ltd,Shalewater Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0253,H6VEN0250,H6VEN0253,Shalewater Materials Ltd,Reedcliff Materials Ltd,false,shared_sector,heldout6
+H6VPEN0254,H6VEN0250,H6VEN0254,Shalewater Materials Ltd,Copperfen Finance Ltd,false,easy,heldout6
+H6VPEN0261,H6VEN0260,H6VEN0261,Shalewater Systems LLC,Shaelwater Systems LLC,true,duplicate,heldout6
+H6VPEN0262,H6VEN0260,H6VEN0262,Shalewater Systems LLC,Shalewater Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0263,H6VEN0260,H6VEN0263,Shalewater Systems LLC,Reedcliff Systems LLC,false,shared_sector,heldout6
+H6VPEN0264,H6VEN0260,H6VEN0264,Shalewater Systems LLC,Copperfen Finance LLC,false,easy,heldout6
+H6VPEN0271,H6VEN0270,H6VEN0271,Shalewater Operations Inc,Inc Shalewater Operations,true,duplicate,heldout6
+H6VPEN0272,H6VEN0270,H6VEN0272,Shalewater Operations Inc,Shalewater Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0273,H6VEN0270,H6VEN0273,Shalewater Operations Inc,Reedcliff Operations Inc,false,shared_sector,heldout6
+H6VPEN0274,H6VEN0270,H6VEN0274,Shalewater Operations Inc,Copperfen Finance Inc,false,easy,heldout6
+H6VPEN0281,H6VEN0280,H6VEN0281,Shalewater Services PLC,SHALEWATER SERVICES PLC,true,duplicate,heldout6
+H6VPEN0282,H6VEN0280,H6VEN0282,Shalewater Services PLC,Shalewater Services Construction PLC,false,similar_root,heldout6
+H6VPEN0283,H6VEN0280,H6VEN0283,Shalewater Services PLC,Reedcliff Services PLC,false,shared_sector,heldout6
+H6VPEN0284,H6VEN0280,H6VEN0284,Shalewater Services PLC,Copperfen Finance PLC,false,easy,heldout6
+H6VPEN0291,H6VEN0290,H6VEN0291,Shalewater Manufacturing LLP,Shalewater Manufacturing LLP,true,duplicate,heldout6
+H6VPEN0292,H6VEN0290,H6VEN0292,Shalewater Manufacturing LLP,Shalewater Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0293,H6VEN0290,H6VEN0293,Shalewater Manufacturing LLP,Reedcliff Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0294,H6VEN0290,H6VEN0294,Shalewater Manufacturing LLP,Copperfen Finance LLP,false,easy,heldout6
+H6VPEN0301,H6VEN0300,H6VEN0301,Reedcliff Engineering Ltd,Reecdliff Engineering Ltd,true,duplicate,heldout6
+H6VPEN0302,H6VEN0300,H6VEN0302,Reedcliff Engineering Ltd,Reedcliff Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0303,H6VEN0300,H6VEN0303,Reedcliff Engineering Ltd,Thistleharbour Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0304,H6VEN0300,H6VEN0304,Reedcliff Engineering Ltd,Cloverwharf Finance Ltd,false,easy,heldout6
+H6VPEN0311,H6VEN0310,H6VEN0311,Reedcliff Trading LLC,LLC Reedcliff Trading,true,duplicate,heldout6
+H6VPEN0312,H6VEN0310,H6VEN0312,Reedcliff Trading LLC,Reedcliff Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0313,H6VEN0310,H6VEN0313,Reedcliff Trading LLC,Thistleharbour Trading LLC,false,shared_sector,heldout6
+H6VPEN0314,H6VEN0310,H6VEN0314,Reedcliff Trading LLC,Cloverwharf Finance LLC,false,easy,heldout6
+H6VPEN0321,H6VEN0320,H6VEN0321,Reedcliff Supply Inc,REEDCLIFF SUPPLY Inc,true,duplicate,heldout6
+H6VPEN0322,H6VEN0320,H6VEN0322,Reedcliff Supply Inc,Reedcliff Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0323,H6VEN0320,H6VEN0323,Reedcliff Supply Inc,Thistleharbour Supply Inc,false,shared_sector,heldout6
+H6VPEN0324,H6VEN0320,H6VEN0324,Reedcliff Supply Inc,Cloverwharf Finance Inc,false,easy,heldout6
+H6VPEN0331,H6VEN0330,H6VEN0331,Reedcliff Machinery PLC,Reedcliff Machinery PLC,true,duplicate,heldout6
+H6VPEN0332,H6VEN0330,H6VEN0332,Reedcliff Machinery PLC,Reedcliff Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0333,H6VEN0330,H6VEN0333,Reedcliff Machinery PLC,Thistleharbour Machinery PLC,false,shared_sector,heldout6
+H6VPEN0334,H6VEN0330,H6VEN0334,Reedcliff Machinery PLC,Cloverwharf Finance PLC,false,easy,heldout6
+H6VPEN0341,H6VEN0340,H6VEN0341,Reedcliff Logistics LLP,Reecdliff Logistics LLP,true,duplicate,heldout6
+H6VPEN0342,H6VEN0340,H6VEN0342,Reedcliff Logistics LLP,Reedcliff Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0343,H6VEN0340,H6VEN0343,Reedcliff Logistics LLP,Thistleharbour Logistics LLP,false,shared_sector,heldout6
+H6VPEN0344,H6VEN0340,H6VEN0344,Reedcliff Logistics LLP,Cloverwharf Finance LLP,false,easy,heldout6
+H6VPEN0351,H6VEN0350,H6VEN0351,Reedcliff Materials Ltd,Ltd Reedcliff Materials,true,duplicate,heldout6
+H6VPEN0352,H6VEN0350,H6VEN0352,Reedcliff Materials Ltd,Reedcliff Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0353,H6VEN0350,H6VEN0353,Reedcliff Materials Ltd,Thistleharbour Materials Ltd,false,shared_sector,heldout6
+H6VPEN0354,H6VEN0350,H6VEN0354,Reedcliff Materials Ltd,Cloverwharf Finance Ltd,false,easy,heldout6
+H6VPEN0361,H6VEN0360,H6VEN0361,Reedcliff Systems LLC,REEDCLIFF SYSTEMS LLC,true,duplicate,heldout6
+H6VPEN0362,H6VEN0360,H6VEN0362,Reedcliff Systems LLC,Reedcliff Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0363,H6VEN0360,H6VEN0363,Reedcliff Systems LLC,Thistleharbour Systems LLC,false,shared_sector,heldout6
+H6VPEN0364,H6VEN0360,H6VEN0364,Reedcliff Systems LLC,Cloverwharf Finance LLC,false,easy,heldout6
+H6VPEN0371,H6VEN0370,H6VEN0371,Reedcliff Operations Inc,Reedcliff Operations Inc,true,duplicate,heldout6
+H6VPEN0372,H6VEN0370,H6VEN0372,Reedcliff Operations Inc,Reedcliff Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0373,H6VEN0370,H6VEN0373,Reedcliff Operations Inc,Thistleharbour Operations Inc,false,shared_sector,heldout6
+H6VPEN0374,H6VEN0370,H6VEN0374,Reedcliff Operations Inc,Cloverwharf Finance Inc,false,easy,heldout6
+H6VPEN0381,H6VEN0380,H6VEN0381,Reedcliff Services PLC,Reecdliff Services PLC,true,duplicate,heldout6
+H6VPEN0382,H6VEN0380,H6VEN0382,Reedcliff Services PLC,Reedcliff Services Construction PLC,false,similar_root,heldout6
+H6VPEN0383,H6VEN0380,H6VEN0383,Reedcliff Services PLC,Thistleharbour Services PLC,false,shared_sector,heldout6
+H6VPEN0384,H6VEN0380,H6VEN0384,Reedcliff Services PLC,Cloverwharf Finance PLC,false,easy,heldout6
+H6VPEN0391,H6VEN0390,H6VEN0391,Reedcliff Manufacturing LLP,LLP Reedcliff Manufacturing,true,duplicate,heldout6
+H6VPEN0392,H6VEN0390,H6VEN0392,Reedcliff Manufacturing LLP,Reedcliff Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0393,H6VEN0390,H6VEN0393,Reedcliff Manufacturing LLP,Thistleharbour Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0394,H6VEN0390,H6VEN0394,Reedcliff Manufacturing LLP,Cloverwharf Finance LLP,false,easy,heldout6
+H6VPEN0401,H6VEN0400,H6VEN0401,Thistleharbour Engineering Ltd,THISTLEHARBOUR ENGINEERING Ltd,true,duplicate,heldout6
+H6VPEN0402,H6VEN0400,H6VEN0402,Thistleharbour Engineering Ltd,Thistleharbour Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0403,H6VEN0400,H6VEN0403,Thistleharbour Engineering Ltd,Bramblehaven Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0404,H6VEN0400,H6VEN0404,Thistleharbour Engineering Ltd,Hollyreach Finance Ltd,false,easy,heldout6
+H6VPEN0411,H6VEN0410,H6VEN0411,Thistleharbour Trading LLC,Thistleharbour Trading LLC,true,duplicate,heldout6
+H6VPEN0412,H6VEN0410,H6VEN0412,Thistleharbour Trading LLC,Thistleharbour Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0413,H6VEN0410,H6VEN0413,Thistleharbour Trading LLC,Bramblehaven Trading LLC,false,shared_sector,heldout6
+H6VPEN0414,H6VEN0410,H6VEN0414,Thistleharbour Trading LLC,Hollyreach Finance LLC,false,easy,heldout6
+H6VPEN0421,H6VEN0420,H6VEN0421,Thistleharbour Supply Inc,Thitsleharbour Supply Inc,true,duplicate,heldout6
+H6VPEN0422,H6VEN0420,H6VEN0422,Thistleharbour Supply Inc,Thistleharbour Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0423,H6VEN0420,H6VEN0423,Thistleharbour Supply Inc,Bramblehaven Supply Inc,false,shared_sector,heldout6
+H6VPEN0424,H6VEN0420,H6VEN0424,Thistleharbour Supply Inc,Hollyreach Finance Inc,false,easy,heldout6
+H6VPEN0431,H6VEN0430,H6VEN0431,Thistleharbour Machinery PLC,PLC Thistleharbour Machinery,true,duplicate,heldout6
+H6VPEN0432,H6VEN0430,H6VEN0432,Thistleharbour Machinery PLC,Thistleharbour Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0433,H6VEN0430,H6VEN0433,Thistleharbour Machinery PLC,Bramblehaven Machinery PLC,false,shared_sector,heldout6
+H6VPEN0434,H6VEN0430,H6VEN0434,Thistleharbour Machinery PLC,Hollyreach Finance PLC,false,easy,heldout6
+H6VPEN0441,H6VEN0440,H6VEN0441,Thistleharbour Logistics LLP,THISTLEHARBOUR LOGISTICS LLP,true,duplicate,heldout6
+H6VPEN0442,H6VEN0440,H6VEN0442,Thistleharbour Logistics LLP,Thistleharbour Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0443,H6VEN0440,H6VEN0443,Thistleharbour Logistics LLP,Bramblehaven Logistics LLP,false,shared_sector,heldout6
+H6VPEN0444,H6VEN0440,H6VEN0444,Thistleharbour Logistics LLP,Hollyreach Finance LLP,false,easy,heldout6
+H6VPEN0451,H6VEN0450,H6VEN0451,Thistleharbour Materials Ltd,Thistleharbour Materials Ltd,true,duplicate,heldout6
+H6VPEN0452,H6VEN0450,H6VEN0452,Thistleharbour Materials Ltd,Thistleharbour Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0453,H6VEN0450,H6VEN0453,Thistleharbour Materials Ltd,Bramblehaven Materials Ltd,false,shared_sector,heldout6
+H6VPEN0454,H6VEN0450,H6VEN0454,Thistleharbour Materials Ltd,Hollyreach Finance Ltd,false,easy,heldout6
+H6VPEN0461,H6VEN0460,H6VEN0461,Thistleharbour Systems LLC,Thitsleharbour Systems LLC,true,duplicate,heldout6
+H6VPEN0462,H6VEN0460,H6VEN0462,Thistleharbour Systems LLC,Thistleharbour Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0463,H6VEN0460,H6VEN0463,Thistleharbour Systems LLC,Bramblehaven Systems LLC,false,shared_sector,heldout6
+H6VPEN0464,H6VEN0460,H6VEN0464,Thistleharbour Systems LLC,Hollyreach Finance LLC,false,easy,heldout6
+H6VPEN0471,H6VEN0470,H6VEN0471,Thistleharbour Operations Inc,Inc Thistleharbour Operations,true,duplicate,heldout6
+H6VPEN0472,H6VEN0470,H6VEN0472,Thistleharbour Operations Inc,Thistleharbour Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0473,H6VEN0470,H6VEN0473,Thistleharbour Operations Inc,Bramblehaven Operations Inc,false,shared_sector,heldout6
+H6VPEN0474,H6VEN0470,H6VEN0474,Thistleharbour Operations Inc,Hollyreach Finance Inc,false,easy,heldout6
+H6VPEN0481,H6VEN0480,H6VEN0481,Thistleharbour Services PLC,THISTLEHARBOUR SERVICES PLC,true,duplicate,heldout6
+H6VPEN0482,H6VEN0480,H6VEN0482,Thistleharbour Services PLC,Thistleharbour Services Construction PLC,false,similar_root,heldout6
+H6VPEN0483,H6VEN0480,H6VEN0483,Thistleharbour Services PLC,Bramblehaven Services PLC,false,shared_sector,heldout6
+H6VPEN0484,H6VEN0480,H6VEN0484,Thistleharbour Services PLC,Hollyreach Finance PLC,false,easy,heldout6
+H6VPEN0491,H6VEN0490,H6VEN0491,Thistleharbour Manufacturing LLP,Thistleharbour Manufacturing LLP,true,duplicate,heldout6
+H6VPEN0492,H6VEN0490,H6VEN0492,Thistleharbour Manufacturing LLP,Thistleharbour Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0493,H6VEN0490,H6VEN0493,Thistleharbour Manufacturing LLP,Bramblehaven Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0494,H6VEN0490,H6VEN0494,Thistleharbour Manufacturing LLP,Hollyreach Finance LLP,false,easy,heldout6
+H6VPEN0501,H6VEN0500,H6VEN0501,Bramblehaven Engineering Ltd,Brabmlehaven Engineering Ltd,true,duplicate,heldout6
+H6VPEN0502,H6VEN0500,H6VEN0502,Bramblehaven Engineering Ltd,Bramblehaven Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0503,H6VEN0500,H6VEN0503,Bramblehaven Engineering Ltd,Slatewillow Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0504,H6VEN0500,H6VEN0504,Bramblehaven Engineering Ltd,Thornquartz Finance Ltd,false,easy,heldout6
+H6VPEN0511,H6VEN0510,H6VEN0511,Bramblehaven Trading LLC,LLC Bramblehaven Trading,true,duplicate,heldout6
+H6VPEN0512,H6VEN0510,H6VEN0512,Bramblehaven Trading LLC,Bramblehaven Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0513,H6VEN0510,H6VEN0513,Bramblehaven Trading LLC,Slatewillow Trading LLC,false,shared_sector,heldout6
+H6VPEN0514,H6VEN0510,H6VEN0514,Bramblehaven Trading LLC,Thornquartz Finance LLC,false,easy,heldout6
+H6VPEN0521,H6VEN0520,H6VEN0521,Bramblehaven Supply Inc,BRAMBLEHAVEN SUPPLY Inc,true,duplicate,heldout6
+H6VPEN0522,H6VEN0520,H6VEN0522,Bramblehaven Supply Inc,Bramblehaven Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0523,H6VEN0520,H6VEN0523,Bramblehaven Supply Inc,Slatewillow Supply Inc,false,shared_sector,heldout6
+H6VPEN0524,H6VEN0520,H6VEN0524,Bramblehaven Supply Inc,Thornquartz Finance Inc,false,easy,heldout6
+H6VPEN0531,H6VEN0530,H6VEN0531,Bramblehaven Machinery PLC,Bramblehaven Machinery PLC,true,duplicate,heldout6
+H6VPEN0532,H6VEN0530,H6VEN0532,Bramblehaven Machinery PLC,Bramblehaven Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0533,H6VEN0530,H6VEN0533,Bramblehaven Machinery PLC,Slatewillow Machinery PLC,false,shared_sector,heldout6
+H6VPEN0534,H6VEN0530,H6VEN0534,Bramblehaven Machinery PLC,Thornquartz Finance PLC,false,easy,heldout6
+H6VPEN0541,H6VEN0540,H6VEN0541,Bramblehaven Logistics LLP,Brabmlehaven Logistics LLP,true,duplicate,heldout6
+H6VPEN0542,H6VEN0540,H6VEN0542,Bramblehaven Logistics LLP,Bramblehaven Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0543,H6VEN0540,H6VEN0543,Bramblehaven Logistics LLP,Slatewillow Logistics LLP,false,shared_sector,heldout6
+H6VPEN0544,H6VEN0540,H6VEN0544,Bramblehaven Logistics LLP,Thornquartz Finance LLP,false,easy,heldout6
+H6VPEN0551,H6VEN0550,H6VEN0551,Bramblehaven Materials Ltd,Ltd Bramblehaven Materials,true,duplicate,heldout6
+H6VPEN0552,H6VEN0550,H6VEN0552,Bramblehaven Materials Ltd,Bramblehaven Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0553,H6VEN0550,H6VEN0553,Bramblehaven Materials Ltd,Slatewillow Materials Ltd,false,shared_sector,heldout6
+H6VPEN0554,H6VEN0550,H6VEN0554,Bramblehaven Materials Ltd,Thornquartz Finance Ltd,false,easy,heldout6
+H6VPEN0561,H6VEN0560,H6VEN0561,Bramblehaven Systems LLC,BRAMBLEHAVEN SYSTEMS LLC,true,duplicate,heldout6
+H6VPEN0562,H6VEN0560,H6VEN0562,Bramblehaven Systems LLC,Bramblehaven Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0563,H6VEN0560,H6VEN0563,Bramblehaven Systems LLC,Slatewillow Systems LLC,false,shared_sector,heldout6
+H6VPEN0564,H6VEN0560,H6VEN0564,Bramblehaven Systems LLC,Thornquartz Finance LLC,false,easy,heldout6
+H6VPEN0571,H6VEN0570,H6VEN0571,Bramblehaven Operations Inc,Bramblehaven Operations Inc,true,duplicate,heldout6
+H6VPEN0572,H6VEN0570,H6VEN0572,Bramblehaven Operations Inc,Bramblehaven Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0573,H6VEN0570,H6VEN0573,Bramblehaven Operations Inc,Slatewillow Operations Inc,false,shared_sector,heldout6
+H6VPEN0574,H6VEN0570,H6VEN0574,Bramblehaven Operations Inc,Thornquartz Finance Inc,false,easy,heldout6
+H6VPEN0581,H6VEN0580,H6VEN0581,Bramblehaven Services PLC,Brabmlehaven Services PLC,true,duplicate,heldout6
+H6VPEN0582,H6VEN0580,H6VEN0582,Bramblehaven Services PLC,Bramblehaven Services Construction PLC,false,similar_root,heldout6
+H6VPEN0583,H6VEN0580,H6VEN0583,Bramblehaven Services PLC,Slatewillow Services PLC,false,shared_sector,heldout6
+H6VPEN0584,H6VEN0580,H6VEN0584,Bramblehaven Services PLC,Thornquartz Finance PLC,false,easy,heldout6
+H6VPEN0591,H6VEN0590,H6VEN0591,Bramblehaven Manufacturing LLP,LLP Bramblehaven Manufacturing,true,duplicate,heldout6
+H6VPEN0592,H6VEN0590,H6VEN0592,Bramblehaven Manufacturing LLP,Bramblehaven Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0593,H6VEN0590,H6VEN0593,Bramblehaven Manufacturing LLP,Slatewillow Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0594,H6VEN0590,H6VEN0594,Bramblehaven Manufacturing LLP,Thornquartz Finance LLP,false,easy,heldout6
+H6VPEN0601,H6VEN0600,H6VEN0601,Slatewillow Engineering Ltd,SLATEWILLOW ENGINEERING Ltd,true,duplicate,heldout6
+H6VPEN0602,H6VEN0600,H6VEN0602,Slatewillow Engineering Ltd,Slatewillow Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0603,H6VEN0600,H6VEN0603,Slatewillow Engineering Ltd,Copperfen Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0604,H6VEN0600,H6VEN0604,Slatewillow Engineering Ltd,Flintmeadow Finance Ltd,false,easy,heldout6
+H6VPEN0611,H6VEN0610,H6VEN0611,Slatewillow Trading LLC,Slatewillow Trading LLC,true,duplicate,heldout6
+H6VPEN0612,H6VEN0610,H6VEN0612,Slatewillow Trading LLC,Slatewillow Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0613,H6VEN0610,H6VEN0613,Slatewillow Trading LLC,Copperfen Trading LLC,false,shared_sector,heldout6
+H6VPEN0614,H6VEN0610,H6VEN0614,Slatewillow Trading LLC,Flintmeadow Finance LLC,false,easy,heldout6
+H6VPEN0621,H6VEN0620,H6VEN0621,Slatewillow Supply Inc,Slaetwillow Supply Inc,true,duplicate,heldout6
+H6VPEN0622,H6VEN0620,H6VEN0622,Slatewillow Supply Inc,Slatewillow Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0623,H6VEN0620,H6VEN0623,Slatewillow Supply Inc,Copperfen Supply Inc,false,shared_sector,heldout6
+H6VPEN0624,H6VEN0620,H6VEN0624,Slatewillow Supply Inc,Flintmeadow Finance Inc,false,easy,heldout6
+H6VPEN0631,H6VEN0630,H6VEN0631,Slatewillow Machinery PLC,PLC Slatewillow Machinery,true,duplicate,heldout6
+H6VPEN0632,H6VEN0630,H6VEN0632,Slatewillow Machinery PLC,Slatewillow Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0633,H6VEN0630,H6VEN0633,Slatewillow Machinery PLC,Copperfen Machinery PLC,false,shared_sector,heldout6
+H6VPEN0634,H6VEN0630,H6VEN0634,Slatewillow Machinery PLC,Flintmeadow Finance PLC,false,easy,heldout6
+H6VPEN0641,H6VEN0640,H6VEN0641,Slatewillow Logistics LLP,SLATEWILLOW LOGISTICS LLP,true,duplicate,heldout6
+H6VPEN0642,H6VEN0640,H6VEN0642,Slatewillow Logistics LLP,Slatewillow Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0643,H6VEN0640,H6VEN0643,Slatewillow Logistics LLP,Copperfen Logistics LLP,false,shared_sector,heldout6
+H6VPEN0644,H6VEN0640,H6VEN0644,Slatewillow Logistics LLP,Flintmeadow Finance LLP,false,easy,heldout6
+H6VPEN0651,H6VEN0650,H6VEN0651,Slatewillow Materials Ltd,Slatewillow Materials Ltd,true,duplicate,heldout6
+H6VPEN0652,H6VEN0650,H6VEN0652,Slatewillow Materials Ltd,Slatewillow Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0653,H6VEN0650,H6VEN0653,Slatewillow Materials Ltd,Copperfen Materials Ltd,false,shared_sector,heldout6
+H6VPEN0654,H6VEN0650,H6VEN0654,Slatewillow Materials Ltd,Flintmeadow Finance Ltd,false,easy,heldout6
+H6VPEN0661,H6VEN0660,H6VEN0661,Slatewillow Systems LLC,Slaetwillow Systems LLC,true,duplicate,heldout6
+H6VPEN0662,H6VEN0660,H6VEN0662,Slatewillow Systems LLC,Slatewillow Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0663,H6VEN0660,H6VEN0663,Slatewillow Systems LLC,Copperfen Systems LLC,false,shared_sector,heldout6
+H6VPEN0664,H6VEN0660,H6VEN0664,Slatewillow Systems LLC,Flintmeadow Finance LLC,false,easy,heldout6
+H6VPEN0671,H6VEN0670,H6VEN0671,Slatewillow Operations Inc,Inc Slatewillow Operations,true,duplicate,heldout6
+H6VPEN0672,H6VEN0670,H6VEN0672,Slatewillow Operations Inc,Slatewillow Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0673,H6VEN0670,H6VEN0673,Slatewillow Operations Inc,Copperfen Operations Inc,false,shared_sector,heldout6
+H6VPEN0674,H6VEN0670,H6VEN0674,Slatewillow Operations Inc,Flintmeadow Finance Inc,false,easy,heldout6
+H6VPEN0681,H6VEN0680,H6VEN0681,Slatewillow Services PLC,SLATEWILLOW SERVICES PLC,true,duplicate,heldout6
+H6VPEN0682,H6VEN0680,H6VEN0682,Slatewillow Services PLC,Slatewillow Services Construction PLC,false,similar_root,heldout6
+H6VPEN0683,H6VEN0680,H6VEN0683,Slatewillow Services PLC,Copperfen Services PLC,false,shared_sector,heldout6
+H6VPEN0684,H6VEN0680,H6VEN0684,Slatewillow Services PLC,Flintmeadow Finance PLC,false,easy,heldout6
+H6VPEN0691,H6VEN0690,H6VEN0691,Slatewillow Manufacturing LLP,Slatewillow Manufacturing LLP,true,duplicate,heldout6
+H6VPEN0692,H6VEN0690,H6VEN0692,Slatewillow Manufacturing LLP,Slatewillow Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0693,H6VEN0690,H6VEN0693,Slatewillow Manufacturing LLP,Copperfen Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0694,H6VEN0690,H6VEN0694,Slatewillow Manufacturing LLP,Flintmeadow Finance LLP,false,easy,heldout6
+H6VPEN0701,H6VEN0700,H6VEN0701,Copperfen Engineering Ltd,Copeprfen Engineering Ltd,true,duplicate,heldout6
+H6VPEN0702,H6VEN0700,H6VEN0702,Copperfen Engineering Ltd,Copperfen Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0703,H6VEN0700,H6VEN0703,Copperfen Engineering Ltd,Cloverwharf Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0704,H6VEN0700,H6VEN0704,Copperfen Engineering Ltd,Shalewater Finance Ltd,false,easy,heldout6
+H6VPEN0711,H6VEN0710,H6VEN0711,Copperfen Trading LLC,LLC Copperfen Trading,true,duplicate,heldout6
+H6VPEN0712,H6VEN0710,H6VEN0712,Copperfen Trading LLC,Copperfen Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0713,H6VEN0710,H6VEN0713,Copperfen Trading LLC,Cloverwharf Trading LLC,false,shared_sector,heldout6
+H6VPEN0714,H6VEN0710,H6VEN0714,Copperfen Trading LLC,Shalewater Finance LLC,false,easy,heldout6
+H6VPEN0721,H6VEN0720,H6VEN0721,Copperfen Supply Inc,COPPERFEN SUPPLY Inc,true,duplicate,heldout6
+H6VPEN0722,H6VEN0720,H6VEN0722,Copperfen Supply Inc,Copperfen Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0723,H6VEN0720,H6VEN0723,Copperfen Supply Inc,Cloverwharf Supply Inc,false,shared_sector,heldout6
+H6VPEN0724,H6VEN0720,H6VEN0724,Copperfen Supply Inc,Shalewater Finance Inc,false,easy,heldout6
+H6VPEN0731,H6VEN0730,H6VEN0731,Copperfen Machinery PLC,Copperfen Machinery PLC,true,duplicate,heldout6
+H6VPEN0732,H6VEN0730,H6VEN0732,Copperfen Machinery PLC,Copperfen Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0733,H6VEN0730,H6VEN0733,Copperfen Machinery PLC,Cloverwharf Machinery PLC,false,shared_sector,heldout6
+H6VPEN0734,H6VEN0730,H6VEN0734,Copperfen Machinery PLC,Shalewater Finance PLC,false,easy,heldout6
+H6VPEN0741,H6VEN0740,H6VEN0741,Copperfen Logistics LLP,Copeprfen Logistics LLP,true,duplicate,heldout6
+H6VPEN0742,H6VEN0740,H6VEN0742,Copperfen Logistics LLP,Copperfen Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0743,H6VEN0740,H6VEN0743,Copperfen Logistics LLP,Cloverwharf Logistics LLP,false,shared_sector,heldout6
+H6VPEN0744,H6VEN0740,H6VEN0744,Copperfen Logistics LLP,Shalewater Finance LLP,false,easy,heldout6
+H6VPEN0751,H6VEN0750,H6VEN0751,Copperfen Materials Ltd,Ltd Copperfen Materials,true,duplicate,heldout6
+H6VPEN0752,H6VEN0750,H6VEN0752,Copperfen Materials Ltd,Copperfen Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0753,H6VEN0750,H6VEN0753,Copperfen Materials Ltd,Cloverwharf Materials Ltd,false,shared_sector,heldout6
+H6VPEN0754,H6VEN0750,H6VEN0754,Copperfen Materials Ltd,Shalewater Finance Ltd,false,easy,heldout6
+H6VPEN0761,H6VEN0760,H6VEN0761,Copperfen Systems LLC,COPPERFEN SYSTEMS LLC,true,duplicate,heldout6
+H6VPEN0762,H6VEN0760,H6VEN0762,Copperfen Systems LLC,Copperfen Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0763,H6VEN0760,H6VEN0763,Copperfen Systems LLC,Cloverwharf Systems LLC,false,shared_sector,heldout6
+H6VPEN0764,H6VEN0760,H6VEN0764,Copperfen Systems LLC,Shalewater Finance LLC,false,easy,heldout6
+H6VPEN0771,H6VEN0770,H6VEN0771,Copperfen Operations Inc,Copperfen Operations Inc,true,duplicate,heldout6
+H6VPEN0772,H6VEN0770,H6VEN0772,Copperfen Operations Inc,Copperfen Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0773,H6VEN0770,H6VEN0773,Copperfen Operations Inc,Cloverwharf Operations Inc,false,shared_sector,heldout6
+H6VPEN0774,H6VEN0770,H6VEN0774,Copperfen Operations Inc,Shalewater Finance Inc,false,easy,heldout6
+H6VPEN0781,H6VEN0780,H6VEN0781,Copperfen Services PLC,Copeprfen Services PLC,true,duplicate,heldout6
+H6VPEN0782,H6VEN0780,H6VEN0782,Copperfen Services PLC,Copperfen Services Construction PLC,false,similar_root,heldout6
+H6VPEN0783,H6VEN0780,H6VEN0783,Copperfen Services PLC,Cloverwharf Services PLC,false,shared_sector,heldout6
+H6VPEN0784,H6VEN0780,H6VEN0784,Copperfen Services PLC,Shalewater Finance PLC,false,easy,heldout6
+H6VPEN0791,H6VEN0790,H6VEN0791,Copperfen Manufacturing LLP,LLP Copperfen Manufacturing,true,duplicate,heldout6
+H6VPEN0792,H6VEN0790,H6VEN0792,Copperfen Manufacturing LLP,Copperfen Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0793,H6VEN0790,H6VEN0793,Copperfen Manufacturing LLP,Cloverwharf Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0794,H6VEN0790,H6VEN0794,Copperfen Manufacturing LLP,Shalewater Finance LLP,false,easy,heldout6
+H6VPEN0801,H6VEN0800,H6VEN0801,Cloverwharf Engineering Ltd,CLOVERWHARF ENGINEERING Ltd,true,duplicate,heldout6
+H6VPEN0802,H6VEN0800,H6VEN0802,Cloverwharf Engineering Ltd,Cloverwharf Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0803,H6VEN0800,H6VEN0803,Cloverwharf Engineering Ltd,Hollyreach Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0804,H6VEN0800,H6VEN0804,Cloverwharf Engineering Ltd,Reedcliff Finance Ltd,false,easy,heldout6
+H6VPEN0811,H6VEN0810,H6VEN0811,Cloverwharf Trading LLC,Cloverwharf Trading LLC,true,duplicate,heldout6
+H6VPEN0812,H6VEN0810,H6VEN0812,Cloverwharf Trading LLC,Cloverwharf Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0813,H6VEN0810,H6VEN0813,Cloverwharf Trading LLC,Hollyreach Trading LLC,false,shared_sector,heldout6
+H6VPEN0814,H6VEN0810,H6VEN0814,Cloverwharf Trading LLC,Reedcliff Finance LLC,false,easy,heldout6
+H6VPEN0821,H6VEN0820,H6VEN0821,Cloverwharf Supply Inc,Cloevrwharf Supply Inc,true,duplicate,heldout6
+H6VPEN0822,H6VEN0820,H6VEN0822,Cloverwharf Supply Inc,Cloverwharf Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0823,H6VEN0820,H6VEN0823,Cloverwharf Supply Inc,Hollyreach Supply Inc,false,shared_sector,heldout6
+H6VPEN0824,H6VEN0820,H6VEN0824,Cloverwharf Supply Inc,Reedcliff Finance Inc,false,easy,heldout6
+H6VPEN0831,H6VEN0830,H6VEN0831,Cloverwharf Machinery PLC,PLC Cloverwharf Machinery,true,duplicate,heldout6
+H6VPEN0832,H6VEN0830,H6VEN0832,Cloverwharf Machinery PLC,Cloverwharf Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0833,H6VEN0830,H6VEN0833,Cloverwharf Machinery PLC,Hollyreach Machinery PLC,false,shared_sector,heldout6
+H6VPEN0834,H6VEN0830,H6VEN0834,Cloverwharf Machinery PLC,Reedcliff Finance PLC,false,easy,heldout6
+H6VPEN0841,H6VEN0840,H6VEN0841,Cloverwharf Logistics LLP,CLOVERWHARF LOGISTICS LLP,true,duplicate,heldout6
+H6VPEN0842,H6VEN0840,H6VEN0842,Cloverwharf Logistics LLP,Cloverwharf Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0843,H6VEN0840,H6VEN0843,Cloverwharf Logistics LLP,Hollyreach Logistics LLP,false,shared_sector,heldout6
+H6VPEN0844,H6VEN0840,H6VEN0844,Cloverwharf Logistics LLP,Reedcliff Finance LLP,false,easy,heldout6
+H6VPEN0851,H6VEN0850,H6VEN0851,Cloverwharf Materials Ltd,Cloverwharf Materials Ltd,true,duplicate,heldout6
+H6VPEN0852,H6VEN0850,H6VEN0852,Cloverwharf Materials Ltd,Cloverwharf Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0853,H6VEN0850,H6VEN0853,Cloverwharf Materials Ltd,Hollyreach Materials Ltd,false,shared_sector,heldout6
+H6VPEN0854,H6VEN0850,H6VEN0854,Cloverwharf Materials Ltd,Reedcliff Finance Ltd,false,easy,heldout6
+H6VPEN0861,H6VEN0860,H6VEN0861,Cloverwharf Systems LLC,Cloevrwharf Systems LLC,true,duplicate,heldout6
+H6VPEN0862,H6VEN0860,H6VEN0862,Cloverwharf Systems LLC,Cloverwharf Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0863,H6VEN0860,H6VEN0863,Cloverwharf Systems LLC,Hollyreach Systems LLC,false,shared_sector,heldout6
+H6VPEN0864,H6VEN0860,H6VEN0864,Cloverwharf Systems LLC,Reedcliff Finance LLC,false,easy,heldout6
+H6VPEN0871,H6VEN0870,H6VEN0871,Cloverwharf Operations Inc,Inc Cloverwharf Operations,true,duplicate,heldout6
+H6VPEN0872,H6VEN0870,H6VEN0872,Cloverwharf Operations Inc,Cloverwharf Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0873,H6VEN0870,H6VEN0873,Cloverwharf Operations Inc,Hollyreach Operations Inc,false,shared_sector,heldout6
+H6VPEN0874,H6VEN0870,H6VEN0874,Cloverwharf Operations Inc,Reedcliff Finance Inc,false,easy,heldout6
+H6VPEN0881,H6VEN0880,H6VEN0881,Cloverwharf Services PLC,CLOVERWHARF SERVICES PLC,true,duplicate,heldout6
+H6VPEN0882,H6VEN0880,H6VEN0882,Cloverwharf Services PLC,Cloverwharf Services Construction PLC,false,similar_root,heldout6
+H6VPEN0883,H6VEN0880,H6VEN0883,Cloverwharf Services PLC,Hollyreach Services PLC,false,shared_sector,heldout6
+H6VPEN0884,H6VEN0880,H6VEN0884,Cloverwharf Services PLC,Reedcliff Finance PLC,false,easy,heldout6
+H6VPEN0891,H6VEN0890,H6VEN0891,Cloverwharf Manufacturing LLP,Cloverwharf Manufacturing LLP,true,duplicate,heldout6
+H6VPEN0892,H6VEN0890,H6VEN0892,Cloverwharf Manufacturing LLP,Cloverwharf Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0893,H6VEN0890,H6VEN0893,Cloverwharf Manufacturing LLP,Hollyreach Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0894,H6VEN0890,H6VEN0894,Cloverwharf Manufacturing LLP,Reedcliff Finance LLP,false,easy,heldout6
+H6VPEN0901,H6VEN0900,H6VEN0901,Hollyreach Engineering Ltd,Holylreach Engineering Ltd,true,duplicate,heldout6
+H6VPEN0902,H6VEN0900,H6VEN0902,Hollyreach Engineering Ltd,Hollyreach Engineering Construction Ltd,false,similar_root,heldout6
+H6VPEN0903,H6VEN0900,H6VEN0903,Hollyreach Engineering Ltd,Thornquartz Engineering Ltd,false,shared_sector,heldout6
+H6VPEN0904,H6VEN0900,H6VEN0904,Hollyreach Engineering Ltd,Thistleharbour Finance Ltd,false,easy,heldout6
+H6VPEN0911,H6VEN0910,H6VEN0911,Hollyreach Trading LLC,LLC Hollyreach Trading,true,duplicate,heldout6
+H6VPEN0912,H6VEN0910,H6VEN0912,Hollyreach Trading LLC,Hollyreach Trading Construction LLC,false,similar_root,heldout6
+H6VPEN0913,H6VEN0910,H6VEN0913,Hollyreach Trading LLC,Thornquartz Trading LLC,false,shared_sector,heldout6
+H6VPEN0914,H6VEN0910,H6VEN0914,Hollyreach Trading LLC,Thistleharbour Finance LLC,false,easy,heldout6
+H6VPEN0921,H6VEN0920,H6VEN0921,Hollyreach Supply Inc,HOLLYREACH SUPPLY Inc,true,duplicate,heldout6
+H6VPEN0922,H6VEN0920,H6VEN0922,Hollyreach Supply Inc,Hollyreach Supply Construction Inc,false,similar_root,heldout6
+H6VPEN0923,H6VEN0920,H6VEN0923,Hollyreach Supply Inc,Thornquartz Supply Inc,false,shared_sector,heldout6
+H6VPEN0924,H6VEN0920,H6VEN0924,Hollyreach Supply Inc,Thistleharbour Finance Inc,false,easy,heldout6
+H6VPEN0931,H6VEN0930,H6VEN0931,Hollyreach Machinery PLC,Hollyreach Machinery PLC,true,duplicate,heldout6
+H6VPEN0932,H6VEN0930,H6VEN0932,Hollyreach Machinery PLC,Hollyreach Machinery Construction PLC,false,similar_root,heldout6
+H6VPEN0933,H6VEN0930,H6VEN0933,Hollyreach Machinery PLC,Thornquartz Machinery PLC,false,shared_sector,heldout6
+H6VPEN0934,H6VEN0930,H6VEN0934,Hollyreach Machinery PLC,Thistleharbour Finance PLC,false,easy,heldout6
+H6VPEN0941,H6VEN0940,H6VEN0941,Hollyreach Logistics LLP,Holylreach Logistics LLP,true,duplicate,heldout6
+H6VPEN0942,H6VEN0940,H6VEN0942,Hollyreach Logistics LLP,Hollyreach Logistics Construction LLP,false,similar_root,heldout6
+H6VPEN0943,H6VEN0940,H6VEN0943,Hollyreach Logistics LLP,Thornquartz Logistics LLP,false,shared_sector,heldout6
+H6VPEN0944,H6VEN0940,H6VEN0944,Hollyreach Logistics LLP,Thistleharbour Finance LLP,false,easy,heldout6
+H6VPEN0951,H6VEN0950,H6VEN0951,Hollyreach Materials Ltd,Ltd Hollyreach Materials,true,duplicate,heldout6
+H6VPEN0952,H6VEN0950,H6VEN0952,Hollyreach Materials Ltd,Hollyreach Materials Construction Ltd,false,similar_root,heldout6
+H6VPEN0953,H6VEN0950,H6VEN0953,Hollyreach Materials Ltd,Thornquartz Materials Ltd,false,shared_sector,heldout6
+H6VPEN0954,H6VEN0950,H6VEN0954,Hollyreach Materials Ltd,Thistleharbour Finance Ltd,false,easy,heldout6
+H6VPEN0961,H6VEN0960,H6VEN0961,Hollyreach Systems LLC,HOLLYREACH SYSTEMS LLC,true,duplicate,heldout6
+H6VPEN0962,H6VEN0960,H6VEN0962,Hollyreach Systems LLC,Hollyreach Systems Construction LLC,false,similar_root,heldout6
+H6VPEN0963,H6VEN0960,H6VEN0963,Hollyreach Systems LLC,Thornquartz Systems LLC,false,shared_sector,heldout6
+H6VPEN0964,H6VEN0960,H6VEN0964,Hollyreach Systems LLC,Thistleharbour Finance LLC,false,easy,heldout6
+H6VPEN0971,H6VEN0970,H6VEN0971,Hollyreach Operations Inc,Hollyreach Operations Inc,true,duplicate,heldout6
+H6VPEN0972,H6VEN0970,H6VEN0972,Hollyreach Operations Inc,Hollyreach Operations Construction Inc,false,similar_root,heldout6
+H6VPEN0973,H6VEN0970,H6VEN0973,Hollyreach Operations Inc,Thornquartz Operations Inc,false,shared_sector,heldout6
+H6VPEN0974,H6VEN0970,H6VEN0974,Hollyreach Operations Inc,Thistleharbour Finance Inc,false,easy,heldout6
+H6VPEN0981,H6VEN0980,H6VEN0981,Hollyreach Services PLC,Holylreach Services PLC,true,duplicate,heldout6
+H6VPEN0982,H6VEN0980,H6VEN0982,Hollyreach Services PLC,Hollyreach Services Construction PLC,false,similar_root,heldout6
+H6VPEN0983,H6VEN0980,H6VEN0983,Hollyreach Services PLC,Thornquartz Services PLC,false,shared_sector,heldout6
+H6VPEN0984,H6VEN0980,H6VEN0984,Hollyreach Services PLC,Thistleharbour Finance PLC,false,easy,heldout6
+H6VPEN0991,H6VEN0990,H6VEN0991,Hollyreach Manufacturing LLP,LLP Hollyreach Manufacturing,true,duplicate,heldout6
+H6VPEN0992,H6VEN0990,H6VEN0992,Hollyreach Manufacturing LLP,Hollyreach Manufacturing Construction LLP,false,similar_root,heldout6
+H6VPEN0993,H6VEN0990,H6VEN0993,Hollyreach Manufacturing LLP,Thornquartz Manufacturing LLP,false,shared_sector,heldout6
+H6VPEN0994,H6VEN0990,H6VEN0994,Hollyreach Manufacturing LLP,Thistleharbour Finance LLP,false,easy,heldout6
