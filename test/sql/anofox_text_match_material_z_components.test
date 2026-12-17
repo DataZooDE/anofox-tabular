@@ -1,0 +1,13 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+# Python's Unicode word boundary does not extract an mm attribute inside Ø25.
+# The explicit diameter remains available; this is a numeric diagnostic check.
+query I
+SELECT (text_match_score('condensate trap QUERNA Ø25 mm','condensate trap QUERNA diameter 25 mm',kind := 'material_text')).components['numeric_jaccard'] = 0
+----
+1

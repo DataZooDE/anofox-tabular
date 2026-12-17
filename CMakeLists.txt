@@ -347,6 +347,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_tokenizer_unigram.cpp
         test/cpp/test_text_embed.cpp
         test/cpp/test_text_numbers.cpp
+        test/cpp/test_text_match_material_z.cpp
         test/cpp/test_text_catalogue_sql.cpp
         test/cpp/test_text_runtime.cpp
         test/cpp/test_ner_fp32_parity.cpp

@@ -31,3 +31,58 @@ SELECT (text_match_score('Befeuchter QUERNP DN25','Entfeuchter QUERNQ DN25',kind
        (text_match_score('Ventil DN25','Ventil DN30',kind := 'material_text')).components['code_conflict'] = 0
 ----
 1	1	1
+
+# Large admitted input must not recurse in the material normalization regexes.
+query T
+SELECT (text_match_score('L'||repeat(' ',1048576)||'275mm', 'L275mm',kind := 'material_text',truncate := false)).status
+----
+too_long
+
+query III
+SELECT r.components['code_penalty']=0, r.components['code_conflict']=0,
+       NOT list_contains(r.evidence,'material_code_conflict')
+FROM (SELECT text_match_score('Ventil ÄABC123','Ventil ÄXYZ789',kind := 'material_text') r)
+----
+1	1	1
+
+# Exact conflict penalty and evidence, including strict veto and shared-code controls.
+query IIII
+SELECT r.components['code_penalty']=penalty, r.components['code_conflict']=sign(penalty),
+       list_contains(r.evidence,'material_code_conflict')=(penalty>0), r.status='ok'
+FROM (VALUES
+ ('Ventil QX12 DN25','Ventil QX13 DN25',.1),
+ ('Ventil QX12 DN25','Ventil QX13 DN30',.1),
+ ('Ventil QX12 DN25','Ventil QX12 DN25',0.),
+ ('Ventil QX12 DN25','Ventil DN25',0.),
+ ('Ventil DN25','Ventil DN30',0.),
+ ('Ventil QX12 COMMON','Ventil QX13 COMMON',0.)
+) p(a,b,penalty), LATERAL (SELECT text_match_score(a,b,kind := 'material_text') r)
+----
+1	1	1	1
+1	1	1	1
+1	1	1	1
+1	1	1	1
+1	1	1	1
+1	1	1	1
+
+# Review F1: Unicode and underscore boundaries do not split product words.
+query III
+SELECT r.components['code_penalty']=0, r.components['code_conflict']=0,
+       NOT list_contains(r.evidence,'material_code_conflict')
+FROM (VALUES
+ ('Ventil DRUCKMINDERER ÖLFREI','Ventil DRUCKMINDERER OELFREI'),
+ ('Ventil QUERNP_V2 DN25','Ventil QUERNP-V2 DN25'),
+ ('Passstift Ø6m6','Passstift Ø6h7'),
+ ('Durchfluss STRÖMUNGSWÄCHTER DN25','Durchfluss STRÖMUNGSMESSER DN25')
+) p(a,b), LATERAL (SELECT text_match_score(a,b,kind := 'material_text') r)
+----
+1	1	1
+1	1	1
+1	1	1
+1	1	1
+
+# An alias inside a Unicode word must not alter Granite input.
+query I
+SELECT (text_match_score('Silikonöl','vmqöl',kind := 'material_text')).components['cosine'] < .999
+----
+1
