@@ -1,0 +1,25 @@
+family_id,canonical_de,canonical_en,source_row
+h7_equipment_0,Kondensatableiter,condensate trap,0
+h7_equipment_1,Druckspeicher,pressure accumulator,1
+h7_equipment_2,Entgaser,deaerator,2
+h7_equipment_3,Entsalzungsanlage,desalination unit,3
+h7_equipment_4,Umkehrosmoseanlage,reverse osmosis unit,4
+h7_equipment_5,Ionenaustauscher,ion exchanger,5
+h7_equipment_6,Dosierstation,dosing station,6
+h7_equipment_7,Wasserenthärter,water softener,7
+h7_equipment_8,Ultrafiltrationsanlage,ultrafiltration unit,8
+h7_equipment_9,Nanofiltrationsanlage,nanofiltration unit,9
+h7_equipment_10,Flotationsanlage,flotation unit,10
+h7_equipment_11,Ölabscheider,oil separator,11
+h7_equipment_12,Sandfang,grit chamber,12
+h7_equipment_13,Neutralisationsanlage,neutralization unit,13
+h7_equipment_14,Elektrolyseur,electrolyzer,14
+h7_equipment_15,Befeuchter,humidifier,15
+h7_equipment_16,Entfeuchter,dehumidifier,16
+h7_equipment_17,Rauchgaskühler,flue gas cooler,17
+h7_equipment_18,Quenchbehälter,quench vessel,18
+h7_equipment_19,Solebehälter,brine tank,19
+h7_equipment_20,Dampfsammler,steam receiver,20
+h7_equipment_21,Druckluftbehälter,air receiver,21
+h7_equipment_22,Schaumabscheider,foam separator,22
+h7_equipment_23,Kiesfilter,gravel filter,23

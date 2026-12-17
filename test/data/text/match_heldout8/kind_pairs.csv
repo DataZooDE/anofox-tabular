@@ -1,0 +1,241 @@
+pair_id,language,family_id,left_name,right_name,left_email,right_email,left_kind,right_kind,cohort,expected_status,expected_score
+H8KDE000,DE,h8_equipment_0,Schneckenförderer,Schneckenförderer,orders0@exam.example,orders0@exam.example,Schneckenförderer,Becherwerk,different_kind,ok,0
+H8KDE001,DE,h8_equipment_1,Becherwerk,Becherwerk,orders1@exam.example,orders1@exam.example,Becherwerk,Bandwaage,different_kind,ok,0
+H8KDE002,DE,h8_equipment_2,Bandwaage,Bandwaage,orders2@exam.example,orders2@exam.example,Bandwaage,Rüttelsieb,different_kind,ok,0
+H8KDE003,DE,h8_equipment_3,Rüttelsieb,Rüttelsieb,orders3@exam.example,orders3@exam.example,Rüttelsieb,Zellenradschleuse,different_kind,ok,0
+H8KDE004,DE,h8_equipment_4,Zellenradschleuse,Zellenradschleuse,orders4@exam.example,orders4@exam.example,Zellenradschleuse,Prallmühle,different_kind,ok,0
+H8KDE005,DE,h8_equipment_5,Prallmühle,Prallmühle,orders5@exam.example,orders5@exam.example,Prallmühle,Kugelmühle,different_kind,ok,0
+H8KDE006,DE,h8_equipment_6,Kugelmühle,Kugelmühle,orders6@exam.example,orders6@exam.example,Kugelmühle,Walzenbrecher,different_kind,ok,0
+H8KDE007,DE,h8_equipment_7,Walzenbrecher,Walzenbrecher,orders7@exam.example,orders7@exam.example,Walzenbrecher,Backenbrecher,different_kind,ok,0
+H8KDE008,DE,h8_equipment_8,Backenbrecher,Backenbrecher,orders8@exam.example,orders8@exam.example,Backenbrecher,Trommeltrockner,different_kind,ok,0
+H8KDE009,DE,h8_equipment_9,Trommeltrockner,Trommeltrockner,orders9@exam.example,orders9@exam.example,Trommeltrockner,Schwingförderer,different_kind,ok,0
+H8KDE010,DE,h8_equipment_10,Schwingförderer,Schwingförderer,orders10@exam.example,orders10@exam.example,Schwingförderer,Wirbelschichttrockner,different_kind,ok,0
+H8KDE011,DE,h8_equipment_11,Wirbelschichttrockner,Wirbelschichttrockner,orders11@exam.example,orders11@exam.example,Wirbelschichttrockner,Paddelmischer,different_kind,ok,0
+H8KDE012,DE,h8_equipment_12,Paddelmischer,Paddelmischer,orders12@exam.example,orders12@exam.example,Paddelmischer,Planetenmischer,different_kind,ok,0
+H8KDE013,DE,h8_equipment_13,Planetenmischer,Planetenmischer,orders13@exam.example,orders13@exam.example,Planetenmischer,Doppelkneter,different_kind,ok,0
+H8KDE014,DE,h8_equipment_14,Doppelkneter,Doppelkneter,orders14@exam.example,orders14@exam.example,Doppelkneter,Schaufeltrockner,different_kind,ok,0
+H8KDE015,DE,h8_equipment_15,Schaufeltrockner,Schaufeltrockner,orders15@exam.example,orders15@exam.example,Schaufeltrockner,Vakuumkneter,different_kind,ok,0
+H8KDE016,DE,h8_equipment_16,Vakuumkneter,Vakuumkneter,orders16@exam.example,orders16@exam.example,Vakuumkneter,Granulierteller,different_kind,ok,0
+H8KDE017,DE,h8_equipment_17,Granulierteller,Granulierteller,orders17@exam.example,orders17@exam.example,Granulierteller,Stranggranulator,different_kind,ok,0
+H8KDE018,DE,h8_equipment_18,Stranggranulator,Stranggranulator,orders18@exam.example,orders18@exam.example,Stranggranulator,Pulverdosierer,different_kind,ok,0
+H8KDE019,DE,h8_equipment_19,Pulverdosierer,Pulverdosierer,orders19@exam.example,orders19@exam.example,Pulverdosierer,Sackentleerer,different_kind,ok,0
+H8KDE020,DE,h8_equipment_20,Sackentleerer,Sackentleerer,orders20@exam.example,orders20@exam.example,Sackentleerer,Bigbagstation,different_kind,ok,0
+H8KDE021,DE,h8_equipment_21,Bigbagstation,Bigbagstation,orders21@exam.example,orders21@exam.example,Bigbagstation,Magnettrommel,different_kind,ok,0
+H8KDE022,DE,h8_equipment_22,Magnettrommel,Magnettrommel,orders22@exam.example,orders22@exam.example,Magnettrommel,Wirbelstromabscheider,different_kind,ok,0
+H8KDE023,DE,h8_equipment_23,Wirbelstromabscheider,Wirbelstromabscheider,orders23@exam.example,orders23@exam.example,Wirbelstromabscheider,Schneckenförderer,different_kind,ok,0
+H8KDE024,DE,h8_equipment_0,Schneckenförderer,Schneckenförderer,orders24@exam.example,orders24@exam.example,Schneckenförderer,Becherwerk,different_kind,ok,0
+H8KDE025,DE,h8_equipment_1,Becherwerk,Becherwerk,orders25@exam.example,orders25@exam.example,Becherwerk,Bandwaage,different_kind,ok,0
+H8KDE026,DE,h8_equipment_2,Bandwaage,Bandwaage,orders26@exam.example,orders26@exam.example,Bandwaage,Rüttelsieb,different_kind,ok,0
+H8KDE027,DE,h8_equipment_3,Rüttelsieb,Rüttelsieb,orders27@exam.example,orders27@exam.example,Rüttelsieb,Zellenradschleuse,different_kind,ok,0
+H8KDE028,DE,h8_equipment_4,Zellenradschleuse,Zellenradschleuse,orders28@exam.example,orders28@exam.example,Zellenradschleuse,Prallmühle,different_kind,ok,0
+H8KDE029,DE,h8_equipment_5,Prallmühle,Prallmühle,orders29@exam.example,orders29@exam.example,Prallmühle,Kugelmühle,different_kind,ok,0
+H8KDE030,DE,h8_equipment_6,Kugelmühle,Kugelmühle,orders30@exam.example,orders30@exam.example,Kugelmühle,Walzenbrecher,different_kind,ok,0
+H8KDE031,DE,h8_equipment_7,Walzenbrecher,Walzenbrecher,orders31@exam.example,orders31@exam.example,Walzenbrecher,Backenbrecher,different_kind,ok,0
+H8KDE032,DE,h8_equipment_8,Backenbrecher,Backenbrecher,orders32@exam.example,orders32@exam.example,Backenbrecher,Trommeltrockner,different_kind,ok,0
+H8KDE033,DE,h8_equipment_9,Trommeltrockner,Trommeltrockner,orders33@exam.example,orders33@exam.example,Trommeltrockner,Schwingförderer,different_kind,ok,0
+H8KDE034,DE,h8_equipment_10,Schwingförderer,Schwingförderer,orders34@exam.example,orders34@exam.example,Schwingförderer,Wirbelschichttrockner,different_kind,ok,0
+H8KDE035,DE,h8_equipment_11,Wirbelschichttrockner,Wirbelschichttrockner,orders35@exam.example,orders35@exam.example,Wirbelschichttrockner,Paddelmischer,different_kind,ok,0
+H8KDE036,DE,h8_equipment_12,Paddelmischer,Paddelmischer,orders36@exam.example,orders36@exam.example,Paddelmischer,Planetenmischer,different_kind,ok,0
+H8KDE037,DE,h8_equipment_13,Planetenmischer,Planetenmischer,orders37@exam.example,orders37@exam.example,Planetenmischer,Doppelkneter,different_kind,ok,0
+H8KDE038,DE,h8_equipment_14,Doppelkneter,Doppelkneter,orders38@exam.example,orders38@exam.example,Doppelkneter,Schaufeltrockner,different_kind,ok,0
+H8KDE039,DE,h8_equipment_15,Schaufeltrockner,Schaufeltrockner,orders39@exam.example,orders39@exam.example,Schaufeltrockner,Vakuumkneter,different_kind,ok,0
+H8KDE040,DE,h8_equipment_16,Vakuumkneter,Vakuumkneter,orders40@exam.example,orders40@exam.example,Vakuumkneter,Vakuumkneter,equal_kind,ok,ordinary
+H8KDE041,DE,h8_equipment_17,Granulierteller,Granulierteller,orders41@exam.example,orders41@exam.example,Granulierteller,Granulierteller,equal_kind,ok,ordinary
+H8KDE042,DE,h8_equipment_18,Stranggranulator,Stranggranulator,orders42@exam.example,orders42@exam.example,Stranggranulator,Stranggranulator,equal_kind,ok,ordinary
+H8KDE043,DE,h8_equipment_19,Pulverdosierer,Pulverdosierer,orders43@exam.example,orders43@exam.example,Pulverdosierer,Pulverdosierer,equal_kind,ok,ordinary
+H8KDE044,DE,h8_equipment_20,Sackentleerer,Sackentleerer,orders44@exam.example,orders44@exam.example,Sackentleerer,Sackentleerer,equal_kind,ok,ordinary
+H8KDE045,DE,h8_equipment_21,Bigbagstation,Bigbagstation,orders45@exam.example,orders45@exam.example,Bigbagstation,Bigbagstation,equal_kind,ok,ordinary
+H8KDE046,DE,h8_equipment_22,Magnettrommel,Magnettrommel,orders46@exam.example,orders46@exam.example,Magnettrommel,Magnettrommel,equal_kind,ok,ordinary
+H8KDE047,DE,h8_equipment_23,Wirbelstromabscheider,Wirbelstromabscheider,orders47@exam.example,orders47@exam.example,Wirbelstromabscheider,Wirbelstromabscheider,equal_kind,ok,ordinary
+H8KDE048,DE,h8_equipment_0,Schneckenförderer,Schneckenförderer,orders48@exam.example,orders48@exam.example,Schneckenförderer,Schneckenförderer,equal_kind,ok,ordinary
+H8KDE049,DE,h8_equipment_1,Becherwerk,Becherwerk,orders49@exam.example,orders49@exam.example,Becherwerk,Becherwerk,equal_kind,ok,ordinary
+H8KDE050,DE,h8_equipment_2,Bandwaage,Bandwaage,orders50@exam.example,orders50@exam.example,Bandwaage,Bandwaage,equal_kind,ok,ordinary
+H8KDE051,DE,h8_equipment_3,Rüttelsieb,Rüttelsieb,orders51@exam.example,orders51@exam.example,Rüttelsieb,Rüttelsieb,equal_kind,ok,ordinary
+H8KDE052,DE,h8_equipment_4,Zellenradschleuse,Zellenradschleuse,orders52@exam.example,orders52@exam.example,Zellenradschleuse,Zellenradschleuse,equal_kind,ok,ordinary
+H8KDE053,DE,h8_equipment_5,Prallmühle,Prallmühle,orders53@exam.example,orders53@exam.example,Prallmühle,Prallmühle,equal_kind,ok,ordinary
+H8KDE054,DE,h8_equipment_6,Kugelmühle,Kugelmühle,orders54@exam.example,orders54@exam.example,Kugelmühle,Kugelmühle,equal_kind,ok,ordinary
+H8KDE055,DE,h8_equipment_7,Walzenbrecher,Walzenbrecher,orders55@exam.example,orders55@exam.example,Walzenbrecher,Walzenbrecher,equal_kind,ok,ordinary
+H8KDE056,DE,h8_equipment_8,Backenbrecher,Backenbrecher,orders56@exam.example,orders56@exam.example,Backenbrecher,Backenbrecher,equal_kind,ok,ordinary
+H8KDE057,DE,h8_equipment_9,Trommeltrockner,Trommeltrockner,orders57@exam.example,orders57@exam.example,Trommeltrockner,Trommeltrockner,equal_kind,ok,ordinary
+H8KDE058,DE,h8_equipment_10,Schwingförderer,Schwingförderer,orders58@exam.example,orders58@exam.example,Schwingförderer,Schwingförderer,equal_kind,ok,ordinary
+H8KDE059,DE,h8_equipment_11,Wirbelschichttrockner,Wirbelschichttrockner,orders59@exam.example,orders59@exam.example,Wirbelschichttrockner,Wirbelschichttrockner,equal_kind,ok,ordinary
+H8KDE060,DE,h8_equipment_12,Paddelmischer,Paddelmischer,orders60@exam.example,orders60@exam.example,Paddelmischer,Paddelmischer,equal_kind,ok,ordinary
+H8KDE061,DE,h8_equipment_13,Planetenmischer,Planetenmischer,orders61@exam.example,orders61@exam.example,Planetenmischer,Planetenmischer,equal_kind,ok,ordinary
+H8KDE062,DE,h8_equipment_14,Doppelkneter,Doppelkneter,orders62@exam.example,orders62@exam.example,Doppelkneter,Doppelkneter,equal_kind,ok,ordinary
+H8KDE063,DE,h8_equipment_15,Schaufeltrockner,Schaufeltrockner,orders63@exam.example,orders63@exam.example,Schaufeltrockner,Schaufeltrockner,equal_kind,ok,ordinary
+H8KDE064,DE,h8_equipment_16,Vakuumkneter,Vakuumkneter,orders64@exam.example,orders64@exam.example,Vakuumkneter,Vakuumkneter,equal_kind,ok,ordinary
+H8KDE065,DE,h8_equipment_17,Granulierteller,Granulierteller,orders65@exam.example,orders65@exam.example,Granulierteller,Granulierteller,equal_kind,ok,ordinary
+H8KDE066,DE,h8_equipment_18,Stranggranulator,Stranggranulator,orders66@exam.example,orders66@exam.example,Stranggranulator,Stranggranulator,equal_kind,ok,ordinary
+H8KDE067,DE,h8_equipment_19,Pulverdosierer,Pulverdosierer,orders67@exam.example,orders67@exam.example,Pulverdosierer,Pulverdosierer,equal_kind,ok,ordinary
+H8KDE068,DE,h8_equipment_20,Sackentleerer,Sackentleerer,orders68@exam.example,orders68@exam.example,Sackentleerer,Sackentleerer,equal_kind,ok,ordinary
+H8KDE069,DE,h8_equipment_21,Bigbagstation,Bigbagstation,orders69@exam.example,orders69@exam.example,Bigbagstation,Bigbagstation,equal_kind,ok,ordinary
+H8KDE070,DE,h8_equipment_22,Magnettrommel,Magnettrommel,orders70@exam.example,orders70@exam.example,Magnettrommel,Magnettrommel,equal_kind,ok,ordinary
+H8KDE071,DE,h8_equipment_23,Wirbelstromabscheider,Wirbelstromabscheider,orders71@exam.example,orders71@exam.example,Wirbelstromabscheider,Wirbelstromabscheider,equal_kind,ok,ordinary
+H8KDE072,DE,h8_equipment_0,Schneckenförderer,Schneckenförderer,orders72@exam.example,orders72@exam.example,Schneckenförderer,Schneckenförderer,equal_kind,ok,ordinary
+H8KDE073,DE,h8_equipment_1,Becherwerk,Becherwerk,orders73@exam.example,orders73@exam.example,Becherwerk,Becherwerk,equal_kind,ok,ordinary
+H8KDE074,DE,h8_equipment_2,Bandwaage,Bandwaage,orders74@exam.example,orders74@exam.example,Bandwaage,Bandwaage,equal_kind,ok,ordinary
+H8KDE075,DE,h8_equipment_3,Rüttelsieb,Rüttelsieb,orders75@exam.example,orders75@exam.example,Rüttelsieb,Rüttelsieb,equal_kind,ok,ordinary
+H8KDE076,DE,h8_equipment_4,Zellenradschleuse,Zellenradschleuse,orders76@exam.example,orders76@exam.example,Zellenradschleuse,Zellenradschleuse,equal_kind,ok,ordinary
+H8KDE077,DE,h8_equipment_5,Prallmühle,Prallmühle,orders77@exam.example,orders77@exam.example,Prallmühle,Prallmühle,equal_kind,ok,ordinary
+H8KDE078,DE,h8_equipment_6,Kugelmühle,Kugelmühle,orders78@exam.example,orders78@exam.example,Kugelmühle,Kugelmühle,equal_kind,ok,ordinary
+H8KDE079,DE,h8_equipment_7,Walzenbrecher,Walzenbrecher,orders79@exam.example,orders79@exam.example,Walzenbrecher,Walzenbrecher,equal_kind,ok,ordinary
+H8KDE080,DE,h8_equipment_8,Backenbrecher,Backenbrecher,orders80@exam.example,orders80@exam.example,Backenbrecher,,missing_kind,ok,ordinary
+H8KDE081,DE,h8_equipment_9,Trommeltrockner,Trommeltrockner,orders81@exam.example,orders81@exam.example,Trommeltrockner,,missing_kind,ok,ordinary
+H8KDE082,DE,h8_equipment_10,Schwingförderer,Schwingförderer,orders82@exam.example,orders82@exam.example,Schwingförderer,,missing_kind,ok,ordinary
+H8KDE083,DE,h8_equipment_11,Wirbelschichttrockner,Wirbelschichttrockner,orders83@exam.example,orders83@exam.example,Wirbelschichttrockner,,missing_kind,ok,ordinary
+H8KDE084,DE,h8_equipment_12,Paddelmischer,Paddelmischer,orders84@exam.example,orders84@exam.example,Paddelmischer,,missing_kind,ok,ordinary
+H8KDE085,DE,h8_equipment_13,Planetenmischer,Planetenmischer,orders85@exam.example,orders85@exam.example,Planetenmischer,,missing_kind,ok,ordinary
+H8KDE086,DE,h8_equipment_14,Doppelkneter,Doppelkneter,orders86@exam.example,orders86@exam.example,Doppelkneter,,missing_kind,ok,ordinary
+H8KDE087,DE,h8_equipment_15,Schaufeltrockner,Schaufeltrockner,orders87@exam.example,orders87@exam.example,Schaufeltrockner,,missing_kind,ok,ordinary
+H8KDE088,DE,h8_equipment_16,Vakuumkneter,Vakuumkneter,orders88@exam.example,orders88@exam.example,Vakuumkneter,,missing_kind,ok,ordinary
+H8KDE089,DE,h8_equipment_17,Granulierteller,Granulierteller,orders89@exam.example,orders89@exam.example,Granulierteller,,missing_kind,ok,ordinary
+H8KDE090,DE,h8_equipment_18,Stranggranulator,Stranggranulator,orders90@exam.example,orders90@exam.example,Stranggranulator,,missing_kind,ok,ordinary
+H8KDE091,DE,h8_equipment_19,Pulverdosierer,Pulverdosierer,orders91@exam.example,orders91@exam.example,Pulverdosierer,,missing_kind,ok,ordinary
+H8KDE092,DE,h8_equipment_20,Sackentleerer,Sackentleerer,orders92@exam.example,orders92@exam.example,Sackentleerer,,missing_kind,ok,ordinary
+H8KDE093,DE,h8_equipment_21,Bigbagstation,Bigbagstation,orders93@exam.example,orders93@exam.example,Bigbagstation,,missing_kind,ok,ordinary
+H8KDE094,DE,h8_equipment_22,Magnettrommel,Magnettrommel,orders94@exam.example,orders94@exam.example,Magnettrommel,,missing_kind,ok,ordinary
+H8KDE095,DE,h8_equipment_23,Wirbelstromabscheider,Wirbelstromabscheider,orders95@exam.example,orders95@exam.example,Wirbelstromabscheider,,missing_kind,ok,ordinary
+H8KDE096,DE,h8_equipment_0,Schneckenförderer,Schneckenförderer,orders96@exam.example,orders96@exam.example,Schneckenförderer,,missing_kind,ok,ordinary
+H8KDE097,DE,h8_equipment_1,Becherwerk,Becherwerk,orders97@exam.example,orders97@exam.example,Becherwerk,,missing_kind,ok,ordinary
+H8KDE098,DE,h8_equipment_2,Bandwaage,Bandwaage,orders98@exam.example,orders98@exam.example,Bandwaage,,missing_kind,ok,ordinary
+H8KDE099,DE,h8_equipment_3,Rüttelsieb,Rüttelsieb,orders99@exam.example,orders99@exam.example,Rüttelsieb,,missing_kind,ok,ordinary
+H8KDE100,DE,h8_equipment_4,Zellenradschleuse,Zellenradschleuse,orders100@exam.example,orders100@exam.example,Zellenradschleuse,,missing_kind,ok,ordinary
+H8KDE101,DE,h8_equipment_5,Prallmühle,Prallmühle,orders101@exam.example,orders101@exam.example,Prallmühle,,missing_kind,ok,ordinary
+H8KDE102,DE,h8_equipment_6,Kugelmühle,Kugelmühle,orders102@exam.example,orders102@exam.example,Kugelmühle,,missing_kind,ok,ordinary
+H8KDE103,DE,h8_equipment_7,Walzenbrecher,Walzenbrecher,orders103@exam.example,orders103@exam.example,Walzenbrecher,,missing_kind,ok,ordinary
+H8KDE104,DE,h8_equipment_8,Backenbrecher,Backenbrecher,orders104@exam.example,orders104@exam.example,Backenbrecher,,missing_kind,ok,ordinary
+H8KDE105,DE,h8_equipment_9,Trommeltrockner,Trommeltrockner,orders105@exam.example,orders105@exam.example,Trommeltrockner,,missing_kind,ok,ordinary
+H8KDE106,DE,h8_equipment_10,Schwingförderer,Schwingförderer,orders106@exam.example,orders106@exam.example,Schwingförderer,,missing_kind,ok,ordinary
+H8KDE107,DE,h8_equipment_11,Wirbelschichttrockner,Wirbelschichttrockner,orders107@exam.example,orders107@exam.example,Wirbelschichttrockner,,missing_kind,ok,ordinary
+H8KDE108,DE,h8_equipment_12,Paddelmischer,Paddelmischer,orders108@exam.example,orders108@exam.example,Paddelmischer,,missing_kind,ok,ordinary
+H8KDE109,DE,h8_equipment_13,Planetenmischer,Planetenmischer,orders109@exam.example,orders109@exam.example,Planetenmischer,,missing_kind,ok,ordinary
+H8KDE110,DE,h8_equipment_14,Doppelkneter,Doppelkneter,orders110@exam.example,orders110@exam.example,Doppelkneter,,missing_kind,ok,ordinary
+H8KDE111,DE,h8_equipment_15,Schaufeltrockner,Schaufeltrockner,orders111@exam.example,orders111@exam.example,Schaufeltrockner,,missing_kind,ok,ordinary
+H8KDE112,DE,h8_equipment_16,Vakuumkneter,Vakuumkneter,orders112@exam.example,orders112@exam.example,Vakuumkneter,,missing_kind,ok,ordinary
+H8KDE113,DE,h8_equipment_17,Granulierteller,Granulierteller,orders113@exam.example,orders113@exam.example,Granulierteller,,missing_kind,ok,ordinary
+H8KDE114,DE,h8_equipment_18,Stranggranulator,Stranggranulator,orders114@exam.example,orders114@exam.example,Stranggranulator,,missing_kind,ok,ordinary
+H8KDE115,DE,h8_equipment_19,Pulverdosierer,Pulverdosierer,orders115@exam.example,orders115@exam.example,Pulverdosierer,,missing_kind,ok,ordinary
+H8KDE116,DE,h8_equipment_20,Sackentleerer,Sackentleerer,orders116@exam.example,orders116@exam.example,Sackentleerer,,missing_kind,ok,ordinary
+H8KDE117,DE,h8_equipment_21,Bigbagstation,Bigbagstation,orders117@exam.example,orders117@exam.example,Bigbagstation,,missing_kind,ok,ordinary
+H8KDE118,DE,h8_equipment_22,Magnettrommel,Magnettrommel,orders118@exam.example,orders118@exam.example,Magnettrommel,,missing_kind,ok,ordinary
+H8KDE119,DE,h8_equipment_23,Wirbelstromabscheider,Wirbelstromabscheider,orders119@exam.example,orders119@exam.example,Wirbelstromabscheider,,missing_kind,ok,ordinary
+H8KEN000,EN,h8_equipment_0,screw conveyor,screw conveyor,orders0@exam.example,orders0@exam.example,screw conveyor,bucket elevator,different_kind,ok,0
+H8KEN001,EN,h8_equipment_1,bucket elevator,bucket elevator,orders1@exam.example,orders1@exam.example,bucket elevator,belt scale,different_kind,ok,0
+H8KEN002,EN,h8_equipment_2,belt scale,belt scale,orders2@exam.example,orders2@exam.example,belt scale,vibrating screen,different_kind,ok,0
+H8KEN003,EN,h8_equipment_3,vibrating screen,vibrating screen,orders3@exam.example,orders3@exam.example,vibrating screen,rotary airlock,different_kind,ok,0
+H8KEN004,EN,h8_equipment_4,rotary airlock,rotary airlock,orders4@exam.example,orders4@exam.example,rotary airlock,impact mill,different_kind,ok,0
+H8KEN005,EN,h8_equipment_5,impact mill,impact mill,orders5@exam.example,orders5@exam.example,impact mill,ball mill,different_kind,ok,0
+H8KEN006,EN,h8_equipment_6,ball mill,ball mill,orders6@exam.example,orders6@exam.example,ball mill,roll crusher,different_kind,ok,0
+H8KEN007,EN,h8_equipment_7,roll crusher,roll crusher,orders7@exam.example,orders7@exam.example,roll crusher,jaw crusher,different_kind,ok,0
+H8KEN008,EN,h8_equipment_8,jaw crusher,jaw crusher,orders8@exam.example,orders8@exam.example,jaw crusher,drum dryer,different_kind,ok,0
+H8KEN009,EN,h8_equipment_9,drum dryer,drum dryer,orders9@exam.example,orders9@exam.example,drum dryer,vibratory conveyor,different_kind,ok,0
+H8KEN010,EN,h8_equipment_10,vibratory conveyor,vibratory conveyor,orders10@exam.example,orders10@exam.example,vibratory conveyor,fluid bed dryer,different_kind,ok,0
+H8KEN011,EN,h8_equipment_11,fluid bed dryer,fluid bed dryer,orders11@exam.example,orders11@exam.example,fluid bed dryer,paddle mixer,different_kind,ok,0
+H8KEN012,EN,h8_equipment_12,paddle mixer,paddle mixer,orders12@exam.example,orders12@exam.example,paddle mixer,planetary mixer,different_kind,ok,0
+H8KEN013,EN,h8_equipment_13,planetary mixer,planetary mixer,orders13@exam.example,orders13@exam.example,planetary mixer,double kneader,different_kind,ok,0
+H8KEN014,EN,h8_equipment_14,double kneader,double kneader,orders14@exam.example,orders14@exam.example,double kneader,paddle dryer,different_kind,ok,0
+H8KEN015,EN,h8_equipment_15,paddle dryer,paddle dryer,orders15@exam.example,orders15@exam.example,paddle dryer,vacuum kneader,different_kind,ok,0
+H8KEN016,EN,h8_equipment_16,vacuum kneader,vacuum kneader,orders16@exam.example,orders16@exam.example,vacuum kneader,pelletizing disc,different_kind,ok,0
+H8KEN017,EN,h8_equipment_17,pelletizing disc,pelletizing disc,orders17@exam.example,orders17@exam.example,pelletizing disc,strand pelletizer,different_kind,ok,0
+H8KEN018,EN,h8_equipment_18,strand pelletizer,strand pelletizer,orders18@exam.example,orders18@exam.example,strand pelletizer,powder feeder,different_kind,ok,0
+H8KEN019,EN,h8_equipment_19,powder feeder,powder feeder,orders19@exam.example,orders19@exam.example,powder feeder,bag unloader,different_kind,ok,0
+H8KEN020,EN,h8_equipment_20,bag unloader,bag unloader,orders20@exam.example,orders20@exam.example,bag unloader,bulk bag station,different_kind,ok,0
+H8KEN021,EN,h8_equipment_21,bulk bag station,bulk bag station,orders21@exam.example,orders21@exam.example,bulk bag station,magnetic drum,different_kind,ok,0
+H8KEN022,EN,h8_equipment_22,magnetic drum,magnetic drum,orders22@exam.example,orders22@exam.example,magnetic drum,eddy current separator,different_kind,ok,0
+H8KEN023,EN,h8_equipment_23,eddy current separator,eddy current separator,orders23@exam.example,orders23@exam.example,eddy current separator,screw conveyor,different_kind,ok,0
+H8KEN024,EN,h8_equipment_0,screw conveyor,screw conveyor,orders24@exam.example,orders24@exam.example,screw conveyor,bucket elevator,different_kind,ok,0
+H8KEN025,EN,h8_equipment_1,bucket elevator,bucket elevator,orders25@exam.example,orders25@exam.example,bucket elevator,belt scale,different_kind,ok,0
+H8KEN026,EN,h8_equipment_2,belt scale,belt scale,orders26@exam.example,orders26@exam.example,belt scale,vibrating screen,different_kind,ok,0
+H8KEN027,EN,h8_equipment_3,vibrating screen,vibrating screen,orders27@exam.example,orders27@exam.example,vibrating screen,rotary airlock,different_kind,ok,0
+H8KEN028,EN,h8_equipment_4,rotary airlock,rotary airlock,orders28@exam.example,orders28@exam.example,rotary airlock,impact mill,different_kind,ok,0
+H8KEN029,EN,h8_equipment_5,impact mill,impact mill,orders29@exam.example,orders29@exam.example,impact mill,ball mill,different_kind,ok,0
+H8KEN030,EN,h8_equipment_6,ball mill,ball mill,orders30@exam.example,orders30@exam.example,ball mill,roll crusher,different_kind,ok,0
+H8KEN031,EN,h8_equipment_7,roll crusher,roll crusher,orders31@exam.example,orders31@exam.example,roll crusher,jaw crusher,different_kind,ok,0
+H8KEN032,EN,h8_equipment_8,jaw crusher,jaw crusher,orders32@exam.example,orders32@exam.example,jaw crusher,drum dryer,different_kind,ok,0
+H8KEN033,EN,h8_equipment_9,drum dryer,drum dryer,orders33@exam.example,orders33@exam.example,drum dryer,vibratory conveyor,different_kind,ok,0
+H8KEN034,EN,h8_equipment_10,vibratory conveyor,vibratory conveyor,orders34@exam.example,orders34@exam.example,vibratory conveyor,fluid bed dryer,different_kind,ok,0
+H8KEN035,EN,h8_equipment_11,fluid bed dryer,fluid bed dryer,orders35@exam.example,orders35@exam.example,fluid bed dryer,paddle mixer,different_kind,ok,0
+H8KEN036,EN,h8_equipment_12,paddle mixer,paddle mixer,orders36@exam.example,orders36@exam.example,paddle mixer,planetary mixer,different_kind,ok,0
+H8KEN037,EN,h8_equipment_13,planetary mixer,planetary mixer,orders37@exam.example,orders37@exam.example,planetary mixer,double kneader,different_kind,ok,0
+H8KEN038,EN,h8_equipment_14,double kneader,double kneader,orders38@exam.example,orders38@exam.example,double kneader,paddle dryer,different_kind,ok,0
+H8KEN039,EN,h8_equipment_15,paddle dryer,paddle dryer,orders39@exam.example,orders39@exam.example,paddle dryer,vacuum kneader,different_kind,ok,0
+H8KEN040,EN,h8_equipment_16,vacuum kneader,vacuum kneader,orders40@exam.example,orders40@exam.example,vacuum kneader,vacuum kneader,equal_kind,ok,ordinary
+H8KEN041,EN,h8_equipment_17,pelletizing disc,pelletizing disc,orders41@exam.example,orders41@exam.example,pelletizing disc,pelletizing disc,equal_kind,ok,ordinary
+H8KEN042,EN,h8_equipment_18,strand pelletizer,strand pelletizer,orders42@exam.example,orders42@exam.example,strand pelletizer,strand pelletizer,equal_kind,ok,ordinary
+H8KEN043,EN,h8_equipment_19,powder feeder,powder feeder,orders43@exam.example,orders43@exam.example,powder feeder,powder feeder,equal_kind,ok,ordinary
+H8KEN044,EN,h8_equipment_20,bag unloader,bag unloader,orders44@exam.example,orders44@exam.example,bag unloader,bag unloader,equal_kind,ok,ordinary
+H8KEN045,EN,h8_equipment_21,bulk bag station,bulk bag station,orders45@exam.example,orders45@exam.example,bulk bag station,bulk bag station,equal_kind,ok,ordinary
+H8KEN046,EN,h8_equipment_22,magnetic drum,magnetic drum,orders46@exam.example,orders46@exam.example,magnetic drum,magnetic drum,equal_kind,ok,ordinary
+H8KEN047,EN,h8_equipment_23,eddy current separator,eddy current separator,orders47@exam.example,orders47@exam.example,eddy current separator,eddy current separator,equal_kind,ok,ordinary
+H8KEN048,EN,h8_equipment_0,screw conveyor,screw conveyor,orders48@exam.example,orders48@exam.example,screw conveyor,screw conveyor,equal_kind,ok,ordinary
+H8KEN049,EN,h8_equipment_1,bucket elevator,bucket elevator,orders49@exam.example,orders49@exam.example,bucket elevator,bucket elevator,equal_kind,ok,ordinary
+H8KEN050,EN,h8_equipment_2,belt scale,belt scale,orders50@exam.example,orders50@exam.example,belt scale,belt scale,equal_kind,ok,ordinary
+H8KEN051,EN,h8_equipment_3,vibrating screen,vibrating screen,orders51@exam.example,orders51@exam.example,vibrating screen,vibrating screen,equal_kind,ok,ordinary
+H8KEN052,EN,h8_equipment_4,rotary airlock,rotary airlock,orders52@exam.example,orders52@exam.example,rotary airlock,rotary airlock,equal_kind,ok,ordinary
+H8KEN053,EN,h8_equipment_5,impact mill,impact mill,orders53@exam.example,orders53@exam.example,impact mill,impact mill,equal_kind,ok,ordinary
+H8KEN054,EN,h8_equipment_6,ball mill,ball mill,orders54@exam.example,orders54@exam.example,ball mill,ball mill,equal_kind,ok,ordinary
+H8KEN055,EN,h8_equipment_7,roll crusher,roll crusher,orders55@exam.example,orders55@exam.example,roll crusher,roll crusher,equal_kind,ok,ordinary
+H8KEN056,EN,h8_equipment_8,jaw crusher,jaw crusher,orders56@exam.example,orders56@exam.example,jaw crusher,jaw crusher,equal_kind,ok,ordinary
+H8KEN057,EN,h8_equipment_9,drum dryer,drum dryer,orders57@exam.example,orders57@exam.example,drum dryer,drum dryer,equal_kind,ok,ordinary
+H8KEN058,EN,h8_equipment_10,vibratory conveyor,vibratory conveyor,orders58@exam.example,orders58@exam.example,vibratory conveyor,vibratory conveyor,equal_kind,ok,ordinary
+H8KEN059,EN,h8_equipment_11,fluid bed dryer,fluid bed dryer,orders59@exam.example,orders59@exam.example,fluid bed dryer,fluid bed dryer,equal_kind,ok,ordinary
+H8KEN060,EN,h8_equipment_12,paddle mixer,paddle mixer,orders60@exam.example,orders60@exam.example,paddle mixer,paddle mixer,equal_kind,ok,ordinary
+H8KEN061,EN,h8_equipment_13,planetary mixer,planetary mixer,orders61@exam.example,orders61@exam.example,planetary mixer,planetary mixer,equal_kind,ok,ordinary
+H8KEN062,EN,h8_equipment_14,double kneader,double kneader,orders62@exam.example,orders62@exam.example,double kneader,double kneader,equal_kind,ok,ordinary
+H8KEN063,EN,h8_equipment_15,paddle dryer,paddle dryer,orders63@exam.example,orders63@exam.example,paddle dryer,paddle dryer,equal_kind,ok,ordinary
+H8KEN064,EN,h8_equipment_16,vacuum kneader,vacuum kneader,orders64@exam.example,orders64@exam.example,vacuum kneader,vacuum kneader,equal_kind,ok,ordinary
+H8KEN065,EN,h8_equipment_17,pelletizing disc,pelletizing disc,orders65@exam.example,orders65@exam.example,pelletizing disc,pelletizing disc,equal_kind,ok,ordinary
+H8KEN066,EN,h8_equipment_18,strand pelletizer,strand pelletizer,orders66@exam.example,orders66@exam.example,strand pelletizer,strand pelletizer,equal_kind,ok,ordinary
+H8KEN067,EN,h8_equipment_19,powder feeder,powder feeder,orders67@exam.example,orders67@exam.example,powder feeder,powder feeder,equal_kind,ok,ordinary
+H8KEN068,EN,h8_equipment_20,bag unloader,bag unloader,orders68@exam.example,orders68@exam.example,bag unloader,bag unloader,equal_kind,ok,ordinary
+H8KEN069,EN,h8_equipment_21,bulk bag station,bulk bag station,orders69@exam.example,orders69@exam.example,bulk bag station,bulk bag station,equal_kind,ok,ordinary
+H8KEN070,EN,h8_equipment_22,magnetic drum,magnetic drum,orders70@exam.example,orders70@exam.example,magnetic drum,magnetic drum,equal_kind,ok,ordinary
+H8KEN071,EN,h8_equipment_23,eddy current separator,eddy current separator,orders71@exam.example,orders71@exam.example,eddy current separator,eddy current separator,equal_kind,ok,ordinary
+H8KEN072,EN,h8_equipment_0,screw conveyor,screw conveyor,orders72@exam.example,orders72@exam.example,screw conveyor,screw conveyor,equal_kind,ok,ordinary
+H8KEN073,EN,h8_equipment_1,bucket elevator,bucket elevator,orders73@exam.example,orders73@exam.example,bucket elevator,bucket elevator,equal_kind,ok,ordinary
+H8KEN074,EN,h8_equipment_2,belt scale,belt scale,orders74@exam.example,orders74@exam.example,belt scale,belt scale,equal_kind,ok,ordinary
+H8KEN075,EN,h8_equipment_3,vibrating screen,vibrating screen,orders75@exam.example,orders75@exam.example,vibrating screen,vibrating screen,equal_kind,ok,ordinary
+H8KEN076,EN,h8_equipment_4,rotary airlock,rotary airlock,orders76@exam.example,orders76@exam.example,rotary airlock,rotary airlock,equal_kind,ok,ordinary
+H8KEN077,EN,h8_equipment_5,impact mill,impact mill,orders77@exam.example,orders77@exam.example,impact mill,impact mill,equal_kind,ok,ordinary
+H8KEN078,EN,h8_equipment_6,ball mill,ball mill,orders78@exam.example,orders78@exam.example,ball mill,ball mill,equal_kind,ok,ordinary
+H8KEN079,EN,h8_equipment_7,roll crusher,roll crusher,orders79@exam.example,orders79@exam.example,roll crusher,roll crusher,equal_kind,ok,ordinary
+H8KEN080,EN,h8_equipment_8,jaw crusher,jaw crusher,orders80@exam.example,orders80@exam.example,jaw crusher,,missing_kind,ok,ordinary
+H8KEN081,EN,h8_equipment_9,drum dryer,drum dryer,orders81@exam.example,orders81@exam.example,drum dryer,,missing_kind,ok,ordinary
+H8KEN082,EN,h8_equipment_10,vibratory conveyor,vibratory conveyor,orders82@exam.example,orders82@exam.example,vibratory conveyor,,missing_kind,ok,ordinary
+H8KEN083,EN,h8_equipment_11,fluid bed dryer,fluid bed dryer,orders83@exam.example,orders83@exam.example,fluid bed dryer,,missing_kind,ok,ordinary
+H8KEN084,EN,h8_equipment_12,paddle mixer,paddle mixer,orders84@exam.example,orders84@exam.example,paddle mixer,,missing_kind,ok,ordinary
+H8KEN085,EN,h8_equipment_13,planetary mixer,planetary mixer,orders85@exam.example,orders85@exam.example,planetary mixer,,missing_kind,ok,ordinary
+H8KEN086,EN,h8_equipment_14,double kneader,double kneader,orders86@exam.example,orders86@exam.example,double kneader,,missing_kind,ok,ordinary
+H8KEN087,EN,h8_equipment_15,paddle dryer,paddle dryer,orders87@exam.example,orders87@exam.example,paddle dryer,,missing_kind,ok,ordinary
+H8KEN088,EN,h8_equipment_16,vacuum kneader,vacuum kneader,orders88@exam.example,orders88@exam.example,vacuum kneader,,missing_kind,ok,ordinary
+H8KEN089,EN,h8_equipment_17,pelletizing disc,pelletizing disc,orders89@exam.example,orders89@exam.example,pelletizing disc,,missing_kind,ok,ordinary
+H8KEN090,EN,h8_equipment_18,strand pelletizer,strand pelletizer,orders90@exam.example,orders90@exam.example,strand pelletizer,,missing_kind,ok,ordinary
+H8KEN091,EN,h8_equipment_19,powder feeder,powder feeder,orders91@exam.example,orders91@exam.example,powder feeder,,missing_kind,ok,ordinary
+H8KEN092,EN,h8_equipment_20,bag unloader,bag unloader,orders92@exam.example,orders92@exam.example,bag unloader,,missing_kind,ok,ordinary
+H8KEN093,EN,h8_equipment_21,bulk bag station,bulk bag station,orders93@exam.example,orders93@exam.example,bulk bag station,,missing_kind,ok,ordinary
+H8KEN094,EN,h8_equipment_22,magnetic drum,magnetic drum,orders94@exam.example,orders94@exam.example,magnetic drum,,missing_kind,ok,ordinary
+H8KEN095,EN,h8_equipment_23,eddy current separator,eddy current separator,orders95@exam.example,orders95@exam.example,eddy current separator,,missing_kind,ok,ordinary
+H8KEN096,EN,h8_equipment_0,screw conveyor,screw conveyor,orders96@exam.example,orders96@exam.example,screw conveyor,,missing_kind,ok,ordinary
+H8KEN097,EN,h8_equipment_1,bucket elevator,bucket elevator,orders97@exam.example,orders97@exam.example,bucket elevator,,missing_kind,ok,ordinary
+H8KEN098,EN,h8_equipment_2,belt scale,belt scale,orders98@exam.example,orders98@exam.example,belt scale,,missing_kind,ok,ordinary
+H8KEN099,EN,h8_equipment_3,vibrating screen,vibrating screen,orders99@exam.example,orders99@exam.example,vibrating screen,,missing_kind,ok,ordinary
+H8KEN100,EN,h8_equipment_4,rotary airlock,rotary airlock,orders100@exam.example,orders100@exam.example,rotary airlock,,missing_kind,ok,ordinary
+H8KEN101,EN,h8_equipment_5,impact mill,impact mill,orders101@exam.example,orders101@exam.example,impact mill,,missing_kind,ok,ordinary
+H8KEN102,EN,h8_equipment_6,ball mill,ball mill,orders102@exam.example,orders102@exam.example,ball mill,,missing_kind,ok,ordinary
+H8KEN103,EN,h8_equipment_7,roll crusher,roll crusher,orders103@exam.example,orders103@exam.example,roll crusher,,missing_kind,ok,ordinary
+H8KEN104,EN,h8_equipment_8,jaw crusher,jaw crusher,orders104@exam.example,orders104@exam.example,jaw crusher,,missing_kind,ok,ordinary
+H8KEN105,EN,h8_equipment_9,drum dryer,drum dryer,orders105@exam.example,orders105@exam.example,drum dryer,,missing_kind,ok,ordinary
+H8KEN106,EN,h8_equipment_10,vibratory conveyor,vibratory conveyor,orders106@exam.example,orders106@exam.example,vibratory conveyor,,missing_kind,ok,ordinary
+H8KEN107,EN,h8_equipment_11,fluid bed dryer,fluid bed dryer,orders107@exam.example,orders107@exam.example,fluid bed dryer,,missing_kind,ok,ordinary
+H8KEN108,EN,h8_equipment_12,paddle mixer,paddle mixer,orders108@exam.example,orders108@exam.example,paddle mixer,,missing_kind,ok,ordinary
+H8KEN109,EN,h8_equipment_13,planetary mixer,planetary mixer,orders109@exam.example,orders109@exam.example,planetary mixer,,missing_kind,ok,ordinary
+H8KEN110,EN,h8_equipment_14,double kneader,double kneader,orders110@exam.example,orders110@exam.example,double kneader,,missing_kind,ok,ordinary
+H8KEN111,EN,h8_equipment_15,paddle dryer,paddle dryer,orders111@exam.example,orders111@exam.example,paddle dryer,,missing_kind,ok,ordinary
+H8KEN112,EN,h8_equipment_16,vacuum kneader,vacuum kneader,orders112@exam.example,orders112@exam.example,vacuum kneader,,missing_kind,ok,ordinary
+H8KEN113,EN,h8_equipment_17,pelletizing disc,pelletizing disc,orders113@exam.example,orders113@exam.example,pelletizing disc,,missing_kind,ok,ordinary
+H8KEN114,EN,h8_equipment_18,strand pelletizer,strand pelletizer,orders114@exam.example,orders114@exam.example,strand pelletizer,,missing_kind,ok,ordinary
+H8KEN115,EN,h8_equipment_19,powder feeder,powder feeder,orders115@exam.example,orders115@exam.example,powder feeder,,missing_kind,ok,ordinary
+H8KEN116,EN,h8_equipment_20,bag unloader,bag unloader,orders116@exam.example,orders116@exam.example,bag unloader,,missing_kind,ok,ordinary
+H8KEN117,EN,h8_equipment_21,bulk bag station,bulk bag station,orders117@exam.example,orders117@exam.example,bulk bag station,,missing_kind,ok,ordinary
+H8KEN118,EN,h8_equipment_22,magnetic drum,magnetic drum,orders118@exam.example,orders118@exam.example,magnetic drum,,missing_kind,ok,ordinary
+H8KEN119,EN,h8_equipment_23,eddy current separator,eddy current separator,orders119@exam.example,orders119@exam.example,eddy current separator,,missing_kind,ok,ordinary

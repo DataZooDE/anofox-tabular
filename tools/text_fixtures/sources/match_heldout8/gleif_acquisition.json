@@ -1,0 +1,152 @@
+[
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=41&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:27.802052+00:00",
+    "raw_sha256": "bd0ddd2d8a20d630ff124cb412ec6143563ba248864fe693bbf68c878cf3f922",
+    "snapshot": "gleif_candidates_41.jsonl",
+    "snapshot_sha256": "135355cc0a08216cbb809efa005883674f0601cf3e03037b3d963433c3796b41",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 196,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "1ed8733b4e33f5e910c37e4bf5a7a4fc755c3b18ee115501c8572810b19c161b",
+    "pre_name_exclusion_rows": 198,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=42&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:29.123790+00:00",
+    "raw_sha256": "6d2eb59793ffc3de934cff15318062be7b476791d0499473e5eaa877d4c938ef",
+    "snapshot": "gleif_candidates_42.jsonl",
+    "snapshot_sha256": "f72adf35204f58143c91c69ac88aee08dda4e8edcf0b570ace8a58b589a98d52",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 199,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "b368d74cb071ed76d35d0bcd012f1b0bb4b1fd2d34fe4072abba7abc0fd76755",
+    "pre_name_exclusion_rows": 200,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=43&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:30.330865+00:00",
+    "raw_sha256": "d391300274fffa8111137efce3ec53a3ae86496a6377d189b7c03156b839ebb9",
+    "snapshot": "gleif_candidates_43.jsonl",
+    "snapshot_sha256": "48b298a556b1985d4b0531600ef922b8b6625b435fb00a3891c27f68a9162915",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 199,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "56d6c8d7c3ace76f70bddc0cc5b63d7684abbd71bb9ffc0ee84c447f19178471",
+    "pre_name_exclusion_rows": 200,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=44&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:31.312521+00:00",
+    "raw_sha256": "7b33ed8b3a50290daf63bcc3c8daff385e3bf2f32620e56223bbeaa0d257d8a2",
+    "snapshot": "gleif_candidates_44.jsonl",
+    "snapshot_sha256": "6201d1a904851fda81d6693063e888cb5a538f5a9857edd12df86d657d727e57",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 199,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "420e6c14052b6a6c82faec09ad84c737ecc698499c8b31d1f12a18c1061ea4d9",
+    "pre_name_exclusion_rows": 200,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=45&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:32.379848+00:00",
+    "raw_sha256": "23bb475ca5a968e90f31ce9144275c0d85d36b7ff4bad1cdc48acdf24564b288",
+    "snapshot": "gleif_candidates_45.jsonl",
+    "snapshot_sha256": "e8b927623904300c572d7090f578833cdb991c3f7c98b0c007868c5f22c3bbd4",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 199,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "e8b927623904300c572d7090f578833cdb991c3f7c98b0c007868c5f22c3bbd4",
+    "pre_name_exclusion_rows": 199,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=46&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:33.281402+00:00",
+    "raw_sha256": "d0c5f2687c6efaa95903be32215f5e3e82dc4e17958373c3e5d83aa65071d5f8",
+    "snapshot": "gleif_candidates_46.jsonl",
+    "snapshot_sha256": "b4c0440853c47d4ed95cf826eab6be4a5849f09e7af686affa6de87a16d26b90",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 199,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "7faebc4989408b5ebb0975a42e3fe6280813b44112c9a6c96471ca0d337fb7e1",
+    "pre_name_exclusion_rows": 200,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=47&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:34.470096+00:00",
+    "raw_sha256": "f6c8cb48a3f1b9fd4b59239d1b842533902229f1071b9bdf45e8249cc2e21449",
+    "snapshot": "gleif_candidates_47.jsonl",
+    "snapshot_sha256": "c08757c294a46907ecb6676debba9b5f10db7442606b295b6451d07e8e9bbf35",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 197,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "81b714e6edea8a9d1dc4c5d2cede43b95f90ac269f4eef312192d438737b4372",
+    "pre_name_exclusion_rows": 199,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=48&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:35.400071+00:00",
+    "raw_sha256": "308f991eebf2e85a524f29c3015c84d9815311c54433922ca2322c04cd03302f",
+    "snapshot": "gleif_candidates_48.jsonl",
+    "snapshot_sha256": "e82041939abf00ba293831327d13f81bf6a7b6a7fd1183689f0f2e6eb85fd5f4",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 198,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "97e3157cde57e18eb2140df232f95260a5f7d4e2050b46ad4957221b10728925",
+    "pre_name_exclusion_rows": 199,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=49&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:36.280101+00:00",
+    "raw_sha256": "2aba8d55b875f2dba6beb5d46d6d747ae63b8f9f3b8be0ff7a4ca83bf0e2fd43",
+    "snapshot": "gleif_candidates_49.jsonl",
+    "snapshot_sha256": "19a23b8e5a0319ccccd24562650e6453fbea41ede5cf29d8dc6371a0b59a468e",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 194,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "67e1a179e6a9e1f7c5866901614ed461f7d50ae0f4a81bfc153b0f79e178715c",
+    "pre_name_exclusion_rows": 198,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  },
+  {
+    "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalAddress.country%5D=GB&filter%5Bentity.otherNames%5D=Limited&page%5Bsize%5D=200&page%5Bnumber%5D=50&sort=lei",
+    "retrieved_at": "2026-12-17T11:01:37.120205+00:00",
+    "raw_sha256": "fae7bd939085e1ac12fac70d784585a15956e2ca0606800be7b11b73950bb4b3",
+    "snapshot": "gleif_candidates_50.jsonl",
+    "snapshot_sha256": "2cb2125cb293c9432bb42458ce4f119649dad31c4d725bfb9d55229a978c5902",
+    "golden_copy": {
+      "publishDate": "2026-12-17T00:00:00Z"
+    },
+    "rows": 195,
+    "license": "CC0-1.0",
+    "pre_name_exclusion_sha256": "51d685ae97ab8daad40a4839a1cf652891da2b3f98de5e2db8a111e100287abf",
+    "pre_name_exclusion_rows": 199,
+    "name_exclusion_sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+  }
+]

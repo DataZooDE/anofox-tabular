@@ -1,0 +1,25 @@
+family_id,canonical_de,canonical_en,source_row
+h6_equipment_0,Plattenwärmetauscher,plate heat exchanger,0
+h6_equipment_1,Rohrbündelwärmetauscher,shell and tube exchanger,1
+h6_equipment_2,Zyklonabscheider,cyclone separator,2
+h6_equipment_3,Filterpresse,filter press,3
+h6_equipment_4,Bandfilter,belt filter,4
+h6_equipment_5,Dekanterzentrifuge,decanter centrifuge,5
+h6_equipment_6,Dünnschichtverdampfer,thin film evaporator,6
+h6_equipment_7,Sprühtrockner,spray dryer,7
+h6_equipment_8,Vakuumtrockner,vacuum dryer,8
+h6_equipment_9,Dampfstrahlverdichter,steam jet compressor,9
+h6_equipment_10,Flüssigkeitsmischer,liquid mixer,10
+h6_equipment_11,Homogenisator,homogenizer,11
+h6_equipment_12,Membrankontaktor,membrane contactor,12
+h6_equipment_13,Adsorptionstrockner,adsorption dryer,13
+h6_equipment_14,Druckwechseladsorber,pressure swing adsorber,14
+h6_equipment_15,Elektroabscheider,electrostatic precipitator,15
+h6_equipment_16,Venturiwäscher,venturi scrubber,16
+h6_equipment_17,Füllkörperkolonne,packed column,17
+h6_equipment_18,Destillationskolonne,distillation column,18
+h6_equipment_19,Rektifikator,rectifier,19
+h6_equipment_20,Kristallisator,crystallizer,20
+h6_equipment_21,Fermenter,fermenter,21
+h6_equipment_22,Sterilisator,sterilizer,22
+h6_equipment_23,Ozonreaktor,ozone reactor,23

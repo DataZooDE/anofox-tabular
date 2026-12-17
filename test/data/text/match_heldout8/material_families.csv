@@ -1,0 +1,25 @@
+family_id,canonical_de,canonical_en,source_row
+h8_equipment_0,Schneckenförderer,screw conveyor,0
+h8_equipment_1,Becherwerk,bucket elevator,1
+h8_equipment_2,Bandwaage,belt scale,2
+h8_equipment_3,Rüttelsieb,vibrating screen,3
+h8_equipment_4,Zellenradschleuse,rotary airlock,4
+h8_equipment_5,Prallmühle,impact mill,5
+h8_equipment_6,Kugelmühle,ball mill,6
+h8_equipment_7,Walzenbrecher,roll crusher,7
+h8_equipment_8,Backenbrecher,jaw crusher,8
+h8_equipment_9,Trommeltrockner,drum dryer,9
+h8_equipment_10,Schwingförderer,vibratory conveyor,10
+h8_equipment_11,Wirbelschichttrockner,fluid bed dryer,11
+h8_equipment_12,Paddelmischer,paddle mixer,12
+h8_equipment_13,Planetenmischer,planetary mixer,13
+h8_equipment_14,Doppelkneter,double kneader,14
+h8_equipment_15,Schaufeltrockner,paddle dryer,15
+h8_equipment_16,Vakuumkneter,vacuum kneader,16
+h8_equipment_17,Granulierteller,pelletizing disc,17
+h8_equipment_18,Stranggranulator,strand pelletizer,18
+h8_equipment_19,Pulverdosierer,powder feeder,19
+h8_equipment_20,Sackentleerer,bag unloader,20
+h8_equipment_21,Bigbagstation,bulk bag station,21
+h8_equipment_22,Magnettrommel,magnetic drum,22
+h8_equipment_23,Wirbelstromabscheider,eddy current separator,23

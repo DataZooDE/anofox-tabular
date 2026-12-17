@@ -1,0 +1,801 @@
+pair_id,left_id,right_id,left_text,right_text,is_match,difficulty,split
+H8VPDE0001,H8VDE0000,H8VDE0001,Erlenkuppequell Technik GmbH,ERLENKUPPEQUELL TECHNIK GmbH,true,duplicate,heldout8
+H8VPDE0002,H8VDE0000,H8VDE0002,Erlenkuppequell Technik GmbH,Erlenkuppequell Technik Bau GmbH,false,similar_root,heldout8
+H8VPDE0003,H8VDE0000,H8VDE0003,Erlenkuppequell Technik GmbH,Föhrenhafenquell Technik GmbH,false,shared_sector,heldout8
+H8VPDE0004,H8VDE0000,H8VDE0004,Erlenkuppequell Technik GmbH,Berglärchequell Kredit GmbH,false,easy,heldout8
+H8VPDE0011,H8VDE0010,H8VDE0011,Erlenkuppequell Handel AG,Erlenkuppequell Handel AG,true,duplicate,heldout8
+H8VPDE0012,H8VDE0010,H8VDE0012,Erlenkuppequell Handel AG,Erlenkuppequell Handel Bau AG,false,similar_root,heldout8
+H8VPDE0013,H8VDE0010,H8VDE0013,Erlenkuppequell Handel AG,Föhrenhafenquell Handel AG,false,shared_sector,heldout8
+H8VPDE0014,H8VDE0010,H8VDE0014,Erlenkuppequell Handel AG,Berglärchequell Kredit AG,false,easy,heldout8
+H8VPDE0021,H8VDE0020,H8VDE0021,Erlenkuppequell Versorgung KG,Erlnekuppequell Versorgung KG,true,duplicate,heldout8
+H8VPDE0022,H8VDE0020,H8VDE0022,Erlenkuppequell Versorgung KG,Erlenkuppequell Versorgung Bau KG,false,similar_root,heldout8
+H8VPDE0023,H8VDE0020,H8VDE0023,Erlenkuppequell Versorgung KG,Föhrenhafenquell Versorgung KG,false,shared_sector,heldout8
+H8VPDE0024,H8VDE0020,H8VDE0024,Erlenkuppequell Versorgung KG,Berglärchequell Kredit KG,false,easy,heldout8
+H8VPDE0031,H8VDE0030,H8VDE0031,Erlenkuppequell Anlagen OHG,OHG Erlenkuppequell Anlagen,true,duplicate,heldout8
+H8VPDE0032,H8VDE0030,H8VDE0032,Erlenkuppequell Anlagen OHG,Erlenkuppequell Anlagen Bau OHG,false,similar_root,heldout8
+H8VPDE0033,H8VDE0030,H8VDE0033,Erlenkuppequell Anlagen OHG,Föhrenhafenquell Anlagen OHG,false,shared_sector,heldout8
+H8VPDE0034,H8VDE0030,H8VDE0034,Erlenkuppequell Anlagen OHG,Berglärchequell Kredit OHG,false,easy,heldout8
+H8VPDE0041,H8VDE0040,H8VDE0041,Erlenkuppequell Logistik GmbH,ERLENKUPPEQUELL LOGISTIK GmbH,true,duplicate,heldout8
+H8VPDE0042,H8VDE0040,H8VDE0042,Erlenkuppequell Logistik GmbH,Erlenkuppequell Logistik Bau GmbH,false,similar_root,heldout8
+H8VPDE0043,H8VDE0040,H8VDE0043,Erlenkuppequell Logistik GmbH,Föhrenhafenquell Logistik GmbH,false,shared_sector,heldout8
+H8VPDE0044,H8VDE0040,H8VDE0044,Erlenkuppequell Logistik GmbH,Berglärchequell Kredit GmbH,false,easy,heldout8
+H8VPDE0051,H8VDE0050,H8VDE0051,Erlenkuppequell Werkstoffe AG,Erlenkuppequell Werkstoffe AG,true,duplicate,heldout8
+H8VPDE0052,H8VDE0050,H8VDE0052,Erlenkuppequell Werkstoffe AG,Erlenkuppequell Werkstoffe Bau AG,false,similar_root,heldout8
+H8VPDE0053,H8VDE0050,H8VDE0053,Erlenkuppequell Werkstoffe AG,Föhrenhafenquell Werkstoffe AG,false,shared_sector,heldout8
+H8VPDE0054,H8VDE0050,H8VDE0054,Erlenkuppequell Werkstoffe AG,Berglärchequell Kredit AG,false,easy,heldout8
+H8VPDE0061,H8VDE0060,H8VDE0061,Erlenkuppequell Systeme KG,Erlnekuppequell Systeme KG,true,duplicate,heldout8
+H8VPDE0062,H8VDE0060,H8VDE0062,Erlenkuppequell Systeme KG,Erlenkuppequell Systeme Bau KG,false,similar_root,heldout8
+H8VPDE0063,H8VDE0060,H8VDE0063,Erlenkuppequell Systeme KG,Föhrenhafenquell Systeme KG,false,shared_sector,heldout8
+H8VPDE0064,H8VDE0060,H8VDE0064,Erlenkuppequell Systeme KG,Berglärchequell Kredit KG,false,easy,heldout8
+H8VPDE0071,H8VDE0070,H8VDE0071,Erlenkuppequell Betrieb OHG,OHG Erlenkuppequell Betrieb,true,duplicate,heldout8
+H8VPDE0072,H8VDE0070,H8VDE0072,Erlenkuppequell Betrieb OHG,Erlenkuppequell Betrieb Bau OHG,false,similar_root,heldout8
+H8VPDE0073,H8VDE0070,H8VDE0073,Erlenkuppequell Betrieb OHG,Föhrenhafenquell Betrieb OHG,false,shared_sector,heldout8
+H8VPDE0074,H8VDE0070,H8VDE0074,Erlenkuppequell Betrieb OHG,Berglärchequell Kredit OHG,false,easy,heldout8
+H8VPDE0081,H8VDE0080,H8VDE0081,Erlenkuppequell Service GmbH,ERLENKUPPEQUELL SERVICE GmbH,true,duplicate,heldout8
+H8VPDE0082,H8VDE0080,H8VDE0082,Erlenkuppequell Service GmbH,Erlenkuppequell Service Bau GmbH,false,similar_root,heldout8
+H8VPDE0083,H8VDE0080,H8VDE0083,Erlenkuppequell Service GmbH,Föhrenhafenquell Service GmbH,false,shared_sector,heldout8
+H8VPDE0084,H8VDE0080,H8VDE0084,Erlenkuppequell Service GmbH,Berglärchequell Kredit GmbH,false,easy,heldout8
+H8VPDE0091,H8VDE0090,H8VDE0091,Erlenkuppequell Fertigung AG,Erlenkuppequell Fertigung AG,true,duplicate,heldout8
+H8VPDE0092,H8VDE0090,H8VDE0092,Erlenkuppequell Fertigung AG,Erlenkuppequell Fertigung Bau AG,false,similar_root,heldout8
+H8VPDE0093,H8VDE0090,H8VDE0093,Erlenkuppequell Fertigung AG,Föhrenhafenquell Fertigung AG,false,shared_sector,heldout8
+H8VPDE0094,H8VDE0090,H8VDE0094,Erlenkuppequell Fertigung AG,Berglärchequell Kredit AG,false,easy,heldout8
+H8VPDE0101,H8VDE0100,H8VDE0101,Föhrenhafenquell Technik KG,Föhernhafenquell Technik KG,true,duplicate,heldout8
+H8VPDE0102,H8VDE0100,H8VDE0102,Föhrenhafenquell Technik KG,Föhrenhafenquell Technik Bau KG,false,similar_root,heldout8
+H8VPDE0103,H8VDE0100,H8VDE0103,Föhrenhafenquell Technik KG,Zinnbachquell Technik KG,false,shared_sector,heldout8
+H8VPDE0104,H8VDE0100,H8VDE0104,Föhrenhafenquell Technik KG,Sonnenriedquell Kredit KG,false,easy,heldout8
+H8VPDE0111,H8VDE0110,H8VDE0111,Föhrenhafenquell Handel OHG,OHG Föhrenhafenquell Handel,true,duplicate,heldout8
+H8VPDE0112,H8VDE0110,H8VDE0112,Föhrenhafenquell Handel OHG,Föhrenhafenquell Handel Bau OHG,false,similar_root,heldout8
+H8VPDE0113,H8VDE0110,H8VDE0113,Föhrenhafenquell Handel OHG,Zinnbachquell Handel OHG,false,shared_sector,heldout8
+H8VPDE0114,H8VDE0110,H8VDE0114,Föhrenhafenquell Handel OHG,Sonnenriedquell Kredit OHG,false,easy,heldout8
+H8VPDE0121,H8VDE0120,H8VDE0121,Föhrenhafenquell Versorgung GmbH,FÖHRENHAFENQUELL VERSORGUNG GmbH,true,duplicate,heldout8
+H8VPDE0122,H8VDE0120,H8VDE0122,Föhrenhafenquell Versorgung GmbH,Föhrenhafenquell Versorgung Bau GmbH,false,similar_root,heldout8
+H8VPDE0123,H8VDE0120,H8VDE0123,Föhrenhafenquell Versorgung GmbH,Zinnbachquell Versorgung GmbH,false,shared_sector,heldout8
+H8VPDE0124,H8VDE0120,H8VDE0124,Föhrenhafenquell Versorgung GmbH,Sonnenriedquell Kredit GmbH,false,easy,heldout8
+H8VPDE0131,H8VDE0130,H8VDE0131,Föhrenhafenquell Anlagen AG,Föhrenhafenquell Anlagen AG,true,duplicate,heldout8
+H8VPDE0132,H8VDE0130,H8VDE0132,Föhrenhafenquell Anlagen AG,Föhrenhafenquell Anlagen Bau AG,false,similar_root,heldout8
+H8VPDE0133,H8VDE0130,H8VDE0133,Föhrenhafenquell Anlagen AG,Zinnbachquell Anlagen AG,false,shared_sector,heldout8
+H8VPDE0134,H8VDE0130,H8VDE0134,Föhrenhafenquell Anlagen AG,Sonnenriedquell Kredit AG,false,easy,heldout8
+H8VPDE0141,H8VDE0140,H8VDE0141,Föhrenhafenquell Logistik KG,Föhernhafenquell Logistik KG,true,duplicate,heldout8
+H8VPDE0142,H8VDE0140,H8VDE0142,Föhrenhafenquell Logistik KG,Föhrenhafenquell Logistik Bau KG,false,similar_root,heldout8
+H8VPDE0143,H8VDE0140,H8VDE0143,Föhrenhafenquell Logistik KG,Zinnbachquell Logistik KG,false,shared_sector,heldout8
+H8VPDE0144,H8VDE0140,H8VDE0144,Föhrenhafenquell Logistik KG,Sonnenriedquell Kredit KG,false,easy,heldout8
+H8VPDE0151,H8VDE0150,H8VDE0151,Föhrenhafenquell Werkstoffe OHG,OHG Föhrenhafenquell Werkstoffe,true,duplicate,heldout8
+H8VPDE0152,H8VDE0150,H8VDE0152,Föhrenhafenquell Werkstoffe OHG,Föhrenhafenquell Werkstoffe Bau OHG,false,similar_root,heldout8
+H8VPDE0153,H8VDE0150,H8VDE0153,Föhrenhafenquell Werkstoffe OHG,Zinnbachquell Werkstoffe OHG,false,shared_sector,heldout8
+H8VPDE0154,H8VDE0150,H8VDE0154,Föhrenhafenquell Werkstoffe OHG,Sonnenriedquell Kredit OHG,false,easy,heldout8
+H8VPDE0161,H8VDE0160,H8VDE0161,Föhrenhafenquell Systeme GmbH,FÖHRENHAFENQUELL SYSTEME GmbH,true,duplicate,heldout8
+H8VPDE0162,H8VDE0160,H8VDE0162,Föhrenhafenquell Systeme GmbH,Föhrenhafenquell Systeme Bau GmbH,false,similar_root,heldout8
+H8VPDE0163,H8VDE0160,H8VDE0163,Föhrenhafenquell Systeme GmbH,Zinnbachquell Systeme GmbH,false,shared_sector,heldout8
+H8VPDE0164,H8VDE0160,H8VDE0164,Föhrenhafenquell Systeme GmbH,Sonnenriedquell Kredit GmbH,false,easy,heldout8
+H8VPDE0171,H8VDE0170,H8VDE0171,Föhrenhafenquell Betrieb AG,Föhrenhafenquell Betrieb AG,true,duplicate,heldout8
+H8VPDE0172,H8VDE0170,H8VDE0172,Föhrenhafenquell Betrieb AG,Föhrenhafenquell Betrieb Bau AG,false,similar_root,heldout8
+H8VPDE0173,H8VDE0170,H8VDE0173,Föhrenhafenquell Betrieb AG,Zinnbachquell Betrieb AG,false,shared_sector,heldout8
+H8VPDE0174,H8VDE0170,H8VDE0174,Föhrenhafenquell Betrieb AG,Sonnenriedquell Kredit AG,false,easy,heldout8
+H8VPDE0181,H8VDE0180,H8VDE0181,Föhrenhafenquell Service KG,Föhernhafenquell Service KG,true,duplicate,heldout8
+H8VPDE0182,H8VDE0180,H8VDE0182,Föhrenhafenquell Service KG,Föhrenhafenquell Service Bau KG,false,similar_root,heldout8
+H8VPDE0183,H8VDE0180,H8VDE0183,Föhrenhafenquell Service KG,Zinnbachquell Service KG,false,shared_sector,heldout8
+H8VPDE0184,H8VDE0180,H8VDE0184,Föhrenhafenquell Service KG,Sonnenriedquell Kredit KG,false,easy,heldout8
+H8VPDE0191,H8VDE0190,H8VDE0191,Föhrenhafenquell Fertigung OHG,OHG Föhrenhafenquell Fertigung,true,duplicate,heldout8
+H8VPDE0192,H8VDE0190,H8VDE0192,Föhrenhafenquell Fertigung OHG,Föhrenhafenquell Fertigung Bau OHG,false,similar_root,heldout8
+H8VPDE0193,H8VDE0190,H8VDE0193,Föhrenhafenquell Fertigung OHG,Zinnbachquell Fertigung OHG,false,shared_sector,heldout8
+H8VPDE0194,H8VDE0190,H8VDE0194,Föhrenhafenquell Fertigung OHG,Sonnenriedquell Kredit OHG,false,easy,heldout8
+H8VPDE0201,H8VDE0200,H8VDE0201,Zinnbachquell Technik GmbH,ZINNBACHQUELL TECHNIK GmbH,true,duplicate,heldout8
+H8VPDE0202,H8VDE0200,H8VDE0202,Zinnbachquell Technik GmbH,Zinnbachquell Technik Bau GmbH,false,similar_root,heldout8
+H8VPDE0203,H8VDE0200,H8VDE0203,Zinnbachquell Technik GmbH,Distelwartequell Technik GmbH,false,shared_sector,heldout8
+H8VPDE0204,H8VDE0200,H8VDE0204,Zinnbachquell Technik GmbH,Torffurtquell Kredit GmbH,false,easy,heldout8
+H8VPDE0211,H8VDE0210,H8VDE0211,Zinnbachquell Handel AG,Zinnbachquell Handel AG,true,duplicate,heldout8
+H8VPDE0212,H8VDE0210,H8VDE0212,Zinnbachquell Handel AG,Zinnbachquell Handel Bau AG,false,similar_root,heldout8
+H8VPDE0213,H8VDE0210,H8VDE0213,Zinnbachquell Handel AG,Distelwartequell Handel AG,false,shared_sector,heldout8
+H8VPDE0214,H8VDE0210,H8VDE0214,Zinnbachquell Handel AG,Torffurtquell Kredit AG,false,easy,heldout8
+H8VPDE0221,H8VDE0220,H8VDE0221,Zinnbachquell Versorgung KG,Zinbnachquell Versorgung KG,true,duplicate,heldout8
+H8VPDE0222,H8VDE0220,H8VDE0222,Zinnbachquell Versorgung KG,Zinnbachquell Versorgung Bau KG,false,similar_root,heldout8
+H8VPDE0223,H8VDE0220,H8VDE0223,Zinnbachquell Versorgung KG,Distelwartequell Versorgung KG,false,shared_sector,heldout8
+H8VPDE0224,H8VDE0220,H8VDE0224,Zinnbachquell Versorgung KG,Torffurtquell Kredit KG,false,easy,heldout8
+H8VPDE0231,H8VDE0230,H8VDE0231,Zinnbachquell Anlagen OHG,OHG Zinnbachquell Anlagen,true,duplicate,heldout8
+H8VPDE0232,H8VDE0230,H8VDE0232,Zinnbachquell Anlagen OHG,Zinnbachquell Anlagen Bau OHG,false,similar_root,heldout8
+H8VPDE0233,H8VDE0230,H8VDE0233,Zinnbachquell Anlagen OHG,Distelwartequell Anlagen OHG,false,shared_sector,heldout8
+H8VPDE0234,H8VDE0230,H8VDE0234,Zinnbachquell Anlagen OHG,Torffurtquell Kredit OHG,false,easy,heldout8
+H8VPDE0241,H8VDE0240,H8VDE0241,Zinnbachquell Logistik GmbH,ZINNBACHQUELL LOGISTIK GmbH,true,duplicate,heldout8
+H8VPDE0242,H8VDE0240,H8VDE0242,Zinnbachquell Logistik GmbH,Zinnbachquell Logistik Bau GmbH,false,similar_root,heldout8
+H8VPDE0243,H8VDE0240,H8VDE0243,Zinnbachquell Logistik GmbH,Distelwartequell Logistik GmbH,false,shared_sector,heldout8
+H8VPDE0244,H8VDE0240,H8VDE0244,Zinnbachquell Logistik GmbH,Torffurtquell Kredit GmbH,false,easy,heldout8
+H8VPDE0251,H8VDE0250,H8VDE0251,Zinnbachquell Werkstoffe AG,Zinnbachquell Werkstoffe AG,true,duplicate,heldout8
+H8VPDE0252,H8VDE0250,H8VDE0252,Zinnbachquell Werkstoffe AG,Zinnbachquell Werkstoffe Bau AG,false,similar_root,heldout8
+H8VPDE0253,H8VDE0250,H8VDE0253,Zinnbachquell Werkstoffe AG,Distelwartequell Werkstoffe AG,false,shared_sector,heldout8
+H8VPDE0254,H8VDE0250,H8VDE0254,Zinnbachquell Werkstoffe AG,Torffurtquell Kredit AG,false,easy,heldout8
+H8VPDE0261,H8VDE0260,H8VDE0261,Zinnbachquell Systeme KG,Zinbnachquell Systeme KG,true,duplicate,heldout8
+H8VPDE0262,H8VDE0260,H8VDE0262,Zinnbachquell Systeme KG,Zinnbachquell Systeme Bau KG,false,similar_root,heldout8
+H8VPDE0263,H8VDE0260,H8VDE0263,Zinnbachquell Systeme KG,Distelwartequell Systeme KG,false,shared_sector,heldout8
+H8VPDE0264,H8VDE0260,H8VDE0264,Zinnbachquell Systeme KG,Torffurtquell Kredit KG,false,easy,heldout8
+H8VPDE0271,H8VDE0270,H8VDE0271,Zinnbachquell Betrieb OHG,OHG Zinnbachquell Betrieb,true,duplicate,heldout8
+H8VPDE0272,H8VDE0270,H8VDE0272,Zinnbachquell Betrieb OHG,Zinnbachquell Betrieb Bau OHG,false,similar_root,heldout8
+H8VPDE0273,H8VDE0270,H8VDE0273,Zinnbachquell Betrieb OHG,Distelwartequell Betrieb OHG,false,shared_sector,heldout8
+H8VPDE0274,H8VDE0270,H8VDE0274,Zinnbachquell Betrieb OHG,Torffurtquell Kredit OHG,false,easy,heldout8
+H8VPDE0281,H8VDE0280,H8VDE0281,Zinnbachquell Service GmbH,ZINNBACHQUELL SERVICE GmbH,true,duplicate,heldout8
+H8VPDE0282,H8VDE0280,H8VDE0282,Zinnbachquell Service GmbH,Zinnbachquell Service Bau GmbH,false,similar_root,heldout8
+H8VPDE0283,H8VDE0280,H8VDE0283,Zinnbachquell Service GmbH,Distelwartequell Service GmbH,false,shared_sector,heldout8
+H8VPDE0284,H8VDE0280,H8VDE0284,Zinnbachquell Service GmbH,Torffurtquell Kredit GmbH,false,easy,heldout8
+H8VPDE0291,H8VDE0290,H8VDE0291,Zinnbachquell Fertigung AG,Zinnbachquell Fertigung AG,true,duplicate,heldout8
+H8VPDE0292,H8VDE0290,H8VDE0292,Zinnbachquell Fertigung AG,Zinnbachquell Fertigung Bau AG,false,similar_root,heldout8
+H8VPDE0293,H8VDE0290,H8VDE0293,Zinnbachquell Fertigung AG,Distelwartequell Fertigung AG,false,shared_sector,heldout8
+H8VPDE0294,H8VDE0290,H8VDE0294,Zinnbachquell Fertigung AG,Torffurtquell Kredit AG,false,easy,heldout8
+H8VPDE0301,H8VDE0300,H8VDE0301,Distelwartequell Technik KG,Disetlwartequell Technik KG,true,duplicate,heldout8
+H8VPDE0302,H8VDE0300,H8VDE0302,Distelwartequell Technik KG,Distelwartequell Technik Bau KG,false,similar_root,heldout8
+H8VPDE0303,H8VDE0300,H8VDE0303,Distelwartequell Technik KG,Ulmenklammquell Technik KG,false,shared_sector,heldout8
+H8VPDE0304,H8VDE0300,H8VDE0304,Distelwartequell Technik KG,Zirbelbogenquell Kredit KG,false,easy,heldout8
+H8VPDE0311,H8VDE0310,H8VDE0311,Distelwartequell Handel OHG,OHG Distelwartequell Handel,true,duplicate,heldout8
+H8VPDE0312,H8VDE0310,H8VDE0312,Distelwartequell Handel OHG,Distelwartequell Handel Bau OHG,false,similar_root,heldout8
+H8VPDE0313,H8VDE0310,H8VDE0313,Distelwartequell Handel OHG,Ulmenklammquell Handel OHG,false,shared_sector,heldout8
+H8VPDE0314,H8VDE0310,H8VDE0314,Distelwartequell Handel OHG,Zirbelbogenquell Kredit OHG,false,easy,heldout8
+H8VPDE0321,H8VDE0320,H8VDE0321,Distelwartequell Versorgung GmbH,DISTELWARTEQUELL VERSORGUNG GmbH,true,duplicate,heldout8
+H8VPDE0322,H8VDE0320,H8VDE0322,Distelwartequell Versorgung GmbH,Distelwartequell Versorgung Bau GmbH,false,similar_root,heldout8
+H8VPDE0323,H8VDE0320,H8VDE0323,Distelwartequell Versorgung GmbH,Ulmenklammquell Versorgung GmbH,false,shared_sector,heldout8
+H8VPDE0324,H8VDE0320,H8VDE0324,Distelwartequell Versorgung GmbH,Zirbelbogenquell Kredit GmbH,false,easy,heldout8
+H8VPDE0331,H8VDE0330,H8VDE0331,Distelwartequell Anlagen AG,Distelwartequell Anlagen AG,true,duplicate,heldout8
+H8VPDE0332,H8VDE0330,H8VDE0332,Distelwartequell Anlagen AG,Distelwartequell Anlagen Bau AG,false,similar_root,heldout8
+H8VPDE0333,H8VDE0330,H8VDE0333,Distelwartequell Anlagen AG,Ulmenklammquell Anlagen AG,false,shared_sector,heldout8
+H8VPDE0334,H8VDE0330,H8VDE0334,Distelwartequell Anlagen AG,Zirbelbogenquell Kredit AG,false,easy,heldout8
+H8VPDE0341,H8VDE0340,H8VDE0341,Distelwartequell Logistik KG,Disetlwartequell Logistik KG,true,duplicate,heldout8
+H8VPDE0342,H8VDE0340,H8VDE0342,Distelwartequell Logistik KG,Distelwartequell Logistik Bau KG,false,similar_root,heldout8
+H8VPDE0343,H8VDE0340,H8VDE0343,Distelwartequell Logistik KG,Ulmenklammquell Logistik KG,false,shared_sector,heldout8
+H8VPDE0344,H8VDE0340,H8VDE0344,Distelwartequell Logistik KG,Zirbelbogenquell Kredit KG,false,easy,heldout8
+H8VPDE0351,H8VDE0350,H8VDE0351,Distelwartequell Werkstoffe OHG,OHG Distelwartequell Werkstoffe,true,duplicate,heldout8
+H8VPDE0352,H8VDE0350,H8VDE0352,Distelwartequell Werkstoffe OHG,Distelwartequell Werkstoffe Bau OHG,false,similar_root,heldout8
+H8VPDE0353,H8VDE0350,H8VDE0353,Distelwartequell Werkstoffe OHG,Ulmenklammquell Werkstoffe OHG,false,shared_sector,heldout8
+H8VPDE0354,H8VDE0350,H8VDE0354,Distelwartequell Werkstoffe OHG,Zirbelbogenquell Kredit OHG,false,easy,heldout8
+H8VPDE0361,H8VDE0360,H8VDE0361,Distelwartequell Systeme GmbH,DISTELWARTEQUELL SYSTEME GmbH,true,duplicate,heldout8
+H8VPDE0362,H8VDE0360,H8VDE0362,Distelwartequell Systeme GmbH,Distelwartequell Systeme Bau GmbH,false,similar_root,heldout8
+H8VPDE0363,H8VDE0360,H8VDE0363,Distelwartequell Systeme GmbH,Ulmenklammquell Systeme GmbH,false,shared_sector,heldout8
+H8VPDE0364,H8VDE0360,H8VDE0364,Distelwartequell Systeme GmbH,Zirbelbogenquell Kredit GmbH,false,easy,heldout8
+H8VPDE0371,H8VDE0370,H8VDE0371,Distelwartequell Betrieb AG,Distelwartequell Betrieb AG,true,duplicate,heldout8
+H8VPDE0372,H8VDE0370,H8VDE0372,Distelwartequell Betrieb AG,Distelwartequell Betrieb Bau AG,false,similar_root,heldout8
+H8VPDE0373,H8VDE0370,H8VDE0373,Distelwartequell Betrieb AG,Ulmenklammquell Betrieb AG,false,shared_sector,heldout8
+H8VPDE0374,H8VDE0370,H8VDE0374,Distelwartequell Betrieb AG,Zirbelbogenquell Kredit AG,false,easy,heldout8
+H8VPDE0381,H8VDE0380,H8VDE0381,Distelwartequell Service KG,Disetlwartequell Service KG,true,duplicate,heldout8
+H8VPDE0382,H8VDE0380,H8VDE0382,Distelwartequell Service KG,Distelwartequell Service Bau KG,false,similar_root,heldout8
+H8VPDE0383,H8VDE0380,H8VDE0383,Distelwartequell Service KG,Ulmenklammquell Service KG,false,shared_sector,heldout8
+H8VPDE0384,H8VDE0380,H8VDE0384,Distelwartequell Service KG,Zirbelbogenquell Kredit KG,false,easy,heldout8
+H8VPDE0391,H8VDE0390,H8VDE0391,Distelwartequell Fertigung OHG,OHG Distelwartequell Fertigung,true,duplicate,heldout8
+H8VPDE0392,H8VDE0390,H8VDE0392,Distelwartequell Fertigung OHG,Distelwartequell Fertigung Bau OHG,false,similar_root,heldout8
+H8VPDE0393,H8VDE0390,H8VDE0393,Distelwartequell Fertigung OHG,Ulmenklammquell Fertigung OHG,false,shared_sector,heldout8
+H8VPDE0394,H8VDE0390,H8VDE0394,Distelwartequell Fertigung OHG,Zirbelbogenquell Kredit OHG,false,easy,heldout8
+H8VPDE0401,H8VDE0400,H8VDE0401,Ulmenklammquell Technik GmbH,ULMENKLAMMQUELL TECHNIK GmbH,true,duplicate,heldout8
+H8VPDE0402,H8VDE0400,H8VDE0402,Ulmenklammquell Technik GmbH,Ulmenklammquell Technik Bau GmbH,false,similar_root,heldout8
+H8VPDE0403,H8VDE0400,H8VDE0403,Ulmenklammquell Technik GmbH,Berglärchequell Technik GmbH,false,shared_sector,heldout8
+H8VPDE0404,H8VDE0400,H8VDE0404,Ulmenklammquell Technik GmbH,Eschenzollquell Kredit GmbH,false,easy,heldout8
+H8VPDE0411,H8VDE0410,H8VDE0411,Ulmenklammquell Handel AG,Ulmenklammquell Handel AG,true,duplicate,heldout8
+H8VPDE0412,H8VDE0410,H8VDE0412,Ulmenklammquell Handel AG,Ulmenklammquell Handel Bau AG,false,similar_root,heldout8
+H8VPDE0413,H8VDE0410,H8VDE0413,Ulmenklammquell Handel AG,Berglärchequell Handel AG,false,shared_sector,heldout8
+H8VPDE0414,H8VDE0410,H8VDE0414,Ulmenklammquell Handel AG,Eschenzollquell Kredit AG,false,easy,heldout8
+H8VPDE0421,H8VDE0420,H8VDE0421,Ulmenklammquell Versorgung KG,Ulmneklammquell Versorgung KG,true,duplicate,heldout8
+H8VPDE0422,H8VDE0420,H8VDE0422,Ulmenklammquell Versorgung KG,Ulmenklammquell Versorgung Bau KG,false,similar_root,heldout8
+H8VPDE0423,H8VDE0420,H8VDE0423,Ulmenklammquell Versorgung KG,Berglärchequell Versorgung KG,false,shared_sector,heldout8
+H8VPDE0424,H8VDE0420,H8VDE0424,Ulmenklammquell Versorgung KG,Eschenzollquell Kredit KG,false,easy,heldout8
+H8VPDE0431,H8VDE0430,H8VDE0431,Ulmenklammquell Anlagen OHG,OHG Ulmenklammquell Anlagen,true,duplicate,heldout8
+H8VPDE0432,H8VDE0430,H8VDE0432,Ulmenklammquell Anlagen OHG,Ulmenklammquell Anlagen Bau OHG,false,similar_root,heldout8
+H8VPDE0433,H8VDE0430,H8VDE0433,Ulmenklammquell Anlagen OHG,Berglärchequell Anlagen OHG,false,shared_sector,heldout8
+H8VPDE0434,H8VDE0430,H8VDE0434,Ulmenklammquell Anlagen OHG,Eschenzollquell Kredit OHG,false,easy,heldout8
+H8VPDE0441,H8VDE0440,H8VDE0441,Ulmenklammquell Logistik GmbH,ULMENKLAMMQUELL LOGISTIK GmbH,true,duplicate,heldout8
+H8VPDE0442,H8VDE0440,H8VDE0442,Ulmenklammquell Logistik GmbH,Ulmenklammquell Logistik Bau GmbH,false,similar_root,heldout8
+H8VPDE0443,H8VDE0440,H8VDE0443,Ulmenklammquell Logistik GmbH,Berglärchequell Logistik GmbH,false,shared_sector,heldout8
+H8VPDE0444,H8VDE0440,H8VDE0444,Ulmenklammquell Logistik GmbH,Eschenzollquell Kredit GmbH,false,easy,heldout8
+H8VPDE0451,H8VDE0450,H8VDE0451,Ulmenklammquell Werkstoffe AG,Ulmenklammquell Werkstoffe AG,true,duplicate,heldout8
+H8VPDE0452,H8VDE0450,H8VDE0452,Ulmenklammquell Werkstoffe AG,Ulmenklammquell Werkstoffe Bau AG,false,similar_root,heldout8
+H8VPDE0453,H8VDE0450,H8VDE0453,Ulmenklammquell Werkstoffe AG,Berglärchequell Werkstoffe AG,false,shared_sector,heldout8
+H8VPDE0454,H8VDE0450,H8VDE0454,Ulmenklammquell Werkstoffe AG,Eschenzollquell Kredit AG,false,easy,heldout8
+H8VPDE0461,H8VDE0460,H8VDE0461,Ulmenklammquell Systeme KG,Ulmneklammquell Systeme KG,true,duplicate,heldout8
+H8VPDE0462,H8VDE0460,H8VDE0462,Ulmenklammquell Systeme KG,Ulmenklammquell Systeme Bau KG,false,similar_root,heldout8
+H8VPDE0463,H8VDE0460,H8VDE0463,Ulmenklammquell Systeme KG,Berglärchequell Systeme KG,false,shared_sector,heldout8
+H8VPDE0464,H8VDE0460,H8VDE0464,Ulmenklammquell Systeme KG,Eschenzollquell Kredit KG,false,easy,heldout8
+H8VPDE0471,H8VDE0470,H8VDE0471,Ulmenklammquell Betrieb OHG,OHG Ulmenklammquell Betrieb,true,duplicate,heldout8
+H8VPDE0472,H8VDE0470,H8VDE0472,Ulmenklammquell Betrieb OHG,Ulmenklammquell Betrieb Bau OHG,false,similar_root,heldout8
+H8VPDE0473,H8VDE0470,H8VDE0473,Ulmenklammquell Betrieb OHG,Berglärchequell Betrieb OHG,false,shared_sector,heldout8
+H8VPDE0474,H8VDE0470,H8VDE0474,Ulmenklammquell Betrieb OHG,Eschenzollquell Kredit OHG,false,easy,heldout8
+H8VPDE0481,H8VDE0480,H8VDE0481,Ulmenklammquell Service GmbH,ULMENKLAMMQUELL SERVICE GmbH,true,duplicate,heldout8
+H8VPDE0482,H8VDE0480,H8VDE0482,Ulmenklammquell Service GmbH,Ulmenklammquell Service Bau GmbH,false,similar_root,heldout8
+H8VPDE0483,H8VDE0480,H8VDE0483,Ulmenklammquell Service GmbH,Berglärchequell Service GmbH,false,shared_sector,heldout8
+H8VPDE0484,H8VDE0480,H8VDE0484,Ulmenklammquell Service GmbH,Eschenzollquell Kredit GmbH,false,easy,heldout8
+H8VPDE0491,H8VDE0490,H8VDE0491,Ulmenklammquell Fertigung AG,Ulmenklammquell Fertigung AG,true,duplicate,heldout8
+H8VPDE0492,H8VDE0490,H8VDE0492,Ulmenklammquell Fertigung AG,Ulmenklammquell Fertigung Bau AG,false,similar_root,heldout8
+H8VPDE0493,H8VDE0490,H8VDE0493,Ulmenklammquell Fertigung AG,Berglärchequell Fertigung AG,false,shared_sector,heldout8
+H8VPDE0494,H8VDE0490,H8VDE0494,Ulmenklammquell Fertigung AG,Eschenzollquell Kredit AG,false,easy,heldout8
+H8VPDE0501,H8VDE0500,H8VDE0501,Berglärchequell Technik KG,Berlgärchequell Technik KG,true,duplicate,heldout8
+H8VPDE0502,H8VDE0500,H8VDE0502,Berglärchequell Technik KG,Berglärchequell Technik Bau KG,false,similar_root,heldout8
+H8VPDE0503,H8VDE0500,H8VDE0503,Berglärchequell Technik KG,Sonnenriedquell Technik KG,false,shared_sector,heldout8
+H8VPDE0504,H8VDE0500,H8VDE0504,Berglärchequell Technik KG,Erlenkuppequell Kredit KG,false,easy,heldout8
+H8VPDE0511,H8VDE0510,H8VDE0511,Berglärchequell Handel OHG,OHG Berglärchequell Handel,true,duplicate,heldout8
+H8VPDE0512,H8VDE0510,H8VDE0512,Berglärchequell Handel OHG,Berglärchequell Handel Bau OHG,false,similar_root,heldout8
+H8VPDE0513,H8VDE0510,H8VDE0513,Berglärchequell Handel OHG,Sonnenriedquell Handel OHG,false,shared_sector,heldout8
+H8VPDE0514,H8VDE0510,H8VDE0514,Berglärchequell Handel OHG,Erlenkuppequell Kredit OHG,false,easy,heldout8
+H8VPDE0521,H8VDE0520,H8VDE0521,Berglärchequell Versorgung GmbH,BERGLÄRCHEQUELL VERSORGUNG GmbH,true,duplicate,heldout8
+H8VPDE0522,H8VDE0520,H8VDE0522,Berglärchequell Versorgung GmbH,Berglärchequell Versorgung Bau GmbH,false,similar_root,heldout8
+H8VPDE0523,H8VDE0520,H8VDE0523,Berglärchequell Versorgung GmbH,Sonnenriedquell Versorgung GmbH,false,shared_sector,heldout8
+H8VPDE0524,H8VDE0520,H8VDE0524,Berglärchequell Versorgung GmbH,Erlenkuppequell Kredit GmbH,false,easy,heldout8
+H8VPDE0531,H8VDE0530,H8VDE0531,Berglärchequell Anlagen AG,Berglärchequell Anlagen AG,true,duplicate,heldout8
+H8VPDE0532,H8VDE0530,H8VDE0532,Berglärchequell Anlagen AG,Berglärchequell Anlagen Bau AG,false,similar_root,heldout8
+H8VPDE0533,H8VDE0530,H8VDE0533,Berglärchequell Anlagen AG,Sonnenriedquell Anlagen AG,false,shared_sector,heldout8
+H8VPDE0534,H8VDE0530,H8VDE0534,Berglärchequell Anlagen AG,Erlenkuppequell Kredit AG,false,easy,heldout8
+H8VPDE0541,H8VDE0540,H8VDE0541,Berglärchequell Logistik KG,Berlgärchequell Logistik KG,true,duplicate,heldout8
+H8VPDE0542,H8VDE0540,H8VDE0542,Berglärchequell Logistik KG,Berglärchequell Logistik Bau KG,false,similar_root,heldout8
+H8VPDE0543,H8VDE0540,H8VDE0543,Berglärchequell Logistik KG,Sonnenriedquell Logistik KG,false,shared_sector,heldout8
+H8VPDE0544,H8VDE0540,H8VDE0544,Berglärchequell Logistik KG,Erlenkuppequell Kredit KG,false,easy,heldout8
+H8VPDE0551,H8VDE0550,H8VDE0551,Berglärchequell Werkstoffe OHG,OHG Berglärchequell Werkstoffe,true,duplicate,heldout8
+H8VPDE0552,H8VDE0550,H8VDE0552,Berglärchequell Werkstoffe OHG,Berglärchequell Werkstoffe Bau OHG,false,similar_root,heldout8
+H8VPDE0553,H8VDE0550,H8VDE0553,Berglärchequell Werkstoffe OHG,Sonnenriedquell Werkstoffe OHG,false,shared_sector,heldout8
+H8VPDE0554,H8VDE0550,H8VDE0554,Berglärchequell Werkstoffe OHG,Erlenkuppequell Kredit OHG,false,easy,heldout8
+H8VPDE0561,H8VDE0560,H8VDE0561,Berglärchequell Systeme GmbH,BERGLÄRCHEQUELL SYSTEME GmbH,true,duplicate,heldout8
+H8VPDE0562,H8VDE0560,H8VDE0562,Berglärchequell Systeme GmbH,Berglärchequell Systeme Bau GmbH,false,similar_root,heldout8
+H8VPDE0563,H8VDE0560,H8VDE0563,Berglärchequell Systeme GmbH,Sonnenriedquell Systeme GmbH,false,shared_sector,heldout8
+H8VPDE0564,H8VDE0560,H8VDE0564,Berglärchequell Systeme GmbH,Erlenkuppequell Kredit GmbH,false,easy,heldout8
+H8VPDE0571,H8VDE0570,H8VDE0571,Berglärchequell Betrieb AG,Berglärchequell Betrieb AG,true,duplicate,heldout8
+H8VPDE0572,H8VDE0570,H8VDE0572,Berglärchequell Betrieb AG,Berglärchequell Betrieb Bau AG,false,similar_root,heldout8
+H8VPDE0573,H8VDE0570,H8VDE0573,Berglärchequell Betrieb AG,Sonnenriedquell Betrieb AG,false,shared_sector,heldout8
+H8VPDE0574,H8VDE0570,H8VDE0574,Berglärchequell Betrieb AG,Erlenkuppequell Kredit AG,false,easy,heldout8
+H8VPDE0581,H8VDE0580,H8VDE0581,Berglärchequell Service KG,Berlgärchequell Service KG,true,duplicate,heldout8
+H8VPDE0582,H8VDE0580,H8VDE0582,Berglärchequell Service KG,Berglärchequell Service Bau KG,false,similar_root,heldout8
+H8VPDE0583,H8VDE0580,H8VDE0583,Berglärchequell Service KG,Sonnenriedquell Service KG,false,shared_sector,heldout8
+H8VPDE0584,H8VDE0580,H8VDE0584,Berglärchequell Service KG,Erlenkuppequell Kredit KG,false,easy,heldout8
+H8VPDE0591,H8VDE0590,H8VDE0591,Berglärchequell Fertigung OHG,OHG Berglärchequell Fertigung,true,duplicate,heldout8
+H8VPDE0592,H8VDE0590,H8VDE0592,Berglärchequell Fertigung OHG,Berglärchequell Fertigung Bau OHG,false,similar_root,heldout8
+H8VPDE0593,H8VDE0590,H8VDE0593,Berglärchequell Fertigung OHG,Sonnenriedquell Fertigung OHG,false,shared_sector,heldout8
+H8VPDE0594,H8VDE0590,H8VDE0594,Berglärchequell Fertigung OHG,Erlenkuppequell Kredit OHG,false,easy,heldout8
+H8VPDE0601,H8VDE0600,H8VDE0601,Sonnenriedquell Technik GmbH,SONNENRIEDQUELL TECHNIK GmbH,true,duplicate,heldout8
+H8VPDE0602,H8VDE0600,H8VDE0602,Sonnenriedquell Technik GmbH,Sonnenriedquell Technik Bau GmbH,false,similar_root,heldout8
+H8VPDE0603,H8VDE0600,H8VDE0603,Sonnenriedquell Technik GmbH,Torffurtquell Technik GmbH,false,shared_sector,heldout8
+H8VPDE0604,H8VDE0600,H8VDE0604,Sonnenriedquell Technik GmbH,Föhrenhafenquell Kredit GmbH,false,easy,heldout8
+H8VPDE0611,H8VDE0610,H8VDE0611,Sonnenriedquell Handel AG,Sonnenriedquell Handel AG,true,duplicate,heldout8
+H8VPDE0612,H8VDE0610,H8VDE0612,Sonnenriedquell Handel AG,Sonnenriedquell Handel Bau AG,false,similar_root,heldout8
+H8VPDE0613,H8VDE0610,H8VDE0613,Sonnenriedquell Handel AG,Torffurtquell Handel AG,false,shared_sector,heldout8
+H8VPDE0614,H8VDE0610,H8VDE0614,Sonnenriedquell Handel AG,Föhrenhafenquell Kredit AG,false,easy,heldout8
+H8VPDE0621,H8VDE0620,H8VDE0621,Sonnenriedquell Versorgung KG,Sonennriedquell Versorgung KG,true,duplicate,heldout8
+H8VPDE0622,H8VDE0620,H8VDE0622,Sonnenriedquell Versorgung KG,Sonnenriedquell Versorgung Bau KG,false,similar_root,heldout8
+H8VPDE0623,H8VDE0620,H8VDE0623,Sonnenriedquell Versorgung KG,Torffurtquell Versorgung KG,false,shared_sector,heldout8
+H8VPDE0624,H8VDE0620,H8VDE0624,Sonnenriedquell Versorgung KG,Föhrenhafenquell Kredit KG,false,easy,heldout8
+H8VPDE0631,H8VDE0630,H8VDE0631,Sonnenriedquell Anlagen OHG,OHG Sonnenriedquell Anlagen,true,duplicate,heldout8
+H8VPDE0632,H8VDE0630,H8VDE0632,Sonnenriedquell Anlagen OHG,Sonnenriedquell Anlagen Bau OHG,false,similar_root,heldout8
+H8VPDE0633,H8VDE0630,H8VDE0633,Sonnenriedquell Anlagen OHG,Torffurtquell Anlagen OHG,false,shared_sector,heldout8
+H8VPDE0634,H8VDE0630,H8VDE0634,Sonnenriedquell Anlagen OHG,Föhrenhafenquell Kredit OHG,false,easy,heldout8
+H8VPDE0641,H8VDE0640,H8VDE0641,Sonnenriedquell Logistik GmbH,SONNENRIEDQUELL LOGISTIK GmbH,true,duplicate,heldout8
+H8VPDE0642,H8VDE0640,H8VDE0642,Sonnenriedquell Logistik GmbH,Sonnenriedquell Logistik Bau GmbH,false,similar_root,heldout8
+H8VPDE0643,H8VDE0640,H8VDE0643,Sonnenriedquell Logistik GmbH,Torffurtquell Logistik GmbH,false,shared_sector,heldout8
+H8VPDE0644,H8VDE0640,H8VDE0644,Sonnenriedquell Logistik GmbH,Föhrenhafenquell Kredit GmbH,false,easy,heldout8
+H8VPDE0651,H8VDE0650,H8VDE0651,Sonnenriedquell Werkstoffe AG,Sonnenriedquell Werkstoffe AG,true,duplicate,heldout8
+H8VPDE0652,H8VDE0650,H8VDE0652,Sonnenriedquell Werkstoffe AG,Sonnenriedquell Werkstoffe Bau AG,false,similar_root,heldout8
+H8VPDE0653,H8VDE0650,H8VDE0653,Sonnenriedquell Werkstoffe AG,Torffurtquell Werkstoffe AG,false,shared_sector,heldout8
+H8VPDE0654,H8VDE0650,H8VDE0654,Sonnenriedquell Werkstoffe AG,Föhrenhafenquell Kredit AG,false,easy,heldout8
+H8VPDE0661,H8VDE0660,H8VDE0661,Sonnenriedquell Systeme KG,Sonennriedquell Systeme KG,true,duplicate,heldout8
+H8VPDE0662,H8VDE0660,H8VDE0662,Sonnenriedquell Systeme KG,Sonnenriedquell Systeme Bau KG,false,similar_root,heldout8
+H8VPDE0663,H8VDE0660,H8VDE0663,Sonnenriedquell Systeme KG,Torffurtquell Systeme KG,false,shared_sector,heldout8
+H8VPDE0664,H8VDE0660,H8VDE0664,Sonnenriedquell Systeme KG,Föhrenhafenquell Kredit KG,false,easy,heldout8
+H8VPDE0671,H8VDE0670,H8VDE0671,Sonnenriedquell Betrieb OHG,OHG Sonnenriedquell Betrieb,true,duplicate,heldout8
+H8VPDE0672,H8VDE0670,H8VDE0672,Sonnenriedquell Betrieb OHG,Sonnenriedquell Betrieb Bau OHG,false,similar_root,heldout8
+H8VPDE0673,H8VDE0670,H8VDE0673,Sonnenriedquell Betrieb OHG,Torffurtquell Betrieb OHG,false,shared_sector,heldout8
+H8VPDE0674,H8VDE0670,H8VDE0674,Sonnenriedquell Betrieb OHG,Föhrenhafenquell Kredit OHG,false,easy,heldout8
+H8VPDE0681,H8VDE0680,H8VDE0681,Sonnenriedquell Service GmbH,SONNENRIEDQUELL SERVICE GmbH,true,duplicate,heldout8
+H8VPDE0682,H8VDE0680,H8VDE0682,Sonnenriedquell Service GmbH,Sonnenriedquell Service Bau GmbH,false,similar_root,heldout8
+H8VPDE0683,H8VDE0680,H8VDE0683,Sonnenriedquell Service GmbH,Torffurtquell Service GmbH,false,shared_sector,heldout8
+H8VPDE0684,H8VDE0680,H8VDE0684,Sonnenriedquell Service GmbH,Föhrenhafenquell Kredit GmbH,false,easy,heldout8
+H8VPDE0691,H8VDE0690,H8VDE0691,Sonnenriedquell Fertigung AG,Sonnenriedquell Fertigung AG,true,duplicate,heldout8
+H8VPDE0692,H8VDE0690,H8VDE0692,Sonnenriedquell Fertigung AG,Sonnenriedquell Fertigung Bau AG,false,similar_root,heldout8
+H8VPDE0693,H8VDE0690,H8VDE0693,Sonnenriedquell Fertigung AG,Torffurtquell Fertigung AG,false,shared_sector,heldout8
+H8VPDE0694,H8VDE0690,H8VDE0694,Sonnenriedquell Fertigung AG,Föhrenhafenquell Kredit AG,false,easy,heldout8
+H8VPDE0701,H8VDE0700,H8VDE0701,Torffurtquell Technik KG,Torffurtquell Technik KG,true,duplicate,heldout8
+H8VPDE0702,H8VDE0700,H8VDE0702,Torffurtquell Technik KG,Torffurtquell Technik Bau KG,false,similar_root,heldout8
+H8VPDE0703,H8VDE0700,H8VDE0703,Torffurtquell Technik KG,Zirbelbogenquell Technik KG,false,shared_sector,heldout8
+H8VPDE0704,H8VDE0700,H8VDE0704,Torffurtquell Technik KG,Zinnbachquell Kredit KG,false,easy,heldout8
+H8VPDE0711,H8VDE0710,H8VDE0711,Torffurtquell Handel OHG,OHG Torffurtquell Handel,true,duplicate,heldout8
+H8VPDE0712,H8VDE0710,H8VDE0712,Torffurtquell Handel OHG,Torffurtquell Handel Bau OHG,false,similar_root,heldout8
+H8VPDE0713,H8VDE0710,H8VDE0713,Torffurtquell Handel OHG,Zirbelbogenquell Handel OHG,false,shared_sector,heldout8
+H8VPDE0714,H8VDE0710,H8VDE0714,Torffurtquell Handel OHG,Zinnbachquell Kredit OHG,false,easy,heldout8
+H8VPDE0721,H8VDE0720,H8VDE0721,Torffurtquell Versorgung GmbH,TORFFURTQUELL VERSORGUNG GmbH,true,duplicate,heldout8
+H8VPDE0722,H8VDE0720,H8VDE0722,Torffurtquell Versorgung GmbH,Torffurtquell Versorgung Bau GmbH,false,similar_root,heldout8
+H8VPDE0723,H8VDE0720,H8VDE0723,Torffurtquell Versorgung GmbH,Zirbelbogenquell Versorgung GmbH,false,shared_sector,heldout8
+H8VPDE0724,H8VDE0720,H8VDE0724,Torffurtquell Versorgung GmbH,Zinnbachquell Kredit GmbH,false,easy,heldout8
+H8VPDE0731,H8VDE0730,H8VDE0731,Torffurtquell Anlagen AG,Torffurtquell Anlagen AG,true,duplicate,heldout8
+H8VPDE0732,H8VDE0730,H8VDE0732,Torffurtquell Anlagen AG,Torffurtquell Anlagen Bau AG,false,similar_root,heldout8
+H8VPDE0733,H8VDE0730,H8VDE0733,Torffurtquell Anlagen AG,Zirbelbogenquell Anlagen AG,false,shared_sector,heldout8
+H8VPDE0734,H8VDE0730,H8VDE0734,Torffurtquell Anlagen AG,Zinnbachquell Kredit AG,false,easy,heldout8
+H8VPDE0741,H8VDE0740,H8VDE0741,Torffurtquell Logistik KG,Torffurtquell Logistik KG,true,duplicate,heldout8
+H8VPDE0742,H8VDE0740,H8VDE0742,Torffurtquell Logistik KG,Torffurtquell Logistik Bau KG,false,similar_root,heldout8
+H8VPDE0743,H8VDE0740,H8VDE0743,Torffurtquell Logistik KG,Zirbelbogenquell Logistik KG,false,shared_sector,heldout8
+H8VPDE0744,H8VDE0740,H8VDE0744,Torffurtquell Logistik KG,Zinnbachquell Kredit KG,false,easy,heldout8
+H8VPDE0751,H8VDE0750,H8VDE0751,Torffurtquell Werkstoffe OHG,OHG Torffurtquell Werkstoffe,true,duplicate,heldout8
+H8VPDE0752,H8VDE0750,H8VDE0752,Torffurtquell Werkstoffe OHG,Torffurtquell Werkstoffe Bau OHG,false,similar_root,heldout8
+H8VPDE0753,H8VDE0750,H8VDE0753,Torffurtquell Werkstoffe OHG,Zirbelbogenquell Werkstoffe OHG,false,shared_sector,heldout8
+H8VPDE0754,H8VDE0750,H8VDE0754,Torffurtquell Werkstoffe OHG,Zinnbachquell Kredit OHG,false,easy,heldout8
+H8VPDE0761,H8VDE0760,H8VDE0761,Torffurtquell Systeme GmbH,TORFFURTQUELL SYSTEME GmbH,true,duplicate,heldout8
+H8VPDE0762,H8VDE0760,H8VDE0762,Torffurtquell Systeme GmbH,Torffurtquell Systeme Bau GmbH,false,similar_root,heldout8
+H8VPDE0763,H8VDE0760,H8VDE0763,Torffurtquell Systeme GmbH,Zirbelbogenquell Systeme GmbH,false,shared_sector,heldout8
+H8VPDE0764,H8VDE0760,H8VDE0764,Torffurtquell Systeme GmbH,Zinnbachquell Kredit GmbH,false,easy,heldout8
+H8VPDE0771,H8VDE0770,H8VDE0771,Torffurtquell Betrieb AG,Torffurtquell Betrieb AG,true,duplicate,heldout8
+H8VPDE0772,H8VDE0770,H8VDE0772,Torffurtquell Betrieb AG,Torffurtquell Betrieb Bau AG,false,similar_root,heldout8
+H8VPDE0773,H8VDE0770,H8VDE0773,Torffurtquell Betrieb AG,Zirbelbogenquell Betrieb AG,false,shared_sector,heldout8
+H8VPDE0774,H8VDE0770,H8VDE0774,Torffurtquell Betrieb AG,Zinnbachquell Kredit AG,false,easy,heldout8
+H8VPDE0781,H8VDE0780,H8VDE0781,Torffurtquell Service KG,Torffurtquell Service KG,true,duplicate,heldout8
+H8VPDE0782,H8VDE0780,H8VDE0782,Torffurtquell Service KG,Torffurtquell Service Bau KG,false,similar_root,heldout8
+H8VPDE0783,H8VDE0780,H8VDE0783,Torffurtquell Service KG,Zirbelbogenquell Service KG,false,shared_sector,heldout8
+H8VPDE0784,H8VDE0780,H8VDE0784,Torffurtquell Service KG,Zinnbachquell Kredit KG,false,easy,heldout8
+H8VPDE0791,H8VDE0790,H8VDE0791,Torffurtquell Fertigung OHG,OHG Torffurtquell Fertigung,true,duplicate,heldout8
+H8VPDE0792,H8VDE0790,H8VDE0792,Torffurtquell Fertigung OHG,Torffurtquell Fertigung Bau OHG,false,similar_root,heldout8
+H8VPDE0793,H8VDE0790,H8VDE0793,Torffurtquell Fertigung OHG,Zirbelbogenquell Fertigung OHG,false,shared_sector,heldout8
+H8VPDE0794,H8VDE0790,H8VDE0794,Torffurtquell Fertigung OHG,Zinnbachquell Kredit OHG,false,easy,heldout8
+H8VPDE0801,H8VDE0800,H8VDE0801,Zirbelbogenquell Technik GmbH,ZIRBELBOGENQUELL TECHNIK GmbH,true,duplicate,heldout8
+H8VPDE0802,H8VDE0800,H8VDE0802,Zirbelbogenquell Technik GmbH,Zirbelbogenquell Technik Bau GmbH,false,similar_root,heldout8
+H8VPDE0803,H8VDE0800,H8VDE0803,Zirbelbogenquell Technik GmbH,Eschenzollquell Technik GmbH,false,shared_sector,heldout8
+H8VPDE0804,H8VDE0800,H8VDE0804,Zirbelbogenquell Technik GmbH,Distelwartequell Kredit GmbH,false,easy,heldout8
+H8VPDE0811,H8VDE0810,H8VDE0811,Zirbelbogenquell Handel AG,Zirbelbogenquell Handel AG,true,duplicate,heldout8
+H8VPDE0812,H8VDE0810,H8VDE0812,Zirbelbogenquell Handel AG,Zirbelbogenquell Handel Bau AG,false,similar_root,heldout8
+H8VPDE0813,H8VDE0810,H8VDE0813,Zirbelbogenquell Handel AG,Eschenzollquell Handel AG,false,shared_sector,heldout8
+H8VPDE0814,H8VDE0810,H8VDE0814,Zirbelbogenquell Handel AG,Distelwartequell Kredit AG,false,easy,heldout8
+H8VPDE0821,H8VDE0820,H8VDE0821,Zirbelbogenquell Versorgung KG,Zireblbogenquell Versorgung KG,true,duplicate,heldout8
+H8VPDE0822,H8VDE0820,H8VDE0822,Zirbelbogenquell Versorgung KG,Zirbelbogenquell Versorgung Bau KG,false,similar_root,heldout8
+H8VPDE0823,H8VDE0820,H8VDE0823,Zirbelbogenquell Versorgung KG,Eschenzollquell Versorgung KG,false,shared_sector,heldout8
+H8VPDE0824,H8VDE0820,H8VDE0824,Zirbelbogenquell Versorgung KG,Distelwartequell Kredit KG,false,easy,heldout8
+H8VPDE0831,H8VDE0830,H8VDE0831,Zirbelbogenquell Anlagen OHG,OHG Zirbelbogenquell Anlagen,true,duplicate,heldout8
+H8VPDE0832,H8VDE0830,H8VDE0832,Zirbelbogenquell Anlagen OHG,Zirbelbogenquell Anlagen Bau OHG,false,similar_root,heldout8
+H8VPDE0833,H8VDE0830,H8VDE0833,Zirbelbogenquell Anlagen OHG,Eschenzollquell Anlagen OHG,false,shared_sector,heldout8
+H8VPDE0834,H8VDE0830,H8VDE0834,Zirbelbogenquell Anlagen OHG,Distelwartequell Kredit OHG,false,easy,heldout8
+H8VPDE0841,H8VDE0840,H8VDE0841,Zirbelbogenquell Logistik GmbH,ZIRBELBOGENQUELL LOGISTIK GmbH,true,duplicate,heldout8
+H8VPDE0842,H8VDE0840,H8VDE0842,Zirbelbogenquell Logistik GmbH,Zirbelbogenquell Logistik Bau GmbH,false,similar_root,heldout8
+H8VPDE0843,H8VDE0840,H8VDE0843,Zirbelbogenquell Logistik GmbH,Eschenzollquell Logistik GmbH,false,shared_sector,heldout8
+H8VPDE0844,H8VDE0840,H8VDE0844,Zirbelbogenquell Logistik GmbH,Distelwartequell Kredit GmbH,false,easy,heldout8
+H8VPDE0851,H8VDE0850,H8VDE0851,Zirbelbogenquell Werkstoffe AG,Zirbelbogenquell Werkstoffe AG,true,duplicate,heldout8
+H8VPDE0852,H8VDE0850,H8VDE0852,Zirbelbogenquell Werkstoffe AG,Zirbelbogenquell Werkstoffe Bau AG,false,similar_root,heldout8
+H8VPDE0853,H8VDE0850,H8VDE0853,Zirbelbogenquell Werkstoffe AG,Eschenzollquell Werkstoffe AG,false,shared_sector,heldout8
+H8VPDE0854,H8VDE0850,H8VDE0854,Zirbelbogenquell Werkstoffe AG,Distelwartequell Kredit AG,false,easy,heldout8
+H8VPDE0861,H8VDE0860,H8VDE0861,Zirbelbogenquell Systeme KG,Zireblbogenquell Systeme KG,true,duplicate,heldout8
+H8VPDE0862,H8VDE0860,H8VDE0862,Zirbelbogenquell Systeme KG,Zirbelbogenquell Systeme Bau KG,false,similar_root,heldout8
+H8VPDE0863,H8VDE0860,H8VDE0863,Zirbelbogenquell Systeme KG,Eschenzollquell Systeme KG,false,shared_sector,heldout8
+H8VPDE0864,H8VDE0860,H8VDE0864,Zirbelbogenquell Systeme KG,Distelwartequell Kredit KG,false,easy,heldout8
+H8VPDE0871,H8VDE0870,H8VDE0871,Zirbelbogenquell Betrieb OHG,OHG Zirbelbogenquell Betrieb,true,duplicate,heldout8
+H8VPDE0872,H8VDE0870,H8VDE0872,Zirbelbogenquell Betrieb OHG,Zirbelbogenquell Betrieb Bau OHG,false,similar_root,heldout8
+H8VPDE0873,H8VDE0870,H8VDE0873,Zirbelbogenquell Betrieb OHG,Eschenzollquell Betrieb OHG,false,shared_sector,heldout8
+H8VPDE0874,H8VDE0870,H8VDE0874,Zirbelbogenquell Betrieb OHG,Distelwartequell Kredit OHG,false,easy,heldout8
+H8VPDE0881,H8VDE0880,H8VDE0881,Zirbelbogenquell Service GmbH,ZIRBELBOGENQUELL SERVICE GmbH,true,duplicate,heldout8
+H8VPDE0882,H8VDE0880,H8VDE0882,Zirbelbogenquell Service GmbH,Zirbelbogenquell Service Bau GmbH,false,similar_root,heldout8
+H8VPDE0883,H8VDE0880,H8VDE0883,Zirbelbogenquell Service GmbH,Eschenzollquell Service GmbH,false,shared_sector,heldout8
+H8VPDE0884,H8VDE0880,H8VDE0884,Zirbelbogenquell Service GmbH,Distelwartequell Kredit GmbH,false,easy,heldout8
+H8VPDE0891,H8VDE0890,H8VDE0891,Zirbelbogenquell Fertigung AG,Zirbelbogenquell Fertigung AG,true,duplicate,heldout8
+H8VPDE0892,H8VDE0890,H8VDE0892,Zirbelbogenquell Fertigung AG,Zirbelbogenquell Fertigung Bau AG,false,similar_root,heldout8
+H8VPDE0893,H8VDE0890,H8VDE0893,Zirbelbogenquell Fertigung AG,Eschenzollquell Fertigung AG,false,shared_sector,heldout8
+H8VPDE0894,H8VDE0890,H8VDE0894,Zirbelbogenquell Fertigung AG,Distelwartequell Kredit AG,false,easy,heldout8
+H8VPDE0901,H8VDE0900,H8VDE0901,Eschenzollquell Technik KG,Escehnzollquell Technik KG,true,duplicate,heldout8
+H8VPDE0902,H8VDE0900,H8VDE0902,Eschenzollquell Technik KG,Eschenzollquell Technik Bau KG,false,similar_root,heldout8
+H8VPDE0903,H8VDE0900,H8VDE0903,Eschenzollquell Technik KG,Erlenkuppequell Technik KG,false,shared_sector,heldout8
+H8VPDE0904,H8VDE0900,H8VDE0904,Eschenzollquell Technik KG,Ulmenklammquell Kredit KG,false,easy,heldout8
+H8VPDE0911,H8VDE0910,H8VDE0911,Eschenzollquell Handel OHG,OHG Eschenzollquell Handel,true,duplicate,heldout8
+H8VPDE0912,H8VDE0910,H8VDE0912,Eschenzollquell Handel OHG,Eschenzollquell Handel Bau OHG,false,similar_root,heldout8
+H8VPDE0913,H8VDE0910,H8VDE0913,Eschenzollquell Handel OHG,Erlenkuppequell Handel OHG,false,shared_sector,heldout8
+H8VPDE0914,H8VDE0910,H8VDE0914,Eschenzollquell Handel OHG,Ulmenklammquell Kredit OHG,false,easy,heldout8
+H8VPDE0921,H8VDE0920,H8VDE0921,Eschenzollquell Versorgung GmbH,ESCHENZOLLQUELL VERSORGUNG GmbH,true,duplicate,heldout8
+H8VPDE0922,H8VDE0920,H8VDE0922,Eschenzollquell Versorgung GmbH,Eschenzollquell Versorgung Bau GmbH,false,similar_root,heldout8
+H8VPDE0923,H8VDE0920,H8VDE0923,Eschenzollquell Versorgung GmbH,Erlenkuppequell Versorgung GmbH,false,shared_sector,heldout8
+H8VPDE0924,H8VDE0920,H8VDE0924,Eschenzollquell Versorgung GmbH,Ulmenklammquell Kredit GmbH,false,easy,heldout8
+H8VPDE0931,H8VDE0930,H8VDE0931,Eschenzollquell Anlagen AG,Eschenzollquell Anlagen AG,true,duplicate,heldout8
+H8VPDE0932,H8VDE0930,H8VDE0932,Eschenzollquell Anlagen AG,Eschenzollquell Anlagen Bau AG,false,similar_root,heldout8
+H8VPDE0933,H8VDE0930,H8VDE0933,Eschenzollquell Anlagen AG,Erlenkuppequell Anlagen AG,false,shared_sector,heldout8
+H8VPDE0934,H8VDE0930,H8VDE0934,Eschenzollquell Anlagen AG,Ulmenklammquell Kredit AG,false,easy,heldout8
+H8VPDE0941,H8VDE0940,H8VDE0941,Eschenzollquell Logistik KG,Escehnzollquell Logistik KG,true,duplicate,heldout8
+H8VPDE0942,H8VDE0940,H8VDE0942,Eschenzollquell Logistik KG,Eschenzollquell Logistik Bau KG,false,similar_root,heldout8
+H8VPDE0943,H8VDE0940,H8VDE0943,Eschenzollquell Logistik KG,Erlenkuppequell Logistik KG,false,shared_sector,heldout8
+H8VPDE0944,H8VDE0940,H8VDE0944,Eschenzollquell Logistik KG,Ulmenklammquell Kredit KG,false,easy,heldout8
+H8VPDE0951,H8VDE0950,H8VDE0951,Eschenzollquell Werkstoffe OHG,OHG Eschenzollquell Werkstoffe,true,duplicate,heldout8
+H8VPDE0952,H8VDE0950,H8VDE0952,Eschenzollquell Werkstoffe OHG,Eschenzollquell Werkstoffe Bau OHG,false,similar_root,heldout8
+H8VPDE0953,H8VDE0950,H8VDE0953,Eschenzollquell Werkstoffe OHG,Erlenkuppequell Werkstoffe OHG,false,shared_sector,heldout8
+H8VPDE0954,H8VDE0950,H8VDE0954,Eschenzollquell Werkstoffe OHG,Ulmenklammquell Kredit OHG,false,easy,heldout8
+H8VPDE0961,H8VDE0960,H8VDE0961,Eschenzollquell Systeme GmbH,ESCHENZOLLQUELL SYSTEME GmbH,true,duplicate,heldout8
+H8VPDE0962,H8VDE0960,H8VDE0962,Eschenzollquell Systeme GmbH,Eschenzollquell Systeme Bau GmbH,false,similar_root,heldout8
+H8VPDE0963,H8VDE0960,H8VDE0963,Eschenzollquell Systeme GmbH,Erlenkuppequell Systeme GmbH,false,shared_sector,heldout8
+H8VPDE0964,H8VDE0960,H8VDE0964,Eschenzollquell Systeme GmbH,Ulmenklammquell Kredit GmbH,false,easy,heldout8
+H8VPDE0971,H8VDE0970,H8VDE0971,Eschenzollquell Betrieb AG,Eschenzollquell Betrieb AG,true,duplicate,heldout8
+H8VPDE0972,H8VDE0970,H8VDE0972,Eschenzollquell Betrieb AG,Eschenzollquell Betrieb Bau AG,false,similar_root,heldout8
+H8VPDE0973,H8VDE0970,H8VDE0973,Eschenzollquell Betrieb AG,Erlenkuppequell Betrieb AG,false,shared_sector,heldout8
+H8VPDE0974,H8VDE0970,H8VDE0974,Eschenzollquell Betrieb AG,Ulmenklammquell Kredit AG,false,easy,heldout8
+H8VPDE0981,H8VDE0980,H8VDE0981,Eschenzollquell Service KG,Escehnzollquell Service KG,true,duplicate,heldout8
+H8VPDE0982,H8VDE0980,H8VDE0982,Eschenzollquell Service KG,Eschenzollquell Service Bau KG,false,similar_root,heldout8
+H8VPDE0983,H8VDE0980,H8VDE0983,Eschenzollquell Service KG,Erlenkuppequell Service KG,false,shared_sector,heldout8
+H8VPDE0984,H8VDE0980,H8VDE0984,Eschenzollquell Service KG,Ulmenklammquell Kredit KG,false,easy,heldout8
+H8VPDE0991,H8VDE0990,H8VDE0991,Eschenzollquell Fertigung OHG,OHG Eschenzollquell Fertigung,true,duplicate,heldout8
+H8VPDE0992,H8VDE0990,H8VDE0992,Eschenzollquell Fertigung OHG,Eschenzollquell Fertigung Bau OHG,false,similar_root,heldout8
+H8VPDE0993,H8VDE0990,H8VDE0993,Eschenzollquell Fertigung OHG,Erlenkuppequell Fertigung OHG,false,shared_sector,heldout8
+H8VPDE0994,H8VDE0990,H8VDE0994,Eschenzollquell Fertigung OHG,Ulmenklammquell Kredit OHG,false,easy,heldout8
+H8VPEN0001,H8VEN0000,H8VEN0001,Basaltwharfbrook Engineering Ltd,BASALTWHARFBROOK ENGINEERING Ltd,true,duplicate,heldout8
+H8VPEN0002,H8VEN0000,H8VEN0002,Basaltwharfbrook Engineering Ltd,Basaltwharfbrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0003,H8VEN0000,H8VEN0003,Basaltwharfbrook Engineering Ltd,Elmharbourbrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0004,H8VEN0000,H8VEN0004,Basaltwharfbrook Engineering Ltd,Oakravinebrook Finance Ltd,false,easy,heldout8
+H8VPEN0011,H8VEN0010,H8VEN0011,Basaltwharfbrook Trading LLC,Basaltwharfbrook Trading LLC,true,duplicate,heldout8
+H8VPEN0012,H8VEN0010,H8VEN0012,Basaltwharfbrook Trading LLC,Basaltwharfbrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0013,H8VEN0010,H8VEN0013,Basaltwharfbrook Trading LLC,Elmharbourbrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0014,H8VEN0010,H8VEN0014,Basaltwharfbrook Trading LLC,Oakravinebrook Finance LLC,false,easy,heldout8
+H8VPEN0021,H8VEN0020,H8VEN0021,Basaltwharfbrook Supply Inc,Baslatwharfbrook Supply Inc,true,duplicate,heldout8
+H8VPEN0022,H8VEN0020,H8VEN0022,Basaltwharfbrook Supply Inc,Basaltwharfbrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0023,H8VEN0020,H8VEN0023,Basaltwharfbrook Supply Inc,Elmharbourbrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0024,H8VEN0020,H8VEN0024,Basaltwharfbrook Supply Inc,Oakravinebrook Finance Inc,false,easy,heldout8
+H8VPEN0031,H8VEN0030,H8VEN0031,Basaltwharfbrook Machinery PLC,PLC Basaltwharfbrook Machinery,true,duplicate,heldout8
+H8VPEN0032,H8VEN0030,H8VEN0032,Basaltwharfbrook Machinery PLC,Basaltwharfbrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0033,H8VEN0030,H8VEN0033,Basaltwharfbrook Machinery PLC,Elmharbourbrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0034,H8VEN0030,H8VEN0034,Basaltwharfbrook Machinery PLC,Oakravinebrook Finance PLC,false,easy,heldout8
+H8VPEN0041,H8VEN0040,H8VEN0041,Basaltwharfbrook Logistics LLP,BASALTWHARFBROOK LOGISTICS LLP,true,duplicate,heldout8
+H8VPEN0042,H8VEN0040,H8VEN0042,Basaltwharfbrook Logistics LLP,Basaltwharfbrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0043,H8VEN0040,H8VEN0043,Basaltwharfbrook Logistics LLP,Elmharbourbrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0044,H8VEN0040,H8VEN0044,Basaltwharfbrook Logistics LLP,Oakravinebrook Finance LLP,false,easy,heldout8
+H8VPEN0051,H8VEN0050,H8VEN0051,Basaltwharfbrook Materials Ltd,Basaltwharfbrook Materials Ltd,true,duplicate,heldout8
+H8VPEN0052,H8VEN0050,H8VEN0052,Basaltwharfbrook Materials Ltd,Basaltwharfbrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0053,H8VEN0050,H8VEN0053,Basaltwharfbrook Materials Ltd,Elmharbourbrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0054,H8VEN0050,H8VEN0054,Basaltwharfbrook Materials Ltd,Oakravinebrook Finance Ltd,false,easy,heldout8
+H8VPEN0061,H8VEN0060,H8VEN0061,Basaltwharfbrook Systems LLC,Baslatwharfbrook Systems LLC,true,duplicate,heldout8
+H8VPEN0062,H8VEN0060,H8VEN0062,Basaltwharfbrook Systems LLC,Basaltwharfbrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0063,H8VEN0060,H8VEN0063,Basaltwharfbrook Systems LLC,Elmharbourbrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0064,H8VEN0060,H8VEN0064,Basaltwharfbrook Systems LLC,Oakravinebrook Finance LLC,false,easy,heldout8
+H8VPEN0071,H8VEN0070,H8VEN0071,Basaltwharfbrook Operations Inc,Inc Basaltwharfbrook Operations,true,duplicate,heldout8
+H8VPEN0072,H8VEN0070,H8VEN0072,Basaltwharfbrook Operations Inc,Basaltwharfbrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0073,H8VEN0070,H8VEN0073,Basaltwharfbrook Operations Inc,Elmharbourbrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0074,H8VEN0070,H8VEN0074,Basaltwharfbrook Operations Inc,Oakravinebrook Finance Inc,false,easy,heldout8
+H8VPEN0081,H8VEN0080,H8VEN0081,Basaltwharfbrook Services PLC,BASALTWHARFBROOK SERVICES PLC,true,duplicate,heldout8
+H8VPEN0082,H8VEN0080,H8VEN0082,Basaltwharfbrook Services PLC,Basaltwharfbrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0083,H8VEN0080,H8VEN0083,Basaltwharfbrook Services PLC,Elmharbourbrook Services PLC,false,shared_sector,heldout8
+H8VPEN0084,H8VEN0080,H8VEN0084,Basaltwharfbrook Services PLC,Oakravinebrook Finance PLC,false,easy,heldout8
+H8VPEN0091,H8VEN0090,H8VEN0091,Basaltwharfbrook Manufacturing LLP,Basaltwharfbrook Manufacturing LLP,true,duplicate,heldout8
+H8VPEN0092,H8VEN0090,H8VEN0092,Basaltwharfbrook Manufacturing LLP,Basaltwharfbrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0093,H8VEN0090,H8VEN0093,Basaltwharfbrook Manufacturing LLP,Elmharbourbrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0094,H8VEN0090,H8VEN0094,Basaltwharfbrook Manufacturing LLP,Oakravinebrook Finance LLP,false,easy,heldout8
+H8VPEN0101,H8VEN0100,H8VEN0101,Elmharbourbrook Engineering Ltd,Elmahrbourbrook Engineering Ltd,true,duplicate,heldout8
+H8VPEN0102,H8VEN0100,H8VEN0102,Elmharbourbrook Engineering Ltd,Elmharbourbrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0103,H8VEN0100,H8VEN0103,Elmharbourbrook Engineering Ltd,Tinmarshbrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0104,H8VEN0100,H8VEN0104,Elmharbourbrook Engineering Ltd,Hawthornfenbrook Finance Ltd,false,easy,heldout8
+H8VPEN0111,H8VEN0110,H8VEN0111,Elmharbourbrook Trading LLC,LLC Elmharbourbrook Trading,true,duplicate,heldout8
+H8VPEN0112,H8VEN0110,H8VEN0112,Elmharbourbrook Trading LLC,Elmharbourbrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0113,H8VEN0110,H8VEN0113,Elmharbourbrook Trading LLC,Tinmarshbrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0114,H8VEN0110,H8VEN0114,Elmharbourbrook Trading LLC,Hawthornfenbrook Finance LLC,false,easy,heldout8
+H8VPEN0121,H8VEN0120,H8VEN0121,Elmharbourbrook Supply Inc,ELMHARBOURBROOK SUPPLY Inc,true,duplicate,heldout8
+H8VPEN0122,H8VEN0120,H8VEN0122,Elmharbourbrook Supply Inc,Elmharbourbrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0123,H8VEN0120,H8VEN0123,Elmharbourbrook Supply Inc,Tinmarshbrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0124,H8VEN0120,H8VEN0124,Elmharbourbrook Supply Inc,Hawthornfenbrook Finance Inc,false,easy,heldout8
+H8VPEN0131,H8VEN0130,H8VEN0131,Elmharbourbrook Machinery PLC,Elmharbourbrook Machinery PLC,true,duplicate,heldout8
+H8VPEN0132,H8VEN0130,H8VEN0132,Elmharbourbrook Machinery PLC,Elmharbourbrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0133,H8VEN0130,H8VEN0133,Elmharbourbrook Machinery PLC,Tinmarshbrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0134,H8VEN0130,H8VEN0134,Elmharbourbrook Machinery PLC,Hawthornfenbrook Finance PLC,false,easy,heldout8
+H8VPEN0141,H8VEN0140,H8VEN0141,Elmharbourbrook Logistics LLP,Elmahrbourbrook Logistics LLP,true,duplicate,heldout8
+H8VPEN0142,H8VEN0140,H8VEN0142,Elmharbourbrook Logistics LLP,Elmharbourbrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0143,H8VEN0140,H8VEN0143,Elmharbourbrook Logistics LLP,Tinmarshbrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0144,H8VEN0140,H8VEN0144,Elmharbourbrook Logistics LLP,Hawthornfenbrook Finance LLP,false,easy,heldout8
+H8VPEN0151,H8VEN0150,H8VEN0151,Elmharbourbrook Materials Ltd,Ltd Elmharbourbrook Materials,true,duplicate,heldout8
+H8VPEN0152,H8VEN0150,H8VEN0152,Elmharbourbrook Materials Ltd,Elmharbourbrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0153,H8VEN0150,H8VEN0153,Elmharbourbrook Materials Ltd,Tinmarshbrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0154,H8VEN0150,H8VEN0154,Elmharbourbrook Materials Ltd,Hawthornfenbrook Finance Ltd,false,easy,heldout8
+H8VPEN0161,H8VEN0160,H8VEN0161,Elmharbourbrook Systems LLC,ELMHARBOURBROOK SYSTEMS LLC,true,duplicate,heldout8
+H8VPEN0162,H8VEN0160,H8VEN0162,Elmharbourbrook Systems LLC,Elmharbourbrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0163,H8VEN0160,H8VEN0163,Elmharbourbrook Systems LLC,Tinmarshbrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0164,H8VEN0160,H8VEN0164,Elmharbourbrook Systems LLC,Hawthornfenbrook Finance LLC,false,easy,heldout8
+H8VPEN0171,H8VEN0170,H8VEN0171,Elmharbourbrook Operations Inc,Elmharbourbrook Operations Inc,true,duplicate,heldout8
+H8VPEN0172,H8VEN0170,H8VEN0172,Elmharbourbrook Operations Inc,Elmharbourbrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0173,H8VEN0170,H8VEN0173,Elmharbourbrook Operations Inc,Tinmarshbrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0174,H8VEN0170,H8VEN0174,Elmharbourbrook Operations Inc,Hawthornfenbrook Finance Inc,false,easy,heldout8
+H8VPEN0181,H8VEN0180,H8VEN0181,Elmharbourbrook Services PLC,Elmahrbourbrook Services PLC,true,duplicate,heldout8
+H8VPEN0182,H8VEN0180,H8VEN0182,Elmharbourbrook Services PLC,Elmharbourbrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0183,H8VEN0180,H8VEN0183,Elmharbourbrook Services PLC,Tinmarshbrook Services PLC,false,shared_sector,heldout8
+H8VPEN0184,H8VEN0180,H8VEN0184,Elmharbourbrook Services PLC,Hawthornfenbrook Finance PLC,false,easy,heldout8
+H8VPEN0191,H8VEN0190,H8VEN0191,Elmharbourbrook Manufacturing LLP,LLP Elmharbourbrook Manufacturing,true,duplicate,heldout8
+H8VPEN0192,H8VEN0190,H8VEN0192,Elmharbourbrook Manufacturing LLP,Elmharbourbrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0193,H8VEN0190,H8VEN0193,Elmharbourbrook Manufacturing LLP,Tinmarshbrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0194,H8VEN0190,H8VEN0194,Elmharbourbrook Manufacturing LLP,Hawthornfenbrook Finance LLP,false,easy,heldout8
+H8VPEN0201,H8VEN0200,H8VEN0201,Tinmarshbrook Engineering Ltd,TINMARSHBROOK ENGINEERING Ltd,true,duplicate,heldout8
+H8VPEN0202,H8VEN0200,H8VEN0202,Tinmarshbrook Engineering Ltd,Tinmarshbrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0203,H8VEN0200,H8VEN0203,Tinmarshbrook Engineering Ltd,Heatherwharfbrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0204,H8VEN0200,H8VEN0204,Tinmarshbrook Engineering Ltd,Sedgequaybrook Finance Ltd,false,easy,heldout8
+H8VPEN0211,H8VEN0210,H8VEN0211,Tinmarshbrook Trading LLC,Tinmarshbrook Trading LLC,true,duplicate,heldout8
+H8VPEN0212,H8VEN0210,H8VEN0212,Tinmarshbrook Trading LLC,Tinmarshbrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0213,H8VEN0210,H8VEN0213,Tinmarshbrook Trading LLC,Heatherwharfbrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0214,H8VEN0210,H8VEN0214,Tinmarshbrook Trading LLC,Sedgequaybrook Finance LLC,false,easy,heldout8
+H8VPEN0221,H8VEN0220,H8VEN0221,Tinmarshbrook Supply Inc,Tinamrshbrook Supply Inc,true,duplicate,heldout8
+H8VPEN0222,H8VEN0220,H8VEN0222,Tinmarshbrook Supply Inc,Tinmarshbrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0223,H8VEN0220,H8VEN0223,Tinmarshbrook Supply Inc,Heatherwharfbrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0224,H8VEN0220,H8VEN0224,Tinmarshbrook Supply Inc,Sedgequaybrook Finance Inc,false,easy,heldout8
+H8VPEN0231,H8VEN0230,H8VEN0231,Tinmarshbrook Machinery PLC,PLC Tinmarshbrook Machinery,true,duplicate,heldout8
+H8VPEN0232,H8VEN0230,H8VEN0232,Tinmarshbrook Machinery PLC,Tinmarshbrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0233,H8VEN0230,H8VEN0233,Tinmarshbrook Machinery PLC,Heatherwharfbrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0234,H8VEN0230,H8VEN0234,Tinmarshbrook Machinery PLC,Sedgequaybrook Finance PLC,false,easy,heldout8
+H8VPEN0241,H8VEN0240,H8VEN0241,Tinmarshbrook Logistics LLP,TINMARSHBROOK LOGISTICS LLP,true,duplicate,heldout8
+H8VPEN0242,H8VEN0240,H8VEN0242,Tinmarshbrook Logistics LLP,Tinmarshbrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0243,H8VEN0240,H8VEN0243,Tinmarshbrook Logistics LLP,Heatherwharfbrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0244,H8VEN0240,H8VEN0244,Tinmarshbrook Logistics LLP,Sedgequaybrook Finance LLP,false,easy,heldout8
+H8VPEN0251,H8VEN0250,H8VEN0251,Tinmarshbrook Materials Ltd,Tinmarshbrook Materials Ltd,true,duplicate,heldout8
+H8VPEN0252,H8VEN0250,H8VEN0252,Tinmarshbrook Materials Ltd,Tinmarshbrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0253,H8VEN0250,H8VEN0253,Tinmarshbrook Materials Ltd,Heatherwharfbrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0254,H8VEN0250,H8VEN0254,Tinmarshbrook Materials Ltd,Sedgequaybrook Finance Ltd,false,easy,heldout8
+H8VPEN0261,H8VEN0260,H8VEN0261,Tinmarshbrook Systems LLC,Tinamrshbrook Systems LLC,true,duplicate,heldout8
+H8VPEN0262,H8VEN0260,H8VEN0262,Tinmarshbrook Systems LLC,Tinmarshbrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0263,H8VEN0260,H8VEN0263,Tinmarshbrook Systems LLC,Heatherwharfbrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0264,H8VEN0260,H8VEN0264,Tinmarshbrook Systems LLC,Sedgequaybrook Finance LLC,false,easy,heldout8
+H8VPEN0271,H8VEN0270,H8VEN0271,Tinmarshbrook Operations Inc,Inc Tinmarshbrook Operations,true,duplicate,heldout8
+H8VPEN0272,H8VEN0270,H8VEN0272,Tinmarshbrook Operations Inc,Tinmarshbrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0273,H8VEN0270,H8VEN0273,Tinmarshbrook Operations Inc,Heatherwharfbrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0274,H8VEN0270,H8VEN0274,Tinmarshbrook Operations Inc,Sedgequaybrook Finance Inc,false,easy,heldout8
+H8VPEN0281,H8VEN0280,H8VEN0281,Tinmarshbrook Services PLC,TINMARSHBROOK SERVICES PLC,true,duplicate,heldout8
+H8VPEN0282,H8VEN0280,H8VEN0282,Tinmarshbrook Services PLC,Tinmarshbrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0283,H8VEN0280,H8VEN0283,Tinmarshbrook Services PLC,Heatherwharfbrook Services PLC,false,shared_sector,heldout8
+H8VPEN0284,H8VEN0280,H8VEN0284,Tinmarshbrook Services PLC,Sedgequaybrook Finance PLC,false,easy,heldout8
+H8VPEN0291,H8VEN0290,H8VEN0291,Tinmarshbrook Manufacturing LLP,Tinmarshbrook Manufacturing LLP,true,duplicate,heldout8
+H8VPEN0292,H8VEN0290,H8VEN0292,Tinmarshbrook Manufacturing LLP,Tinmarshbrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0293,H8VEN0290,H8VEN0293,Tinmarshbrook Manufacturing LLP,Heatherwharfbrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0294,H8VEN0290,H8VEN0294,Tinmarshbrook Manufacturing LLP,Sedgequaybrook Finance LLP,false,easy,heldout8
+H8VPEN0301,H8VEN0300,H8VEN0301,Heatherwharfbrook Engineering Ltd,Heahterwharfbrook Engineering Ltd,true,duplicate,heldout8
+H8VPEN0302,H8VEN0300,H8VEN0302,Heatherwharfbrook Engineering Ltd,Heatherwharfbrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0303,H8VEN0300,H8VEN0303,Heatherwharfbrook Engineering Ltd,Larchhavenbrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0304,H8VEN0300,H8VEN0304,Heatherwharfbrook Engineering Ltd,Ashcovebrook Finance Ltd,false,easy,heldout8
+H8VPEN0311,H8VEN0310,H8VEN0311,Heatherwharfbrook Trading LLC,LLC Heatherwharfbrook Trading,true,duplicate,heldout8
+H8VPEN0312,H8VEN0310,H8VEN0312,Heatherwharfbrook Trading LLC,Heatherwharfbrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0313,H8VEN0310,H8VEN0313,Heatherwharfbrook Trading LLC,Larchhavenbrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0314,H8VEN0310,H8VEN0314,Heatherwharfbrook Trading LLC,Ashcovebrook Finance LLC,false,easy,heldout8
+H8VPEN0321,H8VEN0320,H8VEN0321,Heatherwharfbrook Supply Inc,HEATHERWHARFBROOK SUPPLY Inc,true,duplicate,heldout8
+H8VPEN0322,H8VEN0320,H8VEN0322,Heatherwharfbrook Supply Inc,Heatherwharfbrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0323,H8VEN0320,H8VEN0323,Heatherwharfbrook Supply Inc,Larchhavenbrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0324,H8VEN0320,H8VEN0324,Heatherwharfbrook Supply Inc,Ashcovebrook Finance Inc,false,easy,heldout8
+H8VPEN0331,H8VEN0330,H8VEN0331,Heatherwharfbrook Machinery PLC,Heatherwharfbrook Machinery PLC,true,duplicate,heldout8
+H8VPEN0332,H8VEN0330,H8VEN0332,Heatherwharfbrook Machinery PLC,Heatherwharfbrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0333,H8VEN0330,H8VEN0333,Heatherwharfbrook Machinery PLC,Larchhavenbrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0334,H8VEN0330,H8VEN0334,Heatherwharfbrook Machinery PLC,Ashcovebrook Finance PLC,false,easy,heldout8
+H8VPEN0341,H8VEN0340,H8VEN0341,Heatherwharfbrook Logistics LLP,Heahterwharfbrook Logistics LLP,true,duplicate,heldout8
+H8VPEN0342,H8VEN0340,H8VEN0342,Heatherwharfbrook Logistics LLP,Heatherwharfbrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0343,H8VEN0340,H8VEN0343,Heatherwharfbrook Logistics LLP,Larchhavenbrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0344,H8VEN0340,H8VEN0344,Heatherwharfbrook Logistics LLP,Ashcovebrook Finance LLP,false,easy,heldout8
+H8VPEN0351,H8VEN0350,H8VEN0351,Heatherwharfbrook Materials Ltd,Ltd Heatherwharfbrook Materials,true,duplicate,heldout8
+H8VPEN0352,H8VEN0350,H8VEN0352,Heatherwharfbrook Materials Ltd,Heatherwharfbrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0353,H8VEN0350,H8VEN0353,Heatherwharfbrook Materials Ltd,Larchhavenbrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0354,H8VEN0350,H8VEN0354,Heatherwharfbrook Materials Ltd,Ashcovebrook Finance Ltd,false,easy,heldout8
+H8VPEN0361,H8VEN0360,H8VEN0361,Heatherwharfbrook Systems LLC,HEATHERWHARFBROOK SYSTEMS LLC,true,duplicate,heldout8
+H8VPEN0362,H8VEN0360,H8VEN0362,Heatherwharfbrook Systems LLC,Heatherwharfbrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0363,H8VEN0360,H8VEN0363,Heatherwharfbrook Systems LLC,Larchhavenbrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0364,H8VEN0360,H8VEN0364,Heatherwharfbrook Systems LLC,Ashcovebrook Finance LLC,false,easy,heldout8
+H8VPEN0371,H8VEN0370,H8VEN0371,Heatherwharfbrook Operations Inc,Heatherwharfbrook Operations Inc,true,duplicate,heldout8
+H8VPEN0372,H8VEN0370,H8VEN0372,Heatherwharfbrook Operations Inc,Heatherwharfbrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0373,H8VEN0370,H8VEN0373,Heatherwharfbrook Operations Inc,Larchhavenbrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0374,H8VEN0370,H8VEN0374,Heatherwharfbrook Operations Inc,Ashcovebrook Finance Inc,false,easy,heldout8
+H8VPEN0381,H8VEN0380,H8VEN0381,Heatherwharfbrook Services PLC,Heahterwharfbrook Services PLC,true,duplicate,heldout8
+H8VPEN0382,H8VEN0380,H8VEN0382,Heatherwharfbrook Services PLC,Heatherwharfbrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0383,H8VEN0380,H8VEN0383,Heatherwharfbrook Services PLC,Larchhavenbrook Services PLC,false,shared_sector,heldout8
+H8VPEN0384,H8VEN0380,H8VEN0384,Heatherwharfbrook Services PLC,Ashcovebrook Finance PLC,false,easy,heldout8
+H8VPEN0391,H8VEN0390,H8VEN0391,Heatherwharfbrook Manufacturing LLP,LLP Heatherwharfbrook Manufacturing,true,duplicate,heldout8
+H8VPEN0392,H8VEN0390,H8VEN0392,Heatherwharfbrook Manufacturing LLP,Heatherwharfbrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0393,H8VEN0390,H8VEN0393,Heatherwharfbrook Manufacturing LLP,Larchhavenbrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0394,H8VEN0390,H8VEN0394,Heatherwharfbrook Manufacturing LLP,Ashcovebrook Finance LLP,false,easy,heldout8
+H8VPEN0401,H8VEN0400,H8VEN0401,Larchhavenbrook Engineering Ltd,LARCHHAVENBROOK ENGINEERING Ltd,true,duplicate,heldout8
+H8VPEN0402,H8VEN0400,H8VEN0402,Larchhavenbrook Engineering Ltd,Larchhavenbrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0403,H8VEN0400,H8VEN0403,Larchhavenbrook Engineering Ltd,Oakravinebrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0404,H8VEN0400,H8VEN0404,Larchhavenbrook Engineering Ltd,Alderflintbrook Finance Ltd,false,easy,heldout8
+H8VPEN0411,H8VEN0410,H8VEN0411,Larchhavenbrook Trading LLC,Larchhavenbrook Trading LLC,true,duplicate,heldout8
+H8VPEN0412,H8VEN0410,H8VEN0412,Larchhavenbrook Trading LLC,Larchhavenbrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0413,H8VEN0410,H8VEN0413,Larchhavenbrook Trading LLC,Oakravinebrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0414,H8VEN0410,H8VEN0414,Larchhavenbrook Trading LLC,Alderflintbrook Finance LLC,false,easy,heldout8
+H8VPEN0421,H8VEN0420,H8VEN0421,Larchhavenbrook Supply Inc,Larhchavenbrook Supply Inc,true,duplicate,heldout8
+H8VPEN0422,H8VEN0420,H8VEN0422,Larchhavenbrook Supply Inc,Larchhavenbrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0423,H8VEN0420,H8VEN0423,Larchhavenbrook Supply Inc,Oakravinebrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0424,H8VEN0420,H8VEN0424,Larchhavenbrook Supply Inc,Alderflintbrook Finance Inc,false,easy,heldout8
+H8VPEN0431,H8VEN0430,H8VEN0431,Larchhavenbrook Machinery PLC,PLC Larchhavenbrook Machinery,true,duplicate,heldout8
+H8VPEN0432,H8VEN0430,H8VEN0432,Larchhavenbrook Machinery PLC,Larchhavenbrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0433,H8VEN0430,H8VEN0433,Larchhavenbrook Machinery PLC,Oakravinebrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0434,H8VEN0430,H8VEN0434,Larchhavenbrook Machinery PLC,Alderflintbrook Finance PLC,false,easy,heldout8
+H8VPEN0441,H8VEN0440,H8VEN0441,Larchhavenbrook Logistics LLP,LARCHHAVENBROOK LOGISTICS LLP,true,duplicate,heldout8
+H8VPEN0442,H8VEN0440,H8VEN0442,Larchhavenbrook Logistics LLP,Larchhavenbrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0443,H8VEN0440,H8VEN0443,Larchhavenbrook Logistics LLP,Oakravinebrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0444,H8VEN0440,H8VEN0444,Larchhavenbrook Logistics LLP,Alderflintbrook Finance LLP,false,easy,heldout8
+H8VPEN0451,H8VEN0450,H8VEN0451,Larchhavenbrook Materials Ltd,Larchhavenbrook Materials Ltd,true,duplicate,heldout8
+H8VPEN0452,H8VEN0450,H8VEN0452,Larchhavenbrook Materials Ltd,Larchhavenbrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0453,H8VEN0450,H8VEN0453,Larchhavenbrook Materials Ltd,Oakravinebrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0454,H8VEN0450,H8VEN0454,Larchhavenbrook Materials Ltd,Alderflintbrook Finance Ltd,false,easy,heldout8
+H8VPEN0461,H8VEN0460,H8VEN0461,Larchhavenbrook Systems LLC,Larhchavenbrook Systems LLC,true,duplicate,heldout8
+H8VPEN0462,H8VEN0460,H8VEN0462,Larchhavenbrook Systems LLC,Larchhavenbrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0463,H8VEN0460,H8VEN0463,Larchhavenbrook Systems LLC,Oakravinebrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0464,H8VEN0460,H8VEN0464,Larchhavenbrook Systems LLC,Alderflintbrook Finance LLC,false,easy,heldout8
+H8VPEN0471,H8VEN0470,H8VEN0471,Larchhavenbrook Operations Inc,Inc Larchhavenbrook Operations,true,duplicate,heldout8
+H8VPEN0472,H8VEN0470,H8VEN0472,Larchhavenbrook Operations Inc,Larchhavenbrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0473,H8VEN0470,H8VEN0473,Larchhavenbrook Operations Inc,Oakravinebrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0474,H8VEN0470,H8VEN0474,Larchhavenbrook Operations Inc,Alderflintbrook Finance Inc,false,easy,heldout8
+H8VPEN0481,H8VEN0480,H8VEN0481,Larchhavenbrook Services PLC,LARCHHAVENBROOK SERVICES PLC,true,duplicate,heldout8
+H8VPEN0482,H8VEN0480,H8VEN0482,Larchhavenbrook Services PLC,Larchhavenbrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0483,H8VEN0480,H8VEN0483,Larchhavenbrook Services PLC,Oakravinebrook Services PLC,false,shared_sector,heldout8
+H8VPEN0484,H8VEN0480,H8VEN0484,Larchhavenbrook Services PLC,Alderflintbrook Finance PLC,false,easy,heldout8
+H8VPEN0491,H8VEN0490,H8VEN0491,Larchhavenbrook Manufacturing LLP,Larchhavenbrook Manufacturing LLP,true,duplicate,heldout8
+H8VPEN0492,H8VEN0490,H8VEN0492,Larchhavenbrook Manufacturing LLP,Larchhavenbrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0493,H8VEN0490,H8VEN0493,Larchhavenbrook Manufacturing LLP,Oakravinebrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0494,H8VEN0490,H8VEN0494,Larchhavenbrook Manufacturing LLP,Alderflintbrook Finance LLP,false,easy,heldout8
+H8VPEN0501,H8VEN0500,H8VEN0501,Oakravinebrook Engineering Ltd,Oakarvinebrook Engineering Ltd,true,duplicate,heldout8
+H8VPEN0502,H8VEN0500,H8VEN0502,Oakravinebrook Engineering Ltd,Oakravinebrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0503,H8VEN0500,H8VEN0503,Oakravinebrook Engineering Ltd,Hawthornfenbrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0504,H8VEN0500,H8VEN0504,Oakravinebrook Engineering Ltd,Basaltwharfbrook Finance Ltd,false,easy,heldout8
+H8VPEN0511,H8VEN0510,H8VEN0511,Oakravinebrook Trading LLC,LLC Oakravinebrook Trading,true,duplicate,heldout8
+H8VPEN0512,H8VEN0510,H8VEN0512,Oakravinebrook Trading LLC,Oakravinebrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0513,H8VEN0510,H8VEN0513,Oakravinebrook Trading LLC,Hawthornfenbrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0514,H8VEN0510,H8VEN0514,Oakravinebrook Trading LLC,Basaltwharfbrook Finance LLC,false,easy,heldout8
+H8VPEN0521,H8VEN0520,H8VEN0521,Oakravinebrook Supply Inc,OAKRAVINEBROOK SUPPLY Inc,true,duplicate,heldout8
+H8VPEN0522,H8VEN0520,H8VEN0522,Oakravinebrook Supply Inc,Oakravinebrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0523,H8VEN0520,H8VEN0523,Oakravinebrook Supply Inc,Hawthornfenbrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0524,H8VEN0520,H8VEN0524,Oakravinebrook Supply Inc,Basaltwharfbrook Finance Inc,false,easy,heldout8
+H8VPEN0531,H8VEN0530,H8VEN0531,Oakravinebrook Machinery PLC,Oakravinebrook Machinery PLC,true,duplicate,heldout8
+H8VPEN0532,H8VEN0530,H8VEN0532,Oakravinebrook Machinery PLC,Oakravinebrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0533,H8VEN0530,H8VEN0533,Oakravinebrook Machinery PLC,Hawthornfenbrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0534,H8VEN0530,H8VEN0534,Oakravinebrook Machinery PLC,Basaltwharfbrook Finance PLC,false,easy,heldout8
+H8VPEN0541,H8VEN0540,H8VEN0541,Oakravinebrook Logistics LLP,Oakarvinebrook Logistics LLP,true,duplicate,heldout8
+H8VPEN0542,H8VEN0540,H8VEN0542,Oakravinebrook Logistics LLP,Oakravinebrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0543,H8VEN0540,H8VEN0543,Oakravinebrook Logistics LLP,Hawthornfenbrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0544,H8VEN0540,H8VEN0544,Oakravinebrook Logistics LLP,Basaltwharfbrook Finance LLP,false,easy,heldout8
+H8VPEN0551,H8VEN0550,H8VEN0551,Oakravinebrook Materials Ltd,Ltd Oakravinebrook Materials,true,duplicate,heldout8
+H8VPEN0552,H8VEN0550,H8VEN0552,Oakravinebrook Materials Ltd,Oakravinebrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0553,H8VEN0550,H8VEN0553,Oakravinebrook Materials Ltd,Hawthornfenbrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0554,H8VEN0550,H8VEN0554,Oakravinebrook Materials Ltd,Basaltwharfbrook Finance Ltd,false,easy,heldout8
+H8VPEN0561,H8VEN0560,H8VEN0561,Oakravinebrook Systems LLC,OAKRAVINEBROOK SYSTEMS LLC,true,duplicate,heldout8
+H8VPEN0562,H8VEN0560,H8VEN0562,Oakravinebrook Systems LLC,Oakravinebrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0563,H8VEN0560,H8VEN0563,Oakravinebrook Systems LLC,Hawthornfenbrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0564,H8VEN0560,H8VEN0564,Oakravinebrook Systems LLC,Basaltwharfbrook Finance LLC,false,easy,heldout8
+H8VPEN0571,H8VEN0570,H8VEN0571,Oakravinebrook Operations Inc,Oakravinebrook Operations Inc,true,duplicate,heldout8
+H8VPEN0572,H8VEN0570,H8VEN0572,Oakravinebrook Operations Inc,Oakravinebrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0573,H8VEN0570,H8VEN0573,Oakravinebrook Operations Inc,Hawthornfenbrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0574,H8VEN0570,H8VEN0574,Oakravinebrook Operations Inc,Basaltwharfbrook Finance Inc,false,easy,heldout8
+H8VPEN0581,H8VEN0580,H8VEN0581,Oakravinebrook Services PLC,Oakarvinebrook Services PLC,true,duplicate,heldout8
+H8VPEN0582,H8VEN0580,H8VEN0582,Oakravinebrook Services PLC,Oakravinebrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0583,H8VEN0580,H8VEN0583,Oakravinebrook Services PLC,Hawthornfenbrook Services PLC,false,shared_sector,heldout8
+H8VPEN0584,H8VEN0580,H8VEN0584,Oakravinebrook Services PLC,Basaltwharfbrook Finance PLC,false,easy,heldout8
+H8VPEN0591,H8VEN0590,H8VEN0591,Oakravinebrook Manufacturing LLP,LLP Oakravinebrook Manufacturing,true,duplicate,heldout8
+H8VPEN0592,H8VEN0590,H8VEN0592,Oakravinebrook Manufacturing LLP,Oakravinebrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0593,H8VEN0590,H8VEN0593,Oakravinebrook Manufacturing LLP,Hawthornfenbrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0594,H8VEN0590,H8VEN0594,Oakravinebrook Manufacturing LLP,Basaltwharfbrook Finance LLP,false,easy,heldout8
+H8VPEN0601,H8VEN0600,H8VEN0601,Hawthornfenbrook Engineering Ltd,HAWTHORNFENBROOK ENGINEERING Ltd,true,duplicate,heldout8
+H8VPEN0602,H8VEN0600,H8VEN0602,Hawthornfenbrook Engineering Ltd,Hawthornfenbrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0603,H8VEN0600,H8VEN0603,Hawthornfenbrook Engineering Ltd,Sedgequaybrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0604,H8VEN0600,H8VEN0604,Hawthornfenbrook Engineering Ltd,Elmharbourbrook Finance Ltd,false,easy,heldout8
+H8VPEN0611,H8VEN0610,H8VEN0611,Hawthornfenbrook Trading LLC,Hawthornfenbrook Trading LLC,true,duplicate,heldout8
+H8VPEN0612,H8VEN0610,H8VEN0612,Hawthornfenbrook Trading LLC,Hawthornfenbrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0613,H8VEN0610,H8VEN0613,Hawthornfenbrook Trading LLC,Sedgequaybrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0614,H8VEN0610,H8VEN0614,Hawthornfenbrook Trading LLC,Elmharbourbrook Finance LLC,false,easy,heldout8
+H8VPEN0621,H8VEN0620,H8VEN0621,Hawthornfenbrook Supply Inc,Hawhtornfenbrook Supply Inc,true,duplicate,heldout8
+H8VPEN0622,H8VEN0620,H8VEN0622,Hawthornfenbrook Supply Inc,Hawthornfenbrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0623,H8VEN0620,H8VEN0623,Hawthornfenbrook Supply Inc,Sedgequaybrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0624,H8VEN0620,H8VEN0624,Hawthornfenbrook Supply Inc,Elmharbourbrook Finance Inc,false,easy,heldout8
+H8VPEN0631,H8VEN0630,H8VEN0631,Hawthornfenbrook Machinery PLC,PLC Hawthornfenbrook Machinery,true,duplicate,heldout8
+H8VPEN0632,H8VEN0630,H8VEN0632,Hawthornfenbrook Machinery PLC,Hawthornfenbrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0633,H8VEN0630,H8VEN0633,Hawthornfenbrook Machinery PLC,Sedgequaybrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0634,H8VEN0630,H8VEN0634,Hawthornfenbrook Machinery PLC,Elmharbourbrook Finance PLC,false,easy,heldout8
+H8VPEN0641,H8VEN0640,H8VEN0641,Hawthornfenbrook Logistics LLP,HAWTHORNFENBROOK LOGISTICS LLP,true,duplicate,heldout8
+H8VPEN0642,H8VEN0640,H8VEN0642,Hawthornfenbrook Logistics LLP,Hawthornfenbrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0643,H8VEN0640,H8VEN0643,Hawthornfenbrook Logistics LLP,Sedgequaybrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0644,H8VEN0640,H8VEN0644,Hawthornfenbrook Logistics LLP,Elmharbourbrook Finance LLP,false,easy,heldout8
+H8VPEN0651,H8VEN0650,H8VEN0651,Hawthornfenbrook Materials Ltd,Hawthornfenbrook Materials Ltd,true,duplicate,heldout8
+H8VPEN0652,H8VEN0650,H8VEN0652,Hawthornfenbrook Materials Ltd,Hawthornfenbrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0653,H8VEN0650,H8VEN0653,Hawthornfenbrook Materials Ltd,Sedgequaybrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0654,H8VEN0650,H8VEN0654,Hawthornfenbrook Materials Ltd,Elmharbourbrook Finance Ltd,false,easy,heldout8
+H8VPEN0661,H8VEN0660,H8VEN0661,Hawthornfenbrook Systems LLC,Hawhtornfenbrook Systems LLC,true,duplicate,heldout8
+H8VPEN0662,H8VEN0660,H8VEN0662,Hawthornfenbrook Systems LLC,Hawthornfenbrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0663,H8VEN0660,H8VEN0663,Hawthornfenbrook Systems LLC,Sedgequaybrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0664,H8VEN0660,H8VEN0664,Hawthornfenbrook Systems LLC,Elmharbourbrook Finance LLC,false,easy,heldout8
+H8VPEN0671,H8VEN0670,H8VEN0671,Hawthornfenbrook Operations Inc,Inc Hawthornfenbrook Operations,true,duplicate,heldout8
+H8VPEN0672,H8VEN0670,H8VEN0672,Hawthornfenbrook Operations Inc,Hawthornfenbrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0673,H8VEN0670,H8VEN0673,Hawthornfenbrook Operations Inc,Sedgequaybrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0674,H8VEN0670,H8VEN0674,Hawthornfenbrook Operations Inc,Elmharbourbrook Finance Inc,false,easy,heldout8
+H8VPEN0681,H8VEN0680,H8VEN0681,Hawthornfenbrook Services PLC,HAWTHORNFENBROOK SERVICES PLC,true,duplicate,heldout8
+H8VPEN0682,H8VEN0680,H8VEN0682,Hawthornfenbrook Services PLC,Hawthornfenbrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0683,H8VEN0680,H8VEN0683,Hawthornfenbrook Services PLC,Sedgequaybrook Services PLC,false,shared_sector,heldout8
+H8VPEN0684,H8VEN0680,H8VEN0684,Hawthornfenbrook Services PLC,Elmharbourbrook Finance PLC,false,easy,heldout8
+H8VPEN0691,H8VEN0690,H8VEN0691,Hawthornfenbrook Manufacturing LLP,Hawthornfenbrook Manufacturing LLP,true,duplicate,heldout8
+H8VPEN0692,H8VEN0690,H8VEN0692,Hawthornfenbrook Manufacturing LLP,Hawthornfenbrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0693,H8VEN0690,H8VEN0693,Hawthornfenbrook Manufacturing LLP,Sedgequaybrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0694,H8VEN0690,H8VEN0694,Hawthornfenbrook Manufacturing LLP,Elmharbourbrook Finance LLP,false,easy,heldout8
+H8VPEN0701,H8VEN0700,H8VEN0701,Sedgequaybrook Engineering Ltd,Sedegquaybrook Engineering Ltd,true,duplicate,heldout8
+H8VPEN0702,H8VEN0700,H8VEN0702,Sedgequaybrook Engineering Ltd,Sedgequaybrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0703,H8VEN0700,H8VEN0703,Sedgequaybrook Engineering Ltd,Ashcovebrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0704,H8VEN0700,H8VEN0704,Sedgequaybrook Engineering Ltd,Tinmarshbrook Finance Ltd,false,easy,heldout8
+H8VPEN0711,H8VEN0710,H8VEN0711,Sedgequaybrook Trading LLC,LLC Sedgequaybrook Trading,true,duplicate,heldout8
+H8VPEN0712,H8VEN0710,H8VEN0712,Sedgequaybrook Trading LLC,Sedgequaybrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0713,H8VEN0710,H8VEN0713,Sedgequaybrook Trading LLC,Ashcovebrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0714,H8VEN0710,H8VEN0714,Sedgequaybrook Trading LLC,Tinmarshbrook Finance LLC,false,easy,heldout8
+H8VPEN0721,H8VEN0720,H8VEN0721,Sedgequaybrook Supply Inc,SEDGEQUAYBROOK SUPPLY Inc,true,duplicate,heldout8
+H8VPEN0722,H8VEN0720,H8VEN0722,Sedgequaybrook Supply Inc,Sedgequaybrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0723,H8VEN0720,H8VEN0723,Sedgequaybrook Supply Inc,Ashcovebrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0724,H8VEN0720,H8VEN0724,Sedgequaybrook Supply Inc,Tinmarshbrook Finance Inc,false,easy,heldout8
+H8VPEN0731,H8VEN0730,H8VEN0731,Sedgequaybrook Machinery PLC,Sedgequaybrook Machinery PLC,true,duplicate,heldout8
+H8VPEN0732,H8VEN0730,H8VEN0732,Sedgequaybrook Machinery PLC,Sedgequaybrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0733,H8VEN0730,H8VEN0733,Sedgequaybrook Machinery PLC,Ashcovebrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0734,H8VEN0730,H8VEN0734,Sedgequaybrook Machinery PLC,Tinmarshbrook Finance PLC,false,easy,heldout8
+H8VPEN0741,H8VEN0740,H8VEN0741,Sedgequaybrook Logistics LLP,Sedegquaybrook Logistics LLP,true,duplicate,heldout8
+H8VPEN0742,H8VEN0740,H8VEN0742,Sedgequaybrook Logistics LLP,Sedgequaybrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0743,H8VEN0740,H8VEN0743,Sedgequaybrook Logistics LLP,Ashcovebrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0744,H8VEN0740,H8VEN0744,Sedgequaybrook Logistics LLP,Tinmarshbrook Finance LLP,false,easy,heldout8
+H8VPEN0751,H8VEN0750,H8VEN0751,Sedgequaybrook Materials Ltd,Ltd Sedgequaybrook Materials,true,duplicate,heldout8
+H8VPEN0752,H8VEN0750,H8VEN0752,Sedgequaybrook Materials Ltd,Sedgequaybrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0753,H8VEN0750,H8VEN0753,Sedgequaybrook Materials Ltd,Ashcovebrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0754,H8VEN0750,H8VEN0754,Sedgequaybrook Materials Ltd,Tinmarshbrook Finance Ltd,false,easy,heldout8
+H8VPEN0761,H8VEN0760,H8VEN0761,Sedgequaybrook Systems LLC,SEDGEQUAYBROOK SYSTEMS LLC,true,duplicate,heldout8
+H8VPEN0762,H8VEN0760,H8VEN0762,Sedgequaybrook Systems LLC,Sedgequaybrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0763,H8VEN0760,H8VEN0763,Sedgequaybrook Systems LLC,Ashcovebrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0764,H8VEN0760,H8VEN0764,Sedgequaybrook Systems LLC,Tinmarshbrook Finance LLC,false,easy,heldout8
+H8VPEN0771,H8VEN0770,H8VEN0771,Sedgequaybrook Operations Inc,Sedgequaybrook Operations Inc,true,duplicate,heldout8
+H8VPEN0772,H8VEN0770,H8VEN0772,Sedgequaybrook Operations Inc,Sedgequaybrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0773,H8VEN0770,H8VEN0773,Sedgequaybrook Operations Inc,Ashcovebrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0774,H8VEN0770,H8VEN0774,Sedgequaybrook Operations Inc,Tinmarshbrook Finance Inc,false,easy,heldout8
+H8VPEN0781,H8VEN0780,H8VEN0781,Sedgequaybrook Services PLC,Sedegquaybrook Services PLC,true,duplicate,heldout8
+H8VPEN0782,H8VEN0780,H8VEN0782,Sedgequaybrook Services PLC,Sedgequaybrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0783,H8VEN0780,H8VEN0783,Sedgequaybrook Services PLC,Ashcovebrook Services PLC,false,shared_sector,heldout8
+H8VPEN0784,H8VEN0780,H8VEN0784,Sedgequaybrook Services PLC,Tinmarshbrook Finance PLC,false,easy,heldout8
+H8VPEN0791,H8VEN0790,H8VEN0791,Sedgequaybrook Manufacturing LLP,LLP Sedgequaybrook Manufacturing,true,duplicate,heldout8
+H8VPEN0792,H8VEN0790,H8VEN0792,Sedgequaybrook Manufacturing LLP,Sedgequaybrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0793,H8VEN0790,H8VEN0793,Sedgequaybrook Manufacturing LLP,Ashcovebrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0794,H8VEN0790,H8VEN0794,Sedgequaybrook Manufacturing LLP,Tinmarshbrook Finance LLP,false,easy,heldout8
+H8VPEN0801,H8VEN0800,H8VEN0801,Ashcovebrook Engineering Ltd,ASHCOVEBROOK ENGINEERING Ltd,true,duplicate,heldout8
+H8VPEN0802,H8VEN0800,H8VEN0802,Ashcovebrook Engineering Ltd,Ashcovebrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0803,H8VEN0800,H8VEN0803,Ashcovebrook Engineering Ltd,Alderflintbrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0804,H8VEN0800,H8VEN0804,Ashcovebrook Engineering Ltd,Heatherwharfbrook Finance Ltd,false,easy,heldout8
+H8VPEN0811,H8VEN0810,H8VEN0811,Ashcovebrook Trading LLC,Ashcovebrook Trading LLC,true,duplicate,heldout8
+H8VPEN0812,H8VEN0810,H8VEN0812,Ashcovebrook Trading LLC,Ashcovebrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0813,H8VEN0810,H8VEN0813,Ashcovebrook Trading LLC,Alderflintbrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0814,H8VEN0810,H8VEN0814,Ashcovebrook Trading LLC,Heatherwharfbrook Finance LLC,false,easy,heldout8
+H8VPEN0821,H8VEN0820,H8VEN0821,Ashcovebrook Supply Inc,Ashocvebrook Supply Inc,true,duplicate,heldout8
+H8VPEN0822,H8VEN0820,H8VEN0822,Ashcovebrook Supply Inc,Ashcovebrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0823,H8VEN0820,H8VEN0823,Ashcovebrook Supply Inc,Alderflintbrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0824,H8VEN0820,H8VEN0824,Ashcovebrook Supply Inc,Heatherwharfbrook Finance Inc,false,easy,heldout8
+H8VPEN0831,H8VEN0830,H8VEN0831,Ashcovebrook Machinery PLC,PLC Ashcovebrook Machinery,true,duplicate,heldout8
+H8VPEN0832,H8VEN0830,H8VEN0832,Ashcovebrook Machinery PLC,Ashcovebrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0833,H8VEN0830,H8VEN0833,Ashcovebrook Machinery PLC,Alderflintbrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0834,H8VEN0830,H8VEN0834,Ashcovebrook Machinery PLC,Heatherwharfbrook Finance PLC,false,easy,heldout8
+H8VPEN0841,H8VEN0840,H8VEN0841,Ashcovebrook Logistics LLP,ASHCOVEBROOK LOGISTICS LLP,true,duplicate,heldout8
+H8VPEN0842,H8VEN0840,H8VEN0842,Ashcovebrook Logistics LLP,Ashcovebrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0843,H8VEN0840,H8VEN0843,Ashcovebrook Logistics LLP,Alderflintbrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0844,H8VEN0840,H8VEN0844,Ashcovebrook Logistics LLP,Heatherwharfbrook Finance LLP,false,easy,heldout8
+H8VPEN0851,H8VEN0850,H8VEN0851,Ashcovebrook Materials Ltd,Ashcovebrook Materials Ltd,true,duplicate,heldout8
+H8VPEN0852,H8VEN0850,H8VEN0852,Ashcovebrook Materials Ltd,Ashcovebrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0853,H8VEN0850,H8VEN0853,Ashcovebrook Materials Ltd,Alderflintbrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0854,H8VEN0850,H8VEN0854,Ashcovebrook Materials Ltd,Heatherwharfbrook Finance Ltd,false,easy,heldout8
+H8VPEN0861,H8VEN0860,H8VEN0861,Ashcovebrook Systems LLC,Ashocvebrook Systems LLC,true,duplicate,heldout8
+H8VPEN0862,H8VEN0860,H8VEN0862,Ashcovebrook Systems LLC,Ashcovebrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0863,H8VEN0860,H8VEN0863,Ashcovebrook Systems LLC,Alderflintbrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0864,H8VEN0860,H8VEN0864,Ashcovebrook Systems LLC,Heatherwharfbrook Finance LLC,false,easy,heldout8
+H8VPEN0871,H8VEN0870,H8VEN0871,Ashcovebrook Operations Inc,Inc Ashcovebrook Operations,true,duplicate,heldout8
+H8VPEN0872,H8VEN0870,H8VEN0872,Ashcovebrook Operations Inc,Ashcovebrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0873,H8VEN0870,H8VEN0873,Ashcovebrook Operations Inc,Alderflintbrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0874,H8VEN0870,H8VEN0874,Ashcovebrook Operations Inc,Heatherwharfbrook Finance Inc,false,easy,heldout8
+H8VPEN0881,H8VEN0880,H8VEN0881,Ashcovebrook Services PLC,ASHCOVEBROOK SERVICES PLC,true,duplicate,heldout8
+H8VPEN0882,H8VEN0880,H8VEN0882,Ashcovebrook Services PLC,Ashcovebrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0883,H8VEN0880,H8VEN0883,Ashcovebrook Services PLC,Alderflintbrook Services PLC,false,shared_sector,heldout8
+H8VPEN0884,H8VEN0880,H8VEN0884,Ashcovebrook Services PLC,Heatherwharfbrook Finance PLC,false,easy,heldout8
+H8VPEN0891,H8VEN0890,H8VEN0891,Ashcovebrook Manufacturing LLP,Ashcovebrook Manufacturing LLP,true,duplicate,heldout8
+H8VPEN0892,H8VEN0890,H8VEN0892,Ashcovebrook Manufacturing LLP,Ashcovebrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0893,H8VEN0890,H8VEN0893,Ashcovebrook Manufacturing LLP,Alderflintbrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0894,H8VEN0890,H8VEN0894,Ashcovebrook Manufacturing LLP,Heatherwharfbrook Finance LLP,false,easy,heldout8
+H8VPEN0901,H8VEN0900,H8VEN0901,Alderflintbrook Engineering Ltd,Aldreflintbrook Engineering Ltd,true,duplicate,heldout8
+H8VPEN0902,H8VEN0900,H8VEN0902,Alderflintbrook Engineering Ltd,Alderflintbrook Engineering Construction Ltd,false,similar_root,heldout8
+H8VPEN0903,H8VEN0900,H8VEN0903,Alderflintbrook Engineering Ltd,Basaltwharfbrook Engineering Ltd,false,shared_sector,heldout8
+H8VPEN0904,H8VEN0900,H8VEN0904,Alderflintbrook Engineering Ltd,Larchhavenbrook Finance Ltd,false,easy,heldout8
+H8VPEN0911,H8VEN0910,H8VEN0911,Alderflintbrook Trading LLC,LLC Alderflintbrook Trading,true,duplicate,heldout8
+H8VPEN0912,H8VEN0910,H8VEN0912,Alderflintbrook Trading LLC,Alderflintbrook Trading Construction LLC,false,similar_root,heldout8
+H8VPEN0913,H8VEN0910,H8VEN0913,Alderflintbrook Trading LLC,Basaltwharfbrook Trading LLC,false,shared_sector,heldout8
+H8VPEN0914,H8VEN0910,H8VEN0914,Alderflintbrook Trading LLC,Larchhavenbrook Finance LLC,false,easy,heldout8
+H8VPEN0921,H8VEN0920,H8VEN0921,Alderflintbrook Supply Inc,ALDERFLINTBROOK SUPPLY Inc,true,duplicate,heldout8
+H8VPEN0922,H8VEN0920,H8VEN0922,Alderflintbrook Supply Inc,Alderflintbrook Supply Construction Inc,false,similar_root,heldout8
+H8VPEN0923,H8VEN0920,H8VEN0923,Alderflintbrook Supply Inc,Basaltwharfbrook Supply Inc,false,shared_sector,heldout8
+H8VPEN0924,H8VEN0920,H8VEN0924,Alderflintbrook Supply Inc,Larchhavenbrook Finance Inc,false,easy,heldout8
+H8VPEN0931,H8VEN0930,H8VEN0931,Alderflintbrook Machinery PLC,Alderflintbrook Machinery PLC,true,duplicate,heldout8
+H8VPEN0932,H8VEN0930,H8VEN0932,Alderflintbrook Machinery PLC,Alderflintbrook Machinery Construction PLC,false,similar_root,heldout8
+H8VPEN0933,H8VEN0930,H8VEN0933,Alderflintbrook Machinery PLC,Basaltwharfbrook Machinery PLC,false,shared_sector,heldout8
+H8VPEN0934,H8VEN0930,H8VEN0934,Alderflintbrook Machinery PLC,Larchhavenbrook Finance PLC,false,easy,heldout8
+H8VPEN0941,H8VEN0940,H8VEN0941,Alderflintbrook Logistics LLP,Aldreflintbrook Logistics LLP,true,duplicate,heldout8
+H8VPEN0942,H8VEN0940,H8VEN0942,Alderflintbrook Logistics LLP,Alderflintbrook Logistics Construction LLP,false,similar_root,heldout8
+H8VPEN0943,H8VEN0940,H8VEN0943,Alderflintbrook Logistics LLP,Basaltwharfbrook Logistics LLP,false,shared_sector,heldout8
+H8VPEN0944,H8VEN0940,H8VEN0944,Alderflintbrook Logistics LLP,Larchhavenbrook Finance LLP,false,easy,heldout8
+H8VPEN0951,H8VEN0950,H8VEN0951,Alderflintbrook Materials Ltd,Ltd Alderflintbrook Materials,true,duplicate,heldout8
+H8VPEN0952,H8VEN0950,H8VEN0952,Alderflintbrook Materials Ltd,Alderflintbrook Materials Construction Ltd,false,similar_root,heldout8
+H8VPEN0953,H8VEN0950,H8VEN0953,Alderflintbrook Materials Ltd,Basaltwharfbrook Materials Ltd,false,shared_sector,heldout8
+H8VPEN0954,H8VEN0950,H8VEN0954,Alderflintbrook Materials Ltd,Larchhavenbrook Finance Ltd,false,easy,heldout8
+H8VPEN0961,H8VEN0960,H8VEN0961,Alderflintbrook Systems LLC,ALDERFLINTBROOK SYSTEMS LLC,true,duplicate,heldout8
+H8VPEN0962,H8VEN0960,H8VEN0962,Alderflintbrook Systems LLC,Alderflintbrook Systems Construction LLC,false,similar_root,heldout8
+H8VPEN0963,H8VEN0960,H8VEN0963,Alderflintbrook Systems LLC,Basaltwharfbrook Systems LLC,false,shared_sector,heldout8
+H8VPEN0964,H8VEN0960,H8VEN0964,Alderflintbrook Systems LLC,Larchhavenbrook Finance LLC,false,easy,heldout8
+H8VPEN0971,H8VEN0970,H8VEN0971,Alderflintbrook Operations Inc,Alderflintbrook Operations Inc,true,duplicate,heldout8
+H8VPEN0972,H8VEN0970,H8VEN0972,Alderflintbrook Operations Inc,Alderflintbrook Operations Construction Inc,false,similar_root,heldout8
+H8VPEN0973,H8VEN0970,H8VEN0973,Alderflintbrook Operations Inc,Basaltwharfbrook Operations Inc,false,shared_sector,heldout8
+H8VPEN0974,H8VEN0970,H8VEN0974,Alderflintbrook Operations Inc,Larchhavenbrook Finance Inc,false,easy,heldout8
+H8VPEN0981,H8VEN0980,H8VEN0981,Alderflintbrook Services PLC,Aldreflintbrook Services PLC,true,duplicate,heldout8
+H8VPEN0982,H8VEN0980,H8VEN0982,Alderflintbrook Services PLC,Alderflintbrook Services Construction PLC,false,similar_root,heldout8
+H8VPEN0983,H8VEN0980,H8VEN0983,Alderflintbrook Services PLC,Basaltwharfbrook Services PLC,false,shared_sector,heldout8
+H8VPEN0984,H8VEN0980,H8VEN0984,Alderflintbrook Services PLC,Larchhavenbrook Finance PLC,false,easy,heldout8
+H8VPEN0991,H8VEN0990,H8VEN0991,Alderflintbrook Manufacturing LLP,LLP Alderflintbrook Manufacturing,true,duplicate,heldout8
+H8VPEN0992,H8VEN0990,H8VEN0992,Alderflintbrook Manufacturing LLP,Alderflintbrook Manufacturing Construction LLP,false,similar_root,heldout8
+H8VPEN0993,H8VEN0990,H8VEN0993,Alderflintbrook Manufacturing LLP,Basaltwharfbrook Manufacturing LLP,false,shared_sector,heldout8
+H8VPEN0994,H8VEN0990,H8VEN0994,Alderflintbrook Manufacturing LLP,Larchhavenbrook Finance LLP,false,easy,heldout8
