@@ -1,0 +1,161 @@
+pair_id,language,family_id,contract,left_name,right_name,left_email,right_email,left_kind,right_kind,expected_status,expected_score,expected_kind_conflict,compare_without_kind
+H8EDEa0,DE,h8_equipment_0,a,Schneckenförderer,Schneckenförderer,edge0@exam.example,edge0@exam.example,,,ok,ordinary,false,false
+H8EDEa1,DE,h8_equipment_1,a,Becherwerk,Becherwerk,edge1@exam.example,edge1@exam.example,,,ok,ordinary,false,false
+H8EDEa2,DE,h8_equipment_2,a,Bandwaage,Bandwaage,edge2@exam.example,edge2@exam.example,,,ok,ordinary,false,false
+H8EDEa3,DE,h8_equipment_3,a,Rüttelsieb,Rüttelsieb,edge3@exam.example,edge3@exam.example,,,ok,ordinary,false,false
+H8EDEa4,DE,h8_equipment_4,a,Zellenradschleuse,Zellenradschleuse,edge4@exam.example,edge4@exam.example,,,ok,ordinary,false,false
+H8EDEa5,DE,h8_equipment_5,a,Prallmühle,Prallmühle,edge5@exam.example,edge5@exam.example,,,ok,ordinary,false,false
+H8EDEa6,DE,h8_equipment_6,a,Kugelmühle,Kugelmühle,edge6@exam.example,edge6@exam.example,,,ok,ordinary,false,false
+H8EDEa7,DE,h8_equipment_7,a,Walzenbrecher,Walzenbrecher,edge7@exam.example,edge7@exam.example,,,ok,ordinary,false,false
+H8EDEa8,DE,h8_equipment_8,a,Backenbrecher,Backenbrecher,edge8@exam.example,edge8@exam.example,,,ok,ordinary,false,false
+H8EDEa9,DE,h8_equipment_9,a,Trommeltrockner,Trommeltrockner,edge9@exam.example,edge9@exam.example,,,ok,ordinary,false,false
+H8EDEb0,DE,h8_equipment_0,b,Schneckenförderer,Schneckenförderer,edge0@exam.example,,,,insufficient,null,false,false
+H8EDEb1,DE,h8_equipment_1,b,Becherwerk,Becherwerk,edge1@exam.example,,,,insufficient,null,false,false
+H8EDEb2,DE,h8_equipment_2,b,Bandwaage,Bandwaage,edge2@exam.example,,,,insufficient,null,false,false
+H8EDEb3,DE,h8_equipment_3,b,Rüttelsieb,Rüttelsieb,edge3@exam.example,,,,insufficient,null,false,false
+H8EDEb4,DE,h8_equipment_4,b,Zellenradschleuse,Zellenradschleuse,edge4@exam.example,,,,insufficient,null,false,false
+H8EDEb5,DE,h8_equipment_5,b,Prallmühle,Prallmühle,edge5@exam.example,,,,insufficient,null,false,false
+H8EDEb6,DE,h8_equipment_6,b,Kugelmühle,Kugelmühle,edge6@exam.example,,,,insufficient,null,false,false
+H8EDEb7,DE,h8_equipment_7,b,Walzenbrecher,Walzenbrecher,edge7@exam.example,,,,insufficient,null,false,false
+H8EDEb8,DE,h8_equipment_8,b,Backenbrecher,Backenbrecher,edge8@exam.example,,,,insufficient,null,false,false
+H8EDEb9,DE,h8_equipment_9,b,Trommeltrockner,Trommeltrockner,edge9@exam.example,,,,insufficient,null,false,false
+H8EDEc0,DE,h8_equipment_0,c,Schneckenförderer,,edge0@exam.example,,,,insufficient,null,false,false
+H8EDEc1,DE,h8_equipment_1,c,Becherwerk,,edge1@exam.example,,,,insufficient,null,false,false
+H8EDEc2,DE,h8_equipment_2,c,Bandwaage,,edge2@exam.example,,,,insufficient,null,false,false
+H8EDEc3,DE,h8_equipment_3,c,Rüttelsieb,,edge3@exam.example,,,,insufficient,null,false,false
+H8EDEc4,DE,h8_equipment_4,c,Zellenradschleuse,,edge4@exam.example,,,,insufficient,null,false,false
+H8EDEc5,DE,h8_equipment_5,c,Prallmühle,,edge5@exam.example,,,,insufficient,null,false,false
+H8EDEc6,DE,h8_equipment_6,c,Kugelmühle,,edge6@exam.example,,,,insufficient,null,false,false
+H8EDEc7,DE,h8_equipment_7,c,Walzenbrecher,,edge7@exam.example,,,,insufficient,null,false,false
+H8EDEc8,DE,h8_equipment_8,c,Backenbrecher,,edge8@exam.example,,,,insufficient,null,false,false
+H8EDEc9,DE,h8_equipment_9,c,Trommeltrockner,,edge9@exam.example,,,,insufficient,null,false,false
+H8EDEd0,DE,h8_equipment_0,d,Schneckenförderer,Schneckenförderer,edge0@exam.example,,Schneckenförderer,Becherwerk,insufficient,null,true,false
+H8EDEd1,DE,h8_equipment_1,d,Becherwerk,Becherwerk,edge1@exam.example,,Becherwerk,Bandwaage,insufficient,null,true,false
+H8EDEd2,DE,h8_equipment_2,d,Bandwaage,Bandwaage,edge2@exam.example,,Bandwaage,Rüttelsieb,insufficient,null,true,false
+H8EDEd3,DE,h8_equipment_3,d,Rüttelsieb,Rüttelsieb,edge3@exam.example,,Rüttelsieb,Zellenradschleuse,insufficient,null,true,false
+H8EDEd4,DE,h8_equipment_4,d,Zellenradschleuse,Zellenradschleuse,edge4@exam.example,,Zellenradschleuse,Prallmühle,insufficient,null,true,false
+H8EDEd5,DE,h8_equipment_5,d,Prallmühle,Prallmühle,edge5@exam.example,,Prallmühle,Kugelmühle,insufficient,null,true,false
+H8EDEd6,DE,h8_equipment_6,d,Kugelmühle,Kugelmühle,edge6@exam.example,,Kugelmühle,Walzenbrecher,insufficient,null,true,false
+H8EDEd7,DE,h8_equipment_7,d,Walzenbrecher,Walzenbrecher,edge7@exam.example,,Walzenbrecher,Backenbrecher,insufficient,null,true,false
+H8EDEd8,DE,h8_equipment_8,d,Backenbrecher,Backenbrecher,edge8@exam.example,,Backenbrecher,Trommeltrockner,insufficient,null,true,false
+H8EDEd9,DE,h8_equipment_9,d,Trommeltrockner,Trommeltrockner,edge9@exam.example,,Trommeltrockner,Schwingförderer,insufficient,null,true,false
+H8EDEe0,DE,h8_equipment_0,e,Schneckenförderer,Schneckenförderer,edge0@exam.example,edge0@exam.example,Schneckenförderer,Becherwerk,ok,0,true,false
+H8EDEe1,DE,h8_equipment_1,e,Becherwerk,Becherwerk,edge1@exam.example,edge1@exam.example,Becherwerk,Bandwaage,ok,0,true,false
+H8EDEe2,DE,h8_equipment_2,e,Bandwaage,Bandwaage,edge2@exam.example,edge2@exam.example,Bandwaage,Rüttelsieb,ok,0,true,false
+H8EDEe3,DE,h8_equipment_3,e,Rüttelsieb,Rüttelsieb,edge3@exam.example,edge3@exam.example,Rüttelsieb,Zellenradschleuse,ok,0,true,false
+H8EDEe4,DE,h8_equipment_4,e,Zellenradschleuse,Zellenradschleuse,edge4@exam.example,edge4@exam.example,Zellenradschleuse,Prallmühle,ok,0,true,false
+H8EDEe5,DE,h8_equipment_5,e,Prallmühle,Prallmühle,edge5@exam.example,edge5@exam.example,Prallmühle,Kugelmühle,ok,0,true,false
+H8EDEe6,DE,h8_equipment_6,e,Kugelmühle,Kugelmühle,edge6@exam.example,edge6@exam.example,Kugelmühle,Walzenbrecher,ok,0,true,false
+H8EDEe7,DE,h8_equipment_7,e,Walzenbrecher,Walzenbrecher,edge7@exam.example,edge7@exam.example,Walzenbrecher,Backenbrecher,ok,0,true,false
+H8EDEe8,DE,h8_equipment_8,e,Backenbrecher,Backenbrecher,edge8@exam.example,edge8@exam.example,Backenbrecher,Trommeltrockner,ok,0,true,false
+H8EDEe9,DE,h8_equipment_9,e,Trommeltrockner,Trommeltrockner,edge9@exam.example,edge9@exam.example,Trommeltrockner,Schwingförderer,ok,0,true,false
+H8EDEf0,DE,h8_equipment_0,f,Schneckenförderer,Schneckenförderer,edge0@exam.example,edge0@exam.example,Schneckenförderer,,ok,ordinary,false,false
+H8EDEf1,DE,h8_equipment_1,f,Becherwerk,Becherwerk,edge1@exam.example,edge1@exam.example,Becherwerk,,ok,ordinary,false,false
+H8EDEf2,DE,h8_equipment_2,f,Bandwaage,Bandwaage,edge2@exam.example,edge2@exam.example,Bandwaage,,ok,ordinary,false,false
+H8EDEf3,DE,h8_equipment_3,f,Rüttelsieb,Rüttelsieb,edge3@exam.example,edge3@exam.example,Rüttelsieb,,ok,ordinary,false,false
+H8EDEf4,DE,h8_equipment_4,f,Zellenradschleuse,Zellenradschleuse,edge4@exam.example,edge4@exam.example,Zellenradschleuse,,ok,ordinary,false,false
+H8EDEf5,DE,h8_equipment_5,f,Prallmühle,Prallmühle,edge5@exam.example,edge5@exam.example,Prallmühle,,ok,ordinary,false,false
+H8EDEf6,DE,h8_equipment_6,f,Kugelmühle,Kugelmühle,edge6@exam.example,edge6@exam.example,Kugelmühle,,ok,ordinary,false,false
+H8EDEf7,DE,h8_equipment_7,f,Walzenbrecher,Walzenbrecher,edge7@exam.example,edge7@exam.example,Walzenbrecher,,ok,ordinary,false,false
+H8EDEf8,DE,h8_equipment_8,f,Backenbrecher,Backenbrecher,edge8@exam.example,edge8@exam.example,Backenbrecher,,ok,ordinary,false,false
+H8EDEf9,DE,h8_equipment_9,f,Trommeltrockner,Trommeltrockner,edge9@exam.example,edge9@exam.example,Trommeltrockner,,ok,ordinary,false,false
+H8EDEg0,DE,h8_equipment_0,g,Schneckenförderer,Schneckenförderer,edge0@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEg1,DE,h8_equipment_1,g,Becherwerk,Becherwerk,edge1@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEg2,DE,h8_equipment_2,g,Bandwaage,Bandwaage,edge2@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEg3,DE,h8_equipment_3,g,Rüttelsieb,Rüttelsieb,edge3@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEg4,DE,h8_equipment_4,g,Zellenradschleuse,Zellenradschleuse,edge4@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEg5,DE,h8_equipment_5,g,Prallmühle,Prallmühle,edge5@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEg6,DE,h8_equipment_6,g,Kugelmühle,Kugelmühle,edge6@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEg7,DE,h8_equipment_7,g,Walzenbrecher,Walzenbrecher,edge7@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEg8,DE,h8_equipment_8,g,Backenbrecher,Backenbrecher,edge8@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEg9,DE,h8_equipment_9,g,Trommeltrockner,Trommeltrockner,edge9@exam.example,invalid@@,,,insufficient,null,false,false
+H8EDEh0,DE,h8_equipment_0,h,Schneckenförderer,Schneckenförderer,edge0@exam.example,edge0@exam.example,Schneckenförderer,Schneckenförderer,ok,ordinary,false,true
+H8EDEh1,DE,h8_equipment_1,h,Becherwerk,Becherwerk,edge1@exam.example,edge1@exam.example,Becherwerk,Becherwerk,ok,ordinary,false,true
+H8EDEh2,DE,h8_equipment_2,h,Bandwaage,Bandwaage,edge2@exam.example,edge2@exam.example,Bandwaage,Bandwaage,ok,ordinary,false,true
+H8EDEh3,DE,h8_equipment_3,h,Rüttelsieb,Rüttelsieb,edge3@exam.example,edge3@exam.example,Rüttelsieb,Rüttelsieb,ok,ordinary,false,true
+H8EDEh4,DE,h8_equipment_4,h,Zellenradschleuse,Zellenradschleuse,edge4@exam.example,edge4@exam.example,Zellenradschleuse,Zellenradschleuse,ok,ordinary,false,true
+H8EDEh5,DE,h8_equipment_5,h,Prallmühle,Prallmühle,edge5@exam.example,edge5@exam.example,Prallmühle,Prallmühle,ok,ordinary,false,true
+H8EDEh6,DE,h8_equipment_6,h,Kugelmühle,Kugelmühle,edge6@exam.example,edge6@exam.example,Kugelmühle,Kugelmühle,ok,ordinary,false,true
+H8EDEh7,DE,h8_equipment_7,h,Walzenbrecher,Walzenbrecher,edge7@exam.example,edge7@exam.example,Walzenbrecher,Walzenbrecher,ok,ordinary,false,true
+H8EDEh8,DE,h8_equipment_8,h,Backenbrecher,Backenbrecher,edge8@exam.example,edge8@exam.example,Backenbrecher,Backenbrecher,ok,ordinary,false,true
+H8EDEh9,DE,h8_equipment_9,h,Trommeltrockner,Trommeltrockner,edge9@exam.example,edge9@exam.example,Trommeltrockner,Trommeltrockner,ok,ordinary,false,true
+H8EENa0,EN,h8_equipment_0,a,screw conveyor,screw conveyor,edge0@exam.example,edge0@exam.example,,,ok,ordinary,false,false
+H8EENa1,EN,h8_equipment_1,a,bucket elevator,bucket elevator,edge1@exam.example,edge1@exam.example,,,ok,ordinary,false,false
+H8EENa2,EN,h8_equipment_2,a,belt scale,belt scale,edge2@exam.example,edge2@exam.example,,,ok,ordinary,false,false
+H8EENa3,EN,h8_equipment_3,a,vibrating screen,vibrating screen,edge3@exam.example,edge3@exam.example,,,ok,ordinary,false,false
+H8EENa4,EN,h8_equipment_4,a,rotary airlock,rotary airlock,edge4@exam.example,edge4@exam.example,,,ok,ordinary,false,false
+H8EENa5,EN,h8_equipment_5,a,impact mill,impact mill,edge5@exam.example,edge5@exam.example,,,ok,ordinary,false,false
+H8EENa6,EN,h8_equipment_6,a,ball mill,ball mill,edge6@exam.example,edge6@exam.example,,,ok,ordinary,false,false
+H8EENa7,EN,h8_equipment_7,a,roll crusher,roll crusher,edge7@exam.example,edge7@exam.example,,,ok,ordinary,false,false
+H8EENa8,EN,h8_equipment_8,a,jaw crusher,jaw crusher,edge8@exam.example,edge8@exam.example,,,ok,ordinary,false,false
+H8EENa9,EN,h8_equipment_9,a,drum dryer,drum dryer,edge9@exam.example,edge9@exam.example,,,ok,ordinary,false,false
+H8EENb0,EN,h8_equipment_0,b,screw conveyor,screw conveyor,edge0@exam.example,,,,insufficient,null,false,false
+H8EENb1,EN,h8_equipment_1,b,bucket elevator,bucket elevator,edge1@exam.example,,,,insufficient,null,false,false
+H8EENb2,EN,h8_equipment_2,b,belt scale,belt scale,edge2@exam.example,,,,insufficient,null,false,false
+H8EENb3,EN,h8_equipment_3,b,vibrating screen,vibrating screen,edge3@exam.example,,,,insufficient,null,false,false
+H8EENb4,EN,h8_equipment_4,b,rotary airlock,rotary airlock,edge4@exam.example,,,,insufficient,null,false,false
+H8EENb5,EN,h8_equipment_5,b,impact mill,impact mill,edge5@exam.example,,,,insufficient,null,false,false
+H8EENb6,EN,h8_equipment_6,b,ball mill,ball mill,edge6@exam.example,,,,insufficient,null,false,false
+H8EENb7,EN,h8_equipment_7,b,roll crusher,roll crusher,edge7@exam.example,,,,insufficient,null,false,false
+H8EENb8,EN,h8_equipment_8,b,jaw crusher,jaw crusher,edge8@exam.example,,,,insufficient,null,false,false
+H8EENb9,EN,h8_equipment_9,b,drum dryer,drum dryer,edge9@exam.example,,,,insufficient,null,false,false
+H8EENc0,EN,h8_equipment_0,c,screw conveyor,,edge0@exam.example,,,,insufficient,null,false,false
+H8EENc1,EN,h8_equipment_1,c,bucket elevator,,edge1@exam.example,,,,insufficient,null,false,false
+H8EENc2,EN,h8_equipment_2,c,belt scale,,edge2@exam.example,,,,insufficient,null,false,false
+H8EENc3,EN,h8_equipment_3,c,vibrating screen,,edge3@exam.example,,,,insufficient,null,false,false
+H8EENc4,EN,h8_equipment_4,c,rotary airlock,,edge4@exam.example,,,,insufficient,null,false,false
+H8EENc5,EN,h8_equipment_5,c,impact mill,,edge5@exam.example,,,,insufficient,null,false,false
+H8EENc6,EN,h8_equipment_6,c,ball mill,,edge6@exam.example,,,,insufficient,null,false,false
+H8EENc7,EN,h8_equipment_7,c,roll crusher,,edge7@exam.example,,,,insufficient,null,false,false
+H8EENc8,EN,h8_equipment_8,c,jaw crusher,,edge8@exam.example,,,,insufficient,null,false,false
+H8EENc9,EN,h8_equipment_9,c,drum dryer,,edge9@exam.example,,,,insufficient,null,false,false
+H8EENd0,EN,h8_equipment_0,d,screw conveyor,screw conveyor,edge0@exam.example,,screw conveyor,bucket elevator,insufficient,null,true,false
+H8EENd1,EN,h8_equipment_1,d,bucket elevator,bucket elevator,edge1@exam.example,,bucket elevator,belt scale,insufficient,null,true,false
+H8EENd2,EN,h8_equipment_2,d,belt scale,belt scale,edge2@exam.example,,belt scale,vibrating screen,insufficient,null,true,false
+H8EENd3,EN,h8_equipment_3,d,vibrating screen,vibrating screen,edge3@exam.example,,vibrating screen,rotary airlock,insufficient,null,true,false
+H8EENd4,EN,h8_equipment_4,d,rotary airlock,rotary airlock,edge4@exam.example,,rotary airlock,impact mill,insufficient,null,true,false
+H8EENd5,EN,h8_equipment_5,d,impact mill,impact mill,edge5@exam.example,,impact mill,ball mill,insufficient,null,true,false
+H8EENd6,EN,h8_equipment_6,d,ball mill,ball mill,edge6@exam.example,,ball mill,roll crusher,insufficient,null,true,false
+H8EENd7,EN,h8_equipment_7,d,roll crusher,roll crusher,edge7@exam.example,,roll crusher,jaw crusher,insufficient,null,true,false
+H8EENd8,EN,h8_equipment_8,d,jaw crusher,jaw crusher,edge8@exam.example,,jaw crusher,drum dryer,insufficient,null,true,false
+H8EENd9,EN,h8_equipment_9,d,drum dryer,drum dryer,edge9@exam.example,,drum dryer,vibratory conveyor,insufficient,null,true,false
+H8EENe0,EN,h8_equipment_0,e,screw conveyor,screw conveyor,edge0@exam.example,edge0@exam.example,screw conveyor,bucket elevator,ok,0,true,false
+H8EENe1,EN,h8_equipment_1,e,bucket elevator,bucket elevator,edge1@exam.example,edge1@exam.example,bucket elevator,belt scale,ok,0,true,false
+H8EENe2,EN,h8_equipment_2,e,belt scale,belt scale,edge2@exam.example,edge2@exam.example,belt scale,vibrating screen,ok,0,true,false
+H8EENe3,EN,h8_equipment_3,e,vibrating screen,vibrating screen,edge3@exam.example,edge3@exam.example,vibrating screen,rotary airlock,ok,0,true,false
+H8EENe4,EN,h8_equipment_4,e,rotary airlock,rotary airlock,edge4@exam.example,edge4@exam.example,rotary airlock,impact mill,ok,0,true,false
+H8EENe5,EN,h8_equipment_5,e,impact mill,impact mill,edge5@exam.example,edge5@exam.example,impact mill,ball mill,ok,0,true,false
+H8EENe6,EN,h8_equipment_6,e,ball mill,ball mill,edge6@exam.example,edge6@exam.example,ball mill,roll crusher,ok,0,true,false
+H8EENe7,EN,h8_equipment_7,e,roll crusher,roll crusher,edge7@exam.example,edge7@exam.example,roll crusher,jaw crusher,ok,0,true,false
+H8EENe8,EN,h8_equipment_8,e,jaw crusher,jaw crusher,edge8@exam.example,edge8@exam.example,jaw crusher,drum dryer,ok,0,true,false
+H8EENe9,EN,h8_equipment_9,e,drum dryer,drum dryer,edge9@exam.example,edge9@exam.example,drum dryer,vibratory conveyor,ok,0,true,false
+H8EENf0,EN,h8_equipment_0,f,screw conveyor,screw conveyor,edge0@exam.example,edge0@exam.example,screw conveyor,,ok,ordinary,false,false
+H8EENf1,EN,h8_equipment_1,f,bucket elevator,bucket elevator,edge1@exam.example,edge1@exam.example,bucket elevator,,ok,ordinary,false,false
+H8EENf2,EN,h8_equipment_2,f,belt scale,belt scale,edge2@exam.example,edge2@exam.example,belt scale,,ok,ordinary,false,false
+H8EENf3,EN,h8_equipment_3,f,vibrating screen,vibrating screen,edge3@exam.example,edge3@exam.example,vibrating screen,,ok,ordinary,false,false
+H8EENf4,EN,h8_equipment_4,f,rotary airlock,rotary airlock,edge4@exam.example,edge4@exam.example,rotary airlock,,ok,ordinary,false,false
+H8EENf5,EN,h8_equipment_5,f,impact mill,impact mill,edge5@exam.example,edge5@exam.example,impact mill,,ok,ordinary,false,false
+H8EENf6,EN,h8_equipment_6,f,ball mill,ball mill,edge6@exam.example,edge6@exam.example,ball mill,,ok,ordinary,false,false
+H8EENf7,EN,h8_equipment_7,f,roll crusher,roll crusher,edge7@exam.example,edge7@exam.example,roll crusher,,ok,ordinary,false,false
+H8EENf8,EN,h8_equipment_8,f,jaw crusher,jaw crusher,edge8@exam.example,edge8@exam.example,jaw crusher,,ok,ordinary,false,false
+H8EENf9,EN,h8_equipment_9,f,drum dryer,drum dryer,edge9@exam.example,edge9@exam.example,drum dryer,,ok,ordinary,false,false
+H8EENg0,EN,h8_equipment_0,g,screw conveyor,screw conveyor,edge0@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENg1,EN,h8_equipment_1,g,bucket elevator,bucket elevator,edge1@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENg2,EN,h8_equipment_2,g,belt scale,belt scale,edge2@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENg3,EN,h8_equipment_3,g,vibrating screen,vibrating screen,edge3@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENg4,EN,h8_equipment_4,g,rotary airlock,rotary airlock,edge4@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENg5,EN,h8_equipment_5,g,impact mill,impact mill,edge5@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENg6,EN,h8_equipment_6,g,ball mill,ball mill,edge6@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENg7,EN,h8_equipment_7,g,roll crusher,roll crusher,edge7@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENg8,EN,h8_equipment_8,g,jaw crusher,jaw crusher,edge8@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENg9,EN,h8_equipment_9,g,drum dryer,drum dryer,edge9@exam.example,invalid@@,,,insufficient,null,false,false
+H8EENh0,EN,h8_equipment_0,h,screw conveyor,screw conveyor,edge0@exam.example,edge0@exam.example,screw conveyor,screw conveyor,ok,ordinary,false,true
+H8EENh1,EN,h8_equipment_1,h,bucket elevator,bucket elevator,edge1@exam.example,edge1@exam.example,bucket elevator,bucket elevator,ok,ordinary,false,true
+H8EENh2,EN,h8_equipment_2,h,belt scale,belt scale,edge2@exam.example,edge2@exam.example,belt scale,belt scale,ok,ordinary,false,true
+H8EENh3,EN,h8_equipment_3,h,vibrating screen,vibrating screen,edge3@exam.example,edge3@exam.example,vibrating screen,vibrating screen,ok,ordinary,false,true
+H8EENh4,EN,h8_equipment_4,h,rotary airlock,rotary airlock,edge4@exam.example,edge4@exam.example,rotary airlock,rotary airlock,ok,ordinary,false,true
+H8EENh5,EN,h8_equipment_5,h,impact mill,impact mill,edge5@exam.example,edge5@exam.example,impact mill,impact mill,ok,ordinary,false,true
+H8EENh6,EN,h8_equipment_6,h,ball mill,ball mill,edge6@exam.example,edge6@exam.example,ball mill,ball mill,ok,ordinary,false,true
+H8EENh7,EN,h8_equipment_7,h,roll crusher,roll crusher,edge7@exam.example,edge7@exam.example,roll crusher,roll crusher,ok,ordinary,false,true
+H8EENh8,EN,h8_equipment_8,h,jaw crusher,jaw crusher,edge8@exam.example,edge8@exam.example,jaw crusher,jaw crusher,ok,ordinary,false,true
+H8EENh9,EN,h8_equipment_9,h,drum dryer,drum dryer,edge9@exam.example,edge9@exam.example,drum dryer,drum dryer,ok,ordinary,false,true

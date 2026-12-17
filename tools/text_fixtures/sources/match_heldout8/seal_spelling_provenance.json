@@ -1,0 +1,13 @@
+{
+  "status": "public-source vocabulary preparation; not a product alias resource",
+  "accessed": "2026-12-17",
+  "source": "https://www.trelleborg.com/-/media/tss-media-repository/tss_website/pdf-and-other-literature/catalogs/kantseal_en.pdf#page=6",
+  "source_title": "Trelleborg Kantseal, March 2022, ISO 1629 / ASTM D 1418 designation table",
+  "spellings": {
+    "EPDM": "Ethylene Propylene Diene Rubber",
+    "NBR": "Acrylonitrile-Butadiene Rubber (Nitrile Rubber)",
+    "FKM": "Fluorocarbon Rubber"
+  },
+  "trade_names": {"NBR": "Perbunan NT", "FKM": "Viton"},
+  "limitations": "German chemical spellings and hardness suffix semantics still require source verification. Control shapes requested by the owner are inventory, not inferred equivalence labels."
+}

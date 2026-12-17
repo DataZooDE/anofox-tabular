@@ -1,0 +1,432 @@
+{
+  "split": "heldout8",
+  "base_data_commit": "123baaa",
+  "frozen_spec_commit": "623af044651bd52da36b25f37c7e0f323f04adb5",
+  "seeds": [
+    "202612220801",
+    "202612220802"
+  ],
+  "seal_aliases_sha256": "33d637dbc7f441edda6368d75196094d3253b91b914a43bb959f9ecca27dd42e",
+  "sources_and_artifacts": [
+    {
+      "path": "test/data/text/match_heldout8/DATA_CARD.md",
+      "sha256": "64930983309c5749ca1006df651bf78ef3abf67f2e6c71690a028c980a26eb4f"
+    },
+    {
+      "path": "test/data/text/match_heldout8/address_pairs.csv",
+      "sha256": "bac3785370b5897cd05e364c01afa3168888e66072131f4c8ebc5ed9d1c6e4e2"
+    },
+    {
+      "path": "test/data/text/match_heldout8/audit.csv",
+      "sha256": "ae6608bc9180dd9eadb6dd3a1e51dc14e2376687607b5a814f00a8ed125e924c"
+    },
+    {
+      "path": "test/data/text/match_heldout8/columns.csv",
+      "sha256": "71ab198a9825ab28b958f6a3793ec319d4bb9cb544fab2853e2c1f2cad82d6ca"
+    },
+    {
+      "path": "test/data/text/match_heldout8/company_cases.csv",
+      "sha256": "b5a2ad53c7de7f48812e867e7ddd60ea93dc90e1b47c4656def5fedb4878f113"
+    },
+    {
+      "path": "test/data/text/match_heldout8/company_pairs.csv",
+      "sha256": "55347930823ba19bf46e358236f9f18ea665fd440f8dfccfa1a84beb0291d598"
+    },
+    {
+      "path": "test/data/text/match_heldout8/customer_cases.csv",
+      "sha256": "57ae481b24b953ff0af985704a3233c7dbecfd6ec72cff7b3b88ce72fd82ec79"
+    },
+    {
+      "path": "test/data/text/match_heldout8/customer_entities.csv",
+      "sha256": "68c199cdcb788c65544041fc55ad04bc303a5fb9451d4b2cde7427301f61a305"
+    },
+    {
+      "path": "test/data/text/match_heldout8/customer_pairs.csv",
+      "sha256": "1d80ce1f40cf1326e31a46315dd2a8756cc3a39d100a91dd1612d51ee3a0eaf3"
+    },
+    {
+      "path": "test/data/text/match_heldout8/customers.csv",
+      "sha256": "98a0ed7afb1088467dd2a324efa2e0c145bcfecb811f80ec381d93698efaa388"
+    },
+    {
+      "path": "test/data/text/match_heldout8/customers_truth.csv",
+      "sha256": "0b139a16284719faea6a16a5d0a05c351e0878180826f5d35bb6d5411de67f91"
+    },
+    {
+      "path": "test/data/text/match_heldout8/exclusions.csv",
+      "sha256": "1289cbe17b720c469106577ba5e905a5a3ab99976a18edbed92ba1c28db0e1cb"
+    },
+    {
+      "path": "test/data/text/match_heldout8/kind_pairs.csv",
+      "sha256": "ac4176a224db59f400ac46f87816e22f18828c51e7b634aa1dd7f019b58912c6"
+    },
+    {
+      "path": "test/data/text/match_heldout8/material_families.csv",
+      "sha256": "3d47e76d949534a3cbb12652e7747057253afbce1e69cf51a30957b8b6f17fbe"
+    },
+    {
+      "path": "test/data/text/match_heldout8/material_pairs.csv",
+      "sha256": "40e09a32c6f39e87e52910a6e194a7c87066eadf72e7ce186a1560077efd7c82"
+    },
+    {
+      "path": "test/data/text/match_heldout8/materials.csv",
+      "sha256": "0326fe2a63cd2ef64ce13fad7811f69acb9e91d79a9170ee25af8de5a5590555"
+    },
+    {
+      "path": "test/data/text/match_heldout8/pair_cases.csv",
+      "sha256": "92d19145fdc152248f67c8c17770667e401a81a651ab1c27503ad2abffe4ea6e"
+    },
+    {
+      "path": "test/data/text/match_heldout8/pair_slices.csv",
+      "sha256": "f73ee228ff890a14c30cb5c811ba76a78d00c3605162d9a66965171fa94f7714"
+    },
+    {
+      "path": "test/data/text/match_heldout8/person_pairs.csv",
+      "sha256": "a1001e8c39ab60e6d9e7cb82245ef0ea228db070a69290a6c188fad74a840bbd"
+    },
+    {
+      "path": "test/data/text/match_heldout8/record_edge_contracts.csv",
+      "sha256": "8656782da505ebf212baff3d49ed287260b84addae4384a29410f85bda07f85b"
+    },
+    {
+      "path": "test/data/text/match_heldout8/record_report_explicit.csv",
+      "sha256": "98a0ed7afb1088467dd2a324efa2e0c145bcfecb811f80ec381d93698efaa388"
+    },
+    {
+      "path": "test/data/text/match_heldout8/record_report_headerless.csv",
+      "sha256": "a8146e794c30818fd0b00f8d12f950faed817d06f673b1d11297503660c03a05"
+    },
+    {
+      "path": "test/data/text/match_heldout8/record_report_schema.csv",
+      "sha256": "6a83d5c655fcc98d3aabc9fe9ba1493ce7b7e79971cfde246975cc18c0881fb8"
+    },
+    {
+      "path": "test/data/text/match_heldout8/seeds.csv",
+      "sha256": "805f055f43e6e897d03fdab6618f78e9dc646e5021acce81270531d1ba0127b0"
+    },
+    {
+      "path": "test/data/text/match_heldout8/surface_audit.csv",
+      "sha256": "691ec0e301722d71aa8d34691a346646e3b780c025de771e82dd781660ae38f4"
+    },
+    {
+      "path": "test/data/text/match_heldout8/surface_cases.csv",
+      "sha256": "6d322aab6906fe4c0995fdcf71e1063232c7cdb28e83742868d9e034c98c64b4"
+    },
+    {
+      "path": "test/data/text/match_heldout8/surface_validation.json",
+      "sha256": "acc0af2735830c00a0c3e5798dc32363933552f59af14687fa548f2885d63602"
+    },
+    {
+      "path": "test/data/text/match_heldout8/validation.json",
+      "sha256": "f3e49bc4fcd22caae7d887283223e1f26f9e9a7f007f32a9425d88641e844ce8"
+    },
+    {
+      "path": "test/data/text/match_heldout8/vendor_country_counts.csv",
+      "sha256": "5e12b8df06f04d196bffd9f4ea2c434e110984b37e8422aa2a7ca0937261df94"
+    },
+    {
+      "path": "test/data/text/match_heldout8/vendor_pairs.csv",
+      "sha256": "ba46b0e2d083a97e42fb2b28ae3334b25ca8f4d48e5c3f23ba89cdbf7db914b6"
+    },
+    {
+      "path": "test/data/text/match_heldout8/vendors.csv",
+      "sha256": "38812e27f7159552e80f92122fbd76431dd9c8c01537eb1a7f3e73235d27eaa9"
+    },
+    {
+      "path": "test/data/text/match_heldout8/vendors_truth.csv",
+      "sha256": "b50eafbe1ce735ba38951129b2dae2a6d0d1ffec20222a4e7a50f8d594603181"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/check.py",
+      "sha256": "fd96a0a80283556e1b0efa36fcbdfd2dbcb8cef66201358936d63e5c8c7c6d75"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/check_exclusions.py",
+      "sha256": "2ee4b9d0ce93ae22f8ba5a857f299beaf6a3f5dce7e9d1556957b261b2d26f0c"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/controls.py",
+      "sha256": "8eeb30c12c88cba631353d06860039f0b9651371ad0622b262f91eeeae049d5c"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/customers.sql",
+      "sha256": "516365c71aa23157b422f5da6f1776136043f5727d040a47434eca6698b30be1"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/customers_heldout8.sql",
+      "sha256": "5b95b58b073fbe51e3b0f38ddaa935796ea44019bfdf6142a0bb42f4106bee9d"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/enrich.py",
+      "sha256": "dfebd1ab65d28d1fdef4390bd043907fd292ee33b019582d86feb6444273f501"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/filter_source_names.py",
+      "sha256": "64acbdc434902798a1a7c84f46cfb66e2503a534babcb0f2f05b597894ac0785"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/freeze_manifest.py",
+      "sha256": "65c24c8f70d72fe6ad0dc48f57e3c655670c67e66633d15abba5e5100d46d79c"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/generate.py",
+      "sha256": "39e92e62df6fb8fd85a32559f212a6b8b5187310af9ccf731d0f55cea3080ca3"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/heldout8_macros.sql",
+      "sha256": "445565fc221aef79b22b8189de435df60d98e16f9aabb121d687880b73c55331"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/material_controls.py",
+      "sha256": "579e777d0e29fdb9a07fa2f16fe8d9376e9a0e2470d5733045c45690bde313ef"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/pin_exclusions.py",
+      "sha256": "a429c2a7af4b25fc41176f4b702e3b281fe0e63d3cfb0401320550766993eb50"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/regenerate.sh",
+      "sha256": "f57a47bcfe32f9950dc28ece50e50afd3fef655099c8cc60829ca52ece69af25"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/surface_shapes.py",
+      "sha256": "10a403d888a3a26d66afee7dbf5f43ca562a89c9213e9ae3b29ce7f734735aa4"
+    },
+    {
+      "path": "tools/text_fixtures/heldout8/validate_regeneration.py",
+      "sha256": "eeeb7d4d886c8519ba7dbd7e248fcf313651a04cee5a02f99b2712831578aa25"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/alias_rule_provenance.json",
+      "sha256": "60a9084470e200b0345d6fe67cb7540a95c3244dc8f870b8c35e81d7756bfefb"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_all_surface_hashes.txt",
+      "sha256": "d91f8bfb746bdf2716d4b6150acb32342499dbacc377bcaf17c878568c1f0c1d"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_all_template_hashes.txt",
+      "sha256": "8244ca5887bda08283cf4d6774f12852e3e85b8f7e6bbf9a2633f337479f700f"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_customer_entities.csv",
+      "sha256": "d2fcf38880b3a269ec2c9dd2f9e2bea129472f52d012cfdcc6bf355b8a0254b9"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_exclusions.csv",
+      "sha256": "c04de65df2393329c9ece9c6a678353da8b6b7d71df1984ce85d7cae842cb9b1"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_material_mara.csv",
+      "sha256": "2ee3216fdc5763226f247e7ee9bea0a4dc61c1468f2d903b300417154672e351"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_material_surface_hashes.txt",
+      "sha256": "166d94bc0b72fc5754710eda6a402d4754903c28303de121b027ba5d07be3a74"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_material_text_families.csv",
+      "sha256": "c3d8983604883bd2f8bbd7b2ad39e28e35c5b552241440026419b2e8420aa509"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_product_kind_cases.csv",
+      "sha256": "a4c0836db8abb96b9fbf9f73f57a6823a85dde3e4bdbe0d7ff82f1dfc82ecbfe"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_product_kind_families.csv",
+      "sha256": "0920c758aa3efa1d171c0e5c6031c2c24b15f29e0199fc5112d3fe28d8910895"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_dev3_seeds.csv",
+      "sha256": "01e25ae23e4fa4d82543fc6a36c84b1454940e865f9de885009f30be3c254a55"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout6_customer_entities.csv",
+      "sha256": "0ebb6751b124de92fc11af0eb38ac4803a1d05349289d3b5e5bfbaded3ca5a73"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout6_exclusions.csv",
+      "sha256": "2d1561a77e0713b1b7974dc2d324d874ee05a6ab2de82acd15b6fecee91e0ebd"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout6_material_families.csv",
+      "sha256": "055564b71267c9b45966e36ec30a548e8adc8a18d2836940b646a911561adb0d"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout6_materials.csv",
+      "sha256": "9098b588139e6e7945f8afdc1e7861e9a582f2483c250abe793537412902c908"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout6_seeds.csv",
+      "sha256": "9ff2f7fb0a16024a5867c55476e0b3b124dce92ab1f9032dd54b81df8dd03738"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout6_surface_hashes.txt",
+      "sha256": "915b6d3a17ddf2395b892830c459987c5ba4f4a92b4b6f51685cbb7a1f769a3f"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout6_template_hashes.txt",
+      "sha256": "3d70f9b4501db50f9837e1bf8edc47745352dbfed33f18cbe5c91178856b2a7f"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout7_customer_entities.csv",
+      "sha256": "890f225359720f106541e5abbb75971ff9aaa3ce25712a85421eaffa09e98b25"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout7_exclusions.csv",
+      "sha256": "c3d3e283856f79a5f39e76444cc6beb15db40f77e249314e0759f7267c28082a"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout7_material_families.csv",
+      "sha256": "24c69663d749a2eefe0c8192cb1a4644bfe1fb46d8402d668153f5a9b97c2b77"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout7_materials.csv",
+      "sha256": "f8844941dfbf6892fe6c75f1d0a3763472f3d337e8663593a2cb6151cfc29161"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout7_seeds.csv",
+      "sha256": "5120defc8feb1a739b209f855d3d69285ba2ec5982e7f7ce876f9043374bac02"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout7_surface_hashes.txt",
+      "sha256": "bc2879becd224b6738434af483cb4435d01e8f2025ca2af3e793efe67da8b277"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_heldout7_template_hashes.txt",
+      "sha256": "cda3395a5336b553d00dedf486485159a414cd620293a9e9913c9630e60b017b"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/excluded_prior_gleif_name_hashes.txt",
+      "sha256": "b0195c918dc4b2aefb8d8ddffb62348cdc559a0195a120e7ca633253d6889e10"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/exclusion_provenance.json",
+      "sha256": "11264244f5d011cb3843cddc9f5a9be82607c0465703c620cd2430ff8708f256"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/fetch_candidates.py",
+      "sha256": "2967e16fe11f0bbbf8a853b3be1a7443e44c5fefb0258f1756785d013524a6c9"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/frozen_alias_rule.py",
+      "sha256": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_acquisition.json",
+      "sha256": "7562b1d73c790f13dbdd57686d4d72e6ca7d50466f6389fb76eafe51dfbf20c4"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_41.jsonl",
+      "sha256": "135355cc0a08216cbb809efa005883674f0601cf3e03037b3d963433c3796b41"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_42.jsonl",
+      "sha256": "f72adf35204f58143c91c69ac88aee08dda4e8edcf0b570ace8a58b589a98d52"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_43.jsonl",
+      "sha256": "48b298a556b1985d4b0531600ef922b8b6625b435fb00a3891c27f68a9162915"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_44.jsonl",
+      "sha256": "6201d1a904851fda81d6693063e888cb5a538f5a9857edd12df86d657d727e57"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_45.jsonl",
+      "sha256": "e8b927623904300c572d7090f578833cdb991c3f7c98b0c007868c5f22c3bbd4"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_46.jsonl",
+      "sha256": "b4c0440853c47d4ed95cf826eab6be4a5849f09e7af686affa6de87a16d26b90"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_47.jsonl",
+      "sha256": "c08757c294a46907ecb6676debba9b5f10db7442606b295b6451d07e8e9bbf35"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_48.jsonl",
+      "sha256": "e82041939abf00ba293831327d13f81bf6a7b6a7fd1183689f0f2e6eb85fd5f4"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_49.jsonl",
+      "sha256": "19a23b8e5a0319ccccd24562650e6453fbea41ede5cf29d8dc6371a0b59a468e"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/gleif_candidates_50.jsonl",
+      "sha256": "2cb2125cb293c9432bb42458ce4f119649dad31c4d725bfb9d55229a978c5902"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/seal_aliases.csv",
+      "sha256": "33d637dbc7f441edda6368d75196094d3253b91b914a43bb959f9ecca27dd42e"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/seal_aliases_provenance.json",
+      "sha256": "1d154ed6f15dbdd7d7df0284e13d3a77db97286d8726e57d7e1cf59c05885542"
+    },
+    {
+      "path": "tools/text_fixtures/sources/match_heldout8/seal_spelling_provenance.json",
+      "sha256": "67e5e626c3b5ed4086c5cc8fee062e30e1f192e7295971d23130b665703e643d"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/bearings.csv",
+      "sha256": "0f7ba09bee49f242a345b5bd93479f6d41fe06a44547fdc224c016631ba6870b"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/heldout2_items.csv",
+      "sha256": "d6c89c0c6833590fef3adeacb91569a33574721335d6390b9d3995ba7d4cef88"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/heldout2_places.csv",
+      "sha256": "450248b6dc5c7db4ffe9be8d50f76f2d65c3628048629ad2c971b5f6cfd763ce"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/heldout3_vendor_roots.csv",
+      "sha256": "415a9dc2e7ee0a6a332545ffab0627c672c14628960cdd8ee0eb9adb742b5b0e"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/heldout4_vendor_roots.csv",
+      "sha256": "d656b1331f511c8dda1b4eaf3de6beba5fb27a17287fa381ea91959cdcc9b0f2"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/heldout5_vendor_roots.csv",
+      "sha256": "6260c352297f8c139f3deccea88d95a50808ca642e15b9df4a71a98680766f37"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/locations.csv",
+      "sha256": "be5bf91562db8fe28cc58c786523efe483c34e6c3d5a82d5c8098b5ad6e1f7ca"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/motor_frames.csv",
+      "sha256": "470b36ad5c7f3df7996fcc40466d613690dcd760721c84f9724fb72e2d859bef"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/note_substances.csv",
+      "sha256": "3fad50355216c274d0940e5a0f8552dae24bd4395f2be14c16ba1648c487a4d9"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/phone_areas.csv",
+      "sha256": "d9e60f1696ded019291070327f90bce5051228b59f68624080ade9392a2a91c8"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/products.csv",
+      "sha256": "d9b33ba7e2328c40932f2aa6cbd816382e0a355fbf3497fdd3af78e0560f16bb"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/substances.csv",
+      "sha256": "f1e0b06ee831923cbd1f4b4e3ddd02e7cc59a0b25fb08eeb64080dc9cef99d2e"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/unicode_decomposition.csv",
+      "sha256": "7d9ad2cb39d352b1ce1239154ed6ac24217b3873779eeee7fbb06b3598326db3"
+    },
+    {
+      "path": "tools/text_fixtures/vocab/words.csv",
+      "sha256": "db78c67ac56fcf73f5c6233c18086077c05b9a5173920777a3acf6baa6906b22"
+    },
+    {
+      "path": "tools/text_fixtures/vocabulary.sql",
+      "sha256": "62a807e2a7ca6182987412096a39eaad39698ae1cc50e7010e08632b0a8feb24"
+    }
+  ]
+}
