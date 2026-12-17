@@ -110,6 +110,7 @@ const std::array<Rule, 9> &Rules() {
 	return rules;
 }
 } // namespace
+std::string NormalizeNumber(std::string value) { return Number(std::move(value)); }
 TokenSet Tokens(const std::string &input) {
 	size_t bytes = std::min(input.size(), text_embed::MAX_INPUT_BYTES);
 	if (bytes < input.size())

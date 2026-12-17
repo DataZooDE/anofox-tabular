@@ -1,0 +1,40 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE dev_customers AS SELECT * FROM read_csv('test/data/text/match_dev_v3_slice/customers.csv',all_varchar := true)
+
+statement ok
+CREATE TABLE customer_scores AS SELECT * FROM text_match_records('dev_customers','pair_id',['left_person','left_company','left_email'],['right_person','right_company','right_email'],kinds := MAP {'left_person':'person_name','left_company':'company_name','left_email':'email'})
+
+query I
+SELECT count(*) FROM customer_scores WHERE record_status='ok' AND record_compared_columns=3 AND record_coverage=1
+----
+4
+
+query I
+SELECT count(*) FROM customer_scores r JOIN dev_customers c ON r.record_pair_id=c.pair_id
+WHERE abs(r.record_score - (.5*(text_match_score(left_person,right_person,kind := 'person_name')).score + .3*(text_match_score(left_company,right_company,kind := 'company_name')).score + .1*(text_match_score(left_email,right_email,kind := 'email')).score)/.9) < 1e-8
+----
+4
+
+statement ok
+CREATE TABLE dev_materials AS SELECT * FROM read_csv('test/data/text/match_dev_v3_slice/materials.csv',all_varchar := true)
+
+query I
+SELECT count(*) FROM text_match_records('dev_materials','pair_id',['left_text','left_id'],['right_text','right_id'],kinds := MAP {'left_text':'material_text','left_id':'identifier'}) r JOIN dev_materials m ON r.record_pair_id=m.pair_id
+WHERE r.record_status='ok' AND abs(r.record_score - (.5*(text_match_score(left_text,right_text,kind := 'material_text')).score + .1*(left_id=right_id)::INTEGER)/.6) < 1e-8
+----
+4
+
+statement ok
+CREATE TABLE mixed_weights AS SELECT 1 id,'Steel valve DN20' a,'Steel valve DN40' b,'The water flows.' c,'The water flows.' d
+
+query I
+SELECT abs(record_score-1.0/6)<1e-6 FROM text_match_records('mixed_weights','id',['a','c'],['b','d'],kinds := MAP {'a':'material_text','c':'free_text'})
+----
+1

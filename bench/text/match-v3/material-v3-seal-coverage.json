@@ -1,0 +1,242 @@
+{
+  "scope": "Post-selection coverage audit only; aliases were authored independently before reading this spent list. No resource expansion or reselection.",
+  "source_sha256": "33d637dbc7f441edda6368d75196094d3253b91b914a43bb959f9ecca27dd42e",
+  "covered": 11,
+  "total": 26,
+  "rows": [
+    {
+      "abbreviation": "NBR",
+      "language": "DE",
+      "alias": "Nitrilkautschuk",
+      "alias_kind": "generic",
+      "source_id": "cog",
+      "normalized": "nbr",
+      "covered": true
+    },
+    {
+      "abbreviation": "NBR",
+      "language": "DE",
+      "alias": "Acrylnitril-Butadien-Kautschuk",
+      "alias_kind": "generic",
+      "source_id": "trelleborg",
+      "normalized": "acrylnitril-butadien-kautschuk",
+      "covered": false
+    },
+    {
+      "abbreviation": "NBR",
+      "language": "EN",
+      "alias": "nitrile rubber",
+      "alias_kind": "generic",
+      "source_id": "parker",
+      "normalized": "nitrile rubber",
+      "covered": false
+    },
+    {
+      "abbreviation": "NBR",
+      "language": "EN",
+      "alias": "acrylonitrile butadiene rubber",
+      "alias_kind": "generic",
+      "source_id": "parker",
+      "normalized": "acrylonitrile butadiene rubber",
+      "covered": false
+    },
+    {
+      "abbreviation": "HNBR",
+      "language": "DE",
+      "alias": "Hydrierter Nitrilkautschuk",
+      "alias_kind": "generic",
+      "source_id": "cog",
+      "normalized": "hnbr",
+      "covered": true
+    },
+    {
+      "abbreviation": "HNBR",
+      "language": "EN",
+      "alias": "hydrogenated nitrile rubber",
+      "alias_kind": "generic",
+      "source_id": "parker",
+      "normalized": "hydrogenated nitrile rubber",
+      "covered": false
+    },
+    {
+      "abbreviation": "FKM",
+      "language": "DE",
+      "alias": "Fluorkautschuk",
+      "alias_kind": "generic",
+      "source_id": "trelleborg",
+      "normalized": "fkm",
+      "covered": true
+    },
+    {
+      "abbreviation": "FKM",
+      "language": "EN",
+      "alias": "fluorocarbon rubber",
+      "alias_kind": "generic",
+      "source_id": "parker",
+      "normalized": "fkm",
+      "covered": true
+    },
+    {
+      "abbreviation": "FKM",
+      "language": "EN",
+      "alias": "Viton",
+      "alias_kind": "trade_name",
+      "source_id": "owner",
+      "normalized": "fkm",
+      "covered": true
+    },
+    {
+      "abbreviation": "VMQ",
+      "language": "DE",
+      "alias": "Silikonkautschuk",
+      "alias_kind": "generic",
+      "source_id": "owner",
+      "normalized": "vmq",
+      "covered": true
+    },
+    {
+      "abbreviation": "VMQ",
+      "language": "DE",
+      "alias": "Silikon",
+      "alias_kind": "common_short_name",
+      "source_id": "owner",
+      "normalized": "vmq",
+      "covered": true
+    },
+    {
+      "abbreviation": "VMQ",
+      "language": "EN",
+      "alias": "silicone rubber",
+      "alias_kind": "generic",
+      "source_id": "parker",
+      "normalized": "vmq",
+      "covered": true
+    },
+    {
+      "abbreviation": "VMQ",
+      "language": "EN",
+      "alias": "silicone",
+      "alias_kind": "common_short_name",
+      "source_id": "owner",
+      "normalized": "silicone",
+      "covered": false
+    },
+    {
+      "abbreviation": "EPDM",
+      "language": "DE",
+      "alias": "Ethylen-Propylen-Dien-Kautschuk",
+      "alias_kind": "generic",
+      "source_id": "owner",
+      "normalized": "epdm",
+      "covered": true
+    },
+    {
+      "abbreviation": "EPDM",
+      "language": "EN",
+      "alias": "ethylene propylene diene rubber",
+      "alias_kind": "generic",
+      "source_id": "parker",
+      "normalized": "epdm",
+      "covered": true
+    },
+    {
+      "abbreviation": "PTFE",
+      "language": "DE",
+      "alias": "Polytetrafluorethylen",
+      "alias_kind": "generic",
+      "source_id": "cog",
+      "normalized": "polytetrafluorethylen",
+      "covered": false
+    },
+    {
+      "abbreviation": "PTFE",
+      "language": "EN",
+      "alias": "polytetrafluoroethylene",
+      "alias_kind": "generic",
+      "source_id": "owner",
+      "normalized": "polytetrafluoroethylene",
+      "covered": false
+    },
+    {
+      "abbreviation": "PTFE",
+      "language": "EN",
+      "alias": "Teflon",
+      "alias_kind": "trade_name",
+      "source_id": "owner",
+      "normalized": "teflon",
+      "covered": false
+    },
+    {
+      "abbreviation": "FFKM",
+      "language": "DE",
+      "alias": "Perfluorelastomer",
+      "alias_kind": "generic",
+      "source_id": "cog",
+      "normalized": "perfluorelastomer",
+      "covered": false
+    },
+    {
+      "abbreviation": "FFKM",
+      "language": "EN",
+      "alias": "perfluoroelastomer",
+      "alias_kind": "generic",
+      "source_id": "parker",
+      "normalized": "perfluoroelastomer",
+      "covered": false
+    },
+    {
+      "abbreviation": "CR",
+      "language": "DE",
+      "alias": "Chloropren-Kautschuk",
+      "alias_kind": "generic",
+      "source_id": "trelleborg",
+      "normalized": "chloropren-kautschuk",
+      "covered": false
+    },
+    {
+      "abbreviation": "CR",
+      "language": "EN",
+      "alias": "chloroprene rubber",
+      "alias_kind": "generic",
+      "source_id": "parker",
+      "normalized": "chloroprene rubber",
+      "covered": false
+    },
+    {
+      "abbreviation": "CR",
+      "language": "EN",
+      "alias": "Neoprene",
+      "alias_kind": "trade_name",
+      "source_id": "parker",
+      "normalized": "neoprene",
+      "covered": false
+    },
+    {
+      "abbreviation": "CR",
+      "language": "DE",
+      "alias": "Neopren",
+      "alias_kind": "trade_name",
+      "source_id": "owner",
+      "normalized": "neopren",
+      "covered": false
+    },
+    {
+      "abbreviation": "FVMQ",
+      "language": "DE",
+      "alias": "Fluorsilikon-Kautschuk",
+      "alias_kind": "generic",
+      "source_id": "trelleborg",
+      "normalized": "fluorsilikon-kautschuk",
+      "covered": false
+    },
+    {
+      "abbreviation": "FVMQ",
+      "language": "EN",
+      "alias": "fluorosilicone rubber",
+      "alias_kind": "generic",
+      "source_id": "parker",
+      "normalized": "fvmq",
+      "covered": true
+    }
+  ]
+}

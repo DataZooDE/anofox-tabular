@@ -1,0 +1,37 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE review_errors AS SELECT 1 id,'a' a,'b' b,[1] nested
+
+statement error
+SELECT * FROM text_match_records('review_errors','id',['a'],['b'],kinds := MAP {'a':'bogus'})
+----
+column 'a': unknown kind 'bogus'; accepted kinds:
+
+statement error
+SELECT * FROM text_match_records('review_errors','id',['a'],['b'],kinds := MAP {'b':'identifier'})
+----
+unknown kinds key 'b'; keys must name left columns
+
+statement error
+SELECT * FROM text_match_records('review_errors','id',['nested'],['b'])
+----
+column 'nested' has unsupported mapped type INTEGER[]
+
+statement error
+SELECT * FROM text_match_records('review_errors','id',['a'],['b'],region := 'ZZ')
+----
+unknown region 'ZZ'
+
+statement error
+SELECT * FROM text_match_records('review_errors','id',['a'],['b'],allow_remote := true)
+----
+allow_remote/decide_model require use_decide := true
+
+statement error
+SELECT * FROM text_match_records('review_errors','id',['a'],['b'],sample_size := 19)
+----
+sample_size 19 must be between 20 and 10000

@@ -1,0 +1,29 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE sample_repro AS SELECT * FROM (VALUES
+ (1,'a@example.com','a@example.com','001','001'),
+ (2,repeat('x',70000),'c@example.com','002','002'),
+ (3,'e@example.com','e@example.com','003','003')
+) t(id,__input_status,b,c,d)
+
+query IT rowsort
+SELECT record_pair_id,record_status
+FROM text_match_records('sample_repro','id',['__input_status','c'],['b','d'])
+----
+1	ok
+2	insufficient
+3	ok
+
+query TT
+SELECT kind,type_method FROM text_match_types('sample_repro',['__input_status'],['b'])
+----
+email	validator
+
+query T
+SELECT __anofox_text_match_input_status(repeat('x',70000))
+----
+too_long

@@ -1,0 +1,24 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+query I
+SELECT count(*) FROM (VALUES ('L200mm','L225mm'),('200 mm','225 mm'),('Ø50','Ø60'),('1/2"','3/4"'),('20×30','20×40'),('HNBR','FFKM'),('PTFE','Silikon')) p(a,b)
+WHERE (text_match_score(a,b,kind := 'material_text')).score=0
+----
+7
+
+query I
+SELECT count(*) FROM (VALUES ('L200mm'),('Ø50'),('PTFE')) p(a)
+WHERE (text_match_score(a,'valve',kind := 'material_text')).components['attribute_conflict']=0
+----
+3
+
+query I
+SELECT count(*) FROM (VALUES ('Nitrilkautschuk'),('Fluorkautschuk'),('Perfluorkautschuk'),('hydrierter Nitrilkautschuk'),('Polytetrafluorethylen'),('Silikonkautschuk')) p(a)
+WHERE (text_match_score(a,'EPDM',kind := 'material_text')).score=0
+----
+6

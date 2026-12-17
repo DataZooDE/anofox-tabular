@@ -1,0 +1,9 @@
+code_sha=f0c5e495d2108d76f3d0eb2b381fa0def16025cd
+heldout7_data_sha=123baaaab1e76b151f71045a96d4e3fee0e8c7d4
+frozen_at=2026-12-17T09:05:13+01:00
+duckdb_line=v2.0.1 (gated); v1.5.6 not scored
+note=heldout7 generated 07:39 from the f430c1b spec before the v2.1 freeze; implementation lane verified to have read no heldout7 file (only dev_v3 0ee60b3 and spent heldout6 44c24e0 by commit).
+
+exam_completed=2026-12-17T08:41:37.852057+00:00
+rules=v2.1; no changes to product code, rules, weights or floors; no commits
+report=report.md and report.json; all failures retained

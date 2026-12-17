@@ -1,0 +1,768 @@
+{
+  "scope": "all spent6 scalar pairs; explicit kinds; records and edge contracts validated separately",
+  "pairs": 6760,
+  "seconds": 217.8082156419987,
+  "input_sha256": {
+    "person_pairs.csv": "abb1e61f58507e60b5dc6170e95cc7ffa67e9f326ee6b073c7b4853dddafc7cd",
+    "company_pairs.csv": "6b5f9092b37ab43819eb9e4f6373ff6c9182c446e77d952415bf65c2ea3ef820",
+    "vendor_pairs.csv": "979e4b70151f83c124cee502fd8f8c61a712f58df56ffa88ac00d3d03b7b30ff",
+    "address_pairs.csv": "6efe76b47e92689c3190456725ee4a411a6b8441694ea8b9d8a7465d9734ea74",
+    "material_pairs.csv": "d343fd40bc88ec7c6765537ef344b43699fac53fe6f60807b747a34f3dd885b9"
+  },
+  "types": {
+    "person": {
+      "n": 1600,
+      "max_delta": 3.7429815069600636e-07,
+      "above_1e_3": 0,
+      "w_changes": 0,
+      "intentional_changes": 0
+    },
+    "company": {
+      "n": 640,
+      "max_delta": 5.0732912426632026e-08,
+      "above_1e_3": 0,
+      "w_changes": 640,
+      "intentional_changes": 640
+    },
+    "vendor": {
+      "n": 800,
+      "max_delta": 4.7704522665448224e-08,
+      "above_1e_3": 0,
+      "w_changes": 771,
+      "intentional_changes": 771
+    },
+    "address": {
+      "n": 1600,
+      "max_delta": 2.969183077183857e-07,
+      "above_1e_3": 0,
+      "w_changes": 0,
+      "intentional_changes": 84
+    },
+    "material": {
+      "n": 2120,
+      "max_delta": 1.474126684053445e-07,
+      "above_1e_3": 0,
+      "w_changes": 0,
+      "intentional_changes": 480
+    }
+  },
+  "worst": [
+    {
+      "id": "H6PEN0710",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Linda Washington",
+      "b": "Stacy Owens",
+      "reference": 0.5411236296502957,
+      "baseline": 0.5411236296502957,
+      "reference_components": {
+        "C": 0.5718432804528035,
+        "JW": 0.45568181818181824,
+        "ME": 0.4694444444444444,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.5411236296502957,
+      "sql": {
+        "score": 0.541123255352145,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5718427457411597,
+          "jaro_winkler": 0.45568181818181824,
+          "token_jaro_winkler": 0.4694444444444444,
+          "jaro": 0.45568181818181824,
+          "levenshtein_distance": 14.0,
+          "damerau_distance": 14.0,
+          "damerau_similarity": 0.125
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.7429815069600636e-07
+    },
+    {
+      "id": "H6PEN0478",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Samantha Stewart",
+      "b": "Reginald Woods",
+      "reference": 0.4139117581348851,
+      "baseline": 0.4139117581348851,
+      "reference_components": {
+        "C": 0.4458943483559584,
+        "JW": 0.42321428571428577,
+        "ME": 0.33928571428571425,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.4139117581348851,
+      "sql": {
+        "score": 0.41391141888359007,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.44589386371125117,
+          "jaro_winkler": 0.42321428571428577,
+          "token_jaro_winkler": 0.33928571428571425,
+          "jaro": 0.42321428571428577,
+          "levenshtein_distance": 14.0,
+          "damerau_distance": 14.0,
+          "damerau_similarity": 0.125
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.3925129505618656e-07
+    },
+    {
+      "id": "H6PEN0440",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Jeffery Snow",
+      "b": "Jason Owens",
+      "reference": 0.5316945310299098,
+      "baseline": 0.5316945310299098,
+      "reference_components": {
+        "C": 0.5600738198386467,
+        "JW": 0.6446608946608947,
+        "ME": 0.4654761904761905,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.5316945310299098,
+      "sql": {
+        "score": 0.5316942002981123,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5600733473646503,
+          "jaro_winkler": 0.6446608946608947,
+          "token_jaro_winkler": 0.4654761904761905,
+          "jaro": 0.6446608946608947,
+          "levenshtein_distance": 10.0,
+          "damerau_distance": 10.0,
+          "damerau_similarity": 0.16666666666666663
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.3073179750431336e-07
+    },
+    {
+      "id": "H6PDE0562",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Martin Warmer",
+      "b": "S\u00f6nke R\u00f6hrdanz",
+      "reference": 0.520800994805188,
+      "baseline": 0.520800994805188,
+      "reference_components": {
+        "C": 0.5255490401978877,
+        "JW": 0.4472527472527473,
+        "ME": 0.5097222222222222,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.520800994805188,
+      "sql": {
+        "score": 0.5208006700137516,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5255485762101214,
+          "jaro_winkler": 0.4472527472527473,
+          "token_jaro_winkler": 0.5097222222222222,
+          "jaro": 0.4472527472527473,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.0714285714285714
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.2479143641239716e-07
+    },
+    {
+      "id": "H6PEN0476",
+      "type": "person",
+      "kind": "person_name",
+      "a": "April Shah",
+      "b": "Linda Wall",
+      "reference": 0.47819152092540884,
+      "baseline": 0.47819152092540884,
+      "reference_components": {
+        "C": 0.4938450298934413,
+        "JW": 0.6,
+        "ME": 0.44166666666666665,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.47819152092540884,
+      "sql": {
+        "score": 0.4781912019219777,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.4938445741742539,
+          "jaro_winkler": 0.6,
+          "token_jaro_winkler": 0.44166666666666665,
+          "jaro": 0.6,
+          "levenshtein_distance": 9.0,
+          "damerau_distance": 9.0,
+          "damerau_similarity": 0.09999999999999998
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.1900343111512797e-07
+    },
+    {
+      "id": "H6PEN0331",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Linda Lewis",
+      "b": "Tracey Owens",
+      "reference": 0.5639341660817171,
+      "baseline": 0.5639341660817171,
+      "reference_components": {
+        "C": 0.5734773801167388,
+        "JW": 0.5570707070707072,
+        "ME": 0.5416666666666666,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.5639341660817171,
+      "sql": {
+        "score": 0.563933849920616,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.573476928458023,
+          "jaro_winkler": 0.5570707070707072,
+          "token_jaro_winkler": 0.5416666666666666,
+          "jaro": 0.5570707070707072,
+          "levenshtein_distance": 10.0,
+          "damerau_distance": 9.0,
+          "damerau_similarity": 0.25
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.1616110107712814e-07
+    },
+    {
+      "id": "H6PDE0769",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Karl-Heinz M\u00fcller",
+      "b": "S\u00f6nke R\u00f6hrdanz",
+      "reference": 0.546216845506307,
+      "baseline": 0.546216845506307,
+      "reference_components": {
+        "C": 0.5474724777074227,
+        "JW": 0.5140056022408963,
+        "ME": 0.5432870370370371,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.546216845506307,
+      "sql": {
+        "score": 0.5462165337193703,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5474720322975132,
+          "jaro_winkler": 0.5140056022408963,
+          "token_jaro_winkler": 0.5432870370370371,
+          "jaro": 0.5140056022408963,
+          "levenshtein_distance": 16.0,
+          "damerau_distance": 16.0,
+          "damerau_similarity": 0.05882352941176472
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.1178693671307656e-07
+    },
+    {
+      "id": "H6PEN0565",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Stanley Marsh",
+      "b": "Patricia Rogers",
+      "reference": 0.45365585859496205,
+      "baseline": 0.45365585859496205,
+      "reference_components": {
+        "C": 0.41857299527171454,
+        "JW": 0.5094017094017094,
+        "ME": 0.535515873015873,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.45365585859496205,
+      "sql": {
+        "score": 0.4536555494890222,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.4185725536918005,
+          "jaro_winkler": 0.5094017094017094,
+          "token_jaro_winkler": 0.535515873015873,
+          "jaro": 0.5094017094017094,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.19999999999999996
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.0910593984412316e-07
+    },
+    {
+      "id": "H6PEN0201",
+      "type": "person",
+      "kind": "person_name",
+      "a": "David Rogers",
+      "b": "Grant Houston",
+      "reference": 0.48197335699215604,
+      "baseline": 0.48197335699215604,
+      "reference_components": {
+        "C": 0.4728871086282502,
+        "JW": 0.5337606837606838,
+        "ME": 0.5031746031746032,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.48197335699215604,
+      "sql": {
+        "score": 0.48197304986872896,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.47288666988049716,
+          "jaro_winkler": 0.5337606837606838,
+          "token_jaro_winkler": 0.5031746031746032,
+          "jaro": 0.5337606837606838,
+          "levenshtein_distance": 11.0,
+          "damerau_distance": 11.0,
+          "damerau_similarity": 0.15384615384615385
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.0712342707905904e-07
+    },
+    {
+      "id": "H6PEN0794",
+      "type": "person",
+      "kind": "person_name",
+      "a": "James Smith",
+      "b": "Tracey Houston",
+      "reference": 0.46821313279636567,
+      "baseline": 0.46821313279636567,
+      "reference_components": {
+        "C": 0.4491480128383456,
+        "JW": 0.5468975468975469,
+        "ME": 0.5126984126984128,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.46821313279636567,
+      "sql": {
+        "score": 0.4682128288063738,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.4491475785669286,
+          "jaro_winkler": 0.5468975468975469,
+          "token_jaro_winkler": 0.5126984126984128,
+          "jaro": 0.5468975468975469,
+          "levenshtein_distance": 10.0,
+          "damerau_distance": 10.0,
+          "damerau_similarity": 0.2857142857142857
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 3.0398999184555464e-07
+    },
+    {
+      "id": "H6PEN0512",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Lance Navarro",
+      "b": "Donna Cole",
+      "reference": 0.5221684298359864,
+      "baseline": 0.5221684298359864,
+      "reference_components": {
+        "C": 0.5219753079289602,
+        "JW": 0.6032967032967033,
+        "ME": 0.5226190476190476,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.5221684298359864,
+      "sql": {
+        "score": 0.5221681304486919,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5219748802328252,
+          "jaro_winkler": 0.6032967032967033,
+          "token_jaro_winkler": 0.5226190476190476,
+          "jaro": 0.6032967032967033,
+          "levenshtein_distance": 10.0,
+          "damerau_distance": 10.0,
+          "damerau_similarity": 0.23076923076923073
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.993872945111775e-07
+    },
+    {
+      "id": "H6PEN0482",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Patrick Larsen",
+      "b": "Nicholas Schmidt",
+      "reference": 0.4708328184871071,
+      "baseline": 0.4708328184871071,
+      "reference_components": {
+        "C": 0.5170060672264796,
+        "JW": 0.43452380952380953,
+        "ME": 0.3630952380952381,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.4708328184871071,
+      "sql": {
+        "score": 0.4708325195630328,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5170056401920877,
+          "jaro_winkler": 0.43452380952380953,
+          "token_jaro_winkler": 0.3630952380952381,
+          "jaro": 0.43452380952380953,
+          "levenshtein_distance": 14.0,
+          "damerau_distance": 14.0,
+          "damerau_similarity": 0.125
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.9892407432674517e-07
+    },
+    {
+      "id": "H6PEN0335",
+      "type": "person",
+      "kind": "person_name",
+      "a": "April Schmidt",
+      "b": "Jillian Snow",
+      "reference": 0.5449847362445874,
+      "baseline": 0.5449847362445874,
+      "reference_components": {
+        "C": 0.55865166402288,
+        "JW": 0.5337606837606838,
+        "ME": 0.513095238095238,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.5449847362445874,
+      "sql": {
+        "score": 0.5449844374636397,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5586512371929546,
+          "jaro_winkler": 0.5337606837606838,
+          "token_jaro_winkler": 0.513095238095238,
+          "jaro": 0.5337606837606838,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.07692307692307687
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.987809477605907e-07
+    },
+    {
+      "id": "H6AEN0158",
+      "type": "address",
+      "kind": "address",
+      "a": "Victoria Street 45, M1 1AD, Manchester, GB",
+      "b": "Victoria treet 45, 15, M1 1AD, Manchester, GB",
+      "reference": 0.9403482054826542,
+      "baseline": 0.9403482054826542,
+      "reference_components": {
+        "C": 0.9403482054826542,
+        "JW": 0.9381323853724368,
+        "ME": 0.9717261904761905,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.9403482054826542,
+      "sql": {
+        "score": 0.9403479085643465,
+        "kind": "address",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.9403479085643465,
+          "address_parts": 1.0,
+          "address_part_coverage": 0.5,
+          "strict_conflict": 0.0
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.969183077183857e-07
+    },
+    {
+      "id": "H6PEN0224",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Patrick Larsen",
+      "b": "Tracey Houston",
+      "reference": 0.5253155179714701,
+      "baseline": 0.5253155179714701,
+      "reference_components": {
+        "C": 0.49109699846264443,
+        "JW": 0.6190476190476191,
+        "ME": 0.6051587301587301,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.5253155179714701,
+      "sql": {
+        "score": 0.5253152233300649,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.4910965775463513,
+          "jaro_winkler": 0.6190476190476191,
+          "token_jaro_winkler": 0.6051587301587301,
+          "jaro": 0.6190476190476191,
+          "levenshtein_distance": 10.0,
+          "damerau_distance": 10.0,
+          "damerau_similarity": 0.2857142857142857
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.9464140527402094e-07
+    },
+    {
+      "id": "H6PEN0795",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Ashley Ramirez",
+      "b": "Scott Snow",
+      "reference": 0.43127515727114274,
+      "baseline": 0.43127515727114274,
+      "reference_components": {
+        "C": 0.466107367530204,
+        "JW": 0.44761904761904764,
+        "ME": 0.35,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.43127515727114274,
+      "sql": {
+        "score": 0.4312748639118865,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.46610694844555217,
+          "jaro_winkler": 0.44761904761904764,
+          "token_jaro_winkler": 0.35,
+          "jaro": 0.44761904761904764,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.1428571428571429
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.933592562204268e-07
+    },
+    {
+      "id": "H6PDE0201",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Mirjana Metz",
+      "b": "Dietlinde R\u00f6hricht",
+      "reference": 0.576708918206083,
+      "baseline": 0.576708918206083,
+      "reference_components": {
+        "C": 0.6100093389338601,
+        "JW": 0.5,
+        "ME": 0.4990079365079365,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.576708918206083,
+      "sql": {
+        "score": 0.5767086254429595,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.6100089207008266,
+          "jaro_winkler": 0.5,
+          "token_jaro_winkler": 0.4990079365079365,
+          "jaro": 0.5,
+          "levenshtein_distance": 15.0,
+          "damerau_distance": 15.0,
+          "damerau_similarity": 0.16666666666666663
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.9276312352166656e-07
+    },
+    {
+      "id": "H6PDE0234",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Marietta S\u00fc\u00dfebier",
+      "b": "Yilmaz Meister",
+      "reference": 0.5688761459772782,
+      "baseline": 0.5688761459772782,
+      "reference_components": {
+        "C": 0.5644517504890822,
+        "JW": 0.6232804232804233,
+        "ME": 0.5791997354497355,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.5688761459772782,
+      "sql": {
+        "score": 0.5688758543075161,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5644513338179936,
+          "jaro_winkler": 0.6232804232804233,
+          "token_jaro_winkler": 0.5791997354497355,
+          "jaro": 0.6232804232804233,
+          "levenshtein_distance": 13.0,
+          "damerau_distance": 13.0,
+          "damerau_similarity": 0.2777777777777778
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.916697621202502e-07
+    },
+    {
+      "id": "H6PEN0439",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Olivia Moore",
+      "b": "Justin Martinez",
+      "reference": 0.5491989632015981,
+      "baseline": 0.5491989632015981,
+      "reference_components": {
+        "C": 0.5482604236213307,
+        "JW": 0.5777777777777778,
+        "ME": 0.5513888888888889,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.5491989632015981,
+      "sql": {
+        "score": 0.5491986746971542,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5482600114721251,
+          "jaro_winkler": 0.5777777777777778,
+          "token_jaro_winkler": 0.5513888888888889,
+          "jaro": 0.5777777777777778,
+          "levenshtein_distance": 11.0,
+          "damerau_distance": 11.0,
+          "damerau_similarity": 0.2666666666666667
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.8850444389050267e-07
+    },
+    {
+      "id": "H6PDE0756",
+      "type": "person",
+      "kind": "person_name",
+      "a": "Astrid Salz",
+      "b": "Yilmaz L\u00f6ffler",
+      "reference": 0.5406809714219488,
+      "baseline": 0.5406809714219488,
+      "reference_components": {
+        "C": 0.5917041088340766,
+        "JW": 0.47056277056277057,
+        "ME": 0.4216269841269841,
+        "conflicts": []
+      },
+      "conflicts": [],
+      "pre_w_score": 0.5406809714219488,
+      "sql": {
+        "score": 0.5406806830241574,
+        "kind": "person_name",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5917036968372318,
+          "jaro_winkler": 0.47056277056277057,
+          "token_jaro_winkler": 0.4216269841269841,
+          "jaro": 0.47056277056277057,
+          "levenshtein_distance": 12.0,
+          "damerau_distance": 12.0,
+          "damerau_similarity": 0.1428571428571429
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.883977914258651e-07
+    }
+  ]
+}

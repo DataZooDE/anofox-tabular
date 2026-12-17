@@ -172,6 +172,9 @@ set(EXTENSION_SOURCES
         src/anofox_tokenizer_unigram.cpp
         src/anofox_text_embed.cpp
         src/anofox_text_embed_sql.cpp
+        src/anofox_text_match_records.cpp
+        src/anofox_text_match.cpp
+        src/include/anofox_text_match.hpp
         src/anofox_text_catalogue.cpp
         src/anofox_text_numbers.cpp
         src/anofox_ner_ggml.cpp
@@ -344,6 +347,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_tokenizer_unigram.cpp
         test/cpp/test_text_embed.cpp
         test/cpp/test_text_numbers.cpp
+        test/cpp/test_text_match_material_z.cpp
         test/cpp/test_text_catalogue_sql.cpp
         test/cpp/test_text_runtime.cpp
         test/cpp/test_ner_fp32_parity.cpp

@@ -1,0 +1,9 @@
+code_sha=623af044651bd52da36b25f37c7e0f323f04adb5
+heldout8_data_sha=89ac2d30765ac7ffbcd70df25704f1ff69e5c479
+frozen_at=2026-12-17T12:10:54+01:00
+duckdb_line=v2.0.1 (gated); v1.5.6 not scored
+note=v3 frozen at 623af04 BEFORE heldout8 was generated (heldout8 generated 11:59-12:10 by a blind generator lane that read only the spec sections). Implementation lane has never read heldout8.
+
+exam_completed=2026-12-17T11:36:05.196562+00:00
+rules=v3 material on v2.1; no changes to product code, rules, weights or floors; no commits
+report=report.md and report.json; all failures retained

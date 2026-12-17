@@ -1,0 +1,96 @@
+{
+  "protocol": {
+    "scope": "development only; fixed task16 base and explicit attribute veto",
+    "head_thresholds": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+    ],
+    "prototype_margins": [
+      0,
+      0.025,
+      0.05,
+      0.1,
+      0.15
+    ],
+    "caps": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "cv": "5 repeats x 3 source-MATNR grouped folds, seed16214; conditional fixed candidate pool",
+    "admission": "each language: <=1% positives capped, mean positive drop <=0.005, AUC drop <=0.001; each perturbation <=2.5% capped",
+    "objective": "macro mean score reduction across EN/DE x BOM/spare in validation folds",
+    "choice": "within best repeat SE prefer B, A, C_and, C_or_high, then highest cap, lowest head threshold, highest prototype margin; no-op if no benefit",
+    "intervals": "10000 paired source-cluster bootstrap draws; selected-development intervals are descriptive, not unbiased post-selection evidence",
+    "probes": "author before scoring; encode only after local selection freeze; no retuning"
+  },
+  "selected": {
+    "A": {
+      "config": {
+        "method": "A",
+        "head_threshold": 0.8,
+        "margin": 1,
+        "cap": 0.75
+      },
+      "admitted": true,
+      "mean": 0.014259412769480779,
+      "se": 3.7793365112048765e-05,
+      "repeats": [
+        0.014357860161281844,
+        0.014290644644516666,
+        0.014306292361080103,
+        0.014178724078187372,
+        0.014163542602337915
+      ]
+    },
+    "B": null,
+    "C_and": {
+      "config": {
+        "method": "C_and",
+        "head_threshold": 0.8,
+        "margin": 0,
+        "cap": 0.25
+      },
+      "admitted": true,
+      "mean": 0.051832722632642644,
+      "se": 0.0001099715708915463,
+      "repeats": [
+        0.05168810596504784,
+        0.05151207770826401,
+        0.05216004995881943,
+        0.051874379779193375,
+        0.05192899975188856
+      ]
+    },
+    "C_or_high": null
+  },
+  "winner": {
+    "config": {
+      "method": "C_and",
+      "head_threshold": 0.8,
+      "margin": 0,
+      "cap": 0.25
+    },
+    "admitted": true,
+    "mean": 0.051832722632642644,
+    "se": 0.0001099715708915463,
+    "repeats": [
+      0.05168810596504784,
+      0.05151207770826401,
+      0.05216004995881943,
+      0.051874379779193375,
+      0.05192899975188856
+    ]
+  },
+  "source_hashes": {
+    "kind17.py": "87e0b79dcaa644fb2ac9ef2e9e027eb215d5446ecb358aef1a7da1a4ba92d595",
+    "run17.py": "1b8ef6773b9e4c49df1227ea8bd497d79c012a042deb7725d7dcc656767e5851",
+    "protocol17.json": "8c7d8456a238a5965cf15d48082a7cecb87093f41f323a61c4698ad3b22f49db",
+    "probes17.json": "66ee105c60cdcf25f3f5baa233304ae537b1b7d2f8b56753fb004e7c24317171"
+  }
+}

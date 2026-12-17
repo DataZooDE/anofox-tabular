@@ -1,0 +1,497 @@
+[
+  {
+    "a": "Mech seal SILO 40mm PN40 VMQ60",
+    "b": "C-pump VARO DN80 PN40 GGG40",
+    "id": "D3MP01924",
+    "label": 0,
+    "evidence": {
+      "heads": [
+        "seal",
+        "pump"
+      ],
+      "head_available": true,
+      "head_similarity": 0.7056185603141785,
+      "prototypes": [
+        {
+          "kind": "raw",
+          "margin": 0.0203779935836792
+        },
+        {
+          "kind": "spare",
+          "margin": 0.038149237632751465
+        }
+      ],
+      "prototype_mismatch": true,
+      "prototype_margin": 0.0203779935836792
+    },
+    "base": 0.6397933683009444,
+    "scores": {
+      "A": 0.6397933683009444,
+      "C_and": 0.25,
+      "B": 0.25,
+      "C_or_high": 0.6397933683009444
+    }
+  },
+  {
+    "a": "Spare pump mod VARO DN65 PN63 GG25",
+    "b": "C-pump VARO DN65 PN63 GG25",
+    "id": "D3MP00138",
+    "label": 0,
+    "evidence": {
+      "heads": [
+        "pump",
+        "pump"
+      ],
+      "head_available": true,
+      "head_similarity": 1.0,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.1069914698600769
+        },
+        {
+          "kind": "spare",
+          "margin": 0.038149237632751465
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.038149237632751465
+    },
+    "base": 0.8772442977543572,
+    "scores": {
+      "A": 0.8772442977543572,
+      "C_and": 0.8772442977543572,
+      "B": 0.8772442977543572,
+      "C_or_high": 0.8772442977543572
+    }
+  },
+  {
+    "a": "KR-Pumpe VARO DN80 PN40 GGG40",
+    "b": "GLRD SILO 40mm PN40 VMQ60",
+    "id": "D3MP04415",
+    "label": 0,
+    "evidence": {
+      "heads": [
+        "pumpe",
+        "dichtung"
+      ],
+      "head_available": true,
+      "head_similarity": 0.697102963924408,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.02304863929748535
+        },
+        {
+          "kind": "raw",
+          "margin": 0.04206383228302002
+        }
+      ],
+      "prototype_mismatch": true,
+      "prototype_margin": 0.02304863929748535
+    },
+    "base": 0.7192424858219699,
+    "scores": {
+      "A": 0.7192424858219699,
+      "C_and": 0.25,
+      "B": 0.25,
+      "C_or_high": 0.25
+    }
+  },
+  {
+    "a": "KR-Pumpe VARO DN125 PN25 GG25",
+    "b": "ERS-Pumpmod VARO DN125 PN25 GG25",
+    "id": "D3MP00166",
+    "label": 0,
+    "evidence": {
+      "heads": [
+        "pumpe",
+        null
+      ],
+      "head_available": false,
+      "head_similarity": 0.0,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.02304863929748535
+        },
+        {
+          "kind": "spare",
+          "margin": 0.044866323471069336
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.02304863929748535
+    },
+    "base": 0.9161512197080492,
+    "scores": {
+      "A": 0.9161512197080492,
+      "C_and": 0.9161512197080492,
+      "B": 0.9161512197080492,
+      "C_or_high": 0.9161512197080492
+    }
+  },
+  {
+    "a": "Spare pump mod VARO DN50 PN25 GG25",
+    "b": "Spare pump module VARO DN50 PN25 GG25",
+    "id": "D3MP03664",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        "pump",
+        "module"
+      ],
+      "head_available": true,
+      "head_similarity": 0.6999712586402893,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.1069914698600769
+        },
+        {
+          "kind": "spare",
+          "margin": 0.0783458948135376
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.0783458948135376
+    },
+    "base": 0.9812194877546956,
+    "scores": {
+      "A": 0.75,
+      "C_and": 0.9812194877546956,
+      "B": 0.9812194877546956,
+      "C_or_high": 0.25
+    }
+  },
+  {
+    "a": "Ipmell. FERO D112 Z8 GG25",
+    "b": "Impell. FERO D112 Z8 GG25",
+    "id": "D3MP03966",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        null,
+        "impeller"
+      ],
+      "head_available": false,
+      "head_similarity": 0.0,
+      "prototypes": [
+        {
+          "kind": "raw",
+          "margin": 0.009790003299713135
+        },
+        {
+          "kind": "spare",
+          "margin": 0.0019980669021606445
+        }
+      ],
+      "prototype_mismatch": true,
+      "prototype_margin": 0.0019980669021606445
+    },
+    "base": 0.9852104311949341,
+    "scores": {
+      "A": 0.9852104311949341,
+      "C_and": 0.9852104311949341,
+      "B": 0.25,
+      "C_or_high": 0.9852104311949341
+    }
+  },
+  {
+    "a": "Fitting BORA DN20 MUFFE GGG40",
+    "b": "DN20 GGG40 MUFFE BORA Fitting",
+    "id": "D3MP01253",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        "muffe",
+        "fitting"
+      ],
+      "head_available": true,
+      "head_similarity": 0.6891931295394897,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.009004592895507812
+        },
+        {
+          "kind": "spare",
+          "margin": 0.0070577263832092285
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.0070577263832092285
+    },
+    "base": 0.9600146883349059,
+    "scores": {
+      "A": 0.75,
+      "C_and": 0.9600146883349059,
+      "B": 0.9600146883349059,
+      "C_or_high": 0.25
+    }
+  },
+  {
+    "a": "Fitting BORA DN32 ELBOW45 1.4571",
+    "b": "Pipe fitting BORA DN32 ELBOW45 1.4571",
+    "id": "D3MP00048",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        "fitting",
+        "fitting"
+      ],
+      "head_available": true,
+      "head_similarity": 0.9999998807907104,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.003219008445739746
+        },
+        {
+          "kind": "spare",
+          "margin": 0.0022240877151489258
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.0022240877151489258
+    },
+    "base": 0.9408822398343499,
+    "scores": {
+      "A": 0.9408822398343499,
+      "C_and": 0.9408822398343499,
+      "B": 0.9408822398343499,
+      "C_or_high": 0.9408822398343499
+    }
+  },
+  {
+    "a": "Valve KARO DN50 PN25 GGG40",
+    "b": "DN50 GGG40 PN25 KARO Valve",
+    "id": "D3MP00005",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        "valve",
+        "valve"
+      ],
+      "head_available": true,
+      "head_similarity": 0.9999998807907104,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.05710947513580322
+        },
+        {
+          "kind": "spare",
+          "margin": 0.05604052543640137
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.05604052543640137
+    },
+    "base": 0.9527841407625144,
+    "scores": {
+      "A": 0.9527841407625144,
+      "C_and": 0.9527841407625144,
+      "B": 0.9527841407625144,
+      "C_or_high": 0.9527841407625144
+    }
+  },
+  {
+    "a": "GLRD SILO 32mm PN40 Viton75",
+    "b": "GLRD SILO 32mm PN40 FKM75",
+    "id": "D3MP00012",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        "dichtung",
+        "dichtung"
+      ],
+      "head_available": true,
+      "head_similarity": 1.0000001192092896,
+      "prototypes": [
+        {
+          "kind": "raw",
+          "margin": 0.04206383228302002
+        },
+        {
+          "kind": "raw",
+          "margin": 0.04206383228302002
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.04206383228302002
+    },
+    "base": 0.9317859053724606,
+    "scores": {
+      "A": 0.9317859053724606,
+      "C_and": 0.9317859053724606,
+      "B": 0.9317859053724606,
+      "C_or_high": 0.9317859053724606
+    }
+  },
+  {
+    "a": "GRLD SILO 35mm PN10 VMQ60",
+    "b": "GLRD SILO 35mm PN10 VMQ60",
+    "id": "D3MP00182",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        null,
+        "dichtung"
+      ],
+      "head_available": false,
+      "head_similarity": 0.0,
+      "prototypes": [
+        {
+          "kind": "raw",
+          "margin": 0.03242754936218262
+        },
+        {
+          "kind": "raw",
+          "margin": 0.04206383228302002
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.03242754936218262
+    },
+    "base": 0.9891528471463091,
+    "scores": {
+      "A": 0.9891528471463091,
+      "C_and": 0.9891528471463091,
+      "B": 0.9891528471463091,
+      "C_or_high": 0.9891528471463091
+    }
+  },
+  {
+    "a": "Geh\u00e4use HERA DN125 PN40 GG25 Stk",
+    "b": "Geh\u00e4use HERA DN125 PN40 GG25",
+    "id": "D3MP00003",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        "geh\u00e4use",
+        "geh\u00e4use"
+      ],
+      "head_available": true,
+      "head_similarity": 1.0,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.014561355113983154
+        },
+        {
+          "kind": "spare",
+          "margin": 0.014561355113983154
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.014561355113983154
+    },
+    "base": 0.9662225951780891,
+    "scores": {
+      "A": 0.9662225951780891,
+      "C_and": 0.9662225951780891,
+      "B": 0.9662225951780891,
+      "C_or_high": 0.9662225951780891
+    }
+  },
+  {
+    "a": "Valve KARO DN20 PN25 GGG40",
+    "b": "VALVE KARO DN20 PN25 GGG40",
+    "id": "D3MP00038",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        "valve",
+        "valve"
+      ],
+      "head_available": true,
+      "head_similarity": 0.9999998807907104,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.05710947513580322
+        },
+        {
+          "kind": "spare",
+          "margin": 0.05710947513580322
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.05710947513580322
+    },
+    "base": 0.9951800018972694,
+    "scores": {
+      "A": 0.9951800018972694,
+      "C_and": 0.9951800018972694,
+      "B": 0.9951800018972694,
+      "C_or_high": 0.9951800018972694
+    }
+  },
+  {
+    "a": "Impell. FERO D100 Z9 1.4301",
+    "b": "Laufrad FERO D100 Z9 1.4301",
+    "id": "D3MP00022",
+    "label": 1,
+    "evidence": {
+      "heads": [
+        "impeller",
+        "rad"
+      ],
+      "head_available": true,
+      "head_similarity": 0.6546640992164612,
+      "prototypes": [
+        {
+          "kind": "spare",
+          "margin": 0.0019980669021606445
+        },
+        {
+          "kind": "spare",
+          "margin": 0.012457728385925293
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.0019980669021606445
+    },
+    "base": 0.8949595814046278,
+    "scores": {
+      "A": 0.75,
+      "C_and": 0.8949595814046278,
+      "B": 0.8949595814046278,
+      "C_or_high": 0.25
+    }
+  },
+  {
+    "a": "GLRD SILO 45mm PN10 NBR90",
+    "b": "GLRD SILO 45mm PN10 FKM75",
+    "id": "D3MP00001",
+    "label": 0,
+    "evidence": {
+      "heads": [
+        "dichtung",
+        "dichtung"
+      ],
+      "head_available": true,
+      "head_similarity": 1.0000001192092896,
+      "prototypes": [
+        {
+          "kind": "raw",
+          "margin": 0.04206383228302002
+        },
+        {
+          "kind": "raw",
+          "margin": 0.04206383228302002
+        }
+      ],
+      "prototype_mismatch": false,
+      "prototype_margin": 0.04206383228302002
+    },
+    "base": 0.0,
+    "scores": {
+      "A": 0.0,
+      "C_and": 0.0,
+      "B": 0.0,
+      "C_or_high": 0.0
+    }
+  }
+]

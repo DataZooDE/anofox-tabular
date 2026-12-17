@@ -1,0 +1,39 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+query I
+SELECT count(*) FROM (VALUES ('IBM','International Business Machines'),('AIG','American International Group')) t(a,b) WHERE (text_match_score(a,b,kind := 'company_name')).components['initialism']=1
+----
+2
+
+query I
+SELECT list_contains((text_match_score('Müller und Söhne GmbH','Müller & Söhne GmbH',kind := 'company_name')).evidence,'legal_conflict')
+----
+0
+
+query R
+SELECT (text_match_score('Vitamin E Ltd','Vitamin E Ltd',kind := 'company_name')).components['legal_jaccard']
+----
+1
+
+# An isolated connective is core evidence, not a legal form.
+query RR
+SELECT r.components['unmatched_distinctive'],r.components['legal_jaccard'] FROM (SELECT text_match_score('Vitamin E Ltd','Vitamin Ltd',kind := 'company_name') r)
+----
+1.0	1.0
+
+# Recognized e.V. and Co. KG phrases still remove their connective tokens.
+query RR
+SELECT r.components['core_monge_elkan'],r.components['distinctive_penalty'] FROM (SELECT text_match_score('Acme e.V.','Acme Co. KG',kind := 'company_name') r)
+----
+1.0	0.0
+
+# Ampersands remain separate core tokens even without surrounding spaces.
+query RR
+SELECT r.components['core_monge_elkan'],r.components['initialism'] FROM (SELECT text_match_score('STEWART & WIGHT LIMITED','S&W LTD',kind := 'company_name') r)
+----
+0.8342857142857142	0.0

@@ -389,3 +389,194 @@ path, loading each block once per request batch. The
 [full report](../../bench/text/catalogue-scale.md) compares the previous implementation,
 reports execution counters and inference counts, and keeps earlier one/four/eight-thread
 results and estimates separately as historical evidence.
+
+## Typed pair matching
+
+Canonical names: `anofox_tab_text_match_score`, `anofox_tab_text_match_records`,
+and `anofox_tab_text_match_types`.
+
+`text_match_score(a VARCHAR, b VARCHAR, kind := 'auto', region := NULL, truncate := true)`
+returns a STRUCT with `score DOUBLE, kind VARCHAR, status VARCHAR,
+components MAP(VARCHAR, DOUBLE), evidence VARCHAR[], truncated_a BOOLEAN,
+truncated_b BOOLEAN`. Named options must be constants. Region defaults to the
+configured phone region.
+
+Strict kinds are `email, phone, vat, iban, number, date, money, identifier`;
+they validate and normalize before returning exact equality (0 or 1), without a
+model. Fuzzy kinds are `person_name, company_name, address, material_text,
+free_text`. They reuse the Granite embedding runtime and its provisioning settings.
+Scores are similarities, not probabilities. NULL or blank input abstains; inspect
+status and evidence before using a score. Auto detection accepts a single valid
+email on each side as email; conflicting structured evidence is ambiguous.
+
+Fuzzy formulas use clipped cosine C, host Jaro–Winkler J and symmetric token
+Monge–Elkan M: person .70C+.30M, company .10C+.85 core-M+.05 legal-Jaccard minus the distinctive-token penalty, material
+.60C+.10J+.30M, address/free text C. Components retain raw cosine.
+Material number conflicts and parsed address conflicts veto matches. Address
+comparison abstains when postal parsing assets are unavailable; it does not
+download postal assets. Role-word evidence is diagnostic. With truncate=false,
+overlength input reports too_long instead of scoring a truncated embedding.
+The scalar has no categorical KIND constraint.
+
+```sql
+SELECT text_match_score('alice@example.com', 'alice@EXAMPLE.COM',
+                        kind := 'email') AS comparison;
+```
+
+## Comparing paired records
+
+`text_match_records(table_name, pair_id_column, left_columns VARCHAR[],
+right_columns VARCHAR[], kinds := MAP {...}, region := NULL, truncate := true,
+sample_size := 200, use_decide := false, decide_model := NULL,
+allow_remote := false)` compares aligned column lists in an existing relation.
+The pair ID must be unique and non-NULL. Kinds maps left column names to kinds;
+omit it to infer kinds. Each list must contain 1–64 columns.
+
+`text_match_types(table_name, left_columns, right_columns, ...)` accepts the
+same detection options (without pair ID or truncate) and reports
+column_name, right_column, kind, type_method, sampled_count, type_share,
+type_confidence and type_evidence.
+Both wrappers share native-type precedence, explicit overrides, exact header
+hints and deterministic distinct-value sampling. Unresolved evidence abstains.
+Optional decide requires the separately installed anofox_decide extension;
+remote providers require allow_remote=true. sample_size accepts 20–10000.
+
+Records return flat columns: record_pair_id, record_score, record_status,
+record_coverage, record_compared_columns, record_total_columns,
+record_missing_columns, record_invalid_columns, record_ambiguous_columns,
+record_unavailable_columns, record_too_long_columns, record_strict_conflicts,
+record_fields. The final column contains ordered per-field details.
+
+At least two ordinary fields must be jointly usable. Coverage is informational.
+Eligible scores use a normalized weighted mean: person/material .50, company
+.30, every other ordinary kind .10. Invalid or unresolved fields cause
+abstention. The record-only kind `kind` is an exact categorical constraint,
+excluded from counts and weights; disagreement forces zero only after eligibility
+is satisfied. Insufficient data wins over a KIND conflict.
+
+```sql
+CREATE TEMP TABLE matching_example AS
+SELECT 1 id, 'alice@example.com' email_a, 'alice@EXAMPLE.COM' email_b,
+       'A-001' code_a, 'A-001' code_b;
+SELECT record_pair_id, record_score, record_status
+FROM text_match_records('matching_example', 'id',
+     ['email_a','code_a'], ['email_b','code_b'],
+     kinds := MAP {'email_a':'email','code_a':'identifier'});
+DROP TABLE matching_example;
+```
+
+Matching batches eligible fuzzy inputs across each DuckDB chunk through the shared
+Granite worker pool and embedding cache. Strict and NULL paths do not enter that
+batch. Unknown-kind errors list every accepted kind (including auto); categorical
+kind is available only in records.
+
+Development measurement: 8,840 pairs in 131.35 seconds (67.30 pairs/s) after
+chunk batching; the reported earlier run was 8,800 in 941 seconds (9.35 pairs/s).
+These runs had different cache/concurrency conditions and are not a controlled
+speedup benchmark. See bench/text/match-v3/dev-parity.md for the latest run,
+per-pair errors and the raw person-CV rounding-boundary explanation.
+The [header-less record evaluation](../../bench/text/match-v3/auto-records.md)
+also reports coverage: all seven columns now resolve as expected. National phone values without a
+suitable region abstain per field.
+
+
+NULL scalar input returns a NULL STRUCT; blank input returns status missing.
+Use `coalesce((r).status,'missing')` when grouping both as missing.
+Money text uses `CUR amount`: a supported currency code, a space, and a
+dot-decimal amount with at most three fractional digits (for example EUR 12.340).
+No locale-dependent decimal parsing or silent rounding is performed.
+Record header hints read left column names only. KIND accepts native scalar
+values as trimmed NFC text: integer 10 equals VARCHAR '10', but differs from '010'. DECIMAL 10.00 differs from INTEGER 10: KIND preserves
+the literal trimmed text rather than comparing numeric values.
+The type-report method column is `type_method` on both supported hosts.
+Material attribute vetoes count in `record_strict_conflicts`.
+Inputs over 64 KiB abstain as too_long per field. Classic similarity work is
+bounded to a 262144 code-point product when truncate=false; excess returns
+too_long. With truncate=true, Monge–Elkan uses the first 512 Unicode code
+points of the normalized text and the work budget does not reject long input. The person/company/address gate is 512 Unicode code points.
+Only person_name, company_name, material_text and free_text participate in
+text-kind yielding: free_text yields to the other kind, and differing specific
+kinds in this set use free_text with unresolved_text evidence. Every other
+kind disagreement is ambiguous. Bad input is excluded from column inference.
+In columns with identifier evidence and no signed or fractional values, unsigned
+number votes merge into identifier; scalar detection is unchanged.
+Bad KIND values make eligible records too_long/invalid; insufficient still wins. Same-kind validation
+failure returns invalid; conflicting structured evidence remains ambiguous.
+VAT comparison requires syntax and checksum validity, as vat_is_valid does.
+
+```sql
+SELECT coalesce((text_match_score(NULL, 'x')).status, 'missing') AS status;
+```
+
+Mixed E.164/national phone columns can resolve to phone when all sampled values
+are phone-shaped and there is no conflicting structured evidence. National
+values still require a suitable region to validate. Ambiguous scalar results
+have NULL kind. Unresolved record fields retain unresolved_column_type evidence
+and are excluded from eligibility and scoring; at least two other fields must remain.
+
+Practice-v2 matching rules recognize explicit material lengths, dimensions,
+diameters and inch fractions, plus expanded sealing materials and German names.
+An attribute stated on only one side never establishes a veto. Address unit
+conflicts require corroborating street, house number and postcode; bare units
+and labelled apartment/floor forms are supported. Record eligibility requires
+at least two usable ordinary fields; invalid-column counts remain reported.
+These rule changes do not change scoring weights or approve new benchmark floors.
+
+Company components additionally expose `core_monge_elkan`, `legal_jaccard`,
+`initialism`, `unmatched_distinctive` and `distinctive_penalty`. Legal forms are
+position-independent and excluded from core ME. Missing forms use legal Jaccard
+.5; differing stated forms emit `legal_conflict` without a veto. Exact initialisms
+set core ME to one and suppress the unmatched penalty. Each non-generic core
+token with best opposite-core JW below .90 incurs .10, capped at .60.
+
+Company matching clips cosine to [0,1] and uses .10 cosine + .85 core
+Monge–Elkan + .05 legal Jaccard, minus the unchanged distinctive-token penalty.
+Exact initialisms also use all non-legal words (IBM and AIG). Connective tokens
+stay in the core unless part of a recognized multi-token legal form; empty cores
+fall back to the full expanded name. Missing company results expose the same
+13 component keys. Auto detection recognizes trailing legal forms only.
+
+Apartment/unit and floor evidence are separate and only contradict attributes
+present on both sides, with matching street, house and postcode required.
+Inch evidence preserves mixed fractions and normalized double-prime markers;
+decimal spellings 1.0, 1,0 and 1 compare equally without floating-point rounding.
+
+Jaro–Winkler components and the inner measure of Monge–Elkan come from the
+host DuckDB. Scores for non-ASCII text can differ slightly between supported
+DuckDB lines. The weights and normalization rules are the same on both lines;
+parity compares against classical reference components recomputed on that host.
+
+Phase X (v2.1, before material v3) measurement on 16,023 v3 and spent6 scalar pairs (including 423 supplementary
+vendor pairs), comparing DuckDB 2.0.1 with 1.5.6:
+
+| Kind | Pairs | Different (> 1e-6) | Max score delta | Mean score delta |
+|---|---:|---:|---:|---:|
+| address | 3200 | 0 | 0 | 0 |
+| company_name | 2895 | 206 | 0.0740537969 | 0.0003228694074 |
+| material_text | 6728 | 353 | 0.01702517789 | 7.26482589e-05 |
+| person_name | 3200 | 427 | 0.05069444444 | 0.0006234123226 |
+
+Means include unchanged pairs. Differences are usually small, but the measured
+maximum is 0.074054 for company names. These are cross-host differences, not
+SQL/reference errors: each host is checked against its own classical primitives
+with the unchanged 0.001 parity tolerance. Exact unequal counts (including
+floating-point noise) and per-population breakdowns are recorded in
+`bench/text/match-v3/host-score-differences.json`.
+
+
+Material v3 uses the same .60 cosine / .10 whole-string host Jaro–Winkler /
+.30 symmetric token Monge–Elkan weights. Seal aliases and single metric-length
+notation are normalized for both Granite and the classical measures; classical
+casefolding is retained. A fixed .10 penalty applies when both descriptions
+contain nonempty, disjoint model-code sets. At least one shared code, or a code stated on only
+one side, prevents a code penalty. Components expose `code_conflict` and `code_penalty`;
+`material_code_conflict` is evidence, not a strict veto. Existing attribute vetoes
+still inspect the original text. Other kinds and record weights are unchanged.
+
+
+### Material v3 limitations
+
+- At least one shared code suppresses the penalty. Shared grades or slash-code prefixes can hide another conflict.
+- Some real codes are masked as dimensions/grades (C100/H200). Alphabetic codes need lowercase ASCII somewhere in the description; lowercase units can enable uppercase product words as codes.
+- Hyphen/spacing variants, attached units, seal-plus-hardness and uncovered trade names can create false conflicts.
+- Seal aliases are finite (11/26 audited spellings). Spelled-out names do not generally activate the strict seal veto, which still reads the original text.

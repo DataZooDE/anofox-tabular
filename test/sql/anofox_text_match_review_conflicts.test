@@ -1,0 +1,16 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE review_conflicts AS SELECT 1 id,'Steel valve DN20' a,'Steel valve DN40' b,'x' c,'x' d
+
+query IT
+SELECT record_strict_conflicts,record_status
+FROM text_match_records('review_conflicts','id',['a','c'],['b','d'],
+ kinds := MAP {'a':'material_text','c':'identifier'})
+----
+1	ok

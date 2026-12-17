@@ -1,0 +1,17 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+query I
+SELECT (text_match_score('Victoria Street 171, B1 1BB, Birmingham, GB',
+                        'Victoria Street 173, B1 1BB, Birmingham, GB',kind := 'address')).score
+----
+0
+
+query I
+SELECT (text_match_score('Anna Weiß','Anna Weiss',kind := 'person_name')).components['token_jaro_winkler']
+----
+1

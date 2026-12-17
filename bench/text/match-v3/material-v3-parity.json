@@ -1,0 +1,1284 @@
+{
+  "binary_sha256": "8eb8303db4c1d9bc0834f2e9d7ec6ef854d5aa9c61d52c2c65ebb5d174fb7067",
+  "input_sha256": "00c6a96a660bce1705b7394277940c4ea04c5c28aed54a01703fab1168d5a92d",
+  "seconds": 672.5164705349598,
+  "pairs": 9162,
+  "populations": {
+    "v3": {
+      "pairs": 4608,
+      "max_delta": 2.772409357643113e-07,
+      "above_1e_3": 0,
+      "max_component_delta": 4.6206822623684474e-07,
+      "component_mismatches": 0,
+      "evidence_mismatches": 0,
+      "status_mismatches": 0
+    },
+    "spent6": {
+      "pairs": 2120,
+      "max_delta": 2.183108744890916e-07,
+      "above_1e_3": 0,
+      "max_component_delta": 3.6385145740780445e-07,
+      "component_mismatches": 0,
+      "evidence_mismatches": 0,
+      "status_mismatches": 0
+    },
+    "spent7": {
+      "pairs": 2434,
+      "max_delta": 2.2143203337599004e-07,
+      "above_1e_3": 0,
+      "max_component_delta": 3.69053389182028e-07,
+      "component_mismatches": 0,
+      "evidence_mismatches": 0,
+      "status_mismatches": 0
+    }
+  },
+  "component_scope": "All material components, including legacy numeric diagnostics (frozen r4b numeric reference).",
+  "evidence_scope": "Complete evidence list, including attribute vetoes, material code conflict and role byte offsets",
+  "component_or_evidence_failures": [],
+  "worst": [
+    {
+      "source": "v3",
+      "id": "D3MP03055",
+      "entity": "entity:000000000872600436",
+      "right_entity": "entity:000000000872600932",
+      "cohort": "DE",
+      "label": 0,
+      "difficulty": "easy",
+      "a": "Motor TAVO 5.5kW 690V B3 4P IE3-IP66",
+      "b": "O-Rg NERO 32X3.5mm NBR90",
+      "cluster": "entity:000000000872600250",
+      "right_cluster": "entity:000000000872600750",
+      "reference": {
+        "score": 0.43062679005625437,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.552896501945609,
+          "JW": 0.5694444444444445,
+          "ME": 0.4731481481481482
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.552896501945609,
+          "jaro_winkler": 0.5694444444444445,
+          "token_jaro_winkler": 0.4731481481481482,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.4306265128153186,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5528960398773828,
+          "jaro_winkler": 0.5694444444444445,
+          "token_jaro_winkler": 0.47314814814814815,
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.772409357643113e-07
+    },
+    {
+      "source": "v3",
+      "id": "D3MP03742",
+      "entity": "entity:000000000872600436",
+      "right_entity": "entity:000000000872600932",
+      "cohort": "EN",
+      "label": 0,
+      "difficulty": "easy",
+      "a": "Motor TAVO 5.5kW 690V B3 4P IE3-IP66",
+      "b": "O-rg NERO 32X3.5mm NBR90",
+      "cluster": "entity:000000000872600250",
+      "right_cluster": "entity:000000000872600750",
+      "reference": {
+        "score": 0.43062679005625437,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.552896501945609,
+          "JW": 0.5694444444444445,
+          "ME": 0.4731481481481482
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.552896501945609,
+          "jaro_winkler": 0.5694444444444445,
+          "token_jaro_winkler": 0.4731481481481482,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.4306265128153186,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5528960398773828,
+          "jaro_winkler": 0.5694444444444445,
+          "token_jaro_winkler": 0.47314814814814815,
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.772409357643113e-07
+    },
+    {
+      "source": "v3",
+      "id": "D3MP00082",
+      "entity": "entity:000000000872600338",
+      "right_entity": "entity:000000000872600839",
+      "cohort": "EN",
+      "label": 0,
+      "difficulty": "easy",
+      "a": "Motor TAVO 11kW 690V B3 4P IE3",
+      "b": "O-rg NERO 90X3.5mm FKM75",
+      "cluster": "entity:000000000872600250",
+      "right_cluster": "entity:000000000872600750",
+      "reference": {
+        "score": 0.44226108177747847,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.5910039193645804,
+          "JW": 0.5222222222222223,
+          "ME": 0.45145502645502644
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.5910039193645804,
+          "jaro_winkler": 0.5222222222222223,
+          "token_jaro_winkler": 0.45145502645502644,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.442260849502762,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.591003532240053,
+          "jaro_winkler": 0.5222222222222223,
+          "token_jaro_winkler": 0.45145502645502644,
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.3227471646070086e-07
+    },
+    {
+      "source": "v3",
+      "id": "D3MP03861",
+      "entity": "entity:000000000872600839",
+      "right_entity": "entity:000000000872600338",
+      "cohort": "DE",
+      "label": 0,
+      "difficulty": "easy",
+      "a": "O-Rg NERO 90X3.5mm FKM75",
+      "b": "Motor TAVO 11kW 690V B3 4P IE3",
+      "cluster": "entity:000000000872600750",
+      "right_cluster": "entity:000000000872600250",
+      "reference": {
+        "score": 0.44226108177747847,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.5910039193645804,
+          "JW": 0.5222222222222223,
+          "ME": 0.45145502645502644
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.5910039193645804,
+          "jaro_winkler": 0.5222222222222223,
+          "token_jaro_winkler": 0.45145502645502644,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.442260849502762,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.591003532240053,
+          "jaro_winkler": 0.5222222222222223,
+          "token_jaro_winkler": 0.45145502645502644,
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.3227471646070086e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MDE001N5",
+      "entity": "entity:000000000900895018",
+      "right_entity": "entity:000000000902958284",
+      "a": "Kondensatableiter QUERNA DN30 PN11 L225mm 1.4404 EPDM",
+      "b": "Druckspeicher QUERNB DN30 PN11 L225mm 1.4404 EPDM",
+      "difficulty": "family",
+      "cohort": "DE",
+      "label": 0,
+      "cluster": "entity:000000000876571358",
+      "right_cluster": "entity:000000000889729826",
+      "reference": {
+        "score": 0.7771418682846362,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.8637031928136883,
+          "JW": 0.7989926739926739,
+          "ME": 0.930068950657186
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8637031928136883,
+          "jaro_winkler": 0.7989926739926739,
+          "token_jaro_winkler": 0.930068950657186,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.7771416468526028,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8637028237602992,
+          "jaro_winkler": 0.7989926739926739,
+          "token_jaro_winkler": 0.930068950657186,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.2143203337599004e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MXDE025",
+      "entity": "entity:000000000902958284",
+      "right_entity": "entity:000000000902958284",
+      "a": "Druckspeicher QUERNB DN30 PN11 L225mm 1.4404 EPDM",
+      "b": "pressure accumulator QUERNB DN30 PN11 L225mm 1.4404 EPDM",
+      "difficulty": "cross_language",
+      "cohort": "DE",
+      "label": 1,
+      "cluster": "entity:000000000889729826",
+      "right_cluster": "entity:000000000889729826",
+      "reference": {
+        "score": 0.8726886173537334,
+        "components": {
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "features": {
+          "C": 0.8675915006271105,
+          "JW": 0.7540404040404041,
+          "ME": 0.9224322552447553
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.8675915006271105,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
+      },
+      "sql": {
+        "score": 0.8726883979022563,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8675911348746488,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.1945147710145108e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MXEN025",
+      "entity": "entity:000000000902958284",
+      "right_entity": "entity:000000000902958284",
+      "a": "pressure accumulator QUERNB DN30 PN11 L225mm 1.4404 EPDM",
+      "b": "Druckspeicher QUERNB DN30 PN11 L225mm 1.4404 EPDM",
+      "difficulty": "cross_language",
+      "cohort": "EN",
+      "label": 1,
+      "cluster": "entity:000000000889729826",
+      "right_cluster": "entity:000000000889729826",
+      "reference": {
+        "score": 0.8726886173537334,
+        "components": {
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "features": {
+          "C": 0.8675915006271105,
+          "JW": 0.7540404040404041,
+          "ME": 0.9224322552447553
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.8675915006271105,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
+      },
+      "sql": {
+        "score": 0.8726883979022563,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8675911348746488,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.1945147710145108e-07
+    },
+    {
+      "source": "spent6",
+      "id": "H6MEN167N5",
+      "entity": "entity:000000001021889831",
+      "right_entity": "entity:000000001008025889",
+      "a": "venturi scrubber ZELQQ DN60 PN17 L375mm 1.4404 EPDM",
+      "b": "packed column ZELQR DN60 PN17 L375mm 1.4404 EPDM",
+      "difficulty": "family",
+      "cohort": "EN",
+      "label": 0,
+      "cluster": "entity:000000000989604072",
+      "right_cluster": "entity:000000000987119002",
+      "reference": {
+        "score": 0.7559454992876836,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.8446757680652242,
+          "JW": 0.8271940352791417,
+          "ME": 0.888068783068783
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8446757680652242,
+          "jaro_winkler": 0.8271940352791417,
+          "token_jaro_winkler": 0.888068783068783,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.7559452809768091,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8446754042137667,
+          "jaro_winkler": 0.8271940352791417,
+          "token_jaro_winkler": 0.888068783068783,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.183108744890916e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MXDE001",
+      "entity": "entity:000000000962607014",
+      "right_entity": "entity:000000000962607014",
+      "a": "Druckspeicher QUERNB DN25 PN10 L200mm 1.4404 EPDM",
+      "b": "pressure accumulator QUERNB DN25 PN10 L200mm 1.4404 EPDM",
+      "difficulty": "cross_language",
+      "cohort": "DE",
+      "label": 1,
+      "cluster": "entity:000000000889729826",
+      "right_cluster": "entity:000000000889729826",
+      "reference": {
+        "score": 0.8730844939648068,
+        "components": {
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "features": {
+          "C": 0.8682512949788995,
+          "JW": 0.7540404040404041,
+          "ME": 0.9224322552447553
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.8682512949788995,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
+      },
+      "sql": {
+        "score": 0.8730842815913743,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8682509410231788,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.1237343250657403e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MXEN001",
+      "entity": "entity:000000000962607014",
+      "right_entity": "entity:000000000962607014",
+      "a": "pressure accumulator QUERNB DN25 PN10 L200mm 1.4404 EPDM",
+      "b": "Druckspeicher QUERNB DN25 PN10 L200mm 1.4404 EPDM",
+      "difficulty": "cross_language",
+      "cohort": "EN",
+      "label": 1,
+      "cluster": "entity:000000000889729826",
+      "right_cluster": "entity:000000000889729826",
+      "reference": {
+        "score": 0.8730844939648068,
+        "components": {
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "features": {
+          "C": 0.8682512949788995,
+          "JW": 0.7540404040404041,
+          "ME": 0.9224322552447553
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.8682512949788995,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
+      },
+      "sql": {
+        "score": 0.8730842815913743,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8682509410231788,
+          "jaro_winkler": 0.7540404040404041,
+          "token_jaro_winkler": 0.9224322552447553,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.1237343250657403e-07
+    },
+    {
+      "source": "spent6",
+      "id": "H6MEN189N5",
+      "entity": "entity:000000000991777719",
+      "right_entity": "entity:000000001080659718",
+      "a": "distillation column ZELQS DN70 PN19 L425mm 1.4404 EPDM",
+      "b": "rectifier ZELQT DN70 PN19 L425mm 1.4404 EPDM",
+      "difficulty": "family",
+      "cohort": "EN",
+      "label": 0,
+      "cluster": "entity:000000000991084869",
+      "right_cluster": "entity:000000000987237397",
+      "reference": {
+        "score": 0.755913547460563,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.8587795064386016,
+          "JW": 0.7177778804184661,
+          "ME": 0.8962268518518519
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8587795064386016,
+          "jaro_winkler": 0.7177778804184661,
+          "token_jaro_winkler": 0.8962268518518519,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.7559133382636195,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8587791577770288,
+          "jaro_winkler": 0.7177778804184661,
+          "token_jaro_winkler": 0.8962268518518519,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.0919694354581964e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MEN171N5",
+      "entity": "entity:000000000919429445",
+      "right_entity": "entity:000000000911607988",
+      "a": "flue gas cooler QUERNR DN30 PN11 L225mm 1.4404 EPDM",
+      "b": "quench vessel QUERNS DN30 PN11 L225mm 1.4404 EPDM",
+      "difficulty": "family",
+      "cohort": "EN",
+      "label": 0,
+      "cluster": "entity:000000000880598236",
+      "right_cluster": "entity:000000000879217627",
+      "reference": {
+        "score": 0.7571117743262388,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.8485666729586665,
+          "JW": 0.8100880758807588,
+          "ME": 0.8898765432098765
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8485666729586665,
+          "jaro_winkler": 0.8100880758807588,
+          "token_jaro_winkler": 0.8898765432098765,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.7571115653340353,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8485663246383275,
+          "jaro_winkler": 0.8100880758807588,
+          "token_jaro_winkler": 0.8898765432098765,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.0899220343206792e-07
+    },
+    {
+      "source": "v3",
+      "id": "D3MP03447",
+      "entity": "entity:000000000872601934",
+      "right_entity": "entity:000000000872601209",
+      "cohort": "DE",
+      "label": 0,
+      "difficulty": "easy",
+      "a": "Ventil KARO DN50 PN40 1.4408",
+      "b": "Laufrad FERO D280 Z5 GGG40",
+      "cluster": "entity:000000000872601750",
+      "right_cluster": "entity:000000000872601000",
+      "reference": {
+        "score": 0.6334605551051046,
+        "components": {
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "features": {
+          "C": 0.6809054632297125,
+          "JW": 0.570879120879121,
+          "ME": 0.5594312169312169
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.6809054632297125,
+          "jaro_winkler": 0.570879120879121,
+          "token_jaro_winkler": 0.5594312169312169,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
+      },
+      "sql": {
+        "score": 0.63346035013979,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.6809051216208547,
+          "jaro_winkler": 0.570879120879121,
+          "token_jaro_winkler": 0.5594312169312169,
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.0496531460967304e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MEN069N5",
+      "entity": "entity:000000000955323699",
+      "right_entity": "entity:000000000945100520",
+      "a": "dosing station QUERNG DN70 PN19 L425mm 1.4404 EPDM",
+      "b": "water softener QUERNH DN70 PN19 L425mm 1.4404 EPDM",
+      "difficulty": "family",
+      "cohort": "EN",
+      "label": 0,
+      "cluster": "entity:000000000876338999",
+      "right_cluster": "entity:000000000883738269",
+      "reference": {
+        "score": 0.7405048801813413,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.8128917545636147,
+          "JW": 0.834245893479343,
+          "ME": 0.8978174603174603
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8128917545636147,
+          "jaro_winkler": 0.834245893479343,
+          "token_jaro_winkler": 0.8978174603174603,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.7405046759282073,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8128914141417249,
+          "jaro_winkler": 0.834245893479343,
+          "token_jaro_winkler": 0.8978174603174602,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.0425313396188471e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MDE011N5",
+      "entity": "entity:000000000902958284",
+      "right_entity": "entity:000000000938729117",
+      "a": "Druckspeicher QUERNB DN30 PN11 L225mm 1.4404 EPDM",
+      "b": "Entgaser QUERNC DN30 PN11 L225mm 1.4404 EPDM",
+      "difficulty": "family",
+      "cohort": "DE",
+      "label": 0,
+      "cluster": "entity:000000000889729826",
+      "right_cluster": "entity:000000000879994377",
+      "reference": {
+        "score": 0.7850183194152754,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.88280265768179,
+          "JW": 0.7526460942158616,
+          "ME": 0.9335737179487179
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.88280265768179,
+          "jaro_winkler": 0.7526460942158616,
+          "token_jaro_winkler": 0.9335737179487179,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.785018117068814,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8828023204376874,
+          "jaro_winkler": 0.7526460942158616,
+          "token_jaro_winkler": 0.933573717948718,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.0234646147532231e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MEN063N5",
+      "entity": "entity:000000000885460488",
+      "right_entity": "entity:000000000934362242",
+      "a": "dosing station QUERNG DN40 PN13 L275mm 1.4404 EPDM",
+      "b": "water softener QUERNH DN40 PN13 L275mm 1.4404 EPDM",
+      "difficulty": "family",
+      "cohort": "EN",
+      "label": 0,
+      "cluster": "entity:000000000876338999",
+      "right_cluster": "entity:000000000883738269",
+      "reference": {
+        "score": 0.7526708460787334,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.8331683643926018,
+          "JW": 0.834245893479343,
+          "ME": 0.8978174603174603
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8331683643926018,
+          "jaro_winkler": 0.834245893479343,
+          "token_jaro_winkler": 0.8978174603174603,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.7526706450576226,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8331680293574171,
+          "jaro_winkler": 0.834245893479343,
+          "token_jaro_winkler": 0.8978174603174602,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.0102111075726015e-07
+    },
+    {
+      "source": "v3",
+      "id": "D3MP00825",
+      "entity": "entity:000000000872601142",
+      "right_entity": "entity:000000000872600142",
+      "cohort": "DE",
+      "label": 0,
+      "difficulty": "bom_parent_component",
+      "a": "Laufrad FERO D125 Z9 1.4571",
+      "b": "KR-Pumpe VARO DN32 PN63 1.4571",
+      "cluster": "entity:000000000872601000",
+      "right_cluster": "entity:000000000872600000",
+      "reference": {
+        "score": 0.6408806417753939,
+        "components": {
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "features": {
+          "C": 0.6376969502001086,
+          "JW": 0.6444444444444444,
+          "ME": 0.6460600907029478
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.125,
+          "numeric_present": 1.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0,
+          "cosine": 0.6376969502001086,
+          "jaro_winkler": 0.6444444444444444,
+          "token_jaro_winkler": 0.6460600907029478,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": []
+      },
+      "sql": {
+        "score": 0.6408804412227017,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.6376966159456217,
+          "jaro_winkler": 0.6444444444444444,
+          "token_jaro_winkler": 0.6460600907029478,
+          "numeric_jaccard": 0.125,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 0.0,
+          "code_penalty": 0.0
+        },
+        "evidence": [],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 2.0055269223107075e-07
+    },
+    {
+      "source": "v3",
+      "id": "D3MP03197",
+      "entity": "entity:000000000872600489",
+      "right_entity": "entity:000000000872600901",
+      "cohort": "DE",
+      "label": 0,
+      "difficulty": "easy",
+      "a": "Motor TAVO 15kW 690V B3 4P IE4-IP66",
+      "b": "O-Rg NERO 25X2mm NBR90",
+      "cluster": "entity:000000000872600250",
+      "right_cluster": "entity:000000000872600750",
+      "reference": {
+        "score": 0.4231583082554583,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.5876724570010404,
+          "JW": 0.49054834054834057,
+          "ME": 0.40499999999999997
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.5876724570010404,
+          "jaro_winkler": 0.49054834054834057,
+          "token_jaro_winkler": 0.40499999999999997,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.42315810988063796,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5876721263763399,
+          "jaro_winkler": 0.49054834054834057,
+          "token_jaro_winkler": 0.40499999999999997,
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 1.9837482034823495e-07
+    },
+    {
+      "source": "v3",
+      "id": "D3MP03480",
+      "entity": "entity:000000000872600901",
+      "right_entity": "entity:000000000872600489",
+      "cohort": "EN",
+      "label": 0,
+      "difficulty": "easy",
+      "a": "O-rg NERO 25X2mm NBR90",
+      "b": "Motor TAVO 15kW 690V B3 4P IE4-IP66",
+      "cluster": "entity:000000000872600750",
+      "right_cluster": "entity:000000000872600250",
+      "reference": {
+        "score": 0.4231583082554583,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.5876724570010404,
+          "JW": 0.49054834054834057,
+          "ME": 0.40499999999999997
+        },
+        "checked_components": {
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.5876724570010404,
+          "jaro_winkler": 0.49054834054834057,
+          "token_jaro_winkler": 0.40499999999999997,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.42315810988063796,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.5876721263763399,
+          "jaro_winkler": 0.49054834054834057,
+          "token_jaro_winkler": 0.40499999999999997,
+          "numeric_jaccard": 0.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 1.9837482034823495e-07
+    },
+    {
+      "source": "spent7",
+      "id": "H7MEN061N5",
+      "entity": "entity:000000000953389981",
+      "right_entity": "entity:000000000931799699",
+      "a": "dosing station QUERNG DN30 PN11 L225mm 1.4404 EPDM",
+      "b": "water softener QUERNH DN30 PN11 L225mm 1.4404 EPDM",
+      "difficulty": "family",
+      "cohort": "EN",
+      "label": 0,
+      "cluster": "entity:000000000876338999",
+      "right_cluster": "entity:000000000883738269",
+      "reference": {
+        "score": 0.7488264759743518,
+        "components": {
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "features": {
+          "C": 0.8267610808852992,
+          "JW": 0.834245893479343,
+          "ME": 0.8978174603174603
+        },
+        "checked_components": {
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1,
+          "cosine": 0.8267610808852992,
+          "jaro_winkler": 0.834245893479343,
+          "token_jaro_winkler": 0.8978174603174603,
+          "raw_equal": 0.0,
+          "attribute_conflict": 0.0
+        },
+        "checked_evidence": [
+          "material_code_conflict"
+        ]
+      },
+      "sql": {
+        "score": 0.7488262789879357,
+        "kind": "material_text",
+        "status": "ok",
+        "components": {
+          "raw_equal": 0.0,
+          "cosine": 0.8267607525746057,
+          "jaro_winkler": 0.834245893479343,
+          "token_jaro_winkler": 0.8978174603174602,
+          "numeric_jaccard": 1.0,
+          "numeric_present": 1.0,
+          "attribute_conflict": 0.0,
+          "code_conflict": 1.0,
+          "code_penalty": 0.1
+        },
+        "evidence": [
+          "material_code_conflict"
+        ],
+        "truncated_a": false,
+        "truncated_b": false
+      },
+      "delta": 1.9698641606780143e-07
+    }
+  ]
+}

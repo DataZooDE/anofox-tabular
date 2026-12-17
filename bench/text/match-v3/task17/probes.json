@@ -1,0 +1,192 @@
+{
+  "selection_sha256": "ba05c40882b4cc097c49dbdbb93d12735c2a281fb31d7811a72bf21215ad09b9",
+  "scope": "self-authored withheld synthetic diagnostics, not independent blind evidence",
+  "rows": [
+    {
+      "a": "Wechselkassette DN40 PN16",
+      "b": "WECHSELKASSETTE PN16 DN40",
+      "label": 1,
+      "evidence": {
+        "heads": [
+          null,
+          null
+        ],
+        "head_available": false,
+        "head_similarity": 0.0,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.09720194339752197
+          },
+          {
+            "kind": "spare",
+            "margin": 0.09720194339752197
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.09720194339752197
+      },
+      "conflicts": {
+        "A": false,
+        "B": false,
+        "C_and": false,
+        "C_or_high": false
+      }
+    },
+    {
+      "a": "Austauschpatrone DN40 PN16",
+      "b": "AUSTAUSCHPATRONE PN16 DN40",
+      "label": 1,
+      "evidence": {
+        "heads": [
+          null,
+          null
+        ],
+        "head_available": false,
+        "head_similarity": 0.0,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.11987018585205078
+          },
+          {
+            "kind": "spare",
+            "margin": 0.11987018585205078
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.11987018585205078
+      },
+      "conflicts": {
+        "A": false,
+        "B": false,
+        "C_and": false,
+        "C_or_high": false
+      }
+    },
+    {
+      "a": "Service bundle DN40 PN16",
+      "b": "SERVICE BUNDLE PN16 DN40",
+      "label": 1,
+      "evidence": {
+        "heads": [
+          null,
+          null
+        ],
+        "head_available": false,
+        "head_similarity": 0.0,
+        "prototypes": [
+          {
+            "kind": "spare",
+            "margin": 0.08552169799804688
+          },
+          {
+            "kind": "spare",
+            "margin": 0.08552169799804688
+          }
+        ],
+        "prototype_mismatch": false,
+        "prototype_margin": 0.08552169799804688
+      },
+      "conflicts": {
+        "A": false,
+        "B": false,
+        "C_and": false,
+        "C_or_high": false
+      }
+    },
+    {
+      "a": "Kreiselpumpe komplett DN40 PN16",
+      "b": "Wechselkassette DN40 PN16",
+      "label": 0,
+      "evidence": {
+        "heads": [
+          "pumpe",
+          null
+        ],
+        "head_available": false,
+        "head_similarity": 0.0,
+        "prototypes": [
+          {
+            "kind": "assembly",
+            "margin": 0.08725869655609131
+          },
+          {
+            "kind": "spare",
+            "margin": 0.09720194339752197
+          }
+        ],
+        "prototype_mismatch": true,
+        "prototype_margin": 0.08725869655609131
+      },
+      "conflicts": {
+        "A": false,
+        "B": false,
+        "C_and": false,
+        "C_or_high": false
+      }
+    },
+    {
+      "a": "Kreiselpumpe komplett DN40 PN16",
+      "b": "Austauschpatrone DN40 PN16",
+      "label": 0,
+      "evidence": {
+        "heads": [
+          "pumpe",
+          null
+        ],
+        "head_available": false,
+        "head_similarity": 0.0,
+        "prototypes": [
+          {
+            "kind": "assembly",
+            "margin": 0.08725869655609131
+          },
+          {
+            "kind": "spare",
+            "margin": 0.11987018585205078
+          }
+        ],
+        "prototype_mismatch": true,
+        "prototype_margin": 0.08725869655609131
+      },
+      "conflicts": {
+        "A": false,
+        "B": false,
+        "C_and": false,
+        "C_or_high": false
+      }
+    },
+    {
+      "a": "Complete pump DN40 PN16",
+      "b": "Service bundle DN40 PN16",
+      "label": 0,
+      "evidence": {
+        "heads": [
+          "pump",
+          null
+        ],
+        "head_available": false,
+        "head_similarity": 0.0,
+        "prototypes": [
+          {
+            "kind": "assembly",
+            "margin": 0.10343414545059204
+          },
+          {
+            "kind": "spare",
+            "margin": 0.08552169799804688
+          }
+        ],
+        "prototype_mismatch": true,
+        "prototype_margin": 0.08552169799804688
+      },
+      "conflicts": {
+        "A": false,
+        "B": false,
+        "C_and": false,
+        "C_or_high": false
+      }
+    }
+  ]
+}

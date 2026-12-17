@@ -408,3 +408,44 @@ Set `DATAZOO_DISABLE_TELEMETRY=1` in the environment to stop that one too. See
 - [Network and privacy](network-and-privacy.md)
 - [Troubleshooting](troubleshooting.md)
 - [API conventions](../api/00-conventions.md)
+
+### Typed matching settings
+
+`text_match_score` and `text_match_records` reuse the Granite embedding runtime,
+model cache and provisioning settings. Strict kinds and NULL paths need no model.
+The reserved `anofox_tab_text_match_model` setting does not select this scorer.
+The named region option defaults to `anofox_tab_phonenumber_default_region`.
+Address matching requires existing postal assets and abstains when unavailable;
+it does not trigger a postal download. Record inference defaults to sample_size=200,
+use_decide=false and allow_remote=false. These are call options, not new settings.
+See [typed matching](../api/12-text.md#typed-pair-matching).
+
+Fuzzy matching submits chunk-wide batches to the shared embedding pool; it adds
+no separate matching worker setting. Unknown-kind errors list the supported
+scalar kinds; the record-only categorical kind is not a scalar option.
+
+With matching `truncate := true` (the default), Monge–Elkan uses a 512-code-point
+normalized-text window. The classic work budget (262144 code-point product)
+applies only with `truncate := false`; the 64 KiB input limit always applies.
+These are per-call rules, not additional configuration settings.
+
+Mixed E.164/national phone columns can resolve to phone when all sampled values
+are phone-shaped and there is no conflicting structured evidence. National
+values still require a suitable region to validate. Ambiguous scalar results
+have NULL kind. Unresolved record fields retain unresolved_column_type evidence
+and are excluded from eligibility and scoring; at least two other fields must remain.
+
+Practice-v2 matching rules recognize explicit material lengths, dimensions,
+diameters and inch fractions, plus expanded sealing materials and German names.
+An attribute stated on only one side never establishes a veto. Address unit
+conflicts require corroborating street, house number and postcode; bare units
+and labelled apartment/floor forms are supported. Record eligibility requires
+at least two usable ordinary fields; invalid-column counts remain reported.
+These rule changes do not change scoring weights or approve new benchmark floors.
+
+Company matching separates position-independent legal forms from core-name
+Monge–Elkan. It uses .10 cosine + .85 core ME + .05 legal Jaccard, minus .10
+per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
+receive core ME 1 without a token penalty. Legal conflicts are evidence, not
+vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
+unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.

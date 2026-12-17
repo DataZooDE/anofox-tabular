@@ -1,0 +1,10 @@
+{
+  "source_commit": "61cf6de895ef1187776124b8196f14aee9affb82",
+  "new_vendor_positive": 46,
+  "new_vendor_negative": 138,
+  "combined_with_prior": {
+    "positive": 60,
+    "negative": 186
+  },
+  "scores_run": false
+}

@@ -181,3 +181,119 @@ SELECT * FROM text_map_to_catalogue('mapping_requests', 'description',
 ```
 
 Model weights and inference allocations sit outside DuckDB’s `memory_limit`; DuckDB-managed buffers count against it.
+
+## Typed pair and record matching
+
+- `text_match_score(a, b, kind := 'auto', region := NULL, truncate := true)`
+  returns score, kind, status, components, evidence, truncated_a and truncated_b
+  in a STRUCT. Inspect status before using score; abstentions have NULL scores.
+- Strict kinds email/phone/vat/iban/number/date/money/identifier validate and
+  normalize without models. Fuzzy person_name/company_name/address/material_text/
+  free_text reuse Granite; address additionally requires existing postal assets.
+  Similarity is not a probability. Conflicting structured auto evidence abstains.
+- `text_match_records(table, pair_id_column, left_columns, right_columns,
+  kinds := MAP {...})` requires unique non-NULL pair IDs. Kinds maps left names.
+  It emits flat record_* output and ordered record_fields details. At least two
+  ordinary fields must be jointly usable; weights are person/material .50,
+  company .30 and other ordinary kinds .10. Categorical kind is a constraint
+  excluded from counts; insufficient data wins over its conflict.
+- `text_match_types(table, left_columns, right_columns)` previews detection
+  without scoring. Both wrappers accept region, kinds, sample_size=200 (20–10000),
+  use_decide=false, decide_model=NULL, allow_remote=false. Records additionally
+  accept truncate=true. Optional decide needs anofox_decide; remote use is opt-in.
+- Canonical names have the anofox_tab_ prefix. Full schemas, formulas and runnable
+  examples are in docs/api/12-text.md under Typed pair matching.
+
+Fuzzy matching batches inputs per DuckDB chunk through the shared Granite pool.
+Unknown-kind errors list the accepted scalar kinds. Performance depends on cache
+state, input lengths and available workers; consult the development parity report
+for measurements, not a throughput guarantee.
+
+
+Matching details: NULL input returns a NULL STRUCT; blank returns status missing.
+Group with coalesce((r).status,'missing'). Money accepts CUR amount, dot decimal,
+at most three fractional digits. Header hints use left column names only.
+The types report exposes type_method (no reserved-word quoting required).
+KIND compares any native scalar as trimmed NFC text; 10='10', '010'!='10'; DECIMAL 10.00 differs from INTEGER 10.
+VAT uses checksum validation. Material attribute vetoes count as strict conflicts.
+Oversize fields (>64 KiB) return too_long. With truncate=false, classic work
+above a 262144 code-point product also returns too_long. With truncate=true,
+Monge–Elkan uses a 512-code-point normalized-text window without that work gate. The 512 gate counts Unicode code points on both DuckDB versions.
+Auto yielding applies only within person_name/company_name/material_text/free_text;
+other disagreements remain ambiguous. Differing specific kinds in that set use
+free_text with unresolved_text. Column samples exclude bad input and merge unsigned
+number votes into identifier when identifier evidence exists and no signed or
+fractional values occur. Bad KIND values abstain (insufficient still wins). Same-kind invalid input returns invalid.
+
+Mixed E.164/national phone columns can resolve to phone when all sampled values
+are phone-shaped and there is no conflicting structured evidence. National
+values still require a suitable region to validate. Ambiguous scalar results
+have NULL kind. Unresolved record fields retain unresolved_column_type evidence
+and are excluded from eligibility and scoring; at least two other fields must remain.
+
+Practice-v2 matching rules recognize explicit material lengths, dimensions,
+diameters and inch fractions, plus expanded sealing materials and German names.
+An attribute stated on only one side never establishes a veto. Address unit
+conflicts require corroborating street, house number and postcode; bare units
+and labelled apartment/floor forms are supported. Record eligibility requires
+at least two usable ordinary fields; invalid-column counts remain reported.
+These rule changes do not change scoring weights or approve new benchmark floors.
+
+Company matching separates position-independent legal forms from core-name
+Monge–Elkan. It uses .10 cosine + .85 core ME + .05 legal Jaccard, minus .10
+per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
+receive core ME 1 without a token penalty. Legal conflicts are evidence, not
+vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
+unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.
+
+Company matching clips cosine to [0,1] and uses .10 cosine + .85 core
+Monge–Elkan + .05 legal Jaccard, minus the unchanged distinctive-token penalty.
+Exact initialisms also use all non-legal words (IBM and AIG). Connective tokens
+stay in the core unless part of a recognized multi-token legal form; empty cores
+fall back to the full expanded name. Missing company results expose the same
+13 component keys. Auto detection recognizes trailing legal forms only.
+
+Apartment/unit and floor evidence are separate and only contradict attributes
+present on both sides, with matching street, house and postcode required.
+Inch evidence preserves mixed fractions and normalized double-prime markers;
+decimal spellings 1.0, 1,0 and 1 compare equally without floating-point rounding.
+
+Jaro–Winkler components and the inner measure of Monge–Elkan come from the
+host DuckDB. Scores for non-ASCII text can differ slightly between supported
+DuckDB lines. The weights and normalization rules are the same on both lines;
+parity compares against classical reference components recomputed on that host.
+
+Phase X (v2.1, before material v3) measurement on 16,023 v3 and spent6 scalar pairs (including 423 supplementary
+vendor pairs), comparing DuckDB 2.0.1 with 1.5.6:
+
+| Kind | Pairs | Different (> 1e-6) | Max score delta | Mean score delta |
+|---|---:|---:|---:|---:|
+| address | 3200 | 0 | 0 | 0 |
+| company_name | 2895 | 206 | 0.0740537969 | 0.0003228694074 |
+| material_text | 6728 | 353 | 0.01702517789 | 7.26482589e-05 |
+| person_name | 3200 | 427 | 0.05069444444 | 0.0006234123226 |
+
+Means include unchanged pairs. Differences are usually small, but the measured
+maximum is 0.074054 for company names. These are cross-host differences, not
+SQL/reference errors: each host is checked against its own classical primitives
+with the unchanged 0.001 parity tolerance. Exact unequal counts (including
+floating-point noise) and per-population breakdowns are recorded in
+`bench/text/match-v3/host-score-differences.json`.
+
+
+Material v3 uses the same .60 cosine / .10 whole-string host Jaro–Winkler /
+.30 symmetric token Monge–Elkan weights. Seal aliases and single metric-length
+notation are normalized for both Granite and the classical measures; classical
+casefolding is retained. A fixed .10 penalty applies when both descriptions
+contain nonempty, disjoint model-code sets. At least one shared code, or a code stated on only
+one side, prevents a code penalty. Components expose `code_conflict` and `code_penalty`;
+`material_code_conflict` is evidence, not a strict veto. Existing attribute vetoes
+still inspect the original text. Other kinds and record weights are unchanged.
+
+
+### Material v3 limitations
+
+- At least one shared code suppresses the penalty. Shared grades or slash-code prefixes can hide another conflict.
+- Some real codes are masked as dimensions/grades (C100/H200). Alphabetic codes need lowercase ASCII somewhere in the description; lowercase units can enable uppercase product words as codes.
+- Hyphen/spacing variants, attached units, seal-plus-hardness and uncovered trade names can create false conflicts.
+- Seal aliases are finite (11/26 audited spellings). Spelled-out names do not generally activate the strict seal veto, which still reads the original text.

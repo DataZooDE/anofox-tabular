@@ -1,0 +1,11 @@
+{
+  "tau": 0.6,
+  "mu": 0.2,
+  "enabled": [],
+  "positive_residual": 0.0,
+  "partof_cap": 0.25,
+  "role_cap": 0.6,
+  "status": "frozen abstaining baseline; no mechanism admitted",
+  "model_revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+  "source_sha256": "aa1efe5f0798207471dd6eba72a79e40ead503b8c932b7d96515f87a75c1f25b"
+}

@@ -1,0 +1,218 @@
+[
+  {
+    "text": "Ventil ÄABC123",
+    "folded": "ventil äabc123",
+    "codes": [],
+    "measures": "ventil äabc123"
+  },
+  {
+    "text": "Ventil ÄXYZ789",
+    "folded": "ventil äxyz789",
+    "codes": [],
+    "measures": "ventil äxyz789"
+  },
+  {
+    "text": "Ventil _ABC123",
+    "folded": "ventil _abc123",
+    "codes": [],
+    "measures": "ventil _abc123"
+  },
+  {
+    "text": "Ventil ABC123_",
+    "folded": "ventil abc123_",
+    "codes": [],
+    "measures": "ventil abc123_"
+  },
+  {
+    "text": "Ventil DRUCKMINDERER ÖLFREI",
+    "folded": "ventil druckminderer ölfrei",
+    "codes": [],
+    "measures": "ventil druckminderer ölfrei"
+  },
+  {
+    "text": "Ventil DRUCKMINDERER OELFREI",
+    "folded": "ventil druckminderer oelfrei",
+    "codes": [
+      "oelfrei"
+    ],
+    "measures": "ventil druckminderer oelfrei"
+  },
+  {
+    "text": "Ventil QUERNP_V2 DN25",
+    "folded": "ventil quernp_v2 dn25",
+    "codes": [],
+    "measures": "ventil quernp_v2 dn25"
+  },
+  {
+    "text": "Ventil QUERNP-V2 DN25",
+    "folded": "ventil quernp-v2 dn25",
+    "codes": [
+      "quernp-v2"
+    ],
+    "measures": "ventil quernp-v2 dn25"
+  },
+  {
+    "text": "Passstift Ø6m6",
+    "folded": "passstift ø6m6",
+    "codes": [],
+    "measures": "passstift ø6m6"
+  },
+  {
+    "text": "Passstift Ø6h7",
+    "folded": "passstift ø6h7",
+    "codes": [],
+    "measures": "passstift ø6h7"
+  },
+  {
+    "text": "Durchfluss STRÖMUNGSWÄCHTER DN25",
+    "folded": "durchfluss strömungswächter dn25",
+    "codes": [],
+    "measures": "durchfluss strömungswächter dn25"
+  },
+  {
+    "text": "Durchfluss STRÖMUNGSMESSER DN25",
+    "folded": "durchfluss strömungsmesser dn25",
+    "codes": [],
+    "measures": "durchfluss strömungsmesser dn25"
+  },
+  {
+    "text": "Silikonöl",
+    "folded": "silikonöl",
+    "codes": [],
+    "measures": "silikonöl"
+  },
+  {
+    "text": "äSilikon",
+    "folded": "äsilikon",
+    "codes": [],
+    "measures": "äsilikon"
+  },
+  {
+    "text": "20×50mm",
+    "folded": "20×50mm",
+    "codes": [],
+    "measures": "20×50mm"
+  },
+  {
+    "text": "M20×1,5",
+    "folded": "m20×1,5",
+    "codes": [
+      "m20"
+    ],
+    "measures": "m20×1,5"
+  },
+  {
+    "text": "L 275 mm",
+    "folded": "l 275 mm",
+    "codes": [],
+    "measures": "275mm"
+  },
+  {
+    "text": "Ethylen Propylen Dien Kautschuk",
+    "folded": "ethylen propylen dien kautschuk",
+    "codes": [],
+    "measures": "epdm"
+  },
+  {
+    "text": "ÄABC123",
+    "folded": "äabc123",
+    "codes": [],
+    "measures": "äabc123"
+  },
+  {
+    "text": "QUERNP_V2",
+    "folded": "quernp_v2",
+    "codes": [],
+    "measures": "quernp_v2"
+  },
+  {
+    "text": "Ø6m6",
+    "folded": "ø6m6",
+    "codes": [],
+    "measures": "ø6m6"
+  },
+  {
+    "text": "STRÖMUNGSWÄCHTER",
+    "folded": "strömungswächter",
+    "codes": [],
+    "measures": "strömungswächter"
+  },
+  {
+    "text": "ÖLFREI",
+    "folded": "ölfrei",
+    "codes": [],
+    "measures": "ölfrei"
+  },
+  {
+    "text": "Ventil QX-12 DN25",
+    "folded": "ventil qx-12 dn25",
+    "codes": [
+      "qx-12"
+    ],
+    "measures": "ventil qx-12 dn25"
+  },
+  {
+    "text": "Ventil QX12 DN25",
+    "folded": "ventil qx12 dn25",
+    "codes": [
+      "qx12"
+    ],
+    "measures": "ventil qx12 dn25"
+  },
+  {
+    "text": "GLRD SILO 32mm PN40 Viton75",
+    "folded": "glrd silo 32mm pn40 viton75",
+    "codes": [
+      "viton75"
+    ],
+    "measures": "glrd silo 32mm pn40 viton75"
+  },
+  {
+    "text": "GLRD SILO 32mm PN40 FKM75",
+    "folded": "glrd silo 32mm pn40 fkm75",
+    "codes": [
+      "fkm75"
+    ],
+    "measures": "glrd silo 32mm pn40 fkm75"
+  },
+  {
+    "text": "VENTIL QUERNP L275mm",
+    "folded": "ventil quernp l275mm",
+    "codes": [
+      "quernp",
+      "ventil"
+    ],
+    "measures": "ventil quernp 275mm"
+  },
+  {
+    "text": "AB12/34",
+    "folded": "ab12/34",
+    "codes": [
+      "ab12"
+    ],
+    "measures": "ab12/34"
+  },
+  {
+    "text": "AB12/56",
+    "folded": "ab12/56",
+    "codes": [
+      "ab12"
+    ],
+    "measures": "ab12/56"
+  },
+  {
+    "text": "Ventil C100 H200",
+    "folded": "ventil c100 h200",
+    "codes": [],
+    "measures": "ventil c100 h200"
+  },
+  {
+    "text": "Motor 230V 75kW",
+    "folded": "motor 230v 75kw",
+    "codes": [
+      "230v",
+      "75kw"
+    ],
+    "measures": "motor 230v 75kw"
+  }
+]

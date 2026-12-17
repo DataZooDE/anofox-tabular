@@ -1,0 +1,8 @@
+[
+ {"a":"Wechselkassette DN40 PN16","b":"WECHSELKASSETTE PN16 DN40","label":1},
+ {"a":"Austauschpatrone DN40 PN16","b":"AUSTAUSCHPATRONE PN16 DN40","label":1},
+ {"a":"Service bundle DN40 PN16","b":"SERVICE BUNDLE PN16 DN40","label":1},
+ {"a":"Kreiselpumpe komplett DN40 PN16","b":"Wechselkassette DN40 PN16","label":0},
+ {"a":"Kreiselpumpe komplett DN40 PN16","b":"Austauschpatrone DN40 PN16","label":0},
+ {"a":"Complete pump DN40 PN16","b":"Service bundle DN40 PN16","label":0}
+]

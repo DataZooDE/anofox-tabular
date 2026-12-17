@@ -1,0 +1,92 @@
+[
+  {
+    "mu": 0.0,
+    "mechanism": "R-partof",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.0,
+    "mechanism": "R-role:closed-class",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.0,
+    "mechanism": "R-role:Granite",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.05,
+    "mechanism": "R-partof",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.05,
+    "mechanism": "R-role:closed-class",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.05,
+    "mechanism": "R-role:Granite",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.1,
+    "mechanism": "R-partof",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.1,
+    "mechanism": "R-role:closed-class",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.1,
+    "mechanism": "R-role:Granite",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.15,
+    "mechanism": "R-partof",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.15,
+    "mechanism": "R-role:closed-class",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.15,
+    "mechanism": "R-role:Granite",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.2,
+    "mechanism": "R-partof",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.2,
+    "mechanism": "R-role:closed-class",
+    "positive_fires": 0,
+    "negative_fires": 0
+  },
+  {
+    "mu": 0.2,
+    "mechanism": "R-role:Granite",
+    "positive_fires": 0,
+    "negative_fires": 0
+  }
+]

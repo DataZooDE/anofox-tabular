@@ -1,0 +1,24 @@
+require anofox_tabular
+
+require-env POSTAL_AVAILABLE
+
+statement ok
+LOAD anofox_tabular
+
+# Deliberately absent local data: matching must abstain even with auto-download enabled.
+statement ok
+SET anofox_tab_postal_data_path = '__anofox_match_missing_postal_assets__'
+
+statement ok
+SET anofox_tab_postal_auto_download = true
+
+query TI
+SELECT (text_match_score('10 High Street, GB','12 High Street, GB',kind := 'address')).status,
+       (text_match_score('10 High Street, GB','12 High Street, GB',kind := 'address')).score IS NULL
+----
+unavailable	1
+
+query T
+SELECT (text_match_score('10 High Street, GB','12 High Street, GB')).status
+----
+unavailable

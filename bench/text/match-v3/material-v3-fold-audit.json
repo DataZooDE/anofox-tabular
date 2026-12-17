@@ -1,0 +1,45 @@
+{
+  "protocol": "Union both endpoints of every pair plus explicit family membership; same entity IDs union across sources. No scoring or selection performed.",
+  "sources": {
+    "0ee60b3:test/data/text/match_dev_v3/material_attributes.csv": "201b1cfe8c593ff8f88a3b2bcfd07281dd32c22584a7dd8797503129b56c6875",
+    "/home/jr/.cache/anofox-text-match-v3/task16/materials.json": "55bea4a40f9d52ddff8bddeef89149061ba782d4d27a25ae4afcb25c9770216b",
+    "44c24e0:test/data/text/match_heldout6/materials.csv": "9098b588139e6e7945f8afdc1e7861e9a582f2483c250abe793537412902c908",
+    "44c24e0:test/data/text/match_heldout6/pair_cases.csv": "a6579ffe8d602d508ae009c1982120752836b7420ac4585e5b432af3ca6d6786",
+    "44c24e0:test/data/text/match_heldout6/material_pairs.csv": "d343fd40bc88ec7c6765537ef344b43699fac53fe6f60807b747a34f3dd885b9",
+    "123baaa:test/data/text/match_heldout7/materials.csv": "f8844941dfbf6892fe6c75f1d0a3763472f3d337e8663593a2cb6151cfc29161",
+    "123baaa:test/data/text/match_heldout7/pair_cases.csv": "c967643fef4af9835d15b539ba15207b3663fc05c0f442d51b587da7c62b6ac3",
+    "123baaa:test/data/text/match_heldout7/material_pairs.csv": "9f4f4d3bd66a03cec7e09127860a53db763cd5070679e1422d40baff97f3c751"
+  },
+  "populations": {
+    "v3": {
+      "rows": 4608,
+      "components": {
+        "entity:000000000872600000": 4608
+      }
+    },
+    "spent6": {
+      "rows": 2120,
+      "components": {
+        "entity:000000000986020401": 2120
+      }
+    },
+    "spent7": {
+      "rows": 2434,
+      "components": {
+        "entity:000000000876021090": 2408,
+        "entity:H7SEALDE000L": 4,
+        "entity:H7SEALDE002L": 2,
+        "entity:H7SEALDE003L": 3,
+        "entity:H7SEALDE004L": 4,
+        "entity:H7SEALDE006L": 2,
+        "entity:H7SEALDE007L": 3,
+        "entity:H7SEALDE008L": 2,
+        "entity:H7SEALDE009L": 4,
+        "entity:H7SEALDE011L": 2
+      }
+    }
+  },
+  "total_components": 12,
+  "nested_folds": "FAIL",
+  "reason": "cannot construct class-supported grouped folds; no row-level fallback"
+}

@@ -1,0 +1,1775 @@
+{
+  "status": "tooling rehearsal; not frozen weights",
+  "selected": {
+    "weights": {
+      "C": 0.8,
+      "JW": 0.2
+    },
+    "mean_auc": 0.9893439102817385,
+    "se": 0.0015608575064699744,
+    "repeat_auc": [
+      0.9878272921430621,
+      0.993360093161007,
+      0.9921829405162739,
+      0.9846764540436062,
+      0.9886727715447439
+    ],
+    "inclusion": {
+      "C": {
+        "mean_gain": 0.016602738964157072,
+        "paired_se": 0.0030273913290221398,
+        "without_weights": {
+          "C": 0.0,
+          "JW": 1.0
+        }
+      },
+      "JW": {
+        "mean_gain": 0.004276138962145603,
+        "paired_se": 0.0011530078245352668,
+        "without_weights": {
+          "C": 1.0,
+          "JW": 0.0
+        }
+      }
+    },
+    "admitted": true,
+    "one_se_eligible": true,
+    "cohort_auc": {
+      "vendor": 0.997298835317538,
+      "visible_link_alias": 0.9813889852459391
+    }
+  },
+  "best": {
+    "weights": {
+      "C": 0.6,
+      "JW": 0.4
+    },
+    "mean_auc": 0.9907845326389045,
+    "se": 0.0018487056590044606,
+    "repeat_auc": [
+      0.9905714134788912,
+      0.9967738277438462,
+      0.9913367111283778,
+      0.9851598432154428,
+      0.9900808676279649
+    ],
+    "inclusion": {
+      "C": {
+        "mean_gain": 0.01804336132132305,
+        "paired_se": 0.0031651837139509468,
+        "without_weights": {
+          "C": 0.0,
+          "JW": 1.0
+        }
+      },
+      "JW": {
+        "mean_gain": 0.0057167613193115805,
+        "paired_se": 0.001636527576495401,
+        "without_weights": {
+          "C": 1.0,
+          "JW": 0.0
+        }
+      }
+    },
+    "admitted": true,
+    "one_se_eligible": true,
+    "cohort_auc": {
+      "vendor": 0.9990330212083406,
+      "visible_link_alias": 0.9825360440694685
+    }
+  },
+  "grid": [
+    {
+      "weights": {
+        "C": 0.0,
+        "JW": 1.0
+      },
+      "mean_auc": 0.9727411713175815,
+      "se": 0.004089261303534776,
+      "repeat_auc": [
+        0.9742724476110789,
+        0.9746942177947501,
+        0.9812152378337542,
+        0.9571450483169781,
+        0.9763789050313464
+      ],
+      "inclusion": {},
+      "admitted": true,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9941923454768793,
+        "visible_link_alias": 0.9512899971582836
+      }
+    },
+    {
+      "weights": {
+        "C": 0.05,
+        "JW": 0.95
+      },
+      "mean_auc": 0.9744043755651625,
+      "se": 0.0034990557062596827,
+      "repeat_auc": [
+        0.974446649354404,
+        0.9776855093521414,
+        0.9817287623985754,
+        0.9612139103243954,
+        0.9769470463962966
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.0016632042475810183,
+          "paired_se": 0.0007838705156939668,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": -0.01066339575443045,
+          "paired_se": 0.0031950093786489364,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": false,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9950890864528599,
+        "visible_link_alias": 0.9537196646774652
+      }
+    },
+    {
+      "weights": {
+        "C": 0.1,
+        "JW": 0.9
+      },
+      "mean_auc": 0.97688864084842,
+      "se": 0.004068490917156881,
+      "repeat_auc": [
+        0.9769286735663824,
+        0.9805936708884827,
+        0.9857333920282052,
+        0.9616538741010611,
+        0.979533593657969
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.004147469530838532,
+          "paired_se": 0.0005721386716346777,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": -0.008179130471172935,
+          "paired_se": 0.003714380049262622,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": false,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9957624100476974,
+        "visible_link_alias": 0.9580148716491428
+      }
+    },
+    {
+      "weights": {
+        "C": 0.15,
+        "JW": 0.85
+      },
+      "mean_auc": 0.9791556315999905,
+      "se": 0.0037716664820031235,
+      "repeat_auc": [
+        0.9770594951257753,
+        0.983352844490247,
+        0.987670120423267,
+        0.9656729684225546,
+        0.9820227295381083
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.006414460282408885,
+          "paired_se": 0.0010783467012690775,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": -0.005912139719602583,
+          "paired_se": 0.0034021554813450042,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": false,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9962741314390638,
+        "visible_link_alias": 0.962037131760917
+      }
+    },
+    {
+      "weights": {
+        "C": 0.2,
+        "JW": 0.8
+      },
+      "mean_auc": 0.9834172418548304,
+      "se": 0.002957854528978836,
+      "repeat_auc": [
+        0.9814875779086957,
+        0.9885186707305077,
+        0.9894525278306743,
+        0.9730508907594512,
+        0.9845765420448235
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.010676070537248927,
+          "paired_se": 0.0017511598514393083,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": -0.00165052946476254,
+          "paired_se": 0.0025430131059265616,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": false,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9966787576511216,
+        "visible_link_alias": 0.9701557260585394
+      }
+    },
+    {
+      "weights": {
+        "C": 0.25,
+        "JW": 0.75
+      },
+      "mean_auc": 0.9845786913052041,
+      "se": 0.0030339024808128333,
+      "repeat_auc": [
+        0.9844282116297659,
+        0.9886751132624029,
+        0.9913746386887118,
+        0.9735770728606608,
+        0.9848384200844794
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.011837519987622613,
+          "paired_se": 0.0014621702169028395,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": -0.0004890800143888541,
+          "paired_se": 0.002574367379853797,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": false,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9975016565518688,
+        "visible_link_alias": 0.9716557260585393
+      }
+    },
+    {
+      "weights": {
+        "C": 0.3,
+        "JW": 0.7
+      },
+      "mean_auc": 0.9860582599344314,
+      "se": 0.002399197576938476,
+      "repeat_auc": [
+        0.9866497277356201,
+        0.9890310586459266,
+        0.9917418255142322,
+        0.9775055083724448,
+        0.985363179403933
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.013317088616849793,
+          "paired_se": 0.0019760110145838634,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.000990488614838325,
+          "paired_se": 0.001924199589513841,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": false,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9981781851146709,
+        "visible_link_alias": 0.9739383347541914
+      }
+    },
+    {
+      "weights": {
+        "C": 0.35,
+        "JW": 0.65
+      },
+      "mean_auc": 0.987402605979742,
+      "se": 0.001785267897023112,
+      "repeat_auc": [
+        0.9860484220201435,
+        0.9915357505001094,
+        0.9902494444385176,
+        0.9813572434040067,
+        0.9878221695359334
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.014661434662160588,
+          "paired_se": 0.0027047924857226575,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.002334834660149121,
+          "paired_se": 0.0015166179711960444,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9984940423808749,
+        "visible_link_alias": 0.9763111695786093
+      }
+    },
+    {
+      "weights": {
+        "C": 0.4,
+        "JW": 0.6
+      },
+      "mean_auc": 0.9881333224755812,
+      "se": 0.0021408807861387,
+      "repeat_auc": [
+        0.9863390559863765,
+        0.9942569894381625,
+        0.9906206293706293,
+        0.9814440941943489,
+        0.9880058433883886
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.015392151157999634,
+          "paired_se": 0.0028089517775542906,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.0030655511559881665,
+          "paired_se": 0.0017834572006811074,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9989750832156902,
+        "visible_link_alias": 0.977291561735472
+      }
+    },
+    {
+      "weights": {
+        "C": 0.45,
+        "JW": 0.55
+      },
+      "mean_auc": 0.988597793967336,
+      "se": 0.002090497022086794,
+      "repeat_auc": [
+        0.9885167379032341,
+        0.9942032779761365,
+        0.9907301648968315,
+        0.9814440941943489,
+        0.9880946948661289
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.01585662264975445,
+          "paired_se": 0.002688661607786104,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.0035300226477429806,
+          "paired_se": 0.0017681924444547718,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9990706928658665,
+        "visible_link_alias": 0.9781248950688054
+      }
+    },
+    {
+      "weights": {
+        "C": 0.5,
+        "JW": 0.5
+      },
+      "mean_auc": 0.9905066633309625,
+      "se": 0.0019177694303793142,
+      "repeat_auc": [
+        0.9886186747024186,
+        0.9968691042163974,
+        0.9914338362255029,
+        0.9851541333904882,
+        0.9904575681200057
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.017765492013381023,
+          "paired_se": 0.003214137841573353,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.005438892011369556,
+          "paired_se": 0.0016959016392928607,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": false,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9993106159257898,
+        "visible_link_alias": 0.9817027107361351
+      }
+    },
+    {
+      "weights": {
+        "C": 0.55,
+        "JW": 0.45
+      },
+      "mean_auc": 0.9905090926212626,
+      "se": 0.0019197847789564704,
+      "repeat_auc": [
+        0.9886186747024186,
+        0.9968812506678982,
+        0.9914338362255029,
+        0.9851541333904882,
+        0.9904575681200057
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.01776792130368119,
+          "paired_se": 0.003214971821901084,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.005441321301669721,
+          "paired_se": 0.00169754003754919,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "vendor": 0.9993154745063902,
+        "visible_link_alias": 0.9817027107361351
+      }
+    },
+    {
+      "weights": {
+        "C": 0.6,
+        "JW": 0.4
+      },
+      "mean_auc": 0.9907845326389045,
+      "se": 0.0018487056590044606,
+      "repeat_auc": [
+        0.9905714134788912,
+        0.9967738277438462,
+        0.9913367111283778,
+        0.9851598432154428,
+        0.9900808676279649
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.01804336132132305,
+          "paired_se": 0.0031651837139509468,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.0057167613193115805,
+          "paired_se": 0.001636527576495401,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "vendor": 0.9990330212083406,
+        "visible_link_alias": 0.9825360440694685
+      }
+    },
+    {
+      "weights": {
+        "C": 0.65,
+        "JW": 0.35
+      },
+      "mean_auc": 0.9905329826917884,
+      "se": 0.0018237599215178062,
+      "repeat_auc": [
+        0.9903972117355663,
+        0.9963946509646897,
+        0.9911300505050505,
+        0.9849427162395873,
+        0.989800284014048
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.017791811374206823,
+          "paired_se": 0.003156907695803385,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.0054652113721953555,
+          "paired_se": 0.0016106690548623776,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "vendor": 0.9985299213141082,
+        "visible_link_alias": 0.9825360440694685
+      }
+    },
+    {
+      "weights": {
+        "C": 0.7,
+        "JW": 0.3
+      },
+      "mean_auc": 0.9896128863430084,
+      "se": 0.0014944072423237404,
+      "repeat_auc": [
+        0.9882702712157686,
+        0.9939973820345589,
+        0.9911038806872141,
+        0.9849861416347584,
+        0.9897067561427423
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.016871715025426927,
+          "paired_se": 0.003129063164120611,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.004545115023415458,
+          "paired_se": 0.0013269254779297854,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "vendor": 0.9985034541067443,
+        "visible_link_alias": 0.9807223185792725
+      }
+    },
+    {
+      "weights": {
+        "C": 0.75,
+        "JW": 0.25
+      },
+      "mean_auc": 0.9895134963693751,
+      "se": 0.001497668644658034,
+      "repeat_auc": [
+        0.9882266640293044,
+        0.9939773471839005,
+        0.9909034252784252,
+        0.9848935810194616,
+        0.9895664643357839
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.01677232505179358,
+          "paired_se": 0.0031445075940615044,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.004445725049782112,
+          "paired_se": 0.0013339970298553649,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "vendor": 0.9983046741594775,
+        "visible_link_alias": 0.9807223185792725
+      }
+    },
+    {
+      "weights": {
+        "C": 0.8,
+        "JW": 0.2
+      },
+      "mean_auc": 0.9893439102817385,
+      "se": 0.0015608575064699744,
+      "repeat_auc": [
+        0.9878272921430621,
+        0.993360093161007,
+        0.9921829405162739,
+        0.9846764540436062,
+        0.9886727715447439
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.016602738964157072,
+          "paired_se": 0.0030273913290221398,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.004276138962145603,
+          "paired_se": 0.0011530078245352668,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "vendor": 0.997298835317538,
+        "visible_link_alias": 0.9813889852459391
+      }
+    },
+    {
+      "weights": {
+        "C": 0.85,
+        "JW": 0.15
+      },
+      "mean_auc": 0.9895513928006346,
+      "se": 0.001150031876483116,
+      "repeat_auc": [
+        0.9873482940995516,
+        0.9928707307146633,
+        0.9917696192696193,
+        0.9876605991126562,
+        0.9881077208066827
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.01681022148305309,
+          "paired_se": 0.003664727678290035,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.004483621481041622,
+          "paired_se": 0.0007044125195447649,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "vendor": 0.9962645249930111,
+        "visible_link_alias": 0.982838260608258
+      }
+    },
+    {
+      "weights": {
+        "C": 0.9,
+        "JW": 0.1
+      },
+      "mean_auc": 0.9888319963475128,
+      "se": 0.0011049410449426556,
+      "repeat_auc": [
+        0.9867389285017127,
+        0.9918742999126134,
+        0.9911558426141759,
+        0.9870846493255225,
+        0.9873062613835394
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.016090825029931265,
+          "paired_se": 0.0036782982848930596,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.003764225027919799,
+          "paired_se": 0.0006360647473975585,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9948257320867675,
+        "visible_link_alias": 0.982838260608258
+      }
+    },
+    {
+      "weights": {
+        "C": 0.95,
+        "JW": 0.05
+      },
+      "mean_auc": 0.9874427453422927,
+      "se": 0.0010689288943363793,
+      "repeat_auc": [
+        0.9858598775643629,
+        0.9904758947376133,
+        0.9895766269355133,
+        0.9853589872448207,
+        0.985942340229153
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.014701574024711107,
+          "paired_se": 0.003605876705799562,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 1.0
+          }
+        },
+        "JW": {
+          "mean_gain": 0.0023749740226996384,
+          "paired_se": 0.0006335000518922885,
+          "without_weights": {
+            "C": 1.0,
+            "JW": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9920472300763273,
+        "visible_link_alias": 0.982838260608258
+      }
+    },
+    {
+      "weights": {
+        "C": 1.0,
+        "JW": 0.0
+      },
+      "mean_auc": 0.985067771319593,
+      "se": 0.0011360062922635714,
+      "repeat_auc": [
+        0.9843569656054507,
+        0.9868577595224047,
+        0.9882572826289455,
+        0.9841202368802113,
+        0.9817466119609527
+      ],
+      "inclusion": {},
+      "admitted": true,
+      "one_se_eligible": false,
+      "cohort_auc": {
+        "vendor": 0.9892036001137167,
+        "visible_link_alias": 0.9809319425254693
+      }
+    }
+  ],
+  "hard_negatives": {
+    "n": 1,
+    "definition": "input tag fixed before selection; diagnostic only",
+    "selected_score_quantiles": [
+      0.8927789811287432,
+      0.8927789811287432,
+      0.8927789811287432,
+      0.8927789811287432
+    ],
+    "component_quantiles": {
+      "C": [
+        0.8899627711813795,
+        0.8899627711813795,
+        0.8899627711813795,
+        0.8899627711813795
+      ],
+      "JW": [
+        0.9040438209181978,
+        0.9040438209181978,
+        0.9040438209181978,
+        0.9040438209181978
+      ]
+    },
+    "at_or_above_09": 0,
+    "threshold_09": "diagnostic, not a match decision"
+  },
+  "protocol": {
+    "step": 0.05,
+    "repeats": 5,
+    "folds": 3,
+    "seed": 16214,
+    "objective": "equal macro cohort fold AUC",
+    "uniform_mixtures": "plain mean is an ablation only, excluded from selection by owner decision",
+    "standard_error": "SD of repeat-mean AUC / sqrt(repeats); conditional split variability, not population CI",
+    "component_admission": "paired improvement over best reduced-support grid > one paired repeat SE",
+    "one_se": "best admitted mean minus its repeat SE; then sparsity, half/tenth/0.05 roundness, component order",
+    "group_policy": "input cluster stays wholly in one fold; caller must attest cluster provenance"
+  },
+  "support": {
+    "vendor": {
+      "n": 423,
+      "positives": 103
+    },
+    "visible_link_alias": {
+      "n": 72,
+      "positives": 8
+    }
+  },
+  "fold_assignments": [
+    {
+      "vendors:E0215": 0,
+      "gleif:21380086PVKS5PNUG607": 1,
+      "vendors:E0058": 2,
+      "vendors:E0119": 0,
+      "vendors:E0506": 1,
+      "vendors:E0406": 2,
+      "vendors:E0095": 0,
+      "vendors:E0571": 1,
+      "gleif:213800B18ZKOWXVBQG31": 2,
+      "vendors:E0372": 0,
+      "vendors:E0462": 1,
+      "gleif:21380069YQ47OTF6S171": 2,
+      "vendors:E0089": 0,
+      "vendors:E0351": 1,
+      "vendors:E0320": 2,
+      "vendors:E0536": 0,
+      "gleif:21380088APJ5U1EKYH38": 1,
+      "vendors:E0345": 2,
+      "vendors:E0052": 0,
+      "gleif:2138009FDA14G94ZN813": 1,
+      "vendors:E0213": 2,
+      "vendors:E0577": 0,
+      "vendors:E0330": 1,
+      "gleif:2549003C3XA6M6BI0V52": 2,
+      "vendors:E0066": 0,
+      "vendors:E0151": 1,
+      "vendors:E0013": 2,
+      "vendors:E0544": 0,
+      "vendors:E0105": 1,
+      "vendors:E0303": 2,
+      "gleif:2138008BWJMYHHMCKO38": 0,
+      "vendors:E0062": 1,
+      "vendors:E0310": 2,
+      "vendors:E0211": 0,
+      "gleif:213800RGPZL8ZQZNME72": 1,
+      "vendors:E0526": 2,
+      "vendors:E0054": 0,
+      "vendors:E0562": 1,
+      "vendors:E0247": 2,
+      "vendors:E0241": 0,
+      "gleif:213800JQB27GK2WE2Q85": 1,
+      "vendors:E0615": 2,
+      "gleif:213800RLMZP8FUK6Q442": 0,
+      "vendors:E0468": 1,
+      "vendors:E0519": 2,
+      "vendors:E0202": 0,
+      "vendors:E0334": 1,
+      "vendors:E0083": 2,
+      "vendors:E0084": 0,
+      "vendors:E0561": 1,
+      "vendors:E0080": 2,
+      "vendors:E0607": 0,
+      "gleif:2549002W7DV83DGCWV80": 1,
+      "vendors:E0038": 2,
+      "vendors:E0079": 0,
+      "vendors:E0172": 1,
+      "vendors:E0606": 2,
+      "vendors:E0463": 0,
+      "vendors:E0225": 1,
+      "vendors:E0238": 2,
+      "vendors:E0472": 0,
+      "vendors:E0041": 1,
+      "vendors:E0093": 2,
+      "vendors:E0397": 0,
+      "vendors:E0376": 1,
+      "vendors:E0537": 2,
+      "gleif:213800T9MRH63GESFO15": 0,
+      "gleif:1AW6P2GG0FOINEBZUQ05": 1,
+      "gleif:213800TM68GXUMEG9M22": 2,
+      "gleif:21380054DPQPES7FZ252": 0,
+      "vendors:E0003": 1,
+      "vendors:E0593": 2,
+      "gleif:213800O5ZNIQ7SXAVS55": 0,
+      "vendors:E0521": 1,
+      "vendors:E0009": 2,
+      "vendors:E0122": 0,
+      "vendors:E0263": 1,
+      "gleif:213800WBNIJWN28T5874": 2,
+      "vendors:E0354": 0,
+      "vendors:E0300": 1,
+      "gleif:25490018Z6INH0VRLW97": 2,
+      "vendors:E0482": 0,
+      "gleif:213800L7217OGYVYM275": 1,
+      "gleif:2138002JUNINYVJ2AY36": 2,
+      "vendors:E0365": 0,
+      "gleif:213800B3UGEYW89VS354": 1,
+      "vendors:E0464": 2,
+      "vendors:E0496": 0,
+      "vendors:E0035": 1,
+      "vendors:E0261": 2,
+      "gleif:213800KFD4PR4GFMFG33": 0,
+      "vendors:E0098": 1,
+      "vendors:E0485": 2,
+      "vendors:E0418": 0,
+      "vendors:E0032": 1,
+      "vendors:E0364": 2,
+      "vendors:E0476": 0,
+      "vendors:E0020": 1,
+      "vendors:E0460": 2,
+      "gleif:2138005BROZGP91YYW78": 0,
+      "vendors:E0219": 1,
+      "vendors:E0007": 2,
+      "vendors:E0400": 0,
+      "vendors:E0191": 1,
+      "vendors:E0086": 2,
+      "vendors:E0039": 0,
+      "vendors:E0128": 1,
+      "vendors:E0524": 2,
+      "vendors:E0245": 0,
+      "gleif:2138003LVO5Y5WVYE435": 1,
+      "vendors:E0451": 2,
+      "vendors:E0264": 0,
+      "gleif:213800891IB3JQWD4D20": 1,
+      "gleif:213800JBB3O7HO7T8U09": 2,
+      "vendors:E0308": 0,
+      "vendors:E0595": 1,
+      "gleif:213800Z1G6UFYK4P1T95": 2,
+      "vendors:E0248": 0,
+      "vendors:E0471": 1,
+      "vendors:E0279": 2,
+      "gleif:15950MEPCCM9MKQ1EC58": 0,
+      "vendors:E0328": 1,
+      "gleif:2549003NRSRXRQE67537": 2,
+      "vendors:E0428": 0,
+      "vendors:E0142": 1,
+      "vendors:E0402": 2,
+      "gleif:213800B5BEW3DGUVHO57": 0,
+      "gleif:213800S2D7YDS2EL3N35": 1,
+      "vendors:E0002": 2,
+      "vendors:E0553": 0,
+      "vendors:E0072": 1,
+      "vendors:E0353": 2,
+      "gleif:25490056WHQ5XZSDG569": 0,
+      "vendors:E0063": 1,
+      "vendors:E0377": 2,
+      "vendors:E0390": 0,
+      "vendors:E0156": 1,
+      "vendors:E0416": 2,
+      "vendors:E0612": 0,
+      "vendors:E0603": 1,
+      "gleif:213800VM5DP4I82ESH87": 2,
+      "vendors:E0042": 0,
+      "gleif:2138006OUX7EU7VU4208": 1,
+      "vendors:E0127": 2,
+      "vendors:E0317": 0,
+      "vendors:E0053": 1,
+      "vendors:E0246": 2,
+      "vendors:E0549": 0,
+      "gleif:213800U5HFV5EQVZEB76": 1,
+      "vendors:E0441": 2,
+      "gleif:21380042G4NRM7P65S97": 0,
+      "vendors:E0409": 1,
+      "vendors:E0566": 2,
+      "vendors:E0253": 0,
+      "vendors:E0289": 1,
+      "vendors:E0216": 2,
+      "vendors:E0056": 0,
+      "vendors:E0224": 1,
+      "gleif:2138003CVEJB5Y141M45": 2,
+      "vendors:E0256": 0,
+      "gleif:2549003FCPBAKYFCOD09": 1,
+      "vendors:E0269": 2,
+      "gleif:213800RXHRRHJ6SYL959": 0,
+      "vendors:E0581": 1,
+      "vendors:E0014": 2,
+      "vendors:E0075": 0,
+      "vendors:E0126": 1
+    },
+    {
+      "vendors:E0098": 0,
+      "vendors:E0482": 1,
+      "vendors:E0607": 2,
+      "vendors:E0032": 0,
+      "vendors:E0345": 1,
+      "vendors:E0397": 2,
+      "vendors:E0084": 0,
+      "vendors:E0553": 1,
+      "gleif:21380086PVKS5PNUG607": 2,
+      "vendors:E0334": 0,
+      "vendors:E0577": 1,
+      "gleif:2549003C3XA6M6BI0V52": 2,
+      "vendors:E0263": 0,
+      "gleif:2138003CVEJB5Y141M45": 1,
+      "vendors:E0519": 2,
+      "vendors:E0365": 0,
+      "vendors:E0406": 1,
+      "vendors:E0042": 2,
+      "gleif:213800891IB3JQWD4D20": 0,
+      "vendors:E0279": 1,
+      "vendors:E0561": 2,
+      "vendors:E0506": 0,
+      "gleif:213800RXHRRHJ6SYL959": 1,
+      "vendors:E0351": 2,
+      "vendors:E0571": 0,
+      "gleif:2138008BWJMYHHMCKO38": 1,
+      "vendors:E0215": 2,
+      "vendors:E0472": 0,
+      "vendors:E0020": 1,
+      "vendors:E0083": 2,
+      "vendors:E0354": 0,
+      "vendors:E0524": 1,
+      "vendors:E0119": 2,
+      "vendors:E0089": 0,
+      "vendors:E0471": 1,
+      "vendors:E0075": 2,
+      "vendors:E0172": 0,
+      "vendors:E0156": 1,
+      "gleif:2138003LVO5Y5WVYE435": 2,
+      "vendors:E0063": 0,
+      "gleif:213800Z1G6UFYK4P1T95": 1,
+      "vendors:E0451": 2,
+      "vendors:E0603": 0,
+      "gleif:2549002W7DV83DGCWV80": 1,
+      "vendors:E0056": 2,
+      "vendors:E0151": 0,
+      "gleif:213800WBNIJWN28T5874": 1,
+      "vendors:E0219": 2,
+      "vendors:E0058": 0,
+      "gleif:213800TM68GXUMEG9M22": 1,
+      "vendors:E0127": 2,
+      "vendors:E0241": 0,
+      "vendors:E0052": 1,
+      "vendors:E0376": 2,
+      "vendors:E0612": 0,
+      "vendors:E0566": 1,
+      "vendors:E0468": 2,
+      "gleif:213800KFD4PR4GFMFG33": 0,
+      "vendors:E0095": 1,
+      "vendors:E0595": 2,
+      "gleif:2138009FDA14G94ZN813": 0,
+      "vendors:E0544": 1,
+      "gleif:2549003NRSRXRQE67537": 2,
+      "vendors:E0521": 0,
+      "gleif:21380088APJ5U1EKYH38": 1,
+      "gleif:213800B3UGEYW89VS354": 2,
+      "vendors:E0041": 0,
+      "vendors:E0317": 1,
+      "vendors:E0549": 2,
+      "vendors:E0238": 0,
+      "vendors:E0079": 1,
+      "gleif:15950MEPCCM9MKQ1EC58": 2,
+      "vendors:E0562": 0,
+      "gleif:213800S2D7YDS2EL3N35": 1,
+      "gleif:213800RGPZL8ZQZNME72": 2,
+      "gleif:213800RLMZP8FUK6Q442": 0,
+      "vendors:E0593": 1,
+      "vendors:E0536": 2,
+      "vendors:E0093": 0,
+      "vendors:E0211": 1,
+      "vendors:E0264": 2,
+      "vendors:E0353": 0,
+      "vendors:E0485": 1,
+      "vendors:E0039": 2,
+      "vendors:E0400": 0,
+      "vendors:E0526": 1,
+      "vendors:E0105": 2,
+      "gleif:213800JQB27GK2WE2Q85": 0,
+      "vendors:E0330": 1,
+      "vendors:E0364": 2,
+      "gleif:213800O5ZNIQ7SXAVS55": 0,
+      "vendors:E0191": 1,
+      "vendors:E0615": 2,
+      "vendors:E0009": 0,
+      "gleif:2138002JUNINYVJ2AY36": 1,
+      "gleif:21380054DPQPES7FZ252": 2,
+      "gleif:213800VM5DP4I82ESH87": 0,
+      "vendors:E0402": 1,
+      "gleif:213800B18ZKOWXVBQG31": 2,
+      "vendors:E0002": 0,
+      "vendors:E0014": 1,
+      "vendors:E0303": 2,
+      "gleif:213800L7217OGYVYM275": 0,
+      "vendors:E0013": 1,
+      "vendors:E0122": 2,
+      "vendors:E0310": 0,
+      "gleif:1AW6P2GG0FOINEBZUQ05": 1,
+      "vendors:E0320": 2,
+      "vendors:E0216": 0,
+      "vendors:E0308": 1,
+      "vendors:E0035": 2,
+      "vendors:E0224": 0,
+      "gleif:213800B5BEW3DGUVHO57": 1,
+      "vendors:E0202": 2,
+      "vendors:E0428": 0,
+      "vendors:E0086": 1,
+      "gleif:21380042G4NRM7P65S97": 2,
+      "vendors:E0476": 0,
+      "vendors:E0245": 1,
+      "vendors:E0289": 2,
+      "vendors:E0606": 0,
+      "vendors:E0247": 1,
+      "vendors:E0213": 2,
+      "vendors:E0062": 0,
+      "vendors:E0390": 1,
+      "gleif:2138005BROZGP91YYW78": 2,
+      "vendors:E0248": 0,
+      "vendors:E0080": 1,
+      "vendors:E0460": 2,
+      "vendors:E0053": 0,
+      "vendors:E0300": 1,
+      "vendors:E0003": 2,
+      "vendors:E0038": 0,
+      "gleif:21380069YQ47OTF6S171": 1,
+      "vendors:E0261": 2,
+      "gleif:25490056WHQ5XZSDG569": 0,
+      "vendors:E0142": 1,
+      "vendors:E0581": 2,
+      "gleif:2549003FCPBAKYFCOD09": 0,
+      "gleif:213800T9MRH63GESFO15": 1,
+      "vendors:E0372": 2,
+      "vendors:E0072": 0,
+      "vendors:E0007": 1,
+      "vendors:E0054": 2,
+      "vendors:E0225": 0,
+      "vendors:E0066": 1,
+      "vendors:E0464": 2,
+      "vendors:E0328": 0,
+      "vendors:E0128": 1,
+      "vendors:E0462": 2,
+      "vendors:E0256": 0,
+      "vendors:E0416": 1,
+      "vendors:E0269": 2,
+      "vendors:E0537": 0,
+      "gleif:213800U5HFV5EQVZEB76": 1,
+      "gleif:213800JBB3O7HO7T8U09": 2,
+      "vendors:E0126": 0,
+      "vendors:E0418": 1,
+      "gleif:2138006OUX7EU7VU4208": 2,
+      "gleif:25490018Z6INH0VRLW97": 0,
+      "vendors:E0463": 1,
+      "vendors:E0253": 2,
+      "vendors:E0377": 0,
+      "vendors:E0246": 1,
+      "vendors:E0441": 2,
+      "vendors:E0409": 0,
+      "vendors:E0496": 1
+    },
+    {
+      "vendors:E0376": 0,
+      "gleif:15950MEPCCM9MKQ1EC58": 1,
+      "vendors:E0562": 2,
+      "gleif:2138006OUX7EU7VU4208": 0,
+      "vendors:E0577": 1,
+      "gleif:2138003LVO5Y5WVYE435": 2,
+      "vendors:E0007": 0,
+      "vendors:E0566": 1,
+      "vendors:E0003": 2,
+      "vendors:E0142": 0,
+      "vendors:E0485": 1,
+      "vendors:E0345": 2,
+      "vendors:E0418": 0,
+      "vendors:E0468": 1,
+      "vendors:E0310": 2,
+      "vendors:E0603": 0,
+      "vendors:E0032": 1,
+      "vendors:E0020": 2,
+      "vendors:E0172": 0,
+      "gleif:213800RXHRRHJ6SYL959": 1,
+      "vendors:E0098": 2,
+      "vendors:E0308": 0,
+      "gleif:213800JBB3O7HO7T8U09": 1,
+      "vendors:E0289": 2,
+      "vendors:E0054": 0,
+      "vendors:E0238": 1,
+      "vendors:E0156": 2,
+      "vendors:E0127": 0,
+      "vendors:E0014": 1,
+      "gleif:2138008BWJMYHHMCKO38": 2,
+      "vendors:E0062": 0,
+      "gleif:25490018Z6INH0VRLW97": 1,
+      "vendors:E0013": 2,
+      "vendors:E0521": 0,
+      "vendors:E0351": 1,
+      "vendors:E0126": 2,
+      "vendors:E0225": 0,
+      "gleif:213800WBNIJWN28T5874": 1,
+      "vendors:E0093": 2,
+      "gleif:213800B3UGEYW89VS354": 0,
+      "gleif:21380042G4NRM7P65S97": 1,
+      "vendors:E0482": 2,
+      "vendors:E0409": 0,
+      "vendors:E0215": 1,
+      "gleif:2549003FCPBAKYFCOD09": 2,
+      "vendors:E0460": 0,
+      "vendors:E0056": 1,
+      "vendors:E0544": 2,
+      "vendors:E0561": 0,
+      "vendors:E0334": 1,
+      "vendors:E0317": 2,
+      "vendors:E0496": 0,
+      "vendors:E0119": 1,
+      "vendors:E0063": 2,
+      "vendors:E0039": 0,
+      "vendors:E0279": 1,
+      "vendors:E0441": 2,
+      "vendors:E0105": 0,
+      "vendors:E0400": 1,
+      "vendors:E0035": 2,
+      "vendors:E0083": 0,
+      "gleif:213800TM68GXUMEG9M22": 1,
+      "vendors:E0009": 2,
+      "vendors:E0213": 0,
+      "vendors:E0241": 1,
+      "gleif:2138003CVEJB5Y141M45": 2,
+      "gleif:213800RLMZP8FUK6Q442": 0,
+      "gleif:213800VM5DP4I82ESH87": 1,
+      "vendors:E0524": 2,
+      "gleif:213800891IB3JQWD4D20": 0,
+      "gleif:213800RGPZL8ZQZNME72": 1,
+      "gleif:2549002W7DV83DGCWV80": 2,
+      "vendors:E0364": 0,
+      "vendors:E0595": 1,
+      "vendors:E0095": 2,
+      "vendors:E0248": 0,
+      "vendors:E0211": 1,
+      "gleif:213800T9MRH63GESFO15": 2,
+      "gleif:25490056WHQ5XZSDG569": 0,
+      "vendors:E0080": 1,
+      "vendors:E0084": 2,
+      "gleif:21380086PVKS5PNUG607": 0,
+      "gleif:2549003C3XA6M6BI0V52": 1,
+      "vendors:E0330": 2,
+      "vendors:E0416": 0,
+      "vendors:E0075": 1,
+      "vendors:E0151": 2,
+      "vendors:E0553": 0,
+      "vendors:E0269": 1,
+      "vendors:E0581": 2,
+      "vendors:E0038": 0,
+      "vendors:E0537": 1,
+      "vendors:E0072": 2,
+      "vendors:E0264": 0,
+      "vendors:E0612": 1,
+      "gleif:2138005BROZGP91YYW78": 2,
+      "vendors:E0263": 0,
+      "vendors:E0042": 1,
+      "gleif:2138002JUNINYVJ2AY36": 2,
+      "vendors:E0066": 0,
+      "vendors:E0202": 1,
+      "vendors:E0463": 2,
+      "vendors:E0041": 0,
+      "gleif:213800U5HFV5EQVZEB76": 1,
+      "vendors:E0253": 2,
+      "vendors:E0549": 0,
+      "vendors:E0079": 1,
+      "vendors:E0328": 2,
+      "gleif:213800L7217OGYVYM275": 0,
+      "vendors:E0354": 1,
+      "vendors:E0058": 2,
+      "vendors:E0320": 0,
+      "vendors:E0365": 1,
+      "vendors:E0607": 2,
+      "vendors:E0390": 0,
+      "gleif:2549003NRSRXRQE67537": 1,
+      "vendors:E0053": 2,
+      "vendors:E0471": 0,
+      "vendors:E0245": 1,
+      "gleif:21380069YQ47OTF6S171": 2,
+      "gleif:213800Z1G6UFYK4P1T95": 0,
+      "gleif:213800B5BEW3DGUVHO57": 1,
+      "vendors:E0377": 2,
+      "vendors:E0224": 0,
+      "vendors:E0261": 1,
+      "gleif:213800B18ZKOWXVBQG31": 2,
+      "vendors:E0397": 0,
+      "gleif:213800O5ZNIQ7SXAVS55": 1,
+      "gleif:213800JQB27GK2WE2Q85": 2,
+      "vendors:E0219": 0,
+      "vendors:E0191": 1,
+      "vendors:E0593": 2,
+      "vendors:E0536": 0,
+      "vendors:E0615": 1,
+      "gleif:21380054DPQPES7FZ252": 2,
+      "gleif:213800KFD4PR4GFMFG33": 0,
+      "vendors:E0216": 1,
+      "vendors:E0128": 2,
+      "vendors:E0519": 0,
+      "vendors:E0353": 1,
+      "vendors:E0428": 2,
+      "vendors:E0086": 0,
+      "vendors:E0606": 1,
+      "vendors:E0506": 2,
+      "vendors:E0246": 0,
+      "gleif:2138009FDA14G94ZN813": 1,
+      "vendors:E0089": 2,
+      "vendors:E0002": 0,
+      "vendors:E0462": 1,
+      "vendors:E0464": 2,
+      "vendors:E0247": 0,
+      "vendors:E0122": 1,
+      "vendors:E0451": 2,
+      "vendors:E0052": 0,
+      "vendors:E0300": 1,
+      "gleif:213800S2D7YDS2EL3N35": 2,
+      "vendors:E0256": 0,
+      "vendors:E0372": 1,
+      "vendors:E0526": 2,
+      "vendors:E0406": 0,
+      "gleif:21380088APJ5U1EKYH38": 1,
+      "vendors:E0476": 2,
+      "vendors:E0571": 0,
+      "gleif:1AW6P2GG0FOINEBZUQ05": 1,
+      "vendors:E0472": 2,
+      "vendors:E0303": 0,
+      "vendors:E0402": 1
+    },
+    {
+      "vendors:E0537": 0,
+      "vendors:E0308": 1,
+      "vendors:E0345": 2,
+      "vendors:E0058": 0,
+      "vendors:E0351": 1,
+      "vendors:E0561": 2,
+      "vendors:E0328": 0,
+      "gleif:213800L7217OGYVYM275": 1,
+      "vendors:E0007": 2,
+      "vendors:E0519": 0,
+      "gleif:2138008BWJMYHHMCKO38": 1,
+      "gleif:213800JBB3O7HO7T8U09": 2,
+      "gleif:213800891IB3JQWD4D20": 0,
+      "vendors:E0269": 1,
+      "gleif:2138005BROZGP91YYW78": 2,
+      "vendors:E0472": 0,
+      "vendors:E0128": 1,
+      "vendors:E0463": 2,
+      "vendors:E0402": 0,
+      "gleif:213800VM5DP4I82ESH87": 1,
+      "vendors:E0354": 2,
+      "vendors:E0562": 0,
+      "gleif:213800Z1G6UFYK4P1T95": 1,
+      "vendors:E0219": 2,
+      "vendors:E0390": 0,
+      "gleif:25490018Z6INH0VRLW97": 1,
+      "gleif:213800S2D7YDS2EL3N35": 2,
+      "gleif:25490056WHQ5XZSDG569": 0,
+      "vendors:E0142": 1,
+      "vendors:E0032": 2,
+      "vendors:E0013": 0,
+      "gleif:21380086PVKS5PNUG607": 1,
+      "vendors:E0086": 2,
+      "vendors:E0606": 0,
+      "vendors:E0245": 1,
+      "gleif:213800B3UGEYW89VS354": 2,
+      "vendors:E0581": 0,
+      "vendors:E0468": 1,
+      "vendors:E0039": 2,
+      "vendors:E0248": 0,
+      "gleif:213800B5BEW3DGUVHO57": 1,
+      "vendors:E0247": 2,
+      "gleif:15950MEPCCM9MKQ1EC58": 0,
+      "vendors:E0536": 1,
+      "vendors:E0376": 2,
+      "vendors:E0246": 0,
+      "gleif:1AW6P2GG0FOINEBZUQ05": 1,
+      "vendors:E0241": 2,
+      "vendors:E0062": 0,
+      "vendors:E0603": 1,
+      "vendors:E0406": 2,
+      "gleif:2138009FDA14G94ZN813": 0,
+      "vendors:E0320": 1,
+      "vendors:E0119": 2,
+      "vendors:E0593": 0,
+      "gleif:213800KFD4PR4GFMFG33": 1,
+      "vendors:E0549": 2,
+      "vendors:E0122": 0,
+      "vendors:E0521": 1,
+      "vendors:E0577": 2,
+      "vendors:E0566": 0,
+      "vendors:E0476": 1,
+      "vendors:E0009": 2,
+      "gleif:213800RXHRRHJ6SYL959": 0,
+      "vendors:E0471": 1,
+      "vendors:E0400": 2,
+      "vendors:E0253": 0,
+      "vendors:E0460": 1,
+      "vendors:E0553": 2,
+      "gleif:213800T9MRH63GESFO15": 0,
+      "vendors:E0225": 1,
+      "vendors:E0544": 2,
+      "vendors:E0303": 0,
+      "vendors:E0261": 1,
+      "vendors:E0441": 2,
+      "vendors:E0095": 0,
+      "vendors:E0038": 1,
+      "vendors:E0191": 2,
+      "vendors:E0612": 0,
+      "vendors:E0041": 1,
+      "vendors:E0156": 2,
+      "vendors:E0098": 0,
+      "vendors:E0063": 1,
+      "vendors:E0263": 2,
+      "gleif:21380088APJ5U1EKYH38": 0,
+      "gleif:2549003C3XA6M6BI0V52": 1,
+      "vendors:E0224": 2,
+      "vendors:E0615": 0,
+      "vendors:E0080": 1,
+      "gleif:213800TM68GXUMEG9M22": 2,
+      "vendors:E0485": 0,
+      "vendors:E0451": 1,
+      "vendors:E0310": 2,
+      "vendors:E0053": 0,
+      "vendors:E0089": 1,
+      "vendors:E0238": 2,
+      "vendors:E0524": 0,
+      "vendors:E0462": 1,
+      "vendors:E0056": 2,
+      "gleif:213800O5ZNIQ7SXAVS55": 0,
+      "gleif:21380069YQ47OTF6S171": 1,
+      "vendors:E0066": 2,
+      "gleif:213800RGPZL8ZQZNME72": 0,
+      "gleif:2138006OUX7EU7VU4208": 1,
+      "vendors:E0093": 2,
+      "vendors:E0084": 0,
+      "gleif:213800B18ZKOWXVBQG31": 1,
+      "gleif:21380054DPQPES7FZ252": 2,
+      "vendors:E0020": 0,
+      "vendors:E0014": 1,
+      "vendors:E0607": 2,
+      "vendors:E0506": 0,
+      "vendors:E0418": 1,
+      "vendors:E0330": 2,
+      "vendors:E0042": 0,
+      "vendors:E0211": 1,
+      "gleif:213800JQB27GK2WE2Q85": 2,
+      "vendors:E0372": 0,
+      "vendors:E0075": 1,
+      "vendors:E0300": 2,
+      "vendors:E0289": 0,
+      "vendors:E0151": 1,
+      "vendors:E0364": 2,
+      "gleif:213800U5HFV5EQVZEB76": 0,
+      "vendors:E0496": 1,
+      "vendors:E0409": 2,
+      "vendors:E0526": 0,
+      "vendors:E0377": 1,
+      "gleif:2549002W7DV83DGCWV80": 2,
+      "vendors:E0172": 0,
+      "vendors:E0279": 1,
+      "vendors:E0595": 2,
+      "vendors:E0416": 0,
+      "vendors:E0397": 1,
+      "gleif:2549003NRSRXRQE67537": 2,
+      "vendors:E0105": 0,
+      "vendors:E0428": 1,
+      "vendors:E0002": 2,
+      "gleif:21380042G4NRM7P65S97": 0,
+      "vendors:E0215": 1,
+      "gleif:213800RLMZP8FUK6Q442": 2,
+      "vendors:E0126": 0,
+      "vendors:E0083": 1,
+      "vendors:E0079": 2,
+      "vendors:E0052": 0,
+      "vendors:E0571": 1,
+      "vendors:E0365": 2,
+      "vendors:E0334": 0,
+      "gleif:2138003CVEJB5Y141M45": 1,
+      "vendors:E0216": 2,
+      "vendors:E0464": 0,
+      "vendors:E0353": 1,
+      "vendors:E0072": 2,
+      "vendors:E0256": 0,
+      "vendors:E0317": 1,
+      "vendors:E0127": 2,
+      "vendors:E0003": 0,
+      "vendors:E0054": 1,
+      "vendors:E0035": 2,
+      "gleif:2549003FCPBAKYFCOD09": 0,
+      "vendors:E0264": 1,
+      "vendors:E0482": 2,
+      "gleif:2138002JUNINYVJ2AY36": 0,
+      "vendors:E0213": 1,
+      "gleif:213800WBNIJWN28T5874": 2,
+      "gleif:2138003LVO5Y5WVYE435": 0,
+      "vendors:E0202": 1
+    },
+    {
+      "vendors:E0526": 0,
+      "gleif:213800WBNIJWN28T5874": 1,
+      "vendors:E0607": 2,
+      "vendors:E0561": 0,
+      "vendors:E0364": 1,
+      "vendors:E0524": 2,
+      "vendors:E0300": 0,
+      "vendors:E0279": 1,
+      "vendors:E0606": 2,
+      "vendors:E0098": 0,
+      "vendors:E0128": 1,
+      "vendors:E0496": 2,
+      "vendors:E0086": 0,
+      "vendors:E0253": 1,
+      "vendors:E0416": 2,
+      "vendors:E0521": 0,
+      "vendors:E0519": 1,
+      "vendors:E0303": 2,
+      "vendors:E0119": 0,
+      "vendors:E0256": 1,
+      "vendors:E0472": 2,
+      "vendors:E0482": 0,
+      "vendors:E0308": 1,
+      "gleif:25490056WHQ5XZSDG569": 2,
+      "gleif:213800RGPZL8ZQZNME72": 0,
+      "vendors:E0441": 1,
+      "vendors:E0038": 2,
+      "vendors:E0127": 0,
+      "vendors:E0549": 1,
+      "vendors:E0241": 2,
+      "vendors:E0151": 0,
+      "gleif:15950MEPCCM9MKQ1EC58": 1,
+      "gleif:21380054DPQPES7FZ252": 2,
+      "vendors:E0072": 0,
+      "gleif:213800JBB3O7HO7T8U09": 1,
+      "vendors:E0485": 2,
+      "vendors:E0390": 0,
+      "vendors:E0468": 1,
+      "gleif:21380042G4NRM7P65S97": 2,
+      "gleif:213800TM68GXUMEG9M22": 0,
+      "vendors:E0246": 1,
+      "gleif:2138003CVEJB5Y141M45": 2,
+      "vendors:E0553": 0,
+      "vendors:E0451": 1,
+      "gleif:213800U5HFV5EQVZEB76": 2,
+      "vendors:E0351": 0,
+      "vendors:E0603": 1,
+      "vendors:E0014": 2,
+      "vendors:E0003": 0,
+      "vendors:E0172": 1,
+      "gleif:213800B5BEW3DGUVHO57": 2,
+      "vendors:E0595": 0,
+      "vendors:E0083": 1,
+      "gleif:2138005BROZGP91YYW78": 2,
+      "vendors:E0247": 0,
+      "vendors:E0056": 1,
+      "vendors:E0075": 2,
+      "vendors:E0463": 0,
+      "vendors:E0376": 1,
+      "gleif:213800B18ZKOWXVBQG31": 2,
+      "vendors:E0126": 0,
+      "gleif:2549003FCPBAKYFCOD09": 1,
+      "vendors:E0372": 2,
+      "vendors:E0328": 0,
+      "vendors:E0062": 1,
+      "vendors:E0571": 2,
+      "gleif:21380088APJ5U1EKYH38": 0,
+      "gleif:213800O5ZNIQ7SXAVS55": 1,
+      "vendors:E0320": 2,
+      "gleif:2138008BWJMYHHMCKO38": 0,
+      "gleif:213800RLMZP8FUK6Q442": 1,
+      "vendors:E0544": 2,
+      "vendors:E0269": 0,
+      "vendors:E0248": 1,
+      "vendors:E0428": 2,
+      "vendors:E0400": 0,
+      "vendors:E0054": 1,
+      "vendors:E0317": 2,
+      "vendors:E0612": 0,
+      "vendors:E0122": 1,
+      "vendors:E0581": 2,
+      "vendors:E0238": 0,
+      "vendors:E0245": 1,
+      "gleif:2138009FDA14G94ZN813": 2,
+      "vendors:E0202": 0,
+      "vendors:E0462": 1,
+      "vendors:E0093": 2,
+      "vendors:E0460": 0,
+      "gleif:213800JQB27GK2WE2Q85": 1,
+      "vendors:E0215": 2,
+      "vendors:E0089": 0,
+      "gleif:21380069YQ47OTF6S171": 1,
+      "vendors:E0156": 2,
+      "vendors:E0052": 0,
+      "vendors:E0537": 1,
+      "vendors:E0345": 2,
+      "vendors:E0007": 0,
+      "vendors:E0310": 1,
+      "vendors:E0020": 2,
+      "vendors:E0213": 0,
+      "vendors:E0377": 1,
+      "vendors:E0211": 2,
+      "gleif:213800B3UGEYW89VS354": 0,
+      "vendors:E0289": 1,
+      "vendors:E0402": 2,
+      "vendors:E0095": 0,
+      "vendors:E0032": 1,
+      "vendors:E0330": 2,
+      "gleif:213800KFD4PR4GFMFG33": 0,
+      "vendors:E0353": 1,
+      "vendors:E0084": 2,
+      "vendors:E0409": 0,
+      "vendors:E0142": 1,
+      "vendors:E0577": 2,
+      "vendors:E0476": 0,
+      "vendors:E0406": 1,
+      "vendors:E0365": 2,
+      "gleif:25490018Z6INH0VRLW97": 0,
+      "vendors:E0042": 1,
+      "vendors:E0261": 2,
+      "vendors:E0334": 0,
+      "vendors:E0013": 1,
+      "vendors:E0536": 2,
+      "gleif:213800891IB3JQWD4D20": 0,
+      "gleif:213800L7217OGYVYM275": 1,
+      "gleif:213800VM5DP4I82ESH87": 2,
+      "vendors:E0225": 0,
+      "vendors:E0058": 1,
+      "gleif:1AW6P2GG0FOINEBZUQ05": 2,
+      "vendors:E0105": 0,
+      "vendors:E0009": 1,
+      "gleif:213800T9MRH63GESFO15": 2,
+      "vendors:E0224": 0,
+      "vendors:E0041": 1,
+      "vendors:E0418": 2,
+      "gleif:2138003LVO5Y5WVYE435": 0,
+      "gleif:213800RXHRRHJ6SYL959": 1,
+      "gleif:2549003C3XA6M6BI0V52": 2,
+      "gleif:2138006OUX7EU7VU4208": 0,
+      "vendors:E0263": 1,
+      "vendors:E0080": 2,
+      "gleif:2549002W7DV83DGCWV80": 0,
+      "vendors:E0506": 1,
+      "vendors:E0216": 2,
+      "vendors:E0039": 0,
+      "vendors:E0397": 1,
+      "vendors:E0066": 2,
+      "gleif:2549003NRSRXRQE67537": 0,
+      "vendors:E0264": 1,
+      "gleif:21380086PVKS5PNUG607": 2,
+      "vendors:E0079": 0,
+      "vendors:E0219": 1,
+      "gleif:213800Z1G6UFYK4P1T95": 2,
+      "vendors:E0053": 0,
+      "vendors:E0471": 1,
+      "vendors:E0035": 2,
+      "vendors:E0566": 0,
+      "vendors:E0593": 1,
+      "vendors:E0191": 2,
+      "vendors:E0562": 0,
+      "gleif:213800S2D7YDS2EL3N35": 1,
+      "vendors:E0063": 2,
+      "gleif:2138002JUNINYVJ2AY36": 0,
+      "vendors:E0002": 1,
+      "vendors:E0354": 2,
+      "vendors:E0464": 0,
+      "vendors:E0615": 1
+    }
+  ],
+  "input_sha256": "ae2a205b782d702ed4722fe01677616401591e5d607f3aa2528ce1c186a972c4",
+  "selector_sha256": "3bba3f9d8999f934545eaa6ae55ce28d2be7d7ce266836475873c49d1acbdfe0",
+  "provenance": {
+    "source": "task13 validation cache, development rows only",
+    "kind": "company_name",
+    "cosine_upper_clamps": 7,
+    "cosine_policy": "clip to [0,1]; reject cached overshoot >1e-6",
+    "hard_negative": "negative label and normalized JW >= .90",
+    "cluster": "Round8 GLEIF connected component; vendor source entity conditional on fixed candidate pool",
+    "limitation": "existing small sample; no final weight selection, no Lane E data yet",
+    "dev_rows_sha256": "ce89f459124a42360a0a7180d264cda8640d23e118615f3e9e8cc6231e6c88e0"
+  }
+}

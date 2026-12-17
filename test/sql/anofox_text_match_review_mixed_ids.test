@@ -1,0 +1,43 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE mixed_ids AS SELECT * FROM (VALUES
+ (1,'0012','0012','a@example.com','a@example.com'),
+ (2,'1234','1234','b@example.com','b@example.com')
+) t(id,c1,c2,c3,c4)
+
+query T
+SELECT kind FROM text_match_types('mixed_ids',['c1'],['c2'])
+----
+identifier
+
+query IRT rowsort
+SELECT record_pair_id,record_score,record_status
+FROM text_match_records('mixed_ids','id',['c1','c3'],['c2','c4'])
+----
+1	1.0	ok
+2	1.0	ok
+
+query T
+SELECT (text_match_score('1234','1234')).kind
+----
+number
+
+statement ok
+INSERT INTO mixed_ids VALUES (3,'1.5','1.5','c@example.com','c@example.com')
+
+query I
+SELECT kind IS NULL FROM text_match_types('mixed_ids',['c1'],['c2'])
+----
+1
+
+statement ok
+UPDATE mixed_ids SET c1='+12',c2='+12' WHERE id=3
+
+query I
+SELECT kind IS NULL FROM text_match_types('mixed_ids',['c1'],['c2'])
+----
+1

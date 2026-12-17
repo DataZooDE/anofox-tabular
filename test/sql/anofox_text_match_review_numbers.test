@@ -1,0 +1,21 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query TRI rowsort
+SELECT r.kind,r.score,r.status='ok' FROM
+(SELECT text_match_score(a,b) r FROM (VALUES ('1','1.0'),('42','42.00')) t(a,b))
+----
+number	1.0	1
+number	1.0	1
+
+query TRI
+SELECT r.kind,r.score,r.status='ok' FROM (SELECT text_match_score('042','042') r)
+----
+identifier	1.0	1
+
+query TI
+SELECT (text_match_score('007','007')).kind, (text_match_score('007','007')).score::INTEGER
+----
+identifier	1

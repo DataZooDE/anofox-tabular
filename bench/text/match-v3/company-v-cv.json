@@ -1,0 +1,274 @@
+{
+  "candidate_count": 544,
+  "protocol": "nested 5x3 outer and 5x3 inner cluster folds, outer seed 16214; selection max weakest gate then macro AUC; no outer-fold selection",
+  "legal_resource_sha256": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511",
+  "rule": "C/core symmetric host-JW Monge-Elkan with exact acronym allowance/position-independent legal-set Jaccard; missing legal forms .5; unmatched distinctive token threshold .9; fixed additive penalty capped .6; C weight >=.10, core >=.10, legal >=.05; weights .05 grid; penalty [.1,.2,.3,.4] selected inside inner CV only",
+  "gates": {
+    "company_all": {
+      "n": 702,
+      "mean_auc": 0.9009651395979409,
+      "lower_split": 0.8905589177822325,
+      "upper_split": 0.9113713614136493,
+      "repeat_auc": [
+        0.8917909217027317,
+        0.9143899809530196,
+        0.900149366989874,
+        0.9014836230250559,
+        0.8970118053190236
+      ]
+    },
+    "company_EN": {
+      "n": 310,
+      "mean_auc": 0.7932883269899661,
+      "lower_split": 0.6998981706053053,
+      "upper_split": 0.8866784833746268,
+      "repeat_auc": [
+        0.7102668017561635,
+        0.8475217864923748,
+        0.7513150247021215,
+        0.7633650097465887,
+        0.8939730122525821
+      ]
+    },
+    "vendor_all": {
+      "n": 1223,
+      "mean_auc": 0.97868531227458,
+      "lower_split": 0.9765687465014538,
+      "upper_split": 0.9808018780477062,
+      "repeat_auc": [
+        0.9795422801854915,
+        0.9788502445932914,
+        0.9782537037149259,
+        0.9806815436321256,
+        0.9760987892470658
+      ]
+    },
+    "vendor_EN": {
+      "n": 462,
+      "mean_auc": 0.9927050264979478,
+      "lower_split": 0.9904792888406533,
+      "upper_split": 0.9949307641552423,
+      "repeat_auc": [
+        0.993269635238267,
+        0.9940157881334352,
+        0.991981351981352,
+        0.9943233839956052,
+        0.98993497314108
+      ]
+    },
+    "vendor_DE": {
+      "n": 741,
+      "mean_auc": 0.9755453585037328,
+      "lower_split": 0.9731270100372756,
+      "upper_split": 0.97796370697019,
+      "repeat_auc": [
+        0.9765552203400184,
+        0.9744210054976192,
+        0.9775076460872834,
+        0.9765361267274376,
+        0.9727067938663053
+      ]
+    }
+  },
+  "selected": [
+    {
+      "repeat": 0,
+      "fold": 0,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.1,
+      "inner_min_auc": 0.7571662433676163
+    },
+    {
+      "repeat": 0,
+      "fold": 1,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.9238002815210685
+    },
+    {
+      "repeat": 0,
+      "fold": 2,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.7420826695261801
+    },
+    {
+      "repeat": 1,
+      "fold": 0,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8330178112044371
+    },
+    {
+      "repeat": 1,
+      "fold": 1,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.7953224453343378
+    },
+    {
+      "repeat": 1,
+      "fold": 2,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.884932561712755
+    },
+    {
+      "repeat": 2,
+      "fold": 0,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8270795968658288
+    },
+    {
+      "repeat": 2,
+      "fold": 1,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8425160435377828
+    },
+    {
+      "repeat": 2,
+      "fold": 2,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.1,
+      "inner_min_auc": 0.8194357448008913
+    },
+    {
+      "repeat": 3,
+      "fold": 0,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.1,
+      "inner_min_auc": 0.8478682739976022
+    },
+    {
+      "repeat": 3,
+      "fold": 1,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8321554210684644
+    },
+    {
+      "repeat": 3,
+      "fold": 2,
+      "weights": [
+        3,
+        16,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8594814567306753
+    },
+    {
+      "repeat": 4,
+      "fold": 0,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.8538498279319536
+    },
+    {
+      "repeat": 4,
+      "fold": 1,
+      "weights": [
+        2,
+        17,
+        1
+      ],
+      "penalty": 0.1,
+      "inner_min_auc": 0.7950625976560379
+    },
+    {
+      "repeat": 4,
+      "fold": 2,
+      "weights": [
+        6,
+        13,
+        1
+      ],
+      "penalty": 0.3,
+      "inner_min_auc": 0.9222975107653807
+    }
+  ],
+  "accepted": false,
+  "diagnostic_best_full_data": {
+    "company_all": 0.9148790191219878,
+    "company_EN": 0.8216666666666667,
+    "vendor_all": 0.9791828095853063,
+    "vendor_EN": 0.9924127848356523,
+    "vendor_DE": 0.9749913431572468
+  },
+  "diagnostic_caveat": "Full-data per-gate maxima are optimistic grid bounds, not evaluated/selected nested-CV rules or proof of impossibility beyond this candidate family.",
+  "final_selection": {
+    "weights": {
+      "cosine": 0.1,
+      "core_monge_elkan": 0.85,
+      "legal_jaccard": 0.05
+    },
+    "penalty": 0.1,
+    "penalty_cap": 0.6,
+    "unmatched_threshold": 0.9,
+    "seed": 16214,
+    "repeats": 5,
+    "folds": 3,
+    "candidate_index": 60,
+    "objective": "max weakest gate AUC; then macro AUC; then original grid order",
+    "training_cv_gate_auc": {
+      "company_all": 0.8597150941610175,
+      "company_EN": 0.832486969135319,
+      "vendor_all": 0.9724162376206783,
+      "vendor_EN": 0.9909941917257786,
+      "vendor_DE": 0.9696225798035569
+    },
+    "performance": "Use gates nested estimates above; these full-development selection statistics are not test performance.",
+    "input_sha256": "e3fd5dc91587b4f599e30d0d0965904232c423d35e4f55b7e4d6ec0d699c1672",
+    "fold_sha256": "1211811d5d17a7243fb0eaca3861d2560a0cc33cec24f43095bd788213b73267"
+  }
+}

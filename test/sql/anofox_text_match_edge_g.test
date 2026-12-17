@@ -1,0 +1,19 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE edge_g AS SELECT 1 id,'a' a,'a' b,'bad@' e,'ok@example.com' f
+
+query TII
+SELECT record_status,record_score IS NULL,record_invalid_columns FROM
+text_match_records('edge_g','id',['a','e'],['b','f'],kinds := MAP {'a':'identifier','e':'email'})
+----
+insufficient	1	1
+
+query TII
+SELECT record_status,record_score IS NULL,record_invalid_columns FROM
+text_match_records('edge_g','id',['a','e'],['b','f'],kinds := MAP {'a':'identifier','e':'phone'})
+----
+insufficient	1	1

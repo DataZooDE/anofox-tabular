@@ -1,0 +1,89 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+query I
+SELECT r.kind = 'material_text' FROM (SELECT text_match_score('Zement 25 kg Sack','Zement 25 kg Sack',kind := 'auto') r)
+----
+1
+
+query I
+SELECT r.kind = 'material_text' FROM (SELECT text_match_score('Mehl Type 405 1 kg Beutel','Mehl Type 405 1 kg Beutel',kind := 'auto') r)
+----
+1
+
+query I
+SELECT r.kind = 'address' FROM (SELECT text_match_score('Bahnhofstrasse 10, 5000 Aarau AG, Schweiz','Bahnhofstrasse 10, 5000 Aarau AG, Schweiz',kind := 'auto') r)
+----
+1
+
+query I
+SELECT r.kind = 'company_name' FROM (SELECT text_match_score('Acme GmbH','Acme GmbH',kind := 'auto') r)
+----
+1
+
+query I
+SELECT r.components['attribute_conflict'] = 1 FROM (SELECT text_match_score('Seal 1 1/2"','Seal 2 1/2"',kind := 'material_text') r)
+----
+1
+
+query I
+SELECT r.components['attribute_conflict'] = 0 FROM (SELECT text_match_score('Seal 1 1/2"','Seal 1 1/2"',kind := 'material_text') r)
+----
+1
+
+query I
+SELECT r.components['attribute_conflict'] = 1 FROM (SELECT text_match_score('Seal 1/2″','Seal 1/4″',kind := 'material_text') r)
+----
+1
+
+query I
+SELECT r.components['attribute_conflict'] = 0 FROM (SELECT text_match_score('Seal 1.0"','Seal 1,0"',kind := 'material_text') r)
+----
+1
+
+query I
+SELECT r.components['attribute_conflict'] = 0 FROM (SELECT text_match_score('Seal 1.0"','Seal 1"',kind := 'material_text') r)
+----
+1
+
+query I
+SELECT r.components['attribute_conflict'] = 1 FROM (SELECT text_match_score('Plate L1.234567mm','Plate L1.234568mm',kind := 'material_text') r)
+----
+1
+
+query I
+SELECT list_contains(r.evidence,'address_conflict:unit') = 1 FROM (SELECT text_match_score('Hauptstrasse 12, Whg 1, 2. OG, 10115, Berlin, DE','Hauptstrasse 12, Whg 2, 2. OG, 10115, Berlin, DE',kind := 'address') r)
+----
+1
+
+query I
+SELECT list_contains(r.evidence,'address_conflict:unit') = 0 FROM (SELECT text_match_score('Hauptstrasse 12, Whg 1, 10115, Berlin, DE','Hauptstrasse 12, Whg 1, 2. OG, 10115, Berlin, DE',kind := 'address') r)
+----
+1
+
+query I
+SELECT r.score >= .95 FROM (SELECT text_match_score('KG','KG',kind := 'company_name') r)
+----
+1
+
+query I
+SELECT r.score >= .95 FROM (SELECT text_match_score('Mit GmbH','Mit GmbH',kind := 'company_name') r)
+----
+1
+
+query I
+SELECT len(map_keys((text_match_score('','KG',kind := 'company_name')).components))
+----
+13
+
+statement ok
+CREATE TABLE x_headers AS SELECT 1 id,'Zement 25 kg Sack' c1,'Zement 25 kg Sack' c2,'a@b.de' c3,'a@b.de' c4
+
+query I
+SELECT count(*) FROM text_match_records('x_headers','id',['c1','c3'],['c2','c4']) r, unnest(r.record_fields) u(f) WHERE f.column_name='c1' AND map_contains(f.components,'attribute_conflict')
+----
+1

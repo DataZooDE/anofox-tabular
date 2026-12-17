@@ -1,0 +1,42 @@
+{
+  "v3": {
+    "address": {
+      "pairs": 1600,
+      "changed": 0
+    },
+    "company_name": {
+      "pairs": 1032,
+      "changed": 806
+    },
+    "material_text": {
+      "pairs": 4608,
+      "changed": 0
+    },
+    "person_name": {
+      "pairs": 1600,
+      "changed": 0
+    }
+  },
+  "spent6": {
+    "address": {
+      "pairs": 1600,
+      "changed": 0
+    },
+    "company_name": {
+      "pairs": 640,
+      "changed": 566
+    },
+    "material_text": {
+      "pairs": 2120,
+      "changed": 0
+    },
+    "person_name": {
+      "pairs": 1600,
+      "changed": 0
+    },
+    "vendor": {
+      "pairs": 800,
+      "changed": 771
+    }
+  }
+}

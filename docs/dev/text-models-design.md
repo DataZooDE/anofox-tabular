@@ -476,3 +476,304 @@ per buffered row, and peaks within the execution budget. The eviction test uses
 DuckDB limit and a temporary directory, verifies real spill files, and compares
 positive finite scores and winners with a resident execution. ParallelMap stops
 claiming work after a failure and joins already-started callbacks before rethrowing.
+
+
+## Lane B: frozen typed matching API (#162)
+
+The approved [freeze proposal](text-match-freeze-proposal.md) overrides earlier
+experiments. This section describes the target API, not completed implementation.
+No BGE model or text-only product-kind veto is part of this API.
+
+### One model, one scoring path
+
+Use #161's shared `anofox_tab_text_embed_model`, default
+`granite-embedding-278m-multilingual`, upstream revision
+`a9cb5338491faf32b73dd17b714a31821c021bbf`, fp32, CLS + L2, 768 dimensions and a 512-token
+window. Reuse its download, tokenizer, caches, batching and executor; share #165's stable
+dot product and `text_numbers::{Tokens,Jaccard,Tversky}`. No separate matching model,
+`embed_model` override or second export: selecting the shared setting selects it for all
+comparison workflows. #165's explicit mapping override remains its API, not an implicit
+match default. NER/extraction and the optional decide classifier retain their specialized
+models; they are not embedding comparators.
+
+Classic measures call the **system DuckDB built-ins**, never a copied implementation.
+**DuckDB 2.0.1 is the quality reference.** On 1.5.6 non-ASCII string measures use bytes and
+scores can differ; require exact classic-component parity with that host, not equal quality
+or identical scores across versions. Raw Granite cosine is retained; `C=min(1,max(0,cosine))` is
+used for [0,1] scores. These scores are not probabilities of identity. The project selects
+weights once per type on development data and freezes them as documented constants. There
+is no runtime/user fitting or weight option. Calibration, thresholds and clustering belong
+in anofox-similarity.
+
+### Scalar API and metadata
+
+One STRUCT, no companion details function. Canonical and alias signatures are identical:
+
+```text
+anofox_tab_text_match_score(a VARCHAR, b VARCHAR,
+    kind := 'auto' VARCHAR, region := NULL VARCHAR, truncate := true BOOLEAN)
+text_match_score(a VARCHAR, b VARCHAR,
+    kind := 'auto' VARCHAR, region := NULL VARCHAR, truncate := true BOOLEAN)
+ -> STRUCT(score DOUBLE, kind VARCHAR, status VARCHAR,
+           components MAP(VARCHAR,DOUBLE), evidence VARCHAR[],
+           truncated_a BOOLEAN, truncated_b BOOLEAN)
+
+anofox_tab_text_match_status() / text_match_status()
+ -> TABLE(rule_version VARCHAR, duckdb_version VARCHAR,
+          model VARCHAR, model_revision VARCHAR, precision VARCHAR,
+          normalization_sha256 VARCHAR, weights_sha256 VARCHAR, email_grammar_sha256 VARCHAR,
+          phone_region VARCHAR, postal_available BOOLEAN)
+```
+
+`text_match_status()` is one metadata row, captured with the scores for audit; model
+availability/download remains in `text_model_status()`. Status does not load weights or
+postal assets. The version, model and normalization metadata are not repeated in each score.
+Binding pins these settings/fingerprints for a query; export status in the same explicitly
+configured transaction when retaining a result set. `rule_version` identifies the closed
+component-key table and formulas below. A recorded model identifies the configured embedder,
+not proof that a strict-equality comparison loaded or used it.
+
+`a,b` are VARCHAR, with no silent lossy numeric/date cast. Options are typed constant
+expressions. Register `anofox_tab_*` and aliases through the existing helper; reuse
+`text_embed`'s 2.0 native/1.5 parsed-alias compatibility for optional named arguments,
+including reordering, skipping, duplicate names and type checks. NULL region captures the
+existing phone-region setting; unknown explicit regions error at bind. No per-call model
+option is intentional: it prevents silent divergence from the shared model setting.
+
+**Missingness, validation and resource rules:**
+
+- Either operand SQL NULL → SQL NULL STRUCT. Non-NULL blank after trimming → `missing`,
+  score NULL. Identical blanks are not identity evidence.
+- Explicit type with malformed input → `invalid`, score NULL; never switch to text. Usable
+  strict equality/inequality → 1/0. Non-NULL results have one of `ok`, `missing`, `invalid`,
+  `ambiguous`, `unavailable`, `too_long`. Only `ok` has a non-NULL score.
+- Unknown/NULL kind, NULL truncate, wrong/nonconstant/duplicate options → BinderException.
+  Invalid UTF-8 or either input over 64 KiB → InvalidInputException. Prefix errors with
+  the alias. Resource errors/cancellation propagate, except unavailable address parsing
+  is the explicit abstention described below.
+- Embed operands independently, with the same Granite kind; expose truncation per side.
+  `truncate=false` returns `too_long`, NULL score, on token overflow. Classic and NUMBER evidence uses complete
+  accepted text, never an undisclosed token prefix. Name/address lexical inputs above
+  512 host units → `too_long`; optional edit diagnostics on longer free/material text
+  are NULL. Host units are code points on 2.0.1, bytes on 1.5.6.
+- Strict email/phone/VAT/IBAN/number/date/money/identifier paths never load Granite. Missing
+  or corrupt embedding assets follow the shared runtime download/error policy. A missing
+  postal build or unavailable data yields `unavailable`, NULL score, for explicit **and**
+  auto address kinds; no implicit postal download during matching or profiling. Users
+  can explicitly load postal data first. Unexpected parser errors still propagate.
+- Evidence contains rule/conflict IDs and reasons, not raw values. Caches include kind,
+  both values, rule/normalization fingerprints, host version, model revision, region,
+  effective parser metadata and truncation policy.
+
+**Auto is the default, and can select a different formula on every row.** It is a
+whole-value classification, not a population type inferred from two samples. Obtain the
+same supported kind on both sides or abstain when either side has conflicting structured
+evidence. Structured evidence includes a valid parser result or an unambiguous schema-shaped
+attempt: `@` email, country+check-digit IBAN, known VAT prefix, ISO-shaped date, explicit
+currency amount, phone syntax/label, or an address hypothesis. A valid email versus a malformed
+email is `ambiguous`, NULL score, and does not trigger an embedding/model download. Two
+malformed values of the same structured shape also abstain. A bare integer alone is not a
+phone or a monetary amount. Truly unstructured, unresolved text can use `free_text`, with
+`unresolved_text` evidence. Address hypotheses cannot be reclassified as free text when
+libpostal is unavailable. Pin kind whenever scores must have a consistent interpretation:
+
+```text
+SELECT (text_match_score(a,b)).kind, (text_match_score(a,b)).status;
+SELECT (text_match_score(a,b,kind := 'company_name')).score AS name_score;
+-- Compute once in a CTE when projecting several fields from the same result.
+```
+
+### Shared detection and types
+
+Extract the sampling, validators and guarded-decide stages from `SemanticColumnSQL` into
+**one shared detection module** used by `profile_semantic_types`, scalar auto and record
+comparison. Parameterize label vocabulary, precedence, minimum support and denominator
+policy. Preserve the profiler's existing public behavior with its current policy. Matching
+passes `all_nonmissing` (vetoed phone values count as nonmatches), restricted labels and its
+already evaluated sample/results directly to the decide stage. Never call the public
+profiler on an unresolved sample and thereby rerun validators with a different denominator.
+Decide is optional, local by default, disabled in scalar auto and by default for records.
+
+**In record comparison, native type is authoritative when either side is typed.** The
+scalar's VARCHAR-only signature requires explicit serialization and `kind` for typed data.
+DATE/`'not-a-date'` in a mapped column pair selects date
+then returns invalid; it does not embed. Incompatible native families error. MONEY means
+exact `STRUCT(amount DECIMAL(18,3), currency VARCHAR)` including matching child validity,
+not any arbitrary STRUCT. Support VARCHAR, DATE, integral/DECIMAL and that MONEY shape;
+reject lossy FLOAT/DOUBLE and unsupported nested/time types with a preprocessing remedy.
+Native-to-text serialization is lossless (ISO date, exact decimal, ISO currency + amount).
+An explicit contradictory kind errors; an explicit identifier override of numeric storage
+is allowed with evidence that lost leading zeros cannot be recovered.
+
+For VARCHAR column pairs, sample the union of both sides: at most 200 distinct nonblank,
+non-NULL values, deterministic `(hash(value), binary value)` order. `sample_size` range
+20–10,000. Structured rules need share ≥.80 of **all** nonmissing observations; lexical
+rules ≥.90 and a ≥.10 lead over competing lexical kinds. Under 20 distinct observations,
+require unanimity; empty evidence remains unresolved. Hints are exact normalized header
+names from the development resource, never substring/label-derived guesses. An explicit
+`kinds` map overrides inference; selected kinds stay fixed for the query. Later malformed
+rows abstain rather than changing the column formula.
+
+Precedence: native/override, IBAN, VAT, email, date, phone, money, mutually exclusive
+number/identifier, then company, address, material, person. NUMBER-column and identifier
+predicates are disjoint: significant leading zeros or identifier headers choose identifier;
+numeric headers admit integers and decimal spellings as number, with identifier disabled.
+Thus quantity `'1'` and `'1.0'` agree. Unhinted all-digit codes remain identifiers. Material
+detection is **per value**: ≥1 typed NUMBER token and ≥2 alphabetic words (or a description
+header and ≥2 words). No shared/intersecting token is needed to detect disjoint specifications.
+
+For unresolved VARCHAR pairs only, `use_decide=true` runs the common guarded-decide stage
+without re-running validators. Restrict its label vocabulary to these kinds, preserving
+known profiler label mappings; require share/confidence each ≥.80. Missing dependency or
+unapproved remote provider errors. Model errors are not disguised as NULL. Unresolved
+structured/address hypotheses retain abstention, even if decide proposes free text.
+
+| Kind | Validation / normalization | Score candidate (fixed, not fitted) |
+|---|---|---|
+| email | Reuse the email parser with its **pinned built-in default grammar**, independent of the mutable email regex setting; require one structural `@`, nonempty local/domain. Trim; preserve local part, lowercase domain; no provider folding. | Normalized equality. |
+| phone | Existing regional parser, E.164 and extension; veto dates and bare 4–5 digits. Mixed-country national values must be normalized upstream or supplied in separate region-scoped calls. | Normalized equality including extension. |
+| VAT / IBAN | `vat_normalize` + syntax validator; existing registered-country/length/MOD-97 IBAN validator. No network checks. | Normalized equality, retaining country. |
+| number / date / money | Strict lossless decimal / ISO date / validated ISO currency + exact DECIMAL(18,3). No rounding, FX, ambiguous date or locale guessing. | Value equality; money requires currency equality. |
+| identifier | Trimmed NFC exact value, case/punctuation/zeros retained; UUID canonical case exception. | Equality; Hamming diagnostic only on equal nonzero host lengths. |
+| company_name | Whole terminal legal-form phrases with a nonempty core, or validated company header/shape. Canonicalize reviewed legal expansions, retain legal tokens and generic business words for whole-string JW; strip frozen terminal legal tokens for ME. | Selected .50 C+.10 JW+.40 ME, pending freeze. No max/plain mean; normalized Damerau earned zero weight. |
+| person_name | Person header/override, letter-bearing name tokens/initials, no structured/legal/material evidence. | Selected .70 C+.30 ME under the mandatory-C constraint. |
+| address | Shared libpostal helper retains full parts and accepts country hints from input. Strict evidence requires explicit unit/street-number/postcode/sub-building markers, not merely parser labels. | Two known conflicting supported attributes → 0; otherwise C. Missing one-sided units never veto. Repaired evidence grammar is conservative GB/DE; unsupported building labels do not invent a contradiction. |
+| material_text | Reuse #165 NUMBER normalization; add explicit DN/PN/mm/grade/elastomer and related attribute evidence from text only. No MATNR/MARA/BOM truth as features. Synonym profile requires approval. | Two distinct singleton values of the same supported attribute → 0; otherwise .60 C+.10 JW+.30 ME. Soft NUMBER/attribute Jaccard is diagnostic (weight 0). This does not change directional catalogue mapping. |
+| free_text | Trimmed original for embeddings. Lexical diagnostics use NFC/lowercase/whitespace normalization. | C only. |
+
+Except for owner-mandated C, each nonzero additional component must improve paired development CV by more than one
+standard error against its best reduced-component alternative. Search the simplex in .05
+steps, five repeats of three cluster-grouped folds, within development only. Prefer fewer
+components, then round constants within one SE of the best admissible candidate. Plain mean
+and max are diagnostic ablations, not selected rules. Optional token-JW/Monge-Elkan and
+normalized edit measures must call host DuckDB primitives; component definitions are fixed
+before the final search. Lane E practice data supplied the task-16 choices above.
+Publish approved constants, evidence and resource hashes before the heldout6 gate commit;
+task-13/task-14/task-15 scores remain historical evidence, not current constants. ME is the mean of
+the two directed means of maximum token-pair DuckDB JW; this local token aggregation does
+not make the final type score a max or mean blend. Preserve this distinction in docs.
+
+Name JW uses the reviewed legal-form normalization for companies and NFC/lowercase/name
+punctuation rules for persons. It calls DuckDB 2.0.1, cutoff 0. The spike's precise
+normalization and selected recommendation are recorded in the development note; no exam
+examples may expand the dictionary. Exact symmetry is required for field comparisons.
+Address parser labels missing on one side are evidence of incomplete coverage, not conflict;
+when both explicitly supply distinct unit/sub-building values, the conflict cannot be erased
+by cosine. Update the shared parser helper in implementation, retaining the current public
+six-field postal API unless separately approved; do not copy a second postal parser.
+
+**Closed component schema, proposed rule version `typed-match-dev-3`:** keys below always exist for
+the selected kind; unavailable diagnostics have NULL values. On non-ok results all keys
+are NULL except valid diagnostic evidence already computed; evidence explains the status.
+`raw_equal` is diagnostic for every kind, never a validation shortcut. Values are DOUBLE;
+boolean equality is 0/1, raw cosine [-1,1], similarities [0,1], distances nonnegative.
+
+| Kinds | Required keys beyond raw_equal | Keys affecting score |
+|---|---|---|
+| email,phone,vat,iban,number,date,money | normalized_equal | normalized_equal |
+| identifier | normalized_equal,hamming | normalized_equal |
+| company_name,person_name | cosine,jaro_winkler,token_jaro_winkler,jaro,levenshtein_distance,damerau_distance,damerau_similarity | company: cosine,jaro_winkler,token_jaro_winkler; person: cosine,token_jaro_winkler |
+| address | cosine,address_parts,address_part_coverage,strict_conflict | cosine,strict_conflict |
+| material_text | cosine,jaro_winkler,token_jaro_winkler,numeric_jaccard,numeric_present,attribute_conflict | cosine,jaro_winkler,token_jaro_winkler,attribute_conflict |
+| free_text | cosine,jaro_winkler,character_jaccard | cosine |
+
+### Record pairs, detection once and flat output
+
+Both functions below and the scalar belong to #162. The caller supplies an already paired
+table/view; no hidden candidates or Cartesian product. Both aliases have `anofox_tab_` names.
+
+```text
+text_match_records(table VARCHAR, pair_id_column VARCHAR,
+    left_columns VARCHAR[], right_columns VARCHAR[],
+    kinds := MAP {} MAP(VARCHAR,VARCHAR), sample_size := 200 BIGINT,
+    use_decide := false BOOLEAN, decide_model := NULL VARCHAR,
+    allow_remote := false BOOLEAN, region := NULL VARCHAR, truncate := true BOOLEAN)
+ -> TABLE(record_pair_id <original id type>, record_score DOUBLE, record_status VARCHAR,
+          record_coverage DOUBLE, record_compared_columns BIGINT, record_total_columns BIGINT,
+          record_missing_columns BIGINT, record_invalid_columns BIGINT,
+          record_ambiguous_columns BIGINT, record_unavailable_columns BIGINT,
+          record_too_long_columns BIGINT, record_strict_conflicts BIGINT,
+          record_fields STRUCT(column_name VARCHAR, right_column VARCHAR,
+                               score DOUBLE, status VARCHAR,
+                               components MAP(VARCHAR,DOUBLE), evidence VARCHAR[],
+                               truncated_a BOOLEAN, truncated_b BOOLEAN)[])
+
+text_match_types(table VARCHAR, left_columns VARCHAR[], right_columns VARCHAR[],
+    kinds := MAP {} MAP(VARCHAR,VARCHAR), sample_size := 200 BIGINT,
+    use_decide := false BOOLEAN, decide_model := NULL VARCHAR,
+    allow_remote := false BOOLEAN, region := NULL VARCHAR)
+ -> TABLE(column_name VARCHAR, right_column VARCHAR, kind VARCHAR, method VARCHAR,
+          sampled_count BIGINT, type_share DOUBLE, type_confidence DOUBLE,
+          type_evidence VARCHAR[])
+```
+
+`text_match_types` reports detection once per mapped column pair, instead of repeating it
+on every record. Both wrappers use the same shared detection plan, sample and policy. A
+snapshot-scoped materialized detection relation feeds scoring; the score path is the scalar's
+shared implementation, never another composition loop. `bind_replace` can select literal-kind
+scalar branches with CASE from the materialized plan, keeping the scalar's constant-option
+contract and lazy model loading. No per-row SQL connection or ad hoc string execution.
+To audit detection alongside records, run both against the same immutable pair view/snapshot
+and settings. Do not treat a later profile of changed data as the plan used earlier.
+
+Return only pair ID plus `record_*` output (no collision with mapping's `match_*`). Lists
+have equal nonzero length ≤64, no NULL/empty/duplicate column names; preserve list order.
+Kinds map keys are exact left-column names and values are valid kinds/auto (including record-only kind); unknown/duplicate
+keys error. Pair IDs are unique, non-NULL, scalar/orderable; duplicate IDs error before
+scoring. Empty input returns no records. Resolve and quote identifiers with existing PII/map
+helpers. All options constant; flags/sample size cannot be NULL. Kinds defaults to an empty
+**typed** map. Region/decide_model NULL use their existing defaults; unused decide options
+error. There is no `min_field_coverage` option or coverage threshold.
+
+Subject to the task-20 KIND constraint precedence above, only ordinary fields filled on **both** sides enter comparison: SQL NULL or whitespace-only on
+either side excludes that field. Typed zero/false is filled. Let f be the jointly filled
+count and k the count with usable field scores; report `record_compared_columns=k` and
+`record_coverage=k/m` for m requested fields. At f<2 return `record_status='insufficient'`,
+`record_score=NULL`. Two usable fields among ten are sufficient: coverage .20 is informational.
+Adding empty mapped fields changes coverage/total/missing counts, never score or eligibility.
+
+Filled malformed values are **not empty**: retain their field statuses. If f≥2 but a filled
+field is invalid/ambiguous/unavailable/too_long, return NULL with that record status
+(precedence in that order), rather than quietly dropping bad evidence. This preserves the
+strict-validation contract; an unequal validated field is usable with score 0. Resource
+errors still propagate. Otherwise score is the weighted sum of jointly filled field scores
+divided by the sum of their fixed per-kind weights. Record aggregation constants, if
+different by kind, are selected on development records only; no per-user weights and no
+automatic type-specific weight learning. Included kinds must retain positive aggregate
+weight so a filled strict conflict cannot disappear. Task 15 selected .50 person, .30 company,
+.10 address, .10 **per** email/phone/VAT/IBAN field, pending approval/freeze.
+There is no .75 coverage gate or hidden identity veto. Preserve field components on
+insufficient/error-status records; report strict identifier/address conflicts separately.
+Nullable scalar results become field status `missing` in records.
+
+Errors identify function, pair ID (when available), mapped column, side and remedy, never
+raw field values. Binder errors identify schema/options; invalid row values normally yield
+field statuses, not thrown exceptions. Resource/cancellation errors still propagate.
+
+```text
+-- Future API examples: not claims that the functions are implemented.
+CREATE TEMP TABLE compared AS
+SELECT * FROM text_match_records('customer_pairs','pair_id',
+ ['left_name','left_email','left_phone','left_address'],
+ ['right_name','right_email','right_phone','right_address'],
+ kinds := MAP {'left_name':'company_name','left_email':'email',
+              'left_phone':'phone','left_address':'address'});
+SELECT c.record_pair_id, f.column_name, f.score, f.status,
+       map_extract_value(f.components,'jaro_winkler') AS jw
+FROM compared c, unnest(c.record_fields) AS u(f);
+SELECT p.*, c.* EXCLUDE(record_pair_id)
+FROM customer_pairs p JOIN compared c ON p.pair_id=c.record_pair_id;
+SELECT * FROM text_match_types('customer_pairs',
+ ['left_name','left_email','left_phone','left_address'],
+ ['right_name','right_email','right_phone','right_address']);
+```
+
+
+### Approved KIND precedence
+
+Insufficient wins: fewer than two jointly filled ordinary (non-KIND) fields
+returns status insufficient and NULL score, even if KIND differs; retain the
+kind_conflict evidence. With enough ordinary fields, a known KIND conflict
+returns score 0 and status ok. Equal/missing KIND has no score effect. KIND
+constraints do not inflate ordinary counts or coverage. Closed one-sided role
+markers are evidence only and never cap a score.

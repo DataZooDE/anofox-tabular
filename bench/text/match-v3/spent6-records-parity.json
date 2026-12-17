@@ -1,0 +1,2420 @@
+{
+  "pairs": 1600,
+  "scope": "Explicit kinds; phones canonicalized using each customer country, identical to HF context. No header-less claim.",
+  "max_delta": 2.613143287311104e-07,
+  "above_1e_3": 0,
+  "worst": [
+    {
+      "id": "H6CEN0501",
+      "reference": 0.5546697374524594,
+      "sql": {
+        "record_pair_id": "H6CEN0501",
+        "record_score": 0.5546694761381307,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.4838938426308811,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.49603882280602063,
+              "jaro_winkler": 0.5011655011655012,
+              "token_jaro_winkler": 0.45555555555555555,
+              "jaro": 0.5011655011655012,
+              "levenshtein_distance": 11.0,
+              "damerau_distance": 11.0,
+              "damerau_similarity": 0.15384615384615385
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.9085476436743782,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.9085476436743782,
+              "address_parts": 1.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.613143287311104e-07
+    },
+    {
+      "id": "H6CEN0478",
+      "reference": 0.29565125581063223,
+      "sql": {
+        "record_pair_id": "H6CEN0478",
+        "record_score": 0.29565101348827866,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.41391141888359007,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.44589386371125117,
+              "jaro_winkler": 0.42321428571428577,
+              "token_jaro_winkler": 0.33928571428571425,
+              "jaro": 0.42321428571428577,
+              "levenshtein_distance": 14.0,
+              "damerau_distance": 14.0,
+              "damerau_similarity": 0.125
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.651782198384161,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.42322353571911e-07
+    },
+    {
+      "id": "H6CEN0710",
+      "reference": 0.3382022685314348,
+      "sql": {
+        "record_pair_id": "H6CEN0710",
+        "record_score": 0.33820203459509063,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.541123255352145,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.5718427457411597,
+              "jaro_winkler": 0.45568181818181824,
+              "token_jaro_winkler": 0.4694444444444444,
+              "jaro": 0.45568181818181824,
+              "levenshtein_distance": 14.0,
+              "damerau_distance": 14.0,
+              "damerau_similarity": 0.125
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6358231139678537,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.3393634418500397e-07
+    },
+    {
+      "id": "H6CDE0562",
+      "reference": 0.37200071057513434,
+      "sql": {
+        "record_pair_id": "H6CDE0562",
+        "record_score": 0.3720004785812512,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.5208006700137516,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.5255485762101214,
+              "jaro_winkler": 0.4472527472527473,
+              "token_jaro_winkler": 0.5097222222222222,
+              "jaro": 0.4472527472527473,
+              "levenshtein_distance": 13.0,
+              "damerau_distance": 13.0,
+              "damerau_similarity": 0.0714285714285714
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.7102693055837245,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.3199388315964242e-07
+    },
+    {
+      "id": "H6CEN0685",
+      "reference": 0.38065606167447447,
+      "sql": {
+        "record_pair_id": "H6CEN0685",
+        "record_score": 0.3806558299970551,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.4567869959964661,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.4795936677500537,
+              "jaro_winkler": 0.46709401709401704,
+              "token_jaro_winkler": 0.4035714285714286,
+              "jaro": 0.46709401709401704,
+              "levenshtein_distance": 11.0,
+              "damerau_distance": 11.0,
+              "damerau_similarity": 0.15384615384615385
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.7974311610050152,
+              "address_parts": 0.5,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.316774193600324e-07
+    },
+    {
+      "id": "H6CEN0476",
+      "reference": 0.34156537208957777,
+      "sql": {
+        "record_pair_id": "H6CEN0476",
+        "record_score": 0.34156514422998413,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.4781912019219777,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.4938445741742539,
+              "jaro_winkler": 0.6,
+              "token_jaro_winkler": 0.44166666666666665,
+              "jaro": 0.6,
+              "levenshtein_distance": 9.0,
+              "damerau_distance": 9.0,
+              "damerau_similarity": 0.09999999999999998
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.7606694147744882,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.278595936378025e-07
+    },
+    {
+      "id": "H6CEN0331",
+      "reference": 0.40281011862979793,
+      "sql": {
+        "record_pair_id": "H6CEN0331",
+        "record_score": 0.40280989280044005,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.563933849920616,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.573476928458023,
+              "jaro_winkler": 0.5570707070707072,
+              "token_jaro_winkler": 0.5416666666666666,
+              "jaro": 0.5570707070707072,
+              "levenshtein_distance": 10.0,
+              "damerau_distance": 9.0,
+              "damerau_similarity": 0.25
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.9250049288743435,
+              "address_parts": 0.5,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.2582935788051373e-07
+    },
+    {
+      "id": "H6CEN0799",
+      "reference": 0.40844387411515304,
+      "sql": {
+        "record_pair_id": "H6CEN0799",
+        "record_score": 0.4084436496525882,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.49013237958310585,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.48947482797586556,
+              "jaro_winkler": 0.5333333333333333,
+              "token_jaro_winkler": 0.4916666666666667,
+              "jaro": 0.5333333333333333,
+              "levenshtein_distance": 13.0,
+              "damerau_distance": 13.0,
+              "damerau_similarity": 0.1333333333333333
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.768530195691865,
+              "address_parts": 0.5,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.244625648128995e-07
+    },
+    {
+      "id": "H6CDE0417",
+      "reference": 0.48336990291740667,
+      "sql": {
+        "record_pair_id": "H6CDE0417",
+        "record_score": 0.4833696789464695,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.5800436147357634,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6016496083526779,
+              "jaro_winkler": 0.5497076023391813,
+              "token_jaro_winkler": 0.5296296296296297,
+              "jaro": 0.5497076023391813,
+              "levenshtein_distance": 15.0,
+              "damerau_distance": 15.0,
+              "damerau_similarity": 0.21052631578947367
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6815927481798275,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.2397093718540262e-07
+    },
+    {
+      "id": "H6CEN0723",
+      "reference": 0.4490803427484865,
+      "sql": {
+        "record_pair_id": "H6CEN0723",
+        "record_score": 0.4490801200043216,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.5388961440051859,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.48413734857883706,
+              "jaro_winkler": 0.6702020202020202,
+              "token_jaro_winkler": 0.6666666666666667,
+              "jaro": 0.6702020202020202,
+              "levenshtein_distance": 8.0,
+              "damerau_distance": 8.0,
+              "damerau_similarity": 0.4666666666666667
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6645312541502053,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.227441648905426e-07
+    },
+    {
+      "id": "H6CDE0769",
+      "reference": 0.39015488964736217,
+      "sql": {
+        "record_pair_id": "H6CDE0769",
+        "record_score": 0.39015466694240736,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.5462165337193703,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.5474720322975132,
+              "jaro_winkler": 0.5140056022408963,
+              "token_jaro_winkler": 0.5432870370370371,
+              "jaro": 0.5140056022408963,
+              "levenshtein_distance": 16.0,
+              "damerau_distance": 16.0,
+              "damerau_similarity": 0.05882352941176472
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6416309729196811,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.22704954810915e-07
+    },
+    {
+      "id": "H6CDE0503",
+      "reference": 0.5254730007398762,
+      "sql": {
+        "record_pair_id": "H6CDE0503",
+        "record_score": 0.5254727801326603,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.6305673361591924,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6637073056242432,
+              "jaro_winkler": 0.6945054945054946,
+              "token_jaro_winkler": 0.5532407407407407,
+              "jaro": 0.6945054945054946,
+              "levenshtein_distance": 11.0,
+              "damerau_distance": 11.0,
+              "damerau_similarity": 0.2142857142857143
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6910225837779481,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.206072159394168e-07
+    },
+    {
+      "id": "H6CEN0744",
+      "reference": 0.5450615471589252,
+      "sql": {
+        "record_pair_id": "H6CEN0744",
+        "record_score": 0.5450613329573676,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.654073599548841,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6169305390380269,
+              "jaro_winkler": 0.6407407407407407,
+              "token_jaro_winkler": 0.7407407407407407,
+              "jaro": 0.6407407407407407,
+              "levenshtein_distance": 13.0,
+              "damerau_distance": 13.0,
+              "damerau_similarity": 0.2777777777777778
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.8139075994645748,
+              "address_parts": 0.5,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.1420155760232262e-07
+    },
+    {
+      "id": "H6CEN0512",
+      "reference": 0.3729774498828475,
+      "sql": {
+        "record_pair_id": "H6CEN0512",
+        "record_score": 0.37297723603477995,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.5221681304486919,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.5219748802328252,
+              "jaro_winkler": 0.6032967032967033,
+              "token_jaro_winkler": 0.5226190476190476,
+              "jaro": 0.6032967032967033,
+              "levenshtein_distance": 10.0,
+              "damerau_distance": 10.0,
+              "damerau_similarity": 0.23076923076923073
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6550956430577014,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.1384806753177443e-07
+    },
+    {
+      "id": "H6CDE0488",
+      "reference": 0.43220108274535135,
+      "sql": {
+        "record_pair_id": "H6CDE0488",
+        "record_score": 0.4322008706861455,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.5186410448233746,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.5325824449857733,
+              "jaro_winkler": 0.5757575757575758,
+              "token_jaro_winkler": 0.48611111111111105,
+              "jaro": 0.5757575757575758,
+              "levenshtein_distance": 8.0,
+              "damerau_distance": 8.0,
+              "damerau_similarity": 0.2727272727272727
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6630207199979969,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.1205920586186977e-07
+    },
+    {
+      "id": "H6CEN0795",
+      "reference": 0.30805368376510195,
+      "sql": {
+        "record_pair_id": "H6CEN0795",
+        "record_score": 0.3080534742227761,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.4312748639118865,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.46610694844555217,
+              "jaro_winkler": 0.44761904761904764,
+              "token_jaro_winkler": 0.35,
+              "jaro": 0.44761904761904764,
+              "levenshtein_distance": 12.0,
+              "damerau_distance": 12.0,
+              "damerau_similarity": 0.1428571428571429
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6712314437965622,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.0954232582415244e-07
+    },
+    {
+      "id": "H6CDE0201",
+      "reference": 0.41193494157577365,
+      "sql": {
+        "record_pair_id": "H6CDE0201",
+        "record_score": 0.4119347324592568,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.5767086254429595,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6100089207008266,
+              "jaro_winkler": 0.5,
+              "token_jaro_winkler": 0.4990079365079365,
+              "jaro": 0.5,
+              "levenshtein_distance": 15.0,
+              "damerau_distance": 15.0,
+              "damerau_similarity": 0.16666666666666663
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.9950561572681098,
+              "address_parts": 0.6666666666666666,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:unit"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.091165168249809e-07
+    },
+    {
+      "id": "H6CEN0440",
+      "reference": 0.3323090818936936,
+      "sql": {
+        "record_pair_id": "H6CEN0440",
+        "record_score": 0.3323088751863202,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.5316942002981123,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.5600733473646503,
+              "jaro_winkler": 0.6446608946608947,
+              "token_jaro_winkler": 0.4654761904761905,
+              "jaro": 0.6446608946608947,
+              "levenshtein_distance": 10.0,
+              "damerau_distance": 10.0,
+              "damerau_similarity": 0.16666666666666663
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6991945718068755,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.0670737344019585e-07
+    },
+    {
+      "id": "H6CEN0755",
+      "reference": 0.2516200476559178,
+      "sql": {
+        "record_pair_id": "H6CEN0755",
+        "record_score": 0.2516198416632746,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.3522677783285844,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.5032396833265492,
+              "jaro_winkler": 0.5181818181818182,
+              "token_jaro_winkler": 0.0,
+              "jaro": 0.5181818181818182,
+              "levenshtein_distance": 10.0,
+              "damerau_distance": 10.0,
+              "damerau_similarity": 0.09090909090909094
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.6902950829272516,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": 0.0
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.0599264316523147e-07
+    },
+    {
+      "id": "H6CDE0650",
+      "reference": 0.45342324661517497,
+      "sql": {
+        "record_pair_id": "H6CDE0650",
+        "record_score": 0.4534230408012922,
+        "record_status": "ok",
+        "record_fields": [
+          {
+            "column_name": "c0",
+            "right_column": "d0",
+            "score": 0.5441076489615506,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.5426027638226233,
+              "jaro_winkler": 0.44551282051282054,
+              "token_jaro_winkler": 0.5476190476190477,
+              "jaro": 0.44551282051282054,
+              "levenshtein_distance": 13.0,
+              "damerau_distance": 13.0,
+              "damerau_similarity": 0.1875
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c1",
+            "right_column": "d1",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "cosine": null,
+              "jaro_winkler": null,
+              "token_jaro_winkler": null,
+              "jaro": null,
+              "levenshtein_distance": null,
+              "damerau_distance": null,
+              "damerau_similarity": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c2",
+            "right_column": "d2",
+            "score": 0.0,
+            "status": "ok",
+            "components": {
+              "raw_equal": 0.0,
+              "cosine": 0.7512684966396801,
+              "address_parts": 0.0,
+              "address_part_coverage": 1.0,
+              "strict_conflict": 1.0
+            },
+            "evidence": [
+              "address_conflict:house_number",
+              "address_conflict:postcode"
+            ],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c3",
+            "right_column": "d3",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c4",
+            "right_column": "d4",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 0.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c5",
+            "right_column": "d5",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          },
+          {
+            "column_name": "c6",
+            "right_column": "d6",
+            "score": null,
+            "status": "missing",
+            "components": {
+              "raw_equal": 1.0,
+              "normalized_equal": null
+            },
+            "evidence": [],
+            "truncated_a": false,
+            "truncated_b": false
+          }
+        ]
+      },
+      "delta": 2.0581388276985635e-07
+    }
+  ]
+}

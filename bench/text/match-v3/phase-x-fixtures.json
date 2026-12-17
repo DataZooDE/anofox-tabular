@@ -1,0 +1,86 @@
+[
+  {
+    "kind": "auto",
+    "a": "Zement 25 kg Sack",
+    "b": "Zement 25 kg Sack",
+    "check": "r.kind = 'material_text'"
+  },
+  {
+    "kind": "auto",
+    "a": "Mehl Type 405 1 kg Beutel",
+    "b": "Mehl Type 405 1 kg Beutel",
+    "check": "r.kind = 'material_text'"
+  },
+  {
+    "kind": "auto",
+    "a": "Bahnhofstrasse 10, 5000 Aarau AG, Schweiz",
+    "b": "Bahnhofstrasse 10, 5000 Aarau AG, Schweiz",
+    "check": "r.kind = 'address'"
+  },
+  {
+    "kind": "auto",
+    "a": "Acme GmbH",
+    "b": "Acme GmbH",
+    "check": "r.kind = 'company_name'"
+  },
+  {
+    "kind": "material_text",
+    "a": "Seal 1 1/2\"",
+    "b": "Seal 2 1/2\"",
+    "check": "r.components['attribute_conflict'] = 1"
+  },
+  {
+    "kind": "material_text",
+    "a": "Seal 1 1/2\"",
+    "b": "Seal 1 1/2\"",
+    "check": "r.components['attribute_conflict'] = 0"
+  },
+  {
+    "kind": "material_text",
+    "a": "Seal 1/2″",
+    "b": "Seal 1/4″",
+    "check": "r.components['attribute_conflict'] = 1"
+  },
+  {
+    "kind": "material_text",
+    "a": "Seal 1.0\"",
+    "b": "Seal 1,0\"",
+    "check": "r.components['attribute_conflict'] = 0"
+  },
+  {
+    "kind": "material_text",
+    "a": "Seal 1.0\"",
+    "b": "Seal 1\"",
+    "check": "r.components['attribute_conflict'] = 0"
+  },
+  {
+    "kind": "material_text",
+    "a": "Plate L1.234567mm",
+    "b": "Plate L1.234568mm",
+    "check": "r.components['attribute_conflict'] = 1"
+  },
+  {
+    "kind": "address",
+    "a": "Hauptstrasse 12, Whg 1, 2. OG, 10115, Berlin, DE",
+    "b": "Hauptstrasse 12, Whg 2, 2. OG, 10115, Berlin, DE",
+    "check": "list_contains(r.evidence,'address_conflict:unit') = 1"
+  },
+  {
+    "kind": "address",
+    "a": "Hauptstrasse 12, Whg 1, 10115, Berlin, DE",
+    "b": "Hauptstrasse 12, Whg 1, 2. OG, 10115, Berlin, DE",
+    "check": "list_contains(r.evidence,'address_conflict:unit') = 0"
+  },
+  {
+    "kind": "company_name",
+    "a": "KG",
+    "b": "KG",
+    "check": "r.score >= .95"
+  },
+  {
+    "kind": "company_name",
+    "a": "Mit GmbH",
+    "b": "Mit GmbH",
+    "check": "r.score >= .95"
+  }
+]

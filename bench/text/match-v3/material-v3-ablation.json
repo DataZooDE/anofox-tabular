@@ -1,0 +1,967 @@
+{
+  "scope": "Descriptive full-pool ablation; not selection or nested performance",
+  "groups": {
+    "v3/EN": {
+      "rows": 2208,
+      "auc": {
+        "baseline": 0.9942684220679012,
+        "selected": 0.9894687982253086,
+        "same_rule_original_cosine": 0.9894458912037037
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 1728,
+          "both": 389,
+          "one_sided": 433,
+          "conflicting": 311
+        },
+        "1": {
+          "rows": 480,
+          "both": 265,
+          "one_sided": 4,
+          "conflicting": 80
+        }
+      },
+      "changed_from_baseline": 1125
+    },
+    "v3/DE": {
+      "rows": 2208,
+      "auc": {
+        "baseline": 0.995701316550926,
+        "selected": 0.9908631124614198,
+        "same_rule_original_cosine": 0.9838041329089506
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 1728,
+          "both": 412,
+          "one_sided": 445,
+          "conflicting": 325
+        },
+        "1": {
+          "rows": 480,
+          "both": 261,
+          "one_sided": 5,
+          "conflicting": 80
+        }
+      },
+      "changed_from_baseline": 1126
+    },
+    "v3/DE_EN": {
+      "rows": 192,
+      "auc": {
+        "baseline": null,
+        "selected": null,
+        "same_rule_original_cosine": null
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 0,
+          "both": 0,
+          "one_sided": 0,
+          "conflicting": 0
+        },
+        "1": {
+          "rows": 192,
+          "both": 83,
+          "one_sided": 3,
+          "conflicting": 13
+        }
+      },
+      "changed_from_baseline": 183
+    },
+    "spent6/EN": {
+      "rows": 1060,
+      "auc": {
+        "baseline": 0.9976552287581699,
+        "selected": 1.0,
+        "same_rule_original_cosine": 1.0
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 720,
+          "both": 720,
+          "one_sided": 0,
+          "conflicting": 120
+        },
+        "1": {
+          "rows": 340,
+          "both": 244,
+          "one_sided": 96,
+          "conflicting": 0
+        }
+      },
+      "changed_from_baseline": 460
+    },
+    "spent6/DE": {
+      "rows": 1060,
+      "auc": {
+        "baseline": 0.9939460784313725,
+        "selected": 1.0,
+        "same_rule_original_cosine": 1.0
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 720,
+          "both": 720,
+          "one_sided": 0,
+          "conflicting": 120
+        },
+        "1": {
+          "rows": 340,
+          "both": 244,
+          "one_sided": 96,
+          "conflicting": 0
+        }
+      },
+      "changed_from_baseline": 460
+    },
+    "spent7/EN": {
+      "rows": 1218,
+      "auc": {
+        "baseline": 0.9325007939748651,
+        "selected": 0.9860061930039472,
+        "same_rule_original_cosine": 0.9778140737716075
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 744,
+          "both": 744,
+          "one_sided": 0,
+          "conflicting": 120
+        },
+        "1": {
+          "rows": 474,
+          "both": 474,
+          "one_sided": 0,
+          "conflicting": 0
+        }
+      },
+      "changed_from_baseline": 618
+    },
+    "spent7/DE": {
+      "rows": 1216,
+      "auc": {
+        "baseline": 0.8870569072352834,
+        "selected": 0.9857276289411336,
+        "same_rule_original_cosine": 0.9746332239839621
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 744,
+          "both": 744,
+          "one_sided": 0,
+          "conflicting": 120
+        },
+        "1": {
+          "rows": 472,
+          "both": 472,
+          "one_sided": 0,
+          "conflicting": 0
+        }
+      },
+      "changed_from_baseline": 616
+    },
+    "all/EN": {
+      "rows": 4486,
+      "auc": {
+        "baseline": 0.9855260252640876,
+        "selected": 0.9934324315425348,
+        "same_rule_original_cosine": 0.9921904355169221
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 3192,
+          "both": 1853,
+          "one_sided": 433,
+          "conflicting": 551
+        },
+        "1": {
+          "rows": 1294,
+          "both": 983,
+          "one_sided": 100,
+          "conflicting": 80
+        }
+      },
+      "changed_from_baseline": 2203
+    },
+    "all/DE": {
+      "rows": 4484,
+      "auc": {
+        "baseline": 0.9746782542656952,
+        "selected": 0.992979861612235,
+        "same_rule_original_cosine": 0.9892146436136782
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 3192,
+          "both": 1876,
+          "one_sided": 445,
+          "conflicting": 565
+        },
+        "1": {
+          "rows": 1292,
+          "both": 977,
+          "one_sided": 101,
+          "conflicting": 80
+        }
+      },
+      "changed_from_baseline": 2202
+    },
+    "all/DE_EN": {
+      "rows": 192,
+      "auc": {
+        "baseline": null,
+        "selected": null,
+        "same_rule_original_cosine": null
+      },
+      "code_evidence": {
+        "0": {
+          "rows": 0,
+          "both": 0,
+          "one_sided": 0,
+          "conflicting": 0
+        },
+        "1": {
+          "rows": 192,
+          "both": 83,
+          "one_sided": 3,
+          "conflicting": 13
+        }
+      },
+      "changed_from_baseline": 183
+    }
+  },
+  "slice_code_coverage": [
+    {
+      "population": "spent6",
+      "language": "DE",
+      "label": 0,
+      "slice": "DN",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "DE",
+      "label": 0,
+      "slice": "PN",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "DE",
+      "label": 0,
+      "slice": "elastomer",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "DE",
+      "label": 0,
+      "slice": "family",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 120
+    },
+    {
+      "population": "spent6",
+      "language": "DE",
+      "label": 0,
+      "slice": "grade",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "DE",
+      "label": 0,
+      "slice": "size",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "DE",
+      "label": 1,
+      "slice": "cross_language",
+      "rows": 100,
+      "both": 100,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "DE",
+      "label": 1,
+      "slice": "duplicate",
+      "rows": 240,
+      "both": 144,
+      "one_sided": 96,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "EN",
+      "label": 0,
+      "slice": "DN",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "EN",
+      "label": 0,
+      "slice": "PN",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "EN",
+      "label": 0,
+      "slice": "elastomer",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "EN",
+      "label": 0,
+      "slice": "family",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 120
+    },
+    {
+      "population": "spent6",
+      "language": "EN",
+      "label": 0,
+      "slice": "grade",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "EN",
+      "label": 0,
+      "slice": "size",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "EN",
+      "label": 1,
+      "slice": "cross_language",
+      "rows": 100,
+      "both": 100,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent6",
+      "language": "EN",
+      "label": 1,
+      "slice": "duplicate",
+      "rows": 240,
+      "both": 144,
+      "one_sided": 96,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 0,
+      "slice": "DN",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 0,
+      "slice": "PN",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 0,
+      "slice": "ambiguous_multiple",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 0,
+      "slice": "elastomer",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 0,
+      "slice": "family",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 120
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 0,
+      "slice": "grade",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 0,
+      "slice": "size",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 1,
+      "slice": "absent_one_side",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 1,
+      "slice": "cross_language",
+      "rows": 100,
+      "both": 100,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 1,
+      "slice": "diameter",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 1,
+      "slice": "duplicate",
+      "rows": 240,
+      "both": 240,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 1,
+      "slice": "inch_fraction",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 1,
+      "slice": "length",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 1,
+      "slice": "seal_alias",
+      "rows": 12,
+      "both": 12,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "DE",
+      "label": 1,
+      "slice": "width_height",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 0,
+      "slice": "DN",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 0,
+      "slice": "PN",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 0,
+      "slice": "ambiguous_multiple",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 0,
+      "slice": "elastomer",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 0,
+      "slice": "family",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 120
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 0,
+      "slice": "grade",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 0,
+      "slice": "size",
+      "rows": 120,
+      "both": 120,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 1,
+      "slice": "absent_one_side",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 1,
+      "slice": "cross_language",
+      "rows": 100,
+      "both": 100,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 1,
+      "slice": "diameter",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 1,
+      "slice": "duplicate",
+      "rows": 240,
+      "both": 240,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 1,
+      "slice": "inch_fraction",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 1,
+      "slice": "length",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 1,
+      "slice": "seal_alias",
+      "rows": 14,
+      "both": 14,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "spent7",
+      "language": "EN",
+      "label": 1,
+      "slice": "width_height",
+      "rows": 24,
+      "both": 24,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 0,
+      "slice": "bom_parent_component",
+      "rows": 192,
+      "both": 0,
+      "one_sided": 52,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 0,
+      "slice": "different_grade",
+      "rows": 192,
+      "both": 31,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 0,
+      "slice": "different_pressure",
+      "rows": 192,
+      "both": 51,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 0,
+      "slice": "different_rubber",
+      "rows": 192,
+      "both": 192,
+      "one_sided": 0,
+      "conflicting": 192
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 0,
+      "slice": "different_size",
+      "rows": 192,
+      "both": 0,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 0,
+      "slice": "easy",
+      "rows": 718,
+      "both": 138,
+      "one_sided": 393,
+      "conflicting": 133
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 0,
+      "slice": "spare_vs_finished",
+      "rows": 50,
+      "both": 0,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 1,
+      "slice": "duplicate_abbreviation",
+      "rows": 80,
+      "both": 41,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 1,
+      "slice": "duplicate_reordered",
+      "rows": 80,
+      "both": 33,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 1,
+      "slice": "duplicate_rubber_synonym",
+      "rows": 80,
+      "both": 80,
+      "one_sided": 0,
+      "conflicting": 80
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 1,
+      "slice": "duplicate_typo",
+      "rows": 80,
+      "both": 35,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 1,
+      "slice": "duplicate_unit_spellings",
+      "rows": 80,
+      "both": 34,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE",
+      "label": 1,
+      "slice": "duplicate_uppercase",
+      "rows": 80,
+      "both": 38,
+      "one_sided": 5,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "DE_EN",
+      "label": 1,
+      "slice": "cross_language",
+      "rows": 192,
+      "both": 83,
+      "one_sided": 3,
+      "conflicting": 13
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 0,
+      "slice": "bom_parent_component",
+      "rows": 192,
+      "both": 0,
+      "one_sided": 52,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 0,
+      "slice": "different_grade",
+      "rows": 192,
+      "both": 22,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 0,
+      "slice": "different_pressure",
+      "rows": 192,
+      "both": 51,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 0,
+      "slice": "different_rubber",
+      "rows": 192,
+      "both": 192,
+      "one_sided": 0,
+      "conflicting": 192
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 0,
+      "slice": "different_size",
+      "rows": 192,
+      "both": 0,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 0,
+      "slice": "easy",
+      "rows": 718,
+      "both": 124,
+      "one_sided": 381,
+      "conflicting": 119
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 0,
+      "slice": "spare_vs_finished",
+      "rows": 50,
+      "both": 0,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 1,
+      "slice": "duplicate_abbreviation",
+      "rows": 80,
+      "both": 38,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 1,
+      "slice": "duplicate_reordered",
+      "rows": 80,
+      "both": 38,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 1,
+      "slice": "duplicate_rubber_synonym",
+      "rows": 80,
+      "both": 80,
+      "one_sided": 0,
+      "conflicting": 80
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 1,
+      "slice": "duplicate_typo",
+      "rows": 80,
+      "both": 39,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 1,
+      "slice": "duplicate_unit_spellings",
+      "rows": 80,
+      "both": 39,
+      "one_sided": 0,
+      "conflicting": 0
+    },
+    {
+      "population": "v3",
+      "language": "EN",
+      "label": 1,
+      "slice": "duplicate_uppercase",
+      "rows": 80,
+      "both": 31,
+      "one_sided": 4,
+      "conflicting": 0
+    }
+  ]
+}

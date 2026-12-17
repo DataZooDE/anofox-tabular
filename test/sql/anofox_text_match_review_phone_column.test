@@ -1,0 +1,55 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+query TT
+SELECT r.kind,r.status FROM (SELECT text_match_score('+44 20 7946 0123','020 7946 0123') r)
+----
+phone	invalid
+
+query TT
+SELECT r.kind,r.status FROM (SELECT text_match_score('00123','Order 00123') r)
+----
+NULL	ambiguous
+
+query RT
+SELECT r.score,r.status FROM (SELECT text_match_score('+44 20 7946 0123','020 7946 0123',region := 'GB') r)
+----
+1.0	ok
+
+statement ok
+CREATE TABLE mixed AS SELECT * FROM (VALUES (1,'+441132280780'),(2,'0114 2933153'),(3,'07231 7441489')) t(id,c1)
+
+query T
+SELECT kind FROM text_match_types('mixed',['c1'],['c1'])
+----
+phone
+
+statement ok
+CREATE TABLE unresolved AS SELECT 1 id,'a' a,'b' b,'0012' c UNION ALL SELECT 2,'a','b','hello there'
+
+query RT rowsort
+SELECT record_score,record_status FROM text_match_records('unresolved','id',['a','b','c'],['a','b','c'],kinds := MAP {'a':'identifier','b':'identifier'})
+----
+1.0	ok
+1.0	ok
+
+query T rowsort
+SELECT record_status FROM text_match_records('unresolved','id',['a','c'],['a','c'],kinds := MAP {'a':'identifier'})
+----
+insufficient
+insufficient
+
+statement ok
+ALTER TABLE mixed ADD COLUMN a INTEGER DEFAULT 1
+
+statement ok
+ALTER TABLE mixed ADD COLUMN b INTEGER DEFAULT 2
+
+query RT rowsort
+SELECT record_score,record_status FROM text_match_records('mixed','id',['a','b','c1'],['a','b','c1'])
+----
+1.0	ok
+1.0	ok
+1.0	ok

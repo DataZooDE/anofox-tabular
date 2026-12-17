@@ -1,0 +1,530 @@
+{
+  "best": {
+    "weights": {
+      "C": 0.6,
+      "JW": 0.1,
+      "ME": 0.3,
+      "N": 0.0
+    },
+    "mean_auc": 1.0,
+    "se": 0.0,
+    "repeat_auc": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "inclusion": {
+      "C": {
+        "mean_gain": 0.0010866433343283965,
+        "paired_se": 1.5145787751959483e-05,
+        "without_weights": {
+          "C": 0.0,
+          "JW": 0.2,
+          "ME": 0.8,
+          "N": 0.0
+        }
+      },
+      "JW": {
+        "mean_gain": 7.366446329593046e-06,
+        "paired_se": 2.1759094939192537e-06,
+        "without_weights": {
+          "C": 0.75,
+          "JW": 0.0,
+          "ME": 0.25,
+          "N": 0.0
+        }
+      },
+      "ME": {
+        "mean_gain": 0.0003733045963833392,
+        "paired_se": 1.0426437184692024e-05,
+        "without_weights": {
+          "C": 0.95,
+          "JW": 0.05,
+          "ME": 0.0,
+          "N": 0.0
+        }
+      }
+    },
+    "admitted": true,
+    "one_se_eligible": true,
+    "cohort_auc": {
+      "DE": 1.0,
+      "EN": 1.0
+    }
+  },
+  "selected": {
+    "weights": {
+      "C": 0.6,
+      "JW": 0.1,
+      "ME": 0.3,
+      "N": 0.0
+    },
+    "mean_auc": 1.0,
+    "se": 0.0,
+    "repeat_auc": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "inclusion": {
+      "C": {
+        "mean_gain": 0.0010866433343283965,
+        "paired_se": 1.5145787751959483e-05,
+        "without_weights": {
+          "C": 0.0,
+          "JW": 0.2,
+          "ME": 0.8,
+          "N": 0.0
+        }
+      },
+      "JW": {
+        "mean_gain": 7.366446329593046e-06,
+        "paired_se": 2.1759094939192537e-06,
+        "without_weights": {
+          "C": 0.75,
+          "JW": 0.0,
+          "ME": 0.25,
+          "N": 0.0
+        }
+      },
+      "ME": {
+        "mean_gain": 0.0003733045963833392,
+        "paired_se": 1.0426437184692024e-05,
+        "without_weights": {
+          "C": 0.95,
+          "JW": 0.05,
+          "ME": 0.0,
+          "N": 0.0
+        }
+      }
+    },
+    "admitted": true,
+    "one_se_eligible": true,
+    "cohort_auc": {
+      "DE": 1.0,
+      "EN": 1.0
+    }
+  },
+  "inclusion": {
+    "C": {
+      "mean_gain": 0.0010866433343283965,
+      "paired_se": 1.5145787751959483e-05,
+      "exempt": true
+    },
+    "JW": {
+      "mean_gain": 7.366446329593046e-06,
+      "paired_se": 2.1759094939192537e-06,
+      "exempt": false
+    },
+    "ME": {
+      "mean_gain": 0.0003733045963833392,
+      "paired_se": 1.0426437184692024e-05,
+      "exempt": false
+    }
+  },
+  "index": 1629,
+  "minimum_c": 0.1,
+  "unconstrained": {
+    "best": {
+      "weights": {
+        "C": 0.6,
+        "JW": 0.1,
+        "ME": 0.3,
+        "N": 0.0
+      },
+      "mean_auc": 1.0,
+      "se": 0.0,
+      "repeat_auc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.0010866433343283965,
+          "paired_se": 1.5145787751959483e-05,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 0.2,
+            "ME": 0.8,
+            "N": 0.0
+          }
+        },
+        "JW": {
+          "mean_gain": 7.366446329593046e-06,
+          "paired_se": 2.1759094939192537e-06,
+          "without_weights": {
+            "C": 0.75,
+            "JW": 0.0,
+            "ME": 0.25,
+            "N": 0.0
+          }
+        },
+        "ME": {
+          "mean_gain": 0.0003733045963833392,
+          "paired_se": 1.0426437184692024e-05,
+          "without_weights": {
+            "C": 0.95,
+            "JW": 0.05,
+            "ME": 0.0,
+            "N": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "DE": 1.0,
+        "EN": 1.0
+      }
+    },
+    "selected": {
+      "weights": {
+        "C": 0.6,
+        "JW": 0.1,
+        "ME": 0.3,
+        "N": 0.0
+      },
+      "mean_auc": 1.0,
+      "se": 0.0,
+      "repeat_auc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.0010866433343283965,
+          "paired_se": 1.5145787751959483e-05,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 0.2,
+            "ME": 0.8,
+            "N": 0.0
+          }
+        },
+        "JW": {
+          "mean_gain": 7.366446329593046e-06,
+          "paired_se": 2.1759094939192537e-06,
+          "without_weights": {
+            "C": 0.75,
+            "JW": 0.0,
+            "ME": 0.25,
+            "N": 0.0
+          }
+        },
+        "ME": {
+          "mean_gain": 0.0003733045963833392,
+          "paired_se": 1.0426437184692024e-05,
+          "without_weights": {
+            "C": 0.95,
+            "JW": 0.05,
+            "ME": 0.0,
+            "N": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "DE": 1.0,
+        "EN": 1.0
+      }
+    },
+    "inclusion": {
+      "C": {
+        "mean_gain": 0.0010866433343283965,
+        "paired_se": 1.5145787751959483e-05,
+        "exempt": false
+      },
+      "JW": {
+        "mean_gain": 7.366446329593046e-06,
+        "paired_se": 2.1759094939192537e-06,
+        "exempt": false
+      },
+      "ME": {
+        "mean_gain": 0.0003733045963833392,
+        "paired_se": 1.0426437184692024e-05,
+        "exempt": false
+      }
+    },
+    "index": 1629
+  },
+  "minimum_005": {
+    "best": {
+      "weights": {
+        "C": 0.6,
+        "JW": 0.1,
+        "ME": 0.3,
+        "N": 0.0
+      },
+      "mean_auc": 1.0,
+      "se": 0.0,
+      "repeat_auc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.0010866433343283965,
+          "paired_se": 1.5145787751959483e-05,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 0.2,
+            "ME": 0.8,
+            "N": 0.0
+          }
+        },
+        "JW": {
+          "mean_gain": 7.366446329593046e-06,
+          "paired_se": 2.1759094939192537e-06,
+          "without_weights": {
+            "C": 0.75,
+            "JW": 0.0,
+            "ME": 0.25,
+            "N": 0.0
+          }
+        },
+        "ME": {
+          "mean_gain": 0.0003733045963833392,
+          "paired_se": 1.0426437184692024e-05,
+          "without_weights": {
+            "C": 0.95,
+            "JW": 0.05,
+            "ME": 0.0,
+            "N": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "DE": 1.0,
+        "EN": 1.0
+      }
+    },
+    "selected": {
+      "weights": {
+        "C": 0.6,
+        "JW": 0.1,
+        "ME": 0.3,
+        "N": 0.0
+      },
+      "mean_auc": 1.0,
+      "se": 0.0,
+      "repeat_auc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.0010866433343283965,
+          "paired_se": 1.5145787751959483e-05,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 0.2,
+            "ME": 0.8,
+            "N": 0.0
+          }
+        },
+        "JW": {
+          "mean_gain": 7.366446329593046e-06,
+          "paired_se": 2.1759094939192537e-06,
+          "without_weights": {
+            "C": 0.75,
+            "JW": 0.0,
+            "ME": 0.25,
+            "N": 0.0
+          }
+        },
+        "ME": {
+          "mean_gain": 0.0003733045963833392,
+          "paired_se": 1.0426437184692024e-05,
+          "without_weights": {
+            "C": 0.95,
+            "JW": 0.05,
+            "ME": 0.0,
+            "N": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "DE": 1.0,
+        "EN": 1.0
+      }
+    },
+    "inclusion": {
+      "C": {
+        "mean_gain": 0.0010866433343283965,
+        "paired_se": 1.5145787751959483e-05,
+        "exempt": true
+      },
+      "JW": {
+        "mean_gain": 7.366446329593046e-06,
+        "paired_se": 2.1759094939192537e-06,
+        "exempt": false
+      },
+      "ME": {
+        "mean_gain": 0.0003733045963833392,
+        "paired_se": 1.0426437184692024e-05,
+        "exempt": false
+      }
+    },
+    "index": 1629
+  },
+  "minimum_010": {
+    "best": {
+      "weights": {
+        "C": 0.6,
+        "JW": 0.1,
+        "ME": 0.3,
+        "N": 0.0
+      },
+      "mean_auc": 1.0,
+      "se": 0.0,
+      "repeat_auc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.0010866433343283965,
+          "paired_se": 1.5145787751959483e-05,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 0.2,
+            "ME": 0.8,
+            "N": 0.0
+          }
+        },
+        "JW": {
+          "mean_gain": 7.366446329593046e-06,
+          "paired_se": 2.1759094939192537e-06,
+          "without_weights": {
+            "C": 0.75,
+            "JW": 0.0,
+            "ME": 0.25,
+            "N": 0.0
+          }
+        },
+        "ME": {
+          "mean_gain": 0.0003733045963833392,
+          "paired_se": 1.0426437184692024e-05,
+          "without_weights": {
+            "C": 0.95,
+            "JW": 0.05,
+            "ME": 0.0,
+            "N": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "DE": 1.0,
+        "EN": 1.0
+      }
+    },
+    "selected": {
+      "weights": {
+        "C": 0.6,
+        "JW": 0.1,
+        "ME": 0.3,
+        "N": 0.0
+      },
+      "mean_auc": 1.0,
+      "se": 0.0,
+      "repeat_auc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "inclusion": {
+        "C": {
+          "mean_gain": 0.0010866433343283965,
+          "paired_se": 1.5145787751959483e-05,
+          "without_weights": {
+            "C": 0.0,
+            "JW": 0.2,
+            "ME": 0.8,
+            "N": 0.0
+          }
+        },
+        "JW": {
+          "mean_gain": 7.366446329593046e-06,
+          "paired_se": 2.1759094939192537e-06,
+          "without_weights": {
+            "C": 0.75,
+            "JW": 0.0,
+            "ME": 0.25,
+            "N": 0.0
+          }
+        },
+        "ME": {
+          "mean_gain": 0.0003733045963833392,
+          "paired_se": 1.0426437184692024e-05,
+          "without_weights": {
+            "C": 0.95,
+            "JW": 0.05,
+            "ME": 0.0,
+            "N": 0.0
+          }
+        }
+      },
+      "admitted": true,
+      "one_se_eligible": true,
+      "cohort_auc": {
+        "DE": 1.0,
+        "EN": 1.0
+      }
+    },
+    "inclusion": {
+      "C": {
+        "mean_gain": 0.0010866433343283965,
+        "paired_se": 1.5145787751959483e-05,
+        "exempt": true
+      },
+      "JW": {
+        "mean_gain": 7.366446329593046e-06,
+        "paired_se": 2.1759094939192537e-06,
+        "exempt": false
+      },
+      "ME": {
+        "mean_gain": 0.0003733045963833392,
+        "paired_se": 1.0426437184692024e-05,
+        "exempt": false
+      }
+    },
+    "index": 1629
+  },
+  "practical_equality": "best C>=.10 within one SE of best C>=.05; then apply one-SE simplification in chosen feasible set",
+  "cost_vs_unconstrained_best": {
+    "delta": 0.0,
+    "paired_split_se": 0.0,
+    "paired_split95": [
+      0.0,
+      0.0
+    ]
+  }
+}

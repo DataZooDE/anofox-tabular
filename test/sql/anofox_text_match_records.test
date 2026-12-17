@@ -1,0 +1,239 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE record_pairs(id INTEGER, a VARCHAR,b VARCHAR,c VARCHAR,d VARCHAR,ka VARCHAR,kb VARCHAR)
+
+statement ok
+INSERT INTO record_pairs VALUES (1,'a','a','b','b','FERT','HALB'),(2,'a','a',NULL,'b','FERT','HALB'),(3,'a','a','b','c','FERT','FERT')
+
+query IRTII rowsort
+SELECT record_pair_id,record_score,record_status,record_compared_columns,record_total_columns
+FROM text_match_records('record_pairs','id',['a','c','ka'],['b','d','kb'],kinds := MAP {'a':'identifier','c':'identifier','ka':'kind'})
+----
+1	0.0	ok	2	2
+2	NULL	insufficient	1	2
+3	0.5	ok	2	2
+
+query I
+SELECT count(*) FROM text_match_records('record_pairs','id',['a','c','ka'],['b','d','kb'],kinds := MAP {'a':'identifier','c':'identifier','ka':'kind'}) r, unnest(r.record_fields) u(f)
+WHERE list_contains(f.evidence,'kind_conflict')
+----
+2
+
+statement ok
+CREATE TABLE native_pairs AS SELECT 1 id, 1::DECIMAL(18,3) qty, '1.000' qty_text, DATE '2024-02-29' dt, '2024-02-29' dt_text
+
+query RT
+SELECT record_score,record_status FROM text_match_records('native_pairs','id',['qty','dt'],['qty_text','dt_text'])
+----
+1.0	ok
+
+statement ok
+UPDATE native_pairs SET dt_text='invalid'
+
+query T
+SELECT record_status FROM text_match_records('native_pairs','id',['qty','dt'],['qty_text','dt_text'])
+----
+insufficient
+
+statement error
+SELECT * FROM text_match_records('native_pairs','id',['qty','dt'],['qty_text','dt_text'],sample_size := 19)
+----
+sample_size
+
+statement error
+SELECT * FROM text_match_records('native_pairs','id',['qty','dt'],['qty_text','dt_text'],truncate := NULL)
+----
+NULL flag
+
+statement ok
+UPDATE record_pairs SET ka='550E8400-E29B-41D4-A716-446655440000',kb='550e8400-e29b-41d4-a716-446655440000' WHERE id=3
+
+query R
+SELECT record_score FROM text_match_records('record_pairs','id',['a','c','ka'],['b','d','kb'],kinds := MAP {'a':'identifier','c':'identifier','ka':'kind'}) WHERE record_pair_id=3
+----
+0.0
+
+statement ok
+CREATE TABLE money_pairs AS SELECT 1 id, {'amount':1::DECIMAL(18,3),'currency':'EUR'} m, 'EUR 1.000' mt, 0 n, '0' nt
+
+query R
+SELECT record_score FROM text_match_records('money_pairs','id',['m','n'],['mt','nt'])
+----
+1.0
+
+statement ok
+UPDATE money_pairs SET m={'amount':NULL::DECIMAL(18,3),'currency':'EUR'}
+
+query T
+SELECT record_status FROM text_match_records('money_pairs','id',['m','n'],['mt','nt'])
+----
+insufficient
+
+statement ok
+INSERT INTO native_pairs SELECT * FROM native_pairs
+
+statement error
+SELECT * FROM text_match_records('native_pairs','id',['qty','dt'],['qty_text','dt_text'])
+----
+pair IDs
+
+statement error
+SELECT * FROM text_match_records('money_pairs','id',['m','n'],['mt','nt'],kinds := MAP {'m':'identifier'})
+----
+contradicts native
+
+statement ok
+CREATE TABLE inferred_pairs AS SELECT i id,'user' || i || '@example.com' a,'user' || i || '@example.com' b,i::VARCHAR code,i::VARCHAR other FROM range(25) t(i)
+
+query I
+SELECT count(*) FROM text_match_records('inferred_pairs','id',['a','code'],['b','other']) WHERE record_score=1 AND record_status='ok'
+----
+25
+
+statement ok
+UPDATE inferred_pairs SET b='invalid@' WHERE id=24
+
+# Column kind stays email; malformed rows do not switch to free text or auto ambiguity.
+query T
+SELECT record_status FROM text_match_records('inferred_pairs','id',['a','code'],['b','other']) WHERE record_pair_id=24
+----
+insufficient
+
+statement ok
+CREATE TABLE mixed_sample AS SELECT * FROM (VALUES (1,'a@example.com','a@example.com','01','01'),(2,'2024-01-01','2024-01-01','02','02')) t(id,a,b,c,d)
+
+query I
+SELECT count(*) FROM text_match_records('mixed_sample','id',['a','c'],['b','d']) WHERE record_status='insufficient'
+----
+2
+
+query TTTI rowsort
+SELECT column_name,kind,type_method,sampled_count FROM text_match_types('inferred_pairs',['a','code'],['b','other'])
+----
+a	email	validator	26
+code	number	validator	25
+
+query TTTI rowsort
+SELECT column_name,kind,type_method,sampled_count FROM text_match_types('native_pairs',['qty','dt'],['qty_text','dt_text'])
+----
+dt	date	native	0
+qty	number	native	0
+
+query TTI rowsort
+SELECT column_name,type_method,kind IS NULL FROM text_match_types('mixed_sample',['a','c'],['b','d'])
+----
+a	none	1
+c	validator	0
+
+statement ok
+CREATE TABLE hinted_pairs AS SELECT 1 id,'1' quantity,'1.0' right_qty,'007' identifier,'007' right_code,'FERT' mtart,'HALB' other_kind
+
+query TTT rowsort
+SELECT column_name,kind,type_method FROM text_match_types('hinted_pairs',['quantity','identifier','mtart'],['right_qty','right_code','other_kind'])
+----
+identifier	identifier	validator
+mtart	kind	header
+quantity	number	validator
+
+query RTII
+SELECT record_score,record_status,record_compared_columns,record_total_columns FROM text_match_records('hinted_pairs','id',['quantity','identifier','mtart'],['right_qty','right_code','other_kind'])
+----
+0.0	ok	2	2
+
+statement error
+SELECT * FROM text_match_types('hinted_pairs',['quantity'],['right_qty'],region := 'ZZ')
+----
+region
+
+# Optional decide fails clearly when the extension is absent.
+statement error
+SELECT * FROM text_match_types('mixed_sample',['a'],['b'],use_decide := true)
+----
+text_match_types needs the anofox_decide extension
+
+statement error
+SELECT * FROM text_match_records('mixed_sample','id',['a','c'],['b','d'],use_decide := true)
+----
+text_match_records needs the anofox_decide extension
+
+statement ok
+CREATE TABLE sparse_pairs AS SELECT 1 id,'a' a,'a' b,'c' c,'c' d,NULL::VARCHAR e,NULL::VARCHAR f,NULL::VARCHAR g,NULL::VARCHAR h,NULL::VARCHAR i,NULL::VARCHAR j,NULL::VARCHAR k,NULL::VARCHAR l,NULL::VARCHAR m,NULL::VARCHAR n,NULL::VARCHAR o,NULL::VARCHAR p,NULL::VARCHAR q,NULL::VARCHAR r,NULL::VARCHAR s,NULL::VARCHAR t
+
+query RRTIII
+SELECT record_score,record_coverage,record_status,record_compared_columns,record_total_columns,record_missing_columns
+FROM text_match_records('sparse_pairs','id',['a','c','e','g','i','k','m','o','q','s'],['b','d','f','h','j','l','n','p','r','t'],kinds := MAP {'a':'identifier','c':'identifier','e':'identifier','g':'identifier','i':'identifier','k':'identifier','m':'identifier','o':'identifier','q':'identifier','s':'identifier'})
+----
+1.0	0.2	ok	2	10	8
+
+statement ok
+UPDATE sparse_pairs SET c=chr(160)
+
+query TII
+SELECT record_status,record_compared_columns,record_missing_columns
+FROM text_match_records('sparse_pairs','id',['a','c'],['b','d'],kinds := MAP {'a':'identifier','c':'identifier'})
+----
+insufficient	1	1
+
+statement ok
+CREATE TABLE empty_pairs AS SELECT * FROM sparse_pairs WHERE false
+
+query I
+SELECT count(*) FROM text_match_records('empty_pairs','id',['a','c'],['b','d'],kinds := MAP {'a':'identifier','c':'identifier'})
+----
+0
+
+statement ok
+CREATE TABLE awkward_names("ID key" VARCHAR,"a'quote" VARCHAR,"b space" VARCHAR,"c" VARCHAR,"d" VARCHAR,__valid BOOLEAN,__anofox_row INTEGER)
+
+statement ok
+INSERT INTO awkward_names VALUES ('pair-1','x','x','y','y',false,7)
+
+query TRT
+SELECT record_pair_id,record_score,record_status FROM text_match_records('awkward_names','ID key',['a''quote','c'],['b space','d'],kinds := MAP {'a''quote':'identifier','c':'identifier'})
+----
+pair-1	1.0	ok
+
+statement error
+SELECT * FROM text_match_records('awkward_names','ID key',['c','c'],['d','d'])
+----
+more than once
+
+statement error
+SELECT * FROM text_match_types('awkward_names',['c'],['d'],kinds := MAP {'absent':'identifier'})
+----
+kinds key
+
+statement error
+SELECT * FROM text_match_types('awkward_names',['c'],['d'],kinds := MAP {'c':'identifier'},use_decide := true)
+----
+unused decide
+
+statement error
+SELECT * FROM text_match_records('awkward_names','ID key',['c'],['d'],sample_size := NULL)
+----
+sample_size
+
+query I
+SELECT list_contains(type_evidence,'numeric_storage_lost_leading_zeros') FROM text_match_types('native_pairs',['qty'],['qty_text'],kinds := MAP {'qty':'identifier'})
+----
+1
+
+statement ok
+CREATE TABLE float_pairs AS SELECT 1 id,1.0::DOUBLE a,'1' b
+
+statement error
+SELECT * FROM text_match_types('float_pairs',['a'],['b'])
+----
+unsupported mapped type
+
+statement ok
+INSERT INTO awkward_names VALUES (NULL,'x','x','y','y',true,1)
+
+statement error
+SELECT * FROM text_match_records('awkward_names','ID key',['c','a''quote'],['d','b space'],kinds := MAP {'c':'identifier','a''quote':'identifier'})
+----
+pair IDs
