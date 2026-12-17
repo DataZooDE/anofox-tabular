@@ -16,7 +16,7 @@ first-class, and so is matching across the two languages.
 |---|---|
 | Embeddings, match scores, dedupe, mapping onto a catalogue, span extraction | **tabular** (this design). The owner chose self-contained workflows |
 | Zero-shot labels and NLI | **anofox_decide**. `profile_semantic_types` calls it |
-| MinHash/LSH, WL kernels, score calibration | **anofox_similarity**. The docs link to it, and `output := 'pairs'` returns edges that `cluster_matches` accepts |
+| MinHash/LSH, WL kernels, score calibration | **anofox_similarity**. The docs link to it; tabular dedupe is self-contained and makes no cluster_matches compatibility promise |
 | similarity's `embed_text` (a hash placeholder) and `cluster_matches` | **Overlap noted.** Similarity's `embed_text` cannot be compared with `text_embed`, and the docs say so. An issue in anofox-similarity proposes that its `embed_text` delegate to tabular's embedder |
 | Parsing addresses | **libpostal** (`postal_parse_address`). `text_extract` finds addresses inside free text |
 | Parsing quantities and units | **anofox_similarity** `parse_quantity`. `text_extract` finds the spans |
@@ -95,35 +95,12 @@ first-class, and so is matching across the two languages.
 
 ## Table functions
 
-### `text_dedupe_clusters(table VARCHAR, id_column VARCHAR, text_columns VARCHAR[] [, block_by := VARCHAR[], threshold := NULL, block_k := 10, rerank := true, embed_model := , match_model := , output := 'clusters'|'pairs'])`
+### `text_dedupe_clusters`
 
-**Input**
-- `text_columns` are concatenated with `' | '`, and NULL parts are skipped. A single column may be given as a
-  one-element list.
-- IDs must be unique, non-NULL and orderable; this is checked, and the error names a duplicate value. Rows whose text is
-  NULL become singletons.
-
-**Algorithm**
-1. **Candidates:** for each row, its `block_k` nearest neighbours by cosine, within the same `block_by` values when given.
-   The edges are the union of both directions. Self-pairs are dropped, and pairs are deduplicated as (min id, max id).
-2. **Scores:** `max(s(a,b), s(b,a))` with the cross-encoder when `rerank`, else cosine.
-   - `score_method` is `'cross_encoder'` or `'cosine'`.
-   - `threshold` defaults per method; both defaults are frozen on the validation split.
-3. **Clusters:** edges at or above `threshold` are joined by union-find.
-   - `cluster_id` is the smallest id in the cluster.
-   - `best_match_id` is the highest-scoring neighbour, ties broken by the smaller id.
-   - Singletons get NULL `best_match_id` and `best_score`.
-   - Clusters larger than 50 are written to the trace, because chaining is a likely cause.
-
-**Output**
-- `output := 'clusters'`: `id, cluster_id, cluster_size, best_match_id, best_score, score_method`. The id keeps its type.
-- `output := 'pairs'`: `a, b, score, score_method`, every candidate edge, in the shape `cluster_matches` accepts. This
-  is for review and calibration.
-
-**Scale**
-- Exact kNN within each block.
-- Supported and benchmarked up to 100k rows per block on 16 GB.
-- Interrupts are checked between batches.
+The authoritative [typed record deduplication design](text-dedupe-design.md)
+specifies Granite candidates, shared record scoring, SQL/output contracts,
+determinism, scale and the spent-data freeze before a separate blind heldout9.
+It supersedes the former cross-encoder proposal; implementation is pending.
 
 ### `text_map_to_catalogue(table VARCHAR, text_column VARCHAR, catalogue VARCHAR, catalogue_id_column VARCHAR, catalogue_text_column VARCHAR [, min_score := NULL, numbers := true, embed_model := ])`
 
@@ -387,7 +364,7 @@ The fixtures in `test/data/text/` come from the DuckDB SQL macros in `tools/text
 erpl-sap-demo), plus a GLEIF CC0 sample and Febrl. They are split into a **validation set**, used to freeze thresholds
 and defaults, and a **held-out set**, used for the gates.
 
-1. **Supplier dedup:** `text_dedupe_clusters(['name', 'street', 'city'], block_by := ['country'])` on vendors.
+1. **Supplier dedup:** `text_dedupe_clusters('vendors', 'id', ['name', 'street', 'city'], block_by := ['country'])` on vendors.
 2. **Material normalization:** `text_map_to_catalogue` from messy EN/DE descriptions to the catalogue key, with
    out-of-catalogue rows.
 3. **Order-note extraction:** `text_extract` on EN/DE notes, including spans late in long notes and spans across window
@@ -406,7 +383,7 @@ the models are chosen, and recorded in `bench/text/gates.json` before any held-o
 |---|---|---|
 | `text_embed` | cosine ≥ 0.999 per vector | recall@10 for duplicate candidates ≥ 0.95* |
 | `text_match_score` | \|Δ\| ≤ 1e-3 | pair AUC ≥ 0.95* |
-| `text_dedupe_clusters` | n/a | pairwise precision ≥ 0.95* and recall ≥ 0.85* over final cluster membership; invariant to row order and to the cache |
+| `text_dedupe_clusters` | n/a | precision ≥ 0.95 and recall ≥ 0.85 over final membership, overall and EN/DE; six isolated core executions, report-only executions separate; bit invariance across row order, executors and cache; see [freeze specification](text-dedupe-design.md) |
 | `text_map_to_catalogue` | n/a | Planned top-1 accuracy ≥ 0.85*; out-of-catalogue false-accept rate ≤ 0.05* requires future calibration. Neither gate is claimed passed; no default rejection threshold exists |
 | `text_extract` | span F1 within 0.01 of the reference | span F1 ≥ 0.80*; byte-exact offsets, including after ß, umlauts and combining marks |
 | `profile_semantic_types` | stub tests deterministic | column accuracy ≥ 0.9 with a real local decide model |
