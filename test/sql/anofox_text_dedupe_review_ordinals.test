@@ -1,0 +1,11 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+# F9: ordinals are supplied by the SQL ordering, never inferred from arrival.
+query I
+SELECT ordinal FROM __anofox_text_dedupe_prepare((SELECT 7 id,0::UBIGINT block,0::UBIGINT ordinal,['x','y'] vals,['identifier','identifier'] kinds),'DE',true)
+----
+0
+

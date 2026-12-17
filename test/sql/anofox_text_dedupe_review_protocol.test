@@ -1,0 +1,10 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+# F11: an empty input must not let an untyped positional event protocol bind.
+statement error
+SELECT * FROM __anofox_text_dedupe_score((SELECT 0 id,0::UBIGINT handle,0 event,0 a,0 b,0 bits,0 skipped,0 invalid_parts,0 long_parts FROM range(0)),1,false,true,['a','b'],[false,false],[false,false])
+----
+text_dedupe_clusters: invalid scoring input

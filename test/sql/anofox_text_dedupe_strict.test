@@ -1,0 +1,170 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level='warn'
+
+# Strict-only tests must work without any model or postal assets.
+statement ok
+CREATE TABLE d(id INTEGER, code VARCHAR, second VARCHAR, blk VARCHAR, kind VARCHAR)
+
+statement ok
+INSERT INTO d VALUES (3,'same','ok',NULL,'A'),(1,'same','ok',NULL,'A'),(2,'same','other',NULL,'A'),(4,NULL,NULL,NULL,NULL),(5,'same','ok','else','A')
+
+query IIIIRIIIIITR rowsort
+SELECT id,cluster_id,cluster_size,best_match_id,best_score,candidate_count,abstained_count,vetoed_count,below_threshold_count,strict_groups_skipped_count,score_method,threshold
+FROM text_dedupe_clusters('d','id',['code','second'],kinds := MAP {'code':'identifier','second':'identifier'},block_by := ['blk'],threshold := 1)
+----
+1	1	2	3	1.0	2	0	1	0	0	typed_records	1.0
+2	2	1	NULL	NULL	2	0	2	0	0	typed_records	1.0
+3	1	2	1	1.0	2	0	1	0	0	typed_records	1.0
+4	4	1	NULL	NULL	0	0	0	0	0	typed_records	1.0
+5	5	1	NULL	NULL	0	0	0	0	0	typed_records	1.0
+
+query IIRTTTTI rowsort
+SELECT a,b,record_score,record_status,veto_reason,veto_orientation,score_orientation,is_edge
+FROM text_dedupe_clusters('d','id',['code','second'],kinds := MAP {'code':'identifier','second':'identifier'},block_by := ['blk'],threshold := 0,output := 'pairs')
+----
+1	2	0.5	ok	strict_conflict	both	a_to_b	0
+1	3	1.0	ok	NULL	NULL	a_to_b	1
+2	3	0.5	ok	strict_conflict	both	a_to_b	0
+
+query I
+SELECT count(*) FROM text_dedupe_clusters('d','id',['code','second'],kinds := MAP {'code':'identifier','second':'identifier'},block_by := ['blk'],threshold := .5,output := 'pairs') WHERE candidate_sources=['strict'] AND record_total_columns=2 AND record_compared_columns=2 AND len(record_fields)=2
+----
+3
+
+# Oversize code group is skipped entirely, while the second column still proposes 1--3.
+query IIII rowsort
+SELECT id,candidate_count,strict_groups_skipped_count,cluster_size FROM text_dedupe_clusters('d','id',['code','second'],kinds := MAP {'code':'identifier','second':'identifier'},block_by := ['blk'],max_strict_group := 2,threshold := 1)
+----
+1	1	1	2
+2	0	1	1
+3	1	1	2
+4	0	0	1
+5	0	0	1
+
+# Equality on numeric/date/phone fields never proposes candidates.
+statement ok
+CREATE TABLE numeric_only AS SELECT i id, 42 a, DATE '2024-01-01' b FROM range(3) t(i)
+
+query I
+SELECT sum(candidate_count) FROM text_dedupe_clusters('numeric_only','id',['a','b'],threshold := 0)
+----
+0
+
+# Strict candidates still need two usable ordinary fields.
+statement ok
+UPDATE d SET second=NULL WHERE id=2
+
+query TII
+SELECT record_status,record_score IS NULL,is_edge FROM text_dedupe_clusters('d','id',['code','second'],kinds := MAP {'code':'identifier','second':'identifier'},block_by := ['blk'],threshold := 0,output := 'pairs') WHERE a=1 AND b=2
+----
+insufficient	1	0
+
+statement ok
+UPDATE d SET second='ok',kind='B' WHERE id=2
+
+query TTI
+SELECT veto_reason,veto_orientation,is_edge FROM text_dedupe_clusters('d','id',['code','second','kind'],kinds := MAP {'code':'identifier','second':'identifier','kind':'kind'},block_by := ['blk'],threshold := 0,output := 'pairs') WHERE a=1 AND b=2
+----
+kind_conflict	both	0
+
+# Duplicate and NULL IDs fail even when there is no usable text.
+statement ok
+CREATE TABLE bad_id(id VARCHAR,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO bad_id VALUES ('duplicate',NULL,NULL),('duplicate',NULL,NULL)
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad_id','id',['a','b'],threshold := .5)
+----
+text_dedupe_clusters: duplicate id 'duplicate' in column 'id'
+
+statement ok
+DELETE FROM bad_id
+
+statement ok
+INSERT INTO bad_id VALUES (NULL,NULL,NULL)
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad_id','id',['a','b'],threshold := .5)
+----
+text_dedupe_clusters: NULL id in column 'id'
+
+# Byte equality overrides both ID and block collations.
+statement ok
+CREATE TABLE collated(id VARCHAR COLLATE NOCASE,a VARCHAR,b VARCHAR,blk VARCHAR COLLATE NOCASE)
+
+statement ok
+INSERT INTO collated VALUES ('a','same','same','X'),('A','same','same','x'),('B','same','same','x')
+
+query TTIT rowsort
+SELECT id,cluster_id,cluster_size,best_match_id FROM text_dedupe_clusters('collated','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},block_by := ['blk'],threshold := 1)
+----
+A	A	2	B
+B	A	2	A
+a	a	1	NULL
+
+# Equality is scoped to the same mapped field; rotating values does not propose a pair.
+statement ok
+CREATE TABLE crossed AS SELECT * FROM (VALUES (1,'one','two'),(2,'two','one')) t(id,a,b)
+
+query I
+SELECT sum(candidate_count) FROM text_dedupe_clusters('crossed','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 0)
+----
+0
+
+# Identifier placeholders follow shared normalization, then the group ceiling.
+statement ok
+CREATE TABLE hot AS SELECT i id,'N/A' a,i::VARCHAR b FROM range(1001) t(i)
+
+query III
+SELECT count(*),sum(candidate_count),sum(strict_groups_skipped_count) FROM text_dedupe_clusters('hot','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 0)
+----
+1001	0	1001
+
+# Invalid raw email equality never becomes a strict group.
+statement ok
+CREATE TABLE invalid_email AS SELECT i id,'invalid@' a,i::VARCHAR b FROM range(2) t(i)
+
+query I
+SELECT sum(candidate_count) FROM text_dedupe_clusters('invalid_email','id',['a','b'],kinds := MAP {'a':'email','b':'identifier'},threshold := 0)
+----
+0
+
+# Email domains are normalized, but mailbox case is preserved.
+statement ok
+CREATE TABLE normalized_email AS SELECT * FROM (VALUES (1,'test@EXAMPLE.COM','x'),(2,'test@example.com','x'),(3,'TEST@example.com','y')) t(id,a,b)
+
+query III rowsort
+SELECT id,cluster_id,candidate_count FROM text_dedupe_clusters('normalized_email','id',['a','b'],kinds := MAP {'a':'email','b':'identifier'},threshold := 1)
+----
+1	1	1
+2	1	1
+3	3	0
+
+# NULL is an ordinary block component, never a wildcard for another tuple.
+statement ok
+CREATE TABLE tuple_blocks AS SELECT * FROM (VALUES (1,'x','y',NULL::INTEGER,1),(2,'x','y',NULL,1),(3,'x','y',NULL,2),(4,'x','y',1,1)) t(id,a,b,country,site)
+
+query III rowsort
+SELECT id,cluster_id,cluster_size FROM text_dedupe_clusters('tuple_blocks','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},block_by := ['country','site'],threshold := 1)
+----
+1	1	2
+2	1	2
+3	3	1
+4	4	1
+
+# A hot placeholder must skip all members, not enumerate/truncate a prefix.
+statement ok
+CREATE TEMP TABLE hot_dedupe AS SELECT i id,'-' placeholder,CAST(i AS VARCHAR) reference FROM range(10001) t(i)
+
+query III
+SELECT count(*),sum(strict_groups_skipped_count),sum(candidate_count)
+FROM text_dedupe_clusters('hot_dedupe','id',['placeholder','reference'],kinds := MAP {'placeholder':'identifier','reference':'identifier'},max_strict_group := 1000,threshold := 1)
+----
+10001	10001	0
