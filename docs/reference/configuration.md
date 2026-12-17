@@ -434,3 +434,11 @@ are phone-shaped and there is no conflicting structured evidence. National
 values still require a suitable region to validate. Ambiguous scalar results
 have NULL kind. Unresolved record fields retain unresolved_column_type evidence
 and are excluded from eligibility and scoring; at least two other fields must remain.
+
+Practice-v2 matching rules recognize explicit material lengths, dimensions,
+diameters and inch fractions, plus expanded sealing materials and German names.
+An attribute stated on only one side never establishes a veto. Address unit
+conflicts require corroborating street, house number and postcode; bare units
+and labelled apartment/floor forms are supported. Record eligibility requires
+at least two usable ordinary fields; invalid-column counts remain reported.
+These rule changes do not change scoring weights or approve new benchmark floors.

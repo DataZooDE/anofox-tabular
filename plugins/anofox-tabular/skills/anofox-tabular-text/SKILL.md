@@ -194,7 +194,7 @@ Model weights and inference allocations sit outside DuckDB’s `memory_limit`; D
 - `text_match_records(table, pair_id_column, left_columns, right_columns,
   kinds := MAP {...})` requires unique non-NULL pair IDs. Kinds maps left names.
   It emits flat record_* output and ordered record_fields details. At least two
-  ordinary fields must be jointly filled; weights are person/material .50,
+  ordinary fields must be jointly usable; weights are person/material .50,
   company .30 and other ordinary kinds .10. Categorical kind is a constraint
   excluded from counts; insufficient data wins over its conflict.
 - `text_match_types(table, left_columns, right_columns)` previews detection
@@ -230,3 +230,11 @@ are phone-shaped and there is no conflicting structured evidence. National
 values still require a suitable region to validate. Ambiguous scalar results
 have NULL kind. Unresolved record fields retain unresolved_column_type evidence
 and are excluded from eligibility and scoring; at least two other fields must remain.
+
+Practice-v2 matching rules recognize explicit material lengths, dimensions,
+diameters and inch fractions, plus expanded sealing materials and German names.
+An attribute stated on only one side never establishes a veto. Address unit
+conflicts require corroborating street, house number and postcode; bare units
+and labelled apartment/floor forms are supported. Record eligibility requires
+at least two usable ordinary fields; invalid-column counts remain reported.
+These rule changes do not change scoring weights or approve new benchmark floors.

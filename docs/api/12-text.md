@@ -447,7 +447,7 @@ record_missing_columns, record_invalid_columns, record_ambiguous_columns,
 record_unavailable_columns, record_too_long_columns, record_strict_conflicts,
 record_fields. The final column contains ordered per-field details.
 
-At least two ordinary fields must be jointly filled. Coverage is informational.
+At least two ordinary fields must be jointly usable. Coverage is informational.
 Eligible scores use a normalized weighted mean: person/material .50, company
 .30, every other ordinary kind .10. Invalid or unresolved fields cause
 abstention. The record-only kind `kind` is an exact categorical constraint,
@@ -513,3 +513,11 @@ are phone-shaped and there is no conflicting structured evidence. National
 values still require a suitable region to validate. Ambiguous scalar results
 have NULL kind. Unresolved record fields retain unresolved_column_type evidence
 and are excluded from eligibility and scoring; at least two other fields must remain.
+
+Practice-v2 matching rules recognize explicit material lengths, dimensions,
+diameters and inch fractions, plus expanded sealing materials and German names.
+An attribute stated on only one side never establishes a veto. Address unit
+conflicts require corroborating street, house number and postcode; bare units
+and labelled apartment/floor forms are supported. Record eligibility requires
+at least two usable ordinary fields; invalid-column counts remain reported.
+These rule changes do not change scoring weights or approve new benchmark floors.

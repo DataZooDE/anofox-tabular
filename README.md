@@ -203,7 +203,7 @@ or fuzzy kinds such as `person_name` and `material_text` with the shared Granite
 runtime. Inspect the returned status, components and evidence alongside score.
 `text_match_records` compares mapped fields of paired records;
 `text_match_types` previews their inferred kinds. Records require at least two
-jointly filled ordinary fields. KIND compares literal trimmed NFC text, so
+jointly usable ordinary fields. KIND compares literal trimmed NFC text, so
 DECIMAL 10.00 differs from INTEGER 10. Auto column inference excludes bad input;
 truncated material matching bounds Monge–Elkan to 512 code points. See [typed matching](docs/api/12-text.md#typed-pair-matching)
 for signatures, weights, constraints and examples.
@@ -465,3 +465,11 @@ are phone-shaped and there is no conflicting structured evidence. National
 values still require a suitable region to validate. Ambiguous scalar results
 have NULL kind. Unresolved record fields retain unresolved_column_type evidence
 and are excluded from eligibility and scoring; at least two other fields must remain.
+
+Practice-v2 matching rules recognize explicit material lengths, dimensions,
+diameters and inch fractions, plus expanded sealing materials and German names.
+An attribute stated on only one side never establishes a veto. Address unit
+conflicts require corroborating street, house number and postcode; bare units
+and labelled apartment/floor forms are supported. Record eligibility requires
+at least two usable ordinary fields; invalid-column counts remain reported.
+These rule changes do not change scoring weights or approve new benchmark floors.
