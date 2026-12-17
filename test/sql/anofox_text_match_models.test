@@ -45,7 +45,7 @@ SELECT (text_match_score(repeat('a',513),'Anna',kind := 'person_name')).status
 too_long
 
 query I
-SELECT abs(r.score - greatest(0, least(1, .15 * r.components['cosine'] + .80 * r.components['core_monge_elkan'] + .05 * r.components['legal_jaccard'] - r.components['distinctive_penalty']))) < 1e-12
+SELECT abs(r.score - greatest(0, least(1, .10 * greatest(0, least(1, r.components['cosine'])) + .85 * r.components['core_monge_elkan'] + .05 * r.components['legal_jaccard'] - r.components['distinctive_penalty']))) < 1e-12
 FROM (SELECT text_match_score('Acme Limited','Acme Ltd',kind := 'company_name') r)
 ----
 1

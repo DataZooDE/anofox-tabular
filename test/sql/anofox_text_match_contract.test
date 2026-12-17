@@ -253,7 +253,7 @@ SELECT text_match_score('a','b',surprise := 'identifier')
 
 
 query I
-SELECT list_sort(map_keys((text_match_score('','x',kind := 'company_name')).components)) = list_sort(['raw_equal','cosine','jaro_winkler','token_jaro_winkler','jaro','levenshtein_distance','damerau_distance','damerau_similarity'])
+SELECT list_sort(map_keys((text_match_score('','x',kind := 'company_name')).components)) = list_sort(['raw_equal','cosine','jaro_winkler','token_jaro_winkler','jaro','levenshtein_distance','damerau_distance','damerau_similarity','core_monge_elkan','legal_jaccard','initialism','unmatched_distinctive','distinctive_penalty'])
 ----
 1
 

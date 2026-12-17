@@ -25,10 +25,10 @@ SELECT r.components['initialism'],r.components['core_monge_elkan'] FROM (SELECT 
 ----
 1.0	1.0
 
-query R
-SELECT (text_match_score('Shalewater Operations Inc','Inc Shalewater Operations')).components['legal_jaccard']
+query T
+SELECT (text_match_score('Shalewater Operations Inc','Inc Shalewater Operations')).kind
 ----
-1.0
+free_text
 
 statement ok
 CREATE TABLE company_w AS SELECT 1 id,'Shalewater Operations Inc' company,'Inc Shalewater Operations' other_company,'x' a,'x' b
