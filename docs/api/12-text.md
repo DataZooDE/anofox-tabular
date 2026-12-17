@@ -546,7 +546,7 @@ host DuckDB. Scores for non-ASCII text can differ slightly between supported
 DuckDB lines. The weights and normalization rules are the same on both lines;
 parity compares against classical reference components recomputed on that host.
 
-Measured on 16,023 v3 and spent6 scalar pairs (including 423 supplementary
+Phase X (v2.1, before material v3) measurement on 16,023 v3 and spent6 scalar pairs (including 423 supplementary
 vendor pairs), comparing DuckDB 2.0.1 with 1.5.6:
 
 | Kind | Pairs | Different (> 1e-6) | Max score delta | Mean score delta |
@@ -562,3 +562,13 @@ SQL/reference errors: each host is checked against its own classical primitives
 with the unchanged 0.001 parity tolerance. Exact unequal counts (including
 floating-point noise) and per-population breakdowns are recorded in
 `bench/text/match-v3/host-score-differences.json`.
+
+
+Material v3 uses the same .60 cosine / .10 whole-string host Jaro–Winkler /
+.30 symmetric token Monge–Elkan weights. Seal aliases and single metric-length
+notation are normalized for both Granite and the classical measures; classical
+casefolding is retained. A fixed .10 penalty applies when both descriptions
+contain nonempty, disjoint model-code sets. Equal codes and a code stated on only
+one side do not penalize. Components expose `code_conflict` and `code_penalty`;
+`material_code_conflict` is evidence, not a strict veto. Existing attribute vetoes
+still inspect the original text. Other kinds and record weights are unchanged.

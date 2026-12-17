@@ -205,7 +205,7 @@ runtime. Inspect the returned status, components and evidence alongside score.
 `text_match_types` previews their inferred kinds. Records require at least two
 jointly usable ordinary fields. KIND compares literal trimmed NFC text, so
 DECIMAL 10.00 differs from INTEGER 10. Auto column inference excludes bad input;
-truncated material matching bounds Monge–Elkan to 512 code points. See [typed matching](docs/api/12-text.md#typed-pair-matching)
+truncated material matching bounds Monge–Elkan to 512 code points. Material v3 normalizes seal aliases and length notation for Granite and classical measures, and applies a .10 penalty to conflicting model-code sets. See [typed matching](docs/api/12-text.md#typed-pair-matching)
 for signatures, weights, constraints and examples.
 
 Fuzzy pair matching batches each DuckDB chunk through the shared Granite pool.
