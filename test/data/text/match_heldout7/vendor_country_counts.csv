@@ -1,0 +1,7 @@
+country,is_match,pairs
+DE,true,100
+DE,false,300
+GB,true,60
+GB,false,180
+US,true,40
+US,false,120

@@ -1,0 +1,16 @@
+text_family_id,kind,language,series,template,source_key
+D3MF-BORA,product_series,DE/EN,BORA,Rohrfitting / Pipe fitting,materials_dev_v3.sql:family=6
+D3MF-FERO,product_series,DE/EN,FERO,Pumpenlaufrad / Pump impeller,materials_dev_v3.sql:family=4
+D3MF-HERA,product_series,DE/EN,HERA,Pumpengehäuse / Pump housing,materials_dev_v3.sql:family=5
+D3MF-KARO,product_series,DE/EN,KARO,Absperrventil / Shutoff valve,materials_dev_v3.sql:family=7
+D3MF-NERO,product_series,DE/EN,NERO,O-Ring / O-ring,materials_dev_v3.sql:family=3
+D3MF-SILO,product_series,DE/EN,SILO,Gleitringdichtung / Mechanical seal,materials_dev_v3.sql:family=2
+D3MF-TAVO,product_series,DE/EN,TAVO,Elektromotor / Electric motor,materials_dev_v3.sql:family=1
+D3MF-VARO,product_series,DE/EN,VARO,Kreiselpumpe / Centrifugal pump,materials_dev_v3.sql:family=0
+D3MF-VARO-M,product_series,DE/EN,VARO,Ersatz-Pumpenmodul / Spare pump module,materials_dev_v3.sql:family=8
+D3MT-D-1,order_request,DE,"",Montageauftrag: {description}; Bestellmenge {quantity} Stk.,material_mapping_dev_v3.sql:D3MT-D-1
+D3MT-D-2,order_request,DE,"",Für den Anlagenumbau liefern: {description}; benötigte Anzahl {quantity} ST.,material_mapping_dev_v3.sql:D3MT-D-2
+D3MT-D-3,order_request,DE,"",Materialbedarf Instandhaltung: {description}; Losmenge {quantity} Stück.,material_mapping_dev_v3.sql:D3MT-D-3
+D3MT-E-1,order_request,EN,"",Assembly work order: {description}; required quantity {quantity} PC.,material_mapping_dev_v3.sql:D3MT-E-1
+D3MT-E-2,order_request,EN,"",Supply for equipment refit: {description}; order quantity {quantity} pcs.,material_mapping_dev_v3.sql:D3MT-E-2
+D3MT-E-3,order_request,EN,"",Maintenance stores request: {description}; lot quantity {quantity} pieces.,material_mapping_dev_v3.sql:D3MT-E-3

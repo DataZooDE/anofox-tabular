@@ -1,0 +1,42 @@
+[
+  {
+    "path": "test/data/text/match_dev_v3/address_pairs.csv",
+    "commit": "0ee60b3",
+    "sha256": "4ee49db407a5fd35d2b6a0dd2d50c76f7498fc7912f2f0c25bc6875a02513e5b"
+  },
+  {
+    "path": "test/data/text/match_dev_v3/company_pairs.csv",
+    "commit": "0ee60b3",
+    "sha256": "b6489b16871d943b4dd696b5ee32f1bc1ac9ad89f9a94c57ab23302cb4ea33e1"
+  },
+  {
+    "path": "test/data/text/match_dev_v3/customer_pairs.csv",
+    "commit": "0ee60b3",
+    "sha256": "bb272d548c11678ba4b4d3907f82f4de4fd884ae086cfe872a9cd4e940b0f7cf"
+  },
+  {
+    "path": "test/data/text/match_dev_v3/material_pairs.csv",
+    "commit": "0ee60b3",
+    "sha256": "76275f5c0dfe5524f1bef3717b873eb672487a8d8a14d05bcfd0f038aeba8276"
+  },
+  {
+    "path": "test/data/text/match_dev_v3/person_pairs.csv",
+    "commit": "0ee60b3",
+    "sha256": "a99ff749310d24e2b9c8ffa2827b5fd5c0cf31913c15969d9d8cbfbc7d42f650"
+  },
+  {
+    "path": "test/data/text/match_dev_v3/product_kind_pairs.csv",
+    "commit": "0ee60b3",
+    "sha256": "ea49ef8f83dba44f84c5f969ab6cfb6ed92f94209c4b754e5434c5d551210d11"
+  },
+  {
+    "path": "test/data/text/match_dev_v3/product_kind_undecidable.csv",
+    "commit": "0ee60b3",
+    "sha256": "cd83f9627264388511dbb3264ab51db71e6a2a46380b8a80b4893325d659f555"
+  },
+  {
+    "path": "test/data/text/match_dev_v3/vendor_en_pairs.csv",
+    "commit": "0ee60b3",
+    "sha256": "94299bc7c19bc447a36c0d1e4702f734332a5862d3211722395c28fb45cbf213"
+  }
+]

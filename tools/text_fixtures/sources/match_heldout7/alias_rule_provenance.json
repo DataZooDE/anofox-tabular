@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/DataZooDE/anofox-tabular",
+  "source_commit": "10009c95a5e96a116ff6e9d1d7d82dfcf14c0c25",
+  "source_path": "tools/export_text/granite/scoring_rules.py",
+  "rule_version": "round6-v1",
+  "local_path": "tools/text_fixtures/frozen_alias_rule.py",
+  "sha256": "7043fe2851c4345320f33f7c781cc7625642a076068866c0ab977d4043d49511",
+  "license": "MIT",
+  "selection": "Complete portable source file copied byte-for-byte; only alias_link and alias_link_reasons are called. No stopword, threshold, legal expansion or Unicode normalization changes."
+}
