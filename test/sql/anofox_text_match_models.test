@@ -45,7 +45,7 @@ SELECT (text_match_score(repeat('a',513),'Anna',kind := 'person_name')).status
 too_long
 
 query I
-SELECT abs(r.score - (.5 * greatest(0, r.components['cosine']) + .1 * r.components['jaro_winkler'] + .4 * r.components['token_jaro_winkler'])) < 1e-12
+SELECT abs(r.score - greatest(0, least(1, .15 * r.components['cosine'] + .80 * r.components['core_monge_elkan'] + .05 * r.components['legal_jaccard'] - r.components['distinctive_penalty']))) < 1e-12
 FROM (SELECT text_match_score('Acme Limited','Acme Ltd',kind := 'company_name') r)
 ----
 1
@@ -56,7 +56,7 @@ FROM (SELECT text_match_score('Acme Limited Liability Company','Acme LLC',kind :
 ----
 1	1
 
-# Whole-string JW retains legal and generic words; ME strips terminal legal tokens only.
+# Diagnostic whole-string JW retains legal and generic words; core ME excludes legal forms at every position.
 query II
 SELECT r.components['jaro_winkler'] = jaro_winkler_similarity('acme services gmbh','acme services ag'), r.components['token_jaro_winkler'] = 1
 FROM (SELECT text_match_score('Acme Services GmbH','Acme Services AG',kind := 'company_name') r)

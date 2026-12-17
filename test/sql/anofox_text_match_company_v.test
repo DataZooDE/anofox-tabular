@@ -1,0 +1,39 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+query RRR
+SELECT r.components['core_monge_elkan'],r.components['legal_jaccard'],r.components['distinctive_penalty'] FROM (SELECT text_match_score('Shalewater Operations Inc','Inc Shalewater Operations',kind := 'company_name') r)
+----
+1.0	1.0	0.0
+
+query RR
+SELECT r.components['unmatched_distinctive'],r.components['distinctive_penalty'] FROM (SELECT text_match_score('Buchensteg Fertigung AG','Buchensteg Fertigung Bau AG',kind := 'company_name') r)
+----
+1.0	0.1
+
+query II
+SELECT list_contains(r.evidence,'legal_conflict'),r.score>0 FROM (SELECT text_match_score('Acme GmbH','Acme AG',kind := 'company_name') r)
+----
+1	1
+
+query RR
+SELECT r.components['initialism'],r.components['core_monge_elkan'] FROM (SELECT text_match_score('Alpha Beta Copper Ltd','ABC Ltd',kind := 'company_name') r)
+----
+1.0	1.0
+
+query R
+SELECT (text_match_score('Shalewater Operations Inc','Inc Shalewater Operations')).components['legal_jaccard']
+----
+1.0
+
+statement ok
+CREATE TABLE company_w AS SELECT 1 id,'Shalewater Operations Inc' company,'Inc Shalewater Operations' other_company,'x' a,'x' b
+
+query R
+SELECT f.components['legal_jaccard'] FROM text_match_records('company_w','id',['company','a'],['other_company','b'],kinds := MAP {'company':'company_name','a':'identifier'}) r, unnest(r.record_fields) u(f) WHERE f.column_name='company'
+----
+1.0
