@@ -1,0 +1,25 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level='warn'
+
+# Oversize parts are skipped individually even when truncate=true. The other
+# valid fuzzy field still proposes a candidate, while scoring preserves status.
+statement ok
+CREATE TABLE guarded AS SELECT i id,repeat('x',65537) bad,'A quiet room with a blue chair.' good,'distinct-'||i::VARCHAR code FROM range(2) t(i)
+
+query III
+SELECT count(*),sum(retrieval_too_long_parts),sum(candidate_count) FROM text_dedupe_clusters('guarded','id',['bad','good','code'],kinds := MAP {'bad':'free_text','good':'free_text','code':'identifier'},threshold := 0,truncate := true)
+----
+2	2	2
+
+query T
+SELECT candidate_sources FROM text_dedupe_clusters('guarded','id',['bad','good','code'],kinds := MAP {'bad':'free_text','good':'free_text','code':'identifier'},threshold := 0,truncate := true,output := 'pairs')
+----
+[embedding]
+

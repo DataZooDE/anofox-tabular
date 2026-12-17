@@ -1,0 +1,60 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level='warn'
+
+statement ok
+CREATE TABLE fuzzy(id INTEGER, description VARCHAR, code VARCHAR)
+
+statement ok
+INSERT INTO fuzzy VALUES (3,'A quiet room with a blue chair.','item'),(1,'A quiet room with a blue chair.','item'),(2,'A quiet room with a blue chair.','item')
+
+statement ok
+SET threads=1
+
+statement ok
+CREATE TABLE reference_pairs AS SELECT * FROM text_dedupe_clusters('fuzzy','id',['description','code'],kinds := MAP {'description':'free_text','code':'identifier'},threshold := .5,block_k := 1,output := 'pairs')
+
+query I
+SELECT count(*) FROM reference_pairs WHERE is_edge AND candidate_sources=['embedding','strict'] AND record_status='ok'
+----
+2
+
+# Strict equality supplies the third pair absent from directed k=1 retrieval.
+query I
+SELECT count(*) FROM reference_pairs WHERE is_edge AND candidate_sources=['strict']
+----
+1
+
+statement ok
+SET threads=8
+
+query I
+SELECT count(*) FROM ((SELECT * FROM reference_pairs EXCEPT ALL SELECT * FROM text_dedupe_clusters('fuzzy','id',['description','code'],kinds := MAP {'description':'free_text','code':'identifier'},threshold := .5,block_k := 1,output := 'pairs')) UNION ALL (SELECT * FROM text_dedupe_clusters('fuzzy','id',['description','code'],kinds := MAP {'description':'free_text','code':'identifier'},threshold := .5,block_k := 1,output := 'pairs') EXCEPT ALL SELECT * FROM reference_pairs)) differences
+----
+0
+
+# Compare formulas with the existing records caller; singleton versus bucketed
+# inference has a measured tolerance, not an asserted exact float identity.
+statement ok
+CREATE TABLE paired AS SELECT p.a::VARCHAR || ':' || p.b::VARCHAR pair_id,l.description la,r.description ra,l.code lc,r.code rc FROM reference_pairs p JOIN fuzzy l ON p.a=l.id JOIN fuzzy r ON p.b=r.id
+
+query I
+SELECT count(*) FROM text_match_records('paired','pair_id',['la','lc'],['ra','rc'],kinds := MAP {'la':'free_text','lc':'identifier'}) r JOIN reference_pairs p ON r.record_pair_id=p.a::VARCHAR || ':' || p.b::VARCHAR WHERE r.record_status=p.record_status AND r.record_compared_columns=p.record_compared_columns AND r.record_strict_conflicts=p.record_strict_conflicts AND abs(r.record_score-p.record_score)<=1e-5
+----
+3
+
+# Individually valid parts may exceed the concatenation limit; strict equality
+# remains a candidate source with truncate=false.
+statement ok
+CREATE TABLE long_join AS SELECT i id,repeat('word ',7000) a,repeat('text ',7000) b,'shared' code FROM range(2) t(i)
+
+query TI
+SELECT candidate_sources,is_edge FROM text_dedupe_clusters('long_join','id',['a','b','code'],kinds := MAP {'a':'free_text','b':'free_text','code':'identifier'},threshold := 0,truncate := false,output := 'pairs')
+----
+[strict]	0
