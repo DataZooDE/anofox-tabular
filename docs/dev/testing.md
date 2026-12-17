@@ -324,3 +324,28 @@ contention-affected historical results are superseded, not waivers.
 `anofox_postal_parallel.test` checks concurrent parsing and expansion against a
 single-thread baseline. Run it in its own process with `POSTAL_AVAILABLE=1` and
 `POSTAL_DATA_PATH` pointing to an installed libpostal bundle; it never downloads data.
+
+### Typed deduplication (G2)
+
+Run the model-free SQL and injected C++ contracts with the release runner:
+
+```bash
+./build/release/test/unittest 'test/sql/anofox_text_dedupe*'
+./build/release/test/unittest '[text-dedupe]'
+uv run --no-project python -m unittest discover -s bench/text/dedupe -p 'test_*.py'
+```
+
+With pinned text models already provisioned, use
+`ANOFOX_TEXT_EMBED_MODELS_READY=1 ./build/release/test/unittest --keep-home 'test/sql/anofox_text_dedupe*'`
+and the equivalent `test/sql/anofox_text_match*` filter. `--keep-home` lets the
+runner use installed assets instead of its isolated test home. The dedupe model
+file uses the same environment gate as text matching. Strict-only tests use
+explicit provisional thresholds and never need a model download.
+`uv run --no-project python bench/text/dedupe/check_invariance.py` compares full
+pair/cluster JSON and raw FP32 vector hashes for 5,001 rows, three blocks and
+eight fuzzy fields across twelve fresh-process executor/cache/order combinations.
+The small cache must report eviction; auto-download is disabled. Phase-synchronised
+subprocess cancellation and one-block scale commands are documented in
+[the dedupe benchmark README](../../bench/text/dedupe/README.md). The Python metric tests cover undefined denominators,
+false merges, splits, language projections and filtering bridge rows before
+clustering. Threshold selection and heldout evaluation are separate work.

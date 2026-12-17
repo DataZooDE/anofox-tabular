@@ -208,6 +208,10 @@ DECIMAL 10.00 differs from INTEGER 10. Auto column inference excludes bad input;
 truncated material matching bounds Monge–Elkan to 512 code points. Material v3 normalizes seal aliases and length notation for Granite and classical measures, and applies a .10 penalty to conflicting model-code sets. See [typed matching](docs/api/12-text.md#typed-pair-matching)
 for signatures, weights, constraints and examples.
 
+- `text_dedupe_clusters` finds connected groups within one table using typed
+  record scores, blocked exact neighbours and strict candidates. Supply an
+  explicit provisional threshold; see [deduplication](docs/api/12-text.md#typed-record-deduplication).
+
 Fuzzy pair matching batches each DuckDB chunk through the shared Granite pool.
 The [text API](docs/api/12-text.md#typed-pair-matching) documents accepted kinds,
 diagnostics and development throughput measurements.

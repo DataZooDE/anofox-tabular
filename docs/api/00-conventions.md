@@ -96,6 +96,7 @@ A few parameters also accept the named form `name := value`:
 
 | Functions | Named parameters |
 |-----------|------------------|
+| [`text_dedupe_clusters`](12-text.md#typed-record-deduplication) | `kinds`, `region`, `truncate`, `sample_size`, `use_decide`, `decide_model`, `allow_remote`, `block_by`, `block_k`, `max_strict_group`, `threshold`, `output` (only by name; threshold must be explicit before freeze) |
 | [`profile_semantic_types`](10-profiling.md#profile_semantic_types) | `columns`, `labels`, `sample_size`, `use_decide`, `allow_remote`, `model` (only by name) |
 | [`semantic_check`](07-data-quality.md#semantic_check) | `min_rate`, `threshold`, `model` (only by name) |
 | [`diff_joindiff`](09-diffing.md#diff_joindiff) | every parameter: `source_table`, `target_table`, `primary_key`, `primary_keys`, `compare_columns`, `include_all`, and `float_tolerance` (only by name) |
@@ -210,6 +211,7 @@ tables of your session, so these functions reject a TEMP table when the query is
 |-----------|--------|
 | `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree`, `pii_scan_table`, `pii_audit_table`, `profile_table`, `profile_summary`, `profile_correlations` | regular tables and views, not TEMP tables |
 | `profile_semantic_types` | tables, views and TEMP tables, including uncommitted rows in your transaction |
+| `text_dedupe_clusters` / `anofox_tab_text_dedupe_clusters` | one source table/view in the caller transaction; unique non-NULL typed IDs; binary string comparisons; explicit provisional threshold required |
 | `text_map_to_catalogue` | input and catalogue tables/views, including TEMP tables and uncommitted rows in your transaction |
 | `run_checks` | a checks table (TEMP too, read in your transaction) or a regular checks view; the checked tables may be TEMP tables or views |
 | all other table functions | tables, views and TEMP tables |

@@ -449,3 +449,14 @@ per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
 receive core ME 1 without a token penalty. Legal conflicts are evidence, not
 vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
 unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.
+
+
+### Typed deduplication
+
+`text_dedupe_clusters` pins Granite independently of `anofox_tab_text_embed_model`.
+It uses query-local singleton vectors; setting `anofox_tab_text_cache_size = 0`
+also disables its query cache. A positive setting enables its byte-bounded cache
+(4 KiB per configured entry, capped at 128 MiB and one-sixteenth of the memory limit).
+Eviction recomputes deterministic singleton vectors and preserves clustering semantics.
+No dedupe threshold setting/default is frozen: supply an explicit provisional
+`threshold` argument. See [typed deduplication](../api/12-text.md#typed-record-deduplication).
