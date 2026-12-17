@@ -75,3 +75,8 @@ Freeze the implementation, rule/resource hashes, approved eligibility specificat
   (position-independent legal form, a distinctive word on one side only lowering the score). It is
   frozen only if the cross-validated AUC clearly reaches .95; otherwise the owner is asked again. All
   other floors stay at .95.
+- Phase V result (company-v-cv.md): the company rule reaches the vendor gates with margin (nested CV:
+  all .979, EN .993, DE .976, every lower split ≥ .974) but not GLEIF trading names (all .910,
+  EN .781 with 10 positives). Owner decision: the company rule goes in for `company_name`, and the
+  GLEIF alias cohort becomes report-only in heldout7, like renames and no-link aliases. Vendor names
+  overall, EN and DE stay gated at AUC ≥ .95.
