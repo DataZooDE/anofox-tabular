@@ -3,7 +3,7 @@
   "rule_version": "typed-match-dev-3",
   "hash_algorithm": "sha256",
   "hash_scope": "complete source-file bytes, including embedded resources and their interpretation",
-  "resources_sha256": "4846768aa48e1bbfeeecf543d5edc57cd35ab6046aab523b8a805277bebc2666",
+  "resources_sha256": "9c9aa8109062ec0cbcc2599116123270566e2e8561964a99e1d5a92b077e4dc0",
   "resources": [
     {
       "path": "src/anofox_email.cpp",
@@ -68,8 +68,8 @@
     {
       "path": "src/anofox_text_match.cpp",
       "purpose": "scalar normalization, lexical punctuation, exact decimals, dates, UUIDs, host adapters",
-      "bytes": 46761,
-      "sha256": "31aea8fe500b6b9972747cd7d0fa772f8539d680782059919fb9014739e1049f"
+      "bytes": 48420,
+      "sha256": "69ec2d675cabe6890bf75a80248fc0f58b989bda4eb984368efa70351d55d71e"
     },
     {
       "path": "src/anofox_text_match_records.cpp",
@@ -110,8 +110,8 @@
     {
       "path": "src/include/anofox_text_match_address.hpp",
       "purpose": "conservative GB/DE explicit address grammar",
-      "bytes": 3375,
-      "sha256": "1b7039436ca70b6eca0fd91cf343d76d863ff6500e096e3d784c639db88db428"
+      "bytes": 3355,
+      "sha256": "076402e2db3b289d42fed1aec439e44b9834d290ef662e590012d1cc0b22a129"
     },
     {
       "path": "src/include/anofox_text_match_headers.hpp",
@@ -128,8 +128,8 @@
     {
       "path": "src/include/anofox_text_match_material.hpp",
       "purpose": "explicit material attribute grammar and Viton/FKM synonym",
-      "bytes": 4128,
-      "sha256": "33d5db330fd972c8b41254131e6d3b58dd05308a3dc6447fe149d5f1e767446b"
+      "bytes": 4296,
+      "sha256": "42c10bd09058fab3fb496a5e2357e59aecbe48b75cdadd81381b47b1483145ef"
     },
     {
       "path": "src/include/anofox_text_match_roles.hpp",
@@ -152,8 +152,8 @@
     {
       "path": "src/include/anofox_text_type_detection.hpp",
       "purpose": "structured and fuzzy detection grammar and precedence",
-      "bytes": 5775,
-      "sha256": "8b1369bc25ef4fc4410ef0f3ba9d141b14b5a4f198a38d160127872091d411d9"
+      "bytes": 5531,
+      "sha256": "20a59b846422e28673e3bdf360b9a9c8c357ca8f4a8c0751c0adad40c6733654"
     },
     {
       "path": "src/include/anofox_tokenizer_word_ranges.inc",

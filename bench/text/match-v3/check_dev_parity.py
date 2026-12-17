@@ -17,6 +17,7 @@ import tempfile
 import numpy as np
 from selection import auc
 from company_reference_batch import company_batch
+from host_classics import classical_batch
 from rules16 import attributes, attribute_conflicts, address_evidence, address_conflicts
 from analyze_practice import cv_summary
 
@@ -72,6 +73,10 @@ def main():
             conflicts = attribute_conflicts(attributes(a), attributes(b)) if kind == 'material_text' else address_conflicts(address_evidence(a), address_evidence(b)) if kind == 'address' else []
             score = 0. if conflicts else sum(ref['features'][k]*w for k,w in WEIGHTS[kind].items())
             rows.append(dict(ref, kind=kind, reference_score=score, baseline_score=baseline, revised_conflicts=conflicts, index=len(rows)))
+    classic_rows=[r for r in rows if r['kind'] in ('person_name','material_text')]
+    for r,classic in zip(classic_rows,classical_batch((r['a'],r['b']) for r in classic_rows)):
+        r['features']=dict(r['features'],**classic)
+        r['reference_score']=0. if r['revised_conflicts'] else sum(r['features'][k]*w for k,w in WEIGHTS[r['kind']].items())
     company_rows=[r for r in rows if r['kind']=='company_name']
     for r in rows:r['pre_w_score']=r['reference_score']
     for r,new in zip(company_rows,company_batch((r['a'],r['b'],r['features']['C']) for r in company_rows)):
@@ -101,6 +106,9 @@ def main():
         rows[i]['sql'] = item['result']
         value = item['result']['score']
         rows[i]['delta'] = abs(value-rows[i]['reference_score']) if value is not None else None
+    score_file=HERE/'.cache/host-v3-scores.json'
+    score_file.parent.mkdir(exist_ok=True)
+    score_file.write_text(json.dumps([{'id':r['id'],'kind':r['kind'],'score':r['sql']['score']} for r in rows])+'\n')
     summaries = {}
     for kind in WEIGHTS:
         subset = [r for r in rows if r['kind'] == kind]
@@ -170,6 +178,9 @@ def main():
         r['sql'] = vendor_results[r['id']]
     for r,new in zip(vendors,company_batch((r['a'],r['b'],r['features']['C']) for r in vendors)):
         r['reference_score']=new['score'];r['company_reference']=new
+    cached_scores=load(score_file)
+    cached_scores += [{'id':'supplementary:'+r['id'],'kind':'company_name','score':r['sql']['score']} for r in vendors]
+    score_file.write_text(json.dumps(cached_scores)+'\n')
     company = [r for r in rows if r['kind'] == 'company_name'
                and not (r['label'] and r.get('link') == 'no_visible_link')] + vendors
     with gzip.open(HERE/'task15/company_name-selection.json.gz', 'rt') as stream:

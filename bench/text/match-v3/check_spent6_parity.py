@@ -3,6 +3,7 @@ import argparse,csv,json,subprocess,tempfile,time,hashlib
 from pathlib import Path
 from combined_dev_v2 import score, csvrows
 from company_reference_batch import company_batch
+from host_classics import classical_batch
 ROOT=Path(__file__).resolve().parents[3];HERE=Path(__file__).resolve().parent
 KINDS={'person':'person_name','company':'company_name','vendor':'company_name','address':'address','material':'material_text'}
 def main():
@@ -15,6 +16,10 @@ def main():
    h=hf[r['pair_id']];assert h['status']=='ok';components=json.loads(h['result'])
    value,conflicts=score(kind,r['left_text'],r['right_text'],components)
    rows.append(dict(id=r['pair_id'],type=typ,kind=kind,a=r['left_text'],b=r['right_text'],reference=value,baseline=float(h['score']),reference_components=components,conflicts=conflicts))
+ classics=[r for r in rows if r['kind'] in ('person_name','material_text')]
+ for r,classic in zip(classics,classical_batch((r['a'],r['b']) for r in classics)):
+  r['reference_components']=dict(r['reference_components'],**classic)
+  r['reference']=score(r['kind'],r['a'],r['b'],r['reference_components'])[0]
  for r in rows:r['pre_w_score']=r['reference']
  companies=[r for r in rows if r['kind']=='company_name']
  for r,new in zip(companies,company_batch((r['a'],r['b'],r['reference_components']['C']) for r in companies)):
@@ -31,6 +36,8 @@ def main():
  for typ in KINDS:
   rr=[r for r in rows if r['type']==typ];report['types'][typ]=dict(n=len(rr),max_delta=max((r['delta'] or 0) for r in rr),above_1e_3=sum(r['delta'] is None or r['delta']>.001 for r in rr),w_changes=sum(abs(r['reference']-r['pre_w_score'])>1e-12 for r in rr),intentional_changes=sum(abs(r['reference']-r['baseline'])>1e-12 for r in rr))
  report['worst']=sorted(rows,key=lambda r:r['delta'] if r['delta'] is not None else float('inf'),reverse=True)[:20]
+ (HERE/'.cache').mkdir(exist_ok=True)
+ (HERE/'.cache/host-spent6-scores.json').write_text(json.dumps([{'id':r['id'],'kind':r['kind'],'score':r['sql']['score']} for r in rows])+'\n')
  (HERE/'spent6-parity.json').write_text(json.dumps(report,indent=2)+'\n')
  lines=['# Spent6 scalar parity','','| Type | Pairs | Max delta | Above .001 | Cumulative U/W changes | W changes |','|---|---:|---:|---:|---:|---:|']
  for typ,r in report['types'].items():lines.append(f"| {typ} | {r['n']} | {r['max_delta']} | {r['above_1e_3']} | {r['intentional_changes']} | {r['w_changes']} |")

@@ -1,0 +1,177 @@
+{
+  "timing_scope": "Validation runs overlapped with other suites; rates are observed throughput, not an isolated cross-host performance comparison.",
+  "baseline_commit": "f430c1b476f928bf223a5e9ee03290a953703875",
+  "hosts": {
+    "2.0.1": {
+      "v3": {
+        "pairs": 8840,
+        "max_delta": 3.549691828252932e-07,
+        "above_1e_3": 0,
+        "seconds": 227.6711049589794,
+        "pairs_per_second": 38.82793998646752
+      },
+      "v3_supplementary_vendors": {
+        "max_delta": 4.887561078081859e-08,
+        "above_1e_3": 0,
+        "w_changes": 416
+      },
+      "spent6": {
+        "person": {
+          "n": 1600,
+          "max_delta": 3.7429815069600636e-07,
+          "above_1e_3": 0,
+          "w_changes": 0,
+          "intentional_changes": 0
+        },
+        "company": {
+          "n": 640,
+          "max_delta": 5.0732912426632026e-08,
+          "above_1e_3": 0,
+          "w_changes": 640,
+          "intentional_changes": 640
+        },
+        "vendor": {
+          "n": 800,
+          "max_delta": 4.7704522665448224e-08,
+          "above_1e_3": 0,
+          "w_changes": 771,
+          "intentional_changes": 771
+        },
+        "address": {
+          "n": 1600,
+          "max_delta": 2.969183077183857e-07,
+          "above_1e_3": 0,
+          "w_changes": 0,
+          "intentional_changes": 84
+        },
+        "material": {
+          "n": 2120,
+          "max_delta": 1.474126684053445e-07,
+          "above_1e_3": 0,
+          "w_changes": 0,
+          "intentional_changes": 480
+        }
+      },
+      "records": {
+        "v3": {
+          "pairs": 1600,
+          "records_changed": 215,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 2.8614211639022e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 2.8614211639022e-07,
+            "above_1e_3": 0
+          }
+        },
+        "spent6": {
+          "pairs": 1600,
+          "records_changed": 233,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 2.613143287311104e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 2.613143287311104e-07,
+            "above_1e_3": 0
+          }
+        }
+      },
+      "tests": {
+        "full": "98 skipped tests, 38515 assertions in 497 test cases",
+        "models": "1 skipped test, 446 assertions in 29 test cases"
+      }
+    },
+    "1.5.6": {
+      "v3": {
+        "pairs": 8840,
+        "max_delta": 3.549691828252932e-07,
+        "above_1e_3": 0,
+        "seconds": 470.6622179450351,
+        "pairs_per_second": 18.782047215509348
+      },
+      "v3_supplementary_vendors": {
+        "max_delta": 4.887561078081859e-08,
+        "above_1e_3": 0,
+        "w_changes": 416
+      },
+      "spent6": {
+        "person": {
+          "n": 1600,
+          "max_delta": 3.7429815069600636e-07,
+          "above_1e_3": 0,
+          "w_changes": 0,
+          "intentional_changes": 205
+        },
+        "company": {
+          "n": 640,
+          "max_delta": 5.0732912426632026e-08,
+          "above_1e_3": 0,
+          "w_changes": 640,
+          "intentional_changes": 640
+        },
+        "vendor": {
+          "n": 800,
+          "max_delta": 4.7704522665448224e-08,
+          "above_1e_3": 0,
+          "w_changes": 771,
+          "intentional_changes": 771
+        },
+        "address": {
+          "n": 1600,
+          "max_delta": 2.969183077183857e-07,
+          "above_1e_3": 0,
+          "w_changes": 0,
+          "intentional_changes": 84
+        },
+        "material": {
+          "n": 2120,
+          "max_delta": 1.474126685163668e-07,
+          "above_1e_3": 0,
+          "w_changes": 0,
+          "intentional_changes": 635
+        }
+      },
+      "records": {
+        "v3": {
+          "pairs": 1600,
+          "records_changed": 215,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 2.8614211639022e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 2.8614211639022e-07,
+            "above_1e_3": 0
+          }
+        },
+        "spent6": {
+          "pairs": 1600,
+          "records_changed": 233,
+          "without_company_reference_changes": 0,
+          "full": {
+            "max_delta": 2.613143287311104e-07,
+            "above_1e_3": 0
+          },
+          "without_company": {
+            "max_delta": 2.613143287311104e-07,
+            "above_1e_3": 0
+          }
+        }
+      },
+      "tests": {
+        "full": "108 skipped tests, 34420 assertions in 457 test cases",
+        "models": "1 skipped test, 446 assertions in 29 test cases"
+      }
+    }
+  },
+  "resources_sha256": "9c9aa8109062ec0cbcc2599116123270566e2e8561964a99e1d5a92b077e4dc0",
+  "legacy_change_counts": "Parity intentional_changes fields compare to cached pre-U 2.0.1 scores and include native-host differences on 1.5.6; phase-x-changes.json is the rule-only Phase W comparison.",
+  "reference_policy": "Native stock DuckDB JW and independently computed token ME per host; fixed HF fp32 cosine; unchanged 1e-3 tolerance.",
+  "records_execution": "Full and without-company projections run in separate CLI processes; native libpostal UNION ALL concurrency was reproduced independently and is not changed by this patch.",
+  "record_change_baseline": "Record report changed counts use the original pre-company-rule formula; phase-x-changes.json compares scalar changes specifically against Phase W."
+}

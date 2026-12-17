@@ -1,4 +1,5 @@
 {
+  "change_count_baseline": "Original pre-company-rule reference (.50 cosine/.10 whole JW/.40 ME), not the preceding Phase W rule. SQL parity uses the current v2.1 rule.",
   "scope": "Explicit kinds; per-customer country hints canonicalize phones as in HF reference. No header-less claim.",
   "populations": {
     "v3": {
@@ -72,7 +73,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,
@@ -301,7 +307,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,
@@ -530,7 +541,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,
@@ -753,7 +769,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,
@@ -982,7 +1003,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,
@@ -1209,7 +1235,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,
@@ -1438,7 +1469,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,
@@ -1667,7 +1703,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,
@@ -1896,7 +1937,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,
@@ -2125,7 +2171,12 @@
               "jaro": null,
               "levenshtein_distance": null,
               "damerau_distance": null,
-              "damerau_similarity": null
+              "damerau_similarity": null,
+              "core_monge_elkan": null,
+              "legal_jaccard": null,
+              "initialism": null,
+              "unmatched_distinctive": null,
+              "distinctive_penalty": null
             },
             "evidence": [],
             "truncated_a": false,

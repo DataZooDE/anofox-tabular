@@ -16,7 +16,9 @@ HERE=Path(__file__).resolve().parent
 WEIGHTS={'person_name':{'C':.7,'ME':.3},'company_name':{'C':.5,'JW':.1,'ME':.4},'address':{'C':1},'material_text':{'C':.6,'JW':.1,'ME':.3}}
 def load(p): return json.loads(p.read_text())
 def csvrows(p): return list(csv.DictReader(p.open()))
+COMPANY = {}
 def score(kind,a,b,f):
+    if kind=="company_name" and COMPANY:return COMPANY[(a,b,f["C"])],[]
     conflicts=attribute_conflicts(attributes(a),attributes(b)) if kind=='material_text' else address_conflicts(address_evidence(a),address_evidence(b)) if kind=='address' else []
     return (0. if conflicts else sum(f[k]*w for k,w in WEIGHTS[kind].items())),conflicts
 
@@ -79,10 +81,12 @@ def record_rows(cache,data,exam,v3):
     addresses={r['pair_id']:r for r in csvrows(data/'address_pairs.csv')}
     cases={r['pair_id']:r for r in csvrows(data/'pair_cases.csv')}
     truth={r['record_id']:r['entity_id'] for r in csvrows(data/'customers_truth.csv')}
+    customers={r['record_id']:r for r in csvrows(data/'customers.csv')}
     for pair in csvrows(data/'customer_pairs.csv'):
         h=hf[pair['pair_id']];assert h['status']=='ok'
         fields=json.loads(h['result'])['fields'];address=addresses[pair['pair_id'].replace('H6C','H6A',1)]
         fields[2]['score'],unused=score('address',address['left_text'],address['right_text'],fields[2]['result'])
+        if COMPANY and fields[1]['status']=='ok':fields[1]['score']=COMPANY[(customers[pair['left_id']]['company'],customers[pair['right_id']]['company'],fields[1]['result']['C'])]
         vals=[(f['score'],w) for f,w in zip(fields,weights) if f['status']=='ok'];assert len(vals)>=2
         lang=cases[pair['pair_id']]['language']
         result.append(dict(source='spent6',id=pair['pair_id'],kind='records',type='records',language=lang,cohort=lang,label=int(pair['is_match']=='true'),cluster=truth[pair['left_id']],score=sum(v*w for v,w in vals)/sum(w for _,w in vals),baseline=float(h['score']),difficulty=pair['difficulty'],report_only=False))
@@ -101,8 +105,20 @@ def summarize(rows):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--data',type=Path,required=True);p.add_argument('--v3',type=Path,default=Path('/tmp/match-dev-parity-input'));p.add_argument('--cache',type=Path,default=Path.home()/'.cache/anofox-text-match-v3');p.add_argument('--exam',type=Path,default=Path.home()/'.cache/anofox-text-orch/exam6/scores');a=p.parse_args()
+    from company_reference_batch import company_batch
+    old=load(a.cache/'task15/pairs.json');ff=load(a.cache/'task15/features.json')['features']
+    pairs=[(r['a'],r['b'],ff[str(r['i'])]['C']) for r in old if r['kind']=='company_name' and str(r['i']) in ff]
+    for name in ['company','vendor']:
+        hf={r['pair_id']:json.loads(r['result']) for r in csvrows(a.exam/f'hf_{name}.csv')}
+        pairs += [(r['left_text'],r['right_text'],hf[r['pair_id']]['C']) for r in csvrows(a.data/f'{name}_pairs.csv')]
+    customers={r['record_id']:r for r in csvrows(a.data/'customers.csv')}
+    hf={r['pair_id']:json.loads(r['result']) for r in csvrows(a.exam/'hf_records.csv')}
+    for r in csvrows(a.data/'customer_pairs.csv'):
+        f=hf[r['pair_id']]['fields'][1]
+        if f['status']=='ok':pairs.append((customers[r['left_id']]['company'],customers[r['right_id']]['company'],f['result']['C']))
+    pairs=list(dict.fromkeys(pairs));COMPANY.update({k:v['score'] for k,v in zip(pairs,company_batch(pairs))})
     rows=build_rows(a.cache,a.data,a.exam)+record_rows(a.cache,a.data,a.exam,a.v3)
-    report={'protocol':'fixed weights; five repeats x three cluster-grouped folds; seed 16214; no tuning; report-only populations retained in all-population rows','types':{},'weights':WEIGHTS}
+    report={'protocol':'fixed weights; five repeats x three cluster-grouped folds; seed 16214; no tuning; report-only populations retained in all-population rows','types':{},'legacy_feature_weights':WEIGHTS,'company_rule':{'cosine':.10,'core_monge_elkan':.85,'legal_jaccard':.05,'penalty':.10,'cap':.60}}
     for kind in sorted({r['type'] for r in rows}):
         rr=[r for r in rows if r['type']==kind];report['types'][kind]={}
         for lang in ['all']+sorted({r['language'] for r in rr}):

@@ -1,7 +1,7 @@
 {
   "scope": "all spent6 scalar pairs; explicit kinds; records and edge contracts validated separately",
   "pairs": 6760,
-  "seconds": 188.58258495200425,
+  "seconds": 217.8082156419987,
   "input_sha256": {
     "person_pairs.csv": "abb1e61f58507e60b5dc6170e95cc7ffa67e9f326ee6b073c7b4853dddafc7cd",
     "company_pairs.csv": "6b5f9092b37ab43819eb9e4f6373ff6c9182c446e77d952415bf65c2ea3ef820",
@@ -19,14 +19,14 @@
     },
     "company": {
       "n": 640,
-      "max_delta": 7.609936869545919e-08,
+      "max_delta": 5.0732912426632026e-08,
       "above_1e_3": 0,
       "w_changes": 640,
       "intentional_changes": 640
     },
     "vendor": {
       "n": 800,
-      "max_delta": 7.155678405368349e-08,
+      "max_delta": 4.7704522665448224e-08,
       "above_1e_3": 0,
       "w_changes": 771,
       "intentional_changes": 771

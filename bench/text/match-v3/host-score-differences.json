@@ -1,0 +1,293 @@
+{
+  "hosts": {
+    "v2": "DuckDB 2.0.1",
+    "v15": "DuckDB 1.5.6"
+  },
+  "scope": "All v3 and spent6 scalar pairs, including 423 supplementary v3 vendor pairs; no eligibility exclusions. Means include unchanged pairs. Exact inequality includes floating-point noise.",
+  "by_kind": {
+    "address": {
+      "pairs": 3200,
+      "unequal": 0,
+      "above_1e_6": 0,
+      "above_1e_3": 0,
+      "max_delta": 0.0,
+      "mean_delta": 0.0
+    },
+    "company_name": {
+      "pairs": 2895,
+      "unequal": 606,
+      "above_1e_6": 206,
+      "above_1e_3": 146,
+      "max_delta": 0.07405379689754676,
+      "mean_delta": 0.0003228694073740153
+    },
+    "material_text": {
+      "pairs": 6728,
+      "unequal": 1225,
+      "above_1e_6": 353,
+      "above_1e_3": 108,
+      "max_delta": 0.017025177887247,
+      "mean_delta": 7.264825890430461e-05
+    },
+    "person_name": {
+      "pairs": 3200,
+      "unequal": 977,
+      "above_1e_6": 427,
+      "above_1e_3": 325,
+      "max_delta": 0.050694444444444486,
+      "mean_delta": 0.0006234123226310901
+    }
+  },
+  "by_population": {
+    "spent6": {
+      "address": {
+        "pairs": 1600,
+        "unequal": 0,
+        "above_1e_6": 0,
+        "above_1e_3": 0,
+        "max_delta": 0.0,
+        "mean_delta": 0.0
+      },
+      "company_name": {
+        "pairs": 1440,
+        "unequal": 204,
+        "above_1e_6": 0,
+        "above_1e_3": 0,
+        "max_delta": 2.220446049250313e-16,
+        "mean_delta": 1.8233871203045106e-17
+      },
+      "material_text": {
+        "pairs": 2120,
+        "unequal": 430,
+        "above_1e_6": 155,
+        "above_1e_3": 50,
+        "max_delta": 0.008578871420976797,
+        "mean_delta": 9.332606393414186e-05
+      },
+      "person_name": {
+        "pairs": 1600,
+        "unequal": 496,
+        "above_1e_6": 205,
+        "above_1e_3": 150,
+        "max_delta": 0.050694444444444486,
+        "mean_delta": 0.0006301012731481669
+      }
+    },
+    "v3": {
+      "address": {
+        "pairs": 1600,
+        "unequal": 0,
+        "above_1e_6": 0,
+        "above_1e_3": 0,
+        "max_delta": 0.0,
+        "mean_delta": 0.0
+      },
+      "company_name": {
+        "pairs": 1032,
+        "unequal": 196,
+        "above_1e_6": 53,
+        "above_1e_3": 45,
+        "max_delta": 0.07405379689754676,
+        "mean_delta": 0.0004653767129313386
+      },
+      "material_text": {
+        "pairs": 4608,
+        "unequal": 795,
+        "above_1e_6": 198,
+        "above_1e_3": 58,
+        "max_delta": 0.017025177887247,
+        "mean_delta": 6.313503263189686e-05
+      },
+      "person_name": {
+        "pairs": 1600,
+        "unequal": 481,
+        "above_1e_6": 222,
+        "above_1e_3": 175,
+        "max_delta": 0.03869047619047622,
+        "mean_delta": 0.0006167233721140132
+      }
+    },
+    "v3-supplementary-vendor": {
+      "company_name": {
+        "pairs": 423,
+        "unequal": 206,
+        "above_1e_6": 153,
+        "above_1e_3": 101,
+        "max_delta": 0.02889379910213241,
+        "mean_delta": 0.001074321906861954
+      }
+    }
+  },
+  "score_cache_sha256": {
+    "v3": [
+      "36bc115cbfbffcb07015906f7cb0c80df4945a3a40339d3a4f965c6957a0551e",
+      "fb31e287a6395c410779b2781c665c16691699f97ce2cda004ae2d5e4898ba07"
+    ],
+    "spent6": [
+      "4beaed4077250aef9cf406a5d2ddf018c0252f7cafe98f7c85a3e5a2e44367f9",
+      "0a45e4dc8b84db03b05e64f65cbad48ed92a335bc267c7df6a26eae1f3441c62"
+    ]
+  },
+  "worst": [
+    {
+      "population": "v3",
+      "id": "D3G00026",
+      "kind": "company_name",
+      "v2": 0.13821381278503808,
+      "v15": 0.06416001588749132,
+      "delta": 0.07405379689754676
+    },
+    {
+      "population": "v3",
+      "id": "D3G00548",
+      "kind": "company_name",
+      "v2": 0.15675288638980112,
+      "v15": 0.08303639107955585,
+      "delta": 0.07371649531024527
+    },
+    {
+      "population": "spent6",
+      "id": "H6PDE0650",
+      "kind": "person_name",
+      "v2": 0.5441076489615506,
+      "v15": 0.49341320451710613,
+      "delta": 0.050694444444444486
+    },
+    {
+      "population": "v3",
+      "id": "D3P0291",
+      "kind": "person_name",
+      "v2": 0.5245313312940687,
+      "v15": 0.4858408551035925,
+      "delta": 0.03869047619047622
+    },
+    {
+      "population": "spent6",
+      "id": "H6PDE0566",
+      "kind": "person_name",
+      "v2": 0.5271910524986824,
+      "v15": 0.48850057630820615,
+      "delta": 0.03869047619047622
+    },
+    {
+      "population": "spent6",
+      "id": "H6PDE0575",
+      "kind": "person_name",
+      "v2": 0.5783575642824937,
+      "v15": 0.542345659520589,
+      "delta": 0.036011904761904745
+    },
+    {
+      "population": "spent6",
+      "id": "H6PDE0481",
+      "kind": "person_name",
+      "v2": 0.5308025273934901,
+      "v15": 0.49498903532999805,
+      "delta": 0.03581349206349205
+    },
+    {
+      "population": "spent6",
+      "id": "H6PDE0757",
+      "kind": "person_name",
+      "v2": 0.47899521338375084,
+      "v15": 0.4444714038599413,
+      "delta": 0.03452380952380951
+    },
+    {
+      "population": "spent6",
+      "id": "H6PDE0611",
+      "kind": "person_name",
+      "v2": 0.5185339244803026,
+      "v15": 0.4841589244803026,
+      "delta": 0.03437499999999993
+    },
+    {
+      "population": "v3",
+      "id": "D3P0237",
+      "kind": "person_name",
+      "v2": 0.5275572043740259,
+      "v15": 0.4933905377073592,
+      "delta": 0.03416666666666668
+    },
+    {
+      "population": "v3",
+      "id": "D3P0116",
+      "kind": "person_name",
+      "v2": 0.42383876476154214,
+      "v15": 0.4568943203170977,
+      "delta": 0.03305555555555556
+    },
+    {
+      "population": "v3",
+      "id": "D3G00349",
+      "kind": "company_name",
+      "v2": 0.24424988707041517,
+      "v15": 0.2767151648481929,
+      "delta": 0.032465277777777746
+    },
+    {
+      "population": "v3",
+      "id": "D3P1598",
+      "kind": "person_name",
+      "v2": 0.48777102832676567,
+      "v15": 0.455479361660099,
+      "delta": 0.03229166666666666
+    },
+    {
+      "population": "v3-supplementary-vendor",
+      "id": "supplementary:vendor:V0283:V0417",
+      "kind": "company_name",
+      "v2": 0.14939069627744517,
+      "v15": 0.12049689717531276,
+      "delta": 0.02889379910213241
+    },
+    {
+      "population": "v3-supplementary-vendor",
+      "id": "supplementary:vendor:V0283:V0434",
+      "kind": "company_name",
+      "v2": 0.14939069627744517,
+      "v15": 0.12049689717531276,
+      "delta": 0.02889379910213241
+    },
+    {
+      "population": "v3-supplementary-vendor",
+      "id": "supplementary:vendor:V0283:V0711",
+      "kind": "company_name",
+      "v2": 0.15008338596037207,
+      "v15": 0.12118958685823966,
+      "delta": 0.02889379910213241
+    },
+    {
+      "population": "v3",
+      "id": "D3G00396",
+      "kind": "company_name",
+      "v2": 0.0276712735908895,
+      "v15": 0.0,
+      "delta": 0.0276712735908895
+    },
+    {
+      "population": "spent6",
+      "id": "H6PDE0779",
+      "kind": "person_name",
+      "v2": 0.5545632810408501,
+      "v15": 0.5303734662260352,
+      "delta": 0.02418981481481486
+    },
+    {
+      "population": "v3",
+      "id": "D3G00444",
+      "kind": "company_name",
+      "v2": 0.4098610508970837,
+      "v15": 0.4337345076872071,
+      "delta": 0.023873456790123426
+    },
+    {
+      "population": "v3",
+      "id": "D3P0452",
+      "kind": "person_name",
+      "v2": 0.48950505615827145,
+      "v15": 0.46638997679319205,
+      "delta": 0.023115079365079394
+    }
+  ]
+}
