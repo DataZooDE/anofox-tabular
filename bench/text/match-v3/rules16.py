@@ -121,3 +121,20 @@ def company_score(a,b,cosine,jaro_winkler):
 
 def company_tokens(text,resource):
     return tuple(token for part in re.split("(&)",normal(text)) for token in (("&",) if part=="&" else resource.legal_name_tokens(part)))
+
+# Material-v3 selection (7dbb28a protocol): both normalizations, normalized
+# Granite input, alphabetic code detection, .10 conflict penalty. Weights fixed.
+def material_measure_text(text):
+    from material_v3_candidates import normalize_material
+    return normalize_material(text, 'both')
+
+def material_score(a, b, cosine, whole_jw, token_me):
+    from material_v3_candidates import codes, code_adjustment
+    conflicts = attribute_conflicts(attributes(a), attributes(b))
+    left, right = codes(a, True), codes(b, True)
+    code_conflict = bool(left and right and left.isdisjoint(right))
+    base = .6 * max(0., min(1., cosine)) + .1 * whole_jw + .3 * token_me
+    score = 0. if conflicts else code_adjustment(base,left,right,'conflict:.10')
+    return dict(score=score, components=dict(code_conflict=float(code_conflict),
+                code_penalty=.1 if code_conflict else 0.),
+                evidence=list(conflicts)+(['material_code_conflict'] if code_conflict else []))

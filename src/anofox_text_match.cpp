@@ -5,6 +5,7 @@
 #include "anofox_text_match_address.hpp"
 #include "anofox_postal.hpp"
 #include "anofox_text_match_material.hpp"
+#include "anofox_text_match_material_v3.hpp"
 #include "anofox_text_match_legal.hpp"
 #include "re2/re2.h"
 #include "anofox_text_embed_load.hpp"
@@ -468,6 +469,7 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 	vector<Value> evidence;
 	Value addressParts(LogicalTypeId::DOUBLE), addressCoverage(LogicalTypeId::DOUBLE);
 	Value companyCore(LogicalTypeId::DOUBLE), companyLegal(LogicalTypeId::DOUBLE), companyInitialism(LogicalTypeId::DOUBLE), companyUnmatched(LogicalTypeId::DOUBLE), companyPenalty(LogicalTypeId::DOUBLE);
+	Value codeConflict(LogicalTypeId::DOUBLE), codePenalty(LogicalTypeId::DOUBLE);
 	Value numeric(LogicalTypeId::DOUBLE), present(LogicalTypeId::DOUBLE), conflict(LogicalTypeId::DOUBLE);
 	Value me(LogicalTypeId::DOUBLE), jaro(LogicalTypeId::DOUBLE), lev(LogicalTypeId::DOUBLE),
 	    dam(LogicalTypeId::DOUBLE), ds(LogicalTypeId::DOUBLE);
@@ -498,8 +500,8 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 					nb.insert(attribute.first + ":" + v);
 			numeric = Value::DOUBLE(text_numbers::Jaccard(na, nb));
 			present = Value::DOUBLE(!na.empty() || !nb.empty());
-			x = lexical(a);
-			y = lexical(b);
+			x = material_v3::Measures(ReferenceFold(a));
+			y = material_v3::Measures(ReferenceFold(b));
 		}
 		if ((kind == "person_name" || kind == "company_name" || kind == "material_text")) {
 			auto name = [&](const std::string &text) {
@@ -648,6 +650,10 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 		if ((kind == "material_text" || kind == "address") && !evidence.empty())
 			score = Value::DOUBLE(0);
 		if (kind == "material_text") {
+            bool different = material_v3::CodeConflict(a,b);
+            codeConflict=Value::DOUBLE(different);codePenalty=Value::DOUBLE(different?.1:0.);
+            score=Value::DOUBLE(std::max(0.,score.GetValue<double>()-(different?.1:0.)));
+            if(different)evidence.emplace_back("material_code_conflict");
 			auto lowerRole = [&](const std::string &token) {
 				return HostValue(state, "lower", {Value(token)}, LogicalTypeId::VARCHAR).ToString();
 			};
@@ -691,9 +697,9 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 		        Value("strict_conflict")};
 		values = {Value::DOUBLE(rawEqual), cosine, addressParts, addressCoverage, conflict};
 	} else if (kind == "material_text") {
-		for (auto key : {"token_jaro_winkler", "numeric_jaccard", "numeric_present", "attribute_conflict"})
+		for (auto key : {"token_jaro_winkler", "numeric_jaccard", "numeric_present", "attribute_conflict", "code_conflict", "code_penalty"})
 			keys.emplace_back(key);
-		for (auto value : {me, numeric, present, conflict})
+		for (auto value : {me, numeric, present, conflict, codeConflict, codePenalty})
 			values.push_back(value);
 	} else {
 		keys.emplace_back("character_jaccard");
@@ -725,7 +731,7 @@ vector<Value> ComponentKeys(const std::string &kind) {
 			keys.emplace_back(key);
 	} else if (kind == "material_text") {
 		for (auto key : {"cosine", "jaro_winkler", "token_jaro_winkler", "numeric_jaccard", "numeric_present",
-		                 "attribute_conflict"})
+		                 "attribute_conflict", "code_conflict", "code_penalty"})
 			keys.emplace_back(key);
 	} else if (kind == "free_text") {
 		for (auto key : {"cosine", "jaro_winkler", "character_jaccard"})
@@ -875,9 +881,11 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
         for (auto &row : pending) {
             bool ta = false, tb = false;
             const auto &spec = model->Spec();
-            text_embed::Tokenize(model->Tokenizer(), row.a, text_embed::Kind::Passage, true,
+            auto embedA=row.kind=="material_text"?material_v3::Measures(ReferenceFold(row.a)):row.a;
+            auto embedB=row.kind=="material_text"?material_v3::Measures(ReferenceFold(row.b)):row.b;
+            text_embed::Tokenize(model->Tokenizer(), embedA, text_embed::Kind::Passage, true,
                                  spec.vocabulary_rows, &ta, spec.uses_prefix);
-            text_embed::Tokenize(model->Tokenizer(), row.b, text_embed::Kind::Passage, true,
+            text_embed::Tokenize(model->Tokenizer(), embedB, text_embed::Kind::Passage, true,
                                  spec.vocabulary_rows, &tb, spec.uses_prefix);
             // Bound classic whole-string and token work independently of model truncation.
             constexpr size_t MAX_CLASSIC_WORK = 262144;
@@ -888,7 +896,10 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
                  (CodePointCount(row.a) <= 512 && CodePointCount(row.b) <= 512));
             eligible.push_back(ok);
             truncatedA.push_back(ta); truncatedB.push_back(tb);
-            if (ok) { texts.emplace_back(row.a); texts.emplace_back(row.b); }
+            if (ok) {
+                texts.emplace_back(embedA);
+                texts.emplace_back(embedB);
+            }
         }
         // One chunk request lets the shared embedder schedule cache misses over
         // its worker pool, exactly as text_embed does.
