@@ -1,0 +1,778 @@
+{
+  "rows": 9162,
+  "texts": 21865,
+  "candidates": [
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "none"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "none"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "none"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "none"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "baseline",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "none"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "none"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "none"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "none"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "seal aliases",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "none"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "none"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "none"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "none"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "dimensions",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "none"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": false,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "none"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "both",
+      "cosine": "original",
+      "alphabetic": true,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "none"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": false,
+      "treatment": "either:.20"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "none"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.10"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.20"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.30"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "conflict:.40"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "veto"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "either:.10"
+    },
+    {
+      "normalization": "both",
+      "cosine": "normalized",
+      "alphabetic": true,
+      "treatment": "either:.20"
+    }
+  ],
+  "input_sha256": "ef3f9da873b4dea5e46d477c6f4bd9ac8e4b522c98b0ef90fbd0c74cf77b8226",
+  "implementation_sha256": "56c3d9f6692539326d8a5cc0f503f11c5c4413a5348c3b2f2440b27c5b6e8097",
+  "cosine": "HF fp32, fresh per transformed text, clipped [0,1]",
+  "classical": "stock DuckDB host JW, independently aggregated symmetric ME"
+}
