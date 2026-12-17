@@ -531,3 +531,5 @@ FROM crm_checked ORDER BY customer_ref;
 - **German decimal strings** (`1.250,00`): rewrite only values matching
   `regexp_full_match(x, '\d{1,3}(\.\d{3})*,\d+|\d+,\d+')` with `replace(replace(x, '.', ''), ',', '.')`
   before `TRY_CAST`; blanket replacement corrupts `1250.00` → `125000.00`.
+
+Postal parsing and expansion are thread-safe: calls into libpostal are serialized internally across DuckDB worker threads. Increasing `threads` does not parallelize libpostal processing.
