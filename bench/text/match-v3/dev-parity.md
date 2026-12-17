@@ -5,7 +5,7 @@
 | person_name | 1600 | 0.9812614583333333 | 0.9814010416666666 | 3.549691828252932e-07 | 0 |
 | company_name | 1032 | 0.8574805200008012 | 0.8574805200008012 | 2.686508447924396e-07 | 0 |
 | address | 1600 | 1.0 | 1.0 | 2.3381624203455686e-07 | 0 |
-| material_text | 4608 | 0.9990259492348251 | 0.9990259492348251 | 2.124592414221027e-07 | 0 |
+| material_text | 4608 | 0.9948466736593364 | 0.9948466736593364 | 2.124592414221027e-07 | 0 |
 
 ## Frozen CV
 
@@ -14,7 +14,7 @@
 | person_name | 1600 | 0.9813883268133734 | 0.9815773880119302 |
 | company_name | 967 | 0.9703030908988672 | 0.9703030908988672 |
 | address | 1600 | 1.0 | 1.0 |
-| material_text | 4416 | 1.0 | 1.0 |
+| material_text | 4416 | 0.9949849375067679 | 0.9949849375067679 |
 
 ## Published company population
 Pairs: 1390 (including 423 supplementary vendor pairs).
@@ -30,5 +30,7 @@ null means undefined (for example a single-class cohort), not zero AUC
 
 Complete cohort/CV results and worst-pair components are in dev-parity.json.
 
-Measured throughput: 67.30263337125534 pairs/s; seconds: 131.34701507497812.
+Measured throughput: 45.75543137497422 pairs/s; seconds: 193.20110715500778.
 User-reported baseline: 8800 pairs / 941 seconds = 9.35 pairs/s. Different run conditions; not a controlled speedup measurement.
+
+U1/U2 intentional reference score changes: {"person_name": 0, "company_name": 0, "address": 0, "material_text": 7}.

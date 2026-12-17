@@ -16,6 +16,7 @@ import time
 import tempfile
 import numpy as np
 from selection import auc
+from rules16 import attributes, attribute_conflicts, address_evidence, address_conflicts
 from analyze_practice import cv_summary
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -66,7 +67,10 @@ def main():
             score = sum(ref['features'][k]*w for k, w in WEIGHTS[kind].items())
             if ref.get('conflicts'):
                 score = 0.
-            rows.append(dict(ref, kind=kind, reference_score=score, index=len(rows)))
+            baseline = score
+            conflicts = attribute_conflicts(attributes(a), attributes(b)) if kind == 'material_text' else address_conflicts(address_evidence(a), address_evidence(b)) if kind == 'address' else []
+            score = 0. if conflicts else sum(ref['features'][k]*w for k,w in WEIGHTS[kind].items())
+            rows.append(dict(ref, kind=kind, reference_score=score, baseline_score=baseline, revised_conflicts=conflicts, index=len(rows)))
     temporary = tempfile.TemporaryDirectory(prefix='anofox-dev-parity-')
     staging = Path(temporary.name)
     stage = staging/'input.json'
@@ -170,7 +174,7 @@ def main():
     frozen_company = load(HERE/'task16/task16-results.json')['types']['company_name']['cv']['selected']['mean_auc']
     assert abs(published_company['reference']['mean_auc']-frozen_company) < 1e-12
     worst = sorted(rows, key=lambda r: r['delta'] if r['delta'] is not None else float('inf'), reverse=True)[:20]
-    report = dict(input_sha256=provenance, pairs=len(rows), seconds=elapsed,
+    report = dict(intentional_changes={kind:sum(r['kind']==kind and abs(r['reference_score']-r['baseline_score'])>1e-12 for r in rows) for kind in WEIGHTS}, input_sha256=provenance, pairs=len(rows), seconds=elapsed,
                   pairs_per_second=len(rows)/elapsed if elapsed else None,
                   summaries=summaries, worst=worst, published_company_cv=published_company,
                   caveat='Company cohort gleif_visible is not a language. CV uses the stored frozen fold assignments and eligibility. Company CV is restricted to the requested company file; the published aggregate additionally includes vendor pairs. EN/DE are languages; EN-DE is cross-language and gleif_visible has no language annotation.')
@@ -209,6 +213,7 @@ def main():
               '', 'Complete cohort/CV results and worst-pair components are in dev-parity.json.',
               '', f"Measured throughput: {report['pairs_per_second']} pairs/s; seconds: {elapsed}.",
               'User-reported baseline: 8800 pairs / 941 seconds = 9.35 pairs/s. Different run conditions; not a controlled speedup measurement.']
+    lines += ['', 'U1/U2 intentional reference score changes: '+json.dumps(report['intentional_changes'])+'.']
     args.output.with_suffix('.md').write_text('\n'.join(lines)+'\n')
     print(json.dumps(summaries, indent=2))
 

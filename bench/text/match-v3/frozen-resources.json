@@ -3,7 +3,7 @@
   "rule_version": "typed-match-dev-3",
   "hash_algorithm": "sha256",
   "hash_scope": "complete source-file bytes, including embedded resources and their interpretation",
-  "resources_sha256": "fba7523a72f1912457b95d9068fde0cda25d3369df69c282e0ae97064565653d",
+  "resources_sha256": "693ee61784b03dab5896fbca191142866c963333b1feca159bd9103a0e15571a",
   "resources": [
     {
       "path": "src/anofox_email.cpp",
@@ -68,14 +68,14 @@
     {
       "path": "src/anofox_text_match.cpp",
       "purpose": "scalar normalization, lexical punctuation, exact decimals, dates, UUIDs, host adapters",
-      "bytes": 43436,
-      "sha256": "9c91f64829a21c90c7b0d2704f72b9033bb5661d78b968f0b6cbcbc1005aea8b"
+      "bytes": 43564,
+      "sha256": "56f3cf48b90ec90d5ddfec50a931a5e3f42df436a24495c753529aa57184ede6"
     },
     {
       "path": "src/anofox_text_match_records.cpp",
       "purpose": "record sampling thresholds, fixed-kind plans and aggregation policy",
-      "bytes": 24643,
-      "sha256": "fb1366a714a22e135e75ddaf085d1b5dd1b6b41af24525bbd9403ea204a137bf"
+      "bytes": 24756,
+      "sha256": "43da9b94292a9ceb19686f2d753c4ca08361ac5f6722d300c9fbf766833fe157"
     },
     {
       "path": "src/anofox_text_numbers.cpp",
@@ -110,8 +110,8 @@
     {
       "path": "src/include/anofox_text_match_address.hpp",
       "purpose": "conservative GB/DE explicit address grammar",
-      "bytes": 1876,
-      "sha256": "a28cbd01e08cd99ded1f8b93c5ee7584caa45ac23b30b7127afc22d63a76ccb9"
+      "bytes": 3375,
+      "sha256": "1b7039436ca70b6eca0fd91cf343d76d863ff6500e096e3d784c639db88db428"
     },
     {
       "path": "src/include/anofox_text_match_headers.hpp",
@@ -128,8 +128,8 @@
     {
       "path": "src/include/anofox_text_match_material.hpp",
       "purpose": "explicit material attribute grammar and Viton/FKM synonym",
-      "bytes": 3002,
-      "sha256": "e49f38b50bd5671f1cfb24bdccb3de44c0fbb76d96fd4c060294c44b4819e210"
+      "bytes": 4128,
+      "sha256": "33d5db330fd972c8b41254131e6d3b58dd05308a3dc6447fe149d5f1e767446b"
     },
     {
       "path": "src/include/anofox_text_match_roles.hpp",
