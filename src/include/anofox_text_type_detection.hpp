@@ -77,7 +77,11 @@ inline ScalarEvidence DetectFuzzy(const std::string &text, const std::string &lo
 	std::vector<std::string> split;
 	for(std::string token; input >> token;) split.push_back(std::move(token));
 	auto expanded = text_match::ExpandLegal(std::vector<std::string>(split.begin(), split.end()));
-	if (expanded.size() > 1 && text_match::LegalTokens().count(expanded.back()))
+	if (expanded.size() > 1 && (text_match::LegalTokens().count(expanded.back()) ||
+        std::any_of(expanded.begin(), expanded.end(), [](const std::string &token) {
+            static const std::set<std::string> connective = {"co", "und", "gesellschaft", "für", "haftung", "beschränkter", "mit", "haftungsbeschränkt"};
+            return token.size() > 1 && text_match::LegalTokens().count(token) && !connective.count(token);
+        })))
 		return {"company_name", true, false};
 	auto address = text_match::ExplicitAddress(lower);
 	if (!address.empty())

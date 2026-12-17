@@ -467,6 +467,7 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
     auto status = eligible ? "ok" : "too_long";
 	vector<Value> evidence;
 	Value addressParts(LogicalTypeId::DOUBLE), addressCoverage(LogicalTypeId::DOUBLE);
+	Value companyCore(LogicalTypeId::DOUBLE), companyLegal(LogicalTypeId::DOUBLE), companyInitialism(LogicalTypeId::DOUBLE), companyUnmatched(LogicalTypeId::DOUBLE), companyPenalty(LogicalTypeId::DOUBLE);
 	Value numeric(LogicalTypeId::DOUBLE), present(LogicalTypeId::DOUBLE), conflict(LogicalTypeId::DOUBLE);
 	Value me(LogicalTypeId::DOUBLE), jaro(LogicalTypeId::DOUBLE), lev(LogicalTypeId::DOUBLE),
 	    dam(LogicalTypeId::DOUBLE), ds(LogicalTypeId::DOUBLE);
@@ -531,11 +532,16 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 		if ((kind == "person_name" || kind == "company_name" || kind == "material_text")) {
 			auto leftTokens = StringUtil::Split(truncate ? ClassicWindow(x) : x, ' ');
 			auto rightTokens = StringUtil::Split(truncate ? ClassicWindow(y) : y, ' ');
-			if (kind == "company_name") {
-				for (auto *tokens : {&leftTokens, &rightTokens})
-					while (tokens->size() > 1 && LegalTokens().count(tokens->back()))
-						tokens->pop_back();
-			}
+            std::set<std::string> legalLeft, legalRight;
+            if (kind == "company_name") {
+                auto extract = [](vector<string> &tokens, std::set<std::string> &forms) {
+                    tokens.erase(std::remove_if(tokens.begin(), tokens.end(), [&](const string &token) {
+                        if (!LegalTokens().count(token)) return false;
+                        forms.insert(token); return true;
+                    }), tokens.end());
+                };
+                extract(leftTokens, legalLeft); extract(rightTokens, legalRight);
+            }
             // Resolve each distinct token pair once, retaining original-order
             // summation so duplicates preserve the exact naive ME result.
             std::set<std::string> uniqueLeft(leftTokens.begin(), leftTokens.end());
@@ -555,9 +561,40 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
             for (const auto &token : rightTokens) rightSum += rightBest[token];
 
 			double tokenScore =
-			    x.empty() || y.empty() ? 0 : (leftSum / leftTokens.size() + rightSum / rightTokens.size()) / 2;
+			    leftTokens.empty() || rightTokens.empty() ? 0 : (leftSum / leftTokens.size() + rightSum / rightTokens.size()) / 2;
 			me = Value::DOUBLE(tokenScore);
 			score = Value::DOUBLE(FuzzyScore(kind, dot, jw.IsNull() ? 0 : jw.GetValue<double>(), tokenScore));
+            if (kind == "company_name") {
+                auto acronym = [](const vector<string> &a, const vector<string> &b) {
+                    vector<string> x, y;
+                    for (auto &t : a) if (!CompanyGenericTokens().count(t)) x.push_back(t);
+                    for (auto &t : b) if (!CompanyGenericTokens().count(t)) y.push_back(t);
+                    if (x.size() != 1 || y.size() <= 1) return false;
+                    string initials;
+                    for (auto &t : y) {
+                        utf8proc_int32_t point;
+                        auto width = utf8proc_iterate(reinterpret_cast<const utf8proc_uint8_t *>(t.data()), t.size(), &point);
+                        if (width <= 0) return false;
+                        initials += t.substr(0, width);
+                    }
+                    return x[0] == initials;
+                };
+                bool initialism = acronym(leftTokens, rightTokens) || acronym(rightTokens, leftTokens);
+                size_t unmatched = 0, intersection = 0;
+                for (auto &t : leftTokens) unmatched += !CompanyGenericTokens().count(t) && leftBest[t] < .9;
+                for (auto &t : rightTokens) unmatched += !CompanyGenericTokens().count(t) && rightBest[t] < .9;
+                if (initialism) unmatched = 0;
+                for (auto &t : legalLeft) intersection += legalRight.count(t);
+                double legal = legalLeft.empty() || legalRight.empty() ? .5 : double(intersection) / (legalLeft.size()+legalRight.size()-intersection);
+                double core = std::max(tokenScore, double(initialism));
+                double penalty = std::min(.6, .1 * unmatched);
+                companyCore = Value::DOUBLE(core); companyLegal = Value::DOUBLE(legal);
+                companyInitialism = Value::DOUBLE(initialism); companyUnmatched = Value::DOUBLE(unmatched);
+                companyPenalty = Value::DOUBLE(penalty);
+                score = Value::DOUBLE(std::max(0., std::min(1., .15*dot + .8*core + .05*legal - penalty)));
+                if (!legalLeft.empty() && !legalRight.empty() && legalLeft != legalRight) evidence.emplace_back("legal_conflict");
+                if (unmatched) evidence.emplace_back("unmatched_distinctive_token");
+            }
 			if (kind != "material_text") {
 				jaro = HostValue(state, "jaro_similarity", {Value(x), Value(y)}, LogicalTypeId::DOUBLE);
 				lev = Value::DOUBLE(HostInteger(state, "levenshtein", {Value(x), Value(y)}).GetValue<int64_t>());
@@ -629,6 +666,10 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 			keys.emplace_back(key);
 		for (auto value : {me, jaro, lev, dam, ds})
 			values.push_back(value);
+        if (kind == "company_name") {
+            for (auto key : {"core_monge_elkan","legal_jaccard","initialism","unmatched_distinctive","distinctive_penalty"}) keys.emplace_back(key);
+            for (auto value : {companyCore,companyLegal,companyInitialism,companyUnmatched,companyPenalty}) values.push_back(value);
+        }
 	} else if (kind == "address") {
 		keys = {Value("raw_equal"), Value("cosine"), Value("address_parts"), Value("address_part_coverage"),
 		        Value("strict_conflict")};

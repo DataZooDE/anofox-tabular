@@ -36,6 +36,11 @@ inline const std::set<std::string> &LegalTokens() {
 	                                             "inc"};
 	return tokens;
 }
+// Frozen GENERIC_TOKENS from tools/export_text/granite/scoring_rules.py.
+inline const std::set<std::string> &CompanyGenericTokens() {
+    static const std::set<std::string> tokens = {"a","an","and","at","beratung","bv","companies","company","consulting","corp","corporation","das","de","dem","den","der","des","die","dienstleistungen","for","global","group","gruppe","handel","holding","holdings","in","inc","incorporated","industrial","industrie","industries","international","investment","investments","limited","llc","llp","ltd","management","national","nv","of","on","plc","sa","sarl","service","services","solutions","the","to","trading","vermögensverwaltung","verwaltung","von","zu","zum","zur"};
+    return tokens;
+}
 inline std::vector<std::string> ExpandLegal(const std::vector<std::string> &words) {
 	using Words = std::vector<std::string>;
 	static const std::vector<std::pair<Words, Words>> phrases = {{{"gesellschaft", "bürgerlichen", "rechts"}, {"gbr"}},
