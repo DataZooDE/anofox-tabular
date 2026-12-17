@@ -1,0 +1,122 @@
+{
+  "rows": 5001,
+  "fuzzy_fields": 8,
+  "blocks": 3,
+  "block_sizes": [
+    4097,
+    452,
+    452
+  ],
+  "configurations": [
+    {
+      "threads": 1,
+      "cache": 0,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ]
+    },
+    {
+      "threads": 1,
+      "cache": 1,
+      "reverse": true,
+      "evictions": [
+        1330,
+        1330
+      ]
+    },
+    {
+      "threads": 1,
+      "cache": 10000,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ]
+    },
+    {
+      "threads": 2,
+      "cache": 0,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ]
+    },
+    {
+      "threads": 2,
+      "cache": 1,
+      "reverse": true,
+      "evictions": [
+        1330,
+        1330
+      ]
+    },
+    {
+      "threads": 2,
+      "cache": 10000,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ]
+    },
+    {
+      "threads": 4,
+      "cache": 0,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ]
+    },
+    {
+      "threads": 4,
+      "cache": 1,
+      "reverse": true,
+      "evictions": [
+        1330,
+        1330
+      ]
+    },
+    {
+      "threads": 4,
+      "cache": 10000,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ]
+    },
+    {
+      "threads": 8,
+      "cache": 0,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ]
+    },
+    {
+      "threads": 8,
+      "cache": 1,
+      "reverse": true,
+      "evictions": [
+        1330,
+        1330
+      ]
+    },
+    {
+      "threads": 8,
+      "cache": 10000,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ]
+    }
+  ],
+  "output_sha256": "8e4774870bbb6108869d0586a7d4ad94134cb34775dcb009f88c434de3ea8a1e",
+  "raw_vector_sha256": "68815288b28082fade38575363c59a066120d9b97e9defb6b5c1de7672aab89f"
+}

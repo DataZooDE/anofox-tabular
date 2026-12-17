@@ -1,0 +1,121 @@
+{
+  "samples": [
+    {
+      "phase": "strict",
+      "latency_seconds": 0.03675507701700553,
+      "exit_code": 1
+    },
+    {
+      "phase": "strict",
+      "latency_seconds": 0.04711316496832296,
+      "exit_code": 1
+    },
+    {
+      "phase": "strict",
+      "latency_seconds": 0.03669524402357638,
+      "exit_code": 1
+    },
+    {
+      "phase": "strict",
+      "latency_seconds": 0.03540055098710582,
+      "exit_code": 1
+    },
+    {
+      "phase": "strict",
+      "latency_seconds": 0.034027508983854204,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "latency_seconds": 0.04428640799596906,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "latency_seconds": 0.15206698002293706,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "latency_seconds": 0.03536137496121228,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "latency_seconds": 0.10024991200771183,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "latency_seconds": 0.05299776396714151,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "latency_seconds": 0.07352531101787463,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "latency_seconds": 0.09164766996400431,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "latency_seconds": 2.0885390950134024,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "latency_seconds": 2.093770074949134,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "latency_seconds": 0.0710139800212346,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "latency_seconds": 0.039759847975801677,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "latency_seconds": 0.03985516796819866,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "latency_seconds": 0.04530339204939082,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "latency_seconds": 0.037142588989809155,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "latency_seconds": 0.03878957900451496,
+      "exit_code": 1
+    }
+  ],
+  "p99_seconds": {
+    "embedding": 2.093770074949134,
+    "scoring": 0.15206698002293706,
+    "spill": 0.04530339204939082,
+    "strict": 0.04711316496832296
+  },
+  "percentile_note": "With five samples per phase, nearest-rank p99 is the maximum.",
+  "metadata": {
+    "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 9 3950X 16-Core Processor",
+    "head": "ab8f5b10b38f182d7251b785a8f291b678d01661",
+    "extension_sha256": "d5538e1036aa152b767c5d760c71662c47cb2e326b97030514f5d7e7f2a3d89a",
+    "model": "granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1",
+    "model_registry_sha256": "ebfa2c5351b2e5179991c2ab803397299b42ed7f1c79dfad2f92864c22c80337",
+    "spill_fixture": "128MB limit, a pre-existing pressure table has actual buffer-manager swap; cancellation at preparation under spill pressure.",
+    "concurrency_note": "Other verification and scale processes may run concurrently; this is a local cancellation measurement, not an isolated throughput benchmark."
+  }
+}

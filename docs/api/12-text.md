@@ -179,7 +179,8 @@ dedupe/catalogue functions break ties by id. [Bucket and memory bounds](../dev/t
 Literal calls are constant-foldable. Planning, including `EXPLAIN`, can therefore
 load or provision a model; use NULL for metadata-only examples. The shared resource
 cache survives statements, and its initial thread budget is fixed by the first load.
-`anofox_tab_text_cache_size` controls per-connection LRU results for NER and `text_extract`, not embedding outputs.
+`anofox_tab_text_cache_size` controls per-connection LRU results for NER and `text_extract`,
+plus the dedupe query cache; it does not cache outputs of the `text_embed` scalar.
 
 When `anofox_tab_text_model_base_url` is empty, downloads resolve to the pinned Hugging Face
 mirror `https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/`
@@ -660,6 +661,93 @@ still inspect the original text. Other kinds and record weights are unchanged.
 - Some real codes are masked as dimensions/grades (C100/H200). Alphabetic codes need lowercase ASCII somewhere in the description; lowercase units can enable uppercase product words as codes.
 - Hyphen/spacing variants, attached units, seal-plus-hardness and uncovered trade names can create false conflicts.
 - Seal aliases are finite (11/26 audited spellings). Spelled-out names do not generally activate the strict seal veto, which still reads the original text.
+
+## Typed record deduplication
+
+`text_dedupe_clusters(table_name VARCHAR, id_column VARCHAR, columns VARCHAR[],
+ kinds MAP(VARCHAR,VARCHAR) := MAP {}, region VARCHAR := NULL,
+ truncate BOOLEAN := true, sample_size BIGINT := 200, use_decide BOOLEAN := false,
+ decide_model VARCHAR := NULL, allow_remote BOOLEAN := false,
+ block_by VARCHAR[] := [], block_k BIGINT := 10, max_strict_group BIGINT := 1000,
+ threshold DOUBLE := NULL, output VARCHAR := 'clusters')`
+
+Canonical name: `anofox_tab_text_dedupe_clusters`. The first three arguments are
+positional; options are named constants. **The threshold default is not frozen:**
+omitting it or supplying NULL raises `threshold default not frozen yet`.
+Every explicit threshold in these examples is provisional, not a calibrated recommendation.
+
+The source is read in the caller's transaction, including TEMP tables and views.
+IDs must be unique and non-NULL, with an integer, decimal, date/time, UUID or
+VARCHAR type. String IDs and block keys compare by bytes even with a declared
+collation. `block_by` accepts the same types; NULL block keys match NULL.
+Mapped fields follow `text_match_records` serialization, kind overrides and
+source-wide type inference. At least two mapped columns must be non-KIND.
+Prepared statements rebuild source rows and inferred kinds at execution.
+
+Candidates are the union of exact within-block Granite nearest neighbours and
+same-column valid normalized email, VAT, IBAN or identifier equality.
+`block_k` is neighbours **per row**, from 1 to 1000; ties use the smallest ID.
+Strict groups larger than `max_strict_group` (2–1000) are skipped entirely,
+with warnings and per-row counters. Strict equality proposes a comparison; it
+still needs two usable ordinary fields to form an edge. Strict-only inputs do
+not load an embedding model. Fuzzy inputs use pinned Granite singleton inference.
+Invalid UTF-8 and cells over 65,536 bytes are excluded from retrieval and keep
+their scoring statuses. `truncate := false` omits an overlength retrieval vector.
+
+Both scoring orientations are evaluated. When both are `ok`, the higher record
+score wins (ties choose a→b). Otherwise an abstaining orientation wins. An edge
+requires both statuses `ok`, score ≥ threshold, and no strict or KIND conflict
+in either orientation. Components connect accepted edges transitively: endpoints
+of a chain can disagree. There is no cluster-wide conflict check.
+
+Clusters output has exactly these columns:
+
+| Columns | Types and meaning |
+|---|---|
+| `id`, `cluster_id` | Original ID type; cluster ID is the smallest ID in the component |
+| `cluster_size` | BIGINT |
+| `best_match_id`, `best_score` | ID type and DOUBLE; best accepted incident edge, ties by peer ID; NULL for singletons |
+| `candidate_count`, `abstained_count`, `vetoed_count`, `below_threshold_count` | BIGINT unique incident candidate counts; rejection categories are exclusive in this order |
+| `strict_groups_skipped_count` | BIGINT oversized strict groups containing this row |
+| `retrieval_invalid_parts`, `retrieval_too_long_parts` | BIGINT excluded retrieval parts |
+| `score_method`, `threshold` | VARCHAR `typed_records` and DOUBLE supplied threshold |
+
+`output := 'pairs'` returns typed `a`, `b`, then all `text_match_records` columns
+except `record_pair_id`, followed by `veto_reason`, `veto_orientation`,
+`score_orientation`, `candidate_sources VARCHAR[]`, `is_edge BOOLEAN`,
+`threshold DOUBLE`, `score_method VARCHAR`. Pairs are canonical (`a < b`),
+unique, and include rejected/abstaining candidates. There are no synthetic
+singleton or transitive pairs. `record_fields` describes the selected orientation.
+`veto_reason` is NULL or `strict_conflict`, `kind_conflict`, or
+`strict_conflict;kind_conflict`; it includes conflicts from the losing orientation.
+`veto_orientation` is NULL, `a_to_b`, `b_to_a`, or `both`.
+`candidate_sources` is the sorted subset of `embedding` and `strict`.
+Pairs can be large because every field diagnostic is retained; storage spills
+under DuckDB's memory limit. Use an explicit ORDER BY for presentation order.
+
+```sql
+CREATE TEMP TABLE dedupe_example(id INTEGER, email VARCHAR, reference VARCHAR);
+INSERT INTO dedupe_example VALUES
+    (1,'a@example.com','customer-7'), (2,'a@example.com','customer-7'),
+    (3,NULL,NULL);
+-- Provisional explicit threshold, not a frozen default.
+SELECT s.*, c.cluster_id, c.cluster_size
+FROM dedupe_example s
+JOIN text_dedupe_clusters('dedupe_example','id',['email','reference'],
+    kinds := MAP {'email':'email','reference':'identifier'}, threshold := 1) c
+ON s.id=c.id ORDER BY s.id;
+SELECT a,b,record_score,veto_reason,is_edge
+FROM text_dedupe_clusters('dedupe_example','id',['email','reference'],
+    kinds := MAP {'email':'email','reference':'identifier'},
+    threshold := 1, output := 'pairs') ORDER BY a,b;
+DROP TABLE dedupe_example;
+```
+
+Dedupe aggregates fields serially and uses fixed singleton embedding shapes.
+The ordinary pair matcher uses its existing batched embedding policy; scores
+near a threshold can differ. The formula parity tolerance is 1e-5, not a promise
+of bit equality with `text_match_records`. No external `cluster_matches`
+compatibility is promised. Empty input returns no rows in either mode.
 
 ## Related extensions and parsing boundaries
 
