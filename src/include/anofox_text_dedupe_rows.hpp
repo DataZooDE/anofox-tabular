@@ -68,7 +68,16 @@ class PreparedRows {
     vector<LogicalType> types;
     vector<Part> parts;
     idx_t count = 0, metadata_bytes = 0, decoded_parts = 0;
-    DataChunk append, fetched, fetched_ids;
+    struct CachedPart {
+        idx_t index=NumericLimits<idx_t>::Maximum(), stamp=0;
+        unique_ptr<ScopedWorkspace> reservation;
+        DataChunk chunk;
+    };
+    std::array<CachedPart,4> decoded_cache;
+    std::array<CachedPart,3> id_cache;
+    idx_t cache_clock=0;
+    DataChunk append;
+    DataChunk *fetched=nullptr;
     idx_t fetched_id_index=NumericLimits<idx_t>::Maximum();
     idx_t fetched_index = NumericLimits<idx_t>::Maximum();
 public:
@@ -76,7 +85,7 @@ public:
         : context(context), manager(BufferManager::GetBufferManager(context)),
           retrieval_index(manager),retrieval_vectors(manager),types {id_type,LogicalTypeId::UBIGINT,LogicalType::LIST(PreparedFieldType()),
           LogicalType::LIST(LogicalTypeId::BLOB),LogicalType::LIST(LogicalTypeId::BOOLEAN)} {
-        append.Initialize(context,types); fetched.Initialize(context,types);
+        append.Initialize(context,types);
     }
     ~PreparedRows() { manager.FreeReservedMemory(metadata_bytes); }
     idx_t Count() const { return count; }
@@ -109,7 +118,9 @@ public:
     void Append(const StoredRecord &record) {
         if (record.fields.size()!=record.embeddings.size()) throw InternalException("text_dedupe_clusters: inconsistent prepared row");
         fetched_id_index=NumericLimits<idx_t>::Maximum();
-        fetched.Reset(); fetched_index = NumericLimits<idx_t>::Maximum();
+        for (auto &entry : decoded_cache) { entry.chunk.Destroy(); entry.reservation.reset(); entry.index=NumericLimits<idx_t>::Maximum(); }
+        for (auto &entry : id_cache) { entry.chunk.Destroy(); entry.reservation.reset(); entry.index=NumericLimits<idx_t>::Maximum(); }
+        fetched=nullptr; fetched_index = NumericLimits<idx_t>::Maximum();
         const auto bytes = RowBytes(record);
         if (bytes > 256ULL*1024*1024)
             throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
@@ -158,7 +169,25 @@ public:
             [](idx_t value,const Part &part) { return value < part.first; });
         const auto chunk = idx_t(std::distance(parts.begin(),found)-1);
         const auto row = ordinal-parts[chunk].first;
-        if (chunk!=fetched_index) { fetched.Reset(); parts[chunk].rows->FetchChunk(0,fetched); ++decoded_parts; fetched_index=chunk; }
+        CachedPart *entry=nullptr;
+        for (auto &cached : decoded_cache) if (cached.index==chunk) entry=&cached;
+        if (!entry) {
+            // Wide rows occupy a whole part. Retain only one such part so the
+            // copied data and its reservation do not multiply under pressure.
+            if (parts[chunk].bytes>1024*1024) for (auto &cached : decoded_cache) {
+                cached.chunk.Destroy(); cached.reservation.reset();
+                cached.index=NumericLimits<idx_t>::Maximum(); cached.stamp=0;
+            }
+            entry=&*std::min_element(decoded_cache.begin(),decoded_cache.end(),[](const CachedPart &a,const CachedPart &b) { return a.stamp<b.stamp; });
+            entry->chunk.Destroy(); entry->reservation.reset(); entry->index=NumericLimits<idx_t>::Maximum();
+            entry->reservation=make_uniq<ScopedWorkspace>(manager,parts[chunk].bytes);
+            ColumnDataScanState scan;
+            parts[chunk].rows->InitializeScan(scan,ColumnDataScanProperties::DISALLOW_ZERO_COPY);
+            parts[chunk].rows->InitializeScanChunk(scan,entry->chunk);
+            parts[chunk].rows->Scan(scan,entry->chunk);
+            ++decoded_parts; entry->index=chunk;
+        }
+        entry->stamp=++cache_clock; fetched=&entry->chunk;
         return row;
     }
     uint64_t GetBlock(idx_t ordinal) { return retrieval_index.Get(ordinal).block; }
@@ -173,21 +202,28 @@ public:
         auto found=std::upper_bound(parts.begin(),parts.end(),ordinal,
             [](idx_t value,const Part &part) { return value<part.first; });
         const auto index=idx_t(std::distance(parts.begin(),found)-1);
-        if (index!=fetched_id_index) {
+        CachedPart *entry=nullptr;
+        for (auto &cached : id_cache) if (cached.index==index) entry=&cached;
+        if (!entry) {
+            entry=&*std::min_element(id_cache.begin(),id_cache.end(),[](const CachedPart &a,const CachedPart &b) { return a.stamp<b.stamp; });
+            entry->chunk.Destroy(); entry->reservation.reset(); entry->index=NumericLimits<idx_t>::Maximum();
+            // A whole-part allowance conservatively covers the projected IDs.
+            entry->reservation=make_uniq<ScopedWorkspace>(manager,parts[index].bytes);
             ColumnDataScanState scan;
             parts[index].rows->InitializeScan(scan,vector<column_t>{0},ColumnDataScanProperties::DISALLOW_ZERO_COPY);
-            fetched_ids.Destroy();
-            parts[index].rows->InitializeScanChunk(scan,fetched_ids);
-            parts[index].rows->Scan(scan,fetched_ids);
-            fetched_id_index=index;
+            parts[index].rows->InitializeScanChunk(scan,entry->chunk);
+            parts[index].rows->Scan(scan,entry->chunk);
+            entry->index=index;
         }
-        return fetched_ids.GetValue(0,ordinal-parts[index].first);
+        entry->stamp=++cache_clock;
+        return entry->chunk.GetValue(0,ordinal-parts[index].first);
     }
+
     StoredRecord Get(idx_t ordinal) {
         const auto row=Fetch(ordinal);
         StoredRecord result;
-        result.id=fetched.GetValue(0,row); result.block=fetched.GetValue(1,row).GetValue<uint64_t>();
-        const auto fields=fetched.GetValue(2,row), vectors=fetched.GetValue(3,row), truncated=fetched.GetValue(4,row);
+        result.id=fetched->GetValue(0,row); result.block=fetched->GetValue(1,row).GetValue<uint64_t>();
+        const auto fields=fetched->GetValue(2,row), vectors=fetched->GetValue(3,row), truncated=fetched->GetValue(4,row);
         for (const auto &field : ListValue::GetChildren(fields)) result.fields.push_back(DecodeField(field));
         const auto &flags=ListValue::GetChildren(truncated);
         idx_t i=0;

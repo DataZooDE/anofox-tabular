@@ -95,7 +95,70 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
     const auto &bind=data.bind_data->Cast<ScoreBind>();
     auto &state=data.global_state->Cast<ScoreState>();
     const auto started=std::chrono::steady_clock::now();
-    for (idx_t i=0;i<input.size();++i) {
+    struct Scored {
+        Value left_id,right_id;
+        PairScore pair;
+        text_match::PreparedRecordScore forward,reverse;
+    };
+    std::mutex rows_mutex;
+    Value thread_setting;
+    duckdb_compat::TryGetContextSetting(execution.client,"threads",thread_setting);
+    const auto workers=std::min<int64_t>(8,std::max<int64_t>(1,thread_setting.GetValue<int64_t>()));
+    if (!state.preparation && input.size()) {
+        state.preparation=GetPreparedExecution(execution.client,input.GetValue(1,0).GetValue<uint64_t>());
+        state.components=make_uniq<ManagedComponents>(BufferManager::GetBufferManager(execution.client),
+            state.preparation->rows.Count(),[] { TextInterruptScope::Check(); });
+    }
+    for (idx_t base=0;base<input.size();base+=64) {
+      const auto count=std::min<idx_t>(64,input.size()-base);
+      ScopedWorkspace output_workspace(BufferManager::GetBufferManager(execution.client),count*(bind.fields.size()*4096+4096));
+      std::vector<size_t> keys;
+      std::vector<Pair> jobs;
+      for (idx_t j=0;j<count;++j) {
+          auto value=input.GetValue(2,base+j);
+          if (value.IsNull()) { keys.push_back(NumericLimits<size_t>::Maximum()); jobs.emplace_back(0,0); }
+          else { const auto &p=StructValue::GetChildren(value); keys.push_back(p[0].GetValue<uint64_t>()); jobs.emplace_back(keys.back(),p[1].GetValue<uint64_t>()); }
+      }
+      auto scored=ScoreOrderedRuns(keys,workers,[&](size_t begin,size_t end) {
+          TextInterruptScope worker_scope(&execution.client);
+          std::vector<Scored> results;
+          unique_ptr<StoredRecord> left;
+          unique_ptr<ScopedWorkspace> left_reservation;
+          text_match::RecordFormulaEvaluator evaluator(execution.client);
+          for (size_t j=begin;j<end;++j) {
+              TextInterruptScope::Check();
+              Scored result;
+              if (keys[j]==NumericLimits<size_t>::Maximum()) { results.push_back(std::move(result)); continue; }
+              auto &rows=state.preparation->rows;
+              auto &manager=BufferManager::GetBufferManager(execution.client);
+              if (!left) {
+                  left_reservation=make_uniq<ScopedWorkspace>(manager,3*rows.StagingBytes(jobs[j].first));
+                  std::lock_guard<std::mutex> guard(rows_mutex);
+                  left=make_uniq<StoredRecord>(rows.Get(jobs[j].first));
+              }
+              ScopedWorkspace right_reservation(manager,3*rows.StagingBytes(jobs[j].second)+bind.fields.size()*4096);
+              StoredRecord right;
+              { std::lock_guard<std::mutex> guard(rows_mutex); right=rows.Get(jobs[j].second); }
+              auto provider=[&](const text_match::PreparedRecordField &field) {
+                  for (idx_t f=0;f<left->fields.size();++f) {
+                      if (&field==&left->fields[f]) return left->embeddings[f];
+                      if (&field==&right.fields[f]) return right.embeddings[f];
+                  }
+                  throw InternalException("text_dedupe_clusters: field outside prepared pair");
+              };
+              result.left_id=left->id; result.right_id=right.id;
+              result.pair=ScorePair(jobs[j].first,jobs[j].second,bind.threshold,[&](size_t x,size_t) {
+                  auto &orientation=x==jobs[j].first ? result.forward : result.reverse;
+                  orientation=evaluator.ScoreRecord(x==jobs[j].first ? left->fields : right.fields,
+                      x==jobs[j].first ? right.fields : left->fields,bind.fields,bind.truncate,provider);
+                  return orientation.orientation;
+              });
+              results.push_back(std::move(result));
+          }
+          return results;
+      });
+      for (idx_t i=base;i<base+count;++i) {
+
         TextInterruptScope::Check();
         if (!state.preparation) {
             state.preparation=GetPreparedExecution(execution.client,input.GetValue(1,i).GetValue<uint64_t>());
@@ -118,34 +181,10 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
         const auto a=candidate[0].GetValue<uint64_t>(), b=candidate[1].GetValue<uint64_t>();
         const auto sources_bits=candidate[2].GetValue<int64_t>();
         if (!state.candidates) AnofoxTrace(AnofoxLogLevel::Info,"text_dedupe: phase=scoring");
-        auto &manager=BufferManager::GetBufferManager(execution.client);
-        const auto left_bytes=3*state.preparation->rows.StagingBytes(a);
-        const auto right_bytes=3*state.preparation->rows.StagingBytes(b)+bind.fields.size()*4096;
-        if (left_bytes+right_bytes>256ULL*1024*1024)
-            throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
-        if (a!=state.left_ordinal) {
-            state.left_record.reset(); state.left_workspace.reset();
-            state.left_workspace=make_uniq<ScopedWorkspace>(manager,left_bytes);
-            state.left_record=make_uniq<StoredRecord>(state.preparation->rows.Get(a));
-            state.left_ordinal=a;
-        }
-        ScopedWorkspace workspace(manager,right_bytes);
-        const auto &left=*state.left_record;
-        const auto right=state.preparation->rows.Get(b);
-        auto provider=[&](const text_match::PreparedRecordField &field) -> text_match::RecordEmbedding {
-            for (idx_t f=0;f<left.fields.size();++f) {
-                if (&field==&left.fields[f]) return left.embeddings[f];
-                if (&field==&right.fields[f]) return right.embeddings[f];
-            }
-            throw InternalException("text_dedupe_clusters: field outside prepared pair");
-        };
-        text_match::PreparedRecordScore forward,reverse;
-        const auto pair=ScorePair(a,b,bind.threshold,[&](size_t x,size_t) {
-            auto &result=x==a ? forward : reverse;
-            result=state.evaluator->ScoreRecord(x==a ? left.fields : right.fields,
-                x==a ? right.fields : left.fields,bind.fields,bind.truncate,provider);
-            return result.orientation;
-        });
+        auto &result=scored[i-base];
+        auto &pair=result.pair;
+        auto &forward=result.forward;
+        auto &reverse=result.reverse;
         ++state.candidates;
         state.embedding+=bool(sources_bits&1); state.strict+=bool(sources_bits&2);
         const bool abstained=pair.chosen.status!="ok";
@@ -158,7 +197,7 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
         state.append.Reset(); state.append.SetCardinality(1);
         idx_t col=0;
         auto put=[&](const Value &value) { state.append.SetValue(col++,0,value); };
-        put(left.id); put(right.id);
+        put(result.left_id); put(result.right_id);
         for (const auto &value : values) put(value);
         put(pair.veto_reason.empty() ? Value(LogicalTypeId::VARCHAR) : Value(pair.veto_reason));
         put(pair.veto_orientation.empty() ? Value(LogicalTypeId::VARCHAR) : Value(pair.veto_orientation));
@@ -170,6 +209,7 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
         put(Value::LIST(LogicalTypeId::VARCHAR,sources)); put(Value::BOOLEAN(pair.is_edge));
         put(Value::DOUBLE(bind.threshold)); put(Value("typed_records"));
         state.results->Append(state.append);
+    }
     }
     state.scoring_seconds+=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
     output.SetCardinality(0);

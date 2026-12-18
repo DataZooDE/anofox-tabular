@@ -328,3 +328,19 @@ TEST_CASE("dedupe large VARCHAR IDs spill under a low memory limit", "[text-dedu
     for (size_t i : {size_t(0),size_t(47),size_t(95)}) CHECK(rows.GetId(i)==Value(prefix+std::to_string(i)));
     CHECK(rows.DecodedParts()==decoded);
 }
+
+TEST_CASE("dedupe scattered peers retain four decoded parts", "[text-dedupe]") {
+    using namespace duckdb;
+    using namespace duckdb::anofox::dedupe;
+    DuckDB db(nullptr);
+    Connection con(db);
+    PreparedRows rows(*con.context,LogicalTypeId::BIGINT);
+    for (idx_t i=0;i<800;++i) {
+        StoredRecord row;
+        row.id=Value::BIGINT(i); row.block=0;
+        rows.Append(row);
+    }
+    for (int repeat=0;repeat<3;++repeat)
+        for (auto ordinal : {0,260,520,780}) CHECK(rows.Get(ordinal).id.GetValue<int64_t>()==ordinal);
+    CHECK(rows.DecodedParts()==4);
+}

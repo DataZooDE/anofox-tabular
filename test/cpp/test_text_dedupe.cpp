@@ -107,3 +107,42 @@ TEST_CASE("dedupe exact tiles preserve ties across workspace sizes", "[text-dedu
     CHECK_THROWS_WITH(ForEachExactCandidate(vectors.size(),2,2,1,[&](size_t i) { return vectors[i]; },
         [](Pair) {},[] {}),"text_dedupe_clusters: insufficient memory for dedupe workspace");
 }
+
+#include <mutex>
+#include <set>
+#include <thread>
+TEST_CASE("dedupe query tiles run on workers with serial candidate identity", "[text-dedupe]") {
+    std::mutex lock;
+    std::set<std::thread::id> readers;
+    std::vector<Pair> serial,parallel;
+    auto read=[&](size_t i) {
+        std::lock_guard<std::mutex> guard(lock);
+        readers.insert(std::this_thread::get_id());
+        return std::vector<float>{float(i%7)/7,float(i%13)/13};
+    };
+    ForEachExactCandidate(2051,2,3,1024*1024,read,[&](Pair p){serial.push_back(p);},[]{});
+    readers.clear();
+    ForEachExactCandidate(2051,2,3,1024*1024,read,[&](Pair p){parallel.push_back(p);},[]{},4);
+    CHECK(parallel==serial);
+    CHECK(readers.size()>1);
+}
+
+TEST_CASE("dedupe scoring a runs execute concurrently and return in input order", "[text-dedupe]") {
+    std::mutex lock;
+    std::set<std::thread::id> workers;
+    std::vector<size_t> keys {0,0,1,1,2,2,3,3};
+    std::condition_variable arrived;
+    auto result=ScoreOrderedRuns(keys,4,[&](size_t begin,size_t end) {
+        std::unique_lock<std::mutex> guard(lock);
+        workers.insert(std::this_thread::get_id());
+        arrived.notify_all();
+        if (!arrived.wait_for(guard,std::chrono::seconds(5),[&] { return workers.size()==4; }))
+            throw std::runtime_error("scoring workers did not overlap");
+        workers.insert(std::this_thread::get_id());
+        std::vector<size_t> rows;
+        for (auto i=begin;i<end;++i) rows.push_back(i);
+        return rows;
+    });
+    CHECK(result==std::vector<size_t>{0,1,2,3,4,5,6,7});
+    CHECK(workers.size()>1);
+}
