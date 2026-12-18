@@ -340,3 +340,69 @@ TEST_CASE("dedupe full record parity covers statuses unequal fuzzy kinds auto an
     }
     SetRecordFormulaProviders(*con.context,{},std::nullopt);
 }
+
+#include "anofox_text_embed_load.hpp"
+#include <cstdlib>
+TEST_CASE("dedupe singleton embedding reports truncation from its tokenization", "[text-dedupe]") {
+    if (!std::getenv("ANOFOX_TEXT_EMBED_MODELS_READY")) return;
+    using namespace duckdb;
+    using namespace duckdb::anofox;
+    DuckDB db(nullptr);
+    Connection con(db);
+    ExtensionLoader loader(*db.instance,"dedupe_tokenization");
+    AnofoxTabularExtension extension;
+    extension.Load(loader);
+    TextInterruptScope scope(con.context.get());
+    auto model=text_embed::LoadEmbedder(*con.context,"granite-embedding-278m-multilingual");
+    std::string long_text;
+    for (int i=0;i<1000;++i) long_text+=" industrial valve";
+    std::vector<bool> flags;
+    auto result=model->Embed({"blue valve",long_text},text_embed::Kind::Passage,true,false,false,&flags);
+    REQUIRE(flags.size()==2);
+    CHECK_FALSE(flags[0]);
+    CHECK(flags[1]);
+    CHECK(result[0].has_value());
+    CHECK_FALSE(result[1].has_value());
+}
+
+#include <iostream>
+#include <iomanip>
+TEST_CASE("dedupe token executor throughput measurement", "[.][text-dedupe-benchmark]") {
+    using namespace duckdb;
+    using namespace duckdb::anofox;
+    DuckDB db(nullptr);
+    Connection con(db);
+    ExtensionLoader loader(*db.instance,"dedupe_benchmark");
+    AnofoxTabularExtension extension;
+    extension.Load(loader);
+    TextInterruptScope scope(con.context.get());
+    auto model=text_embed::LoadEmbedder(*con.context,"granite-embedding-278m-multilingual");
+    for (size_t target : {16,64,256}) {
+        std::vector<std::string> texts;
+        for (size_t i=0;i<32;++i) {
+            bool found=false;
+            for (size_t words=0;words<target;++words) {
+                std::string text="item "+std::to_string(i);
+                for (size_t j=0;j<words;++j) text+=" valve";
+                auto tokens=text_embed::Tokenize(model->Tokenizer(),text,text_embed::Kind::Passage,true,
+                    model->Spec().vocabulary_rows,nullptr,model->Spec().uses_prefix);
+                if (tokens->size()==target) { texts.push_back(text); found=true; break; }
+            }
+            REQUIRE(found);
+        }
+        std::vector<std::vector<float>> baseline;
+        for (size_t workers : {1,2,4,8}) {
+            catalogue::WorkPool pool(workers);
+            auto start=std::chrono::steady_clock::now();
+            auto output=catalogue::ParallelMap(texts.size(),workers,[&](size_t i) {
+                TextInterruptScope worker_scope(con.context.get());
+                return *model->Embed({texts[i]},text_embed::Kind::Passage,true,true,false)[0];
+            },&pool);
+            const auto elapsed=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
+            if (baseline.empty()) baseline=output;
+            CHECK(output==baseline);
+            std::cout<<std::setprecision(17)<<"DEDUPE_TOKEN_BENCH {\"tokens\":"<<target<<",\"executors\":"<<workers
+                     <<",\"requests\":"<<texts.size()<<",\"seconds\":"<<elapsed<<",\"embeddings_per_second\":"<<texts.size()/elapsed<<"}\n";
+        }
+    }
+}

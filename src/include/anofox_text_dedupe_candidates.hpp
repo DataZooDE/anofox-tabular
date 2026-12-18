@@ -3,6 +3,7 @@
 #include "anofox_text_dedupe_storage.hpp"
 #include "anofox_text_dedupe_kernel.hpp"
 #include "anofox_text_runtime.hpp"
+#include "duckdb_compat.hpp"
 
 namespace duckdb {
 namespace anofox {
@@ -48,10 +49,13 @@ public:
             BufferManager &manager; size_t bytes;
             ~Reservation() { manager.FreeReservedMemory(bytes); }
         } reservation {manager,scratch};
+        Value thread_setting;
+        duckdb_compat::TryGetContextSetting(context,"threads",thread_setting);
+        const auto workers=std::min<size_t>(std::max<size_t>(1,scratch/(2*minimum)),std::min<size_t>(8,std::max<int64_t>(1,thread_setting.GetValue<int64_t>())));
         ForEachExactCandidate(size,dimension,k,scratch,
             [&](size_t row) { return rows.GetRetrieval(first+row); },
             [&](Pair pair) { pairs->Set(count++,{first+pair.first,first+pair.second}); },
-            [] { TextInterruptScope::Check(); });
+            [&] { TextInterruptScope worker_scope(&context); TextInterruptScope::Check(); },workers);
     }
     size_t Count() const { return count; }
     Pair Get(size_t index) {

@@ -47,6 +47,8 @@ public:
     StoredRecord PrepareInputViews(const Value &id, uint64_t block,
                 const vector<std::optional<std::string_view>> &values, const vector<string> &kinds) {
         if (values.size()!=kinds.size()) throw InternalException("text_dedupe_clusters: inconsistent source type plan");
+        if (!id.IsNull() && id.type().id()==LogicalTypeId::VARCHAR && StringValue::Get(id).size()>1048576)
+            throw InvalidInputException("text_dedupe_clusters: VARCHAR id exceeds maximum 1048576 bytes");
         const auto started=std::chrono::steady_clock::now();
         TextInterruptScope scope(&context);
         size_t staging=values.size()*128*1024;
@@ -104,14 +106,7 @@ public:
             bool was_truncated=false;
             if (!injected) {
                 if (!model) model=text_embed::LoadEmbedder(context,"granite-embedding-278m-multilingual");
-                const auto &spec=model->Spec();
-                text_embed::Tokenize(model->Tokenizer(),text,text_embed::Kind::Passage,true,
-                    spec.vocabulary_rows,&was_truncated,spec.uses_prefix);
-                if (!truncate && was_truncated) {
-                    if (slot!=retrieval_slot) record.embeddings[slot].truncated=true;
-                    else ++omitted_retrieval;
-                    return;
-                }
+
             }
             requests.push_back({{injected ? "injected" : model->Spec().revision,"passage",transform,text,truncate,true},row,slot,was_truncated});
         };
@@ -124,9 +119,10 @@ public:
         std::map<EmbeddingKey,size_t> unique;
         std::vector<EmbeddingKey> missing;
         std::vector<std::vector<float>> vectors(requests.size());
+        std::vector<bool> cache_hits(requests.size(),false);
         for (size_t i=0;i<requests.size();++i) {
             bool cached_truncated=false;
-            if (cache.Find(requests[i].key,vectors[i],&cached_truncated)) requests[i].truncated |= cached_truncated;
+            if (cache.Find(requests[i].key,vectors[i],&cached_truncated)) { requests[i].truncated |= cached_truncated; cache_hits[i]=true; }
             else if (unique.emplace(requests[i].key,missing.size()).second) missing.push_back(requests[i].key);
         }
         std::vector<text_match::RecordEmbedding> results(missing.size());
@@ -139,9 +135,10 @@ public:
             TextInterruptScope worker_scope(&context);
             TextInterruptScope::Check();
             if (injected) return injected(missing[i].text);
-            auto value=model->Embed({missing[i].text},text_embed::Kind::Passage,true,truncate,false);
-            if (!value[0]) throw InternalException("text_dedupe_clusters: missing singleton embedding");
-            return text_match::RecordEmbedding {*value[0],false};
+            std::vector<bool> flags;
+            auto value=model->Embed({missing[i].text},text_embed::Kind::Passage,true,truncate,false,&flags);
+            if (!value[0] && !(flags[0] && !truncate)) throw InternalException("text_dedupe_clusters: missing singleton embedding");
+            return text_match::RecordEmbedding {value[0] ? *value[0] : std::vector<float>{},flags[0]};
         },pool.get());
         }
         for (size_t i=0;i<missing.size();++i) cache.Insert(missing[i],results[i].vector,results[i].truncated);
@@ -150,7 +147,7 @@ public:
             auto &record=input[request.row];
             const auto retrieval_slot=record.fields.size();
             bool was_truncated=request.truncated;
-            if (vectors[i].empty()) {
+            if (!cache_hits[i]) {
                 const auto &result=results.at(unique.at(request.key));
                 vectors[i]=result.vector;
                 was_truncated |= result.truncated;

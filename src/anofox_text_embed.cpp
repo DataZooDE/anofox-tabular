@@ -271,13 +271,18 @@ Embedder::Embedder(const std::string &directory, const std::string &model, const
 	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format + ".safetensors", resources);
 }
 std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::optional<std::string>> &texts, Kind kind,
-                                                   bool bucketed, bool truncate, bool coalesce) {
+                                                   bool bucketed, bool truncate, bool coalesce, std::vector<bool> *truncation) {
 	std::vector<std::optional<std::vector<int64_t>>> tokens;
 	size_t truncated_rows = 0;
+	if (truncation) truncation->clear();
 	for (const auto &text : texts) {
 		TextInterruptScope::Check();
 		bool truncated = false;
-		tokens.push_back(Tokenize(tokenizer_, text, kind, truncate, spec_.vocabulary_rows, &truncated, spec_.uses_prefix));
+		tokens.push_back(Tokenize(tokenizer_, text, kind, truncation ? true : truncate, spec_.vocabulary_rows, &truncated, spec_.uses_prefix));
+		if (truncation) {
+			truncation->push_back(truncated);
+			if (truncated && !truncate) tokens.back().reset();
+		}
 		truncated_rows += truncated;
 	}
 	if (truncated_rows)

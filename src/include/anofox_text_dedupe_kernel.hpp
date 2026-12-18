@@ -1,6 +1,7 @@
 #pragma once
 
 #include "anofox_text_record_formula.hpp"
+#include "anofox_text_catalogue_parallel.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -22,18 +23,24 @@ using Interrupt = std::function<void()>;
 // and deduplicates the stream. No similarity matrix or full-block vector copy.
 template <class Read, class Emit>
 void ForEachExactCandidate(size_t count, size_t dimension, size_t k, size_t workspace_bytes,
-                           Read read, Emit emit, const Interrupt &interrupt) {
+                           Read read, Emit emit, const Interrupt &interrupt, size_t workers=1) {
     if (!count) return;
     if (!dimension || !k || k > 1000) throw std::invalid_argument("invalid dedupe kNN shape");
-    const auto budget = std::min(workspace_bytes,size_t(256)*1024*1024);
+    workers=std::max(size_t(1),std::min(workers,size_t(8)));
+    const auto budget = std::min(workspace_bytes,size_t(256)*1024*1024)/workers;
     using Hit = std::pair<double,size_t>;
     const size_t vector_bytes = dimension*sizeof(float)+sizeof(std::vector<float>);
-    const size_t query_bytes = vector_bytes+(k+1)*sizeof(Hit)+sizeof(std::vector<Hit>);
+    const size_t query_bytes = vector_bytes+(k+1)*sizeof(Hit)+sizeof(std::vector<Hit>)+k*sizeof(Pair);
     if (budget < query_bytes+vector_bytes)
         throw std::runtime_error("text_dedupe_clusters: insufficient memory for dedupe workspace");
     const auto query_rows = std::min(size_t(1024),std::max(size_t(1),(budget-vector_bytes)/(query_bytes+vector_bytes)));
     const auto candidate_rows = std::min(size_t(4096),(budget-query_rows*query_bytes)/vector_bytes);
-    for (size_t begin=0;begin<count;begin+=query_rows) {
+    const auto tiles=(count+query_rows-1)/query_rows;
+    catalogue::WorkPool pool(workers);
+    for (size_t batch=0;batch<tiles;batch+=workers) {
+      auto results=catalogue::ParallelMap(std::min(workers,tiles-batch),workers,[&](size_t worker) {
+        const auto begin=(batch+worker)*query_rows;
+        std::vector<Pair> output;
         interrupt();
         const auto n = std::min(query_rows,count-begin);
         std::vector<std::vector<float>> queries;
@@ -70,9 +77,28 @@ void ForEachExactCandidate(size_t count, size_t dimension, size_t k, size_t work
         }
         for (size_t q=0;q<n;++q) {
             std::sort(heaps[q].begin(),heaps[q].end());
-            for (const auto &hit : heaps[q]) emit(Pair {std::min(begin+q,hit.second),std::max(begin+q,hit.second)});
+            for (const auto &hit : heaps[q]) output.push_back(Pair {std::min(begin+q,hit.second),std::max(begin+q,hit.second)});
         }
+        return output;
+      },&pool);
+      for (const auto &result : results) for (auto pair : result) emit(pair);
     }
+}
+
+// Evaluate contiguous a-runs concurrently; flatten in original run order.
+template <class Function>
+auto ScoreOrderedRuns(const std::vector<size_t> &keys,size_t workers,Function function)
+    -> decltype(function(size_t(0),size_t(0))) {
+    std::vector<Pair> runs;
+    for (size_t begin=0;begin<keys.size();) {
+        size_t end=begin+1;
+        while (end<keys.size() && keys[end]==keys[begin]) ++end;
+        runs.emplace_back(begin,end); begin=end;
+    }
+    auto outputs=catalogue::ParallelMap(runs.size(),workers,[&](size_t i) { return function(runs[i].first,runs[i].second); });
+    decltype(function(size_t(0),size_t(0))) result;
+    for (auto &output : outputs) for (auto &value : output) result.push_back(std::move(value));
+    return result;
 }
 
 using Orientation = text_match::Orientation;

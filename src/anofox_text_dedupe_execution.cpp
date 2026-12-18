@@ -293,7 +293,13 @@ OperatorResultType Prepare(ExecutionContext &execution,TableFunctionInput &data,
         output.SetValue(2,row,input.GetValue(2,first+row)); output.SetValue(3,row,input.GetValue(1,first+row));
         output.SetValue(4,row,Value::LIST(StrictKeyType(),strict));
         output.SetValue(5,row,Value::BIGINT(status.invalid_parts)); output.SetValue(6,row,Value::BIGINT(status.too_long_parts));
-        output.SetValue(7,row,!status.retrieval_available ? Value(LogicalTypeId::BLOB) : Bytes(status.text));
+        Value hub_key(LogicalTypeId::BLOB);
+        if (status.retrieval_available) {
+            unsigned char digest[SHA256_DIGEST_LENGTH];
+            SHA256(reinterpret_cast<const unsigned char *>(status.text.data()),status.text.size(),digest);
+            hub_key=Value::BLOB(digest,SHA256_DIGEST_LENGTH);
+        }
+        output.SetValue(7,row,hub_key);
     }
     if (state.input_row<input.size()) return OperatorResultType::HAVE_MORE_OUTPUT;
     state.input_row=0;
