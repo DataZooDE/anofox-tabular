@@ -668,3 +668,10 @@ The ordinary pair matcher uses its existing batched embedding policy; scores
 near a threshold can differ. The formula parity tolerance is 1e-5, not a promise
 of bit equality with `text_match_records`. No external `cluster_matches`
 compatibility is promised. Empty input returns no rows in either mode.
+
+Dedupe orders IDs by their typed value, with VARCHAR IDs ordered by binary bytes,
+independently of declared collation. This order defines canonical pairs, component
+minima and best-peer ties. For example, NOCASE IDs 'B' and 'a' produce the pair
+('B','a') and cluster ID 'B', even though a collated SQL comparison may disagree.
+VARCHAR IDs may contain at most 1,048,576 bytes; larger IDs raise
+`VARCHAR id exceeds maximum 1048576 bytes`.

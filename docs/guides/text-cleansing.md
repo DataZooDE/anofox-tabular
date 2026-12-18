@@ -26,3 +26,10 @@ not supported. Empty fuzzy input can still obtain candidates through valid stric
 fields. Strict-only workloads do not load an embedding model. Fuzzy workloads
 use the shared verified model provisioning policy and local inference; optional
 remote decide is confined to type inference and requires explicit permission.
+
+Dedupe orders IDs by their typed value, with VARCHAR IDs ordered by binary bytes,
+independently of declared collation. This order defines canonical pairs, component
+minima and best-peer ties. For example, NOCASE IDs 'B' and 'a' produce the pair
+('B','a') and cluster ID 'B', even though a collated SQL comparison may disagree.
+VARCHAR IDs may contain at most 1,048,576 bytes; larger IDs raise
+`VARCHAR id exceeds maximum 1048576 bytes`.

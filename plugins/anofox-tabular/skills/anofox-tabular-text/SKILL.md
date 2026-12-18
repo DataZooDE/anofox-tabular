@@ -334,3 +334,10 @@ edge. Inspect vetoes even if the selected score exceeds the threshold: the losin
 orientation can veto. Pairs include rejected candidates and can be large.
 Use ORDER BY for presentation. See docs/api/12-text.md for the full schemas and
 an executable strict-only example with an explicit provisional threshold.
+
+Dedupe orders IDs by their typed value, with VARCHAR IDs ordered by binary bytes,
+independently of declared collation. This order defines canonical pairs, component
+minima and best-peer ties. For example, NOCASE IDs 'B' and 'a' produce the pair
+('B','a') and cluster ID 'B', even though a collated SQL comparison may disagree.
+VARCHAR IDs may contain at most 1,048,576 bytes; larger IDs raise
+`VARCHAR id exceeds maximum 1048576 bytes`.
