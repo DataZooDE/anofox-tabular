@@ -1,0 +1,8 @@
+[anofox] [info] Money module functions registered
+[anofox] [info] PII configuration options registered
+[anofox] [info] PII detection functions registered
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: phase=strict
+[anofox] [warn] text_dedupe: skipped strict group column=description block=0 size=20000 limit=1000
+[anofox] [info] text_dedupe: phase=scoring
+[anofox] [info] text_dedupe: candidates=190000 embedding=0 strict=190000 abstained=0 vetoed=0 accepted=190000 skipped_groups=1 skipped_memberships=20000 omitted_group_pairs=199990000 scoring_seconds=11.573499 cache_evictions=0 preparation_seconds=0.337767 retrieval_seconds=0.004939 strict_seconds=0.030934 largest_block=20000 retrieval_invalid_parts=0 retrieval_too_long_parts=0 truncated_fields=0 omitted_retrieval=0 identical_text_hub_groups=0 identical_text_hub_members=0

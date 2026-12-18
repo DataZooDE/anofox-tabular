@@ -353,3 +353,13 @@ subprocess cancellation and one-block scale commands are documented in
 [the dedupe benchmark README](../../bench/text/dedupe/README.md). The Python metric tests cover undefined denominators,
 false merges, splits, language projections and filtering bridge rows before
 clustering. Threshold selection and heldout evaluation are separate work.
+
+Before a local release, the model-gated dedupe checks are mandatory. Provision the
+pinned models, set `ANOFOX_TEXT_EMBED_MODELS_READY=1`, and run both
+`test/sql/anofox_text_dedupe_models.test` and
+`test/sql/anofox_text_dedupe_review_guard.test` with the release unittest runner
+and `--keep-home`. Run `uv run --no-project python
+bench/text/dedupe/check_invariance.py --one` as well. The existing
+`check_dev_parity.py` and `check_company_w_records.py` spent-data parity scripts
+are mandatory local release gates with their documented fixtures. Record their
+outputs with the release evidence. No additional CI job is required.
