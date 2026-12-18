@@ -1,0 +1,12 @@
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+# The materialized hub key must be fixed-width, not the joined source text.
+query I
+SELECT octet_length(retrieval_text) FROM __anofox_text_dedupe_prepare((SELECT 1 id,0::UBIGINT block,0::UBIGINT ordinal,['blue valve','industrial part'] vals,['free_text','free_text'] kinds),'DE',true)
+----
+32

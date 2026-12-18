@@ -17,6 +17,9 @@ def cancel(phase, phase_timeout):
     if phase == "embedding":
         fixture = "SELECT i id,repeat('word ',480)||i::VARCHAR a,CAST(i AS VARCHAR) b FROM range(1000) t(i)"
         kinds = "MAP {'a':'free_text','b':'identifier'}"
+    elif phase == "retrieval":
+        fixture = "SELECT i id,'blue industrial valve' a,'replacement metal part' b FROM range(10000) t(i)"
+        kinds = "MAP {'a':'free_text','b':'free_text'}"
     elif phase == "spill":
         fixture = "SELECT i id,'shared' a,CAST(i AS VARCHAR) b FROM range(1000) t(i)"
         kinds = "MAP {'a':'identifier','b':'identifier'}"
@@ -67,12 +70,12 @@ def cancel(phase, phase_timeout):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--phase", choices=["strict", "scoring", "embedding", "spill"], action="append")
+    parser.add_argument("--phase", choices=["strict", "scoring", "embedding", "spill", "retrieval"], action="append")
     parser.add_argument("--samples", type=int, default=5)
     parser.add_argument("--phase-timeout", type=float, default=120)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    results = [cancel(phase, args.phase_timeout) for phase in (args.phase or ["strict", "scoring", "embedding", "spill"])
+    results = [cancel(phase, args.phase_timeout) for phase in (args.phase or ["strict", "scoring", "embedding", "spill", "retrieval"])
                for _ in range(args.samples)]
     report = {"samples": results, "p99_seconds": {phase: max(r["latency_seconds"] for r in results if r["phase"] == phase)
                                                   for phase in sorted({r["phase"] for r in results})},
