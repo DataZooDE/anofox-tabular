@@ -1,0 +1,20 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE id_boundary AS SELECT repeat('x',1048576) id,'same' a,'same' b
+
+query I
+SELECT count(*) FROM text_dedupe_clusters('id_boundary','id',['a','b'],kinds:=MAP {'a':'identifier','b':'identifier'},threshold:=.6)
+----
+1
+
+statement ok
+INSERT INTO id_boundary VALUES (repeat('y',1048577),'same','same')
+
+statement error
+SELECT * FROM text_dedupe_clusters('id_boundary','id',['a','b'],kinds:=MAP {'a':'identifier','b':'identifier'},threshold:=.6)
+----
+VARCHAR id exceeds maximum 1048576 bytes

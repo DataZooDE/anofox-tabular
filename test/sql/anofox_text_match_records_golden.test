@@ -1,0 +1,135 @@
+require anofox_tabular
+
+require json
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+LOAD json
+
+statement ok
+SET threads=1
+
+statement ok
+SET anofox_tab_text_auto_download=false
+
+# Full output including record_fields, case 0: person_name.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'Anna Meyer' a2,'Anne Meier' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'person_name'}) r
+----
+93a9fc8634f0f41c9930624e521d65fc0ee2d00558a448f1bad954128aa0bc2b
+
+# Full output including record_fields, case 1: company_name.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'Acme GmbH' a2,'Acme Trading Ltd' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'company_name'}) r
+----
+b20324269cf84f8610a3c10429cea3410a7151d1395e4673dd3e2458bfa192f0
+
+# Full output including record_fields, case 2: address.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'12 Main Street Berlin' a2,'14 Main Street Berlin' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'address'}) r
+----
+60d107e10feaf1852a3eed46c983c904defc81b7925f1730851f0a50396bb0ae
+
+# Full output including record_fields, case 3: material_text.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'blue valve DN 20' a2,'red valve DN 25' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'material_text'}) r
+----
+f601b959a58f984c3d09679a6427ba13233c87146ab84571c2354e4b6378f9d7
+
+# Full output including record_fields, case 4: free_text.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'blue wooden chair' a2,'green metal chair' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'free_text'}) r
+----
+e37a5445fb96d93e4ca4d7929573882508c492a3871a59f495053caf26760c6c
+
+# Full output including record_fields, case 5: identifier.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,NULL::VARCHAR a2,'x' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'identifier'}) r
+----
+286900a47e21a168bd7973dc809291f0ef8a8ba5684ef0419d9de48dd6b3e447
+
+# Full output including record_fields, case 6: phone.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'not a phone' a2,'+4930123456' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'phone'}) r
+----
+90a608c8ed6d0b05aafe6246c50622a3e49ea249dd7c0ea0a8af8f9d990f5673
+
+# Full output including record_fields, case 7: identifier.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,repeat('x',65537) a2,repeat('y',65537) b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'identifier'}) r
+----
+d13a58d1b9bdcddb97df355091f70373cc4f34489ce5e43a3e03a12f5200ceea
+
+# Full output including record_fields, case 8: kind.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'FERT' a2,'HALB' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'kind'}) r
+----
+252f54b26f2b5d19abcc2b15577bde2253df9577eb8fbaccb26ec82c5da900a5
+
+# Full output including record_fields, case 9: identifier.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,10 a2,11 b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'identifier'}) r
+----
+ce4f948efd3926540d78085d6795ef2a88252a0feb21be846c02ec318183d189
+
+# Full output including record_fields, case 10: auto.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'valid@example.com' a2,'other@example.com' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier'}) r
+----
+f11e59f1983978edc528440c32fd5bd02765f6261a147f0d34e531eb6bbfa6ae
+
+# Full output including record_fields, case 11: auto.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'valid@example.com' a2,'not-an-email' b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier'}) r
+----
+d5fb17e31b783b5e6562d55cc22297b60921b4a7ad1a186811a6b38261a7ed17
+
+# Full output including record_fields, case 12: identifier.
+statement ok
+CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,NULL::VARCHAR a0,NULL::VARCHAR b0,NULL::VARCHAR a1,NULL::VARCHAR b1,NULL::VARCHAR a2,NULL::VARCHAR b2
+
+query T
+SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'identifier'}) r
+----
+330891954097de555a05a663899419516942385713decf6ee097fb564251cd7b
+

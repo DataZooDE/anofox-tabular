@@ -20,13 +20,23 @@ def main():
     parser.add_argument('--rows', type=int, required=True)
     parser.add_argument('--timeout', type=float, default=10800)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--profile', choices=('fuzzy','strict_hot_key','wide'), default='fuzzy')
+    parser.add_argument('--profile', choices=('fuzzy','strict_hot_key','wide','unique','scattered','contiguous'), default='fuzzy')
+    parser.add_argument('--threads',type=int,default=8)
+    parser.add_argument('--memory-limit',default='8GB')
+    parser.add_argument('--blocks',choices=('one','balanced','skewed'),default='one')
+    parser.add_argument('--pairs',action='store_true')
     args = parser.parse_args()
     if args.profile=='strict_hot_key':
         fields=['placeholder','reference']
         field_kinds=['identifier','identifier']
         fixture="'shared placeholder' placeholder,'reference-'||i::VARCHAR reference"
         description='One oversized strict placeholder group; second identifier is unique on every row; no model required.'
+    elif args.profile in ('scattered','contiguous'):
+        fields=['group_key','description']
+        field_kinds=['identifier','identifier']
+        group="i%1000" if args.profile=='scattered' else "i//20"
+        fixture=f"'group-'||({group})::VARCHAR group_key,'same' description"
+        description='Strict peers in scattered or contiguous ordinal runs; no model required.'
     elif args.profile=='wide':
         fields=[f'f{i}' for i in range(64)]
         field_kinds=['free_text']*32+['identifier']*32
@@ -38,9 +48,15 @@ def main():
         field_kinds=['free_text']*8
         fixture=','.join(f"'industrial blue valve specification part {i}' {name}" for i,name in enumerate(fields))
         description='Eight distinct fixed fuzzy values repeated on every row; identical-vector hub; no strict fields.'
+    if args.profile=='unique':
+        fixture=','.join(f"'industrial blue valve part {field} unique row '||i::VARCHAR {name}" for field,name in enumerate(fields))
+        description='Eight unique fuzzy field strings per row plus one unique retrieval request.'
     columns='['+','.join(f"'{name}'" for name in fields)+']'
     kinds='MAP {'+','.join(f"'{name}':'{kind}'" for name,kind in zip(fields,field_kinds))+'}'
     extra_select=',sum(strict_groups_skipped_count) strict_memberships' if args.profile=='strict_hot_key' else ''
+    block='0' if args.blocks=='one' else ('i%8' if args.blocks=='balanced' else f'CASE WHEN i<{args.rows*9//10} THEN 0 ELSE 1+i%7 END')
+    mode='pairs' if args.pairs else 'clusters'
+    projection=('count(*) pairs,sum(is_edge::BIGINT) edges,sum(octet_length(encode(record_fields::VARCHAR))) field_bytes' if args.pairs else 'count(*) rows,sum(candidate_count) candidate_memberships,max(cluster_size) largest_component'+extra_select)
     source_hash = hashlib.sha256()
     for path in sorted((ROOT/'src').rglob('*')):
         if path.is_file():
@@ -50,11 +66,11 @@ def main():
     binary_hash=hashlib.sha256(binary.read_bytes()).hexdigest()
     usage_before=resource.getrusage(resource.RUSAGE_CHILDREN)
     with tempfile.TemporaryDirectory(prefix='dedupe-scale-') as temp:
-        sql = f"""SET threads=8; SET memory_limit='8GB'; SET temp_directory='{temp}';
+        sql = f"""SET threads={args.threads}; SET memory_limit='{args.memory_limit}'; SET temp_directory='{temp}';
 SET anofox_tab_text_auto_download=false; SET anofox_tab_trace_level='info';
-CREATE TEMP TABLE scale_input AS SELECT i::BIGINT id,{fixture} FROM range({args.rows}) t(i);
-SELECT count(*) rows,sum(candidate_count) candidate_memberships,max(cluster_size) largest_component{extra_select}
-FROM text_dedupe_clusters('scale_input','id',{columns},kinds := {kinds},threshold := .6,block_k := 10);
+CREATE TEMP TABLE scale_input AS SELECT i::BIGINT id,{block} block_key,{fixture} FROM range({args.rows}) t(i);
+SELECT {projection}
+FROM text_dedupe_clusters('scale_input','id',{columns},kinds := {kinds},threshold := .6,block_k := 10,block_by := ['block_key'],output := '{mode}');
 """
         log = args.output.with_suffix('.log')
         output = args.output.with_suffix('.stdout')
@@ -87,7 +103,7 @@ FROM text_dedupe_clusters('scale_input','id',{columns},kinds := {kinds},threshol
     text = log.read_text()
     phases = {name: float(value) for name, value in re.findall(r'(\w+_seconds)=([0-9.]+)', text)}
     cpu = next((line.split(':',1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name')), '')
-    report = {'rows':args.rows, 'one_block':True, 'fields':len(fields), 'profile':args.profile, 'block_k':10,'provisional_threshold':.6,
+    report = {'rows':args.rows, 'one_block':args.blocks=='one','blocks':args.blocks,'threads':args.threads,'output_mode':mode, 'fields':len(fields), 'profile':args.profile, 'block_k':10,'provisional_threshold':.6,
         'fixture':description,
         'input_sql':sql, 'input_sha256':hashlib.sha256(sql.replace(temp,'<TEMP>').encode()).hexdigest(),
         'wall_seconds':elapsed, 'phase_seconds':phases, 'peak_rss_bytes':rss, 'peak_temp_bytes':spill,
@@ -103,8 +119,10 @@ FROM text_dedupe_clusters('scale_input','id',{columns},kinds := {kinds},threshol
         'duckdb':subprocess.check_output([str(ROOT/'scripts/duckdb-dev.sh'),'--version'],text=True,env={**os.environ,'DATAZOO_DISABLE_TELEMETRY':'1'}).strip(),
         'model_registry_sha256':hashlib.sha256((ROOT/'src/anofox_text_embed_registry.inc').read_bytes()).hexdigest(),
         'cpu_seconds':{'user':usage_after.ru_utime-usage_before.ru_utime,'system':usage_after.ru_stime-usage_before.ru_stime},
-        'model':None if args.profile=='strict_hot_key' else 'granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1',
+        'model':None if args.profile in ('strict_hot_key','scattered','contiguous') else 'granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1',
         'stdout':output.read_text(), 'log':str(log)}
+    report['cpu_utilization_percent']=100*sum(report['cpu_seconds'].values())/elapsed
+    report['embeddings_per_second']=(9*args.rows/phases['preparation_seconds'] if args.profile=='unique' and phases.get('preparation_seconds') else None)
     baseline_path=args.output.parent/'review-scale-10000.json'
     if timed_out and args.profile=='fuzzy' and args.rows>10000 and baseline_path.exists():
         baseline=json.loads(baseline_path.read_text())
@@ -113,7 +131,7 @@ FROM text_dedupe_clusters('scale_input','id',{columns},kinds := {kinds},threshol
             previous=baseline['phase_seconds']
             report['projected_seconds']=previous.get('retrieval_seconds',0)*ratio*ratio+sum(v for k,v in previous.items() if k!='retrieval_seconds')*ratio
             report['projection_note']='Extrapolation from completed 10k run: quadratic retrieval, linear other phases; excludes additional spill and contention, not a measured completion time.'
-    if report['completed']:
+    if report['completed'] and not args.pairs:
         observed=json.loads(report['stdout'])[0]
         assert observed['rows']==args.rows, observed
         if args.profile=='strict_hot_key':
