@@ -53,6 +53,7 @@ class RecordFormulaEvaluator {
 public:
     explicit RecordFormulaEvaluator(ClientContext &context);
     ~RecordFormulaEvaluator();
+    void WarmUp();
     PreparedRecordField Prepare(const Value &value, const std::string &kind, const std::string &region);
     PreparedRecordField PrepareView(const std::optional<std::string_view> &value, const std::string &kind, const std::string &region);
     PreparedRecordField PrepareText(const std::optional<std::string> &value, const std::string &kind, const std::string &region);

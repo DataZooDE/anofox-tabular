@@ -66,24 +66,104 @@ unique_ptr<FunctionData> BindScore(ClientContext &,TableFunctionBindInput &input
     return std::move(bind);
 }
 struct ScoreState : GlobalTableFunctionState {
+    struct BudgetReservation {
+        BufferManager &manager;
+        size_t bytes;
+        BudgetReservation(BufferManager &manager, size_t bytes) : manager(manager), bytes(bytes) {
+            manager.ReserveMemory(bytes);
+        }
+        BudgetReservation(const BudgetReservation &) = delete;
+        BudgetReservation &operator=(const BudgetReservation &) = delete;
+        ~BudgetReservation() { manager.FreeReservedMemory(bytes); }
+    };
+    struct WorkerState {
+        unique_ptr<text_match::RecordFormulaEvaluator> evaluator;
+        unique_ptr<PreparedRows::Reader> reader;
+        idx_t left_ordinal = NumericLimits<idx_t>::Maximum();
+        unique_ptr<StoredRecord> left;
+    };
     std::shared_ptr<Preparation> preparation;
     unique_ptr<ManagedComponents> components;
-    unique_ptr<text_match::RecordFormulaEvaluator> evaluator;
     unique_ptr<ColumnDataCollection> results;
     DataChunk append;
-    idx_t position=0;
-    idx_t left_ordinal=NumericLimits<idx_t>::Maximum();
-    unique_ptr<ScopedWorkspace> left_workspace;
-    unique_ptr<StoredRecord> left_record;
-    bool summarized=false;
-    uint64_t candidates=0,embedding=0,strict=0,abstained=0,vetoed=0,accepted=0;
-    double scoring_seconds=0;
-
+    idx_t position = 0;
+    bool summarized = false;
+    bool workers_ready = false;
+    size_t active_workers = 1;
+    idx_t batch_limit = STANDARD_VECTOR_SIZE;
+    unique_ptr<BudgetReservation> budget;
+    unique_ptr<catalogue::WorkPool> pool;
+    vector<WorkerState> workers;
+    uint64_t candidates = 0, embedding = 0, strict = 0, abstained = 0, vetoed = 0, accepted = 0;
+    double scoring_seconds = 0;
+    void ReleaseScoringResources() {
+        pool.reset();
+        for (auto &worker : workers) {
+            worker.left.reset();
+            if (worker.reader) worker.reader->Clear();
+        }
+        workers.clear();
+        budget.reset();
+        workers_ready = false;
+    }
+    ~ScoreState() override { ReleaseScoringResources(); }
 };
+void InitScoringWorkers(ClientContext &context, const ScoreBind &bind, ScoreState &state) {
+    if (state.workers_ready) return;
+    auto &rows = state.preparation->rows;
+    auto &manager = BufferManager::GetBufferManager(context);
+    Value thread_setting;
+    duckdb_compat::TryGetContextSetting(context, "threads", thread_setting);
+    const auto requested_workers = std::min<size_t>(8, std::max<int64_t>(1, thread_setting.GetValue<int64_t>()));
+    const size_t max_row = rows.MaxRowBytes();
+    const size_t max_part = rows.MaxPartBytes();
+    const size_t cache_slots = max_part > 1024 * 1024 ? 1 : std::min<size_t>(4, std::max<size_t>(1, rows.PartCount()));
+    const size_t reader_cache = cache_slots * max_part;
+    const size_t per_pair_output = bind.fields.size() * 4096 + 4096 +
+        (bind.id_type.id() == LogicalTypeId::VARCHAR ? 2 * rows.MaxIdBytes() : 0);
+    const size_t worker_base = 6 * max_row + bind.fields.size() * 4096 + reader_cache;
+    const size_t per_worker_peak = worker_base + per_pair_output;
+    constexpr size_t MAX_SCORING_BUDGET = 256ULL * 1024 * 1024;
+    if (per_worker_peak > MAX_SCORING_BUDGET)
+        throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
+    const size_t desired = std::min<size_t>(MAX_SCORING_BUDGET,
+        requested_workers * worker_base + std::min<size_t>(STANDARD_VECTOR_SIZE, 2048) * per_pair_output);
+    const size_t soft_cap = std::max(per_worker_peak, manager.GetMaxMemory() / 2);
+    size_t budget_bytes = std::min(desired, soft_cap);
+    for (;;) {
+        if (budget_bytes < per_worker_peak)
+            throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
+        try {
+            state.budget = make_uniq<ScoreState::BudgetReservation>(manager, budget_bytes);
+            break;
+        } catch (const OutOfMemoryException &) {
+            if (budget_bytes == per_worker_peak)
+                throw OutOfMemoryException("text_dedupe_clusters: insufficient memory for dedupe workspace");
+            budget_bytes = std::max(per_worker_peak, budget_bytes / 2);
+        }
+    }
+    state.active_workers = std::min<size_t>(requested_workers, std::max<size_t>(1, budget_bytes / per_worker_peak));
+    state.batch_limit = std::max<idx_t>(state.active_workers,
+        (budget_bytes - state.active_workers * worker_base) / per_pair_output);
+    state.workers.reserve(state.active_workers);
+    for (size_t w = 0; w < state.active_workers; ++w) {
+        ScoreState::WorkerState worker;
+        worker.evaluator = make_uniq<text_match::RecordFormulaEvaluator>(context);
+        worker.evaluator->WarmUp();
+        worker.reader = make_uniq<PreparedRows::Reader>(rows);
+        state.workers.push_back(std::move(worker));
+    }
+    if (state.active_workers > 1)
+        state.pool = make_uniq<catalogue::WorkPool>(state.active_workers);
+    state.workers_ready = true;
+    AnofoxTrace(AnofoxLogLevel::Debug, "text_dedupe: scoring_workers=" + std::to_string(state.active_workers) +
+        " scoring_budget=" + std::to_string(budget_bytes) +
+        " per_worker_peak=" + std::to_string(per_worker_peak) +
+        " batch_limit=" + std::to_string(state.batch_limit));
+}
 unique_ptr<GlobalTableFunctionState> InitScore(ClientContext &context,TableFunctionInitInput &input) {
     const auto &bind=input.bind_data->Cast<ScoreBind>();
     auto state=make_uniq<ScoreState>();
-    state->evaluator=make_uniq<text_match::RecordFormulaEvaluator>(context);
     if (bind.pairs) {
         state->results=make_uniq<ColumnDataCollection>(context,bind.types);
         state->append.Initialize(context,bind.types);
@@ -100,71 +180,68 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
         PairScore pair;
         text_match::PreparedRecordScore forward,reverse;
     };
-    std::mutex rows_mutex;
-    Value thread_setting;
-    duckdb_compat::TryGetContextSetting(execution.client,"threads",thread_setting);
-    const auto workers=std::min<int64_t>(8,std::max<int64_t>(1,thread_setting.GetValue<int64_t>()));
     if (!state.preparation && input.size()) {
         state.preparation=GetPreparedExecution(execution.client,input.GetValue(1,0).GetValue<uint64_t>());
         state.components=make_uniq<ManagedComponents>(BufferManager::GetBufferManager(execution.client),
             state.preparation->rows.Count(),[] { TextInterruptScope::Check(); });
     }
-    for (idx_t base=0;base<input.size();base+=64) {
-      const auto count=std::min<idx_t>(64,input.size()-base);
-      ScopedWorkspace output_workspace(BufferManager::GetBufferManager(execution.client),count*(bind.fields.size()*4096+4096));
-      std::vector<size_t> keys;
-      std::vector<Pair> jobs;
+    idx_t base=0;
+    while (base<input.size()) {
+      const auto step=state.workers_ready ? state.batch_limit : input.size()-base;
+      const auto count=std::min<idx_t>(step,input.size()-base);
+      bool has_candidates=false;
       for (idx_t j=0;j<count;++j) {
-          auto value=input.GetValue(2,base+j);
-          if (value.IsNull()) { keys.push_back(NumericLimits<size_t>::Maximum()); jobs.emplace_back(0,0); }
-          else { const auto &p=StructValue::GetChildren(value); keys.push_back(p[0].GetValue<uint64_t>()); jobs.emplace_back(keys.back(),p[1].GetValue<uint64_t>()); }
+          if (!input.GetValue(2,base+j).IsNull()) { has_candidates=true; break; }
       }
-      auto scored=ScoreOrderedRuns(keys,workers,[&](size_t begin,size_t end) {
-          TextInterruptScope worker_scope(&execution.client);
-          std::vector<Scored> results;
-          unique_ptr<StoredRecord> left;
-          unique_ptr<ScopedWorkspace> left_reservation;
-          text_match::RecordFormulaEvaluator evaluator(execution.client);
-          for (size_t j=begin;j<end;++j) {
-              TextInterruptScope::Check();
-              Scored result;
-              if (keys[j]==NumericLimits<size_t>::Maximum()) { results.push_back(std::move(result)); continue; }
-              auto &rows=state.preparation->rows;
-              auto &manager=BufferManager::GetBufferManager(execution.client);
-              if (!left) {
-                  left_reservation=make_uniq<ScopedWorkspace>(manager,3*rows.StagingBytes(jobs[j].first));
-                  std::lock_guard<std::mutex> guard(rows_mutex);
-                  left=make_uniq<StoredRecord>(rows.Get(jobs[j].first));
-              }
-              ScopedWorkspace right_reservation(manager,3*rows.StagingBytes(jobs[j].second)+bind.fields.size()*4096);
-              StoredRecord right;
-              { std::lock_guard<std::mutex> guard(rows_mutex); right=rows.Get(jobs[j].second); }
-              auto provider=[&](const text_match::PreparedRecordField &field) {
-                  for (idx_t f=0;f<left->fields.size();++f) {
-                      if (&field==&left->fields[f]) return left->embeddings[f];
-                      if (&field==&right.fields[f]) return right.embeddings[f];
-                  }
-                  throw InternalException("text_dedupe_clusters: field outside prepared pair");
-              };
-              result.left_id=left->id; result.right_id=right.id;
-              result.pair=ScorePair(jobs[j].first,jobs[j].second,bind.threshold,[&](size_t x,size_t) {
-                  auto &orientation=x==jobs[j].first ? result.forward : result.reverse;
-                  orientation=evaluator.ScoreRecord(x==jobs[j].first ? left->fields : right.fields,
-                      x==jobs[j].first ? right.fields : left->fields,bind.fields,bind.truncate,provider);
-                  return orientation.orientation;
-              });
-              results.push_back(std::move(result));
+      std::vector<Scored> scored;
+      idx_t batch_count=count;
+      if (has_candidates) {
+          InitScoringWorkers(execution.client,bind,state);
+          batch_count=std::min<idx_t>(state.batch_limit,input.size()-base);
+          std::vector<size_t> keys;
+          std::vector<Pair> jobs;
+          keys.reserve(batch_count);
+          jobs.reserve(batch_count);
+          for (idx_t j=0;j<batch_count;++j) {
+              auto value=input.GetValue(2,base+j);
+              if (value.IsNull()) { keys.push_back(NumericLimits<size_t>::Maximum()); jobs.emplace_back(0,0); }
+              else { const auto &p=StructValue::GetChildren(value); keys.push_back(p[0].GetValue<uint64_t>()); jobs.emplace_back(keys.back(),p[1].GetValue<uint64_t>()); }
           }
-          return results;
-      });
-      for (idx_t i=base;i<base+count;++i) {
-
+          scored=ScoreOrderedRunsWithWorker(keys,state.active_workers,[&](size_t worker_id,size_t begin,size_t end) {
+              TextInterruptScope worker_scope(&execution.client);
+              auto &worker=state.workers[worker_id];
+              std::vector<Scored> results;
+              results.reserve(end-begin);
+              for (size_t j=begin;j<end;++j) {
+                  TextInterruptScope::Check();
+                  Scored result;
+                  if (keys[j]==NumericLimits<size_t>::Maximum()) { results.push_back(std::move(result)); continue; }
+                  if (worker.left_ordinal!=jobs[j].first) {
+                      worker.left=make_uniq<StoredRecord>(worker.reader->GetForScoring(jobs[j].first));
+                      worker.left_ordinal=jobs[j].first;
+                  }
+                  StoredRecord right=worker.reader->GetForScoring(jobs[j].second);
+                  auto provider=[&](const text_match::PreparedRecordField &field) {
+                      for (idx_t f=0;f<worker.left->fields.size();++f) {
+                          if (&field==&worker.left->fields[f]) return worker.left->embeddings[f];
+                          if (&field==&right.fields[f]) return right.embeddings[f];
+                      }
+                      throw InternalException("text_dedupe_clusters: field outside prepared pair");
+                  };
+                  result.left_id=worker.left->id; result.right_id=right.id;
+                  result.pair=ScorePair(jobs[j].first,jobs[j].second,bind.threshold,[&](size_t x,size_t) {
+                      auto &orientation=x==jobs[j].first ? result.forward : result.reverse;
+                      orientation=worker.evaluator->ScoreRecord(x==jobs[j].first ? worker.left->fields : right.fields,
+                          x==jobs[j].first ? right.fields : worker.left->fields,bind.fields,bind.truncate,provider);
+                      return orientation.orientation;
+                  });
+                  results.push_back(std::move(result));
+              }
+              return results;
+          },state.pool.get());
+      }
+      for (idx_t i=base;i<base+batch_count;++i) {
         TextInterruptScope::Check();
-        if (!state.preparation) {
-            state.preparation=GetPreparedExecution(execution.client,input.GetValue(1,i).GetValue<uint64_t>());
-            state.components=make_uniq<ManagedComponents>(BufferManager::GetBufferManager(execution.client),
-                state.preparation->rows.Count(),[] { TextInterruptScope::Check(); });
-        }
         if (!input.GetValue(3,i).IsNull()) {
             const auto ordinal=input.GetValue(3,i).GetValue<uint64_t>();
             const auto counters=state.preparation->row_counters.Get(ordinal);
@@ -209,7 +286,8 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
         put(Value::LIST(LogicalTypeId::VARCHAR,sources)); put(Value::BOOLEAN(pair.is_edge));
         put(Value::DOUBLE(bind.threshold)); put(Value("typed_records"));
         state.results->Append(state.append);
-    }
+      }
+      base+=batch_count;
     }
     state.scoring_seconds+=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
     output.SetCardinality(0);
@@ -222,6 +300,7 @@ OperatorFinalizeResultType FinishScore(ExecutionContext &execution,TableFunction
     if (!state.preparation) return OperatorFinalizeResultType::FINISHED;
     TextInterruptScope::Check();
     if (!state.summarized) {
+        state.ReleaseScoringResources();
         state.summarized=true;
         for (idx_t row=0;row<state.preparation->rows.Count();++row) {
             if (!(row%1024)) TextInterruptScope::Check();
@@ -238,6 +317,7 @@ OperatorFinalizeResultType FinishScore(ExecutionContext &execution,TableFunction
             " accepted="+std::to_string(state.accepted)+" skipped_groups="+std::to_string(state.preparation->skipped_groups)+
             " skipped_memberships="+std::to_string(state.preparation->skipped_members)+" omitted_group_pairs="+std::to_string(state.preparation->omitted_pairs)+
             " scoring_seconds="+std::to_string(state.scoring_seconds)+
+            " cache_hits="+std::to_string(state.preparation->CacheHits())+
             " cache_evictions="+std::to_string(state.preparation->CacheEvictions())+
             " preparation_seconds="+std::to_string(state.preparation->preparation_seconds)+
             " retrieval_seconds="+std::to_string(state.preparation->retrieval_seconds)+

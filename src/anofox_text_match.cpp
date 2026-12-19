@@ -276,13 +276,22 @@ FormulaHost &Host(ExpressionState &state) {
     if (!local) local = make_uniq<MatchHostState>(state.GetContext());
     return local->Cast<MatchHostState>().host;
 }
-Value HostValue(FormulaHost &state, const std::string &name, const vector<Value> &values, LogicalTypeId type) {
+std::mutex &HostBindMutex() {
+    static std::mutex mutex;
+    return mutex;
+}
+HostCall &EnsureHostCall(FormulaHost &state, const std::string &name, idx_t arity, LogicalTypeId type) {
     auto &calls = state.calls;
-    const auto key = name + "/" + std::to_string(values.size());
+    const auto key = name + "/" + std::to_string(arity);
     auto found = calls.find(key);
-    if (found == calls.end())
-        found = calls.emplace(key, make_uniq<HostCall>(state.GetContext(), name, values.size(), type)).first;
-    return found->second->Run(values);
+    if (found == calls.end()) {
+        std::lock_guard<std::mutex> guard(HostBindMutex());
+        found = calls.emplace(key, make_uniq<HostCall>(state.GetContext(), name, arity, type)).first;
+    }
+    return *found->second;
+}
+Value HostValue(FormulaHost &state, const std::string &name, const vector<Value> &values, LogicalTypeId type) {
+    return EnsureHostCall(state, name, values.size(), type).Run(values);
 }
 Value HostValue(ExpressionState &state, const std::string &name, const vector<Value> &values, LogicalTypeId type) {
     return HostValue(Host(state), name, values, type);
@@ -1038,6 +1047,18 @@ struct RecordFormulaEvaluator::Impl {
 };
 RecordFormulaEvaluator::RecordFormulaEvaluator(ClientContext &context) : impl(new Impl(context)) {}
 RecordFormulaEvaluator::~RecordFormulaEvaluator() = default;
+void RecordFormulaEvaluator::WarmUp() {
+    ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
+    EnsureHostCall(impl->host, "length", 1, LogicalTypeId::BIGINT);
+    if (!HasDefaults(probe, 0)) EnsureHostCall(impl->host, "strlen", 1, LogicalTypeId::BIGINT);
+    EnsureHostCall(impl->host, "hamming", 2, LogicalTypeId::BIGINT);
+    EnsureHostCall(impl->host, "jaro_winkler_similarity", 2, LogicalTypeId::DOUBLE);
+    EnsureHostCall(impl->host, "jaro_similarity", 2, LogicalTypeId::DOUBLE);
+    EnsureHostCall(impl->host, "levenshtein", 2, LogicalTypeId::BIGINT);
+    EnsureHostCall(impl->host, "damerau_levenshtein", 2, LogicalTypeId::BIGINT);
+    EnsureHostCall(impl->host, "lower", 1, LogicalTypeId::VARCHAR);
+    EnsureHostCall(impl->host, "nfc_normalize", 1, LogicalTypeId::VARCHAR);
+}
 PreparedRecordField RecordFormulaEvaluator::Prepare(const Value &value, const std::string &kind,
                                                     const std::string &region) {
     return PrepareText(value.IsNull() ? std::optional<std::string>() : value.GetValue<string>(),kind,region);

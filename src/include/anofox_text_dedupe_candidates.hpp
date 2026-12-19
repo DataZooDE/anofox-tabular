@@ -36,14 +36,17 @@ public:
         pairs=make_uniq<ManagedArray<OrdinalPair>>(manager,size*neighbours,[] { TextInterruptScope::Check(); });
         // Reserve scratch separately from spillable candidates. Shrink on
         // pressure down to the minimum one-query/one-peer tile.
-        const size_t minimum=2*(dimension*sizeof(float)+sizeof(std::vector<float>))+
-            (k+1)*sizeof(std::pair<double,size_t>)+sizeof(std::vector<std::pair<double,size_t>>);
+        const size_t minimum=ComputeKnnWorkspaceLayout(dimension,k).minimum_bytes;
         size_t scratch=std::min<size_t>(256*1024*1024,manager.GetMaxMemory()/8);
         for (;;) {
             if (scratch<minimum)
                 throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
             try { manager.ReserveMemory(scratch); break; }
-            catch (const OutOfMemoryException &) { scratch/=2; }
+            catch (const OutOfMemoryException &) {
+                if (scratch==minimum)
+                    throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
+                scratch=std::max(minimum,scratch/2);
+            }
         }
         struct Reservation {
             BufferManager &manager; size_t bytes;
