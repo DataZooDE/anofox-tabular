@@ -344,3 +344,61 @@ TEST_CASE("dedupe scattered peers retain four decoded parts", "[text-dedupe]") {
         for (auto ordinal : {0,260,520,780}) CHECK(rows.Get(ordinal).id.GetValue<int64_t>()==ordinal);
     CHECK(rows.DecodedParts()==4);
 }
+
+TEST_CASE("dedupe concurrent real PreparedRows kNN matches serial under spill", "[text-dedupe]") {
+    using namespace duckdb;
+    using namespace duckdb::anofox::dedupe;
+    DuckDB db(nullptr);
+    Connection con(db);
+    REQUIRE_FALSE(con.Query("SET temp_directory='"+TestCreatePath("dedupe-knn-concurrent-spill")+"'")->HasError());
+    REQUIRE_FALSE(con.Query("SET memory_limit='12MB'")->HasError());
+    auto &manager=BufferManager::GetBufferManager(*con.context);
+    PreparedRows rows(*con.context,LogicalTypeId::BIGINT);
+    constexpr size_t count=2100;
+    for (size_t i=0;i<count;++i) {
+        StoredRecord row;
+        row.id=Value::BIGINT(static_cast<int64_t>(i));
+        row.block=0;
+        row.retrieval.assign(768,0.F);
+        row.retrieval[i%16]=0.8F;
+        row.retrieval[16+(i%37)]=0.6F;
+        rows.Append(row);
+    }
+    CHECK(manager.GetUsedSwap()>0);
+    std::vector<Pair> serial,parallel;
+    auto read=[&](size_t i) { return rows.GetRetrieval(i); };
+    ForEachExactCandidate(count,768,5,4*1024*1024,read,[&](Pair p) { serial.push_back(p); },[] {},1);
+    ForEachExactCandidate(count,768,5,4*1024*1024,read,[&](Pair p) { parallel.push_back(p); },[] {},4);
+    REQUIRE_FALSE(serial.empty());
+    CHECK(parallel==serial);
+}
+
+TEST_CASE("dedupe BlockCandidates minimum scratch includes k*sizeof(Pair)", "[text-dedupe]") {
+    using namespace duckdb;
+    using namespace duckdb::anofox::dedupe;
+    DuckDB db(nullptr);
+    Connection con(db);
+    REQUIRE_FALSE(con.Query("SET memory_limit='8MB'")->HasError());
+    REQUIRE_FALSE(con.Query("SET max_temp_directory_size='0B'")->HasError());
+    PreparedRows rows(*con.context,LogicalTypeId::BIGINT);
+    for (idx_t i=0;i<2;++i) {
+        StoredRecord row;
+        row.id=Value::BIGINT(i);
+        row.block=0;
+        row.retrieval.assign(768,i==0 ? 1.F : 0.F);
+        rows.Append(row);
+    }
+    // For dim=768, k=1000: old minimum (missing k*sizeof(Pair)) is 22,232 B,
+    // while the true kernel minimum (including k*sizeof(Pair)) is 38,232 B.
+    // With temp spill disabled, leave 1 block (256 KiB) for ManagedArray<OrdinalPair>
+    // plus ~36 KiB so the halving shrink loop lands on 31,250 B, strictly inside the gap.
+    auto &manager=BufferManager::GetBufferManager(*con.context);
+    const auto headroom=manager.GetBlockAllocSize()+36*1024;
+    const auto used=manager.GetUsedMemory();
+    const auto limit=manager.GetMaxMemory();
+    REQUIRE(limit>used+headroom);
+    const auto hold=limit-used-headroom;
+    manager.ReserveMemory(hold);
+    struct Release { BufferManager &m; size_t bytes; ~Release() { m.FreeReservedMemory(bytes); } } release {manager,hold};
+    CHECK_THROWS_AS(BlockCandidates(*con.context,rows,0,2,1000),InvalidInputException);
+}

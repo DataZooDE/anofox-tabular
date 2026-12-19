@@ -146,3 +146,23 @@ TEST_CASE("dedupe scoring a runs execute concurrently and return in input order"
     CHECK(result==std::vector<size_t>{0,1,2,3,4,5,6,7});
     CHECK(workers.size()>1);
 }
+
+TEST_CASE("dedupe scoring splits large single a-run across workers in input order", "[text-dedupe]") {
+    std::mutex lock;
+    std::set<std::thread::id> workers;
+    std::vector<size_t> keys(256,0);
+    std::condition_variable arrived;
+    auto result=ScoreOrderedRuns(keys,4,[&](size_t begin,size_t end) {
+        std::unique_lock<std::mutex> guard(lock);
+        workers.insert(std::this_thread::get_id());
+        arrived.notify_all();
+        arrived.wait_for(guard,std::chrono::milliseconds(500),[&] { return workers.size()>=2; });
+        std::vector<size_t> rows;
+        for (auto i=begin;i<end;++i) rows.push_back(i);
+        return rows;
+    });
+    std::vector<size_t> expected(256);
+    std::iota(expected.begin(),expected.end(),size_t(0));
+    CHECK(result==expected);
+    CHECK(workers.size()>1);
+}
