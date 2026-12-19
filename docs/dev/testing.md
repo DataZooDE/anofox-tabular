@@ -354,12 +354,16 @@ subprocess cancellation and one-block scale commands are documented in
 false merges, splits, language projections and filtering bridge rows before
 clustering. Threshold selection and heldout evaluation are separate work.
 
-Before a local release, the model-gated dedupe checks are mandatory. Provision the
-pinned models, set `ANOFOX_TEXT_EMBED_MODELS_READY=1`, and run both
-`test/sql/anofox_text_dedupe_models.test` and
-`test/sql/anofox_text_dedupe_review_guard.test` with the release unittest runner
-and `--keep-home`. Run `uv run --no-project python
-bench/text/dedupe/check_invariance.py --one` as well. The existing
+Before a local release, the model-gated dedupe and record-matching checks are
+mandatory. Provision the pinned models, set `ANOFOX_TEXT_EMBED_MODELS_READY=1`,
+and run `test/sql/anofox_text_dedupe_models.test`,
+`test/sql/anofox_text_dedupe_review_guard.test` and
+`test/sql/anofox_text_match_records_golden.test` with the release unittest
+runner and `--keep-home`. Note that `anofox_text_match_records_golden.test`
+hashes formatted JSON doubles and is scoped to `linux_amd64` on DuckDB 2.0.1
+(case 8 also asserts a readable plain-text row). Run `uv run --no-project python
+bench/text/dedupe/check_invariance.py --one` (or `--one-plus-ample` to include
+ample-cache and `truncate=false` cache-hit assertions) as well. The existing
 `check_dev_parity.py` and `check_company_w_records.py` spent-data parity scripts
 are mandatory local release gates with their documented fixtures. Record their
 outputs with the release evidence. No additional CI job is required.

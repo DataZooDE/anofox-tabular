@@ -55,6 +55,7 @@ New diagnostics, after the same prefix:
 
 - `id column '<name>' has type <T>; expected integer, decimal, date/time, UUID or VARCHAR`: allow integer, decimal, date/time,
   UUID and VARCHAR IDs with ANY declared collation; reject floating, nested and other types.
+- `VARCHAR id exceeds maximum 1048576 bytes` *(proposed, owner sign-off pending)*: bound VARCHAR IDs to at most 1 MiB (1,048,576 bytes) so prepared row staging and ID-cache reservations stay within the workspace budget.
 - `duplicate id <SQL literal> in column '<name>'` or `NULL id in column '<name>'`: execution check before inference, even
   for rows without text. Compare VARCHAR IDs by binary value.
 - `block_by cannot be NULL`; `expected 0 to 64 block columns`; duplicate,
