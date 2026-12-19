@@ -35,6 +35,7 @@ public:
     uint64_t skipped_groups=0,skipped_members=0,omitted_pairs=0,hub_groups=0,hub_members=0;
     double strict_seconds=0;
     uint64_t invalid_parts=0,too_long_parts=0,truncated_fields=0,omitted_retrieval=0,largest_block=0;
+    uint64_t total_cache_hits=0;
     double preparation_seconds=0,retrieval_seconds=0;
     Preparation(ClientContext &context, const LogicalType &id_type, string region, bool truncate,
                 size_t workers, size_t cache_bytes,
@@ -44,6 +45,7 @@ public:
           truncate(truncate), region(std::move(region)), rows(context,id_type),row_counters(BufferManager::GetBufferManager(context)) {}
 
     size_t CacheEvictions() const { return cache.Evictions(); }
+    size_t CacheHits() const { return total_cache_hits; }
     StoredRecord PrepareInputViews(const Value &id, uint64_t block,
                 const vector<std::optional<std::string_view>> &values, const vector<string> &kinds) {
         if (values.size()!=kinds.size()) throw InternalException("text_dedupe_clusters: inconsistent source type plan");
@@ -122,7 +124,7 @@ public:
         std::vector<bool> cache_hits(requests.size(),false);
         for (size_t i=0;i<requests.size();++i) {
             bool cached_truncated=false;
-            if (cache.Find(requests[i].key,vectors[i],&cached_truncated)) { requests[i].truncated |= cached_truncated; cache_hits[i]=true; }
+            if (cache.Find(requests[i].key,vectors[i],&cached_truncated)) { requests[i].truncated |= cached_truncated; cache_hits[i]=true; ++total_cache_hits; }
             else if (unique.emplace(requests[i].key,missing.size()).second) missing.push_back(requests[i].key);
         }
         std::vector<text_match::RecordEmbedding> results(missing.size());

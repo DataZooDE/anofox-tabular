@@ -68,6 +68,7 @@ class PreparedRows {
     vector<LogicalType> types;
     vector<Part> parts;
     idx_t count = 0, metadata_bytes = 0, decoded_parts = 0;
+    idx_t max_row_bytes = 0, max_part_bytes = 0, max_id_bytes = 0;
     struct CachedPart {
         idx_t index=NumericLimits<idx_t>::Maximum(), stamp=0;
         unique_ptr<ScopedWorkspace> reservation;
@@ -90,6 +91,10 @@ public:
     ~PreparedRows() { manager.FreeReservedMemory(metadata_bytes); }
     idx_t Count() const { return count; }
     idx_t DecodedParts() const { return decoded_parts; }
+    idx_t PartCount() const { return parts.size(); }
+    idx_t MaxRowBytes() const { return max_row_bytes; }
+    idx_t MaxPartBytes() const { return max_part_bytes; }
+    idx_t MaxIdBytes() const { return max_id_bytes; }
     static idx_t RowBytes(const StoredRecord &record) {
         idx_t bytes = 4096 + record.retrieval.size()*sizeof(float);
         if (!record.id.IsNull() && record.id.type().id()==LogicalTypeId::VARCHAR) bytes+=StringValue::Get(record.id).size();
@@ -154,7 +159,13 @@ public:
         }
         retrieval_index.Append(index);
         parts.back().rows->Append(append);
-        parts.back().bytes += bytes; parts.back().maximum_row_bytes=std::max(parts.back().maximum_row_bytes,bytes); ++count;
+        parts.back().bytes += bytes;
+        parts.back().maximum_row_bytes=std::max(parts.back().maximum_row_bytes,bytes);
+        max_row_bytes=std::max(max_row_bytes,bytes);
+        max_part_bytes=std::max(max_part_bytes,parts.back().bytes);
+        if (!record.id.IsNull() && record.id.type().id()==LogicalTypeId::VARCHAR)
+            max_id_bytes=std::max<idx_t>(max_id_bytes,StringValue::Get(record.id).size());
+        ++count;
         fetched_index = NumericLimits<idx_t>::Maximum();
     }
     idx_t StagingBytes(idx_t ordinal) const {
@@ -219,15 +230,69 @@ public:
         return entry->chunk.GetValue(0,ordinal-parts[index].first);
     }
 
+    static StoredRecord DecodeRowChunk(DataChunk &chunk, idx_t row) {
+        StoredRecord result;
+        result.id=chunk.GetValue(0,row); result.block=chunk.GetValue(1,row).GetValue<uint64_t>();
+        const auto fields=chunk.GetValue(2,row), vectors=chunk.GetValue(3,row), truncated=chunk.GetValue(4,row);
+        const auto &field_children=ListValue::GetChildren(fields);
+        result.fields.reserve(field_children.size());
+        for (const auto &field : field_children) result.fields.push_back(DecodeField(field));
+        const auto &flags=ListValue::GetChildren(truncated);
+        const auto &vec_children=ListValue::GetChildren(vectors);
+        result.embeddings.reserve(vec_children.size());
+        idx_t i=0;
+        for (const auto &vector : vec_children) result.embeddings.push_back({DecodeVector(vector),flags.at(i++).GetValue<bool>()});
+        return result;
+    }
+
+    // Per-worker lock-free reader with a private LRU part cache.
+    // Callers account for the cached part bytes in their single scoring budget.
+    class Reader {
+        const PreparedRows &owner;
+        struct PrivatePart {
+            idx_t index = NumericLimits<idx_t>::Maximum(), stamp = 0;
+            DataChunk chunk;
+        };
+        std::array<PrivatePart,4> cache;
+        idx_t clock = 0;
+    public:
+        explicit Reader(const PreparedRows &owner) : owner(owner) {}
+        void Clear() {
+            for (auto &entry : cache) {
+                entry.chunk.Destroy();
+                entry.index = NumericLimits<idx_t>::Maximum();
+                entry.stamp = 0;
+            }
+        }
+        StoredRecord GetForScoring(idx_t ordinal) {
+            if (ordinal >= owner.count)
+                throw OutOfRangeException("text_dedupe_clusters: prepared ordinal out of range");
+            auto found = std::upper_bound(owner.parts.begin(), owner.parts.end(), ordinal,
+                [](idx_t value, const Part &part) { return value < part.first; });
+            const auto chunk_idx = idx_t(std::distance(owner.parts.begin(), found) - 1);
+            const auto row = ordinal - owner.parts[chunk_idx].first;
+            PrivatePart *entry = nullptr;
+            for (auto &cached : cache) if (cached.index == chunk_idx) entry = &cached;
+            if (!entry) {
+                if (owner.parts[chunk_idx].bytes > 1024 * 1024) Clear();
+                entry = &*std::min_element(cache.begin(), cache.end(),
+                    [](const PrivatePart &a, const PrivatePart &b) { return a.stamp < b.stamp; });
+                entry->chunk.Destroy();
+                entry->index = NumericLimits<idx_t>::Maximum();
+                ColumnDataScanState scan;
+                owner.parts[chunk_idx].rows->InitializeScan(scan, ColumnDataScanProperties::DISALLOW_ZERO_COPY);
+                owner.parts[chunk_idx].rows->InitializeScanChunk(scan, entry->chunk);
+                owner.parts[chunk_idx].rows->Scan(scan, entry->chunk);
+                entry->index = chunk_idx;
+            }
+            entry->stamp = ++clock;
+            return DecodeRowChunk(entry->chunk, row);
+        }
+    };
+
     StoredRecord Get(idx_t ordinal) {
         const auto row=Fetch(ordinal);
-        StoredRecord result;
-        result.id=fetched->GetValue(0,row); result.block=fetched->GetValue(1,row).GetValue<uint64_t>();
-        const auto fields=fetched->GetValue(2,row), vectors=fetched->GetValue(3,row), truncated=fetched->GetValue(4,row);
-        for (const auto &field : ListValue::GetChildren(fields)) result.fields.push_back(DecodeField(field));
-        const auto &flags=ListValue::GetChildren(truncated);
-        idx_t i=0;
-        for (const auto &vector : ListValue::GetChildren(vectors)) result.embeddings.push_back({DecodeVector(vector),flags.at(i++).GetValue<bool>()});
+        StoredRecord result=DecodeRowChunk(*fetched,row);
         result.retrieval=GetRetrieval(ordinal);
         return result;
     }
