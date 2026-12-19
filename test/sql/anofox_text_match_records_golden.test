@@ -13,6 +13,8 @@ LOAD json
 statement ok
 SET threads=1
 
+# Scope: linux_amd64 on DuckDB v2.0.1. Hash assertions pin formatted JSON doubles
+# on that platform and DuckDB line; case 8 also checks a plain-text expected row.
 statement ok
 SET anofox_tab_text_auto_download=false
 
@@ -61,7 +63,7 @@ SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record
 ----
 e37a5445fb96d93e4ca4d7929573882508c492a3871a59f495053caf26760c6c
 
-# Full output including record_fields, case 5: identifier.
+# Full output including record_fields, case 5: identifier NULL-vs-value (missing status).
 statement ok
 CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,NULL::VARCHAR a2,'x' b2
 
@@ -70,7 +72,7 @@ SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record
 ----
 286900a47e21a168bd7973dc809291f0ef8a8ba5684ef0419d9de48dd6b3e447
 
-# Full output including record_fields, case 6: phone.
+# Full output including record_fields, case 6: phone (invalid status).
 statement ok
 CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'not a phone' a2,'+4930123456' b2
 
@@ -79,7 +81,7 @@ SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record
 ----
 90a608c8ed6d0b05aafe6246c50622a3e49ea249dd7c0ea0a8af8f9d990f5673
 
-# Full output including record_fields, case 7: identifier.
+# Full output including record_fields, case 7: identifier (too_long status).
 statement ok
 CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,repeat('x',65537) a2,repeat('y',65537) b2
 
@@ -88,7 +90,7 @@ SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record
 ----
 d13a58d1b9bdcddb97df355091f70373cc4f34489ce5e43a3e03a12f5200ceea
 
-# Full output including record_fields, case 8: kind.
+# Full output including record_fields, case 8: kind (kind_conflict).
 statement ok
 CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,'FERT' a2,'HALB' b2
 
@@ -97,7 +99,14 @@ SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record
 ----
 252f54b26f2b5d19abcc2b15577bde2253df9577eb8fbaccb26ec82c5da900a5
 
-# Full output including record_fields, case 9: identifier.
+# Plain-text expected row for case 8 (readable diff without relying only on hashes).
+query IRTRIIIIIIIIT
+SELECT record_pair_id,record_score,record_status,record_coverage,record_compared_columns,record_total_columns,record_missing_columns,record_invalid_columns,record_ambiguous_columns,record_unavailable_columns,record_too_long_columns,record_strict_conflicts,record_fields::VARCHAR
+FROM text_match_records('golden_record','id',['a0','a1','a2'],['b0','b1','b2'],kinds:=MAP {'a0':'identifier','a1':'identifier','a2':'kind'})
+----
+1	0.0	ok	1.0	2	2	0	0	0	0	0	0	[{'column_name': a0, 'right_column': b0, 'score': 1.0, 'status': ok, 'components': {raw_equal=1.0, normalized_equal=1.0, hamming=0.0}, 'evidence': [], 'truncated_a': false, 'truncated_b': false}, {'column_name': a1, 'right_column': b1, 'score': 1.0, 'status': ok, 'components': {raw_equal=1.0, normalized_equal=1.0, hamming=0.0}, 'evidence': [], 'truncated_a': false, 'truncated_b': false}, {'column_name': a2, 'right_column': b2, 'score': NULL, 'status': ok, 'components': {}, 'evidence': [kind_conflict], 'truncated_a': false, 'truncated_b': false}]
+
+# Full output including record_fields, case 9: integer identifier (numeric_storage_lost_leading_zeros).
 statement ok
 CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,'shared' a0,'shared' b0,'shared' a1,'shared' b1,10 a2,11 b2
 
@@ -124,7 +133,7 @@ SELECT sha256(to_json(r)::VARCHAR) golden FROM text_match_records('golden_record
 ----
 d5fb17e31b783b5e6562d55cc22297b60921b4a7ad1a186811a6b38261a7ed17
 
-# Full output including record_fields, case 12: identifier.
+# Full output including record_fields, case 12: identifier (all-NULL insufficient status).
 statement ok
 CREATE OR REPLACE TEMP TABLE golden_record AS SELECT 1 id,NULL::VARCHAR a0,NULL::VARCHAR b0,NULL::VARCHAR a1,NULL::VARCHAR b1,NULL::VARCHAR a2,NULL::VARCHAR b2
 
