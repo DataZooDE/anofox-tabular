@@ -1,0 +1,67 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level='warn'
+
+# Model-free CI test: strict-only 300-row fixture with a-runs crossing 64-candidate
+# boundaries. Full pairs output (including record_fields) and clusters output must
+# be bit-equal between threads=1 and threads=8.
+statement ok
+CREATE TABLE strict300 AS
+SELECT i::BIGINT id,
+       CASE WHEN i < 70 THEN 'g0' ELSE 'g' || (i % 40)::VARCHAR END k1,
+       CASE WHEN i % 2 = 0 THEN 'eq_' || (i % 40)::VARCHAR ELSE 'neq_' || i::VARCHAR END k2
+FROM range(300) t(i)
+
+statement ok
+SET threads=1
+
+statement ok
+CREATE TABLE pairs_t1 AS
+SELECT * FROM text_dedupe_clusters('strict300','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,output := 'pairs')
+
+statement ok
+CREATE TABLE clusters_t1 AS
+SELECT * FROM text_dedupe_clusters('strict300','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,output := 'clusters')
+
+query II
+SELECT sum(run_len) > 2500, max(run_len) > 64
+FROM (SELECT a, count(*) run_len FROM pairs_t1 GROUP BY a)
+----
+1	1
+
+statement ok
+SET threads=8
+
+statement ok
+CREATE TABLE pairs_t8 AS
+SELECT * FROM text_dedupe_clusters('strict300','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,output := 'pairs')
+
+statement ok
+CREATE TABLE clusters_t8 AS
+SELECT * FROM text_dedupe_clusters('strict300','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,output := 'clusters')
+
+query I
+SELECT count(*) FROM (
+    (SELECT * FROM pairs_t1 EXCEPT ALL SELECT * FROM pairs_t8)
+    UNION ALL
+    (SELECT * FROM pairs_t8 EXCEPT ALL SELECT * FROM pairs_t1)
+) diff
+----
+0
+
+query I
+SELECT count(*) FROM (
+    (SELECT * FROM clusters_t1 EXCEPT ALL SELECT * FROM clusters_t8)
+    UNION ALL
+    (SELECT * FROM clusters_t8 EXCEPT ALL SELECT * FROM clusters_t1)
+) diff
+----
+0
