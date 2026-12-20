@@ -11,6 +11,7 @@
 #include <mutex>
 #include <stdexcept>
 #include <tuple>
+#include <unordered_map>
 
 namespace duckdb {
 namespace anofox {
@@ -234,10 +235,15 @@ std::vector<Span> Merge(std::vector<Span> spans) {
 	std::sort(spans.begin(), spans.end(),
 	          [](const Span &a, const Span &b) { return a.score != b.score ? a.score > b.score : Position(a, b); });
 	std::vector<Span> selected;
+	selected.reserve(spans.size());
+	std::unordered_map<std::string, std::vector<std::pair<size_t, size_t>>> accepted_by_label;
 	for (const auto &s : spans) {
-		if (std::none_of(selected.begin(), selected.end(),
-		                 [&](const Span &t) { return t.label == s.label && t.start < s.end && s.start < t.end; }))
+		auto &accepted = accepted_by_label[s.label];
+		if (std::none_of(accepted.begin(), accepted.end(),
+		                 [&](const auto &t) { return t.first < s.end && s.start < t.second; })) {
+			accepted.emplace_back(s.start, s.end);
 			selected.push_back(s);
+		}
 	}
 	std::sort(selected.begin(), selected.end(), Position);
 	return selected;
@@ -366,22 +372,24 @@ Extractor::Extractor(const std::string &directory, const std::string &model, con
 	auto graph = ReadResource(directory + "/graph.onnx");
 	auto mapping = ReadResource(directory + "/" + format_ + ".map.json");
 	const bool is_q8 = (format_ == "q8");
-	TextModelResources resources {
-	    graph.data(),
-	    graph.size(),
-	    mapping.data(),
-	    mapping.size(),
-	    "anofox-ner-weights-v2",
-	    TOKEN_LIMIT,
-	    is_q8, // quantize_f32_weights
-	    is_q8, // quantize_gather_weights (q8 word embeddings)
-	    true,  // exact_batch_invariance
-	    1,     // cache_entries: bounded arena since int_inputs fold into compile signature
-	    true,  // single_executor: full thread budget on single-window inference
-	};
+	TextModelResources resources;
+	resources.graph = graph.data();
+	resources.graph_size = graph.size();
+	resources.tensor_map = mapping.data();
+	resources.tensor_map_size = mapping.size();
+	resources.weights_format = "anofox-ner-weights-v2";
+	resources.max_tokens = TOKEN_LIMIT;
+	resources.quantize_f32_weights = is_q8;
+	resources.exact_batch_invariance = true;
+	resources.quantize_gather_weights = is_q8; // q8 word embeddings
+	resources.cache_entries = 1;               // bounded arena since int_inputs fold into compile signature
+	resources.single_executor = true;          // full thread budget on single-window inference
 	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format_ + ".safetensors", resources);
 }
-std::vector<Span> Extractor::ExtractAll(const std::string &text, const std::vector<std::string> &labels) {
+std::vector<Span> Extractor::ExtractAll(const std::string &text, const std::vector<std::string> &labels,
+                                        float min_threshold) {
+	if (!std::isfinite(min_threshold) || min_threshold < 0.0f || min_threshold > 1.0f)
+		Invalid("threshold must be in [0,1]");
 	auto unique_labels = Labels(labels);
 	Runes(text);
 	if (text.empty())
@@ -397,7 +405,7 @@ std::vector<Span> Extractor::ExtractAll(const std::string &text, const std::vect
 		inputs["schema_indices"] = {{1, int64_t(w.schema_indices.size())}, w.schema_indices};
 		inputs["span_indices"] = {{1, int64_t(w.words.size() * MAX_WIDTH), 2}, w.span_indices};
 		auto outputs = runtime_->RunIntBatch(inputs, {"logits", "counts"});
-		auto decoded = Decode(w, outputs.at("logits"), outputs.at("counts"), 0.0f);
+		auto decoded = Decode(w, outputs.at("logits"), outputs.at("counts"), min_threshold);
 		all.insert(all.end(), decoded.begin(), decoded.end());
 	}
 	auto merged = Merge(std::move(all));
@@ -407,10 +415,7 @@ std::vector<Span> Extractor::ExtractAll(const std::string &text, const std::vect
 std::vector<Span> Extractor::Extract(const std::string &text, const std::vector<std::string> &labels, float threshold) {
 	if (!std::isfinite(threshold) || threshold < 0.0f || threshold > 1.0f)
 		Invalid("threshold must be in [0,1]");
-	auto spans = ExtractAll(text, labels);
-	spans.erase(std::remove_if(spans.begin(), spans.end(), [&](const Span &s) { return s.score < threshold; }),
-	            spans.end());
-	return spans;
+	return ExtractAll(text, labels, threshold);
 }
 } // namespace text_extract
 } // namespace anofox

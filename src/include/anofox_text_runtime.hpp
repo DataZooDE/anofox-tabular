@@ -97,9 +97,11 @@ struct TextModelResources {
     size_t max_tokens;
     // NER retains automatic q8 projections; task exports can preserve fp32.
     bool quantize_f32_weights = true;
+    bool exact_batch_invariance = true;
+    // Appended after exact_batch_invariance so existing positional aggregate
+    // initializers (e.g. text_embed) keep F32 gather tables and default pool policy.
     // false keeps F32 gather tables (NER and embeddings); true selects Q8_0.
     bool quantize_gather_weights = false;
-    bool exact_batch_invariance = true;
     // Compiled graph shapes kept per executor (each retains an activation arena).
     size_t cache_entries = 8;
     // Use one executor fork with the full thread budget instead of splitting across

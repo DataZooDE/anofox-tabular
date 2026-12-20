@@ -15,6 +15,9 @@ namespace text_extract {
 constexpr size_t MAX_WIDTH = 8;
 constexpr size_t MAX_LABELS = 32;
 constexpr size_t TOKEN_LIMIT = 512;
+// Floor for cached pre-threshold merged spans so garbage low-score candidates
+// do not bloat the per-connection LRU while normal thresholds share one entry.
+constexpr float CACHE_MIN_THRESHOLD = 0.01f;
 constexpr const char *DEFAULT_MODEL = "gliner2-multi-v1";
 constexpr const char *DEFAULT_FORMAT = "q8";
 struct ExtractModelSpec {
@@ -58,9 +61,10 @@ class Extractor {
 public:
 	// format: "q8" (default, heldout2-gated) or "f32" (reference parity).
 	Extractor(const std::string &directory, const std::string &model, const std::string &format = DEFAULT_FORMAT);
-	// Runs windowing, inference, Merge, and Postprocess(..., true) at threshold 0.0
+	// Runs windowing, inference, Merge, and Postprocess(..., true) at min_threshold
 	// so callers can cache pre-threshold merged spans and filter per threshold.
-	std::vector<Span> ExtractAll(const std::string &text, const std::vector<std::string> &labels);
+	std::vector<Span> ExtractAll(const std::string &text, const std::vector<std::string> &labels,
+	                             float min_threshold = CACHE_MIN_THRESHOLD);
 	std::vector<Span> Extract(const std::string &text, const std::vector<std::string> &labels, float threshold = 0.5f);
 	const ExtractModelSpec &Spec() const {
 		return spec_;

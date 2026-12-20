@@ -305,3 +305,57 @@ TEST_CASE("test/cpp/text_extract_dynamic_parity", "[text-extract][text-extract-p
 	CHECK(result.identical == result.windows);
 	CHECK(result.probability_error <= 1e-4);
 }
+
+TEST_CASE("test/cpp/text_extract_merge_partition_and_cache_floor", "[text-extract]") {
+	// Per-label partitioned Merge matches confidence-first non-overlap within each label,
+	// allows cross-label overlaps, breaks ties by (start, end, label), and sorts by Position.
+	std::vector<Span> input {
+	    {"product", 10, 20, 0.90f},
+	    {"product", 15, 25, 0.85f}, // overlaps product [10,20) -> dropped
+	    {"unit", 15, 25, 0.85f},    // different label -> kept
+	    {"product", 20, 28, 0.80f}, // adjacent, non-overlapping -> kept
+	    {"product", 0, 5, 0.70f},
+	    {"product", 0, 4, 0.70f},   // tie -> shorter end wins
+	    {"unit", 10, 12, 0.005f},   // below CACHE_MIN_THRESHOLD (0.01f)
+	};
+	auto merged = Merge(input);
+	REQUIRE(merged.size() == 5);
+	CHECK(merged[0].label == "product");
+	CHECK(merged[0].start == 0);
+	CHECK(merged[0].end == 4);
+	CHECK(merged[1].label == "unit");
+	CHECK(merged[1].start == 10);
+	CHECK(merged[1].end == 12);
+	CHECK(merged[2].label == "product");
+	CHECK(merged[2].start == 10);
+	CHECK(merged[2].end == 20);
+	CHECK(merged[3].label == "unit");
+	CHECK(merged[3].start == 15);
+	CHECK(merged[3].end == 25);
+	CHECK(merged[4].label == "product");
+	CHECK(merged[4].start == 20);
+	CHECK(merged[4].end == 28);
+
+	// Filtering Decode(..., CACHE_MIN_THRESHOLD) at 0.5f matches Decode(..., 0.5f).
+	Window w;
+	w.labels = {"product", "unit"};
+	w.words = {{"bolts", 0, 5}, {"pcs", 6, 9}};
+	std::vector<float> logits(2 * 2 * MAX_WIDTH, -10.0f);
+	logits[0] = 1.5f;             // product "bolts" ~0.82
+	logits[1] = 0.2f;             // product "bolts pcs" ~0.55 (overlaps, lower)
+	logits[2 * MAX_WIDTH + 0] = -3.0f; // unit "bolts" ~0.047 (above 0.01, below 0.5)
+	logits[2 * MAX_WIDTH + 1] = -8.0f; // unit "bolts pcs" ~0.0003 (below 0.01)
+	logits[3 * MAX_WIDTH + 0] = 2.0f;  // unit "pcs" ~0.88
+	auto at_floor = Decode(w, logits, {-1.0f, 1.0f}, CACHE_MIN_THRESHOLD);
+	at_floor.erase(std::remove_if(at_floor.begin(), at_floor.end(),
+	                              [](const Span &s) { return s.score < 0.5f; }),
+	               at_floor.end());
+	auto direct = Decode(w, logits, {-1.0f, 1.0f}, 0.5f);
+	REQUIRE(at_floor.size() == direct.size());
+	for (size_t i = 0; i < direct.size(); ++i) {
+		CHECK(at_floor[i].label == direct[i].label);
+		CHECK(at_floor[i].start == direct[i].start);
+		CHECK(at_floor[i].end == direct[i].end);
+		CHECK(at_floor[i].score == direct[i].score);
+	}
+}

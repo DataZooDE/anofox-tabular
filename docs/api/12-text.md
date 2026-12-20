@@ -191,8 +191,9 @@ the same struct schema as `pii_detect`, with UTF-8 byte offsets and an exclusive
   evaluation in `bench/text/verdict.json` (`q8` exact F1: EN 0.9062, DE 0.8643; 99.58% agreement vs `f32`).
 - Spans are sorted by `start_pos` (then `end_pos`, `type`). Different labels may overlap; within one label,
   greedy confidence-first selection prevents overlap.
-- `anofox_tab_text_cache_size` caches pre-threshold merged spans per connection, keyed by
-  `(model, revision, format, text, labels)`, so changing `threshold` reuses cached inference.
+- `anofox_tab_text_cache_size` caches pre-threshold merged spans per connection for `threshold >= 0.01`, keyed by
+  `(model, revision, format, text, labels)`, so changing `threshold` within `[0.01, 1]` reuses cached inference.
+  Calls with `threshold < 0.01` run directly without storing low-score candidates in the LRU cache.
 - No public extraction mirror is configured yet. Set `anofox_tab_text_model_base_url` to a verified `file://` or
   `https://` mirror and call `text_download_model('gliner2-multi-v1')`.
 

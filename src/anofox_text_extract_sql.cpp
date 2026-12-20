@@ -332,18 +332,22 @@ void Execute(DataChunk &args, ExpressionState &state, duckdb::Vector &result) {
 			// Validate labels before acquiring the model so bad label inputs fail without downloading/loading.
 			auto unique_labels = Labels(raw_labels);
 			auto text = texts[t_idx].GetString();
-			auto key = cache_capacity > 0 ? MakeCacheKey(meta, text, unique_labels) : std::string();
+			const bool use_cache = cache_capacity > 0 && data.threshold >= static_cast<double>(CACHE_MIN_THRESHOLD);
 
 			std::vector<Span> pre_threshold;
-			if (cache_capacity > 0) {
+			if (use_cache) {
+				auto key = MakeCacheKey(meta, text, unique_labels);
 				if (auto cached = caller_cache->cache.Get(key)) {
 					pre_threshold = std::move(*cached);
 				} else {
-					pre_threshold = Load(context, meta)->ExtractAll(text, unique_labels);
+					pre_threshold = Load(context, meta)->ExtractAll(text, unique_labels, CACHE_MIN_THRESHOLD);
 					caller_cache->cache.Put(key, pre_threshold);
 				}
 			} else {
-				pre_threshold = Load(context, meta)->ExtractAll(text, unique_labels);
+				const float decode_floor = data.threshold == 0.0
+				                               ? 0.0f
+				                               : std::nextafter(static_cast<float>(data.threshold), 0.0f);
+				pre_threshold = Load(context, meta)->Extract(text, unique_labels, decode_floor);
 			}
 
 			rows[row].is_null = false;

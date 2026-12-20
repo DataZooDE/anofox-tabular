@@ -552,6 +552,83 @@ TEST_CASE("test/cpp/text_pool_fp32_parallel_rows", "[text-runtime]") {
 	CHECK(model.ExecutionThreadCount() == int(expected));
 }
 
+TEST_CASE("test/cpp/text_resources_positional_defaults", "[text-runtime]") {
+	// Regression test: mirrors src/anofox_text_embed.cpp positional aggregate init.
+	// New fields appended after exact_batch_invariance must keep F32 gather defaults.
+	const char *dummy = "x";
+	TextModelResources embed_resources {dummy, 1, dummy, 1, "anofox-ner-weights-v2", 512, false, true};
+	CHECK(embed_resources.quantize_f32_weights == false);
+	CHECK(embed_resources.exact_batch_invariance == true);
+	CHECK(embed_resources.quantize_gather_weights == false);
+	CHECK(embed_resources.cache_entries == 8);
+	CHECK(embed_resources.single_executor == false);
+}
+
+TEST_CASE("test/cpp/text_run_int_batch_and_single_executor", "[text-runtime]") {
+	// Minimal 2-int-input, 2-output ONNX graph using Cast(to=FLOAT) (proto attr i=1, type INT=2).
+	auto varint = [](unsigned field, uint64_t value) {
+		std::string out;
+		auto write = [&](uint64_t v) {
+			do {
+				out.push_back(static_cast<char>((v & 127) | (v > 127 ? 128 : 0)));
+				v >>= 7;
+			} while (v);
+		};
+		write(uint64_t(field) << 3);
+		write(value);
+		return out;
+	};
+	auto cast_node = [&](const std::string &in, const std::string &out) {
+		const auto to_attr = ProtoBytes(1, "to") + varint(3, 1) + varint(20, 2);
+		return ProtoBytes(1, in) + ProtoBytes(2, out) + ProtoBytes(4, "Cast") + ProtoBytes(5, to_attr);
+	};
+	const auto graph = ProtoBytes(7, ProtoBytes(1, cast_node("a", "out_a")) +
+	                                     ProtoBytes(1, cast_node("b", "out_b")) +
+	                                     ProtoBytes(11, ProtoBytes(1, "a")) +
+	                                     ProtoBytes(11, ProtoBytes(1, "b")) +
+	                                     ProtoBytes(12, ProtoBytes(1, "out_a")) +
+	                                     ProtoBytes(12, ProtoBytes(1, "out_b")));
+	IdentityFixture fixture;
+	fixture.graph = graph;
+	duckdb::DuckDB db(nullptr);
+	duckdb::Connection connection(db);
+	REQUIRE(!connection.Query("SET threads=4")->HasError());
+	TextInterruptScope scope(connection.context.get());
+	TextModelResources resources;
+	resources.graph = fixture.graph.data();
+	resources.graph_size = fixture.graph.size();
+	resources.tensor_map = fixture.mapping.data();
+	resources.tensor_map_size = fixture.mapping.size();
+	resources.weights_format = "text-test-v2";
+	resources.max_tokens = 16;
+	resources.quantize_f32_weights = false;
+	resources.cache_entries = 1;
+	resources.single_executor = true;
+	TextGgmlModel model("int-batch-fixture", fixture.path.string(), resources);
+	CHECK(model.ExecutionThreadCount() == TextInterruptScope::ThreadBudget());
+
+	std::map<std::string, TextIntInput> inputs;
+	inputs["a"] = {{1, 3}, {1, 2, 3}};
+	inputs["b"] = {{1, 2}, {10, 20}};
+	auto out = model.RunIntBatch(inputs, {"out_a", "out_b"}, false);
+	REQUIRE(out.size() == 2);
+	CHECK(out.at("out_a") == std::vector<float>({1.0f, 2.0f, 3.0f}));
+	CHECK(out.at("out_b") == std::vector<float>({10.0f, 20.0f}));
+	CHECK(model.CompileCount() == 1);
+	// Repeated identical call hits the 1-entry cache without recompiling.
+	auto cached = model.RunIntBatch(inputs, {"out_a", "out_b"}, true);
+	CHECK(cached == out);
+	CHECK(model.CompileCount() == 1);
+	// Because the previous call trimmed the cache, calling again forces a recompile.
+	auto recompiled = model.RunIntBatch(inputs, {"out_a", "out_b"}, false);
+	CHECK(recompiled == out);
+	CHECK(model.CompileCount() == 2);
+
+	CHECK_THROWS_AS(model.RunIntBatch({}, {"out_a"}), std::runtime_error);
+	CHECK_THROWS_AS(model.RunIntBatch(inputs, {}), std::runtime_error);
+	CHECK_THROWS_AS(model.RunIntBatch(inputs, {"missing_output"}), std::runtime_error);
+}
+
 #else
 TEST_CASE("test/cpp/text_runtime_missing", "[text-runtime]") {
 	FAIL("Shared text registry and output-spec runtime API is missing");

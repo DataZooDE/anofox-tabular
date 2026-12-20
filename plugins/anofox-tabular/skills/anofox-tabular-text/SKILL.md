@@ -133,7 +133,7 @@ with UTF-8 byte offsets (same struct as `pii_detect`).
 - `threshold` (constant numeric in `[0, 1]`, default `0.5`) and `model` (constant VARCHAR, default NULL -> setting) work positionally or by name on both DuckDB lines.
 - Long notes use overlapping 512-token whole-word windows (≥64 subwords, ≥7 words overlap) merged globally per label.
 - Written EN/DE unit-abbreviation periods are attached for `unit` spans (Duden D2 rule), matching `bench/text/verdict.json` (`q8` EN F1 0.9062, DE F1 0.8643, 99.58% agreement vs `f32`).
-- `anofox_tab_text_cache_size` caches pre-threshold merged spans per connection keyed by `(model, revision, format, text, labels)`.
+- `anofox_tab_text_cache_size` caches pre-threshold merged spans per connection for `threshold >= 0.01` keyed by `(model, revision, format, text, labels)`; lower thresholds bypass the LRU cache.
 - No public mirror is configured yet; set `anofox_tab_text_model_base_url` to a verified `file://` or `https://` mirror and call `text_download_model('gliner2-multi-v1')`.
 
 ```sql

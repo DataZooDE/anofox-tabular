@@ -190,5 +190,15 @@ EXECUTE ext_stmt;
 ----
 true
 
+# Threshold 0.0 bypasses the LRU cache floor cleanly and yields at least as many spans as 0.2.
+query T
+SELECT list_count(zero_t) >= list_count(lo_t)
+FROM (
+    SELECT text_extract('Order 3 pcs. bolts.', ['quantity', 'unit', 'product'], threshold := 0.0) AS zero_t,
+           text_extract('Order 3 pcs. bolts.', ['quantity', 'unit', 'product'], threshold := 0.2) AS lo_t
+);
+----
+true
+
 statement ok
 DEALLOCATE ext_stmt;
