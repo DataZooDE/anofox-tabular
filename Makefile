@@ -124,34 +124,38 @@ test_ner_models: release
 
 # Text model tests (embeddings, catalogue mapping, typed matching) require cached
 # Granite and E5 weights under ~/.duckdb/extensions/anofox/text/.
+# The four address-parsing match tests require libpostal data, so they run only
+# when POSTAL_AVAILABLE is set (macOS, Windows, and ANOFOX_TABULAR_NO_LIBPOSTAL=1 skip them).
 # E2E workflows (test/sql/text_e2e_*.test) additionally require local anofox_decide
 # with laya-multilingual for semantic profiling.
-TEXT_MODEL_TESTS := $(shell command grep -l 'require-env ANOFOX_TEXT_EMBED_MODELS_READY' test/sql/*.test)
+TEXT_POSTAL_MATCH_TESTS := \
+	test/sql/anofox_text_match_address_v2.test \
+	test/sql/anofox_text_match_models.test \
+	test/sql/anofox_text_match_parity_regression.test \
+	test/sql/anofox_text_match_phase_x.test
+TEXT_ALL_MODEL_TESTS := $(shell command grep -l 'require-env ANOFOX_TEXT_EMBED_MODELS_READY' test/sql/*.test)
+TEXT_MODEL_TESTS := $(if $(and $(POSTAL_AVAILABLE),$(filter-out 1,$(ANOFOX_TABULAR_NO_LIBPOSTAL))),$(TEXT_ALL_MODEL_TESTS),$(filter-out $(TEXT_POSTAL_MATCH_TESTS),$(TEXT_ALL_MODEL_TESTS)))
 TEXT_E2E_TESTS := $(wildcard test/sql/text_e2e_*.test)
 TEXT_CHECK_MODELS := $(PROJ_DIR)scripts/duckdb-dev.sh -noheader -list -c "SELECT count(*) = 2 FROM text_model_status() WHERE task = 'embed' AND model IN ('granite-embedding-278m-multilingual', 'multilingual-e5-small') AND status = 'ready'" 2>/dev/null | tr -d '\r' | grep -qx true \
         || { echo "embedding models not ready; provision granite-embedding-278m-multilingual and multilingual-e5-small"; exit 1; }
-TEXT_TEST_DIR := $(patsubst %/,%,$(PROJ_DIR))
 
 test_text: release
 	@$(TEXT_CHECK_MODELS)
-	@flag=$$(./build/release/test/unittest --keep-home --help >/dev/null 2>&1 && echo --keep-home || true); \
-	for t in $(TEXT_MODEL_TESTS); do \
-		DATAZOO_DISABLE_TELEMETRY=1 ANOFOX_TEXT_EMBED_MODELS_READY=1 ./build/release/test/unittest $$flag --test-dir "$(TEXT_TEST_DIR)" "$$t" || exit 1; \
+	@for t in $(TEXT_MODEL_TESTS); do \
+		$(POSTAL_TEST_ENV) DATAZOO_DISABLE_TELEMETRY=1 uv run --no-project python scripts/run_text_sql_test.py --build release "$$t" || exit 1; \
 	done
 
 test_text_debug: debug
 	@ANOFOX_BUILD=debug $(TEXT_CHECK_MODELS)
-	@flag=$$(./build/debug/test/unittest --keep-home --help >/dev/null 2>&1 && echo --keep-home || true); \
-	for t in $(TEXT_MODEL_TESTS); do \
-		DATAZOO_DISABLE_TELEMETRY=1 ANOFOX_TEXT_EMBED_MODELS_READY=1 ./build/debug/test/unittest $$flag --test-dir "$(TEXT_TEST_DIR)" "$$t" || exit 1; \
+	@for t in $(TEXT_MODEL_TESTS); do \
+		$(POSTAL_TEST_ENV) DATAZOO_DISABLE_TELEMETRY=1 uv run --no-project python scripts/run_text_sql_test.py --build debug "$$t" || exit 1; \
 	done
 
 test_text_e2e: release
 	@$(TEXT_CHECK_MODELS)
 	@test -n "$(TEXT_E2E_TESTS)" || { echo "no test/sql/text_e2e_*.test files found"; exit 1; }
-	@flag=$$(./build/release/test/unittest --keep-home --help >/dev/null 2>&1 && echo --keep-home || true); \
-	for t in $(TEXT_E2E_TESTS); do \
-		DATAZOO_DISABLE_TELEMETRY=1 TEXT_MODELS_AVAILABLE=1 ./build/release/test/unittest $$flag --test-dir "$(TEXT_TEST_DIR)" "$$t" || exit 1; \
+	@for t in $(TEXT_E2E_TESTS); do \
+		$(POSTAL_TEST_ENV) DATAZOO_DISABLE_TELEMETRY=1 uv run --no-project python scripts/run_text_sql_test.py --build release --e2e "$$t" || exit 1; \
 	done
 
 .PHONY: test_text test_text_debug test_text_e2e

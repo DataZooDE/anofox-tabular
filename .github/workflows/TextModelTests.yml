@@ -21,6 +21,7 @@ on:
       - 'tools/export_text/**'
       - 'bench/text/**'
       - 'scripts/duckdb-dev.sh'
+      - 'scripts/run_text_sql_test.py'
       - 'CMakeLists.txt'
       - 'extension_config.cmake'
       - 'vcpkg.json'
