@@ -479,3 +479,7 @@ SELECT status, outlier_count FROM outlier_tree('orders_num', 'amount, day_epoch'
 -- Canonical name works identically
 SELECT status FROM anofox_tab_dbscan('orders', 'amount', 60, 5);
 ```
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR ANOMALIES [SQL] ON <table> (<col1>[, ...]) USING ISOLATION FOREST | DBSCAN | OUTLIER TREE [BY <id_col>] [WITH (...)]`. Single-column queries route to univariate functions; multi-column lists route to `_mv` variants or `outlier_tree`. See `docs/guides/tabular-sql-dialect.md`.

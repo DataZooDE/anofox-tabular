@@ -679,6 +679,24 @@ static ChecksRows ReadChecksThroughConnection(ClientContext &context, const stri
 	return duckdb_compat::FetchRows(*result);
 }
 
+static void ValidateUniqueCheckNames(vector<CheckSpec> &specs) {
+	// Checks sharing a name: their result rows (and a stored result history) would be
+	// ambiguous, so none of them runs
+	std::unordered_map<string, idx_t> name_counts;
+	for (auto &spec : specs) {
+		if (!spec.check_name.empty()) {
+			name_counts[spec.check_name]++;
+		}
+	}
+	for (auto &spec : specs) {
+		auto count = spec.check_name.empty() ? 0 : name_counts[spec.check_name];
+		if (count > 1) {
+			spec.config_error = "check_name '" + spec.check_name + "' is used by " + std::to_string(count) +
+			                    " checks; check names must be unique";
+		}
+	}
+}
+
 // Read the check definitions. A DuckDB table is read in the caller's transaction (uncommitted
 // definitions included); anything else through a second connection.
 static vector<CheckSpec> ReadCheckSpecs(ClientContext &context, const string &checks_table) {
@@ -726,21 +744,116 @@ static vector<CheckSpec> ReadCheckSpecs(ClientContext &context, const string &ch
 	if (specs.empty()) {
 		throw BinderException("run_checks: checks table '" + checks_table + "' contains no checks");
 	}
-	// Checks sharing a name: their result rows (and a stored result history) would be
-	// ambiguous, so none of them runs
-	std::unordered_map<string, idx_t> name_counts;
-	for (auto &spec : specs) {
-		if (!spec.check_name.empty()) {
-			name_counts[spec.check_name]++;
+	ValidateUniqueCheckNames(specs);
+	return specs;
+}
+
+// Parse a JSON array of check specifications for run_checks_spec(spec_json).
+static vector<CheckSpec> ParseCheckSpecsJson(const string &spec_json) {
+	using namespace duckdb_yyjson;
+	struct YyjsonDocFree {
+		void operator()(yyjson_doc *doc_handle) const {
+			yyjson_doc_free(doc_handle);
 		}
+	};
+	std::unique_ptr<yyjson_doc, YyjsonDocFree> doc(yyjson_read(spec_json.c_str(), spec_json.size(), 0));
+	yyjson_val *root = doc ? yyjson_doc_get_root(doc.get()) : nullptr;
+	if (!root || !yyjson_is_arr(root)) {
+		throw BinderException("run_checks_spec: expected a JSON array of check specifications");
 	}
-	for (auto &spec : specs) {
-		auto count = spec.check_name.empty() ? 0 : name_counts[spec.check_name];
-		if (count > 1) {
-			spec.config_error = "check_name '" + spec.check_name + "' is used by " + std::to_string(count) +
-			                    " checks; check names must be unique";
+	if (yyjson_arr_size(root) == 0) {
+		throw BinderException("run_checks_spec: check specification array cannot be empty");
+	}
+
+	auto read_opt_str = [](yyjson_val *obj, const char *key, bool *is_null_out = nullptr) -> string {
+		yyjson_val *val = yyjson_obj_get(obj, key);
+		if (!val || yyjson_is_null(val)) {
+			if (is_null_out) {
+				*is_null_out = true;
+			}
+			return string();
 		}
+		if (!yyjson_is_str(val)) {
+			throw BinderException("run_checks_spec: field '%s' must be a string or null", key);
+		}
+		if (is_null_out) {
+			*is_null_out = false;
+		}
+		return string(yyjson_get_str(val), yyjson_get_len(val));
+	};
+
+	auto read_opt_double = [](yyjson_val *obj, const char *key) -> Value {
+		yyjson_val *val = yyjson_obj_get(obj, key);
+		if (!val || yyjson_is_null(val)) {
+			return Value(LogicalType(LogicalTypeId::DOUBLE));
+		}
+		if (yyjson_is_num(val)) {
+			return Value::DOUBLE(yyjson_get_num(val));
+		}
+		throw BinderException("run_checks_spec: field '%s' must be a number or null", key);
+	};
+
+	auto read_params_json = [](yyjson_val *obj) -> string {
+		yyjson_val *val = yyjson_obj_get(obj, "params");
+		if (!val || yyjson_is_null(val)) {
+			return string();
+		}
+		if (yyjson_is_str(val)) {
+			return string(yyjson_get_str(val), yyjson_get_len(val));
+		}
+		if (yyjson_is_obj(val)) {
+			size_t len = 0;
+			char *raw = yyjson_val_write(val, 0, &len);
+			if (!raw) {
+				throw BinderException("run_checks_spec: failed to serialize params object");
+			}
+			string out(raw, len);
+			free(raw);
+			return out;
+		}
+		throw BinderException("run_checks_spec: field 'params' must be a JSON object, string, or null");
+	};
+
+	vector<CheckSpec> specs;
+	specs.reserve(yyjson_arr_size(root));
+	size_t idx, max;
+	yyjson_val *item;
+	yyjson_arr_foreach(root, idx, max, item) {
+		if (!yyjson_is_obj(item)) {
+			throw BinderException("run_checks_spec: element %llu must be a JSON object",
+			                      static_cast<unsigned long long>(idx));
+		}
+		CheckSpec spec;
+		spec.check_name = read_opt_str(item, "check_name", &spec.check_name_is_null);
+		spec.check_type = NormalizeKeyword(read_opt_str(item, "check_type"));
+		spec.table_name = read_opt_str(item, "table_name");
+		spec.column_name = read_opt_str(item, "column_name");
+		spec.lower_threshold = read_opt_double(item, "lower_threshold");
+		spec.upper_threshold = read_opt_double(item, "upper_threshold");
+		yyjson_val *mon = yyjson_obj_get(item, "monitor_only");
+		if (mon && !yyjson_is_null(mon)) {
+			if (!yyjson_is_bool(mon)) {
+				throw BinderException("run_checks_spec: field 'monitor_only' must be a boolean");
+			}
+			spec.monitor_only = yyjson_get_bool(mon);
+		}
+		spec.identifier_column = read_opt_str(item, "identifier_column");
+		spec.filter_expr = read_opt_str(item, "filter_expr");
+		const string params_str = read_params_json(item);
+		if (spec.check_name.empty()) {
+			spec.config_error = "every check needs a check_name";
+		} else if (spec.table_name.empty()) {
+			spec.config_error = "the check has no table_name";
+		} else {
+			try {
+				ParseCheckParams(spec, params_str);
+			} catch (const std::exception &ex) {
+				spec.config_error = ErrorData(ex).RawMessage();
+			}
+		}
+		specs.push_back(std::move(spec));
 	}
+	ValidateUniqueCheckNames(specs);
 	return specs;
 }
 
@@ -1954,16 +2067,10 @@ static string CheckErrorMessage(const CheckSpec &spec, string cause) {
 // run_checks Bind Replace
 //===--------------------------------------------------------------------===//
 
-static unique_ptr<TableRef> RunChecksBindReplace(ClientContext &context, TableFunctionBindInput &input) {
-	PostHogTelemetry::Instance().RecordFunctionCall("run_checks");
-	if (input.inputs.empty()) {
-		throw BinderException("anofox_tab_run_checks requires 1 argument: checks_table");
-	}
-	string checks_table = RequireNonNullArgument(input, 0, "run_checks", "checks_table");
-
-	auto specs = ReadCheckSpecs(context, checks_table);
+static unique_ptr<TableRef> ExecuteCheckSpecs(ClientContext &context, vector<CheckSpec> &specs,
+                                              const string &source_label) {
 	AnofoxTrace(AnofoxLogLevel::Debug, "check_suite: running " + std::to_string(specs.size()) +
-	                                       " check(s) from '" + checks_table + "'");
+	                                       " check(s) from " + source_label);
 
 	vector<string> branches;
 	idx_t error_count = 0;
@@ -2000,6 +2107,26 @@ static unique_ptr<TableRef> RunChecksBindReplace(ClientContext &context, TableFu
 	return ParseSubquery(sql, context, "Failed to parse check suite query");
 }
 
+static unique_ptr<TableRef> RunChecksBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	PostHogTelemetry::Instance().RecordFunctionCall("run_checks");
+	if (input.inputs.empty()) {
+		throw BinderException("anofox_tab_run_checks requires 1 argument: checks_table");
+	}
+	string checks_table = RequireNonNullArgument(input, 0, "run_checks", "checks_table");
+	auto specs = ReadCheckSpecs(context, checks_table);
+	return ExecuteCheckSpecs(context, specs, "'" + checks_table + "'");
+}
+
+static unique_ptr<TableRef> RunChecksSpecBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	PostHogTelemetry::Instance().RecordFunctionCall("run_checks_spec");
+	if (input.inputs.empty()) {
+		throw BinderException("anofox_tab_run_checks_spec requires 1 argument: spec_json");
+	}
+	string spec_json = RequireNonNullArgument(input, 0, "run_checks_spec", "spec_json");
+	auto specs = ParseCheckSpecsJson(spec_json);
+	return ExecuteCheckSpecs(context, specs, "inline spec JSON");
+}
+
 //===--------------------------------------------------------------------===//
 // Registration
 //===--------------------------------------------------------------------===//
@@ -2022,6 +2149,24 @@ void RegisterCheckSuiteFunctions(ExtensionLoader &loader) {
 		                 "INSERT INTO dq_results SELECT * FROM run_checks('dq_checks');"};
 		desc.categories = {"metric", "data-quality"};
 		RegisterTableFunctionWithAlias(loader, run_checks_func, "run_checks", {std::move(desc)});
+	}
+
+	// anofox_tab_run_checks_spec(spec_json) (alias: run_checks_spec)
+	TableFunction run_checks_spec_func("anofox_tab_run_checks_spec", {LogicalType(LogicalTypeId::VARCHAR)}, nullptr,
+	                                   nullptr);
+	run_checks_spec_func.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, RunChecksSpecBindReplace);
+	{
+		FunctionDescription desc;
+		desc.description =
+		    "Runs every check defined in an inline JSON array of check objects (same fields as a run_checks table: "
+		    "check_name, check_type, table_name, column_name, params, lower_threshold, upper_threshold, monitor_only, "
+		    "identifier_column, filter_expr) and returns the same uniform result schema as run_checks.";
+		desc.parameter_names = {"spec_json"};
+		desc.parameter_types = {LogicalType(LogicalTypeId::VARCHAR)};
+		desc.examples = {
+		    "SELECT * FROM run_checks_spec('[{\"check_name\":\"row_count\",\"check_type\":\"volume\",\"table_name\":\"orders\",\"lower_threshold\":1}]');"};
+		desc.categories = {"metric", "data-quality"};
+		RegisterTableFunctionWithAlias(loader, run_checks_spec_func, "run_checks_spec", {std::move(desc)});
 	}
 }
 

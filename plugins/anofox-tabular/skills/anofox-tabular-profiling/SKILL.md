@@ -451,3 +451,7 @@ Without decide loaded:
 ```text
 profile_semantic_types needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide; Or pass use_decide := false to use tabular's validators only.
 ```
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR PROFILE [SUMMARY | CORRELATIONS | SEMANTIC TYPES] [SQL] ON <table> [(<cols>)] [WITH (...)]`. See `docs/guides/tabular-sql-dialect.md`.

@@ -383,6 +383,7 @@ The full map is in [docs/README.md](docs/README.md).
 | [Python](docs/guides/06-python.md) | The `anofox` package with DataFrames |
 | [Customer master data](docs/guides/07-customer-master-data.md) | Clean emails, phones, VAT numbers and money |
 | [Text cleansing](docs/guides/text-cleansing.md) | Map catalogues, extract order-note spans, profile unknown extracts and impute categories |
+| [TABULAR SQL dialect](docs/guides/tabular-sql-dialect.md) | DuckDB 2.0+ `SET current_dialect = 'tabular'` syntax across all modules |
 
 ### API reference
 

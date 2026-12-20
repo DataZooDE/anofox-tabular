@@ -346,3 +346,7 @@ still inspect the original text. Other kinds and record weights are unchanged.
 - Some real codes are masked as dimensions/grades (C100/H200). Alphabetic codes need lowercase ASCII somewhere in the description; lowercase units can enable uppercase product words as codes.
 - Hyphen/spacing variants, attached units, seal-plus-hardness and uncovered trade names can create false conflicts.
 - Seal aliases are finite (11/26 audited spellings). Spelled-out names do not generally activate the strict seal veto, which still reads the original text.
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR EXTRACT [SQL] (<labels>) FROM <table>.<col> [AS COLUMNS | AS SPANS] [WITH (...)]` (defaults to `AS COLUMNS`), `TABULAR MAP [SQL] <col> FROM <src> TO CATALOGUE <cat> (<id>, <desc>) [WITH (...)]`, `TABULAR MATCH [TYPES] [SQL] ON <tbl> [BY <pair_id>] (<l> = <r> [AS <kind>], ...) [WITH (...)]`, inline `TABULAR EXTRACT ...` and `TABULAR MATCH SCORE <a> AGAINST <b> [AS <kind>]`, and `SHOW TABULAR MODELS | STATUS`. See `docs/guides/tabular-sql-dialect.md`.

@@ -540,4 +540,11 @@ RESET anofox_pii_enabled_types;
 -- Pseudonymous join key: hashes of differently formatted cards match
 SELECT pii_mask_value('4111-1111-1111-1111', 'CREDIT_CARD', 'hash')
      = pii_mask_value('4111 1111 1111 1111', 'CREDIT_CARD', 'hash') AS same;   -- true
+
+-- Mask specific PII types without mutating anofox_pii_enabled_types
+SELECT pii_mask('Mail a@b.de, call +49 171 1234567', 'redact', ['EMAIL']) AS masked;
 ```
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR MASK [SQL] ON <table> (<col> USING <strategy>, <col> (<TYPE1>, <TYPE2>) USING <strategy>, <col> AS <TYPE> USING <strategy>)`, `TABULAR SCAN PII [SQL] ON <table> [(<cols>)]`, `TABULAR AUDIT PII [SQL] ON <table> [(<cols>)] [BY <id_col>]`, and inline `TABULAR MASK ...`. See `docs/guides/tabular-sql-dialect.md`.

@@ -521,3 +521,5 @@ In production replace the fixed dates with tokens so the table needs no daily `U
   anofox-tabular-diff): `SELECT * FROM diff_schema('orders_expected', 'orders') WHERE drift <> 'same'`;
   for a gate wrap it in `CASE WHEN count(*) > 0 THEN error(...) END`.
 - **Qualified/quoted names**: `'sales.orders'` (schema or attached DB); a table named with a dot is `'"orders.archive"'`.
+- **Inline JSON suites (`run_checks_spec`)**: `run_checks_spec(spec_json)` (canonical `anofox_tab_run_checks_spec`) runs an inline JSON array of check objects with the same fields and 11-column result schema as `run_checks`.
+- **DuckDB 2.0+ dialect (`SET current_dialect = 'tabular';`)**: `TABULAR CHECK [EVENTS] [SQL] ON <table> [WITH (...)] (<rules>)` lowers to `run_checks_spec` (or `*_events`); add `ON VIOLATION TAG | DROP | QUARANTINE` for row-level filtering where `NULL` predicates fail closed. See `docs/guides/tabular-sql-dialect.md`.

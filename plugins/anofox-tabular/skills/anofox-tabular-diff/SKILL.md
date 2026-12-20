@@ -476,3 +476,7 @@ SELECT * FROM diff_joindiff('c1_norm', 'c2_norm', 'id');
 
 Canonical names work the same: `anofox_tab_diff_joindiff`, `anofox_tab_diff_hashdiff`,
 `anofox_tab_diff_schema`.
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR DIFF [TABLE] [SQL] <src> (AGAINST | TO | VS) <tgt> ON (<keys>) [COMPARE (<cols>)] [USING HASH] [WITH (...)]` and `TABULAR DIFF SCHEMA [SQL] <src> (AGAINST | TO | VS) <tgt>`. See `docs/guides/tabular-sql-dialect.md`.
