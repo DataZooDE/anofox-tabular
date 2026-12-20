@@ -81,7 +81,7 @@ TEST_CASE("test/cpp/text_weight_layout_release_copied_pages", "[text-runtime]") 
 
 TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
 	const auto &models = GetTextModels();
-	REQUIRE(models.size() == 5);
+	REQUIRE(models.size() == 6);
 	for (const auto &model : models) {
 		CAPTURE(model.name);
 		if (model.task == "embed") {
@@ -89,6 +89,19 @@ TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
 			REQUIRE(!model.files.empty());
 			REQUIRE(model.format ==
 			        (model.name == "granite-embedding-278m-multilingual" ? "granite-f32-v1" : "e5-f32-v1"));
+			continue;
+		}
+		if (model.task == "extract") {
+			REQUIRE(model.name == "gliner2-multi-v1");
+			REQUIRE(model.licence == "Apache-2.0");
+			REQUIRE(model.format == "gliner2-q8-v1");
+			REQUIRE(model.files.size() == 8);
+			for (const auto &file : model.files) {
+				REQUIRE(file.sha256.size() == 64);
+				REQUIRE(file.size > 0);
+			}
+			REQUIRE(TextModelDir(model).parent_path().filename() == model.name);
+			REQUIRE(TextModelDir(model).parent_path().parent_path().filename() == "text");
 			continue;
 		}
 		REQUIRE(model.task == "ner");

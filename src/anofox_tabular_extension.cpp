@@ -1,6 +1,7 @@
 #include "anofox_text_match.hpp"
 #include "anofox_text_runtime.hpp"
 #include "anofox_text_embed.hpp"
+#include "anofox_text_extract.hpp"
 #include "anofox_text_catalogue.hpp"
 #define DUCKDB_EXTENSION_MAIN
 
@@ -157,6 +158,8 @@ void LoadInternal(ExtensionLoader &loader) {
 	anofox::RegisterTextFunctions(loader);
     anofox::text_embed::RegisterEmbedOptions(loader);
     anofox::text_embed::RegisterEmbedFunctions(loader);
+    anofox::text_extract::RegisterExtractOptions(loader);
+    anofox::text_extract::RegisterExtractFunctions(loader);
     anofox::text_match::RegisterMatchFunctions(loader);
     anofox::text_match::RegisterRecordFunctions(loader);
     anofox::RegisterTextCatalogueFunctions(loader);

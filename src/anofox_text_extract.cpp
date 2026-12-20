@@ -5,7 +5,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <fstream>
 #include <limits>
+#include <map>
+#include <mutex>
 #include <stdexcept>
 #include <tuple>
 
@@ -310,6 +313,104 @@ std::vector<Span> Postprocess(const std::string &text, std::vector<Span> spans, 
 		                                       " unit abbreviation periods");
 	// Preserve the per-label overlap contract if an extension touches another span.
 	return Merge(std::move(spans));
+}
+namespace {
+std::string ReadResource(const std::string &path) {
+	std::ifstream in(path, std::ios::binary);
+	if (!in)
+		Invalid("cannot read " + path);
+	return std::string(std::istreambuf_iterator<char>(in), {});
+}
+} // namespace
+const ExtractModelSpec &GetExtractModelSpec(const std::string &name) {
+	static const ExtractModelSpec gliner2 {
+	    DEFAULT_MODEL, "ce747d79a8e362d3dee0b0b26d1201f7f1a8615a", DEFAULT_FORMAT};
+	if (name == gliner2.name)
+		return gliner2;
+	Invalid("unknown model '" + name + "'. Available models: " + std::string(DEFAULT_MODEL));
+}
+std::string FormatFromRegistryTag(const std::string &tag) {
+	if (tag == "gliner2-q8-v1" || tag == "q8")
+		return "q8";
+	if (tag == "gliner2-f32-v1" || tag == "f32")
+		return "f32";
+	Invalid("unsupported model format '" + tag + "'");
+}
+std::shared_ptr<Extractor> AcquireExtractor(const TextModelMetadata &metadata,
+                                            const std::function<std::shared_ptr<Extractor>()> &loader) {
+	struct Entry {
+		std::mutex mutex;
+		std::shared_ptr<Extractor> model;
+	};
+	static std::mutex mutex;
+	static std::map<std::tuple<std::string, std::string, std::string>, std::shared_ptr<Entry>> entries;
+	std::shared_ptr<Entry> entry;
+	{
+		auto guard = LockInterruptibly(mutex);
+		auto &slot = entries[{metadata.name, metadata.revision, metadata.format}];
+		if (!slot)
+			slot = std::make_shared<Entry>();
+		entry = slot;
+	}
+	auto guard = LockInterruptibly(entry->mutex);
+	if (!entry->model)
+		entry->model = loader();
+	return entry->model;
+}
+Extractor::Extractor(const std::string &directory, const std::string &model, const std::string &format)
+    : spec_(GetExtractModelSpec(model)), format_(format) {
+	if (format_ != "q8" && format_ != "f32")
+		Invalid("unknown weight format '" + format_ + "'");
+	if (!tokenizer_.Load(directory + "/tokenizer.json"))
+		Invalid("tokenizer load failed");
+	auto graph = ReadResource(directory + "/graph.onnx");
+	auto mapping = ReadResource(directory + "/" + format_ + ".map.json");
+	const bool is_q8 = (format_ == "q8");
+	TextModelResources resources {
+	    graph.data(),
+	    graph.size(),
+	    mapping.data(),
+	    mapping.size(),
+	    "anofox-ner-weights-v2",
+	    TOKEN_LIMIT,
+	    is_q8, // quantize_f32_weights
+	    is_q8, // quantize_gather_weights (q8 word embeddings)
+	    true,  // exact_batch_invariance
+	    1,     // cache_entries: bounded arena since int_inputs fold into compile signature
+	    true,  // single_executor: full thread budget on single-window inference
+	};
+	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format_ + ".safetensors", resources);
+}
+std::vector<Span> Extractor::ExtractAll(const std::string &text, const std::vector<std::string> &labels) {
+	auto unique_labels = Labels(labels);
+	Runes(text);
+	if (text.empty())
+		return {};
+	auto windows = Windows(tokenizer_, text, unique_labels);
+	std::vector<Span> all;
+	for (const auto &w : windows) {
+		TextInterruptScope::Check();
+		std::map<std::string, TextIntInput> inputs;
+		inputs["input_ids"] = {{1, int64_t(w.input_ids.size())}, w.input_ids};
+		inputs["attention_mask"] = {{1, int64_t(w.input_ids.size())}, w.attention_mask};
+		inputs["word_indices"] = {{1, int64_t(w.words.size())}, w.word_indices};
+		inputs["schema_indices"] = {{1, int64_t(w.schema_indices.size())}, w.schema_indices};
+		inputs["span_indices"] = {{1, int64_t(w.words.size() * MAX_WIDTH), 2}, w.span_indices};
+		auto outputs = runtime_->RunIntBatch(inputs, {"logits", "counts"});
+		auto decoded = Decode(w, outputs.at("logits"), outputs.at("counts"), 0.0f);
+		all.insert(all.end(), decoded.begin(), decoded.end());
+	}
+	auto merged = Merge(std::move(all));
+	// Matches the gated heldout2 rule (Duden D2 written unit-abbreviation period attachment).
+	return Postprocess(text, std::move(merged), true);
+}
+std::vector<Span> Extractor::Extract(const std::string &text, const std::vector<std::string> &labels, float threshold) {
+	if (!std::isfinite(threshold) || threshold < 0.0f || threshold > 1.0f)
+		Invalid("threshold must be in [0,1]");
+	auto spans = ExtractAll(text, labels);
+	spans.erase(std::remove_if(spans.begin(), spans.end(), [&](const Span &s) { return s.score < threshold; }),
+	            spans.end());
+	return spans;
 }
 } // namespace text_extract
 } // namespace anofox

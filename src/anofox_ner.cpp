@@ -1235,7 +1235,7 @@ void RegisterNEROptions(ExtensionLoader &loader) {
         "NER retains its optional dictionary fallback unless anofox_ner_required is true.",
         LogicalTypeId::BOOLEAN, Value::BOOLEAN(true), SetTextAutoDownloadOption, SetDeprecatedNERAutoDownloadOption);
     // Model selection is owned by the task lanes; NULL means no model selected.
-    for (const auto task : {"match", "extract"}) {
+    for (const auto task : {"match"}) {
         const auto name = duckdb_compat::IdentifierType(std::string("anofox_tab_text_") + task + "_model");
         config.AddExtensionOption(name,
             std::string("Default text ") + task + " model (NULL until the task model is selected)",

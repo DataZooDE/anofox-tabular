@@ -24,8 +24,13 @@ true
 
 # EN order note: Duden D2 attaches existing trailing period to written unit abbreviation 'pcs.'.
 query T
-SELECT list_contains(list_transform(spans, lambda s: s.text), 'pcs.')
-   AND list_all(list_transform(spans, lambda s: s.type = 'unit' OR true), lambda b: b)
+SELECT list_contains(
+    list_transform(
+        list_filter(spans, lambda s: s.type = 'unit'),
+        lambda s: s.text
+    ),
+    'pcs.'
+)
 FROM (
     SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product']) AS spans
 );
@@ -52,9 +57,9 @@ query T
 SELECT bool_and(
     s.start_pos >= 0
     AND s.end_pos > s.start_pos
-    AND s.end_pos <= octet_length(note)
-    AND (s.end_pos - s.start_pos) = octet_length(s.text)
-    AND decode(CAST(note AS BLOB)[s.start_pos + 1 : s.end_pos]) = s.text
+    AND s.end_pos <= octet_length(encode(note))
+    AND (s.end_pos - s.start_pos) = octet_length(encode(s.text))
+    AND decode(encode(note)[s.start_pos + 1 : s.end_pos]) = s.text
     AND s.confidence >= 0.5
     AND s.confidence <= 1.0
 )
@@ -71,8 +76,8 @@ true
 # Long-text windowing (>512 subwords): extracts entities from late in the note with exact byte offsets.
 query T
 SELECT bool_and(
-    s.end_pos <= octet_length(note)
-    AND decode(CAST(note AS BLOB)[s.start_pos + 1 : s.end_pos]) = s.text
+    s.end_pos <= octet_length(encode(note))
+    AND decode(encode(note)[s.start_pos + 1 : s.end_pos]) = s.text
 ) AND count(*) FILTER (WHERE s.start_pos > 1000 AND s.type = 'product') >= 1
 FROM (
     SELECT note, unnest(text_extract(note, ['quantity', 'unit', 'product', 'location'])) AS s
@@ -87,8 +92,8 @@ true
 # Threshold filtering and pre-threshold LRU cache consistency (cache on vs off).
 query T
 SELECT list_count(hi) <= list_count(lo)
-   AND list_all(list_transform(hi, lambda s: s.confidence >= 0.8), lambda b: b)
-   AND list_all(list_transform(lo, lambda s: s.confidence >= 0.2), lambda b: b)
+   AND coalesce(list_bool_and(list_transform(hi, lambda s: s.confidence >= 0.8)), true)
+   AND coalesce(list_bool_and(list_transform(lo, lambda s: s.confidence >= 0.2)), true)
 FROM (
     SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.2) AS lo,
            text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.8) AS hi
@@ -157,7 +162,7 @@ true
 # Duplicate labels are deduplicated and exact label spelling is preserved in type.
 query T
 SELECT list_count(spans) > 0
-   AND list_all(list_transform(spans, lambda s: s.type IN ('Product', 'Unit')), lambda b: b)
+   AND list_bool_and(list_transform(spans, lambda s: s.type IN ('Product', 'Unit')))
 FROM (
     SELECT text_extract('Order 3 pcs. bolts.', list_cat(list_transform(range(33), lambda x: 'Product'), ['Unit'])) AS spans
 );

@@ -168,12 +168,12 @@ text_extract: threshold cannot be NULL
 statement error
 SELECT text_extract(NULL, ['product'], threshold := '0.5');
 ----
-text_extract: threshold
+threshold
 
 statement error
 SELECT text_extract(NULL, ['product'], threshold := true);
 ----
-text_extract: threshold
+threshold
 
 statement error
 SELECT text_extract(NULL, ['product'], threshold := x) FROM (VALUES (0.5)) t(x);
@@ -194,7 +194,7 @@ text_extract: unknown model 'bert-multi'
 statement error
 SELECT text_extract(NULL, ['product'], model := 123);
 ----
-text_extract: model
+model
 
 statement error
 SELECT text_extract(NULL, ['product'], model := x) FROM (VALUES ('gliner2-multi-v1')) t(x);
