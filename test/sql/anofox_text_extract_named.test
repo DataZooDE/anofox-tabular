@@ -5,7 +5,7 @@ statement ok
 LOAD anofox_tabular;
 
 query I
-SELECT count(*) FROM duckdb_functions()
+SELECT count(DISTINCT function_name) FROM duckdb_functions()
 WHERE function_name IN ('anofox_tab_text_extract', 'text_extract') AND function_type = 'scalar';
 ----
 2
