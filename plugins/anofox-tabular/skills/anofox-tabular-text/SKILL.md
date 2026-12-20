@@ -5,8 +5,8 @@ description: >
   text_embed, text_extract, text_map_to_catalogue, text_match_score, text_match_records,
   text_match_types, text_dedupe_clusters, text_model_status, text_download_model and shared anofox_tab_text settings.
   Use when a user wants to inspect, download or provision local text models,
-  map messy material descriptions to catalogue keys, configure an offline model mirror,
-  or migrate deprecated NER settings.
+  map messy material descriptions to catalogue keys, deduplicate supplier or material records,
+  configure an offline model mirror, or migrate deprecated NER settings.
 version: 2026.12.10
 user-invocable: false
 ---
@@ -353,22 +353,34 @@ still inspect the original text. Other kinds and record weights are unchanged.
 Use `text_dedupe_clusters(table_name, id_column, columns VARCHAR[],
  kinds := MAP {}, region := NULL, truncate := true, sample_size := 200,
  use_decide := false, decide_model := NULL, allow_remote := false,
- block_by := [], block_k := 10, max_strict_group := 1000,
- threshold := NULL, output := 'clusters')` (canonical prefix `anofox_tab_`).
-The threshold default is not frozen: always supply an explicit provisional
-threshold (the spent-data selection failed its confirmation; see
-`bench/text/dedupe/selection/REPORT.md`). IDs must be unique and non-NULL integer/decimal/date-time/UUID/VARCHAR.
+ block_by := [], block_k := 20, max_strict_group := 1000,
+ threshold := 0.93, retrieval := 'auto', output := 'clusters')` (canonical prefix `anofox_tab_`).
+Frozen defaults are `block_k = 20`, `threshold = 0.93` (omitting or `NULL` selects `0.93`),
+and `retrieval = 'auto'`. IDs must be unique and non-NULL integer/decimal/date-time/UUID/VARCHAR.
 At least two mapped fields must be non-KIND. Types are inferred across the source,
 not its candidate pairs. TEMP tables and current transaction changes are visible.
 
 Blocks compare typed values, with binary strings and NULL matching NULL.
-Candidates combine per-row exact Granite neighbours and valid same-column
-email/VAT/IBAN/identifier equality. `block_k` is 1–1000; `max_strict_group` is
-2–1000. Oversized strict groups are skipped entirely and counted. Strict-only
-queries do not need a model download. Fuzzy queries use pinned Granite.
-The query-local singleton cache reserves lazily: 4 KiB per configured
+Candidates combine per-row Granite nearest neighbours and valid same-column
+email/VAT/IBAN/identifier equality. `block_k` is 1–1000 (default `20`);
+`max_strict_group` is 2–1000. Oversized strict groups are skipped entirely and counted.
+Map structured SKU, part-code or equipment series columns as `'identifier'` (not
+`'material_text'`) when descriptions share boilerplate specs so differing codes enforce
+a `strict_conflict` veto. Strict-only queries do not need a model download. Fuzzy queries
+use pinned Granite. The query-local singleton cache reserves lazily: 4 KiB per configured
 `anofox_tab_text_cache_size` entry, capped at 128 MiB and memory_limit/16.
 Deterministic key-order eviction recomputes vectors without changing results.
+
+Tiered retrieval (`retrieval := 'auto'`, `'exact'`, `'duckir'`, `'vss'`):
+- `'exact'`, or `'auto'` on blocks `<= 2,048` rows or DuckDB `< 2.0`: uses Exact AVX2
+  (`CatalogueDotScore`, bit-exact across thread counts).
+- `'auto'` on blocks `> 2,048` rows on DuckDB `2.0+`: probes `duckdb_extensions()` and
+  tries locally installed `duckir` -> locally installed `vss` -> Exact AVX2 (zero network
+  `INSTALL`, no global setting mutation; cancellation propagates without fallback).
+- Explicit `'duckir'` or `'vss'` requires DuckDB `2.0+` and locally installed extensions.
+- Zero-variance fallback: if all non-empty retrieval vectors in a block are identical,
+  `'auto'` skips `duckir` and falls back to `vss` -> Exact AVX2, while explicit
+  `retrieval := 'duckir'` raises an error.
 
 Clusters output: `id, cluster_id, cluster_size, best_match_id, best_score,
 candidate_count, abstained_count, vetoed_count, below_threshold_count,
@@ -382,8 +394,8 @@ Pairs output: `a, b`, record outputs except `record_pair_id`, then
 threshold, score_method`. Both orientations must be ok and conflict-free for an
 edge. Inspect vetoes even if the selected score exceeds the threshold: the losing
 orientation can veto. Pairs include rejected candidates and can be large.
-Use ORDER BY for presentation. See docs/api/12-text.md for the full schemas and
-an executable strict-only example with an explicit provisional threshold.
+Use ORDER BY for presentation. See `docs/api/12-text.md` for the full schemas and
+runnable examples with frozen defaults.
 
 Dedupe orders IDs by their typed value, with VARCHAR IDs ordered by binary bytes,
 independently of declared collation. This order defines canonical pairs, component

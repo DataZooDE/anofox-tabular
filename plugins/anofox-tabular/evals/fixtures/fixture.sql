@@ -52,3 +52,11 @@ CREATE TABLE supplier_pairs AS SELECT * FROM (VALUES
   (2, 'SUP-002', 'DE999990019', '+49 40 55501002', 'sales@northstar.example.test',
       'SUP-099', 'DE999990027', '+49 89 55501003', 'info@southwind.example.test')
 ) t(pair_id, supplier_code_a, vat_a, phone_a, email_a, supplier_code_b, vat_b, phone_b, email_b);
+
+CREATE TABLE suppliers AS SELECT * FROM (VALUES
+  (1, 'SUP-101', 'Nordwerk Anlagenbau GmbH',             'DE', 'DE999990002',    'info@nordwerk.example.test'),
+  (2, 'SUP-101', 'NORDWERK ANLAGENBAU GMBH',             'DE', 'DE 999 990 002', 'info@NORDWERK.EXAMPLE.TEST'),
+  (3, 'SUP-102', 'Keller Hydraulik GmbH',                'DE', 'DE999990019',    'sales@keller.example.test'),
+  (4, 'SUP-201', 'Atlas Precision Bearings Inc.',        'US', NULL,             'orders@atlas.example.test'),
+  (5, 'SUP-201', 'Atlas Precision Bearings, Incorporated', 'US', NULL,           'orders@atlas.example.test')
+) t(supplier_id, supplier_code, name, country, vat_id, email);

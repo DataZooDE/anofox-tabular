@@ -378,8 +378,10 @@ It uses query-local singleton vectors; setting `anofox_tab_text_cache_size = 0`
 also disables its query cache. A positive setting enables its byte-bounded cache
 (4 KiB per configured entry, capped at 128 MiB and one-sixteenth of the memory limit).
 Eviction recomputes deterministic singleton vectors and preserves clustering semantics.
-No dedupe threshold setting/default is frozen: supply an explicit provisional
-`threshold` argument. See [typed deduplication](../api/12-text.md#typed-record-deduplication).
+Frozen defaults are `block_k = 20`, `threshold = 0.93`, and `retrieval = 'auto'`
+(Exact AVX2 up to `2,048` rows per block and on DuckDB `< 2.0`; local-only
+`duckir` -> `vss` -> Exact AVX2 above `2,048` rows on DuckDB `2.0+`).
+See [typed deduplication](../api/12-text.md#typed-record-deduplication).
 
 ## NER
 

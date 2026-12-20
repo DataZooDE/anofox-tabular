@@ -1,6 +1,6 @@
 # Text cleansing workflows
 
-> Four local SQL workflows for messy descriptions, order notes, unknown extracts and missing categories.
+> Five local SQL workflows for messy descriptions, order notes, unknown extracts, missing categories and record deduplication.
 
 Everything below runs inside DuckDB with local models provisioned through
 [`text_download_model`](../api/12-text.md#text_download_model). Input text never leaves the machine
@@ -134,6 +134,72 @@ ORDER BY id, votes DESC, category;
 For tabular missing-value imputation over numeric and categorical columns rather than free text, use
 `tabfm_impute` from the sibling `anofox-tabfm` extension.
 
+## 5. Deduplicate EN/DE suppliers, vendors and materials
+
+Use [`text_dedupe_clusters`](../api/12-text.md#typed-record-deduplication) to cluster duplicate
+records inside a single table with frozen defaults (`block_k = 20`, `threshold = 0.93`,
+`retrieval = 'auto'`). Strict fields (`vat`, `iban`, `email`, `identifier`) propose exact
+blocking candidates and enforce `strict_conflict` vetoes, while fuzzy fields (`company_name`,
+`person_name`, `material_text`, `free_text`) score normalized text and embeddings:
+
+```sql
+CREATE TEMP TABLE guide_suppliers(
+    id INTEGER, name VARCHAR, street VARCHAR, city VARCHAR, country VARCHAR, vat VARCHAR, email VARCHAR
+);
+INSERT INTO guide_suppliers VALUES
+    (1, 'Nordwerk Anlagenbau GmbH',             'Industriestraße 14', 'Nürnberg',  'DE', 'DE999990002',    'info@nordwerk.example.test'),
+    (2, 'NORDWERK ANLAGENBAU GMBH',             'Industriestr. 14',   'Nuernberg', 'DE', 'DE 999 990 002', 'info@NORDWERK.EXAMPLE.TEST'),
+    (3, 'Keller Hydraulik GmbH',                'Industriestraße 14', 'Nürnberg',  'DE', 'DE999990019',    'sales@keller.example.test'),
+    (4, 'Atlas Precision Bearings Inc.',        '420 Harbour Way',    'Richmond',  'US', NULL,             'orders@atlas.example.test'),
+    (5, 'Atlas Precision Bearings, Incorporated', '420 Harbour Way',    'Richmond',  'US', NULL,             'orders@atlas.example.test');
+SELECT s.id, s.name, c.cluster_id, c.cluster_size, round(c.best_score, 4) AS best_score
+FROM guide_suppliers s
+JOIN text_dedupe_clusters('guide_suppliers', 'id',
+    ['name', 'street', 'city', 'vat', 'email'],
+    kinds := MAP {'name': 'company_name', 'street': 'free_text', 'city': 'free_text', 'vat': 'vat', 'email': 'email'},
+    block_by := ['country']) c
+  ON s.id = c.id
+ORDER BY s.id;
+```
+
+For industrial materials and catalog master data, map structured SKU, part-code or equipment
+`series` columns as `'identifier'` rather than `'material_text'` so distinct series or model
+codes trigger a `strict_conflict` veto even when the surrounding descriptions share boilerplate
+specs:
+
+```sql
+CREATE TEMP TABLE guide_dedupe_materials(id INTEGER, description VARCHAR, series VARCHAR, language VARCHAR);
+INSERT INTO guide_dedupe_materials VALUES
+    (1, 'Kreiselpumpe DN50 PN16 200 mm 1.4404 Ethylen-Propylen-Dien-Kautschuk', 'QUERNA', 'DE'),
+    (2, 'KREISELPUMPE DN50 PN16 200mm 1.4404 EPDM', 'QUERNA', 'DE'),
+    (3, 'Kreiselpumpe DN50 PN16 200 mm 1.4404 EPDM', 'ZEFYRA', 'DE');
+SELECT m.id, m.series, c.cluster_id, c.cluster_size, c.vetoed_count
+FROM guide_dedupe_materials m
+JOIN text_dedupe_clusters('guide_dedupe_materials', 'id',
+    ['description', 'series'],
+    kinds := MAP {'description': 'material_text', 'series': 'identifier'},
+    block_by := ['language']) c
+  ON m.id = c.id
+ORDER BY m.id;
+```
+
+On DuckDB `2.0+`, blocks exceeding `2,048` rows under `retrieval := 'auto'` try locally
+installed ANN extensions (`duckir`, then `vss`) before falling back to Exact AVX2. To enable
+ANN acceleration on large blocks without changing any query, install/load one of them once in
+your environment:
+
+```sql no-run
+INSTALL duckir FROM community;
+LOAD duckir;
+-- or, as secondary ANN backend:
+INSTALL vss;
+LOAD vss;
+```
+
+Note that `retrieval := 'auto'` probes `duckdb_extensions()` and never triggers a network
+`INSTALL` on its own; blocks `<= 2,048` rows (and all blocks on DuckDB `< 2.0`) always use
+deterministic Exact AVX2.
+
 ## Related extensions
 
 - **anofox-similarity**: MinHash/LSH, WL kernels, score calibration, `cluster_matches` for clustering
@@ -158,12 +224,19 @@ overrides are useful when a header or sample cannot reliably identify the field.
 Block only on values that duplicates must share: block strings compare literally
 and NULL matches NULL. A blocking mistake can prevent otherwise valid matches.
 
-Pass an explicit provisional threshold; the default is not frozen (the spent-data
-selection failed its confirmation, see `bench/text/dedupe/selection/REPORT.md`). Inspect pairs
-before accepting clusters. `veto_reason` includes conflicts in either scoring
-orientation, even if the displayed score is high. Cluster membership is transitive,
+Use the frozen defaults (`block_k = 20`, `threshold = 0.93`, `retrieval = 'auto'`)
+or override `threshold` / `block_k` when your precision/recall trade-off differs.
+Inspect `output := 'pairs'` when auditing borderline decisions. `veto_reason`
+includes conflicts in either scoring orientation, even if the displayed score is high. Cluster membership is transitive,
 so inspect large components for chains. `best_match_id` is an accepted incident
 neighbour, not necessarily every row in the component.
+
+Map structured SKU, series or part-code columns as `identifier` when descriptions
+share boilerplate technical specs so differing codes enforce a `strict_conflict`
+veto. Leave `retrieval := 'auto'` so blocks up to `2,048` rows (and all blocks
+on DuckDB `< 2.0`) use bit-exact AVX2 retrieval while larger blocks on DuckDB
+`2.0+` try local `duckir` -> `vss` -> Exact AVX2 (skipping `duckir` automatically
+on zero-variance blocks where all vectors are identical).
 
 For unexplained singletons, inspect candidate and rejection counters. A zero
 candidate count differs from a rejected match. Oversized strict groups are skipped

@@ -668,16 +668,16 @@ still inspect the original text. Other kinds and record weights are unchanged.
  kinds MAP(VARCHAR,VARCHAR) := MAP {}, region VARCHAR := NULL,
  truncate BOOLEAN := true, sample_size BIGINT := 200, use_decide BOOLEAN := false,
  decide_model VARCHAR := NULL, allow_remote BOOLEAN := false,
- block_by VARCHAR[] := [], block_k BIGINT := 10, max_strict_group BIGINT := 1000,
- threshold DOUBLE := NULL, output VARCHAR := 'clusters')`
+ block_by VARCHAR[] := [], block_k BIGINT := 20, max_strict_group BIGINT := 1000,
+ threshold DOUBLE := 0.93, retrieval VARCHAR := 'auto', output VARCHAR := 'clusters')`
 
 Canonical name: `anofox_tab_text_dedupe_clusters`. The first three arguments are
-positional; options are named constants. **The threshold default is not frozen:**
-omitting it or supplying NULL raises `threshold default not frozen yet`.
-Every explicit threshold in these examples is provisional, not a calibrated recommendation.
-The spent-data selection (heldout7) chose block_k 50 at 0.89, but that
-configuration failed its single confirmation on heldout8 (materials precision
-0.70–0.72); nothing was frozen. See `bench/text/dedupe/selection/REPORT.md`.
+positional; options are named constants. The frozen defaults are `block_k = 20`,
+`threshold = 0.93` (omitting `threshold` or passing `NULL` selects `0.93`), and
+`retrieval = 'auto'`. See `bench/text/dedupe/selection/REPORT.md` and
+`bench/text/gates.json` for selection details (the earlier `block_k = 50,
+threshold = 0.89` heldout7 candidate failed heldout8 and was replaced by
+Selection v2).
 
 The source is read in the caller's transaction, including TEMP tables and views.
 IDs must be unique and non-NULL, with an integer, decimal, date/time, UUID or
@@ -687,9 +687,32 @@ Mapped fields follow `text_match_records` serialization, kind overrides and
 source-wide type inference. At least two mapped columns must be non-KIND.
 Prepared statements rebuild source rows and inferred kinds at execution.
 
-Candidates are the union of exact within-block Granite nearest neighbours and
+Candidates are the union of within-block Granite nearest neighbours and
 same-column valid normalized email, VAT, IBAN or identifier equality.
-`block_k` is neighbours **per row**, from 1 to 1000; ties use the smallest ID.
+`block_k` is neighbours **per row**, from 1 to 1000 (default `20`); ties use the smallest ID.
+Candidate retrieval is controlled by `retrieval VARCHAR := 'auto'` (`'auto'`, `'exact'`,
+`'duckir'`, or `'vss'`):
+
+- **Exact AVX2 (`'exact'`, or `'auto'` for blocks `<= 2,048` rows or DuckDB `< 2.0`):**
+  scans flat contiguous tiles with `CatalogueDotScore` and is bit-exact across
+  thread counts (`1`–`8`).
+- **Tiered ANN (`'auto'` for blocks `> 2,048` rows on DuckDB `2.0+`):** tries
+  locally installed `duckir` (`DUCKIR_VSS` cosine index) first, then locally installed
+  `vss` (`HNSW` cosine index), and falls back to Exact AVX2 if neither ANN extension
+  is installed locally or on non-interruption failure. Extension availability is
+  probed via `duckdb_extensions()` before `LOAD`, so `'auto'` never triggers a
+  network `INSTALL` and never mutates global settings. Query cancellation propagates
+  immediately and never falls back across backends.
+- **Explicit `'duckir'` / `'vss'`:** requires DuckDB `2.0+` (else a binder error)
+  and locally installed extensions (else an invalid-input error).
+- **Zero-variance fallback:** when every non-empty retrieval vector in a block is
+  identical, `duckir`'s index cannot build; `'auto'` skips `duckir` and falls back
+  to `vss` -> Exact AVX2, whereas explicit `retrieval := 'duckir'` raises an error
+  advising `'auto'`, `'vss'`, or `'exact'`.
+
+Regardless of retrieval backend, every candidate pair is scored deterministically
+by the C++ pair kernel and grouped by deterministic union-find (`smallest ID` root).
+
 Strict groups larger than `max_strict_group` (2–1000) are skipped entirely,
 with warnings and per-row counters. Strict equality proposes a comparison; it
 still needs two usable ordinary fields to form an edge. Strict-only inputs do
@@ -713,7 +736,7 @@ Clusters output has exactly these columns:
 | `candidate_count`, `abstained_count`, `vetoed_count`, `below_threshold_count` | BIGINT unique incident candidate counts; rejection categories are exclusive in this order |
 | `strict_groups_skipped_count` | BIGINT oversized strict groups containing this row |
 | `retrieval_invalid_parts`, `retrieval_too_long_parts` | BIGINT excluded retrieval parts |
-| `score_method`, `threshold` | VARCHAR `typed_records` and DOUBLE supplied threshold |
+| `score_method`, `threshold` | VARCHAR `typed_records` and DOUBLE effective threshold (default `0.93`) |
 
 `output := 'pairs'` returns typed `a`, `b`, then all `text_match_records` columns
 except `record_pair_id`, followed by `veto_reason`, `veto_orientation`,
@@ -733,16 +756,19 @@ CREATE TEMP TABLE dedupe_example(id INTEGER, email VARCHAR, reference VARCHAR);
 INSERT INTO dedupe_example VALUES
     (1,'a@example.com','customer-7'), (2,'a@example.com','customer-7'),
     (3,NULL,NULL);
--- Provisional explicit threshold, not a frozen default.
-SELECT s.*, c.cluster_id, c.cluster_size
+SET anofox_tab_text_auto_download = false;
+-- Strict-only columns run offline without downloading or loading an embedding model,
+-- using frozen defaults (threshold = 0.93, block_k = 20, retrieval = 'auto').
+SELECT s.*, c.cluster_id, c.cluster_size, c.threshold
 FROM dedupe_example s
 JOIN text_dedupe_clusters('dedupe_example','id',['email','reference'],
-    kinds := MAP {'email':'email','reference':'identifier'}, threshold := 1) c
+    kinds := MAP {'email':'email','reference':'identifier'}) c
 ON s.id=c.id ORDER BY s.id;
-SELECT a,b,record_score,veto_reason,is_edge
+SELECT a,b,record_score,veto_reason,is_edge,threshold
 FROM text_dedupe_clusters('dedupe_example','id',['email','reference'],
     kinds := MAP {'email':'email','reference':'identifier'},
-    threshold := 1, output := 'pairs') ORDER BY a,b;
+    output := 'pairs') ORDER BY a,b;
+RESET anofox_tab_text_auto_download;
 DROP TABLE dedupe_example;
 ```
 

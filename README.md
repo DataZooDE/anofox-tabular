@@ -25,7 +25,7 @@ columns. Everything runs inside DuckDB, on your tables, with SQL.
 
 | Module | What it does | Docs |
 |--------|--------------|------|
-| Text models | Local Granite `FLOAT[768]` and E5 `FLOAT[384]` embeddings (`text_embed`), catalogue mapping (`text_map_to_catalogue`), typed pair/record matching (`text_match_score`, `text_match_records`), zero-shot EN/DE span extraction (`text_extract`, GLiNER2 `q8_0`) and verified provisioning | [api/12-text](docs/api/12-text.md) |
+| Text models | Local Granite `FLOAT[768]` and E5 `FLOAT[384]` embeddings (`text_embed`), catalogue mapping (`text_map_to_catalogue`), typed pair/record matching and deduplication (`text_match_score`, `text_match_records`, `text_dedupe_clusters`), zero-shot EN/DE span extraction (`text_extract`, GLiNER2 `q8_0`) and verified provisioning | [api/12-text](docs/api/12-text.md) |
 | Email | Validate addresses by regex (format only: a typo like `gmail.con` passes), DNS MX lookup or SMTP handshake | [api/01-email](docs/api/01-email.md) |
 | Postal | Parse and normalize addresses with libpostal (thread-safe, internally serialized); needs ~500 MB of data in `~/.duckdb/extensions/libpostal`; parts are lower-case and the country is the name as written, not an ISO code | [api/02-postal](docs/api/02-postal.md) |
 | Phone | Parse, validate, format and compare phone numbers of all 245 libphonenumber regions and its non-geographic numbers (`+800`, ...), with libphonenumber's metadata (a number with an unknown region or country code is not judged: `NULL`) | [api/03-phone](docs/api/03-phone.md) |
@@ -211,8 +211,9 @@ truncated material matching bounds Monge–Elkan to 512 code points. Material v3
 for signatures, weights, constraints and examples.
 
 - `text_dedupe_clusters` finds connected groups within one table using typed
-  record scores, blocked exact neighbours and strict candidates. Supply an
-  explicit provisional threshold; see [deduplication](docs/api/12-text.md#typed-record-deduplication).
+  record scores, strict equality candidates and tiered kNN retrieval (defaults:
+  `block_k = 20`, `threshold = 0.93`, `retrieval = 'auto'`); see
+  [deduplication](docs/api/12-text.md#typed-record-deduplication).
 
 Fuzzy pair matching batches each DuckDB chunk through the shared Granite pool.
 The [text API](docs/api/12-text.md#typed-pair-matching) documents accepted kinds,
@@ -386,7 +387,7 @@ The full map is in [docs/README.md](docs/README.md).
 | [Diffing and migration](docs/guides/05-diffing-and-migration.md) | Compare two versions of a table |
 | [Python](docs/guides/06-python.md) | The `anofox` package with DataFrames |
 | [Customer master data](docs/guides/07-customer-master-data.md) | Clean emails, phones, VAT numbers and money |
-| [Text cleansing](docs/guides/text-cleansing.md) | Map catalogues, extract order-note spans, profile unknown extracts and impute categories |
+| [Text cleansing](docs/guides/text-cleansing.md) | Map catalogues, extract order-note spans, profile unknown extracts, impute categories and deduplicate records |
 
 ### API reference
 
