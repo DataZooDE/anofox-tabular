@@ -81,7 +81,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_tab_text_catalogue_memory` | `VARCHAR` | `25%` of DuckDB `memory_limit` | [Text models](#text-models) |
 | `anofox_tab_text_embed_model` | `VARCHAR` | `granite-embedding-278m-multilingual` | [Text models](#text-models) |
 | `anofox_tab_text_match_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
-| `anofox_tab_text_extract_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
+| `anofox_tab_text_extract_model` | `VARCHAR` | `gliner2-multi-v1` | [Text models](#text-models) |
 | `anofox_tab_text_ner_model` | `VARCHAR` | `bert-multi` | [Text models](#text-models) |
 | `anofox_tab_text_model_base_url` | `VARCHAR` | empty (pinned mirror per family) | [Text models](#text-models) |
 | `anofox_tab_text_auto_download` | `BOOLEAN` | `true` | [Text models](#text-models) |
@@ -312,16 +312,15 @@ Each family's registry entry pins its revision. An explicit `anofox_tab_text_mod
 overrides the base for every task and accepts `https://` or a `file://` mirror directory.
 Files retain their registered size and SHA-256 requirements under an override.
 
-`anofox_tab_text_ner_model` defaults to `bert-multi`. Embedding defaults to `granite-embedding-278m-multilingual` (FLOAT[768], CLS, no prefixes; kind is validated but has no effect). `multilingual-e5-small` remains available (FLOAT[384], mean pooling, query/passage prefixes). Match and extract selections remain NULL. `anofox_tab_text_cache_size`
-is the per-connection NER LRU capacity, default 10000; zero disables caching.
+`anofox_tab_text_ner_model` defaults to `bert-multi`. Embedding defaults to `granite-embedding-278m-multilingual` (FLOAT[768], CLS, no prefixes; kind is validated but has no effect). `multilingual-e5-small` remains available (FLOAT[384], mean pooling, query/passage prefixes). Extraction defaults to `gliner2-multi-v1` (EN/DE zero-shot span extraction, `q8_0` weights, Duden D2 unit-period attachment). Match selection remains NULL. `anofox_tab_text_cache_size`
+is the per-connection LRU capacity for NER and `text_extract`, default 10000; zero disables caching.
 Embedding output caching is not implemented; embedding resources are shared process-wide by model, revision and format.
 Model resources are shared by model ID and artifact revision, while two connections
 can select different models, mirrors, download policies and cache capacities.
 
-The two provisional NULL selections follow DuckDB's unset-option semantics:
-`RESET GLOBAL` leaves them unset, so `current_setting` then reports an unrecognized
-parameter. An explicit `SET ... = NULL` restores a readable NULL. The task modules
-must replace these placeholders with their selected model defaults.
+The provisional NULL `anofox_tab_text_match_model` selection follows DuckDB's unset-option semantics:
+`RESET GLOBAL` leaves it unset, so `current_setting` then reports an unrecognized
+parameter. An explicit `SET ... = NULL` restores a readable NULL.
 
 `anofox_tab_text_auto_download` defaults to true. False prevents implicit downloads;
 use [`text_download_model`](../api/12-text.md#text_download_model) for explicit provisioning.

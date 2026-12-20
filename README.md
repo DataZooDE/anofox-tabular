@@ -352,7 +352,7 @@ Install it in any Claude Code session:
 | `anofox-tabular-data-quality` | The 18 checks, `_events` outputs, `run_checks` suites with a result history, the integration contract |
 | `anofox-tabular-anomaly` | Isolation Forest, DBSCAN and OutlierTree: output modes, `id_column`, explanations, gating a pipeline |
 | `anofox-tabular-pii` | PII detection and masking, table scans and audits, NER and its settings |
-| `anofox-tabular-text` | Embeddings, catalogue mapping, verified downloads and shared settings |
+| `anofox-tabular-text` | Embeddings, zero-shot span extraction, catalogue mapping, verified downloads and shared settings |
 | `anofox-tabular-master-data` | Email, phone, VAT, postal address and money validation and standardisation |
 | `anofox-tabular-diff` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` and migration sign-off |
 | `anofox-tabular-profiling` | `profile_table`, `profile_semantic_types`, `profile_summary`, `profile_correlations` |
@@ -397,11 +397,11 @@ The full map is in [docs/README.md](docs/README.md).
 
 ## Development
 
-The optional GLiNER2 export and C++ span preprocessing work is documented in
-[GLiNER2 development](docs/dev/text-extract.md). This preparatory phase adds no
-SQL function; model artifacts are staged locally for review.
-The C++ post-processing API includes an optional written-unit-abbreviation
-period rule; its validation protocol and quality results are in `bench/text/`.
+Zero-shot EN/DE span extraction (`text_extract`, canonical `anofox_tab_text_extract`)
+runs locally on GLiNER2 (`gliner2-multi-v1`, Apache-2.0, `q8_0` default weights) with
+overlapping 512-token windows and Duden D2 written-unit-abbreviation period attachment;
+see [Local text models](docs/api/12-text.md#text_extract),
+[GLiNER2 development](docs/dev/text-extract.md), and the heldout2 results in `bench/text/`.
 
 Build, test and architecture notes are in [docs/dev/](docs/dev/):
 [building](docs/dev/building.md), [testing](docs/dev/testing.md),

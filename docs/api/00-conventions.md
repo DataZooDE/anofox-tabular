@@ -75,7 +75,7 @@ ORDER BY function_name;
 | Anomaly detection | [08-anomaly-detection.md](08-anomaly-detection.md) | table |
 | Diffing | [09-diffing.md](09-diffing.md) | table |
 | Profiling | [10-profiling.md](10-profiling.md) | table |
-| Local text models | [12-text.md](12-text.md) | scalar embeddings; catalogue mapping in caller transaction; status/provisioning |
+| Local text models | [12-text.md](12-text.md) | scalar embeddings & extraction; catalogue mapping in caller transaction; status/provisioning |
 | Integration contract | [11-integration-contract.md](11-integration-contract.md) | scalar, tags |
 
 ## Parameters
@@ -96,6 +96,7 @@ A few parameters also accept the named form `name := value`:
 
 | Functions | Named parameters |
 |-----------|------------------|
+| [`text_extract`](12-text.md#text_extract) | `threshold`, `model` (positional or named) |
 | [`profile_semantic_types`](10-profiling.md#profile_semantic_types) | `columns`, `labels`, `sample_size`, `use_decide`, `allow_remote`, `model` (only by name) |
 | [`semantic_check`](07-data-quality.md#semantic_check) | `min_rate`, `threshold`, `model` (only by name) |
 | [`diff_joindiff`](09-diffing.md#diff_joindiff) | every parameter: `source_table`, `target_table`, `primary_key`, `primary_keys`, `compare_columns`, `include_all`, and `float_tolerance` (only by name) |
