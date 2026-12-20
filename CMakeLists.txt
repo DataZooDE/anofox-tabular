@@ -152,6 +152,7 @@ set(EXTENSION_SOURCES
         src/anofox_check.cpp
         src/anofox_check_suite.cpp
         src/anofox_contract.cpp
+        src/anofox_peg_dialect.cpp
         src/anofox_profile.cpp
         src/anofox_sql_utils.cpp
         src/anofox_id_column.cpp
@@ -374,6 +375,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_text_extract.cpp
         test/cpp/test_ner_fp32_parity.cpp
         test/cpp/test_ner_batch_coalescing.cpp
+        test/cpp/test_tabular_peg_dialect.cpp
     )
     target_compile_definitions(anofox_tabular_unittest_tests PRIVATE ANOFOX_TEXT_EXTRACT_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/test/data/text_extract")
     target_compile_features(anofox_tabular_unittest_tests PRIVATE cxx_std_17)

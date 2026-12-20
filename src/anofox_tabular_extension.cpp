@@ -17,6 +17,7 @@
 #include "anofox_check.hpp"
 #include "anofox_check_suite.hpp"
 #include "anofox_contract.hpp"
+#include "anofox_peg_dialect.hpp"
 #include "anofox_profile.hpp"
 #include "anofox_outlier_tree.hpp"
 #include "anofox_money.hpp"
@@ -172,6 +173,9 @@ void LoadInternal(ExtensionLoader &loader) {
 	// of the contract producers registered above
 	anofox::RegisterContractVersionFunction(loader);
 	anofox::ApplyContractTags(loader);
+
+	// DuckDB 2.0 PEG SQL dialect ('tabular'); no-op on DuckDB v1.5.6.
+	anofox::RegisterTabularPegDialect(loader);
 
 	datazoo::RegisterBannerOption(loader);
 	// Last, so a load that fails earlier never advertises itself. Silent unless

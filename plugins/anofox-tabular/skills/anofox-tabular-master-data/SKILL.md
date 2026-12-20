@@ -533,3 +533,7 @@ FROM crm_checked ORDER BY customer_ref;
   before `TRY_CAST`; blanket replacement corrupts `1250.00` → `125000.00`.
 
 Postal parsing and expansion are thread-safe: calls into libpostal are serialized internally across DuckDB worker threads. Increasing `threads` does not parallelize libpostal processing.
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can use inline `TABULAR VALIDATE EMAIL <e> [VIA regex|dns|smtp]`, `TABULAR VALIDATE PHONE <p> [REGION '<iso>']`, `TABULAR VALIDATE VAT <v> [VIA syntax|checksum|vies]`, `TABULAR VALIDATE IBAN|SSN|CREDIT_CARD|DE_TAX_ID|NINO|CRYPTO <x>`, `TABULAR PARSE PHONE <p> [REGION '<iso>'] [FORMAT E164|INTERNATIONAL|NATIONAL|RFC3966]`, `TABULAR PARSE VAT <v>`, and `TABULAR PARSE ADDRESS <a>`. See `docs/guides/tabular-sql-dialect.md`.

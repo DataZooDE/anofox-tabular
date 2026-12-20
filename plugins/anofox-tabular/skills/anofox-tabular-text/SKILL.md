@@ -347,7 +347,6 @@ still inspect the original text. Other kinds and record weights are unchanged.
 - Hyphen/spacing variants, attached units, seal-plus-hardness and uncovered trade names can create false conflicts.
 - Seal aliases are finite (11/26 audited spellings). Spelled-out names do not generally activate the strict seal veto, which still reads the original text.
 
-
 ## Record deduplication
 
 Use `text_dedupe_clusters(table_name, id_column, columns VARCHAR[],
@@ -403,3 +402,7 @@ minima and best-peer ties. For example, NOCASE IDs 'B' and 'a' produce the pair
 ('B','a') and cluster ID 'B', even though a collated SQL comparison may disagree.
 VARCHAR IDs may contain at most 1,048,576 bytes; larger IDs raise
 `VARCHAR id exceeds maximum 1048576 bytes`.
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR EXTRACT [SQL] (<labels>) FROM <table>.<col> [AS COLUMNS | AS SPANS] [WITH (...)]` (defaults to `AS COLUMNS`), `TABULAR MAP [SQL] <col> FROM <src> TO CATALOGUE <cat> (<id>, <desc>) [WITH (...)]`, `TABULAR MATCH [TYPES] [SQL] ON <tbl> [BY <pair_id>] (<l> = <r> [AS <kind>], ...) [WITH (...)]`, inline `TABULAR EXTRACT ...` and `TABULAR MATCH SCORE <a> AGAINST <b> [AS <kind>]`, and `SHOW TABULAR MODELS | STATUS`. See `docs/guides/tabular-sql-dialect.md`.

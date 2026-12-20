@@ -1,0 +1,73 @@
+# name: test/sql/anofox_pii_mask_types.test
+# description: Tests for 3-arg pii_mask(text, strategy, types) overload
+# group: [sql]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+# Mask only EMAIL, leave PHONE untouched
+query T
+SELECT pii_mask('Mail anna@example.com or call +49 171 1234567', 'redact', ['EMAIL']);
+----
+Mail [EMAIL] or call +49 171 1234567
+
+# Multiple types and case-insensitive names with partial strategy
+query T
+SELECT pii_mask('SSN 123-45-6789, mail a.b@example.com, iban DE89370400440532013000', 'partial', ['us_ssn', 'email']);
+----
+SSN ***-**-6789, mail a**@*******.com, iban DE89370400440532013000
+
+# Opt-in type POSTAL_CODE works without changing global anofox_pii_enabled_types
+query T
+SELECT pii_mask('Musterstrasse 12, 80331 Muenchen, a@b.de', 'redact', ['POSTAL_CODE']);
+----
+Musterstrasse 12, [POSTAL_CODE] Muenchen, a@b.de
+
+# Global setting remains unchanged (empty = default)
+query T
+SELECT current_setting('anofox_pii_enabled_types');
+----
+(empty)
+
+# NULL propagation on any argument
+query TTT
+SELECT pii_mask(NULL, 'redact', ['EMAIL']),
+       pii_mask('a@b.com', NULL, ['EMAIL']),
+       pii_mask('a@b.com', 'redact', NULL);
+----
+NULL	NULL	NULL
+
+# Empty list, NULL element, and unknown type error clearly
+statement error
+SELECT pii_mask('a@b.com', 'redact', []);
+----
+types list cannot be empty
+
+statement error
+SELECT pii_mask('a@b.com', 'redact', ['EMAIL', NULL]);
+----
+types list cannot contain NULL
+
+statement error
+SELECT pii_mask('a@b.com', 'redact', ['NOT_A_REAL_TYPE']);
+----
+Unknown PII type
+
+# Non-constant table scan with varying types per row
+query IT
+SELECT id, pii_mask(txt, strat, types)
+FROM (VALUES
+    (1, 'a@b.de +49 171 1234567', 'redact', ['EMAIL']),
+    (2, 'a@b.de +49 171 1234567', 'redact', ['PHONE']),
+    (3, 'a@b.de +49 171 1234567', 'asterisk', ['EMAIL', 'PHONE'])
+) t(id, txt, strat, types)
+ORDER BY id;
+----
+1	[EMAIL] +49 171 1234567
+2	a@b.de [PHONE]
+3	****** ***************

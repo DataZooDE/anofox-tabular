@@ -40,11 +40,13 @@ INSERT INTO support_customers VALUES (501, 'Brauhaus Mueller GmbH', 'gold'), (50
 
 # The direct check functions covered by this file and anofox_check_semantic.test. A new
 # check (categories 'metric' and 'data-quality') must have argument validation coverage.
+# Suite runners (run_checks, run_checks_spec) are excluded here; run_checks_spec argument
+# validation is covered in anofox_check_suite_spec.test.
 query T
 SELECT DISTINCT function_name FROM duckdb_functions()
 WHERE function_name LIKE 'anofox_tab_%' AND list_contains(categories, 'metric')
   AND list_contains(categories, 'data-quality')
-  AND function_name <> 'anofox_tab_run_checks'
+  AND function_name NOT IN ('anofox_tab_run_checks', 'anofox_tab_run_checks_spec')
 ORDER BY 1
 ----
 anofox_tab_agg_check
