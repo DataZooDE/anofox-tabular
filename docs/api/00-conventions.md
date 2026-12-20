@@ -99,9 +99,9 @@ A few parameters also accept the named form `name := value`:
 | [`text_embed`](12-text.md#text_embed) | `kind`, `model`, `truncate` (positional or named) |
 | [`text_extract`](12-text.md#text_extract) | `threshold`, `model` (positional or named) |
 | [`text_match_score`](12-text.md#typed-pair-matching) | `kind`, `region`, `truncate` (positional or named) |
-| [`text_match_records`](12-text.md#comparing-paired-records) | `kinds`, `region`, `truncate`, `sample_size`, `use_decide`, `decide_model`, `allow_remote` (positional or named) |
-| [`text_match_types`](12-text.md#comparing-paired-records) | `kinds`, `region`, `sample_size`, `use_decide`, `decide_model`, `allow_remote` (positional or named) |
-| [`text_map_to_catalogue`](12-text.md#text_map_to_catalogue) | `min_score`, `numbers`, `embed_model` (positional or named) |
+| [`text_match_records`](12-text.md#comparing-paired-records) | `kinds`, `region`, `truncate`, `sample_size`, `use_decide`, `decide_model`, `allow_remote` (only by name) |
+| [`text_match_types`](12-text.md#comparing-paired-records) | `kinds`, `region`, `sample_size`, `use_decide`, `decide_model`, `allow_remote` (only by name) |
+| [`text_map_to_catalogue`](12-text.md#text_map_to_catalogue) | `min_score`, `numbers`, `embed_model` (only by name) |
 | [`profile_semantic_types`](10-profiling.md#profile_semantic_types) | `columns`, `labels`, `sample_size`, `use_decide`, `allow_remote`, `model` (only by name) |
 | [`semantic_check`](07-data-quality.md#semantic_check) | `min_rate`, `threshold`, `model` (only by name) |
 | [`diff_joindiff`](09-diffing.md#diff_joindiff) | every parameter: `source_table`, `target_table`, `primary_key`, `primary_keys`, `compare_columns`, `include_all`, and `float_tolerance` (only by name) |
