@@ -47,8 +47,8 @@ CREATE TABLE materials_unlabelled AS SELECT * FROM (VALUES
 ) t(item_id, description);
 
 CREATE TABLE supplier_pairs AS SELECT * FROM (VALUES
-  (1, 'Acme Industrial GmbH', 'Hauptstrasse 12', 'contact@acme.example.test',
-      'Acme Industrial Gesellschaft mit beschraenkter Haftung', 'Hauptstr. 12', 'contact@acme.example.test'),
-  (2, 'Northstar Pumps Ltd', '18 Mill Lane', 'sales@northstar.example.test',
-      'Southwind Valves AG', '99 Harbor Road', 'info@southwind.example.test')
-) t(pair_id, company_a, street_a, email_a, company_b, street_b, email_b);
+  (1, 'SUP-001', 'DE999990002', '+49 30 55501001', 'contact@acme.example.test',
+      'SUP-001', 'DE999990002', '030 55501001', 'CONTACT@acme.example.test'),
+  (2, 'SUP-002', 'DE999990019', '+49 40 55501002', 'sales@northstar.example.test',
+      'SUP-099', 'DE999990027', '+49 89 55501003', 'info@southwind.example.test')
+) t(pair_id, supplier_code_a, vat_a, phone_a, email_a, supplier_code_b, vat_b, phone_b, email_b);

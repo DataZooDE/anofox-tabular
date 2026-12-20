@@ -21,8 +21,8 @@ release>/duckdb) in an in-memory database, with the extension loaded from its fi
 extension statically), telemetry off (DATAZOO_DISABLE_TELEMETRY=1), traces at `warn`,
 `autoinstall_known_extensions = false`, `anofox_tab_text_auto_download = false` and a fresh
 temporary directory as both cwd and HOME, so nothing is downloaded. With
-ANOFOX_NER_AVAILABLE=1 the real HOME (where the NER model is cached) is kept and the
-download stays on. A block runs on its own, after scripts/doc_snippets/fixtures.sql and after the
+ANOFOX_NER_AVAILABLE=1 or ANOFOX_TEXT_AVAILABLE=1 the real HOME (where the models are
+cached) is kept; with ANOFOX_TEXT_AVAILABLE=1 auto-download stays off. A block runs on its own, after scripts/doc_snippets/fixtures.sql and after the
 earlier setup blocks (CREATE TABLE/VIEW/MACRO, INSERT) of the same file that it
 references (transitively).
 
@@ -368,6 +368,9 @@ def run_block_safe(sql_text, timeout=120):
         )
         if env_enabled("ANOFOX_NER_AVAILABLE"):
             pass  # keep HOME: the NER model is cached there
+        elif env_enabled("ANOFOX_TEXT_AVAILABLE"):
+            # keep HOME so cached text models load locally without network downloads
+            prelude += "SET anofox_tab_text_auto_download = false;\n"
         else:
             # offline: never download text/NER models (e.g. bert-multi, 161 MiB) into the temporary HOME
             env["HOME"] = tmp_dir

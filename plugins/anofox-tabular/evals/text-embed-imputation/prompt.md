@@ -1,6 +1,6 @@
 ---
 description: 'Impute missing material group via local embeddings'
-tags: [per-skill, text, embeddings]
+tags: [per-skill, text, embeddings, requires-text-model]
 max_turns: 8
 allowed_tools: [Skill, Read, Glob, Grep, Write]
 ---

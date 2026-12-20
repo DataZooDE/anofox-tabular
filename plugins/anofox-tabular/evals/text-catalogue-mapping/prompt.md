@@ -1,6 +1,6 @@
 ---
 description: 'Map messy EN/DE material requests to catalogue keys'
-tags: [per-skill, text, catalogue]
+tags: [per-skill, text, catalogue, requires-text-model]
 max_turns: 8
 allowed_tools: [Skill, Read, Glob, Grep, Write]
 ---
