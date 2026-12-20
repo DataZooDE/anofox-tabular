@@ -134,7 +134,7 @@ TEXT_POSTAL_MATCH_TESTS := \
 	test/sql/anofox_text_match_parity_regression.test \
 	test/sql/anofox_text_match_phase_x.test
 TEXT_ALL_MODEL_TESTS := $(shell command grep -l 'require-env ANOFOX_TEXT_EMBED_MODELS_READY' test/sql/*.test)
-TEXT_MODEL_TESTS := $(if $(and $(POSTAL_AVAILABLE),$(filter-out 1,$(ANOFOX_TABULAR_NO_LIBPOSTAL))),$(TEXT_ALL_MODEL_TESTS),$(filter-out $(TEXT_POSTAL_MATCH_TESTS),$(TEXT_ALL_MODEL_TESTS)))
+TEXT_MODEL_TESTS := $(if $(and $(POSTAL_AVAILABLE),$(if $(filter 1,$(ANOFOX_TABULAR_NO_LIBPOSTAL)),,1)),$(TEXT_ALL_MODEL_TESTS),$(filter-out $(TEXT_POSTAL_MATCH_TESTS),$(TEXT_ALL_MODEL_TESTS)))
 TEXT_E2E_TESTS := $(wildcard test/sql/text_e2e_*.test)
 TEXT_CHECK_MODELS := $(PROJ_DIR)scripts/duckdb-dev.sh -noheader -list -c "SELECT count(*) = 2 FROM text_model_status() WHERE task = 'embed' AND model IN ('granite-embedding-278m-multilingual', 'multilingual-e5-small') AND status = 'ready'" 2>/dev/null | tr -d '\r' | grep -qx true \
         || { echo "embedding models not ready; provision granite-embedding-278m-multilingual and multilingual-e5-small"; exit 1; }
