@@ -258,6 +258,9 @@ FROM profile_table('support_tickets', ['opened_at', 'resolution_time', 'attachme
 Canonical name: `anofox_tab_profile_semantic_types`. Returns one row per selected column
 in request order, or table column order when `columns` is omitted or NULL.
 The input is read in your transaction: TEMP tables, views and uncommitted rows work.
+Requires the `anofox_decide` extension whenever any VARCHAR column is selected unless
+you pass `use_decide := false` (validator-only mode); phone validation reads
+`anofox_tab_phonenumber_default_region` (default `US`).
 
 ```text
 profile_semantic_types(table_name VARCHAR,

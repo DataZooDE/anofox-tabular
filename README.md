@@ -35,7 +35,7 @@ columns. Everything runs inside DuckDB, on your tables, with SQL.
 | Data quality | 18 checks including `semantic_check` via anofox-decide, a table-driven suite runner and event outputs | [api/07-data-quality](docs/api/07-data-quality.md) |
 | Anomaly detection | Isolation Forest, DBSCAN and OutlierTree with explanations | [api/08-anomaly-detection](docs/api/08-anomaly-detection.md) |
 | Diffing | Row-level diff of two tables on a primary key, column-level schema drift | [api/09-diffing](docs/api/09-diffing.md) |
-| Profiling | Per-column statistics, semantic types (`profile_semantic_types`) with local-by-default decide, table overview, correlations | [api/10-profiling](docs/api/10-profiling.md) |
+| Profiling | Per-column statistics, semantic types (`profile_semantic_types` — requires `anofox_decide` unless `use_decide := false`; phone validator uses `anofox_tab_phonenumber_default_region`), table overview, correlations | [api/10-profiling](docs/api/10-profiling.md) |
 
 ## Table of Contents
 
@@ -186,9 +186,11 @@ Expected output:
 ```
 
 The first PII call downloads the NER model used for names, organizations and locations
-(`bert-multi`, ~169 MB, for German, English and eight other languages; `anofox_tab_text_ner_model`
-selects the smaller English-only `distilbert-en` instead). Run `SET anofox_tab_text_auto_download = false;` first to skip it; the pattern-based
+(`bert-multi`, 161 MiB, for German, English and eight other languages; `anofox_tab_text_ner_model`
+selects the smaller English-only `distilbert-en`, 62 MiB, instead). Run `SET anofox_tab_text_auto_download = false;` first to skip it; the pattern-based
 types (email, credit card, IBAN, …) work without it, and the output above is the same.
+For bulk scans over unique free text, restrict `anofox_pii_enabled_types` to pattern types
+(`~210 rows/s` with NER vs `~8,000×` faster pattern-only).
 
 To try the Python example scripts, see [`examples/README.md`](examples/README.md).
 
@@ -262,7 +264,8 @@ Exact block scoring uses `anofox_tab_text_catalogue_memory` (25% of DuckDB's mem
 [`text_embed(text, kind := 'passage')`](docs/api/12-text.md#text_embed) returns local,
 L2-normalized embeddings. The default `granite-embedding-278m-multilingual` returns `FLOAT[768]`
 with CLS pooling and no prefixes; `kind` is validated but has no effect.
-`multilingual-e5-small` remains the small option (`FLOAT[384]`, query/passage prefixes). Artifacts currently require an explicit verified local/HTTPS mirror.
+`multilingual-e5-small` remains the small option (`FLOAT[384]`, query/passage prefixes).
+Both download from the pinned Hugging Face mirror `datazoo/anofox-text-models` (`d542e9144765b043531a603882f4ed58d31379ba`) when `anofox_tab_text_model_base_url` is empty, or from an explicit verified `file://`/`https://` mirror.
 
 [`text_model_status()` and `text_download_model(model)`](docs/api/12-text.md) inspect and
 explicitly provision local text models, including NER. Status inspection uses no network;
@@ -279,8 +282,8 @@ The core functions run locally and send nothing. These parts use the network:
 | Feature | Network use | Opt out |
 |---------|-------------|---------|
 | Semantic profiling | Local by default; hosted decide models require `allow_remote := true` | `use_decide := false` runs only local validators |
-| PII names, organizations, locations (NER) | Downloads verified model artifacts on first use from a pinned Hugging Face revision (~169 MB for `bert-multi`, ~66 MB for `distilbert-en`) | `SET anofox_tab_text_auto_download = false` |
-| Text model provisioning | `text_download_model(model)` explicitly downloads verified model artifacts (`granite-embedding-278m-multilingual` ~1.07 GiB, `multilingual-e5-small` ~465 MiB, `gliner2-multi-v1` ~368 MiB), including when auto-download is off | Use a `file://` mirror for offline provisioning; `text_model_status()` uses no network |
+| PII names, organizations, locations (NER) | Downloads verified model artifacts on first use from a pinned Hugging Face revision (161 MiB for `bert-multi`, 62 MiB for `distilbert-en`) | `SET anofox_tab_text_auto_download = false` |
+| Text model provisioning | `text_download_model(model)` explicitly downloads verified model artifacts (`granite-embedding-278m-multilingual` 1,068 MiB, `multilingual-e5-small` 465 MiB, `gliner2-multi-v1` 368 MiB) from pinned `datazoo/anofox-text-models`, including when auto-download is off | Use a flat `file://` mirror for offline provisioning; `text_model_status()` uses no network |
 | Postal addresses | Downloads ~500 MB of libpostal data on first use or with `postal_load_data()` | `SET anofox_tab_postal_auto_download = false` (then only `postal_load_data()` downloads) |
 | Email modes `dns` and `smtp` | DNS query; SMTP connection to the mail host | Use mode `regex` (the default) |
 | Semantic checks | Hosted anofox-decide models send non-NULL column values and the question to their provider | Use `stub` or a downloaded local model such as `laya-multilingual` |

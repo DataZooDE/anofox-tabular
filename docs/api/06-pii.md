@@ -374,7 +374,15 @@ STRUCT(type VARCHAR, text VARCHAR, start_pos BIGINT, end_pos BIGINT, confidence 
 
 The offsets count bytes of the UTF-8 encoding, not characters, so after a non-ASCII character
 they are larger than the character position that `substr` expects. For ASCII text the two are
-the same.
+the same. On DuckDB 2.0, `octet_length(VARCHAR)` is not available; slice by UTF-8 byte offset
+with `encode`/`array_slice`/`decode` (1-based inclusive bounds):
+
+```sql
+SELECT s.text,
+       decode(array_slice(encode(t.note), s.start_pos + 1, s.end_pos)) AS sliced
+FROM (SELECT 'Café: a@b.com' AS note) t,
+     (SELECT unnest(pii_detect('Café: a@b.com')) AS s);
+```
 
 ---
 
@@ -1055,11 +1063,11 @@ SELECT pii_type, recognizer_name, pattern_info FROM pii_status() ORDER BY pii_ty
 │ EMAIL          │ Email                          │ RFC 5322 email pattern                                                                                         │
 │ IBAN           │ IBAN                           │ ISO 13616: registered country, its length and MOD-97 checksum                                                  │
 │ IP_ADDRESS     │ IP Address                     │ IPv4 and IPv6 formats                                                                                          │
-│ LOCATION       │ Location                       │ ggml NER model (anofox_ner_model), LOC entities (cities, countries, regions)                               │
+| `LOCATION` | Location | ggml NER model (`anofox_tab_text_ner_model`), LOC entities (cities, countries, regions) |
 │ MAC_ADDRESS    │ MAC Address                    │ Colon/hyphen/dot formats; bare hex needs letter+digit                                                          │
 │ MISC           │ Miscellaneous Entity           │ ggml NER model distilbert-en only, MISC entities (events, nationalities, products)                         │
-│ NAME           │ Person Name                    │ ggml NER model (anofox_ner_model), PER entities; name dictionary fallback                                  │
-│ ORGANIZATION   │ Organization Name              │ ggml NER model (anofox_ner_model), ORG entities (companies, institutions)                                  │
+| `NAME` | Person Name | ggml NER model (`anofox_tab_text_ner_model`), PER entities; name dictionary fallback |
+| `ORGANIZATION` | Organization Name | ggml NER model (`anofox_tab_text_ner_model`), ORG entities (companies, institutions) |
 │ PHONE          │ Phone                          │ International (+XX, 00XX) and national (0XX) formats; compact numbers after a phone keyword                    │
 │ POSTAL_CODE    │ Postal Code                    │ DE/AT/CH, NL and UK postcodes next to an address (off by default)                                              │
 │ UK_NINO        │ UK NINO                        │ UK National Insurance Number format                                                                            │
@@ -1168,9 +1176,9 @@ with automatic downloads disabled. The existing `anofox_ner_status()` schema is 
 
 | Model | Languages | Entity types | Download | Licence | Hugging Face repository |
 |-------|-----------|--------------|----------|---------|-------------------------|
-| `bert-multi` (default) | German, English, French, Spanish, Italian, Dutch, Portuguese, Latvian, Arabic, Chinese | PER, ORG, LOC | 169 MB | AFL-3.0 | `Davlan/bert-base-multilingual-cased-ner-hrl` |
-| `distilbert-en` | English | PER, ORG, LOC, MISC | 66 MB | Apache-2.0 | `elastic/distilbert-base-cased-finetuned-conll03-english` |
-| `distilbert-multi` | as `bert-multi` | PER, ORG, LOC | 124 MB | AFL-3.0 | `Davlan/distilbert-base-multilingual-cased-ner-hrl` |
+| `bert-multi` (default) | German, English, French, Spanish, Italian, Dutch, Portuguese, Latvian, Arabic, Chinese | PER, ORG, LOC | 161 MiB | AFL-3.0 | `Davlan/bert-base-multilingual-cased-ner-hrl` |
+| `distilbert-en` | English | PER, ORG, LOC, MISC | 62 MiB | Apache-2.0 | `elastic/distilbert-base-cased-finetuned-conll03-english` |
+| `distilbert-multi` | as `bert-multi` | PER, ORG, LOC | 118 MiB | AFL-3.0 | `Davlan/distilbert-base-multilingual-cased-ner-hrl` |
 
 The multilingual models are the ONNX exports of Davlan's `*-multilingual-cased-ner-hrl` models.
 They tag no `MISC` entities, so `MISC` is found only with `distilbert-en`; they also tag dates,
@@ -1186,7 +1194,7 @@ mean it holds no names.
 SELECT pii_mask('Mit freundlichen Grüßen Jürgen Schäfer, Allianz Versicherungs-AG, München');
 -- Mit freundlichen Grüßen [NAME], [ORGANIZATION], [LOCATION]
 
--- English-only model (66 MB, also tags MISC): select it for this connection
+-- English-only model (62 MiB, also tags MISC): select it for this connection
 SET anofox_tab_text_ner_model = 'distilbert-en';
 ```
 
@@ -1225,6 +1233,11 @@ the same model. Downloads fail closed if curl cannot enforce the security limits
   `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/`, a pinned commit of
   [datazoo/anofox-ner-models](https://huggingface.co/datazoo/anofox-ner-models). A mirror or
   `file:///absolute/path/to/anofox-ner-models/` with the same layout works too. Legacy ONNX folders are ignored and left untouched.
+- **Throughput on bulk scans.** Default all-types `pii_detect` runs NER on every unique
+  free-text value (~4.7 ms/row, ~210 rows/s in local benchmarks) vs pattern-only detection
+  (~0.6 µs/row, ~8,000× faster). For bulk scans over large unique text columns, restrict
+  `anofox_pii_enabled_types` to pattern types (for example `'EMAIL,PHONE,IBAN,CREDIT_CARD'`)
+  so no NER inference runs.
 - **Access and inspection.** Both download paths require `enable_external_access=true`.
   Cached verified models remain usable when it is false. Transfers permit HTTPS/file,
   at most five HTTPS redirects and 1.2× the registry size; interruption cancels them.
