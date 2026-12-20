@@ -27,3 +27,28 @@ CREATE TABLE customers AS SELECT * FROM (VALUES
   (2, 'John Doe', 'john@@bad', '(650) 253-0000', 'US', NULL, 'no notes'),
   (3, 'Lea Gruber', 'lea@example.at', '01 5321234', 'AT', 'ATU12345678', 'mobile 0664 1234567')
 ) t(id, name, email, phone, country, vat_id, notes);
+
+CREATE TABLE materials_catalogue AS SELECT * FROM (VALUES
+  ('MAT-01', 'Centrifugal pump DN50 PN16 cast iron | Kreiselpumpe DN50 PN16 Grauguss', 'pump'),
+  ('MAT-02', 'Induction motor 2.5 kW 400 V B3 4-pole | Drehstrommotor 2,5 kW 400 V B3 4-polig', 'motor'),
+  ('MAT-03', 'Ball valve DN40 PN40 brass | Kugelhahn DN40 PN40 Messing', 'valve'),
+  ('MAT-04', 'Shaft seal 110x125x7 mm NBR DIN 3760 | Wellendichtring 110x125x7 mm NBR DIN 3760', 'seal')
+) t(material_no, description, material_group);
+
+CREATE TABLE material_requests AS SELECT * FROM (VALUES
+  (1, 'Kreiselpumpe DN50 16 bar Grauguss'),
+  (2, 'Electric motor 2,50 kW 0,4 kV B3 4-polig'),
+  (3, 'Unknown spare part XYZ-999')
+) t(request_id, description);
+
+CREATE TABLE materials_unlabelled AS SELECT * FROM (VALUES
+  (101, 'Process pump DN50 PN16 grey iron'),
+  (102, 'Shutoff ball valve DN40 40 bar brass')
+) t(item_id, description);
+
+CREATE TABLE supplier_pairs AS SELECT * FROM (VALUES
+  (1, 'Acme Industrial GmbH', 'Hauptstrasse 12', 'contact@acme.example.test',
+      'Acme Industrial Gesellschaft mit beschraenkter Haftung', 'Hauptstr. 12', 'contact@acme.example.test'),
+  (2, 'Northstar Pumps Ltd', '18 Mill Lane', 'sales@northstar.example.test',
+      'Southwind Valves AG', '99 Harbor Road', 'info@southwind.example.test')
+) t(pair_id, company_a, street_a, email_a, company_b, street_b, email_b);
