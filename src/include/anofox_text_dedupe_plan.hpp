@@ -8,8 +8,9 @@ struct SQLPlan {
     LogicalType id_type;
     string source_cte, ordered_source, id_column;
     vector<string> block_columns;
-    double threshold = 0;
-    int64_t block_k = 10, max_strict_group = 1000;
+    string retrieval = "auto";
+    double threshold = 0.93;
+    int64_t block_k = 20, max_strict_group = 1000;
     bool pairs = false, truncate = true;
 };
 // Schema/settings only: source rows and type inference remain in the returned

@@ -1,6 +1,7 @@
 #pragma once
 #include "anofox_text_record_formula.hpp"
 #include "duckdb/common/types/column/column_data_collection.hpp"
+#include "duckdb_compat.hpp"
 #include <cstring>
 #include <array>
 #include "anofox_text_dedupe_storage.hpp"
@@ -17,6 +18,25 @@ inline LogicalType PreparedFieldType() {
     return LogicalType::STRUCT({{"is_null",LogicalTypeId::BOOLEAN},{"fuzzy",LogicalTypeId::BOOLEAN},
         {"strings",LogicalType::LIST(LogicalTypeId::BLOB)},
         {"address",LogicalType::MAP(LogicalTypeId::VARCHAR,LogicalType::LIST(LogicalTypeId::VARCHAR))}});
+}
+inline LogicalType FieldEmbeddingMetaType() {
+    return LogicalType::STRUCT({{"slot",LogicalTypeId::UBIGINT},
+        {"dim",LogicalTypeId::UINTEGER},
+        {"truncated",LogicalTypeId::BOOLEAN}});
+}
+struct FieldEmbeddingMeta {
+    uint64_t slot = 0;
+    uint32_t dim = 0;
+    bool truncated = false;
+};
+inline Value EncodeFieldMeta(uint64_t slot, uint32_t dim, bool truncated) {
+    return Value::STRUCT({{"slot",Value::UBIGINT(slot)},
+        {"dim",Value::UINTEGER(dim)},
+        {"truncated",Value::BOOLEAN(truncated)}});
+}
+inline FieldEmbeddingMeta DecodeFieldMeta(const Value &value) {
+    const auto &parts = StructValue::GetChildren(value);
+    return {parts[0].GetValue<uint64_t>(), parts[1].GetValue<uint32_t>(), parts[2].GetValue<bool>()};
 }
 inline Value EncodeField(const text_match::PreparedRecordField &field) {
     vector<Value> strings;
@@ -65,6 +85,7 @@ class PreparedRows {
     struct RetrievalIndex { uint64_t block,vector; uint32_t dimension; };
     ManagedAppendArray<RetrievalIndex> retrieval_index;
     ManagedAppendArray<std::array<float,768>> retrieval_vectors;
+    mutable ManagedAppendArray<std::array<float,768>> field_vectors;
     vector<LogicalType> types;
     vector<Part> parts;
     idx_t count = 0, metadata_bytes = 0, decoded_parts = 0;
@@ -84,8 +105,9 @@ class PreparedRows {
 public:
     PreparedRows(ClientContext &context, const LogicalType &id_type)
         : context(context), manager(BufferManager::GetBufferManager(context)),
-          retrieval_index(manager),retrieval_vectors(manager),types {id_type,LogicalTypeId::UBIGINT,LogicalType::LIST(PreparedFieldType()),
-          LogicalType::LIST(LogicalTypeId::BLOB),LogicalType::LIST(LogicalTypeId::BOOLEAN)} {
+          retrieval_index(manager),retrieval_vectors(manager),field_vectors(manager),
+          types {id_type,LogicalTypeId::UBIGINT,LogicalType::LIST(PreparedFieldType()),
+                 LogicalType::LIST(FieldEmbeddingMetaType())} {
         append.Initialize(context,types);
     }
     ~PreparedRows() { manager.FreeReservedMemory(metadata_bytes); }
@@ -110,15 +132,11 @@ public:
         for (const auto &embedding : record.embeddings) bytes += embedding.vector.size()*sizeof(float)+64;
         return bytes;
     }
-    static Value EncodeVector(const std::vector<float> &value) {
-        return Value::BLOB(reinterpret_cast<const_data_ptr_t>(value.data()),value.size()*sizeof(float));
-    }
-    static std::vector<float> DecodeVector(const Value &value) {
-        const auto &bytes = StringValue::Get(value);
-        if (bytes.size()%sizeof(float)) throw InternalException("text_dedupe_clusters: corrupt vector store");
-        std::vector<float> result(bytes.size()/sizeof(float));
-        if (!bytes.empty()) std::memcpy(result.data(),bytes.data(),bytes.size());
-        return result;
+    std::vector<float> GetFieldVector(uint64_t slot, uint32_t dim) const {
+        if (!dim) return {};
+        if (dim > 768) throw InternalException("text_dedupe_clusters: invalid embedding dimension");
+        const auto vector = field_vectors.Get(slot);
+        return {vector.begin(), vector.begin() + dim};
     }
     void Append(const StoredRecord &record) {
         if (record.fields.size()!=record.embeddings.size()) throw InternalException("text_dedupe_clusters: inconsistent prepared row");
@@ -140,16 +158,28 @@ public:
             part.rows = make_uniq<ColumnDataCollection>(context,types);
             parts.push_back(std::move(part));
         }
-        append.Reset(); append.SetCardinality(1);
+        append.Reset();
         append.SetValue(0,0,record.id); append.SetValue(1,0,Value::UBIGINT(record.block));
-        vector<Value> fields,vectors,truncated;
+        vector<Value> fields,meta;
+        fields.reserve(record.fields.size());
+        meta.reserve(record.embeddings.size());
         for (const auto &field : record.fields) fields.push_back(EncodeField(field));
         for (const auto &embedding : record.embeddings) {
-            vectors.push_back(EncodeVector(embedding.vector)); truncated.push_back(Value::BOOLEAN(embedding.truncated));
+            if (embedding.vector.size() > 768)
+                throw InternalException("text_dedupe_clusters: invalid embedding dimension");
+            if (embedding.vector.empty()) {
+                meta.push_back(EncodeFieldMeta(0,0,embedding.truncated));
+            } else {
+                const uint64_t slot = field_vectors.Size();
+                std::array<float,768> vector {};
+                std::copy(embedding.vector.begin(),embedding.vector.end(),vector.begin());
+                field_vectors.Append(vector);
+                meta.push_back(EncodeFieldMeta(slot,static_cast<uint32_t>(embedding.vector.size()),embedding.truncated));
+            }
         }
         append.SetValue(2,0,Value::LIST(PreparedFieldType(),fields));
-        append.SetValue(3,0,Value::LIST(LogicalTypeId::BLOB,vectors));
-        append.SetValue(4,0,Value::LIST(LogicalTypeId::BOOLEAN,truncated));
+        append.SetValue(3,0,Value::LIST(FieldEmbeddingMetaType(),meta));
+        duckdb_compat::SetChildCardinality(append,1);
         RetrievalIndex index {record.block,retrieval_vectors.Size(),static_cast<uint32_t>(record.retrieval.size())};
         if (record.retrieval.size()>768) throw InternalException("text_dedupe_clusters: invalid retrieval dimension");
         if (!record.retrieval.empty()) {
@@ -230,18 +260,19 @@ public:
         return entry->chunk.GetValue(0,ordinal-parts[index].first);
     }
 
-    static StoredRecord DecodeRowChunk(DataChunk &chunk, idx_t row) {
+    static StoredRecord DecodeRowChunk(DataChunk &chunk, idx_t row, const PreparedRows &rows) {
         StoredRecord result;
         result.id=chunk.GetValue(0,row); result.block=chunk.GetValue(1,row).GetValue<uint64_t>();
-        const auto fields=chunk.GetValue(2,row), vectors=chunk.GetValue(3,row), truncated=chunk.GetValue(4,row);
+        const auto fields=chunk.GetValue(2,row), meta_list=chunk.GetValue(3,row);
         const auto &field_children=ListValue::GetChildren(fields);
         result.fields.reserve(field_children.size());
         for (const auto &field : field_children) result.fields.push_back(DecodeField(field));
-        const auto &flags=ListValue::GetChildren(truncated);
-        const auto &vec_children=ListValue::GetChildren(vectors);
-        result.embeddings.reserve(vec_children.size());
-        idx_t i=0;
-        for (const auto &vector : vec_children) result.embeddings.push_back({DecodeVector(vector),flags.at(i++).GetValue<bool>()});
+        const auto &meta_children=ListValue::GetChildren(meta_list);
+        result.embeddings.reserve(meta_children.size());
+        for (const auto &meta_val : meta_children) {
+            const auto meta = DecodeFieldMeta(meta_val);
+            result.embeddings.push_back({rows.GetFieldVector(meta.slot, meta.dim), meta.truncated});
+        }
         return result;
     }
 
@@ -286,13 +317,13 @@ public:
                 entry->index = chunk_idx;
             }
             entry->stamp = ++clock;
-            return DecodeRowChunk(entry->chunk, row);
+            return DecodeRowChunk(entry->chunk, row, owner);
         }
     };
 
     StoredRecord Get(idx_t ordinal) {
         const auto row=Fetch(ordinal);
-        StoredRecord result=DecodeRowChunk(*fetched,row);
+        StoredRecord result=DecodeRowChunk(*fetched,row,*this);
         result.retrieval=GetRetrieval(ordinal);
         return result;
     }

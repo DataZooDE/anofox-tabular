@@ -1,5 +1,6 @@
 #pragma once
 
+#include "anofox_text_catalogue_score.hpp"
 #include "anofox_text_record_formula.hpp"
 #include "anofox_text_catalogue_parallel.hpp"
 #include <algorithm>
@@ -8,6 +9,7 @@
 #include <functional>
 #include <numeric>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -26,7 +28,7 @@ struct KnnWorkspaceLayout {
 
 inline KnnWorkspaceLayout ComputeKnnWorkspaceLayout(size_t dimension, size_t k) {
     using Hit = std::pair<double,size_t>;
-    const size_t vector_bytes = dimension*sizeof(float)+sizeof(std::vector<float>);
+    const size_t vector_bytes = dimension*sizeof(float)+sizeof(uint8_t);
     const size_t query_bytes = vector_bytes+(k+1)*sizeof(Hit)+sizeof(std::vector<Hit>)+k*sizeof(Pair);
     return {vector_bytes, query_bytes, query_bytes+vector_bytes};
 }
@@ -39,14 +41,15 @@ void ForEachExactCandidate(size_t count, size_t dimension, size_t k, size_t work
                            Read read, Emit emit, const Interrupt &interrupt, size_t workers=1) {
     if (!count) return;
     if (!dimension || !k || k > 1000) throw std::invalid_argument("invalid dedupe kNN shape");
-    workers=std::max(size_t(1),std::min(workers,size_t(8)));
-    const auto budget = std::min(workspace_bytes,size_t(256)*1024*1024)/workers;
+    const auto total_budget = std::min(workspace_bytes,size_t(256)*1024*1024);
     using Hit = std::pair<double,size_t>;
     const auto layout = ComputeKnnWorkspaceLayout(dimension, k);
     const size_t vector_bytes = layout.vector_bytes;
     const size_t query_bytes = layout.query_bytes;
-    if (budget < layout.minimum_bytes)
+    if (total_budget < layout.minimum_bytes)
         throw std::runtime_error("text_dedupe_clusters: insufficient memory for dedupe workspace");
+    workers = std::max(size_t(1), std::min(workers, std::min(size_t(8), total_budget / layout.minimum_bytes)));
+    const auto budget = total_budget / workers;
     const auto query_rows = std::min(size_t(1024),std::max(size_t(1),(budget-vector_bytes)/(query_bytes+vector_bytes)));
     const auto candidate_rows = std::min(size_t(4096),(budget-query_rows*query_bytes)/vector_bytes);
     const auto tiles=(count+query_rows-1)/query_rows;
@@ -57,30 +60,42 @@ void ForEachExactCandidate(size_t count, size_t dimension, size_t k, size_t work
         std::vector<Pair> output;
         interrupt();
         const auto n = std::min(query_rows,count-begin);
-        std::vector<std::vector<float>> queries;
-        queries.reserve(n);
+        std::vector<float> queries_flat(n*dimension);
+        std::vector<uint8_t> query_valid(n,0);
         std::vector<std::vector<Hit>> heaps(n);
         for (size_t q=0;q<n;++q) {
-            queries.push_back(read(begin+q));
+            auto vec = read(begin+q);
+            if (!vec.empty()) {
+                if (vec.size() != dimension) throw std::invalid_argument("dedupe vector dimensions differ");
+                std::copy(vec.begin(),vec.end(),queries_flat.begin()+q*dimension);
+                query_valid[q] = 1;
+            }
             heaps[q].reserve(k+1);
         }
+        std::vector<float> candidates_flat;
+        std::vector<uint8_t> candidate_valid;
         for (size_t tile=0;tile<count;tile+=candidate_rows) {
             interrupt();
             const auto peers = std::min(candidate_rows,count-tile);
-            std::vector<std::vector<float>> candidates;
-            candidates.reserve(peers);
-            for (size_t b=0;b<peers;++b) candidates.push_back(read(tile+b));
+            candidates_flat.resize(peers*dimension);
+            candidate_valid.assign(peers,0);
+            for (size_t b=0;b<peers;++b) {
+                auto vec = read(tile+b);
+                if (!vec.empty()) {
+                    if (vec.size() != dimension) throw std::invalid_argument("dedupe vector dimensions differ");
+                    std::copy(vec.begin(),vec.end(),candidates_flat.begin()+b*dimension);
+                    candidate_valid[b] = 1;
+                }
+            }
             for (size_t q=0;q<n;++q) {
                 interrupt();
-                if (queries[q].empty()) continue;
+                if (!query_valid[q]) continue;
+                const float *q_ptr = queries_flat.data()+q*dimension;
                 auto &heap = heaps[q];
                 for (size_t b=0;b<peers;++b) {
                     const auto a = begin+q, peer = tile+b;
-                    if (a == peer || candidates[b].empty()) continue;
-                    if (queries[q].size() != dimension || candidates[b].size() != dimension)
-                        throw std::invalid_argument("dedupe vector dimensions differ");
-                    double dot = 0;
-                    for (size_t d=0;d<dimension;++d) dot += double(queries[q][d])*candidates[b][d];
+                    if (a == peer || !candidate_valid[b]) continue;
+                    const double dot = CatalogueDotScore(q_ptr,candidates_flat.data()+b*dimension,dimension);
                     const Hit hit {-dot,peer};
                     if (heap.size() == k && !(hit < heap.front())) continue;
                     if (heap.size() == k) { std::pop_heap(heap.begin(),heap.end()); heap.pop_back(); }

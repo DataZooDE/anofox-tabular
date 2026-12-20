@@ -271,7 +271,7 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
         if (pair.is_edge) state.components->Accept(a,b,*pair.chosen.score);
         if (!bind.pairs) continue;
         auto &values=pair.score_orientation=="a_to_b" ? forward.values : reverse.values;
-        state.append.Reset(); state.append.SetCardinality(1);
+        state.append.Reset();
         idx_t col=0;
         auto put=[&](const Value &value) { state.append.SetValue(col++,0,value); };
         put(result.left_id); put(result.right_id);
@@ -285,12 +285,13 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
         if (bits&2) sources.emplace_back("strict");
         put(Value::LIST(LogicalTypeId::VARCHAR,sources)); put(Value::BOOLEAN(pair.is_edge));
         put(Value::DOUBLE(bind.threshold)); put(Value("typed_records"));
+        duckdb_compat::SetChildCardinality(state.append,1);
         state.results->Append(state.append);
       }
       base+=batch_count;
     }
     state.scoring_seconds+=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
-    output.SetCardinality(0);
+    duckdb_compat::SetChildCardinality(output,0);
     return OperatorResultType::NEED_MORE_INPUT;
 }
 OperatorFinalizeResultType FinishScore(ExecutionContext &execution,TableFunctionInput &data,DataChunk &output) {
@@ -352,9 +353,8 @@ OperatorFinalizeResultType FinishScore(ExecutionContext &execution,TableFunction
                                row.retrieval_invalid_parts,row.retrieval_too_long_parts}) put(Value::BIGINT(value));
             put(Value("typed_records")); put(Value::DOUBLE(bind.threshold));
         }
-        output.SetCardinality(emitted);
+        duckdb_compat::SetChildCardinality(output,emitted);
     }
-    duckdb_compat::SetChildCardinality(output,output.size());
     return OperatorFinalizeResultType::HAVE_MORE_OUTPUT;
 }
 unique_ptr<TableRef> BindDedupe(ClientContext &context,TableFunctionBindInput &input) {
@@ -388,7 +388,7 @@ unique_ptr<TableRef> BindDedupe(ClientContext &context,TableFunctionBindInput &i
         std::to_string(plan.block_k)+") GROUP BY block_ordinal)"+
         ", __dedupe_blocks AS (SELECT handle,block_ordinal,min(ordinal)::UBIGINT start,count(*)::UBIGINT n FROM __dedupe_prepared GROUP BY handle,block_ordinal)"+
         ", __dedupe_candidates AS MATERIALIZED (SELECT handle,a,b,bit_or(bits) bits FROM (SELECT *,1::BIGINT bits FROM __anofox_text_dedupe_knn((SELECT handle,start,n,coalesce(hub_groups,0)::UBIGINT,coalesce(hub_members,0)::UBIGINT FROM __dedupe_blocks LEFT JOIN __dedupe_hubs USING(block_ordinal) ORDER BY block_ordinal),"+
-        std::to_string(plan.block_k)+") UNION ALL SELECT * FROM __dedupe_strict) GROUP BY handle,a,b)"+
+        std::to_string(plan.block_k)+",retrieval := "+Lit(plan.retrieval)+") UNION ALL SELECT * FROM __dedupe_strict) GROUP BY handle,a,b)"+
         ", __dedupe_events AS (SELECT id_template,handle,NULL::STRUCT(a UBIGINT,b UBIGINT,sources BIGINT) candidate,ordinal row_ordinal FROM __dedupe_prepared UNION ALL SELECT "+typed_null+",handle,struct_pack(a:=a,b:=b,sources:=bits),NULL::UBIGINT FROM __dedupe_candidates)"+
         " SELECT * FROM __anofox_text_dedupe_score((SELECT * FROM __dedupe_events ORDER BY row_ordinal NULLS LAST,candidate.a,candidate.b),"+
         Value::DOUBLE(plan.threshold).ToSQLString()+","+(plan.pairs ? "true" : "false")+","+(plan.truncate ? "true" : "false")+","+
@@ -408,12 +408,22 @@ void RegisterDedupeFunctions(ExtensionLoader &loader) {
     fn.bind_replace=BindDedupe;
     duckdb_compat::NameArguments(fn,{"table_name","id_column","columns"});
     for (auto name : {"use_decide","allow_remote","truncate"}) duckdb_compat::AddNamedParameter(fn,name,LogicalTypeId::BOOLEAN);
-    for (auto name : {"region","decide_model","output"}) duckdb_compat::AddNamedParameter(fn,name,LogicalTypeId::VARCHAR);
+    for (auto name : {"region","decide_model","output","retrieval"}) duckdb_compat::AddNamedParameter(fn,name,LogicalTypeId::VARCHAR);
     for (auto name : {"sample_size","block_k","max_strict_group"}) duckdb_compat::AddNamedParameter(fn,name,LogicalTypeId::BIGINT);
     duckdb_compat::AddNamedParameter(fn,"threshold",LogicalTypeId::DOUBLE);
     duckdb_compat::AddNamedParameter(fn,"block_by",LogicalType::LIST(LogicalTypeId::VARCHAR));
     duckdb_compat::AddNamedParameter(fn,"kinds",LogicalType::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::VARCHAR));
-    FunctionDescription description; description.parameter_names={"table_name","id_column","columns"};
+    FunctionDescription description;
+    description.parameter_names={"table_name","id_column","columns"};
+    description.description=
+        "Deduplicates records in a table using validator-first semantic kind inference, typed record scoring, "
+        "strict-key exact blocking, and tiered kNN retrieval (defaults: block_k = 20, threshold = 0.93, "
+        "retrieval = 'auto'). Optional arguments are named-only; retrieval := 'auto' uses Exact AVX2 up to "
+        "2,048 rows per block and tries local duckir -> vss -> Exact AVX2 above 2,048 rows on DuckDB 2.0+.";
+    description.examples={
+        "SELECT * FROM text_dedupe_clusters('suppliers', 'id', ['name', 'address', 'vat'])",
+        "SELECT * FROM text_dedupe_clusters('suppliers', 'id', ['name', 'city'], block_by := ['country'], output := 'pairs')"
+    };
     RegisterTableFunctionWithAlias(loader,fn,"text_dedupe_clusters",{std::move(description)});
 }
 } // namespace dedupe

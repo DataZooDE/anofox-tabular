@@ -135,14 +135,35 @@ SELECT * FROM text_dedupe_clusters('d','id',['a','kind'],kinds := MAP {'kind':'k
 text_dedupe_clusters: expected at least 2 non-KIND mapped columns; record scoring needs two usable ordinary fields
 
 statement error
-SELECT * FROM text_dedupe_clusters('d','id',['a','b'])
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,retrieval := NULL)
 ----
-text_dedupe_clusters: threshold default not frozen yet
+text_dedupe_clusters: retrieval NULL must be 'auto', 'exact', 'duckir' or 'vss'
 
 statement error
-SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := NULL)
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,retrieval := 'unknown')
 ----
-text_dedupe_clusters: threshold default not frozen yet
+text_dedupe_clusters: retrieval unknown must be 'auto', 'exact', 'duckir' or 'vss'
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,retrieval := 'Exact')
+----
+text_dedupe_clusters: retrieval Exact must be 'auto', 'exact', 'duckir' or 'vss'
+
+query TT
+SELECT function_name,
+       length(trim(coalesce(description, ''))) > 0
+       AND list_contains(parameters, 'table_name')
+       AND list_contains(parameters, 'id_column')
+       AND list_contains(parameters, 'columns')
+       AND list_contains(parameters, 'retrieval')
+       AND list_contains(parameters, 'threshold')
+       AND list_contains(parameters, 'block_k')
+FROM duckdb_functions()
+WHERE function_name IN ('text_dedupe_clusters', 'anofox_tab_text_dedupe_clusters')
+ORDER BY function_name
+----
+anofox_tab_text_dedupe_clusters	true
+text_dedupe_clusters	true
 
 statement error
 SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,kinds := NULL)

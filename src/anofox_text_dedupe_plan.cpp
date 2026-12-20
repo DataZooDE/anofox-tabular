@@ -1,4 +1,5 @@
 #include "anofox_text_dedupe_plan.hpp"
+#include "anofox_text_dedupe_candidates.hpp"
 #include "anofox_sql_utils.hpp"
 #include "duckdb_compat.hpp"
 #include <algorithm>
@@ -51,17 +52,28 @@ SQLPlan BindSQLPlan(ClientContext &context, TableFunctionBindInput &input) {
                 std::to_string(minimum) + " and " + std::to_string(maximum));
         return value->GetValue<int64_t>();
     };
-    plan.block_k = bounded("block_k",10,1,1000);
+    plan.block_k = bounded("block_k",20,1,1000);
     plan.max_strict_group = bounded("max_strict_group",1000,2,1000);
     auto threshold = param("threshold");
-    if (!threshold || threshold->IsNull()) throw BinderException("text_dedupe_clusters: threshold default not frozen yet");
-    plan.threshold = threshold->GetValue<double>();
-    if (!std::isfinite(plan.threshold) || plan.threshold < 0 || plan.threshold > 1)
-        throw BinderException(string(NAME) + ": threshold " + threshold->ToString() + " must be finite and between 0 and 1");
+    if (!threshold || threshold->IsNull()) {
+        plan.threshold = 0.93;
+    } else {
+        plan.threshold = threshold->GetValue<double>();
+        if (!std::isfinite(plan.threshold) || plan.threshold < 0 || plan.threshold > 1)
+            throw BinderException(string(NAME) + ": threshold " + threshold->ToString() + " must be finite and between 0 and 1");
+    }
     if (auto output = param("output")) {
         if (output->IsNull() || (output->ToString() != "clusters" && output->ToString() != "pairs"))
             throw BinderException(string(NAME) + ": output " + output->ToString() + " must be 'clusters' or 'pairs'");
         plan.pairs = output->ToString() == "pairs";
+    }
+    if (auto retrieval = param("retrieval")) {
+        const auto val = retrieval->ToString();
+        if (retrieval->IsNull() || (val != "auto" && val != "exact" && val != "duckir" && val != "vss"))
+            throw BinderException(string(NAME) + ": retrieval " + val + " must be 'auto', 'exact', 'duckir' or 'vss'");
+        if (!IS_DUCKDB_2_OR_LATER && (val == "duckir" || val == "vss"))
+            throw BinderException(string(NAME) + ": retrieval '" + val + "' requires DuckDB 2.0+");
+        plan.retrieval = val;
     }
     auto id = RequireRelationColumns(context,NAME,table,{id_name})[0];
     CheckKey(id,"id");

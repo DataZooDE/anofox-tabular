@@ -33,7 +33,10 @@ struct PrepareState : GlobalTableFunctionState {
     idx_t input_row=0;
     std::shared_ptr<Preparation> preparation;
 };
-struct KnnBind : TableFunctionData { size_t k; };
+struct KnnBind : TableFunctionData {
+    size_t k;
+    RetrievalBackend backend = RetrievalBackend::Auto;
+};
 struct KnnState : GlobalTableFunctionState {
     idx_t input_row=0, position=0;
     unique_ptr<BlockCandidates> candidates;
@@ -49,6 +52,16 @@ unique_ptr<FunctionData> BindKnn(ClientContext &,TableFunctionBindInput &input,
         throw BinderException("text_dedupe_clusters: invalid retrieval neighbour limit");
     auto bind=make_uniq<KnnBind>();
     bind->k=input.inputs[1].GetValue<int64_t>();
+    if (auto retrieval = duckdb_compat::FindNamedParameter(input.named_parameters, "retrieval")) {
+        if (retrieval->IsNull())
+            throw BinderException("text_dedupe_clusters: NULL internal retrieval backend");
+        bind->backend = ParseRetrievalBackend(retrieval->GetValue<string>());
+        if (!IS_DUCKDB_2_OR_LATER &&
+            (bind->backend == RetrievalBackend::DuckIR || bind->backend == RetrievalBackend::Vss)) {
+            throw BinderException("text_dedupe_clusters: retrieval '" + retrieval->GetValue<string>() +
+                                  "' requires DuckDB 2.0+");
+        }
+    }
     types={LogicalTypeId::UBIGINT,LogicalTypeId::UBIGINT,LogicalTypeId::UBIGINT};
     for (auto name : {"handle","a","b"}) names.emplace_back(name);
     return std::move(bind);
@@ -76,7 +89,7 @@ OperatorResultType Knn(ExecutionContext &execution,TableFunctionInput &data,Data
             preparation->largest_block=std::max(preparation->largest_block,input.GetValue(2,state.input_row).GetValue<uint64_t>());
             state.candidates=make_uniq<BlockCandidates>(execution.client,preparation->rows,
                 input.GetValue(1,state.input_row).GetValue<uint64_t>(),
-                input.GetValue(2,state.input_row).GetValue<uint64_t>(),bind.k);
+                input.GetValue(2,state.input_row).GetValue<uint64_t>(),bind.k,bind.backend);
             preparation->retrieval_seconds+=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
         }
         while (state.position<state.candidates->Count() && emitted<STANDARD_VECTOR_SIZE) {
@@ -89,12 +102,12 @@ OperatorResultType Knn(ExecutionContext &execution,TableFunctionInput &data,Data
             state.candidates.reset(); state.position=0; ++state.input_row;
         }
         if (emitted==STANDARD_VECTOR_SIZE) {
-            output.SetCardinality(emitted);
+            duckdb_compat::SetChildCardinality(output,emitted);
             return OperatorResultType::HAVE_MORE_OUTPUT;
         }
     }
     state.input_row=0;
-    output.SetCardinality(emitted);
+    duckdb_compat::SetChildCardinality(output,emitted);
     return OperatorResultType::NEED_MORE_INPUT;
 }
 struct StrictBind : TableFunctionData { size_t maximum; vector<string> columns; };
@@ -137,7 +150,8 @@ OperatorResultType Strict(ExecutionContext &execution,TableFunctionInput &data,D
     }
     auto finish=[&](OperatorResultType result) {
         if (state.preparation) state.preparation->strict_seconds+=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
-        output.SetCardinality(emitted); return result;
+        duckdb_compat::SetChildCardinality(output,emitted);
+        return result;
     };
     for (;;) {
         TextInterruptScope::Check();
@@ -283,7 +297,6 @@ OperatorResultType Prepare(ExecutionContext &execution,TableFunctionInput &data,
         ++state.input_row;
     }
     auto statuses=state.preparation->AppendBatch(std::move(tile));
-    output.SetCardinality(statuses.size());
     for (idx_t row=0;row<statuses.size();++row) {
         auto &status=statuses[row];
         vector<Value> strict;
@@ -301,6 +314,7 @@ OperatorResultType Prepare(ExecutionContext &execution,TableFunctionInput &data,
         }
         output.SetValue(7,row,hub_key);
     }
+    duckdb_compat::SetChildCardinality(output,statuses.size());
     if (state.input_row<input.size()) return OperatorResultType::HAVE_MORE_OUTPUT;
     state.input_row=0;
     return OperatorResultType::NEED_MORE_INPUT;
@@ -322,6 +336,7 @@ void RegisterDedupeInternalFunctions(ExtensionLoader &loader) {
     TableFunction knn("__anofox_text_dedupe_knn",{LogicalTypeId::TABLE,LogicalTypeId::BIGINT},nullptr,BindKnn,InitKnn);
     knn.in_out_function=Knn;
     knn.order_preservation_type=OrderPreservationType::INSERTION_ORDER;
+    duckdb_compat::AddNamedParameter(knn,"retrieval",LogicalTypeId::VARCHAR);
     loader.RegisterFunction(knn);
     TableFunction strict("__anofox_text_dedupe_strict",{LogicalTypeId::TABLE,LogicalTypeId::BIGINT,LogicalType::LIST(LogicalTypeId::VARCHAR)},nullptr,BindStrict,InitStrict);
     strict.in_out_function=Strict; strict.in_out_function_final=FinishStrict;
