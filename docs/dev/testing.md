@@ -34,9 +34,12 @@ DATAZOO_DISABLE_TELEMETRY=1 /path/to/build/release/test/unittest --test-dir "$PW
 
 | Tests | Guard | How to run |
 |-------|-------|------------|
-| NER: every test with `require-env NER_AVAILABLE` (`anofox_pii_ner*.test`, `anofox_ner_*.test`, ...) | `require-env NER_AVAILABLE` | `make test_ner`. Needs the ggml adapter build and downloads the default NER model `bert-multi` (~169 MB) on first run. |
-| Non-default NER models: `anofox_ner_model_distilbert_en.test`, `anofox_ner_model_distilbert_multi.test` | `require-env NER_AVAILABLE` and `require-env ANOFOX_TEST_NER_MODELS` | `make test_ner_models`. Downloads ~66 MB and ~123 MB on first run. The NER model is chosen once per process, so each file runs in a process of its own; do not set `ANOFOX_TEST_NER_MODELS` for a whole-suite run. |
+| NER: every test with `require-env NER_AVAILABLE` (`anofox_pii_ner*.test`, `anofox_ner_*.test`, ...) | `require-env NER_AVAILABLE` | `make test_ner`. Needs the ggml adapter build and downloads the default NER model `bert-multi` (~161 MiB) on first run. |
+| Non-default NER models: `anofox_ner_model_distilbert_en.test`, `anofox_ner_model_distilbert_multi.test` | `require-env NER_AVAILABLE` and `require-env ANOFOX_TEST_NER_MODELS` | `make test_ner_models`. Downloads ~63 MiB and ~118 MiB on first run. The NER model is chosen once per process, so each file runs in a process of its own; do not set `ANOFOX_TEST_NER_MODELS` for a whole-suite run. |
 | NER offline: `anofox_pii_ner_offline.test` | `require-env ANOFOX_TEST_NER_OFFLINE` | Needs a home directory without the model: `uv run --no-project python scripts/run_ner_sql_test.py --offline test/sql/anofox_pii_ner_offline.test` (isolates both HOME and USERPROFILE) |
+| Text model tests: `anofox_text_embed_models.test`, `anofox_text_catalogue_*models.test`, `anofox_text_match_*models.test`, ... | `require-env ANOFOX_TEXT_EMBED_MODELS_READY` | `make test_text` (or `make test_text_debug`). Needs cached Granite and E5 embedding models under `~/.duckdb/extensions/anofox/text/`. |
+| Text match decide contract: `anofox_text_match_decide.test` | `require-env ANOFOX_TEXT_MATCH_DECIDE_READY` | Run with `anofox_decide` installed and `ANOFOX_TEXT_MATCH_DECIDE_READY=1` (uses `stub`). |
+| Text E2E workflows: `test/sql/text_e2e_*.test` | `require-env TEXT_MODELS_AVAILABLE` | `make test_text_e2e`. Runs catalogue mapping, category imputation and semantic profiling with local Granite and local `anofox_decide` (`laya-multilingual`). |
 | Postal: `anofox_postal_null.test` | `require-env POSTAL_AVAILABLE` | `make test` sets `POSTAL_AVAILABLE=1` when libpostal is installed |
 | Postal data path: `anofox_postal_data_path.test` | `require-env POSTAL_AVAILABLE` and `require-env ANOFOX_TEST_POSTAL_FRESH_PROCESS` | libpostal is initialised once per process and its data path cannot change afterwards, so `make test` runs this file in a process of its own with `ANOFOX_TEST_POSTAL_FRESH_PROCESS=1`; it is skipped in a whole-suite run |
 
@@ -83,7 +86,8 @@ By default the extension downloads from
 `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/`,
 an immutable mirror commit rather than `main`. For an alternate mirror, set the
 repository Actions variable `ANOFOX_TEST_NER_MODEL_BASE_URL` to the same manifest payload.
-The helpers inject it as `anofox_ner_model_base_url` without changing production
+The helpers inject it as `anofox_tab_text_model_base_url` (replacing the deprecated
+`anofox_ner_model_base_url` alias) without changing production
 defaults. Locally it may be a `file://` mirror. An unset override uses Hugging Face;
 missing assets fail the job rather than skip inference. The benchmark disables
 downloads and uses the models provisioned by the SQL tests.
@@ -139,7 +143,7 @@ they mention:
   or setting. Names that are none (the extension itself, source files) are listed in
   `scripts/doc_snippets/allowed_names.txt`.
 - The check runs offline: the NER model is not downloaded
-  (`anofox_ner_auto_download = false`), and HOME is a temporary directory. These blocks are
+  (`anofox_tab_text_auto_download = false`), and HOME is a temporary directory. These blocks are
   skipped unless you set the variable: postal calls (`POSTAL_AVAILABLE=1`, downloads the
   libpostal data), email validation in the `dns` or `smtp` mode (`ANOFOX_DOCS_NETWORK=1`), and
   blocks keyed in `scripts/doc_snippets/requires.txt` (`postal`, `ner` with

@@ -31,11 +31,11 @@ One page per module. Each function has its signature, parameters, output columns
 | [04 Money](api/04-money.md) | Money values, currency-safe arithmetic, formatting |
 | [05 VAT](api/05-vat.md) | European VAT number validation |
 | [06 PII](api/06-pii.md) | PII detection, validation, masking, table scans, NER |
-| [07 Data quality](api/07-data-quality.md) | 17 checks, `_events` companions, `run_checks` |
+| [07 Data quality](api/07-data-quality.md) | 18 checks, `_events` companions, `run_checks` |
 | [08 Anomaly detection](api/08-anomaly-detection.md) | Isolation Forest, DBSCAN, OutlierTree, `id_column` |
 | [09 Diffing](api/09-diffing.md) | `diff_joindiff`, `diff_hashdiff`, `diff_schema` |
-| [10 Profiling](api/10-profiling.md) | `profile_table`, `profile_summary`, `profile_correlations` |
-| [12 Local text models](api/12-text.md) | Model status, verified downloads and shared settings |
+| [10 Profiling](api/10-profiling.md) | `profile_table`, `profile_summary`, `profile_correlations`, `profile_semantic_types` |
+| [12 Local text models](api/12-text.md) | Model status, verified downloads, embeddings, catalogue mapping, typed matching and shared settings |
 | [11 Integration contract](api/11-integration-contract.md) | Output schemas shared with other anofox extensions |
 
 ## Reference
@@ -48,7 +48,7 @@ One page per module. Each function has its signature, parameters, output columns
 
 ## AI assistants
 
-The repository is a [Claude Code](https://claude.com/claude-code) plugin with six skills that
+The repository is a [Claude Code](https://claude.com/claude-code) plugin with seven skills that
 hold the SQL surface of the extension (signatures, output columns, pitfalls). Install it with
 `/plugin marketplace add DataZooDE/anofox-tabular` and
 `/plugin install anofox-tabular@anofox-tabular`. The skills are listed in the

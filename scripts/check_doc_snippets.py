@@ -19,7 +19,7 @@ Each ```sql block runs in the shell of the local build (build/<ANOFOX_BUILD or
 release>/duckdb) in an in-memory database, with the extension loaded from its file
 (`-unsigned`, as scripts/duckdb-dev.sh does: DuckDB 2.0's shell does not link the
 extension statically), telemetry off (DATAZOO_DISABLE_TELEMETRY=1), traces at `warn`,
-`autoinstall_known_extensions = false`, `anofox_ner_auto_download = false` and a fresh
+`autoinstall_known_extensions = false`, `anofox_tab_text_auto_download = false` and a fresh
 temporary directory as both cwd and HOME, so nothing is downloaded. With
 ANOFOX_NER_AVAILABLE=1 the real HOME (where the NER model is cached) is kept and the
 download stays on. A block runs on its own, after scripts/doc_snippets/fixtures.sql and after the
@@ -369,9 +369,9 @@ def run_block_safe(sql_text, timeout=120):
         if env_enabled("ANOFOX_NER_AVAILABLE"):
             pass  # keep HOME: the NER model is cached there
         else:
-            # offline: never download the NER model (178 MB) into the temporary HOME
+            # offline: never download text/NER models (e.g. bert-multi, 161 MiB) into the temporary HOME
             env["HOME"] = tmp_dir
-            prelude += "SET anofox_ner_auto_download = false;\n"
+            prelude += "SET anofox_tab_text_auto_download = false;\n"
         try:
             result = subprocess.run(
                 shell_args(), input=prelude + LOAD_SELF_RE.sub("", sql_text), cwd=tmp_dir,
