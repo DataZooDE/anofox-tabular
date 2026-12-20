@@ -1,4 +1,5 @@
 #include "anofox_profile.hpp"
+#include "anofox_text_record_plan.hpp"
 #include "anofox_text_match_headers.hpp"
 #include "anofox_phonenumber.hpp"
 #include "anofox_phonenumber_metadata.hpp"
@@ -39,8 +40,9 @@ string Serialize(const string &name, const LogicalType &type) {
 		       ".amount AS VARCHAR) END";
 	return "CAST(" + column + " AS VARCHAR)";
 }
-unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &input, bool typesOnly) {
-	const string fn = typesOnly ? "text_match_types" : "text_match_records";
+unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &input, bool typesOnly,
+                               RecordTypePlan *dedupePlan = nullptr) {
+	const string fn = dedupePlan ? "text_dedupe_clusters" : typesOnly ? "text_match_types" : "text_match_records";
 	auto table = RequireNameArgument(input, 0, fn, "table"),
 	     id = typesOnly ? string() : RequireNameArgument(input, 1, fn, "pair_id_column");
 	auto param = [&](const char *name) {
@@ -83,7 +85,8 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 			throw BinderException(fn + ": expected 1 to 64 mapped columns");
 		return result;
 	};
-	auto left = names(typesOnly ? 1 : 2), right = names(typesOnly ? 2 : 3);
+	auto left = names(dedupePlan ? 2 : typesOnly ? 1 : 2);
+	auto right = dedupePlan ? left : names(typesOnly ? 2 : 3);
 	if (left.size() != right.size())
 		throw BinderException(fn + ": column lists must have equal length");
 	auto lc = RequireRelationColumns(context, fn, table, left), rc = RequireRelationColumns(context, fn, table, right);
@@ -287,6 +290,11 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
                         inputStatus(b) + " IN ('too_long','invalid'))";
         call = "CASE WHEN " + badInput + " THEN " + scalar("identifier") + " ELSE " + call + " END";
 		const bool lostZeros = kind == "identifier" && native == "number";
+        if (dedupePlan) {
+            dedupePlan->columns.push_back(lc[i].name);
+            dedupePlan->categorical.push_back(kind == "kind");
+            dedupePlan->lost_zeros.push_back(lostZeros);
+        }
 		if (lostZeros)
 			typeEvidence = "['numeric_storage_lost_leading_zeros']";
 		if (i)
@@ -308,6 +316,13 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 	if (decide && decideModel.empty())
 		throw BinderException(
 		    fn + ": unused decide options; all mapped kinds are fixed by native types, headers or overrides");
+	if (dedupePlan) {
+        dedupePlan->projection = projection;
+        dedupePlan->ctes = plans;
+        dedupePlan->type_rows = typeRows;
+        dedupePlan->region = regionCode;
+        return nullptr;
+    }
 	if (typesOnly)
 		return ParseSubquery("WITH __anofox_source AS MATERIALIZED (SELECT " + projection + ",true __valid FROM " +
 		                         BuildQueryTableRef(table) + ")" + plans + " SELECT * EXCLUDE(__ord) FROM (" +
@@ -360,6 +375,11 @@ unique_ptr<TableRef> TypesBind(ClientContext &context, TableFunctionBindInput &i
 	return BindPlan(context, input, true);
 }
 } // namespace
+RecordTypePlan BuildDedupeTypePlan(ClientContext &context, TableFunctionBindInput &input) {
+    RecordTypePlan result;
+    BindPlan(context, input, true, &result);
+    return result;
+}
 void RegisterRecordFunctions(ExtensionLoader &loader) {
 	TableFunction fn("anofox_tab_text_match_records",
 	                 {LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR, LogicalType::LIST(LogicalTypeId::VARCHAR),

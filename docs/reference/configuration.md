@@ -371,6 +371,18 @@ budget applies only when `truncate := false` (the 64 KiB limit always applies).
 Fuzzy matching submits chunk-wide batches to the shared embedding pool; see
 [typed matching](../api/12-text.md#typed-pair-matching).
 
+### Typed deduplication
+
+`text_dedupe_clusters` pins Granite independently of `anofox_tab_text_embed_model`.
+It uses query-local singleton vectors; setting `anofox_tab_text_cache_size = 0`
+also disables its query cache. A positive setting enables its byte-bounded cache
+(4 KiB per configured entry, capped at 128 MiB and one-sixteenth of the memory limit).
+Eviction recomputes deterministic singleton vectors and preserves clustering semantics.
+Frozen defaults are `block_k = 20`, `threshold = 0.93`, and `retrieval = 'auto'`
+(Exact AVX2 up to `2,048` rows per block and on DuckDB `< 2.0`; local-only
+`duckir` -> `vss` -> Exact AVX2 above `2,048` rows on DuckDB `2.0+`).
+See [typed deduplication](../api/12-text.md#typed-record-deduplication).
+
 ## NER
 
 Named-entity recognition finds person names, organizations, locations and other entities. It

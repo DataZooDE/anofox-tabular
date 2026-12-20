@@ -12,3 +12,5 @@ plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md	WITH known(id, catego
 docs/guides/text-cleansing.md	CREATE TEMP TABLE guide_materials(id INTEGER, canonical_en VARCHAR, canonical_de VARCHAR);	text
 docs/guides/text-cleansing.md	SELECT note,	text
 docs/guides/text-cleansing.md	CREATE TEMP TABLE guide_labeled(id INTEGER, description VARCHAR, category VARCHAR);	text
+docs/guides/text-cleansing.md	CREATE TEMP TABLE guide_suppliers(	text
+docs/guides/text-cleansing.md	CREATE TEMP TABLE guide_dedupe_materials(id INTEGER, description VARCHAR, series VARCHAR, language VARCHAR);	text

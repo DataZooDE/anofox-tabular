@@ -1,0 +1,25 @@
+{
+  "candidates": {
+    "abstained": 0,
+    "accepted": 1381,
+    "embedding": 1381,
+    "strict": 0,
+    "total": 1381,
+    "vetoed": 0
+  },
+  "clustered_rows": 120,
+  "clusters": 2,
+  "clusters_sha256": "9ba672c5accef745777c105923c1c736cdace6bbb61c65b9de78212fdce187b2",
+  "cohort": "vendors",
+  "input_rows": 120,
+  "output_rows": 120,
+  "phase_seconds": {
+    "preparation_seconds": 5.243655,
+    "retrieval_seconds": 0.003152,
+    "scoring_seconds": 0.120322,
+    "strict_seconds": 0.0
+  },
+  "threshold_used": 0.93,
+  "unit": "vendors_DE_stress60_report",
+  "wall_seconds": 5.55504317895975
+}

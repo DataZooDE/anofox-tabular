@@ -1,0 +1,106 @@
+{
+  "machine": {
+    "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 9 3950X 16-Core Processor",
+    "logical_cpus": 32,
+    "meminfo": "MemTotal:       131831740 kB\nMemFree:        45695904 kB\nMemAvailable:   59113452 kB\nBuffers:          384492 kB\nCached:         13273588 kB\nSwapCached:      3315532 kB\nActive:         33821940 kB\nInactive:       19279092 kB\nActive(anon):   32023508 kB\nInactive(anon):  9394120 kB\nActive(file):    1798432 kB\nInactive(file):  9884972 kB\nUnevictable:        9820 kB\nMlocked:            9816 kB\nSwapTotal:      145023884 kB\nSwapFree:       60727344 kB\nZswap:           8147296 kB\nZswapped:       31747136 kB\nDirty:            298932 kB\nWriteback:             0 kB\nAnonPages:      35754756 kB\nMapped:         20138864 kB\nShmem:           1979520 kB\nKReclaimable:    2982708 kB\nSlab:            4918796 kB\nSReclaimable:    2982708 kB\nSUnreclaim:      1936088 kB\nKernelStack:      182416 kB\nPageTables:      1018296 kB\nSecPageTables:      7744 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    210939752 kB\nCommitted_AS:   332262844 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      311800 kB\nVmallocChunk:          0 kB\nPercpu:            57728 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:  10045440 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:   1538048 kB\nFilePmdMapped:    317440 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nGPUActive:        531660 kB\nGPUReclaim:        23744 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:    98669724 kB\nDirectMap2M:    34441216 kB\nDirectMap1G:     1048576 kB\n"
+  },
+  "head": "948878ba6759a274fb04a8fa843287655d651037",
+  "working_source_sha256": "ef0881be7d27e3eae2dfcb3a6ea6a8e0dc52313d6a448759baa69fec75a0b3e1",
+  "extension_sha256": "72dccf41e570e0f0d6e91f8aa9aaf321a3695f4db02dae59654e6d3f581a8d35",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "duckdb": "v2.0.1 (Cyanoptera) 8d78114e90",
+  "model_registry_sha256": "ebfa2c5351b2e5179991c2ab803397299b42ed7f1c79dfad2f92864c22c80337",
+  "model": "granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1",
+  "measurements": [
+    {
+      "tokens": 16,
+      "executors": 1,
+      "requests": 32,
+      "seconds": 1.817407222,
+      "embeddings_per_second": 17.60750128679746
+    },
+    {
+      "tokens": 16,
+      "executors": 2,
+      "requests": 32,
+      "seconds": 0.956295237,
+      "embeddings_per_second": 33.46246928970117
+    },
+    {
+      "tokens": 16,
+      "executors": 4,
+      "requests": 32,
+      "seconds": 0.534422575,
+      "embeddings_per_second": 59.87771006866617
+    },
+    {
+      "tokens": 16,
+      "executors": 8,
+      "requests": 32,
+      "seconds": 0.347745865,
+      "embeddings_per_second": 92.02122360247188
+    },
+    {
+      "tokens": 64,
+      "executors": 1,
+      "requests": 32,
+      "seconds": 5.731252281,
+      "embeddings_per_second": 5.58342198721299
+    },
+    {
+      "tokens": 64,
+      "executors": 2,
+      "requests": 32,
+      "seconds": 2.751545279,
+      "embeddings_per_second": 11.629828607301649
+    },
+    {
+      "tokens": 64,
+      "executors": 4,
+      "requests": 32,
+      "seconds": 1.423344573,
+      "embeddings_per_second": 22.482258061063334
+    },
+    {
+      "tokens": 64,
+      "executors": 8,
+      "requests": 32,
+      "seconds": 0.763328446,
+      "embeddings_per_second": 41.921665788412135
+    },
+    {
+      "tokens": 256,
+      "executors": 1,
+      "requests": 32,
+      "seconds": 22.901665181,
+      "embeddings_per_second": 1.3972783091138845
+    },
+    {
+      "tokens": 256,
+      "executors": 2,
+      "requests": 32,
+      "seconds": 11.225983887,
+      "embeddings_per_second": 2.8505296570981975
+    },
+    {
+      "tokens": 256,
+      "executors": 4,
+      "requests": 32,
+      "seconds": 5.768141078,
+      "embeddings_per_second": 5.5477145179492435
+    },
+    {
+      "tokens": 256,
+      "executors": 8,
+      "requests": 32,
+      "seconds": 3.24905409,
+      "embeddings_per_second": 9.849020395963922
+    }
+  ],
+  "requests_per_configuration": 32,
+  "token_lengths": "Exact token counts including prefix and special tokens, checked before measurement",
+  "vector_identity": "Exact std::vector<float> equality against one-executor results",
+  "note": "Model load, pool construction and token-length fixture construction excluded. Other profile jobs overlapped; no throughput budget frozen.",
+  "test_source_sha256": "428fe574b2ac52978496c8a037e75088d4d08230e2675bd4f883ba390165821c"
+}

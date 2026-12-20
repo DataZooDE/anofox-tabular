@@ -1,0 +1,24 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET default_collation='nocase'
+
+statement ok
+CREATE TEMP TABLE binary_dedupe(id INTEGER,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO binary_dedupe VALUES (1,'Abc','1'),(2,'abc','2'),(3,'ABC','3')
+
+# F2: binary strict keys must not acquire candidates or skipped memberships.
+query II
+SELECT sum(candidate_count),sum(strict_groups_skipped_count) FROM text_dedupe_clusters('binary_dedupe','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},max_strict_group := 2,threshold := 1)
+----
+0	0
+
+query I
+SELECT count(*) FROM text_dedupe_clusters('binary_dedupe','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1,output := 'pairs')
+----
+0

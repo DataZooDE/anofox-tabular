@@ -1,0 +1,150 @@
+# title: CI-safe retrieval backend routing and determinism tests
+# description: model-free tests for retrieval := 'exact' and 'auto' (<= 2048 and > 2048 rows), thread determinism, and fallback when ANN extensions are absent
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level = 'warn'
+
+# Strict-only 300-row fixture (<= 2048 rows)
+statement ok
+CREATE TABLE strict_small AS
+SELECT i::BIGINT AS id,
+       CASE WHEN i < 70 THEN 'g0' ELSE 'g' || (i % 40)::VARCHAR END AS k1,
+       CASE WHEN i % 2 = 0 THEN 'eq_' || (i % 40)::VARCHAR ELSE 'neq_' || i::VARCHAR END AS k2
+FROM range(300) t(i)
+
+# Omitted and NULL threshold default to 0.93 even in model-free mode
+query R
+SELECT DISTINCT threshold
+FROM text_dedupe_clusters('strict_small','id',['k1','k2'],kinds := MAP {'k1':'identifier','k2':'identifier'},retrieval := 'exact')
+----
+0.93
+
+query R
+SELECT DISTINCT threshold
+FROM text_dedupe_clusters('strict_small','id',['k1','k2'],kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := NULL,retrieval := 'auto')
+----
+0.93
+
+statement ok
+SET threads = 1
+
+statement ok
+CREATE TABLE exact_pairs_t1 AS
+SELECT * FROM text_dedupe_clusters('strict_small','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'exact',output := 'pairs')
+
+statement ok
+CREATE TABLE exact_clusters_t1 AS
+SELECT * FROM text_dedupe_clusters('strict_small','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'exact',output := 'clusters')
+
+statement ok
+CREATE TABLE auto_pairs_t1 AS
+SELECT * FROM text_dedupe_clusters('strict_small','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'auto',output := 'pairs')
+
+statement ok
+SET threads = 8
+
+statement ok
+CREATE TABLE exact_pairs_t8 AS
+SELECT * FROM text_dedupe_clusters('strict_small','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'exact',output := 'pairs')
+
+statement ok
+CREATE TABLE exact_clusters_t8 AS
+SELECT * FROM text_dedupe_clusters('strict_small','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'exact',output := 'clusters')
+
+statement ok
+CREATE TABLE auto_pairs_t8 AS
+SELECT * FROM text_dedupe_clusters('strict_small','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'auto',output := 'pairs')
+
+# threads = 1 vs 8 bit-exact parity for retrieval := 'exact'
+query I
+SELECT count(*) FROM (
+    (SELECT * FROM exact_pairs_t1 EXCEPT ALL SELECT * FROM exact_pairs_t8)
+    UNION ALL
+    (SELECT * FROM exact_pairs_t8 EXCEPT ALL SELECT * FROM exact_pairs_t1)
+) diff
+----
+0
+
+query I
+SELECT count(*) FROM (
+    (SELECT * FROM exact_clusters_t1 EXCEPT ALL SELECT * FROM exact_clusters_t8)
+    UNION ALL
+    (SELECT * FROM exact_clusters_t8 EXCEPT ALL SELECT * FROM exact_clusters_t1)
+) diff
+----
+0
+
+# threads = 1 vs 8 bit-exact parity for retrieval := 'auto' on <= 2048 rows, and parity with 'exact'
+query I
+SELECT count(*) FROM (
+    (SELECT * FROM auto_pairs_t1 EXCEPT ALL SELECT * FROM auto_pairs_t8)
+    UNION ALL
+    (SELECT * FROM auto_pairs_t8 EXCEPT ALL SELECT * FROM auto_pairs_t1)
+) diff
+----
+0
+
+query I
+SELECT count(*) FROM (
+    (SELECT * FROM exact_pairs_t1 EXCEPT ALL SELECT * FROM auto_pairs_t1)
+    UNION ALL
+    (SELECT * FROM auto_pairs_t1 EXCEPT ALL SELECT * FROM exact_pairs_t1)
+) diff
+----
+0
+
+# Canonical alias anofox_tab_text_dedupe_clusters also accepts retrieval
+query I
+SELECT count(*) FROM (
+    (SELECT * FROM exact_clusters_t1 EXCEPT ALL
+     SELECT * FROM anofox_tab_text_dedupe_clusters('strict_small','id',['k1','k2'],
+         kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'exact',output := 'clusters'))
+    UNION ALL
+    (SELECT * FROM anofox_tab_text_dedupe_clusters('strict_small','id',['k1','k2'],
+         kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'exact',output := 'clusters')
+     EXCEPT ALL SELECT * FROM exact_clusters_t1)
+) diff
+----
+0
+
+# > 2048-row block under retrieval := 'auto' falls back cleanly when ANN extensions are absent
+statement ok
+CREATE TABLE strict_large AS
+SELECT i::BIGINT AS id,
+       'g' || (i % 100)::VARCHAR AS k1,
+       CASE WHEN i % 2 = 0 THEN 'eq_' || (i % 100)::VARCHAR ELSE 'neq_' || i::VARCHAR END AS k2
+FROM range(2100) t(i)
+
+statement ok
+CREATE TABLE large_auto AS
+SELECT * FROM text_dedupe_clusters('strict_large','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'auto',output := 'clusters')
+
+statement ok
+CREATE TABLE large_exact AS
+SELECT * FROM text_dedupe_clusters('strict_large','id',['k1','k2'],
+    kinds := MAP {'k1':'identifier','k2':'identifier'},threshold := .6,retrieval := 'exact',output := 'clusters')
+
+query II
+SELECT count(*), max(cluster_size) > 1 FROM large_auto
+----
+2100	true
+
+query I
+SELECT count(*) FROM (
+    (SELECT * FROM large_auto EXCEPT ALL SELECT * FROM large_exact)
+    UNION ALL
+    (SELECT * FROM large_exact EXCEPT ALL SELECT * FROM large_auto)
+) diff
+----
+0

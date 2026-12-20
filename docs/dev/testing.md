@@ -328,3 +328,42 @@ contention-affected historical results are superseded, not waivers.
 `anofox_postal_parallel.test` checks concurrent parsing and expansion against a
 single-thread baseline. Run it in its own process with `POSTAL_AVAILABLE=1` and
 `POSTAL_DATA_PATH` pointing to an installed libpostal bundle; it never downloads data.
+
+### Typed deduplication (G2)
+
+Run the model-free SQL and injected C++ contracts with the release runner:
+
+```bash
+./build/release/test/unittest 'test/sql/anofox_text_dedupe*'
+./build/release/test/unittest '[text-dedupe]'
+uv run --no-project python -m unittest discover -s bench/text/dedupe -p 'test_*.py'
+```
+
+With pinned text models already provisioned, use
+`ANOFOX_TEXT_EMBED_MODELS_READY=1 ./build/release/test/unittest --keep-home 'test/sql/anofox_text_dedupe*'`
+and the equivalent `test/sql/anofox_text_match*` filter. `--keep-home` lets the
+runner use installed assets instead of its isolated test home. The dedupe model
+file uses the same environment gate as text matching. Strict-only tests use
+explicit provisional thresholds and never need a model download.
+`uv run --no-project python bench/text/dedupe/check_invariance.py` compares full
+pair/cluster JSON and raw FP32 vector hashes for 5,001 rows, three blocks and
+eight fuzzy fields across twelve fresh-process executor/cache/order combinations.
+The small cache must report eviction; auto-download is disabled. Phase-synchronised
+subprocess cancellation and one-block scale commands are documented in
+[the dedupe benchmark README](../../bench/text/dedupe/README.md). The Python metric tests cover undefined denominators,
+false merges, splits, language projections and filtering bridge rows before
+clustering. Threshold selection and heldout evaluation are separate work.
+
+Before a local release, the model-gated dedupe and record-matching checks are
+mandatory. Provision the pinned models, set `ANOFOX_TEXT_EMBED_MODELS_READY=1`,
+and run `test/sql/anofox_text_dedupe_models.test`,
+`test/sql/anofox_text_dedupe_review_guard.test` and
+`test/sql/anofox_text_match_records_golden.test` with the release unittest
+runner and `--keep-home`. Note that `anofox_text_match_records_golden.test`
+hashes formatted JSON doubles and is scoped to `linux_amd64` on DuckDB 2.0.1
+(case 8 also asserts a readable plain-text row). Run `uv run --no-project python
+bench/text/dedupe/check_invariance.py --one` (or `--one-plus-ample` to include
+ample-cache and `truncate=false` cache-hit assertions) as well. The existing
+`check_dev_parity.py` and `check_company_w_records.py` spent-data parity scripts
+are mandatory local release gates with their documented fixtures. Record their
+outputs with the release evidence. No additional CI job is required.

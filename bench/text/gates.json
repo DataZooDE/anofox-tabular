@@ -709,5 +709,409 @@
     "q8_prediction_agreement_min": 0.98,
     "source": "validation only; exact F1 minus 0.05, rounded down to hundredths",
     "threshold": 0.5
+  },
+  "text_dedupe": {
+    "status": "Selection v2 complete on spent heldout7 (12/204 configurations pass); parameters FROZEN at block_k=20, threshold=0.93, retrieval='auto', ann_block_threshold=2048; single blind heldout9 confirmation run and recorded: FAIL (materials_EN/materials_DE precision, customers_DE recall; customers_EN/vendors_EN/vendors_DE pass)",
+    "floors": {
+      "pair_precision_min": 0.95,
+      "pair_recall_min": 0.85,
+      "scope": "overall, separately EN and DE, and every core cohort unit; final cluster membership; pooled over six core executions"
+    },
+    "frozen": true,
+    "threshold": 0.93,
+    "block_k_default": 20,
+    "retrieval_default": "auto",
+    "ann_block_threshold": 2048,
+    "max_strict_group": 1000,
+    "candidate_version": "tiered blocked cosine top-k per row (auto -> local duckir -> local vss -> Exact AVX2 above ANN_BLOCK_THRESHOLD=2048 on DuckDB 2.0+; Exact AVX2 otherwise), flat contiguous tile CatalogueDotScore with ties by smallest ID and bidirectional union; plus same-column valid normalized email/VAT/IBAN/identifier equality within block",
+    "normalization_version": "text_match_records native serialization, kind validation and per-field normalizers (src/anofox_text_match.cpp)",
+    "scoring_version": "typed_records symmetric max(record_score(a,b),record_score(b,a)) with veto on strict/kind conflict in either orientation",
+    "model": "granite-embedding-278m-multilingual",
+    "model_revision": "a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1",
+    "model_registry_sha256": "60c7df4e5d8ba1f398163281692fd64da2ece6efe2a94279ef8c7cf86f4b3358",
+    "extension_sha256_selection": "9f262a0af1aa11536ceabdf2abcf807fc356a956ac84277115a2792b964ea7ac",
+    "data": {
+      "confirm_customers.csv": "863a6ed31b55668b30fc185e8e842dd24f16dc824c50a7e169b0f35c82eb55fe",
+      "confirm_materials.csv": "cfb456397b33039eb8752acf9abd1dc97544fd5de2a56516c3e87517547456b9",
+      "confirm_vendors.csv": "cc037aad0167978d3b82eaae836bed8b7334fcabecc484b11a5fab7eff0f32ca",
+      "dev_customers.csv": "f76f74c05bf0f2187cfc3a2659b20f43d8589855da86702ea9bda0eae2384815",
+      "dev_materials.csv": "3c1da47314b4c139f4e4516e93a2d7e030ba60a68b2dd016dcf6f2cd68b3b6de",
+      "dev_vendors.csv": "e9510c02d60ed29cd7be737d34f20eb0fc4c09471a93ee620019dd07e31b2ed8",
+      "select_customers.csv": "3f17a990e9c23290145eaa8ac79ffb708fb311a94ade078430be25b66fbe166f",
+      "select_materials.csv": "1774d257a34120dd603b9ca6d235dc3ecbb908bb650ae028052ccfb0e7afe001",
+      "select_vendors.csv": "d7f3e0ace084709a3b934494a2b50a33402462ae562e60f8aa95fdf1eb6ff93a"
+    },
+    "data_generator_sha256": "8310dd76ba17b5eaa562bf59664c83ca80cc9f4a2e7f0ee4eac5adc162a79e83",
+    "data_card": "test/data/text/dedupe_dev/DATA_CARD.md",
+    "metric_implementation": "bench/text/dedupe/reference.py::pair_counts",
+    "metric_implementation_sha256": "4feffafbca92dec2ea03454fb43dc255babcd5f6aa2e6c1705764dd83f389932",
+    "selection": {
+      "selection_version": "v2",
+      "partition": "select (heldout7 123baaa)",
+      "grid": "bench/text/dedupe/selection/select_grid.json",
+      "grid_sha256": "c3bc8ea8794b38dda0adcb7d42167a3c4db53bebd96905d35f103beb4cd954bf",
+      "thresholds": "0.50..1.00 step 0.01",
+      "block_k": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "configurations_passing": 12,
+      "rule": "meet floors (P>=0.95, R>=0.85) globally, in EN/DE, and per core cohort; maximize normalized worst-floor margin min((P-0.95)/0.05, (R-0.85)/0.15) with a 0.001 band favoring smaller k, then higher margin, then higher threshold",
+      "selected": {
+        "block_k": 20,
+        "by_language": {
+          "DE": {
+            "fn": 296,
+            "fp": 234,
+            "precision": 0.9699344725684184,
+            "recall": 0.9622689611217335,
+            "tp": 7549
+          },
+          "EN": {
+            "fn": 115,
+            "fp": 60,
+            "precision": 0.9898097826086957,
+            "recall": 0.9806495036177015,
+            "tp": 5828
+          }
+        },
+        "overall": {
+          "fn": 411,
+          "fp": 294,
+          "precision": 0.978494623655914,
+          "recall": 0.9701914708442123,
+          "tp": 13377
+        },
+        "per_unit": {
+          "customers_DE": {
+            "fn": 38,
+            "fp": 120,
+            "precision": 0.9656946826758147,
+            "recall": 0.9888758782201406,
+            "tp": 3378
+          },
+          "customers_EN": {
+            "fn": 42,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 0.9776833156216791,
+            "tp": 1840
+          },
+          "materials_DE": {
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1054
+          },
+          "materials_EN": {
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1032
+          },
+          "vendors_DE": {
+            "fn": 258,
+            "fp": 114,
+            "precision": 0.9647168059424327,
+            "recall": 0.9235555555555556,
+            "tp": 3117
+          },
+          "vendors_EN": {
+            "fn": 73,
+            "fp": 60,
+            "precision": 0.980106100795756,
+            "recall": 0.9758996368438428,
+            "tp": 2956
+          }
+        },
+        "passes_floors": true,
+        "threshold": 0.93,
+        "worst_floor_margin": 0.29433611884865485
+      },
+      "overall_bootstrap_95": {
+        "DE": {
+          "entities": 1818,
+          "precision_recall_95": [
+            [
+              0.9583350253807107,
+              1.0
+            ],
+            [
+              0.930087440381558,
+              0.9922122872800693
+            ]
+          ],
+          "replicates": 1000
+        },
+        "EN": {
+          "entities": 1818,
+          "precision_recall_95": [
+            [
+              0.9794273958511915,
+              1.0
+            ],
+            [
+              0.958589306029579,
+              0.9946028393758066
+            ]
+          ],
+          "replicates": 1000
+        },
+        "overall": {
+          "entities": 1818,
+          "precision_recall_95": [
+            [
+              0.9721514907332797,
+              1.0
+            ],
+            [
+              0.9432562684611455,
+              0.9911842078840091
+            ]
+          ],
+          "replicates": 1000
+        }
+      },
+      "parity_proof": [
+        "bench/text/dedupe/selection/runs/select_customers_EN/k20/parity.json",
+        "bench/text/dedupe/selection/runs/select_materials_DE/k20/parity.json",
+        "bench/text/dedupe/selection/runs/select_vendors_DE/k20/parity.json"
+      ],
+      "ann_select_parity": "explicit duckir and vss on select core units at (20, 0.93) produce identical TP/FP/FN and P/R across overall, EN, DE, and all 6 core cohorts"
+    },
+    "benchmark_budgets": {
+      "cancellation_p99_seconds": 5.0,
+      "duckir_100k_peak_rss_bytes": 15032385536,
+      "duckir_100k_wall_seconds": 600.0,
+      "exact_100k_peak_rss_bytes": 15032385536,
+      "exact_100k_wall_seconds": 1800.0,
+      "peak_temp_bytes": 2147483648,
+      "vss_100k_peak_rss_bytes": 15032385536,
+      "vss_100k_wall_seconds": 600.0
+    },
+    "confirmation": {
+      "partition": "confirm (heldout8 89ac2d3)",
+      "run_once": true,
+      "tuned_after": false,
+      "result": "FAIL",
+      "report": "bench/text/dedupe/selection/confirm_grid.json",
+      "report_sha256": "5f88f07b9b1fd537eced814f934dc409e79e87f36b99b25e321e341097d4bdb8",
+      "configuration": {
+        "block_k": 50,
+        "by_language": {
+          "DE": {
+            "fn": 56,
+            "fp": 551,
+            "precision": 0.9351688433933404,
+            "recall": 0.9930034982508745,
+            "tp": 7948
+          },
+          "EN": {
+            "fn": 56,
+            "fp": 479,
+            "precision": 0.9238594817993959,
+            "recall": 0.9904567143830948,
+            "tp": 5812
+          }
+        },
+        "overall": {
+          "fn": 112,
+          "fp": 1030,
+          "precision": 0.9303583502366464,
+          "recall": 0.9919261822376009,
+          "tp": 13760
+        },
+        "passes_floors": false,
+        "threshold": 0.89
+      },
+      "failure": "materials precision 0.724 (DE) and 0.699 (EN): heldout8 spent material surfaces omit the series token, so different equipment families with identical attributes merge above 0.89; customers (0.965/0.982) and vendors (0.981/0.983) pass"
+    },
+    "heldout9_confirmation": {
+      "partition": "heldout9 (blind, test/data/text/dedupe_heldout9)",
+      "freeze_commit": "61d4ed1fbb9a142b43bae491de8b78b9a5127379",
+      "run_once": true,
+      "tuned_after": false,
+      "result": "FAIL",
+      "passes_floors": false,
+      "report": "bench/text/dedupe/heldout9/results.json",
+      "report_sha256": "4ca0f35b7cfcdccd658c698cc6d2dda6c21c77d43d6386cbdd9f13649d9d7a1b",
+      "report_md": "bench/text/dedupe/heldout9/REPORT.md",
+      "report_md_sha256": "14f439fb5c44d393f6e61dc8860f4e2c257ad1a4c229713bd13cc81c433ac9b0",
+      "disjointness_audit": "bench/text/dedupe/heldout9/disjointness_audit.json",
+      "disjointness_audit_sha256": "f239b5d7e6fc0de17b2d918e736f3cf4ccc6cff365e452ad456c8ca51fd03d3b",
+      "configuration": {
+        "block_k": 20,
+        "threshold": 0.93,
+        "retrieval": "auto",
+        "output": "clusters",
+        "omitted_in_sql": [
+          "block_k",
+          "threshold",
+          "retrieval"
+        ]
+      },
+      "overall": {
+        "tp": 5571,
+        "fp": 2427,
+        "fn": 489,
+        "precision": 0.6965491372843211,
+        "recall": 0.9193069306930693
+      },
+      "by_language": {
+        "DE": {
+          "tp": 2688,
+          "fp": 1117,
+          "fn": 342,
+          "precision": 0.7064388961892247,
+          "recall": 0.8871287128712871
+        },
+        "EN": {
+          "tp": 2883,
+          "fp": 1310,
+          "fn": 147,
+          "precision": 0.6875745289768662,
+          "recall": 0.9514851485148514
+        }
+      },
+      "per_unit": {
+        "customers_EN": {
+          "tp": 914,
+          "fp": 0,
+          "fn": 96,
+          "precision": 1.0,
+          "recall": 0.904950495049505
+        },
+        "customers_DE": {
+          "tp": 696,
+          "fp": 0,
+          "fn": 314,
+          "precision": 1.0,
+          "recall": 0.689108910891089
+        },
+        "vendors_EN": {
+          "tp": 959,
+          "fp": 0,
+          "fn": 51,
+          "precision": 1.0,
+          "recall": 0.9495049504950495
+        },
+        "vendors_DE": {
+          "tp": 982,
+          "fp": 0,
+          "fn": 28,
+          "precision": 1.0,
+          "recall": 0.9722772277227723
+        },
+        "materials_EN": {
+          "tp": 1010,
+          "fp": 1310,
+          "fn": 0,
+          "precision": 0.4353448275862069,
+          "recall": 1.0
+        },
+        "materials_DE": {
+          "tp": 1010,
+          "fp": 1117,
+          "fn": 0,
+          "precision": 0.47484720263281616,
+          "recall": 1.0
+        }
+      },
+      "failing_units": [
+        "overall",
+        "EN",
+        "DE",
+        "customers_DE",
+        "materials_EN",
+        "materials_DE"
+      ],
+      "failure": "materials_EN (P=0.4353) and materials_DE (P=0.4748) merge distinct items sharing family+series despite differing DN/PN/L/grade/seal/voltage at threshold 0.93; customers_DE (R=0.6891) splits 102/180 non-singleton entities with 2,634 abstained candidates; customers_EN (1.0000/0.9050), vendors_EN (1.0000/0.9495), and vendors_DE (1.0000/0.9723) pass"
+    },
+    "execution_populations": {
+      "core": "per partition: customers_EN, customers_DE, vendors_EN, vendors_DE, materials_EN, materials_DE; report_only=false rows only",
+      "report_only": "separate executions per cohort and language; never share with core rows",
+      "filter_rule": "filter report-only rows BEFORE clustering (bridge-row reference case)"
+    },
+    "mappings": {
+      "customers": {
+        "columns": [
+          "person",
+          "company",
+          "street",
+          "unit",
+          "postal_code",
+          "city",
+          "email",
+          "phone",
+          "vat",
+          "iban"
+        ],
+        "kinds": {
+          "person": "person_name",
+          "company": "company_name",
+          "street": "address",
+          "unit": "address",
+          "postal_code": "address",
+          "city": "address",
+          "email": "email",
+          "phone": "phone",
+          "vat": "vat",
+          "iban": "iban"
+        },
+        "block_by": [
+          "country"
+        ]
+      },
+      "vendors": {
+        "columns": [
+          "name",
+          "legal_form",
+          "street",
+          "city",
+          "postal_code"
+        ],
+        "kinds": {
+          "name": "company_name",
+          "legal_form": "free_text",
+          "street": "address",
+          "city": "address",
+          "postal_code": "address"
+        },
+        "block_by": [
+          "country"
+        ]
+      },
+      "materials": {
+        "columns": [
+          "description",
+          "family",
+          "series"
+        ],
+        "kinds": {
+          "description": "material_text",
+          "family": "material_text",
+          "series": "material_text"
+        },
+        "block_by": [
+          "language"
+        ]
+      }
+    },
+    "block_arguments": {
+      "empty_means_one_block": true,
+      "null_key_matches_null": true,
+      "strings_binary": true
+    },
+    "next_step": "owner review of heldout9 confirmation failures (materials family+series material_text merging at 0.93; customers_DE abstained=2634) before release sign-off",
+    "development_evidence": {
+      "partition": "dev (dev v3 0ee60b3 + heldout6 44c24e0)",
+      "report": "bench/text/dedupe/selection/dev_grid.json",
+      "report_sha256": "3b9f4a23bb1e6242d0a8a28e835481b0ee403e298a6ddf78a06ba24853c2ec48",
+      "gated": false
+    }
   }
 }

@@ -1,0 +1,312 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level='warn'
+
+statement ok
+CREATE TABLE d(id INTEGER, a VARCHAR, b VARCHAR, kind VARCHAR, blk VARCHAR, qty INTEGER)
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,sample_size := NULL)
+----
+text_dedupe_clusters: sample_size NULL must be between 20 and 10000
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,sample_size := 19)
+----
+text_dedupe_clusters: sample_size 19 must be between 20 and 10000
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,sample_size := 10001)
+----
+text_dedupe_clusters: sample_size 10001 must be between 20 and 10000
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,block_k := NULL)
+----
+text_dedupe_clusters: block_k NULL must be between 1 and 1000
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,block_k := 0)
+----
+text_dedupe_clusters: block_k 0 must be between 1 and 1000
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,block_k := 1001)
+----
+text_dedupe_clusters: block_k 1001 must be between 1 and 1000
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,max_strict_group := NULL)
+----
+text_dedupe_clusters: max_strict_group NULL must be between 2 and 1000
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,max_strict_group := 1)
+----
+text_dedupe_clusters: max_strict_group 1 must be between 2 and 1000
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,max_strict_group := 1001)
+----
+text_dedupe_clusters: max_strict_group 1001 must be between 2 and 1000
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := -0.1)
+----
+text_dedupe_clusters: threshold -0.1 must be finite and between 0 and 1
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := 1.1)
+----
+text_dedupe_clusters: threshold 1.1 must be finite and between 0 and 1
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := 'NaN'::DOUBLE)
+----
+text_dedupe_clusters: threshold nan must be finite and between 0 and 1
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := 'Infinity'::DOUBLE)
+----
+text_dedupe_clusters: threshold inf must be finite and between 0 and 1
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,output := NULL)
+----
+text_dedupe_clusters: output NULL must be 'clusters' or 'pairs'
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,output := 'Clusters')
+----
+text_dedupe_clusters: output Clusters must be 'clusters' or 'pairs'
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,output := 'unknown')
+----
+text_dedupe_clusters: output unknown must be 'clusters' or 'pairs'
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,truncate := NULL)
+----
+text_dedupe_clusters: NULL flag truncate
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,use_decide := NULL)
+----
+text_dedupe_clusters: NULL flag use_decide
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,allow_remote := NULL)
+----
+text_dedupe_clusters: NULL flag allow_remote
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',NULL,threshold := .5)
+----
+text_dedupe_clusters: column lists cannot be NULL
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',[]::VARCHAR[],threshold := .5)
+----
+text_dedupe_clusters: expected 1 to 64 mapped columns
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',[''],threshold := .5)
+----
+text_dedupe_clusters: empty column name
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','a'],threshold := .5)
+----
+text_dedupe_clusters: column 'a' is listed more than once
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a'],threshold := .5)
+----
+text_dedupe_clusters: expected at least 2 non-KIND mapped columns; record scoring needs two usable ordinary fields
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','kind'],kinds := MAP {'kind':'kind'},threshold := .5)
+----
+text_dedupe_clusters: expected at least 2 non-KIND mapped columns; record scoring needs two usable ordinary fields
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,retrieval := NULL)
+----
+text_dedupe_clusters: retrieval NULL must be 'auto', 'exact', 'duckir' or 'vss'
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,retrieval := 'unknown')
+----
+text_dedupe_clusters: retrieval unknown must be 'auto', 'exact', 'duckir' or 'vss'
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,retrieval := 'Exact')
+----
+text_dedupe_clusters: retrieval Exact must be 'auto', 'exact', 'duckir' or 'vss'
+
+query TT
+SELECT function_name,
+       length(trim(coalesce(description, ''))) > 0
+       AND list_contains(parameters, 'table_name')
+       AND list_contains(parameters, 'id_column')
+       AND list_contains(parameters, 'columns')
+       AND ((list_contains(parameters, 'retrieval')
+             AND list_contains(parameters, 'threshold')
+             AND list_contains(parameters, 'block_k'))
+            OR list_contains(parameters, 'col3'))
+FROM duckdb_functions()
+WHERE function_name IN ('text_dedupe_clusters', 'anofox_tab_text_dedupe_clusters')
+ORDER BY function_name
+----
+anofox_tab_text_dedupe_clusters	true
+text_dedupe_clusters	true
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,kinds := NULL)
+----
+text_dedupe_clusters: kinds cannot be NULL
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,block_by := NULL)
+----
+text_dedupe_clusters: block_by cannot be NULL
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,block_by := [''])
+----
+text_dedupe_clusters: empty column name
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,allow_remote := true)
+----
+text_dedupe_clusters: unused decide options; allow_remote/decide_model require use_decide := true
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,decide_model := 'test')
+----
+text_dedupe_clusters: unused decide options; allow_remote/decide_model require use_decide := true
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,region := 'ZZ')
+----
+text_dedupe_clusters: unknown region 'ZZ'; use a supported phone region code
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,kinds := MAP {'a':'bogus'})
+----
+text_dedupe_clusters: column 'a': unknown kind 'bogus'
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,kinds := MAP {'absent':'identifier'})
+----
+text_dedupe_clusters: unknown kinds key 'absent'
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,kinds := MAP {'a':'identifier','b':'identifier'},use_decide := true)
+----
+text_dedupe_clusters: unused decide options; all mapped kinds are fixed by native types, headers or overrides
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','qty'],threshold := .5,kinds := MAP {'qty':'email'})
+----
+text_dedupe_clusters: kind contradicts native type for column 'qty'
+
+statement ok
+CREATE TABLE bad37(id DOUBLE, a VARCHAR,b VARCHAR)
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad37','id',['a','b'],threshold := .5)
+----
+text_dedupe_clusters: id column 'id' has type DOUBLE; expected integer, decimal, date/time, UUID or VARCHAR
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad37','a',['a','b'],threshold := .5,block_by := ['id'])
+----
+text_dedupe_clusters: block column 'id' has type DOUBLE; expected integer, decimal, date/time, UUID or VARCHAR
+
+statement ok
+CREATE TABLE bad40(id FLOAT, a VARCHAR,b VARCHAR)
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad40','id',['a','b'],threshold := .5)
+----
+text_dedupe_clusters: id column 'id' has type FLOAT; expected integer, decimal, date/time, UUID or VARCHAR
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad40','a',['a','b'],threshold := .5,block_by := ['id'])
+----
+text_dedupe_clusters: block column 'id' has type FLOAT; expected integer, decimal, date/time, UUID or VARCHAR
+
+statement ok
+CREATE TABLE bad43(id BOOLEAN, a VARCHAR,b VARCHAR)
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad43','id',['a','b'],threshold := .5)
+----
+text_dedupe_clusters: id column 'id' has type BOOLEAN; expected integer, decimal, date/time, UUID or VARCHAR
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad43','a',['a','b'],threshold := .5,block_by := ['id'])
+----
+text_dedupe_clusters: block column 'id' has type BOOLEAN; expected integer, decimal, date/time, UUID or VARCHAR
+
+statement ok
+CREATE TABLE bad46(id INTEGER[], a VARCHAR,b VARCHAR)
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad46','id',['a','b'],threshold := .5)
+----
+text_dedupe_clusters: id column 'id' has type INTEGER[]; expected integer, decimal, date/time, UUID or VARCHAR
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad46','a',['a','b'],threshold := .5,block_by := ['id'])
+----
+text_dedupe_clusters: block column 'id' has type INTEGER[]; expected integer, decimal, date/time, UUID or VARCHAR
+
+statement ok
+CREATE TABLE bad49(id STRUCT(x INTEGER), a VARCHAR,b VARCHAR)
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad49','id',['a','b'],threshold := .5)
+----
+text_dedupe_clusters: id column 'id' has type STRUCT(x INTEGER); expected integer, decimal, date/time, UUID or VARCHAR
+
+statement error
+SELECT * FROM text_dedupe_clusters('bad49','a',['a','b'],threshold := .5,block_by := ['id'])
+----
+text_dedupe_clusters: block column 'id' has type STRUCT(x INTEGER); expected integer, decimal, date/time, UUID or VARCHAR
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','absent'],threshold := .5)
+----
+text_dedupe_clusters: column 'absent' not found
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,block_by := ['absent'])
+----
+text_dedupe_clusters: column 'absent' not found
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,block_by := ['blk','BLK'])
+----
+text_dedupe_clusters: column 'blk' is listed more than once
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',list_transform(range(65),lambda x: 'c'||x),threshold := .5)
+----
+text_dedupe_clusters: expected 1 to 64 mapped columns
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,block_by := list_transform(range(65),lambda x: 'c'||x))
+----
+text_dedupe_clusters: expected 0 to 64 block columns
+
+statement error
+SELECT * FROM text_dedupe_clusters('d','id',['a','b'],threshold := .5,use_decide := true)
+----
+text_dedupe_clusters needs the anofox_decide extension

@@ -1,0 +1,134 @@
+{
+  "rows": 5001,
+  "fuzzy_fields": 8,
+  "blocks": 3,
+  "block_sizes": [
+    4097,
+    452,
+    452
+  ],
+  "configurations": [
+    {
+      "threads": 8,
+      "cache": 0,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 8,
+      "cache": 1,
+      "reverse": true,
+      "evictions": [
+        45008,
+        45008
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 8,
+      "cache": 10000,
+      "reverse": false,
+      "evictions": [
+        33552,
+        33552
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 4,
+      "cache": 0,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 4,
+      "cache": 1,
+      "reverse": true,
+      "evictions": [
+        45008,
+        45008
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 4,
+      "cache": 10000,
+      "reverse": false,
+      "evictions": [
+        33552,
+        33552
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 2,
+      "cache": 0,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 2,
+      "cache": 1,
+      "reverse": true,
+      "evictions": [
+        45008,
+        45008
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 2,
+      "cache": 10000,
+      "reverse": false,
+      "evictions": [
+        33552,
+        33552
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 1,
+      "cache": 0,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 1,
+      "cache": 1,
+      "reverse": true,
+      "evictions": [
+        45008,
+        45008
+      ],
+      "distinct_vectors": 5001
+    },
+    {
+      "threads": 1,
+      "cache": 10000,
+      "reverse": false,
+      "evictions": [
+        33552,
+        33552
+      ],
+      "distinct_vectors": 5001
+    }
+  ],
+  "output_sha256": "13eedcd9e451bb218194f99ab8eda20ac61badd66aed35dfb5fc029dfb61854b",
+  "raw_vector_sha256": "49672cbea2847fb660e910e71d741b8fc0ab49ce24c13adef441cd8300a7d4e5"
+}

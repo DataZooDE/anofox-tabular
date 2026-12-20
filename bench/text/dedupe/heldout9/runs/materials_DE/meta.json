@@ -1,0 +1,25 @@
+{
+  "candidates": {
+    "abstained": 0,
+    "accepted": 1241,
+    "embedding": 8686,
+    "strict": 0,
+    "total": 8686,
+    "vetoed": 7224
+  },
+  "clustered_rows": 598,
+  "clusters": 246,
+  "clusters_sha256": "1382031270112e3810e5cd96e185d3873a63af8ee704609a102db0dce8b505e5",
+  "cohort": "materials",
+  "input_rows": 690,
+  "output_rows": 690,
+  "phase_seconds": {
+    "preparation_seconds": 25.129264,
+    "retrieval_seconds": 0.057992,
+    "scoring_seconds": 25.19029,
+    "strict_seconds": 0.0
+  },
+  "threshold_used": 0.93,
+  "unit": "materials_DE",
+  "wall_seconds": 50.537496245931834
+}

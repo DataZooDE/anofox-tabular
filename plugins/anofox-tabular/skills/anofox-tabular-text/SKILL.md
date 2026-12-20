@@ -3,10 +3,10 @@ name: anofox-tabular-text
 description: >
   Local text-model workflows and provisioning for the anofox_tabular DuckDB extension:
   text_embed, text_extract, text_map_to_catalogue, text_match_score, text_match_records,
-  text_match_types, text_model_status, text_download_model and shared anofox_tab_text settings.
+  text_match_types, text_dedupe_clusters, text_model_status, text_download_model and shared anofox_tab_text settings.
   Use when a user wants to inspect, download or provision local text models,
-  map messy material descriptions to catalogue keys, configure an offline model mirror,
-  or migrate deprecated NER settings.
+  map messy material descriptions to catalogue keys, deduplicate supplier or material records,
+  configure an offline model mirror, or migrate deprecated NER settings.
 version: 2026.12.10
 user-invocable: false
 ---
@@ -36,7 +36,7 @@ identical canonical name with the `anofox_tab_` prefix.
   `extract`) and expects a **flat** `<base>/<model>/<file>` mirror layout (unlike the local
   cache's `<model>/<format>/<file>` directory). Overrides still require registered SHA-256 and sizes.
 - `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
-  10000 (zero disables the per-connection, per-task LRU). NER selection defaults to `bert-multi` through
+  10000 (zero disables NER result caching and the dedupe query cache). NER selection defaults to `bert-multi` through
   `anofox_tab_text_ner_model`. Embedding defaults to `granite-embedding-278m-multilingual`, selected with
   `anofox_tab_text_embed_model`. Extraction defaults to `gliner2-multi-v1`, selected with
   `anofox_tab_text_extract_model`. Match selection remains NULL.
@@ -346,3 +346,60 @@ still inspect the original text. Other kinds and record weights are unchanged.
 - Some real codes are masked as dimensions/grades (C100/H200). Alphabetic codes need lowercase ASCII somewhere in the description; lowercase units can enable uppercase product words as codes.
 - Hyphen/spacing variants, attached units, seal-plus-hardness and uncovered trade names can create false conflicts.
 - Seal aliases are finite (11/26 audited spellings). Spelled-out names do not generally activate the strict seal veto, which still reads the original text.
+
+
+## Record deduplication
+
+Use `text_dedupe_clusters(table_name, id_column, columns VARCHAR[],
+ kinds := MAP {}, region := NULL, truncate := true, sample_size := 200,
+ use_decide := false, decide_model := NULL, allow_remote := false,
+ block_by := [], block_k := 20, max_strict_group := 1000,
+ threshold := 0.93, retrieval := 'auto', output := 'clusters')` (canonical prefix `anofox_tab_`).
+Frozen defaults are `block_k = 20`, `threshold = 0.93` (omitting or `NULL` selects `0.93`),
+and `retrieval = 'auto'`. IDs must be unique and non-NULL integer/decimal/date-time/UUID/VARCHAR.
+At least two mapped fields must be non-KIND. Types are inferred across the source,
+not its candidate pairs. TEMP tables and current transaction changes are visible.
+
+Blocks compare typed values, with binary strings and NULL matching NULL.
+Candidates combine per-row Granite nearest neighbours and valid same-column
+email/VAT/IBAN/identifier equality. `block_k` is 1–1000 (default `20`);
+`max_strict_group` is 2–1000. Oversized strict groups are skipped entirely and counted.
+Map structured SKU, part-code or equipment series columns as `'identifier'` (not
+`'material_text'`) when descriptions share boilerplate specs so differing codes enforce
+a `strict_conflict` veto. Strict-only queries do not need a model download. Fuzzy queries
+use pinned Granite. The query-local singleton cache reserves lazily: 4 KiB per configured
+`anofox_tab_text_cache_size` entry, capped at 128 MiB and memory_limit/16.
+Deterministic key-order eviction recomputes vectors without changing results.
+
+Tiered retrieval (`retrieval := 'auto'`, `'exact'`, `'duckir'`, `'vss'`):
+- `'exact'`, or `'auto'` on blocks `<= 2,048` rows or DuckDB `< 2.0`: uses Exact AVX2
+  (`CatalogueDotScore`, bit-exact across thread counts).
+- `'auto'` on blocks `> 2,048` rows on DuckDB `2.0+`: probes `duckdb_extensions()` and
+  tries locally installed `duckir` -> locally installed `vss` -> Exact AVX2 (zero network
+  `INSTALL`, no global setting mutation; cancellation propagates without fallback).
+- Explicit `'duckir'` or `'vss'` requires DuckDB `2.0+` and locally installed extensions.
+- Zero-variance fallback: if all non-empty retrieval vectors in a block are identical,
+  `'auto'` skips `duckir` and falls back to `vss` -> Exact AVX2, while explicit
+  `retrieval := 'duckir'` raises an error.
+
+Clusters output: `id, cluster_id, cluster_size, best_match_id, best_score,
+candidate_count, abstained_count, vetoed_count, below_threshold_count,
+strict_groups_skipped_count, retrieval_invalid_parts, retrieval_too_long_parts,
+score_method, threshold`. Cluster IDs are component minima; best matches are
+accepted incident neighbours. Connected components permit chains whose endpoints
+disagree. Singletons retain their IDs and have NULL best matches.
+
+Pairs output: `a, b`, record outputs except `record_pair_id`, then
+`veto_reason, veto_orientation, score_orientation, candidate_sources, is_edge,
+threshold, score_method`. Both orientations must be ok and conflict-free for an
+edge. Inspect vetoes even if the selected score exceeds the threshold: the losing
+orientation can veto. Pairs include rejected candidates and can be large.
+Use ORDER BY for presentation. See `docs/api/12-text.md` for the full schemas and
+runnable examples with frozen defaults.
+
+Dedupe orders IDs by their typed value, with VARCHAR IDs ordered by binary bytes,
+independently of declared collation. This order defines canonical pairs, component
+minima and best-peer ties. For example, NOCASE IDs 'B' and 'a' produce the pair
+('B','a') and cluster ID 'B', even though a collated SQL comparison may disagree.
+VARCHAR IDs may contain at most 1,048,576 bytes; larger IDs raise
+`VARCHAR id exceeds maximum 1048576 bytes`.

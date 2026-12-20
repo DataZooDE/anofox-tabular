@@ -1,0 +1,236 @@
+# name: test/sql/text_e2e_dedupe.test
+# description: E2E Use Case 6 - EN/DE supplier and material deduplication with frozen text_dedupe_clusters defaults
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+require-env TEXT_MODELS_AVAILABLE
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+statement ok
+SET threads = 4;
+
+# ---------------------------------------------------------------------------
+# 1. EN/DE Vendors & Suppliers: legal-form suffixes, shared-address hard
+#    negatives, strict email/VAT/IBAN rescue & veto, and NULL-safe country block
+# ---------------------------------------------------------------------------
+statement ok
+CREATE TEMP TABLE e2e_suppliers AS SELECT * FROM (VALUES
+    -- DE duplicate pair: legal-form, street abbreviation, umlaut, and VAT/IBAN spacing variations
+    (1,  'Nordwerk Anlagenbau GmbH',            'Industriestraße 14', '90402', 'Nürnberg',          'DE', 'DE999990002',    'DE93999999990000000001',       'info@nordwerk.example.test'),
+    (2,  'NORDWERK ANLAGENBAU GMBH & CO. KG',   'Industriestr. 14',   '90402', 'Nuernberg',         'DE', 'DE 999 990 002', 'DE93 9999 9999 0000 0000 01',  'info@NORDWERK.EXAMPLE.TEST'),
+    -- DE hard negative: different company sharing the exact same business-park address
+    (3,  'Keller Hydraulik Systeme GmbH',       'Industriestraße 14', '90402', 'Nürnberg',          'DE', 'DE999990019',    'DE66999999990000000002',       'sales@keller-hydraulik.example.test'),
+    -- DE strict-conflict veto: identical company name & address as row 1, but different valid VAT/IBAN/email
+    (4,  'Nordwerk Anlagenbau GmbH',            'Industriestraße 14', '90402', 'Nürnberg',          'DE', 'DE999990027',    'DE39999999990000000003',       'billing@nordwerk-sued.example.test'),
+    -- EN duplicate pair (Inc. vs Incorporated)
+    (5,  'Atlas Precision Bearings Inc.',       '420 Harbour Way',    '94801', 'Richmond',          'US', NULL,             NULL,                           'orders@atlas-bearings.example.test'),
+    (6,  'Atlas Precision Bearings, Incorporated', '420 Harbour Way',   '94801', 'Richmond',          'US', NULL,             NULL,                           'orders@atlas-bearings.example.test'),
+    -- EN duplicate pair (Ltd. vs Limited)
+    (7,  'Thames Industrial Seals Ltd.',        '14 Conduit Street',  'W1S 2XJ', 'London',          'GB', NULL,             NULL,                           'ap@thames-seals.example.test'),
+    (8,  'Thames Industrial Seals Limited',     '14 Conduit St',      'W1S 2XJ', 'London',          'GB', NULL,             NULL,                           'ap@thames-seals.example.test'),
+    -- EN hard negative: different US company sharing the exact same street/postal/city
+    (9,  'Pacific Seal & Valve Ltd.',           '420 Harbour Way',    '94801', 'Richmond',          'US', NULL,             NULL,                           'hello@pacific-seal.example.test'),
+    -- NULL country block: NULL matches NULL, never matches CH
+    (10, 'Helvetia Drive Systems AG',           'Bahnhofstrasse 44',  '8001',  'Zürich',            NULL, NULL,             NULL,                           'contact@helvetia-drive.example.test'),
+    (11, 'Helvetia Drive Systems AG',           'Bahnhofstr. 44',     '8001',  'Zurich',            NULL, NULL,             NULL,                           'contact@helvetia-drive.example.test'),
+    (12, 'Helvetia Drive Systems AG',           'Bahnhofstrasse 44',  '8001',  'Zürich',            'CH', NULL,             NULL,                           'contact@helvetia-drive.example.test'),
+    -- DE initialism duplicate with matching strict keys
+    (13, 'Rhein-Main Fluidtechnik GmbH',        'Werkstraße 8',       '60314', 'Frankfurt am Main', 'DE', 'DE999990035',    'DE12999999990000000004',       'ap@rm-fluid.example.test'),
+    (14, 'RMF GmbH',                            'Werkstr. 8',         '60314', 'Frankfurt am Main', 'DE', 'DE999990035',    'DE12999999990000000004',       'ap@rm-fluid.example.test'),
+    -- Strict-only rescue: row 15 has NULL fuzzy fields, rescued by shared valid AT VAT + email
+    (15, NULL,                                  NULL,                 NULL,    NULL,                'AT', 'ATU10223006',    NULL,                           'accounts@alpen-guss.example.test'),
+    (16, 'Alpen Guss Werke GmbH',               'Industrieweg 3',     '4020',  'Linz',              'AT', 'ATU10223006',    NULL,                           'accounts@alpen-guss.example.test')
+) t(id, name, street, postal_code, city, country, vat, iban, email);
+
+statement ok
+CREATE TEMP TABLE e2e_sup_clusters AS
+SELECT *
+FROM text_dedupe_clusters(
+    'e2e_suppliers',
+    'id',
+    ['name', 'street', 'postal_code', 'city', 'vat', 'iban', 'email'],
+    kinds := MAP {
+        'name': 'company_name',
+        'street': 'free_text',
+        'postal_code': 'identifier',
+        'city': 'free_text',
+        'vat': 'vat',
+        'iban': 'iban',
+        'email': 'email'
+    },
+    block_by := ['country']
+);
+
+query IIIIR rowsort
+SELECT id, cluster_id, cluster_size, best_match_id, threshold
+FROM e2e_sup_clusters;
+----
+1	1	2	2	0.93
+10	10	2	11	0.93
+11	10	2	10	0.93
+12	12	1	NULL	0.93
+13	13	2	14	0.93
+14	13	2	13	0.93
+15	15	2	16	0.93
+16	15	2	15	0.93
+2	1	2	1	0.93
+3	3	1	NULL	0.93
+4	4	1	NULL	0.93
+5	5	2	6	0.93
+6	5	2	5	0.93
+7	7	2	8	0.93
+8	7	2	7	0.93
+9	9	1	NULL	0.93
+
+statement ok
+CREATE TEMP TABLE e2e_sup_pairs AS
+SELECT *
+FROM text_dedupe_clusters(
+    'e2e_suppliers',
+    'id',
+    ['name', 'street', 'postal_code', 'city', 'vat', 'iban', 'email'],
+    kinds := MAP {
+        'name': 'company_name',
+        'street': 'free_text',
+        'postal_code': 'identifier',
+        'city': 'free_text',
+        'vat': 'vat',
+        'iban': 'iban',
+        'email': 'email'
+    },
+    block_by := ['country'],
+    output := 'pairs'
+);
+
+# Verify strict_conflict veto between near-identical rows 1 and 4, and strict-only rescue between 15 and 16.
+query IITTIT
+SELECT a, b, veto_reason, candidate_sources, is_edge, score_method
+FROM e2e_sup_pairs
+WHERE (a = 1 AND b = 4) OR (a = 15 AND b = 16)
+ORDER BY a, b;
+----
+1	4	strict_conflict	[embedding, strict]	false	typed_records
+15	16	NULL	[strict]	true	typed_records
+
+# ---------------------------------------------------------------------------
+# 2. EN/DE Materials: industrial specs (DN50 PN16, 1.4404 EPDM) and
+#    series/family hard negatives kept separate at frozen threshold := 0.93
+# ---------------------------------------------------------------------------
+statement ok
+CREATE TEMP TABLE e2e_materials AS SELECT * FROM (VALUES
+    (1, 'Kreiselpumpe QUERNA DN50 PN16 200 mm 1.4404 Ethylen-Propylen-Dien-Kautschuk', 'Kreiselpumpe',     'QUERNA', 'DE'),
+    (2, 'KREISELPUMPE QUERNA DN50 PN16 200mm 1.4404 EPDM',                             'Kreiselpumpe',     'QUERNA', 'DE'),
+    (3, 'Kreiselpumpe ZEFYRA DN50 PN16 200 mm 1.4404 Ethylen-Propylen-Dien-Kautschuk', 'Kreiselpumpe',     'ZEFYRA', 'DE'),
+    (4, 'Kreiselpumpe QUERNA DN80 PN40 200 mm 1.4404 EPDM',                            'Kreiselpumpe',     'QUERNA', 'DE'),
+    (5, 'Centrifugal pump QUERNA DN50 PN16 200 mm 1.4404 EPDM',                        'centrifugal pump', 'QUERNA', 'EN'),
+    (6, 'Centrifugal pump QUERNA DN50 PN16 200mm 1.4404 ethylene-propylene-diene-rubber', 'centrifugal pump', 'QUERNA', 'EN'),
+    (7, 'Centrifugal pump ZEFYRA DN50 PN16 200 mm 1.4404 EPDM',                        'centrifugal pump', 'ZEFYRA', 'EN')
+) t(id, description, family, series, language);
+
+query IIIIT rowsort
+SELECT id, cluster_id, cluster_size, best_match_id, score_method
+FROM text_dedupe_clusters(
+    'e2e_materials',
+    'id',
+    ['description', 'family', 'series'],
+    kinds := MAP {'description': 'material_text', 'family': 'material_text', 'series': 'material_text'},
+    block_by := ['language']
+);
+----
+1	1	2	2	typed_records
+2	1	2	1	typed_records
+3	3	1	NULL	typed_records
+4	4	1	NULL	typed_records
+5	5	2	6	typed_records
+6	5	2	5	typed_records
+7	7	1	NULL	typed_records
+
+# Mapping structured series codes as identifier enforces a strict_conflict veto across series.
+query III
+SELECT a, b, is_edge
+FROM text_dedupe_clusters(
+    'e2e_materials',
+    'id',
+    ['description', 'family', 'series'],
+    kinds := MAP {'description': 'material_text', 'family': 'material_text', 'series': 'identifier'},
+    block_by := ['language'],
+    output := 'pairs'
+)
+WHERE veto_reason = 'strict_conflict' AND ((a IN (1, 2) AND b = 3) OR (a IN (5, 6) AND b = 7))
+ORDER BY a, b;
+----
+1	3	false
+2	3	false
+5	7	false
+6	7	false
+
+# ---------------------------------------------------------------------------
+# 3. Default smoke (omitted threshold/block_k/retrieval), block_k = 20 check,
+#    row-order invariance, and pairs diagnostics schema
+# ---------------------------------------------------------------------------
+statement ok
+CREATE TEMP TABLE e2e_smoke_block AS
+SELECT i::INTEGER AS id,
+       'Industrial centrifugal pump DN50 PN16 cast iron' AS description,
+       'MAT-' || lpad(i::VARCHAR, 4, '0') AS sku
+FROM range(1, 23) t(i);
+
+query IIIR
+SELECT id, candidate_count, cluster_size, threshold
+FROM text_dedupe_clusters(
+    'e2e_smoke_block',
+    'id',
+    ['description', 'sku'],
+    kinds := MAP {'description': 'material_text', 'sku': 'identifier'}
+)
+WHERE id = 22;
+----
+22	20	1	0.93
+
+statement ok
+CREATE TEMP TABLE e2e_suppliers_rev AS
+SELECT * FROM e2e_suppliers ORDER BY id DESC;
+
+query I
+SELECT count(*)
+FROM e2e_sup_clusters a
+FULL OUTER JOIN text_dedupe_clusters(
+    'e2e_suppliers_rev',
+    'id',
+    ['name', 'street', 'postal_code', 'city', 'vat', 'iban', 'email'],
+    kinds := MAP {
+        'name': 'company_name',
+        'street': 'free_text',
+        'postal_code': 'identifier',
+        'city': 'free_text',
+        'vat': 'vat',
+        'iban': 'iban',
+        'email': 'email'
+    },
+    block_by := ['country']
+) b
+  USING (id)
+WHERE a.cluster_id IS DISTINCT FROM b.cluster_id
+   OR a.cluster_size IS DISTINCT FROM b.cluster_size
+   OR a.best_match_id IS DISTINCT FROM b.best_match_id;
+----
+0
+
+query TTTTT
+SELECT bool_and(a < b),
+       bool_and(score_orientation IN ('a_to_b', 'b_to_a')),
+       bool_and(len(record_fields) = 7),
+       bool_and(abs(threshold - 0.93) < 1e-12),
+       bool_and(score_method = 'typed_records')
+FROM e2e_sup_pairs;
+----
+true	true	true	true	true

@@ -173,6 +173,9 @@ set(EXTENSION_SOURCES
         src/anofox_text_embed.cpp
         src/anofox_text_embed_sql.cpp
         src/anofox_text_match_records.cpp
+        src/anofox_text_dedupe_plan.cpp
+        src/anofox_text_dedupe_execution.cpp
+        src/anofox_text_dedupe.cpp
         src/anofox_text_match.cpp
         src/include/anofox_text_match.hpp
         src/anofox_text_catalogue.cpp
@@ -185,10 +188,22 @@ set(EXTENSION_SOURCES
 
 # Exact catalogue scores use one summation order across all block/worker paths.
 if(MSVC)
-    set_source_files_properties(src/anofox_text_catalogue.cpp test/cpp/test_text_numbers.cpp
+    set_source_files_properties(
+        src/anofox_text_catalogue.cpp
+        src/anofox_text_dedupe_execution.cpp
+        test/cpp/test_text_numbers.cpp
+        test/cpp/test_text_dedupe.cpp
+        test/cpp/test_text_dedupe_storage.cpp
+        test/cpp/test_text_dedupe_kernel.cpp
         PROPERTIES COMPILE_FLAGS "/fp:strict")
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    set_source_files_properties(src/anofox_text_catalogue.cpp test/cpp/test_text_numbers.cpp
+    set_source_files_properties(
+        src/anofox_text_catalogue.cpp
+        src/anofox_text_dedupe_execution.cpp
+        test/cpp/test_text_numbers.cpp
+        test/cpp/test_text_dedupe.cpp
+        test/cpp/test_text_dedupe_storage.cpp
+        test/cpp/test_text_dedupe_kernel.cpp
         PROPERTIES COMPILE_FLAGS "-fno-fast-math -ffp-contract=off")
 endif()
 
@@ -351,6 +366,10 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_text_numbers.cpp
         test/cpp/test_text_match_material_z.cpp
         test/cpp/test_text_catalogue_sql.cpp
+        test/cpp/test_text_dedupe.cpp
+        test/cpp/test_text_dedupe_formula.cpp
+        test/cpp/test_text_dedupe_storage.cpp
+        test/cpp/test_text_dedupe_kernel.cpp
         test/cpp/test_text_runtime.cpp
         test/cpp/test_text_extract.cpp
         test/cpp/test_ner_fp32_parity.cpp

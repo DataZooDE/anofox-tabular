@@ -1,0 +1,11 @@
+[project]
+name = "heldout9-fixtures"
+version = "0.1.0"
+description = "Offline blind fixture generator and disjointness auditor for heldout9 text_dedupe_clusters"
+requires-python = ">=3.11"
+dependencies = [
+    "phonenumbers==9.0.43",
+]
+
+[tool.uv]
+package = false

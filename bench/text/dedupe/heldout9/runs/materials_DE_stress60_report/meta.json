@@ -1,0 +1,25 @@
+{
+  "candidates": {
+    "abstained": 0,
+    "accepted": 712,
+    "embedding": 712,
+    "strict": 0,
+    "total": 712,
+    "vetoed": 0
+  },
+  "clustered_rows": 60,
+  "clusters": 1,
+  "clusters_sha256": "b03479f9c6a47110ed734427f5080b6c211d82f092a9ec7b48104475a65ee84f",
+  "cohort": "materials",
+  "input_rows": 60,
+  "output_rows": 60,
+  "phase_seconds": {
+    "preparation_seconds": 2.840384,
+    "retrieval_seconds": 0.001448,
+    "scoring_seconds": 2.070259,
+    "strict_seconds": 0.0
+  },
+  "threshold_used": 0.93,
+  "unit": "materials_DE_stress60_report",
+  "wall_seconds": 5.058394441031851
+}
