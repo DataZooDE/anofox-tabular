@@ -1,0 +1,26 @@
+{
+  "finished_utc": "2026-12-11T18:57:38.318704+00:00",
+  "goldens_sha256": "52013f7fb19cb0cf3395be4a03b28c0408dc068b4238119b85d03d308ce7c82e",
+  "manifest_sha256": "b9cf771d72ce17f4a520301a19014b1334990f5a0fb3b13f61c367aeb73a182c",
+  "protocol_markdown_sha256": "bf9d2901d2725f2988b3ae760b5d841639b4583d926614f183a7a357ceb54d09",
+  "protocol_sha256": "8ca5e4d8ed41cb2ca90485b9c9f4421a41df1845b7773c0b3dacbf291ed4c62b",
+  "runs": [
+    {
+      "launches": 1,
+      "log_sha256": "5531ca9929092367ea9f5587fbc9d7245db4b3a1cdcfda00cac1893b5c5b5ebb",
+      "mode": "f32",
+      "predictions_sha256": "d2b93cb388ddb6f184378d5155ffa4ac6322b98aa2720ef8a0ac15231f2ec5fa",
+      "returncode": 0,
+      "status": "completed"
+    },
+    {
+      "launches": 1,
+      "log_sha256": "c19f650e65af2bad21cfca4d4e93af3511dd95ee63ce7d025c4dbc5c1643c72b",
+      "mode": "q8",
+      "predictions_sha256": "bb5f461e6232b6453a8d06a1312682e68347d98100f60041fb6d236efaef577a",
+      "returncode": 0,
+      "status": "completed"
+    }
+  ],
+  "started_utc": "2026-12-11T18:52:32.489013+00:00"
+}

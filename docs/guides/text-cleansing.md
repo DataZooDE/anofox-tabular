@@ -1,0 +1,144 @@
+# Text cleansing workflows
+
+> Four local SQL workflows for messy descriptions, order notes, unknown extracts and missing categories.
+
+Everything below runs inside DuckDB with local models provisioned through
+[`text_download_model`](../api/12-text.md#text_download_model). Input text never leaves the machine
+unless you explicitly enable remote inference in `profile_semantic_types`. See
+[Local text models](../api/12-text.md) for full signatures and [Configuration](../reference/configuration.md#text-models)
+for settings.
+
+## 1. Map messy material descriptions to a catalogue
+
+Use [`text_map_to_catalogue`](../api/12-text.md#text_map_to_catalogue) to rank every eligible
+catalogue key by embedding cosine similarity plus `0.75 * Tversky` over normalized technical numbers
+(DN, PN, dimensions, standards, power/voltage/pressure units, poles and compact codes).
+
+For bilingual EN/DE catalogues, supply **one row per key** joining nonempty `canonical_en` and
+`canonical_de` with `' | '`:
+
+```sql
+CREATE TEMP TABLE guide_materials(id INTEGER, canonical_en VARCHAR, canonical_de VARCHAR);
+INSERT INTO guide_materials VALUES
+    (10, 'Induction motor 2.5 kW 400 V', 'Drehstrommotor 2,5 kW 400 V'),
+    (20, 'Stainless steel screw M10', 'Edelstahlschraube M10');
+CREATE TEMP VIEW guide_catalogue AS
+SELECT id, concat_ws(' | ', nullif(canonical_en, ''), nullif(canonical_de, '')) AS description
+FROM guide_materials;
+CREATE TEMP TABLE guide_requests(request_id INTEGER, description VARCHAR);
+INSERT INTO guide_requests VALUES (1, 'Drehstrommotor 2,50 kW 400 V');
+SELECT request_id, match_id, match_score, match_runner_up_id,
+       match_score - match_runner_up_score AS margin
+FROM text_map_to_catalogue('guide_requests', 'description',
+                           'guide_catalogue', 'id', 'description');
+```
+
+`min_score := NULL` performs no rejection because no calibrated threshold exists. Review rows with
+small `match_score - match_runner_up_score` margins, single-candidate rows (`match_runner_up_id IS NULL`),
+and out-of-catalogue samples before choosing a task-specific `min_score`.
+
+## 2. Extract amounts, units and attributes from order notes
+
+Use [`text_extract`](../api/12-text.md#text_extract) to pull structured spans with UTF-8 byte offsets
+from free-text EN/DE notes (overlapping 512-token windows, Duden D2 trailing periods attached for listed
+written `unit` abbreviations such as `pcs.` and `Stk.`):
+
+```sql
+SELECT note,
+       text_extract(note, ['quantity', 'unit', 'product', 'material']) AS spans
+FROM (VALUES
+    ('Please ship 5 pcs. shaft seal FKM 120x135x7 mm.'),
+    ('Bitte liefern Sie 12 Stk. Edelstahlschrauben M10 nach München.')
+) t(note);
+```
+
+To normalize extracted quantity + unit strings into numeric quantities and canonical units, pair
+`text_extract` with `parse_quantity` from the community `anofox-similarity` extension (verified on
+DuckDB v2.0.1 for scalar quantities such as `'5 pcs.'` and `'12 Stk.'`; compound dimensions such as
+`'120x135x7 mm'` return NULL fields):
+
+```sql no-run
+INSTALL anofox_similarity FROM community;
+LOAD anofox_similarity;
+WITH notes(id, txt) AS (
+    VALUES (1, 'Please ship 5 pcs. shaft seal FKM 120x135x7 mm.')
+), extracted AS (
+    SELECT id, unnest(text_extract(txt, ['quantity', 'unit', 'product'])) AS s FROM notes
+), qty AS (
+    SELECT id,
+           max(s.text) FILTER (WHERE s.type = 'quantity') AS q,
+           max(s.text) FILTER (WHERE s.type = 'unit') AS u
+    FROM extracted GROUP BY id
+)
+SELECT id, q, u, parse_quantity(q || ' ' || u) AS parsed FROM qty;
+```
+
+**`text_extract` vs `postal_parse_address` (libpostal):** use `text_extract` to locate entity spans
+inside free-form text (order notes, tickets, emails). Once you have an isolated address string, use
+[`postal_parse_address`](../api/02-postal.md) to split it into structured address components
+(`road`, `house_number`, `postcode`, `city`, `country`).
+
+## 3. Profile an unknown customer extract
+
+Use [`profile_semantic_types`](../api/10-profiling.md#profile_semantic_types) to classify columns
+whose names are unhelpful. Deterministic validators (IBAN, VAT, email, UUID, URL, phone) run first;
+remaining VARCHAR columns fall through to local `anofox_decide` classification unless you pass
+`use_decide := false`:
+
+```sql
+CREATE TEMP TABLE guide_extract(c1 VARCHAR, c2 VARCHAR, c3 VARCHAR);
+INSERT INTO guide_extract VALUES
+    ('alice@example.com', 'DE136695976', 'DE89370400440532013000'),
+    ('bob@example.org',   'DE111111125', 'GB82WEST12345698765432');
+SELECT column_name, semantic_type, method, round(share, 2) AS share
+FROM profile_semantic_types('guide_extract', use_decide := false)
+ORDER BY column_name;
+```
+
+Set `use_decide := true` (default) after loading `anofox_decide` with a local model to classify
+names, cities, addresses and descriptions. Hosted decide providers are blocked unless you explicitly
+pass `allow_remote := true`.
+
+## 4. Impute missing categories with embeddings (kNN vote)
+
+Use [`text_embed`](../api/12-text.md#text_embed) with DuckDB's built-in `array_cosine_similarity`
+for simple k-nearest-neighbour label imputation inside SQL:
+
+```sql
+CREATE TEMP TABLE guide_labeled(id INTEGER, description VARCHAR, category VARCHAR);
+INSERT INTO guide_labeled VALUES
+    (1, 'Induction motor 2.5 kW', 'motor'),
+    (2, 'Electric motor 4 kW',    'motor'),
+    (3, 'Stainless screw M10',    'fastener'),
+    (4, 'Hex bolt M8 steel',      'fastener');
+CREATE TEMP TABLE guide_unlabeled(id INTEGER, description VARCHAR);
+INSERT INTO guide_unlabeled VALUES (10, 'Drehstrommotor 3 kW');
+WITH known AS (
+    SELECT id, category, text_embed(description, kind := 'passage') AS emb FROM guide_labeled
+), queries AS (
+    SELECT id, text_embed(description, kind := 'query') AS emb FROM guide_unlabeled
+), topk AS (
+    SELECT q.id, k.category,
+           row_number() OVER (
+               PARTITION BY q.id
+               ORDER BY array_cosine_similarity(q.emb, k.emb) DESC, k.id
+           ) AS rk
+    FROM queries q CROSS JOIN known k
+)
+SELECT id, category AS predicted_category, count(*) AS votes
+FROM topk WHERE rk <= 3
+GROUP BY id, category
+ORDER BY id, votes DESC, category;
+```
+
+For tabular missing-value imputation over numeric and categorical columns rather than free text, use
+`tabfm_impute` from the sibling `anofox-tabfm` extension.
+
+## Related extensions
+
+- **anofox-similarity**: MinHash/LSH, WL kernels, score calibration, `cluster_matches` for clustering
+  scored pairs, and `parse_quantity` for structured numeric/unit parsing. Note that its hash-based
+  `embed_text` placeholder is unrelated to `text_embed` vectors here; do not compare them.
+- **anofox-decide**: local zero-shot classification used by `profile_semantic_types` and
+  `semantic_check`.
+- **anofox-tabfm**: tabular foundation-model imputation (`tabfm_impute`) for structured columns.

@@ -12,7 +12,7 @@ Returns every registered model, including the three existing NER models.
 | Column | Type | Meaning |
 |---|---|---|
 | `model` | `VARCHAR` | Registered model name |
-| `task` | `VARCHAR` | Task: `ner` or `embed` |
+| `task` | `VARCHAR` | Task: `ner`, `embed` or `extract` |
 | `status` | `VARCHAR` | `ready`, `not_downloaded` or `not_available` |
 | `path` | `VARCHAR` | Primary weights file in the local cache |
 | `size_mb` | `DOUBLE` | Sum of registered artifact bytes divided by 1024², including missing files |
@@ -77,7 +77,7 @@ See [text settings](../reference/configuration.md#text-models). The old NER mode
 auto-download and cache-size names are deprecated aliases with synchronized values.
 `anofox_ner_device` and `anofox_ner_required` remain specific to NER.
 
-Matching and extraction functions are supplied by their respective task modules.
+Matching functions are supplied by the text matching module. Extraction uses `text_extract` (see below).
 
 ## Runtime adapter contract
 
@@ -162,13 +162,51 @@ dedupe/catalogue functions break ties by id. [Bucket and memory bounds](../dev/t
 Literal calls are constant-foldable. Planning, including `EXPLAIN`, can therefore
 load or provision a model; use NULL for metadata-only examples. The shared resource
 cache survives statements, and its initial thread budget is fixed by the first load.
-`anofox_tab_text_cache_size` currently controls NER results, not embedding outputs.
+`anofox_tab_text_cache_size` controls per-connection LRU results for NER and `text_extract`, not embedding outputs.
 
 No public embedding artifact mirror is configured. Set `anofox_tab_text_model_base_url` to
 a verified file/HTTPS mirror and call `text_download_model('granite-embedding-278m-multilingual')` (or `multilingual-e5-small`).
 Missing-mirror errors take precedence over external-access errors. Already verified
 cached resources work offline. Changing the mirror does not replace a loaded model
 with the same immutable registry key; restart the process after repairing artifacts.
+
+## `text_extract`
+
+Canonical name: `anofox_tab_text_extract`. Signature:
+`text_extract(text VARCHAR, labels VARCHAR[], threshold DOUBLE := 0.5, model VARCHAR := NULL)`.
+Runs zero-shot EN/DE span extraction locally with `gliner2-multi-v1` (default `anofox_tab_text_extract_model`,
+Apache-2.0, `q8_0` weights, 367 MiB total; `f32` is supported in the exporter/runtime API for parity checks).
+Returns `LIST(STRUCT(type VARCHAR, text VARCHAR, start_pos BIGINT, end_pos BIGINT, confidence DOUBLE))` —
+the same struct schema as `pii_detect`, with UTF-8 byte offsets and an exclusive `end_pos`.
+
+- `text` and `labels` are row-wise inputs; NULL `text` or NULL `labels` returns NULL without loading a model.
+- `labels` must be non-empty with no NULL or empty strings, and at most 32 unique labels (duplicates are removed,
+  keeping the first occurrence and exact spelling in `type`). Invalid label lists fail before any model download/load.
+- `threshold` (default `0.5`, constant numeric in `[0, 1]`) and `model` (default NULL, constant VARCHAR) accept
+  positional or named `:=` arguments in any subset and order on both DuckDB v2.0.1 and v1.5.6.
+- Long notes use overlapping whole-word windows (512-subword budget, at least 64 subwords and 7 words of overlap)
+  merged globally per label by confidence, with original UTF-8 byte offsets preserved.
+- Written EN/DE unit-abbreviation trailing periods are attached for `unit` spans (Duden D2 rule:
+  `stck, stk, st, pck, pkt, ktn, kart, fl, rl, btl, gb, pcs, pc, pkg, ctn, ea, qty`), matching the gated heldout2
+  evaluation in `bench/text/verdict.json` (`q8` exact F1: EN 0.9062, DE 0.8643; 99.58% agreement vs `f32`).
+- Spans are sorted by `start_pos` (then `end_pos`, `type`). Different labels may overlap; within one label,
+  greedy confidence-first selection prevents overlap.
+- `anofox_tab_text_cache_size` caches pre-threshold merged spans per connection for `threshold >= 0.01`, keyed by
+  `(model, revision, format, text, labels)`, so changing `threshold` within `[0.01, 1]` reuses cached inference.
+  Calls with `threshold < 0.01` run directly without storing low-score candidates in the LRU cache.
+- Downloads automatically on first use (or explicitly via `text_download_model('gliner2-multi-v1')`) from the
+  pinned Hugging Face revision `https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/`.
+  Override `anofox_tab_text_model_base_url` with a verified `file://` or `https://` mirror for offline provisioning.
+
+```sql
+SELECT typeof(text_extract(NULL, ['quantity', 'unit', 'product'], threshold := 0.5)) = typeof(pii_detect(NULL));
+```
+
+After provisioning the verified local model:
+
+```sql
+SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product']);
+```
 
 ## `text_map_to_catalogue`
 
@@ -580,3 +618,17 @@ still inspect the original text. Other kinds and record weights are unchanged.
 - Some real codes are masked as dimensions/grades (C100/H200). Alphabetic codes need lowercase ASCII somewhere in the description; lowercase units can enable uppercase product words as codes.
 - Hyphen/spacing variants, attached units, seal-plus-hardness and uncovered trade names can create false conflicts.
 - Seal aliases are finite (11/26 audited spellings). Spelled-out names do not generally activate the strict seal veto, which still reads the original text.
+
+## Related extensions and parsing boundaries
+
+- **`text_extract` vs [`postal_parse_address`](02-postal.md):** `text_extract` locates spans inside
+  free-form text (order notes, tickets, emails); pass an isolated address string to `postal_parse_address`
+  (libpostal) when you need structured components (`road`, `house_number`, `postcode`, `city`, `country`).
+- **`anofox-similarity`:** pair `text_extract` quantities and units with `parse_quantity` (verified on
+  DuckDB v2.0.1 for scalar quantities such as `'5 pcs.'` and `'12 Stk.'`; compound dimensions such as
+  `'120x135x7 mm'` return NULL fields). Use `cluster_matches`, MinHash/LSH and WL kernels for graph
+  clustering and approximate blocking. Its hash-based `embed_text` placeholder is unrelated to
+  `text_embed` vectors here; never compare them.
+- **`anofox-decide`:** provides local zero-shot classification for `profile_semantic_types` and
+  `semantic_check`.
+- See [Text cleansing workflows](../guides/text-cleansing.md) for runnable end-to-end SQL recipes.

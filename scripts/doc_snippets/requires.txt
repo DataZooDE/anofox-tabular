@@ -6,3 +6,9 @@ docs/api/12-text.md	WITH catalogue(id, description) AS (	text
 plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md	WITH candidates(id, text) AS (VALUES (1, 'steel screw'), (2, 'brass connector'))	text
 
 docs/api/12-text.md	CREATE TEMP TABLE map_requests(request_id INTEGER, description VARCHAR);	text
+docs/api/12-text.md	SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product']);	text
+plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md	SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product']);	text
+plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md	WITH known(id, category, emb) AS (	text
+docs/guides/text-cleansing.md	CREATE TEMP TABLE guide_materials(id INTEGER, canonical_en VARCHAR, canonical_de VARCHAR);	text
+docs/guides/text-cleansing.md	SELECT note,	text
+docs/guides/text-cleansing.md	CREATE TEMP TABLE guide_labeled(id INTEGER, description VARCHAR, category VARCHAR);	text

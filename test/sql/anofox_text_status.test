@@ -40,9 +40,26 @@ SELECT * FROM anofox_tab_text_download_model(NULL);
 ----
 text_download_model: model cannot be NULL
 
-# NER and embeddings each have an active selection, independently.
-query II
-SELECT count(*) FILTER (WHERE task = 'ner'), count(*) FILTER (WHERE task = 'embed')
+# NER, embeddings, and extraction each have an active selection, independently.
+query III
+SELECT count(*) FILTER (WHERE task = 'ner'),
+       count(*) FILTER (WHERE task = 'embed'),
+       count(*) FILTER (WHERE task = 'extract')
 FROM text_model_status() WHERE active;
 ----
-1	1
+1	1	1
+
+query TT rowsort
+SELECT model, task FROM text_model_status() WHERE task='extract';
+----
+gliner2-multi-v1	extract
+
+query I
+SELECT count(*) FROM anofox_tab_text_model_status() WHERE task='extract' AND status IN ('ready', 'not_downloaded', 'not_available') AND backend = 'ggml' AND size_mb > 0 AND len(languages) > 0;
+----
+1
+
+query T
+SELECT ends_with(replace(path, chr(92), '/'), '/anofox/text/gliner2-multi-v1/gliner2-q8-v1/q8.safetensors') FROM text_model_status() WHERE model = 'gliner2-multi-v1';
+----
+true

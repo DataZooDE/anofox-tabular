@@ -1,8 +1,9 @@
 ---
 name: anofox-tabular-text
 description: >
-  Local text-model provisioning for the anofox_tabular DuckDB extension:
-  text_embed, text_map_to_catalogue, text_model_status, text_download_model and shared anofox_tab_text settings.
+  Local text-model workflows and provisioning for the anofox_tabular DuckDB extension:
+  text_embed, text_extract, text_map_to_catalogue, text_match_score, text_match_records,
+  text_match_types, text_model_status, text_download_model and shared anofox_tab_text settings.
   Use when a user wants to inspect, download or provision local text models,
   map messy material descriptions to catalogue keys, configure an offline model mirror,
   or migrate deprecated NER settings.
@@ -34,8 +35,9 @@ identical canonical name with the `anofox_tab_` prefix.
 - `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
   10000 (zero disables the per-connection, per-task LRU). NER selection defaults to `bert-multi` through
   `anofox_tab_text_ner_model`. Embedding defaults to `granite-embedding-278m-multilingual`, selected with
-  `anofox_tab_text_embed_model`. Match/extract selections remain NULL.
-  For these provisional NULL defaults, DuckDB's `RESET GLOBAL` leaves the option
+  `anofox_tab_text_embed_model`. Extraction defaults to `gliner2-multi-v1`, selected with
+  `anofox_tab_text_extract_model`. Match selection remains NULL.
+  For the provisional NULL `anofox_tab_text_match_model` default, DuckDB's `RESET GLOBAL` leaves the option
   unset; use an explicit `SET ... = NULL` to restore a readable NULL until the task
   module supplies its model default.
 - `anofox_ner_model`, `anofox_ner_model_base_url`, `anofox_ner_auto_download` and
@@ -102,6 +104,21 @@ ORDER BY similarity DESC, id
 LIMIT 10;
 ```
 
+For category imputation by kNN vote over `text_embed`:
+
+```sql
+WITH known(id, category, emb) AS (
+    VALUES (1, 'motor', text_embed('Induction motor 2.5 kW', kind := 'passage')),
+           (2, 'fastener', text_embed('Stainless screw M10', kind := 'passage'))
+), ranked AS (
+    SELECT category, row_number() OVER (
+        ORDER BY array_cosine_similarity(text_embed('Drehstrommotor 3 kW', kind := 'query'), emb) DESC, id
+    ) AS rk
+    FROM known
+)
+SELECT category, count(*) AS votes FROM ranked WHERE rk <= 3 GROUP BY category ORDER BY votes DESC, category;
+```
+
 E5-small DE→EN quality is limited: heldout2 R@1 **0.087912 < 0.12**, R@10 **0.263736 < 0.28**.
 HF fails both frozen floors too; do not describe the model as passing them. Q8 remains
 unapproved; only fp32 is registered for both models. The Granite heldout5 floors passed; see `bench/text/granite-heldout5.md`.
@@ -118,6 +135,32 @@ Resources are loaded and verified once per process per (model, revision, format)
 with interruptible waiting. The first loader fixes the pool budget. There is no
 embedding-output LRU. Literal calls are constant-foldable: planning and EXPLAIN can
 load/provision models. NULL metadata examples avoid loading.
+
+## Span extraction
+
+`text_extract(text VARCHAR, labels VARCHAR[], threshold DOUBLE := 0.5, model VARCHAR := NULL)`
+(canonical `anofox_tab_text_extract`) extracts zero-shot EN/DE entity spans using
+local `gliner2-multi-v1` (Apache-2.0, `q8_0` default, 367 MiB total) and returns
+`LIST(STRUCT(type VARCHAR, text VARCHAR, start_pos BIGINT, end_pos BIGINT, confidence DOUBLE))`
+with UTF-8 byte offsets (same struct as `pii_detect`).
+
+- NULL `text` or NULL `labels` returns NULL without loading a model.
+- `labels` must be non-empty, contain no NULL or empty strings, and have at most 32 unique labels (deduped keeping first spelling). Invalid labels fail before loading/downloading.
+- `threshold` (constant numeric in `[0, 1]`, default `0.5`) and `model` (constant VARCHAR, default NULL -> setting) work positionally or by name on both DuckDB lines.
+- Long notes use overlapping 512-token whole-word windows (≥64 subwords, ≥7 words overlap) merged globally per label.
+- Written EN/DE unit-abbreviation periods are attached for `unit` spans (Duden D2 rule), matching `bench/text/verdict.json` (`q8` EN F1 0.9062, DE F1 0.8643, 99.58% agreement vs `f32`).
+- `anofox_tab_text_cache_size` caches pre-threshold merged spans per connection for `threshold >= 0.01` keyed by `(model, revision, format, text, labels)`; lower thresholds bypass the LRU cache.
+- Downloads from the pinned Hugging Face revision `https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/` (or override `anofox_tab_text_model_base_url` with a verified `file://` or `https://` mirror).
+
+```sql
+SELECT typeof(text_extract(NULL, ['quantity', 'unit', 'product'], threshold := 0.5)) = typeof(pii_detect(NULL));
+```
+
+After local provisioning:
+
+```sql
+SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product']);
+```
 
 ## Catalogue mapping
 
@@ -239,15 +282,8 @@ and labelled apartment/floor forms are supported. Record eligibility requires
 at least two usable ordinary fields; invalid-column counts remain reported.
 These rule changes do not change scoring weights or approve new benchmark floors.
 
-Company matching separates position-independent legal forms from core-name
-Monge–Elkan. It uses .10 cosine + .85 core ME + .05 legal Jaccard, minus .10
-per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
-receive core ME 1 without a token penalty. Legal conflicts are evidence, not
-vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
-unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.
-
 Company matching clips cosine to [0,1] and uses .10 cosine + .85 core
-Monge–Elkan + .05 legal Jaccard, minus the unchanged distinctive-token penalty.
+Monge–Elkan + .05 legal Jaccard, minus .10 per unmatched distinctive token (cap .60).
 Exact initialisms also use all non-legal words (IBM and AIG). Connective tokens
 stay in the core unless part of a recognized multi-token legal form; empty cores
 fall back to the full expanded name. Missing company results expose the same

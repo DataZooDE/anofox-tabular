@@ -1,0 +1,246 @@
+{
+  "capture_runner_sha256": "106bf6faca4a91463c8ddc4da2a6f6d9e08519d17219ed95ec0f99a3107188b9",
+  "final_frozen_inputs_verified": true,
+  "finished_utc": "2026-12-11T21:51:57.190212+00:00",
+  "fixture_sql_sha256": "210303feb71d7965e36548ce315ab761890f03d35f7b749111010c348c67ac19",
+  "fixtures": {
+    "order_notes_heldout2.jsonl": {
+      "access": "read-only external fixture",
+      "sha256": "507788114bba004bd9110de8363fbbbd8e4b2a5e3494a4d9b11fa68e1b2866e1"
+    },
+    "order_notes_heldout2_windows.jsonl": {
+      "access": "read-only external fixture",
+      "sha256": "965fe717b0e6e3854816500e3e29ce27b9d2f15156a995164d697659849fd724"
+    }
+  },
+  "gates_sha256": "264356ac6c575e72d294533696e7d3302a8aad7475ef87cf47b89fe0e9602be4",
+  "goldens_sha256": "8307a63f4e7305ea9a12735185ae5488b4f7c8b6e24f0a2917c7c8565ffa5c6f",
+  "inference_finished_utc": "2026-12-11T21:51:01.491206+00:00",
+  "instrumentation": {
+    "build_log_sha256": "137ff3eda887724730f400bd0b8dc98c09ad01c1b90bb22beb8b59ad69b0a905",
+    "instrumented_sha256": {
+      "build/release/test/unittest": "d3862d8e609d3eb3324aac4824da896e394d03bcd4648cdad2bcf211592f1043",
+      "test/cpp/text_extract_runner.hpp": "15c9b25d6697a0b117f7cb9dedd0521f2bb5e3a0d42f071b26e308256545bb4e"
+    },
+    "original_sha256": {
+      "build/release/test/unittest": "b1a4ad6e978667ab93198692d67c403693bce8e2c0b3fe09b958160665b1637d",
+      "test/cpp/text_extract_runner.hpp": "62062270d0cee419069f453b8805425dd2ae4db907f98009e638591ddfb02fe9"
+    },
+    "proof": "Removing the five raw-output-only insertions reconstructs the exact frozen runner SHA-256. All other frozen files still match."
+  },
+  "instrumentation_reason": "Owner requested rule-off metrics from the same raw spans. Add raw output only to the runner; preserve the frozen rule, model, input construction, inference and decoding. Original protocol stays unchanged.",
+  "model_artifacts_verified": true,
+  "original_frozen_files_verified": {
+    "bench/text/gates.json": true,
+    "bench/text/rule2-validation.json": true,
+    "build/release/test/unittest": true,
+    "src/anofox_text_extract.cpp": true,
+    "src/include/anofox_text_extract.hpp": true,
+    "test/cpp/test_text_extract.cpp": true,
+    "test/cpp/text_extract_runner.hpp": true,
+    "tools/export_text/gliner2/reference.py": true,
+    "tools/export_text/gliner2/rule2_gate.py": true,
+    "tools/export_text/gliner2/rule_gate.py": true,
+    "tools/export_text/gliner2/score.py": true
+  },
+  "prediction_sha256": {
+    "ggml-f32": {
+      "off": "c7c8f11d2a17b92c11c2b76d62a8942da29f946f23ec66c901c34ad898ffd74c",
+      "on": "4d994eaab6c8d142f70bb7b515b82241c4e21ebcc53a29b90e0845ccf796f5df"
+    },
+    "ggml-q8": {
+      "off": "afa1f23fb2c155e0d56ecbf776dffe54a097d9bb29956c7068a6263cef74a61d",
+      "on": "f2338625995df171b7249456904d47f92369b9413b8601597842e475e7ad24b7"
+    },
+    "pytorch": {
+      "off": "5021a544a95a59078279ba535e7710cd691196d71625192aecf7dc31cde8aee3",
+      "on": "16b5a480f413575bd090609341e95d390636acbefb16aeb0878913f72d8b9cbd"
+    }
+  },
+  "protocol_markdown_sha256": "89fde23f0dc1788c4170a2b544cbd4b71c50dbdabc8d434c5b098014d1f88239",
+  "protocol_sha256": "28444132694500db66a6ed4b39ea5e17fcf74cf75e3e3a33c204c98562da1d33",
+  "reporting_completed_log_sha256": "5582cd26a7f4812e8e26b1cf460eeaa2502cf9c950d951d067619bc414e628d8",
+  "reporting_correction": {
+    "corrected_scorer_sha256": "5feacbc26fcba15a91c9d6f29951c7a78bedb95e90ab1bad44ed3bcd66e1cc94",
+    "initial_report_log_sha256": "6d3896013947203a61d562e8f1008af4528dce83990702101bb6a9a01f40c713",
+    "reason": "SQL scorer exposes tp/fp/fn; reconstruct predicted=tp+fp and expected=tp+fn for the existing count cross-check. Initial report stopped before any verdict was written. No inference repeated; definitions and gates unchanged."
+  },
+  "reporting_plan": {
+    "DN": "Gold dimension contains word-boundary DN followed by optional whitespace and a digit",
+    "agreement": "Minimum of q8 span precision and recall against fp32, overall, excluding confidence differences",
+    "gated_rule": "on",
+    "once_runner_sha256": "106bf6faca4a91463c8ddc4da2a6f6d9e08519d17219ed95ec0f99a3107188b9",
+    "relaxed": "Maximum one-to-one same-label byte IoU >= 0.5",
+    "rule_off": "Persisted raw merged spans from the same ggml call; upstream raw predictions from the same oracle traversal",
+    "script_sha256": "192db4c3b7ff37ed6e929394e2f49fa02e6d56a65846e1ebf6371c9192e532cc",
+    "threshold": 0.5,
+    "unit_abbreviation": "Gold unit ends with a period; also report frozen-list subset and per-form counts",
+    "unseen": "Label-specific exact UTF-8 surface absent from validation gold only",
+    "validation_capture_test_log_sha256": "7e8a9b5788091ce471d048b42e0c76f0ba754f82da1350c8f748fca4206c8851"
+  },
+  "result_sha256": {
+    "README.md": "7378d908b92a03c76f380bdf9d2608ae41f23bdde5c31110a156e1a7b082413c",
+    "heldout2-f1.csv": "28e505ea422e5a86c4d2c1972944e14bec62c5b939aa5219149da78525b47b85",
+    "heldout2-metrics.json": "3c0fc7a093431d86d131a554de8adb817b44c55e0c13efa976094a0d6022b6e0",
+    "quality.md": "80c1a7bc66ce0ea3cb79294c8820096c978a2aaae16dc950ee40c1bf9f6ab576",
+    "verdict.json": "a0ae5a07a8b2b29e5abba14093d8c949ff4ec9089672581fb769ecd3bedccaa2"
+  },
+  "rule_sha256": "110904118f9aefdbd37ba1adce54665ffe87f00ba779cbcf9393e2010ea15fcb",
+  "runs": [
+    {
+      "backend": "pytorch",
+      "finished_utc": "2026-12-11T21:45:49.445771+00:00",
+      "goldens_sha256": "8307a63f4e7305ea9a12735185ae5488b4f7c8b6e24f0a2917c7c8565ffa5c6f",
+      "launches": 1,
+      "log_sha256": "a1f62c12087ac07b4547601e30fabe4379f84ddbbe4dbbed047d8d728cc64bc0",
+      "notes": 220,
+      "oracle_verification": "One frozen reference.py traversal; wrapper/internal/public upstream cross-checks per window; no reuse.",
+      "returncode": 0,
+      "reused_windows": 0,
+      "rule_off_sha256": "5021a544a95a59078279ba535e7710cd691196d71625192aecf7dc31cde8aee3",
+      "started_utc": "2026-12-11T21:39:02.238289+00:00",
+      "status": "completed"
+    },
+    {
+      "backend": "ggml-f32",
+      "launches": 1,
+      "log_sha256": "3acde1eb77f23ec566c0097008bd0324c34415c89410c11b1abb15d7b0ecd42c",
+      "returncode": 0,
+      "rule_off_sha256": "c7c8f11d2a17b92c11c2b76d62a8942da29f946f23ec66c901c34ad898ffd74c",
+      "rule_on_sha256": "4d994eaab6c8d142f70bb7b515b82241c4e21ebcc53a29b90e0845ccf796f5df",
+      "started_utc": "2026-12-11T21:45:53.307315+00:00",
+      "status": "completed"
+    },
+    {
+      "backend": "ggml-q8",
+      "launches": 1,
+      "log_sha256": "4386217b5e5d130f5d38bec1c49d1476f74f271a931995da1beaacaafb6be9f1",
+      "returncode": 0,
+      "rule_off_sha256": "afa1f23fb2c155e0d56ecbf776dffe54a097d9bb29956c7068a6263cef74a61d",
+      "rule_on_sha256": "f2338625995df171b7249456904d47f92369b9413b8601597842e475e7ad24b7",
+      "started_utc": "2026-12-11T21:45:53.308213+00:00",
+      "status": "completed"
+    }
+  ],
+  "scorer_sha256": "5feacbc26fcba15a91c9d6f29951c7a78bedb95e90ab1bad44ed3bcd66e1cc94",
+  "split": "heldout2",
+  "sql_crosschecks": 6,
+  "started_utc": "2026-12-11T21:38:42.949786+00:00",
+  "status": "reported",
+  "verdict": {
+    "diagnostic_only": [
+      "rule off",
+      "relaxed F1",
+      "per-label F1",
+      "unseen-surface F1",
+      "DN recall",
+      "unit-abbreviation recall"
+    ],
+    "fixtures": {
+      "order_notes_heldout2.jsonl": "507788114bba004bd9110de8363fbbbd8e4b2a5e3494a4d9b11fa68e1b2866e1",
+      "order_notes_heldout2_windows.jsonl": "965fe717b0e6e3854816500e3e29ce27b9d2f15156a995164d697659849fd724"
+    },
+    "fp32_oracle_spans_identical": {
+      "off": true,
+      "on": true
+    },
+    "fp32_parity": {
+      "f32": {
+        "identical_windows": 302,
+        "max_count_sigmoid_error": 4.08842e-06,
+        "max_span_sigmoid_error": 2.74846e-05,
+        "notes": 220,
+        "windows": 302
+      },
+      "q8": {
+        "identical_windows": 279,
+        "max_count_sigmoid_error": 0.0212083,
+        "max_span_sigmoid_error": 0.177256,
+        "notes": 220,
+        "windows": 302
+      }
+    },
+    "fp32_pass": true,
+    "gated_rule": "on",
+    "gates": {
+      "DE": {
+        "f1_drop": 0.00016777814350277254,
+        "floor": 0.78,
+        "fp32": 0.8644211718086612,
+        "fp32_pass": true,
+        "q8": 0.8642533936651584,
+        "q8_absolute_pass": true,
+        "q8_drop_pass": true
+      },
+      "EN": {
+        "f1_drop": -0.0005413121893078632,
+        "floor": 0.9,
+        "fp32": 0.9056152927120669,
+        "fp32_pass": true,
+        "q8": 0.9061566049013747,
+        "q8_absolute_pass": true,
+        "q8_drop_pass": true
+      }
+    },
+    "parity_pass": true,
+    "q8_agreement": {
+      "off": {
+        "DE": {
+          "agreement": 0.9940347071583514,
+          "fp32": 1841,
+          "precision": 0.9940347071583514,
+          "q8": 1844,
+          "recall": 0.9956545355784899,
+          "shared": 1833
+        },
+        "EN": {
+          "agreement": 0.996551724137931,
+          "fp32": 1740,
+          "precision": 0.997698504027618,
+          "q8": 1738,
+          "recall": 0.996551724137931,
+          "shared": 1734
+        },
+        "all": {
+          "agreement": 0.9958123953098827,
+          "fp32": 3581,
+          "precision": 0.9958123953098827,
+          "q8": 3582,
+          "recall": 0.9960904775202457,
+          "shared": 3567
+        }
+      },
+      "on": {
+        "DE": {
+          "agreement": 0.9940347071583514,
+          "fp32": 1841,
+          "precision": 0.9940347071583514,
+          "q8": 1844,
+          "recall": 0.9956545355784899,
+          "shared": 1833
+        },
+        "EN": {
+          "agreement": 0.996551724137931,
+          "fp32": 1740,
+          "precision": 0.997698504027618,
+          "q8": 1738,
+          "recall": 0.996551724137931,
+          "shared": 1734
+        },
+        "all": {
+          "agreement": 0.9958123953098827,
+          "fp32": 3581,
+          "precision": 0.9958123953098827,
+          "q8": 3582,
+          "recall": 0.9960904775202457,
+          "shared": 3567
+        }
+      }
+    },
+    "q8_agreement_pass": true,
+    "q8_pass": true,
+    "rule_sha256": "110904118f9aefdbd37ba1adce54665ffe87f00ba779cbcf9393e2010ea15fcb",
+    "split": "heldout2",
+    "threshold": 0.5
+  }
+}

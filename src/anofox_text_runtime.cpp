@@ -247,11 +247,13 @@ void TextInterruptScope::Check() {
 
 #include "anofox_text_registry.inc"
 #include "anofox_text_embed_registry.inc"
+#include "anofox_text_extract_registry.inc"
 
 const std::vector<TextModelMetadata> &GetTextModels() {
     static const std::vector<TextModelMetadata> models = [] {
         auto result = TEXT_MODELS;
         result.insert(result.end(), EMBED_MODELS.begin(), EMBED_MODELS.end());
+        result.insert(result.end(), EXTRACT_MODELS.begin(), EXTRACT_MODELS.end());
         return result;
     }();
     return models;
@@ -540,16 +542,22 @@ struct TextGgmlModel::Impl {
     TextWeightLayouts weightLayouts;
     using Executor = ::anofox::ggml_adapter::GgmlExecutor;
     struct Job {
+        bool isIntJob = false;
+        bool trimAfterRun = false;
+        std::map<std::string, TextIntInput> intInputs;
+        std::vector<std::string> outputNames;
+        std::promise<std::map<std::string, std::vector<float>>> intPromise;
         std::vector<int64_t> ids, segments;
         std::vector<size_t> lengths;
-        size_t tokens;
+        size_t tokens = 0;
         // A coalescing waiter can retain a job after another worker completes
         // it and its caller returns. Keep metadata alive with the job itself.
         const std::shared_ptr<const TextOutputSpec> output;
-        bool tokenTypes;
+        bool tokenTypes = false;
         bool coalesce = true;
         std::promise<std::vector<float>> promise;
         std::chrono::steady_clock::time_point submitted = std::chrono::steady_clock::now();
+        Job() : isIntJob(true) {}
         explicit Job(const std::shared_ptr<const TextOutputSpec> &spec) : output(spec) {}
     };
     // The pool is initialized once at load; callers only publish owned jobs.
@@ -557,6 +565,7 @@ struct TextGgmlModel::Impl {
     std::condition_variable queueChanged;
     int budget = 0, intraThreads = 1;
     bool parallelRows = false;
+    bool singleExecutor = false;
     std::atomic<int> executionThreads {0}, activeThreads {0}, peakThreads {0};
     bool stopping = false;
     std::unique_ptr<Executor> weightsOwner;
@@ -582,8 +591,15 @@ struct TextGgmlModel::Impl {
         budget = requested;
         // Short fp32 embedding rows scale better across independent executors:
         // two native threads per tiny forward add barriers and halve admission.
-        intraThreads = TextPoolIntraThreads(budget, parallelRows);
-        const int slots = TextPoolSlots(budget, parallelRows);
+        // Single-window graphs (e.g. GLiNER2) prefer one executor with the full budget.
+        int slots = 1;
+        if (singleExecutor) {
+            intraThreads = (std::max)(1, budget);
+            slots = 1;
+        } else {
+            intraThreads = TextPoolIntraThreads(budget, parallelRows);
+            slots = TextPoolSlots(budget, parallelRows);
+        }
         stopping = false;
         peakThreads = 0;
         executionThreads = slots * intraThreads;
@@ -614,31 +630,37 @@ struct TextGgmlModel::Impl {
                 queueChanged.wait(lock, [&] { return stopping || !queue.empty(); });
                 if (queue.empty()) return;
                 const auto first = queue.front();
-                const auto limit = BatchLimit(first->tokens);
-                // A short bounded dwell lets independent callers fill a partial
-                // batch; full batches and one-executor queries run immediately.
-                if (!stopping && first->coalesce && executors.size() > 1 && first->lengths.size() < limit) {
-                    queueChanged.wait_until(lock, first->submitted + std::chrono::microseconds(500), [&] {
-                        size_t available = 0;
-                        for (const auto &job : queue) {
-                            if (job->coalesce && job->tokens == first->tokens && *job->output == *first->output && job->tokenTypes == first->tokenTypes)
-                                available += job->lengths.size();
-                        }
-                        return stopping || available >= limit;
-                    });
-                    // Another worker may have consumed this queue while we waited.
-                    if (queue.empty()) continue;
-                    if (queue.front() != first) continue;
-                }
-                for (auto it = queue.begin(); it != queue.end();) {
-                    const auto &job = *it;
-                    if ((job == first || (first->coalesce && job->coalesce)) &&
-                        job->tokens == first->tokens && *job->output == *first->output &&
-                        job->tokenTypes == first->tokenTypes && rows + job->lengths.size() <= limit) {
-                        rows += job->lengths.size();
-                        const auto selected = it++;
-                        jobs.splice(jobs.end(), queue, selected);
-                    } else ++it;
+                if (first->isIntJob) {
+                    jobs.splice(jobs.end(), queue, queue.begin());
+                    rows = 1;
+                } else {
+                    const auto limit = BatchLimit(first->tokens);
+                    // A short bounded dwell lets independent callers fill a partial
+                    // batch; full batches and one-executor queries run immediately.
+                    if (!stopping && first->coalesce && executors.size() > 1 && first->lengths.size() < limit) {
+                        queueChanged.wait_until(lock, first->submitted + std::chrono::microseconds(500), [&] {
+                            size_t available = 0;
+                            for (const auto &job : queue) {
+                                if (!job->isIntJob && job->coalesce && job->tokens == first->tokens &&
+                                    *job->output == *first->output && job->tokenTypes == first->tokenTypes)
+                                    available += job->lengths.size();
+                            }
+                            return stopping || available >= limit;
+                        });
+                        // Another worker may have consumed this queue while we waited.
+                        if (queue.empty()) continue;
+                        if (queue.front() != first) continue;
+                    }
+                    for (auto it = queue.begin(); it != queue.end();) {
+                        const auto &job = *it;
+                        if (!job->isIntJob && (job == first || (first->coalesce && job->coalesce)) &&
+                            job->tokens == first->tokens && *job->output == *first->output &&
+                            job->tokenTypes == first->tokenTypes && rows + job->lengths.size() <= limit) {
+                            rows += job->lengths.size();
+                            const auto selected = it++;
+                            jobs.splice(jobs.end(), queue, selected);
+                        } else ++it;
+                    }
                 }
             }
             const auto start = NERProfileEnabled() ? NERProfileMicros() : 0;
@@ -648,69 +670,94 @@ struct TextGgmlModel::Impl {
             try {
                 const auto &first = *jobs.front();
                 using namespace ::anofox::ggml_adapter;
-                HostTensors inputs;
-                const std::vector<int64_t> shape {static_cast<int64_t>(rows), static_cast<int64_t>(first.tokens)};
-                auto &ids = inputs["input_ids"];
-                auto &mask = inputs["attention_mask"];
-                ids.shape = mask.shape = shape;
-                ids.data.reserve(rows * first.tokens);
-                mask.data.reserve(rows * first.tokens);
-                size_t valid = 0;
-                for (const auto &job : jobs) {
-                    // Vocabulary IDs (<2^24) and binary masks are exactly representable.
-                    // HostTensors binds runtime data; int_inputs would fold values and recompile.
-                    for (auto id : job->ids) {
-                        if (id < 0 || id >= (1 << 24)) throw std::runtime_error("Invalid text model token ID");
-                        ids.data.push_back(static_cast<float>(id));
+                if (first.isIntJob) {
+                    GgmlRunOptions options;
+                    options.outputs = first.outputNames;
+                    for (const auto &kv : first.intInputs) {
+                        options.int_inputs[kv.first] = {kv.second.shape, kv.second.values};
                     }
-                    for (auto length : job->lengths) {
-                        mask.data.insert(mask.data.end(), length, 1.0f);
-                        mask.data.insert(mask.data.end(), first.tokens - length, 0.0f);
-                        valid += length;
+                    auto outputs = executor.Run({}, options);
+                    std::map<std::string, std::vector<float>> result;
+                    for (const auto &name : first.outputNames) {
+                        auto it = outputs.find(name);
+                        if (it == outputs.end() || it->second.data.empty() ||
+                            !std::all_of(it->second.data.begin(), it->second.data.end(),
+                                         [](float v) { return std::isfinite(v); })) {
+                            throw std::runtime_error("Invalid ggml text output: " + name);
+                        }
+                        result.emplace(name, std::move(it->second.data));
                     }
-                }
-                if (first.tokenTypes) {
-                    auto &segments = inputs["token_type_ids"];
-                    segments.shape = shape;
-                    segments.data.reserve(rows * first.tokens);
+                    if (first.trimAfterRun) executor.Trim();
+                    if (recordBatch) recordBatch(1);
+                    jobs.front()->intPromise.set_value(std::move(result));
+                } else {
+                    HostTensors inputs;
+                    const std::vector<int64_t> shape {static_cast<int64_t>(rows), static_cast<int64_t>(first.tokens)};
+                    auto &ids = inputs["input_ids"];
+                    auto &mask = inputs["attention_mask"];
+                    ids.shape = mask.shape = shape;
+                    ids.data.reserve(rows * first.tokens);
+                    mask.data.reserve(rows * first.tokens);
+                    size_t valid = 0;
                     for (const auto &job : jobs) {
-                        if (job->segments.empty()) segments.data.insert(segments.data.end(), job->ids.size(), 0.0f);
-                        else for (auto segment : job->segments) segments.data.push_back(static_cast<float>(segment));
+                        // Vocabulary IDs (<2^24) and binary masks are exactly representable.
+                        // HostTensors binds runtime data; int_inputs would fold values and recompile.
+                        for (auto id : job->ids) {
+                            if (id < 0 || id >= (1 << 24)) throw std::runtime_error("Invalid text model token ID");
+                            ids.data.push_back(static_cast<float>(id));
+                        }
+                        for (auto length : job->lengths) {
+                            mask.data.insert(mask.data.end(), length, 1.0f);
+                            mask.data.insert(mask.data.end(), first.tokens - length, 0.0f);
+                            valid += length;
+                        }
                     }
+                    if (first.tokenTypes) {
+                        auto &segments = inputs["token_type_ids"];
+                        segments.shape = shape;
+                        segments.data.reserve(rows * first.tokens);
+                        for (const auto &job : jobs) {
+                            if (job->segments.empty()) segments.data.insert(segments.data.end(), job->ids.size(), 0.0f);
+                            else for (auto segment : job->segments) segments.data.push_back(static_cast<float>(segment));
+                        }
+                    }
+                    const auto before = NERProfileEnabled() ? executor.CompileCount() : 0;
+                    auto outputs = executor.Run(inputs, {});
+                    auto &logits = outputs.at(first.output->name);
+                    if (logits.shape != first.output->Resolve(rows, first.tokens) ||
+                        logits.data.size() != rows * first.output->ElementsPerRow(first.tokens) ||
+                        !std::all_of(logits.data.begin(), logits.data.end(), [](float v) { return std::isfinite(v); }))
+                        throw std::runtime_error("Invalid ggml text output: " + first.output->name);
+                    if (recordBatch) recordBatch(rows);
+                    if (NERProfileEnabled()) {
+                        const auto end = NERProfileMicros();
+                        const auto submitted = std::chrono::duration_cast<std::chrono::microseconds>(first.submitted.time_since_epoch()).count();
+                        std::fprintf(stderr, "anofox_ner_profile {\"event\":\"executor\",\"worker\":%zu,"
+                                     "\"start_us\":%lld,\"wait_us\":%lld,\"execute_us\":%lld,"
+                                     "\"batch\":%zu,\"tokens\":%zu,\"valid_tokens\":%zu,\"threads\":%d,\"compiles\":%zu,"
+                                     "\"budget\":%d,\"active_threads\":%d,\"batch_limit\":%zu}\n",
+                                     NERProfileWorker(), static_cast<long long>(submitted), static_cast<long long>(start - submitted),
+                                     static_cast<long long>(end - start), rows, first.tokens, valid, intraThreads,
+                                     executor.CompileCount() - before, budget, active, BatchLimit(first.tokens));
+                    }
+                    size_t offset = 0;
+                    std::vector<std::vector<float>> parts;
+                    parts.reserve(jobs.size());
+                    for (const auto &job : jobs) {
+                        const auto count = job->lengths.size() * job->output->ElementsPerRow(job->tokens);
+                        parts.emplace_back(logits.data.begin() + offset, logits.data.begin() + offset + count);
+                        offset += count;
+                    }
+                    // Finish allocating before fulfilling any promise, so an allocation
+                    // failure can be delivered to every member of the combined batch.
+                    size_t part = 0;
+                    for (const auto &job : jobs) job->promise.set_value(std::move(parts[part++]));
                 }
-                const auto before = NERProfileEnabled() ? executor.CompileCount() : 0;
-                auto outputs = executor.Run(inputs, {});
-                auto &logits = outputs.at(first.output->name);
-                if (logits.shape != first.output->Resolve(rows, first.tokens) ||
-                    logits.data.size() != rows * first.output->ElementsPerRow(first.tokens) ||
-                    !std::all_of(logits.data.begin(), logits.data.end(), [](float v) { return std::isfinite(v); }))
-                    throw std::runtime_error("Invalid ggml text output: " + first.output->name);
-                if (recordBatch) recordBatch(rows);
-                if (NERProfileEnabled()) {
-                    const auto end = NERProfileMicros();
-                    const auto submitted = std::chrono::duration_cast<std::chrono::microseconds>(first.submitted.time_since_epoch()).count();
-                    std::fprintf(stderr, "anofox_ner_profile {\"event\":\"executor\",\"worker\":%zu,"
-                                 "\"start_us\":%lld,\"wait_us\":%lld,\"execute_us\":%lld,"
-                                 "\"batch\":%zu,\"tokens\":%zu,\"valid_tokens\":%zu,\"threads\":%d,\"compiles\":%zu,"
-                                 "\"budget\":%d,\"active_threads\":%d,\"batch_limit\":%zu}\n",
-                                 NERProfileWorker(), static_cast<long long>(submitted), static_cast<long long>(start - submitted),
-                                 static_cast<long long>(end - start), rows, first.tokens, valid, intraThreads,
-                                 executor.CompileCount() - before, budget, active, BatchLimit(first.tokens));
-                }
-                size_t offset = 0;
-                std::vector<std::vector<float>> parts;
-                parts.reserve(jobs.size());
-                for (const auto &job : jobs) {
-                    const auto count = job->lengths.size() * job->output->ElementsPerRow(job->tokens);
-                    parts.emplace_back(logits.data.begin() + offset, logits.data.begin() + offset + count);
-                    offset += count;
-                }
-                // Finish allocating before fulfilling any promise, so an allocation
-                // failure can be delivered to every member of the combined batch.
-                size_t part = 0;
-                for (const auto &job : jobs) job->promise.set_value(std::move(parts[part++]));
             } catch (...) {
-                for (const auto &job : jobs) job->promise.set_exception(std::current_exception());
+                for (const auto &job : jobs) {
+                    if (job->isIntJob) job->intPromise.set_exception(std::current_exception());
+                    else job->promise.set_exception(std::current_exception());
+                }
             }
             activeThreads.fetch_sub(intraThreads);
         }
@@ -772,10 +819,11 @@ struct TextGgmlModel::Impl {
         }
         config.threads = 1; // weight owner never executes; siblings own bounded native pools
         config.batch_invariant = resources.exact_batch_invariance;
-        config.cache_entries = 8; // six token buckets plus bounded partial-batch shapes; one arena per executor
+        config.cache_entries = resources.cache_entries ? resources.cache_entries : 1; // bounded compiled graphs/arenas per executor
         config.weight_type = resources.quantize_f32_weights ? ::anofox::ggml_adapter::WeightType::Q8_0
-                                                       : ::anofox::ggml_adapter::WeightType::F32;
-        config.gather_weight_type = ::anofox::ggml_adapter::WeightType::F32;
+                                                            : ::anofox::ggml_adapter::WeightType::F32;
+        config.gather_weight_type = resources.quantize_gather_weights ? ::anofox::ggml_adapter::WeightType::Q8_0
+                                                                      : ::anofox::ggml_adapter::WeightType::F32;
         config.weights = [this](const std::string &name, const std::vector<int64_t> &dims) {
             auto prepared = weightLayouts.find(name);
             if (prepared == weightLayouts.end()) return Lookup(name, dims);
@@ -786,9 +834,11 @@ struct TextGgmlModel::Impl {
         weightsOwner = std::make_unique<Executor>(graph, config);
         weightsOwner->PreloadWeights();
         AnofoxTrace(AnofoxLogLevel::Info, "text: ggml loaded " + model + " with " + std::to_string(config.threads) +
-                    " weight-owner thread, shared packed q8_0/q6_K weights (" +
+                    " weight-owner thread, shared " +
+                    std::string(resources.quantize_f32_weights ? "q8_0/q6_K" : "f32") + " weights (" +
                     std::to_string(weightsOwner->ResidentWeightBytes()) + " bytes)");
         parallelRows = !resources.quantize_f32_weights;
+        singleExecutor = resources.single_executor;
         InitializePool(TextInterruptScope::ThreadBudget());
     }
 
@@ -924,6 +974,29 @@ std::vector<float> TextGgmlModel::RunBatch(const std::vector<int64_t> &ids, cons
     TextInterruptScope::Check();
     if (error) std::rethrow_exception(error);
     return logits;
+}
+
+std::map<std::string, std::vector<float>> TextGgmlModel::RunIntBatch(
+    const std::map<std::string, TextIntInput> &intInputs,
+    const std::vector<std::string> &outputNames,
+    bool trimAfterRun) {
+    TextInterruptScope::Check();
+    if (intInputs.empty() || outputNames.empty()) {
+        throw std::runtime_error("Invalid ggml text int-input batch specification");
+    }
+    auto job = std::make_shared<Impl::Job>();
+    job->intInputs = intInputs;
+    job->outputNames = outputNames;
+    job->trimAfterRun = trimAfterRun;
+    auto future = job->intPromise.get_future();
+    {
+        std::lock_guard<std::mutex> lock(impl_->queueMutex);
+        impl_->queue.push_back(std::move(job));
+    }
+    impl_->queueChanged.notify_all();
+    auto result = future.get();
+    TextInterruptScope::Check();
+    return result;
 }
 
 } // namespace anofox

@@ -1,0 +1,204 @@
+# Gated real-model inference tests for text_extract (gliner2-multi-v1).
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EXTRACT_MODELS_READY
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+statement ok
+SET enable_external_access = false;
+
+statement ok
+SET threads = 4;
+
+# Same struct schema as pii_detect on non-NULL execution.
+query T
+SELECT typeof(text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product']))
+     = typeof(pii_detect('x'));
+----
+true
+
+# EN order note: Duden D2 attaches existing trailing period to written unit abbreviation 'pcs.'.
+query T
+SELECT list_contains(
+    list_transform(
+        list_filter(spans, lambda s: s.type = 'unit'),
+        lambda s: s.text
+    ),
+    'pcs.'
+)
+FROM (
+    SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product']) AS spans
+);
+----
+true
+
+# DE order note: Duden D2 attaches trailing period to 'Stk.'.
+query T
+SELECT list_contains(
+    list_transform(
+        list_filter(spans, lambda s: s.type = 'unit'),
+        lambda s: s.text
+    ),
+    'Stk.'
+)
+FROM (
+    SELECT text_extract('Bitte liefern Sie 12 Stk. Edelstahlschrauben M10 nach München.', ['quantity', 'unit', 'product', 'location']) AS spans
+);
+----
+true
+
+# Exact UTF-8 byte offsets with ß, umlauts, combining marks, and emoji.
+query T
+SELECT bool_and(
+    s.start_pos >= 0
+    AND s.end_pos > s.start_pos
+    AND s.end_pos <= octet_length(encode(note))
+    AND (s.end_pos - s.start_pos) = octet_length(encode(s.text))
+    AND decode(encode(note)[s.start_pos + 1 : s.end_pos]) = s.text
+    AND s.confidence >= 0.5
+    AND s.confidence <= 1.0
+)
+FROM (
+    SELECT note, unnest(text_extract(note, ['quantity', 'unit', 'product', 'location', 'person'])) AS s
+    FROM (VALUES
+        ('📦 Große Lieferung: 5 Stk. Überwurfmuttern für Mu' || chr(776) || 'ller in Düsseldorf.'),
+        ('Order for Björn Straße 4: 10 pcs. brass fittings.')
+    ) t(note)
+);
+----
+true
+
+# Long-text windowing (>512 subwords): extracts entities from late in the note with exact byte offsets.
+query T
+SELECT bool_and(
+    s.end_pos <= octet_length(encode(note))
+    AND decode(encode(note)[s.start_pos + 1 : s.end_pos]) = s.text
+) AND count(*) FILTER (WHERE s.start_pos > 1000 AND s.type = 'product') >= 1
+FROM (
+    SELECT note, unnest(text_extract(note, ['quantity', 'unit', 'product', 'location'])) AS s
+    FROM (
+        SELECT repeat('Standard warehouse handling note without special items. ', 90)
+               || 'Final line: please ship 4 pcs. titanium flange to Hamburg.' AS note
+    )
+);
+----
+true
+
+# Threshold filtering and pre-threshold LRU cache consistency (cache on vs off).
+query T
+SELECT list_count(hi) <= list_count(lo)
+   AND coalesce(list_bool_and(list_transform(hi, lambda s: s.confidence >= 0.8)), true)
+   AND coalesce(list_bool_and(list_transform(lo, lambda s: s.confidence >= 0.2)), true)
+FROM (
+    SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.2) AS lo,
+           text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.8) AS hi
+);
+----
+true
+
+statement ok
+SET anofox_tab_text_cache_size = 0;
+
+statement ok
+CREATE TEMP TABLE _extract_nocache AS
+SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.2) AS lo_nocache,
+       text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.8) AS hi_nocache;
+
+statement ok
+SET anofox_tab_text_cache_size = 10000;
+
+query T
+SELECT (
+    text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.2)
+    = lo_nocache
+) AND (
+    text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.8)
+    = hi_nocache
+) AND (
+    text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.2)
+    = text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product'], threshold := 0.2)
+)
+FROM _extract_nocache;
+----
+true
+
+statement ok
+DROP TABLE _extract_nocache;
+
+# Spans are sorted by start_pos and non-overlapping per label.
+query T
+WITH spans AS (
+    SELECT unnest(text_extract(
+        'Deliver 10 Stk. Schrauben M8 and 20 Stk. Muttern M8 to Berlin, or 5 pcs. washers to Munich.',
+        ['quantity', 'unit', 'product', 'location'],
+        threshold := 0.1
+    )) AS s
+),
+numbered AS (
+    SELECT row_number() OVER () AS idx, s.type, s.start_pos, s.end_pos FROM spans
+),
+order_ok AS (
+    SELECT coalesce(bool_and(a.start_pos <= b.start_pos), true) AS ok
+    FROM numbered a JOIN numbered b ON b.idx = a.idx + 1
+),
+per_label AS (
+    SELECT s.type, s.start_pos, s.end_pos,
+           lag(s.end_pos) OVER (PARTITION BY s.type ORDER BY s.start_pos, s.end_pos) AS prev_end
+    FROM spans s
+),
+overlap_ok AS (
+    SELECT coalesce(bool_and(prev_end IS NULL OR prev_end <= start_pos), true) AS ok
+    FROM per_label
+)
+SELECT order_ok.ok AND overlap_ok.ok FROM order_ok, overlap_ok;
+----
+true
+
+# Duplicate labels are deduplicated and exact label spelling is preserved in type.
+query T
+SELECT list_count(spans) > 0
+   AND list_bool_and(list_transform(spans, lambda s: s.type IN ('Product', 'Unit')))
+FROM (
+    SELECT text_extract('Order 3 pcs. bolts.', list_cat(list_transform(range(33), lambda x: 'Product'), ['Unit'])) AS spans
+);
+----
+true
+
+# Empty text yields empty list (no crash, count-0 abstention); NULL rows yield NULL.
+query II
+SELECT count(*) FILTER (WHERE res IS NULL), count(*) FILTER (WHERE res IS NOT NULL AND len(res) = 0)
+FROM (
+    SELECT text_extract(txt, ['product']) AS res
+    FROM (VALUES (NULL::VARCHAR), ('')) t(txt)
+);
+----
+1	1
+
+# Prepared statement pins model at bind time; explicit model argument matches default.
+statement ok
+PREPARE ext_stmt AS
+SELECT text_extract('Order 3 pcs. bolts.', ['quantity', 'unit', 'product'])
+     = text_extract('Order 3 pcs. bolts.', ['quantity', 'unit', 'product'], model := 'gliner2-multi-v1');
+
+query T
+EXECUTE ext_stmt;
+----
+true
+
+# Threshold 0.0 bypasses the LRU cache floor cleanly and yields at least as many spans as 0.2.
+query T
+SELECT list_count(zero_t) >= list_count(lo_t)
+FROM (
+    SELECT text_extract('Order 3 pcs. bolts.', ['quantity', 'unit', 'product'], threshold := 0.0) AS zero_t,
+           text_extract('Order 3 pcs. bolts.', ['quantity', 'unit', 'product'], threshold := 0.2) AS lo_t
+);
+----
+true
+
+statement ok
+DEALLOCATE ext_stmt;

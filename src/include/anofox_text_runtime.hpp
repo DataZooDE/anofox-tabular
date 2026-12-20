@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -82,6 +83,11 @@ struct TextOutputSpec {
     }
 };
 
+struct TextIntInput {
+    std::vector<int64_t> shape;
+    std::vector<int64_t> values;
+};
+
 struct TextModelResources {
     const char *graph;
     size_t graph_size;
@@ -92,6 +98,15 @@ struct TextModelResources {
     // NER retains automatic q8 projections; task exports can preserve fp32.
     bool quantize_f32_weights = true;
     bool exact_batch_invariance = true;
+    // Appended after exact_batch_invariance so existing positional aggregate
+    // initializers (e.g. text_embed) keep F32 gather tables and default pool policy.
+    // false keeps F32 gather tables (NER and embeddings); true selects Q8_0.
+    bool quantize_gather_weights = false;
+    // Compiled graph shapes kept per executor (each retains an activation arena).
+    size_t cache_entries = 8;
+    // Use one executor fork with the full thread budget instead of splitting across
+    // multiple single-thread executors (preferred for single-window graphs like GLiNER2).
+    bool single_executor = false;
 };
 
 // Pool policy is independent of host discovery; budget is already capped to
@@ -119,6 +134,12 @@ public:
     std::vector<float> RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
                                size_t tokens, bool tokenTypes, const TextOutputSpec &output,
                                const std::vector<int64_t> *segmentIds = nullptr, bool coalesce = true);
+    // Synchronous execution for graphs with INT64 inputs (which fold shapes/values
+    // into the compile signature) and multiple float outputs.
+    std::map<std::string, std::vector<float>> RunIntBatch(
+        const std::map<std::string, TextIntInput> &intInputs,
+        const std::vector<std::string> &outputNames,
+        bool trimAfterRun = false);
     int ExecutionThreadCount() const;
     int PeakExecutionThreadCount() const;
     size_t CompileCount() const;
