@@ -47,7 +47,7 @@ SET anofox_tab_text_auto_download=false;
 statement error
 SELECT text_embed('auto off default mirror', model := 'multilingual-e5-small');
 ----
-text_download_model('multilingual-e5-small')
+model 'multilingual-e5-small' is not cached and anofox_tab_text_auto_download is false. SET anofox_tab_text_auto_download = true to download from the pinned mirror, or call text_download_model('multilingual-e5-small')
 
 statement ok
 SET anofox_tab_text_model_base_url='file:///missing-models/';
@@ -55,7 +55,7 @@ SET anofox_tab_text_model_base_url='file:///missing-models/';
 statement error
 SELECT text_embed('auto off', model := 'multilingual-e5-small');
 ----
-text_download_model('multilingual-e5-small')
+model 'multilingual-e5-small' is not cached and anofox_tab_text_auto_download is false. SET anofox_tab_text_auto_download = true to download from the configured mirror, or call text_download_model('multilingual-e5-small')
 
 statement ok
 SET anofox_tab_text_auto_download=true;

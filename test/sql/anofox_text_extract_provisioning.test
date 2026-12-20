@@ -55,7 +55,7 @@ SET anofox_tab_text_auto_download = false;
 statement error
 SELECT text_extract('3 bolts', ['product']);
 ----
-text_download_model('gliner2-multi-v1')
+model 'gliner2-multi-v1' is not cached and anofox_tab_text_auto_download is false. SET anofox_tab_text_auto_download = true to download from the pinned mirror, or call text_download_model('gliner2-multi-v1')
 
 statement error
 SELECT * FROM text_download_model('gliner2-multi-v1');

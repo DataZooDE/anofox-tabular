@@ -10,3 +10,30 @@ query T
 SELECT type_method FROM text_match_types('review_metadata',['a'],['b'],kinds := MAP {'a':'identifier'})
 ----
 override
+
+query TT
+SELECT function_name, description IS NOT NULL
+FROM duckdb_functions()
+WHERE function_name IN ('text_match_records', 'text_match_types', 'text_map_to_catalogue', 'text_embed', 'profile_semantic_types')
+GROUP BY ALL
+ORDER BY function_name
+----
+profile_semantic_types	true
+text_embed	true
+text_map_to_catalogue	true
+text_match_records	true
+text_match_types	true
+
+query TT
+SELECT function_name,
+       CASE function_name
+           WHEN 'text_embed' THEN description LIKE '%FLOAT[384]%'
+           WHEN 'profile_semantic_types' THEN description LIKE '%anofox_decide%' AND description LIKE '%use_decide := false%'
+       END
+FROM duckdb_functions()
+WHERE function_name IN ('text_embed', 'profile_semantic_types')
+GROUP BY ALL
+ORDER BY function_name
+----
+profile_semantic_types	true
+text_embed	true
