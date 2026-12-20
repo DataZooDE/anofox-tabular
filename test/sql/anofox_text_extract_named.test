@@ -1,0 +1,252 @@
+# Named/positional arguments, defaults, NULL handling, and validation for text_extract (no model required).
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+query I
+SELECT count(*) FROM duckdb_functions()
+WHERE function_name IN ('anofox_tab_text_extract', 'text_extract') AND function_type = 'scalar';
+----
+2
+
+query T
+SELECT typeof(text_extract(NULL, ['product'])) = typeof(pii_detect(NULL));
+----
+true
+
+query T
+SELECT typeof(anofox_tab_text_extract(NULL, ['product'])) = typeof(pii_detect(NULL));
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product']) IS NULL;
+----
+true
+
+query T
+SELECT text_extract('3 bolts', NULL) IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, NULL) IS NULL;
+----
+true
+
+# Positional and named optional arguments in every order and subset.
+query T
+SELECT text_extract(NULL, ['product'], 0) IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], 1) IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], 0.5) IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], 0.3, 'gliner2-multi-v1') IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], threshold := 0.25) IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], threshold := 0.25::FLOAT) IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], threshold := 0.75::DOUBLE) IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], model := 'gliner2-multi-v1') IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], model := NULL) IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], threshold := 0.3, model := 'gliner2-multi-v1') IS NULL;
+----
+true
+
+query T
+SELECT text_extract(NULL, ['product'], model := 'gliner2-multi-v1', threshold := 0.3) IS NULL;
+----
+true
+
+query T
+SELECT anofox_tab_text_extract(NULL, ['product'], model := 'gliner2-multi-v1', threshold := 0.3) IS NULL;
+----
+true
+
+# Non-constant row-wise text and labels columns with NULLs do not load the model.
+query I
+SELECT count(*) FROM (
+    VALUES (NULL::VARCHAR, ['product']), ('3 bolts', NULL::VARCHAR[]), (NULL::VARCHAR, NULL::VARCHAR[])
+) t(txt, lbls)
+WHERE text_extract(txt, lbls) IS NULL;
+----
+3
+
+# Label errors must fire before loading any model.
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+statement error
+SELECT text_extract('3 bolts', []);
+----
+text_extract: labels must not be empty
+
+statement error
+SELECT text_extract('3 bolts', ['']);
+----
+text_extract: label must not be empty
+
+statement error
+SELECT text_extract('3 bolts', ['product', '']);
+----
+text_extract: label must not be empty
+
+statement error
+SELECT text_extract('3 bolts', ['product', NULL]);
+----
+text_extract: label must not be NULL
+
+statement error
+SELECT text_extract('3 bolts', list_transform(range(33), lambda x: 'l' || x::VARCHAR));
+----
+text_extract: label limit is 32
+
+# Threshold validation (bind-time, constant).
+statement error
+SELECT text_extract(NULL, ['product'], threshold := -0.01);
+----
+text_extract: threshold must be in [0,1]
+
+statement error
+SELECT text_extract(NULL, ['product'], threshold := 1.01);
+----
+text_extract: threshold must be in [0,1]
+
+statement error
+SELECT text_extract(NULL, ['product'], threshold := 'NaN'::DOUBLE);
+----
+text_extract: threshold must be in [0,1]
+
+statement error
+SELECT text_extract(NULL, ['product'], threshold := 'Inf'::DOUBLE);
+----
+text_extract: threshold must be in [0,1]
+
+statement error
+SELECT text_extract(NULL, ['product'], threshold := '-Inf'::DOUBLE);
+----
+text_extract: threshold must be in [0,1]
+
+statement error
+SELECT text_extract(NULL, ['product'], threshold := NULL);
+----
+text_extract: threshold cannot be NULL
+
+statement error
+SELECT text_extract(NULL, ['product'], threshold := '0.5');
+----
+text_extract: threshold
+
+statement error
+SELECT text_extract(NULL, ['product'], threshold := true);
+----
+text_extract: threshold
+
+statement error
+SELECT text_extract(NULL, ['product'], threshold := x) FROM (VALUES (0.5)) t(x);
+----
+text_extract: threshold must be constant
+
+# Model validation (bind-time, constant).
+statement error
+SELECT text_extract(NULL, ['product'], model := 'missing-model');
+----
+text_extract: unknown model 'missing-model'
+
+statement error
+SELECT text_extract(NULL, ['product'], model := 'bert-multi');
+----
+text_extract: unknown model 'bert-multi'
+
+statement error
+SELECT text_extract(NULL, ['product'], model := 123);
+----
+text_extract: model
+
+statement error
+SELECT text_extract(NULL, ['product'], model := x) FROM (VALUES ('gliner2-multi-v1')) t(x);
+----
+text_extract: model must be constant
+
+# Unknown and duplicate named arguments.
+statement error
+SELECT text_extract(NULL, ['product'], unknown := 1);
+----
+unknown
+
+statement error
+SELECT text_extract(NULL, ['product'], unknown := x) FROM (VALUES (1)) t(x);
+----
+unknown
+
+statement error
+SELECT text_extract(NULL, ['product'], threshold := 0.2, threshold := 0.3);
+----
+threshold
+
+statement error
+SELECT text_extract(NULL, ['product'], model := 'gliner2-multi-v1', model := 'gliner2-multi-v1');
+----
+model
+
+statement error
+SELECT text_extract(NULL, ['product'], 0.5, threshold := 0.3);
+----
+threshold
+
+# Setting validation.
+statement error
+SET anofox_tab_text_extract_model = NULL;
+----
+text_extract: model cannot be NULL
+
+statement error
+SET anofox_tab_text_extract_model = 'missing-model';
+----
+text_extract: unknown model 'missing-model'
+
+statement error
+SET anofox_tab_text_extract_model = 'granite-embedding-278m-multilingual';
+----
+text_extract: unknown model 'granite-embedding-278m-multilingual'
+
+statement ok
+SET anofox_tab_text_extract_model = 'gliner2-multi-v1';
+
+query T
+SELECT current_setting('anofox_tab_text_extract_model');
+----
+gliner2-multi-v1

@@ -1,0 +1,82 @@
+# Offline, auto_download=false, enable_external_access=false, and file:// mirror checks for text_extract.
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+query T
+SELECT current_setting('anofox_tab_text_extract_model');
+----
+gliner2-multi-v1
+
+query TTT
+SELECT model, task, active FROM text_model_status() WHERE task = 'extract';
+----
+gliner2-multi-v1	extract	true
+
+statement ok
+SET enable_external_access = false;
+
+statement error
+SELECT text_extract('3 bolts', ['product']);
+----
+Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('gliner2-multi-v1')
+
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+statement error
+SELECT text_extract('3 bolts', ['product']);
+----
+text_download_model('gliner2-multi-v1')
+
+statement error
+SELECT * FROM text_download_model('gliner2-multi-v1');
+----
+Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('gliner2-multi-v1')
+
+# file:// mirror still requires enable_external_access=true for downloads.
+statement ok
+SET anofox_tab_text_model_base_url = 'file:///nonexistent/anofox-extract-mirror/';
+
+statement ok
+SET anofox_tab_text_auto_download = true;
+
+statement error
+SELECT text_extract('3 bolts', ['product']);
+----
+enable_external_access is false
+
+statement error
+SELECT * FROM text_download_model('gliner2-multi-v1');
+----
+enable_external_access is false
+
+# Missing file:// mirror fails cleanly with the function prefix.
+statement ok
+SET enable_external_access = true;
+
+statement error
+SELECT text_extract('3 bolts', ['product']);
+----
+text_extract:
+
+statement error
+SELECT * FROM text_download_model('gliner2-multi-v1');
+----
+text_download_model:
+
+# NULL input still works offline with no mirror configured.
+statement ok
+RESET anofox_tab_text_model_base_url;
+
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+statement ok
+SET enable_external_access = false;
+
+query T
+SELECT text_extract(NULL, ['product']) IS NULL;
+----
+true
