@@ -194,8 +194,9 @@ the same struct schema as `pii_detect`, with UTF-8 byte offsets and an exclusive
 - `anofox_tab_text_cache_size` caches pre-threshold merged spans per connection for `threshold >= 0.01`, keyed by
   `(model, revision, format, text, labels)`, so changing `threshold` within `[0.01, 1]` reuses cached inference.
   Calls with `threshold < 0.01` run directly without storing low-score candidates in the LRU cache.
-- No public extraction mirror is configured yet. Set `anofox_tab_text_model_base_url` to a verified `file://` or
-  `https://` mirror and call `text_download_model('gliner2-multi-v1')`.
+- Downloads automatically on first use (or explicitly via `text_download_model('gliner2-multi-v1')`) from the
+  pinned Hugging Face revision `https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/`.
+  Override `anofox_tab_text_model_base_url` with a verified `file://` or `https://` mirror for offline provisioning.
 
 ```sql
 SELECT typeof(text_extract(NULL, ['quantity', 'unit', 'product'], threshold := 0.5)) = typeof(pii_detect(NULL));

@@ -37,7 +37,7 @@ SET anofox_tab_text_model_base_url = 'http://example.com/mirror/';
 ----
 https:// or file://
 
-# Reset mirror to test missing-mirror hint and enable_external_access=false (one-way in DuckDB).
+# Reset mirror to test pinned default mirror with enable_external_access=false (one-way in DuckDB).
 statement ok
 RESET anofox_tab_text_model_base_url;
 
@@ -47,7 +47,7 @@ SET enable_external_access = false;
 statement error
 SELECT text_extract('3 bolts', ['product']);
 ----
-Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('gliner2-multi-v1')
+enable_external_access is false
 
 statement ok
 SET anofox_tab_text_auto_download = false;
@@ -60,7 +60,7 @@ text_download_model('gliner2-multi-v1')
 statement error
 SELECT * FROM text_download_model('gliner2-multi-v1');
 ----
-Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('gliner2-multi-v1')
+enable_external_access is false
 
 # file:// mirror still requires enable_external_access=true for downloads.
 statement ok

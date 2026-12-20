@@ -95,6 +95,8 @@ TEST_CASE("test/cpp/text_registry", "[text-runtime]") {
 			REQUIRE(model.name == "gliner2-multi-v1");
 			REQUIRE(model.licence == "Apache-2.0");
 			REQUIRE(model.format == "gliner2-q8-v1");
+			REQUIRE(model.base_url ==
+			        "https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/");
 			REQUIRE(model.files.size() == 8);
 			for (const auto &file : model.files) {
 				REQUIRE(file.sha256.size() == 64);

@@ -317,6 +317,8 @@ Shared settings apply to local text tasks, including NER, in the caller's DuckDB
 SESSION/GLOBAL scope. The base URL defaults to an empty string, meaning the registry
 entry's pinned model-family URL. For NER the resolved default is
 `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/`.
+For extraction (`gliner2-multi-v1`), the resolved default is
+`https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/`.
 Each family's registry entry pins its revision. An explicit `anofox_tab_text_model_base_url`
 overrides the base for every task and accepts `https://` or a `file://` mirror directory.
 Files retain their registered size and SHA-256 requirements under an override.

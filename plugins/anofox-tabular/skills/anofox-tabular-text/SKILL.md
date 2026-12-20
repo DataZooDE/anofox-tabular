@@ -150,7 +150,7 @@ with UTF-8 byte offsets (same struct as `pii_detect`).
 - Long notes use overlapping 512-token whole-word windows (≥64 subwords, ≥7 words overlap) merged globally per label.
 - Written EN/DE unit-abbreviation periods are attached for `unit` spans (Duden D2 rule), matching `bench/text/verdict.json` (`q8` EN F1 0.9062, DE F1 0.8643, 99.58% agreement vs `f32`).
 - `anofox_tab_text_cache_size` caches pre-threshold merged spans per connection for `threshold >= 0.01` keyed by `(model, revision, format, text, labels)`; lower thresholds bypass the LRU cache.
-- No public mirror is configured yet; set `anofox_tab_text_model_base_url` to a verified `file://` or `https://` mirror and call `text_download_model('gliner2-multi-v1')`.
+- Downloads from the pinned Hugging Face revision `https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/` (or override `anofox_tab_text_model_base_url` with a verified `file://` or `https://` mirror).
 
 ```sql
 SELECT typeof(text_extract(NULL, ['quantity', 'unit', 'product'], threshold := 0.5)) = typeof(pii_detect(NULL));
