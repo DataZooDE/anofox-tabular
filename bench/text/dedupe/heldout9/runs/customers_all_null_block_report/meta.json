@@ -1,0 +1,25 @@
+{
+  "candidates": {
+    "abstained": 75,
+    "accepted": 5,
+    "embedding": 120,
+    "strict": 8,
+    "total": 120,
+    "vetoed": 40
+  },
+  "clustered_rows": 10,
+  "clusters": 11,
+  "clusters_sha256": "ba2455227fe2eed535109c3bdd7dbee1293403e5fa35f17cc813ed4660c2de5d",
+  "cohort": "customers",
+  "input_rows": 16,
+  "output_rows": 16,
+  "phase_seconds": {
+    "preparation_seconds": 4.8087,
+    "retrieval_seconds": 0.000771,
+    "scoring_seconds": 0.03296,
+    "strict_seconds": 2.9e-05
+  },
+  "threshold_used": 0.93,
+  "unit": "customers_all_null_block_report",
+  "wall_seconds": 5.023778863018379
+}

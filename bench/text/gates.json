@@ -711,7 +711,7 @@
     "threshold": 0.5
   },
   "text_dedupe": {
-    "status": "Selection v2 complete on spent heldout7 (12/204 configurations pass including all 6 core cohorts); parameters FROZEN at block_k=20, threshold=0.93, retrieval='auto', ann_block_threshold=2048; ready for single blind heldout9 confirmation",
+    "status": "Selection v2 complete on spent heldout7 (12/204 configurations pass); parameters FROZEN at block_k=20, threshold=0.93, retrieval='auto', ann_block_threshold=2048; single blind heldout9 confirmation run and recorded: FAIL (materials_EN/materials_DE precision, customers_DE recall; customers_EN/vendors_EN/vendors_DE pass)",
     "floors": {
       "pair_precision_min": 0.95,
       "pair_recall_min": 0.85,
@@ -930,6 +930,107 @@
       },
       "failure": "materials precision 0.724 (DE) and 0.699 (EN): heldout8 spent material surfaces omit the series token, so different equipment families with identical attributes merge above 0.89; customers (0.965/0.982) and vendors (0.981/0.983) pass"
     },
+    "heldout9_confirmation": {
+      "partition": "heldout9 (blind, test/data/text/dedupe_heldout9)",
+      "freeze_commit": "61d4ed1fbb9a142b43bae491de8b78b9a5127379",
+      "run_once": true,
+      "tuned_after": false,
+      "result": "FAIL",
+      "passes_floors": false,
+      "report": "bench/text/dedupe/heldout9/results.json",
+      "report_sha256": "4ca0f35b7cfcdccd658c698cc6d2dda6c21c77d43d6386cbdd9f13649d9d7a1b",
+      "report_md": "bench/text/dedupe/heldout9/REPORT.md",
+      "report_md_sha256": "14f439fb5c44d393f6e61dc8860f4e2c257ad1a4c229713bd13cc81c433ac9b0",
+      "disjointness_audit": "bench/text/dedupe/heldout9/disjointness_audit.json",
+      "disjointness_audit_sha256": "f239b5d7e6fc0de17b2d918e736f3cf4ccc6cff365e452ad456c8ca51fd03d3b",
+      "configuration": {
+        "block_k": 20,
+        "threshold": 0.93,
+        "retrieval": "auto",
+        "output": "clusters",
+        "omitted_in_sql": [
+          "block_k",
+          "threshold",
+          "retrieval"
+        ]
+      },
+      "overall": {
+        "tp": 5571,
+        "fp": 2427,
+        "fn": 489,
+        "precision": 0.6965491372843211,
+        "recall": 0.9193069306930693
+      },
+      "by_language": {
+        "DE": {
+          "tp": 2688,
+          "fp": 1117,
+          "fn": 342,
+          "precision": 0.7064388961892247,
+          "recall": 0.8871287128712871
+        },
+        "EN": {
+          "tp": 2883,
+          "fp": 1310,
+          "fn": 147,
+          "precision": 0.6875745289768662,
+          "recall": 0.9514851485148514
+        }
+      },
+      "per_unit": {
+        "customers_EN": {
+          "tp": 914,
+          "fp": 0,
+          "fn": 96,
+          "precision": 1.0,
+          "recall": 0.904950495049505
+        },
+        "customers_DE": {
+          "tp": 696,
+          "fp": 0,
+          "fn": 314,
+          "precision": 1.0,
+          "recall": 0.689108910891089
+        },
+        "vendors_EN": {
+          "tp": 959,
+          "fp": 0,
+          "fn": 51,
+          "precision": 1.0,
+          "recall": 0.9495049504950495
+        },
+        "vendors_DE": {
+          "tp": 982,
+          "fp": 0,
+          "fn": 28,
+          "precision": 1.0,
+          "recall": 0.9722772277227723
+        },
+        "materials_EN": {
+          "tp": 1010,
+          "fp": 1310,
+          "fn": 0,
+          "precision": 0.4353448275862069,
+          "recall": 1.0
+        },
+        "materials_DE": {
+          "tp": 1010,
+          "fp": 1117,
+          "fn": 0,
+          "precision": 0.47484720263281616,
+          "recall": 1.0
+        }
+      },
+      "failing_units": [
+        "overall",
+        "EN",
+        "DE",
+        "customers_DE",
+        "materials_EN",
+        "materials_DE"
+      ],
+      "failure": "materials_EN (P=0.4353) and materials_DE (P=0.4748) merge distinct items sharing family+series despite differing DN/PN/L/grade/seal/voltage at threshold 0.93; customers_DE (R=0.6891) splits 102/180 non-singleton entities with 2,634 abstained candidates; customers_EN (1.0000/0.9050), vendors_EN (1.0000/0.9495), and vendors_DE (1.0000/0.9723) pass"
+    },
     "execution_populations": {
       "core": "per partition: customers_EN, customers_DE, vendors_EN, vendors_DE, materials_EN, materials_DE; report_only=false rows only",
       "report_only": "separate executions per cohort and language; never share with core rows",
@@ -1005,7 +1106,7 @@
       "null_key_matches_null": true,
       "strings_binary": true
     },
-    "next_step": "run isolated blind heldout9 confirmation once on frozen artifacts (block_k=20, threshold=0.93, retrieval='auto')",
+    "next_step": "owner review of heldout9 confirmation failures (materials family+series material_text merging at 0.93; customers_DE abstained=2634) before release sign-off",
     "development_evidence": {
       "partition": "dev (dev v3 0ee60b3 + heldout6 44c24e0)",
       "report": "bench/text/dedupe/selection/dev_grid.json",
