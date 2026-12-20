@@ -122,6 +122,40 @@ test_ner_models: release
 
 .PHONY: test_ner test_ner_models
 
+# Text model tests (embeddings, catalogue mapping, typed matching) require cached
+# Granite and E5 weights under ~/.duckdb/extensions/anofox/text/.
+# E2E workflows (test/sql/text_e2e_*.test) additionally require local anofox_decide
+# with laya-multilingual for semantic profiling.
+TEXT_MODEL_TESTS := $(shell command grep -l 'require-env ANOFOX_TEXT_EMBED_MODELS_READY' test/sql/*.test)
+TEXT_E2E_TESTS := $(wildcard test/sql/text_e2e_*.test)
+TEXT_CHECK_MODELS := $(PROJ_DIR)scripts/duckdb-dev.sh -noheader -list -c "SELECT count(*) = 2 FROM text_model_status() WHERE task = 'embed' AND model IN ('granite-embedding-278m-multilingual', 'multilingual-e5-small') AND status = 'ready'" 2>/dev/null | tr -d '\r' | grep -qx true \
+        || { echo "embedding models not ready; provision granite-embedding-278m-multilingual and multilingual-e5-small"; exit 1; }
+TEXT_TEST_DIR := $(patsubst %/,%,$(PROJ_DIR))
+
+test_text: release
+	@$(TEXT_CHECK_MODELS)
+	@flag=$$(./build/release/test/unittest --keep-home --help >/dev/null 2>&1 && echo --keep-home || true); \
+	for t in $(TEXT_MODEL_TESTS); do \
+		DATAZOO_DISABLE_TELEMETRY=1 ANOFOX_TEXT_EMBED_MODELS_READY=1 ./build/release/test/unittest $$flag --test-dir "$(TEXT_TEST_DIR)" "$$t" || exit 1; \
+	done
+
+test_text_debug: debug
+	@ANOFOX_BUILD=debug $(TEXT_CHECK_MODELS)
+	@flag=$$(./build/debug/test/unittest --keep-home --help >/dev/null 2>&1 && echo --keep-home || true); \
+	for t in $(TEXT_MODEL_TESTS); do \
+		DATAZOO_DISABLE_TELEMETRY=1 ANOFOX_TEXT_EMBED_MODELS_READY=1 ./build/debug/test/unittest $$flag --test-dir "$(TEXT_TEST_DIR)" "$$t" || exit 1; \
+	done
+
+test_text_e2e: release
+	@$(TEXT_CHECK_MODELS)
+	@test -n "$(TEXT_E2E_TESTS)" || { echo "no test/sql/text_e2e_*.test files found"; exit 1; }
+	@flag=$$(./build/release/test/unittest --keep-home --help >/dev/null 2>&1 && echo --keep-home || true); \
+	for t in $(TEXT_E2E_TESTS); do \
+		DATAZOO_DISABLE_TELEMETRY=1 TEXT_MODELS_AVAILABLE=1 ./build/release/test/unittest $$flag --test-dir "$(TEXT_TEST_DIR)" "$$t" || exit 1; \
+	done
+
+.PHONY: test_text test_text_debug test_text_e2e
+
 # Docs and Claude Code skills: every ```sql fence of README.md, docs/ and
 # plugins/anofox-tabular/skills/ runs against the release build, and every
 # function name they mention must be registered (scripts/check_doc_snippets.py).
