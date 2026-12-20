@@ -17,7 +17,8 @@ configured with a hosted decide model.
 
 | Feature | What it fetches or sends | When | Opt out |
 |---------|--------------------------|------|---------|
-| PII name, organization and location detection (NER) | The NER model chosen with `anofox_tab_text_ner_model` (178 MB for the default `bert-multi`, 135 MB for `distilbert-multi`, 66 MB for `distilbert-en`), from Hugging Face, into `~/.duckdb/extensions/anofox/ner/<model>/` | First NER-based detection, e.g. the first `pii_detect` call on text, when the model is not on disk | `SET anofox_tab_text_auto_download = false`: NER detection is skipped (status `NOT_DOWNLOADED`), the pattern recognizers keep working |
+| PII name, organization and location detection (NER) | The NER model chosen with `anofox_tab_text_ner_model` (161 MiB for the default `bert-multi`, 118 MiB for `distilbert-multi`, 63 MiB for `distilbert-en`), from Hugging Face (`datazoo/anofox-ner-models`), into `~/.duckdb/extensions/anofox/ner/<model>/2/` | First NER-based detection, e.g. the first `pii_detect` call on text, when the model is not on disk | `SET anofox_tab_text_auto_download = false`: NER detection is skipped (status `NOT_DOWNLOADED`), the pattern recognizers keep working |
+| Local text embedding models | The embedding model chosen with `anofox_tab_text_embed_model` (1,067 MiB for the default `granite-embedding-278m-multilingual`, 465 MiB for `multilingual-e5-small`), from Hugging Face (`datazoo/anofox-text-models` pinned at `d542e9144765b043531a603882f4ed58d31379ba`, overridable via `anofox_tab_text_model_base_url`), into `~/.duckdb/extensions/anofox/text/<model>/<format>/` | `text_download_model(model)`, or the first `text_embed` / `text_map_to_catalogue` / fuzzy `text_match_*` call when the model is not on disk | `SET anofox_tab_text_auto_download = false`: missing models fail instead of downloading; already-cached verified models keep working |
 | Postal address data | libpostal data, about 500 MB, from `public-read-libpostal-data.s3.amazonaws.com`, into `anofox_tab_postal_data_path` (default `~/.duckdb/extensions/libpostal`) | `postal_load_data()`, or the first `postal_parse_address` / `postal_expand_address` call when the data is missing | `SET anofox_tab_postal_auto_download = false`: a postal call raises an error instead of downloading; only `postal_load_data()` downloads |
 | Email modes `dns` and `smtp` | DNS MX query for the domain; for `smtp` also a TCP connection to the mail host (port 25 by default) | `email_validate` / `email_is_valid` with mode `dns` or `smtp` | Use mode `regex`, the default |
 | Semantic profiling (`profile_semantic_types`) | Sampled distinct values, the fixed question and labels, only with a hosted decide model and `allow_remote := true` | Unresolved VARCHAR samples; never during binding | Keep `allow_remote := false` (default); `use_decide := false` runs only local validators |
@@ -106,6 +107,16 @@ the replacement before atomic rename. `text_model_status()` only checks existenc
 and exact sizes; it does not prove content integrity. Old ONNX cache directories are
 ignored and left untouched. Model selection and mirror settings are caller-scoped;
 immutable loaded resources are shared by model ID and revision.
+
+### Text embedding models
+
+Non-NER text models (`granite-embedding-278m-multilingual`, `multilingual-e5-small`)
+cache under `~/.duckdb/extensions/anofox/text/<model>/<format>/` (`granite-f32-v1` and
+`e5-f32-v1`, nine verified files each including weights, graph, tokenizer, config,
+license, notice and model cards). When `anofox_tab_text_model_base_url` is empty,
+downloads resolve to the pinned Hugging Face mirror
+`https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/`.
+The same `enable_external_access`, redirect, size-cap and SHA-256 rules apply.
 
 ## Telemetry
 

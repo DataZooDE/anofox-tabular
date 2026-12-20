@@ -1,0 +1,228 @@
+# Model-dependent text tests (embeddings, catalogue mapping, typed matching, E2E)
+# are isolated from distribution, which must work without external model mirrors.
+name: Text model tests (shipped platforms)
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'src/anofox_text*'
+      - 'src/include/anofox_text*'
+      - 'src/anofox_profile*'
+      - 'src/include/anofox_profile*'
+      - 'vendor/anofox-ggml-adapter'
+      - 'duckdb'
+      - 'duckdb-compat'
+      - 'extension-ci-tools'
+      - 'test/sql/*text*.test'
+      - 'test/sql/*semantic_types*.test'
+      - 'test/data/text/**'
+      - 'test/data/semantic_types/**'
+      - 'tools/export_text/**'
+      - 'bench/text/**'
+      - 'scripts/duckdb-dev.sh'
+      - 'scripts/run_text_sql_test.py'
+      - 'CMakeLists.txt'
+      - 'extension_config.cmake'
+      - 'vcpkg.json'
+      - 'Makefile'
+      - '.github/workflows/TextModelTests.yml'
+  schedule:
+    - cron: '43 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: 'Run text_e2e_* SQL suites (requires local anofox_decide + laya-multilingual)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Empty uses the registry's pinned commit of datazoo/anofox-text-models
+  # (d542e9144765b043531a603882f4ed58d31379ba). Set an https:// or file:// override
+  # only to test against an alternate mirror matching the registered SHA-256s.
+  ANOFOX_TEST_TEXT_MODEL_BASE_URL: ${{ vars.ANOFOX_TEST_TEXT_MODEL_BASE_URL }}
+  VCPKG_COMMIT: cd61e1e26a038e82d6550a3ebbe0fbbfe7da78e3
+  DATAZOO_DISABLE_TELEMETRY: '1'
+  PYTHONUTF8: '1'
+  GEN: ninja
+  ANOFOX_TABULAR_NO_LIBPOSTAL: '1'
+
+jobs:
+  gates:
+    name: Text benchmark gate schema and unit tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+      - name: Validate bench/text/gates.json and run unit tests
+        run: |
+          uv run --no-project python bench/text/gates.py --validate-only --format json
+          uv run --no-project --with pytest pytest bench/text/test_gates.py -v
+
+  test:
+    name: ${{ matrix.platform.arch }}, DuckDB ${{ matrix.line.version }}, text models
+    needs: gates
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        # Same line/ref pairs as NERTests.yml, MainDistributionPipeline and updating-duckdb.md.
+        line:
+          - version: v2.0.1
+            ref: 8d78114e90a53823803660bf821f6073ac87da8c
+            ci_tools: v2.0-cyanoptera
+          - version: v1.5.6
+            ref: v1.5.6
+            ci_tools: v1.5-variegata
+        platform:
+          - arch: linux_amd64
+            runner: ubuntu-24.04
+            triplet: x64-linux-release
+            osx_arch: ''
+          - arch: osx_arm64
+            runner: macos-15
+            triplet: arm64-osx-release
+            osx_arch: arm64
+          - arch: windows_amd64
+            runner: windows-2022
+            triplet: x64-windows-static-release
+            osx_arch: ''
+    env:
+      DUCKDB_REF: ${{ matrix.line.ref }}
+      DUCKDB_VERSION: ${{ matrix.line.version }}
+      CI_TOOLS_REF: ${{ matrix.line.ci_tools }}
+      OVERRIDE_GIT_DESCRIBE: ${{ matrix.line.version }}
+      DUCKDB_PLATFORM: ${{ matrix.platform.arch }}
+      VCPKG_TARGET_TRIPLET: ${{ matrix.platform.triplet }}
+      VCPKG_HOST_TRIPLET: ${{ matrix.platform.triplet }}
+      OSX_BUILD_ARCH: ${{ matrix.platform.osx_arch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Select DuckDB and extension-ci-tools line
+        run: |
+          git -C duckdb fetch --quiet origin "$DUCKDB_REF"
+          git -C duckdb checkout --quiet "$DUCKDB_REF"
+          git -C extension-ci-tools fetch --quiet origin "$CI_TOOLS_REF"
+          git -C extension-ci-tools checkout --quiet FETCH_HEAD
+          git -C duckdb log --oneline -1
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+
+      - name: Linux build tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build ccache
+
+      - name: macOS build tools
+        if: runner.os == 'macOS'
+        run: |
+          test "$(uname -m)" = arm64
+          brew install ninja ccache autoconf make libtool automake autoconf-archive
+          echo "SDKROOT=$(xcrun --sdk macosx --show-sdk-path)" >> "$GITHUB_ENV"
+
+      - name: Windows build tools
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install make ninja --no-progress -y
+          $gitLink = 'C:\Program Files\Git\usr\bin\link.exe'
+          if (Test-Path $gitLink) { Move-Item $gitLink "$gitLink.disabled" }
+          'CC=cl' >> $env:GITHUB_ENV
+          'CXX=cl' >> $env:GITHUB_ENV
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+        with:
+          arch: x64
+
+      - name: Set up vcpkg and cache paths
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            vcpkg_dir="$(cygpath -m "$RUNNER_TEMP/../vcpkg-text")"
+          else
+            vcpkg_dir="$RUNNER_TEMP/vcpkg-text"
+          fi
+          git clone --quiet https://github.com/microsoft/vcpkg.git "$vcpkg_dir"
+          git -C "$vcpkg_dir" checkout --quiet "$VCPKG_COMMIT"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            "$vcpkg_dir/bootstrap-vcpkg.bat" -disableMetrics
+          else
+            "$vcpkg_dir/bootstrap-vcpkg.sh" -disableMetrics
+            echo 'CMAKE_C_COMPILER_LAUNCHER=ccache' >> "$GITHUB_ENV"
+            echo 'CMAKE_CXX_COMPILER_LAUNCHER=ccache' >> "$GITHUB_ENV"
+          fi
+          echo "VCPKG_TOOLCHAIN_PATH=$vcpkg_dir/scripts/buildsystems/vcpkg.cmake" >> "$GITHUB_ENV"
+          uv run --no-project python - <<'PY'
+          import os
+          from pathlib import Path
+          home = Path.home()
+          binary_cache = home / '.cache/vcpkg-bin'
+          binary_cache.mkdir(parents=True, exist_ok=True)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              for name, path in [('VCPKG_DEFAULT_BINARY_CACHE', binary_cache),
+                                 ('CCACHE_DIR', home / '.cache/ccache'),
+                                 ('TEXT_MODEL_CACHE', home / '.duckdb/extensions/anofox/text')]:
+                  env.write(f'{name}={path.as_posix()}\n')
+          PY
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-text-${{ matrix.platform.triplet }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
+
+      - uses: actions/cache@v4
+        if: runner.os != 'Windows'
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-text-${{ matrix.platform.arch }}-${{ matrix.line.version }}-${{ github.sha }}
+          restore-keys: ccache-text-${{ matrix.platform.arch }}-${{ matrix.line.version }}-
+
+      # Exact registry + manifest key (no prefix restore) so cached payloads always
+      # match the verified SHA-256 digests across both DuckDB lines on this OS.
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.TEXT_MODEL_CACHE }}
+          key: text-model-v1-${{ runner.os }}-${{ hashFiles('src/anofox_text_embed_registry.inc', 'tools/export_text/granite/manifest.json', 'tools/export_text/e5/source.json') }}
+
+      - name: Build release with Ninja
+        run: make SHELL=bash release
+
+      - name: Provision embedding models
+        run: |
+          if scripts/duckdb-dev.sh -noheader -list -c "SELECT count(*) = 2 FROM text_model_status() WHERE task = 'embed' AND model IN ('granite-embedding-278m-multilingual', 'multilingual-e5-small') AND status = 'ready'" | tr -d '\r' | grep -qx true; then
+            echo "Embedding models already cached and sized."
+            exit 0
+          fi
+          base_url="${ANOFOX_TEST_TEXT_MODEL_BASE_URL:-}"
+          if [[ -n "$base_url" ]]; then
+            escaped="${base_url//\'/\'\'}"
+            scripts/duckdb-dev.sh -c "SET anofox_tab_text_model_base_url = '$escaped'; SELECT model, status FROM text_download_model('granite-embedding-278m-multilingual'); SELECT model, status FROM text_download_model('multilingual-e5-small');"
+          else
+            scripts/duckdb-dev.sh -c "SELECT model, status FROM text_download_model('granite-embedding-278m-multilingual'); SELECT model, status FROM text_download_model('multilingual-e5-small');"
+          fi
+
+      - name: Run text model SQL tests
+        run: make SHELL=bash test_text
+
+      - name: Run text E2E SQL tests
+        if: ${{ inputs.run_e2e == true }}
+        run: make SHELL=bash test_text_e2e

@@ -1,0 +1,115 @@
+# name: test/sql/text_e2e_imputation.test
+# description: E2E Use Case 5 - Missing product category imputation via text_embed + kNN cosine vote
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+require-env TEXT_MODELS_AVAILABLE
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+statement ok
+SET threads = 4;
+
+# Embed catalogue descriptions once (default Granite FLOAT[768], L2-normalized).
+statement ok
+CREATE TEMP TABLE imp_cat AS
+SELECT row_number() OVER (ORDER BY material_no) AS rn,
+       material_no,
+       material_group,
+       concat_ws(' | ', nullif(canonical_en, ''), nullif(canonical_de, '')) AS description
+FROM read_csv_auto('test/data/text/materials_catalogue.csv');
+
+statement ok
+CREATE TEMP TABLE imp_cat_emb AS
+SELECT rn, material_no, material_group, description,
+       text_embed(description, kind := 'passage') AS emb
+FROM imp_cat;
+
+query ITT
+SELECT count(*),
+       bool_and(typeof(emb) = 'FLOAT[768]'),
+       bool_and(abs(array_inner_product(emb, emb) - 1.0) < 1e-4)
+FROM imp_cat_emb;
+----
+300	true	true
+
+# NULL description yields NULL embedding without error.
+query T
+SELECT text_embed(NULL::VARCHAR, kind := 'query') IS NULL;
+----
+true
+
+# Mask 60 of 300 catalogue labels (240 labelled reference rows) and impute with k=5 majority vote.
+query IT
+WITH knn AS (
+    SELECT q.material_no, q.material_group AS truth, r.material_group AS pred_group,
+           array_cosine_similarity(q.emb, r.emb) AS sim,
+           row_number() OVER (PARTITION BY q.material_no ORDER BY array_cosine_similarity(q.emb, r.emb) DESC, r.material_no) AS rank
+    FROM (SELECT * FROM imp_cat_emb WHERE rn % 5 = 0) q
+    CROSS JOIN (SELECT * FROM imp_cat_emb WHERE rn % 5 <> 0) r
+),
+votes AS (
+    SELECT material_no, truth, pred_group, count(*) AS cnt, max(sim) AS max_sim
+    FROM knn
+    WHERE rank <= 5
+    GROUP BY ALL
+),
+pred AS (
+    SELECT material_no, truth, pred_group,
+           row_number() OVER (PARTITION BY material_no ORDER BY cnt DESC, max_sim DESC, pred_group) AS vr
+    FROM votes
+)
+SELECT count(*),
+       avg((truth = pred_group)::INT) >= 0.80
+FROM pred
+WHERE vr = 1;
+----
+60	true
+
+# Impute categories for noisy EN/DE validation requests (blind heldout split untouched).
+statement ok
+CREATE TEMP TABLE imp_req_emb AS
+SELECT r.record_id, r.language, c.material_group AS truth,
+       text_embed(r.description, kind := 'query') AS emb
+FROM read_csv_auto('test/data/text/materials_messy.csv') r
+JOIN imp_cat c ON r.material_no = c.material_no
+WHERE r.split = 'validation';
+
+query ITTTI
+WITH knn AS (
+    SELECT q.record_id, q.language, q.truth, r.material_group AS pred_group,
+           array_cosine_similarity(q.emb, r.emb) AS sim,
+           row_number() OVER (PARTITION BY q.record_id ORDER BY array_cosine_similarity(q.emb, r.emb) DESC, r.material_no) AS rank
+    FROM imp_req_emb q
+    CROSS JOIN imp_cat_emb r
+),
+votes AS (
+    SELECT record_id, language, truth, pred_group, count(*) AS cnt, max(sim) AS max_sim
+    FROM knn
+    WHERE rank <= 5
+    GROUP BY ALL
+),
+pred AS (
+    SELECT record_id, language, truth, pred_group,
+           row_number() OVER (PARTITION BY record_id ORDER BY cnt DESC, max_sim DESC, pred_group) AS vr
+    FROM votes
+),
+winners AS (
+    SELECT * FROM pred WHERE vr = 1
+)
+SELECT count(*),
+       avg((truth = pred_group)::INT) >= 0.80,
+       avg((truth = pred_group)::INT) FILTER (WHERE language = 'EN') >= 0.80,
+       avg((truth = pred_group)::INT) FILTER (WHERE language = 'DE') >= 0.80,
+       count(*) FILTER (WHERE pred_group NOT IN (SELECT DISTINCT material_group FROM imp_cat))
+FROM winners;
+----
+279	true	true	true	0

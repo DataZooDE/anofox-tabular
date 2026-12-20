@@ -65,8 +65,28 @@ INSTALL_SELF_RE = re.compile(
 KEPT_DIR_RE = re.compile(r"^claude-eval-[A-Za-z0-9_-]+$")
 
 
-def check_sql(sql_text):
+def case_tags(case_name):
+    """Read frontmatter tags from evals/<case_name>/prompt.md using stdlib only."""
+    prompt = os.path.join(EVALS_DIR, case_name, "prompt.md")
+    if not os.path.isfile(prompt):
+        return set()
+    with open(prompt, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    if not lines or lines[0].strip() != "---":
+        return set()
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        m = re.match(r"^tags:\s*\[([^\]]*)\]\s*$", line.strip())
+        if m:
+            return {t.strip().strip("'\"") for t in m.group(1).split(",") if t.strip()}
+    return set()
+
+
+def check_sql(sql_text, *, case_name=None):
     """Run the fixture and sql_text; return (status, detail)."""
+    if case_name and "requires-text-model" in case_tags(case_name) and not cds.env_enabled("ANOFOX_TEXT_AVAILABLE"):
+        return "SKIP", "needs cached text embedding model (set ANOFOX_TEXT_AVAILABLE=1)"
     with open(FIXTURE, encoding="utf-8") as f:
         fixture = f.read()
     # headers off: an empty result prints nothing, so "no output" means "no rows"
@@ -118,8 +138,8 @@ def check_results(result_json, keep):
                     status, detail = "FAIL", "the run wrote no answer.sql"
                 else:
                     with open(answer, encoding="utf-8", errors="replace") as f:
-                        status, detail = check_sql(f.read())
-            failures += status != "PASS"
+                        status, detail = check_sql(f.read(), case_name=name)
+            failures += status == "FAIL"
             rows.append((name, i, status, detail))
             print(f"  sql {status:4}  {name} run {i}: {detail}", flush=True)
     if not keep:
@@ -130,7 +150,9 @@ def check_results(result_json, keep):
         f.write("case\trun\tstatus\tdetail\n")
         for r in rows:
             f.write("\t".join(str(x).replace("\t", " ") for x in r) + "\n")
-    print(f"SQL check: {len(rows) - failures}/{len(rows)} runs passed ({out_tsv})")
+    skipped = sum(1 for r in rows if r[2] == "SKIP")
+    passed = sum(1 for r in rows if r[2] == "PASS")
+    print(f"SQL check: {passed}/{len(rows)} passed, {skipped} skipped, {failures} failed ({out_tsv})")
     return rows, failures
 
 
@@ -153,14 +175,15 @@ def main():
     ap.add_argument("--keep", action="store_true", help="keep the run workspaces")
     ap.add_argument("--check-results", metavar="JSON", help="only run the SQL check on an existing result")
     ap.add_argument("--check-sql", metavar="FILE", help="run one SQL file against the fixture")
+    ap.add_argument("--check-case", metavar="CASE", default=None, help="eval case name for --check-sql tag checks")
     args = ap.parse_args()
 
     require_build()
     if args.check_sql:
         with open(args.check_sql, encoding="utf-8") as f:
-            status, detail = check_sql(f.read())
+            status, detail = check_sql(f.read(), case_name=args.check_case)
         print(f"{status}: {detail}")
-        return 0 if status == "PASS" else 1
+        return 0 if status in ("PASS", "SKIP") else 1
     if args.check_results:
         _, failures = check_results(args.check_results, args.keep)
         return 1 if failures else 0

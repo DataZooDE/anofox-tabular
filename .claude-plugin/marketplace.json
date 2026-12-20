@@ -1,6 +1,6 @@
 {
   "name": "anofox-tabular",
-  "description": "Claude Code skills for the anofox_tabular DuckDB extension (data quality, PII, validation, diffing, profiling).",
+  "description": "Claude Code skills for the anofox_tabular DuckDB extension (data quality, PII, local text models, validation, diffing, profiling).",
   "owner": {
     "name": "DataZoo GmbH",
     "url": "https://github.com/DataZooDE"
@@ -9,7 +9,7 @@
     {
       "name": "anofox-tabular",
       "source": "./plugins/anofox-tabular",
-      "description": "SQL-native data quality skills for the anofox_tabular DuckDB extension — check suites and anomaly detection, PII detection and masking, email/phone/VAT/postal/money validation, table diffing, and profiling.",
+      "description": "SQL-native data quality skills for the anofox_tabular DuckDB extension — check suites and anomaly detection, PII detection and masking, local text models (embeddings, catalogue mapping, matching), email/phone/VAT/postal/money validation, table diffing, and profiling.",
       "keywords": [
         "duckdb",
         "data-quality",

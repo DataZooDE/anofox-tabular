@@ -1,0 +1,139 @@
+# name: test/sql/text_e2e_semantic_types.test
+# description: E2E Use Case 4 - Semantic type profiling with local anofox_decide and downstream validators
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+require-env TEXT_MODELS_AVAILABLE
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+LOAD anofox_decide;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+statement ok
+SET anofox_tab_phonenumber_default_region = 'DE';
+
+statement ok
+SET threads = 4;
+
+# Part 1: Committed fictional fixture with unhelpful column names (c01..c14).
+# Validators handle email/phone/vat_id/iban at 100%; laya-multilingual handles
+# company_name/person_name/street_address/material_number locally (allow_remote := false).
+# Fictional city names (e.g. 'Musterhafen') and 2-letter ISO country codes ('DE')
+# currently drop overall default-label accuracy to 8/13 (61.5%) on this fixture.
+statement ok
+CREATE TEMP TABLE e2e_cust_fixture AS
+SELECT customer_no AS c01, company_name AS c02, contact_person AS c03, street_address AS c04,
+       postal_code AS c05, city AS c06, country AS c07, email AS c08, phone AS c09,
+       vat_id AS c10, iban AS c11, service_note AS c12, product_description AS c13, material_number AS c14
+FROM read_csv('test/data/semantic_types/customers_de_en.csv', header := true, all_varchar := true);
+
+statement ok
+CREATE TEMP TABLE e2e_prof_fixture AS
+SELECT column_name, semantic_type, method, confidence, share
+FROM profile_semantic_types('e2e_cust_fixture', use_decide := true, allow_remote := false, model := 'laya-multilingual');
+
+query TTTII rowsort
+SELECT column_name, semantic_type, method,
+       (abs(share - 0.8) < 1e-12)::INTEGER,
+       (method = 'validator')::INTEGER
+FROM e2e_prof_fixture
+WHERE column_name IN ('c08', 'c09', 'c10', 'c11');
+----
+c08	email	validator	1	1
+c09	phone	validator	1	1
+c10	vat_id	validator	1	1
+c11	iban	validator	1	1
+
+query IT
+WITH truth(column_name, expected) AS (VALUES
+    ('c02', 'company_name'),
+    ('c03', 'person_name'),
+    ('c04', 'street_address'),
+    ('c05', 'postal_code'),
+    ('c06', 'city'),
+    ('c07', 'country'),
+    ('c08', 'email'),
+    ('c09', 'phone'),
+    ('c10', 'vat_id'),
+    ('c11', 'iban'),
+    ('c12', 'free_text_note'),
+    ('c13', 'product_description'),
+    ('c14', 'material_number')
+)
+SELECT count(*) FILTER (WHERE p.semantic_type = t.expected),
+       bool_and(p.method IN ('validator', 'decide'))
+FROM truth t
+JOIN e2e_prof_fixture p USING (column_name);
+----
+8	true
+
+# Downstream tabular validators catch all malformed rows in the profiled columns.
+query IIII
+SELECT count(*) FILTER (WHERE NOT email_is_valid(c08)),
+       count(*) FILTER (WHERE NOT phonenumber_is_valid(c09, 'DE')),
+       count(*) FILTER (WHERE NOT vat_is_valid(c10)),
+       count(*) FILTER (WHERE NOT pii_is_valid_iban(c11))
+FROM e2e_cust_fixture;
+----
+15	15	15	15
+
+# Part 2: Realistic EN/DE/FR/NL/CH customer extract with unhelpful column names (c01..c10).
+# Synthetic company/person names and example.test emails paired with real cities/countries
+# and checksum-valid synthetic DE VAT IDs / IBANs from the fixture above.
+statement ok
+CREATE TEMP TABLE e2e_cust_real AS SELECT * FROM (VALUES
+    ('Nordwerk Anlagen GmbH', 'Thomas Müller', 'Berliner Str. 10', '10115', 'Berlin', 'Germany', 't.mueller@example.test', '+49 30 55501001', 'DE999990002', 'DE93999999990000000001'),
+    ('Suedtechnik GmbH', 'Anna Schmidt', 'Koenigstr. 24', '70173', 'Stuttgart', 'Germany', 'a.schmidt@example.test', '+49 711 55501002', 'DE999990019', 'DE66999999990000000002'),
+    ('RheinSoft SE', 'Michael Weber', 'Hauptstrasse 16', '69190', 'Walldorf', 'Germany', 'm.weber@example.test', '+49 6227 5550103', 'DE999990027', 'DE39999999990000000003'),
+    ('Thames Valve plc', 'Sarah Johnson', '14 Conduit Street', 'W1S 2XJ', 'London', 'United Kingdom', 's.johnson@example.test', '+44 20 7946 0101', 'DE999990035', 'DE12999999990000000004'),
+    ('Loire Aero SE', 'Claire Martin', '2 Rue de Rivoli', '75001', 'Paris', 'France', 'c.martin@example.test', '+33 1 42 68 55 00', 'DE999990043', 'DE82999999990000000005'),
+    ('Alpen Drive Ltd', 'Lukas Meyer', 'Bahnhofstrasse 44', '8001', 'Zurich', 'Switzerland', 'l.meyer@example.test', '+41 44 555 01 11', 'DE999990051', 'DE55999999990000000006'),
+    ('Seine Electric SA', 'Marie Dubois', '35 Avenue Victor Hugo', '75016', 'Paris', 'France', 'm.dubois@example.test', '+33 1 42 68 55 01', 'DE999990060', 'DE28999999990000000007'),
+    ('Amstel Pump NV', 'Jan de Vries', 'Amstelplein 2', '1096 BC', 'Amsterdam', 'Netherlands', 'j.devries@example.test', '+31 20 555 0177', 'DE999990078', 'DE98999999990000000008'),
+    ('Isar Motors AG', 'Julia Becker', 'Leopoldstrasse 130', '80809', 'Munich', 'Germany', 'j.becker@example.test', '+49 89 55501009', 'DE999990002', 'DE93999999990000000001'),
+    ('Pennine Seal Ltd', 'David Brown', '88 High Street', 'M1 2AB', 'Manchester', 'United Kingdom', 'd.brown@example.test', '+44 161 496 0101', 'DE999990019', 'DE66999999990000000002')
+) t(c01, c02, c03, c04, c05, c06, c07, c08, c09, c10);
+
+statement ok
+CREATE TEMP TABLE e2e_prof_real AS
+SELECT column_name, semantic_type, method, confidence, share
+FROM profile_semantic_types('e2e_cust_real', use_decide := true, allow_remote := false, model := 'laya-multilingual');
+
+# Column semantic-type accuracy >= 0.90 using real local anofox_decide (no remote calls).
+query T
+WITH truth(column_name, expected) AS (VALUES
+    ('c01', 'company_name'),
+    ('c02', 'person_name'),
+    ('c03', 'street_address'),
+    ('c04', 'postal_code'),
+    ('c05', 'city'),
+    ('c06', 'country'),
+    ('c07', 'email'),
+    ('c08', 'phone'),
+    ('c09', 'vat_id'),
+    ('c10', 'iban')
+)
+SELECT avg((p.semantic_type = t.expected)::INT) >= 0.90
+FROM truth t
+JOIN e2e_prof_real p USING (column_name);
+----
+true
+
+# Downstream validators succeed across all rows of the clean extract.
+query IIII
+SELECT count(*) FILTER (WHERE NOT email_is_valid(c07)),
+       count(*) FILTER (WHERE NOT phonenumber_is_valid(c08, 'DE')),
+       count(*) FILTER (WHERE NOT vat_is_valid(c09)),
+       count(*) FILTER (WHERE NOT pii_is_valid_iban(c10))
+FROM e2e_cust_real;
+----
+0	0	0	0

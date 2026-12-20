@@ -32,7 +32,7 @@ uv add --dev <package>
 ## Project Overview
 
 **Anofox Tabular** is a DuckDB extension providing data quality validation and improvement primitives. 
-It's built on the DuckDB C++ extension template and consists of 10 modules:
+It's built on the DuckDB C++ extension template and consists of 11 modules:
 
 - **Email**: Regex, DNS, and SMTP validation with configurable timeouts
 - **Postal**: Address parsing and expansion via libpostal
@@ -43,7 +43,8 @@ It's built on the DuckDB C++ extension template and consists of 10 modules:
 - **Data quality**: Check functions, check suites (`run_checks`) and `_events` outputs
 - **Anomaly detection**: Isolation Forest, DBSCAN, OutlierTree
 - **Diffing**: `diff_joindiff` / `diff_hashdiff`
-- **Profiling**: `profile_table`, `profile_summary`, `profile_correlations`
+- **Profiling**: `profile_table`, `profile_summary`, `profile_correlations`, `profile_semantic_types`
+- **Text models**: `text_embed`, `text_map_to_catalogue`, `text_match_score`, `text_match_records`, `text_match_types`, `text_model_status`, `text_download_model`
 
 Every SQL function has a canonical `anofox_tab_*` name and a short alias (`email_is_valid`);
 only `anofox_ner_status` and `anofox_contract_version` have no alias.
@@ -267,7 +268,7 @@ assistants; for in-repo work load them with `claude --plugin-dir ./plugins/anofo
 | `anofox-tabular-data-quality` | Checks, `_events` outputs, `run_checks`, integration contract | `plugins/anofox-tabular/skills/anofox-tabular-data-quality/SKILL.md` |
 | `anofox-tabular-anomaly` | Isolation Forest, DBSCAN, OutlierTree | `plugins/anofox-tabular/skills/anofox-tabular-anomaly/SKILL.md` |
 | `anofox-tabular-pii` | PII detection, masking, table scans, NER | `plugins/anofox-tabular/skills/anofox-tabular-pii/SKILL.md` |
-| `anofox-tabular-text` | Model status, downloads and shared settings | `plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md` |
+| `anofox-tabular-text` | Embeddings, catalogue mapping, typed matching, model status, downloads and shared settings | `plugins/anofox-tabular/skills/anofox-tabular-text/SKILL.md` |
 | `anofox-tabular-master-data` | Email, phone, VAT, postal, money | `plugins/anofox-tabular/skills/anofox-tabular-master-data/SKILL.md` |
 | `anofox-tabular-diff` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` | `plugins/anofox-tabular/skills/anofox-tabular-diff/SKILL.md` |
 | `anofox-tabular-profiling` | `profile_table`, `profile_summary`, `profile_correlations` | `plugins/anofox-tabular/skills/anofox-tabular-profiling/SKILL.md` |
