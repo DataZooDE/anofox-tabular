@@ -709,5 +709,248 @@
     "q8_prediction_agreement_min": 0.98,
     "source": "validation only; exact F1 minus 0.05, rounded down to hundredths",
     "threshold": 0.5
+  },
+  "text_dedupe": {
+    "status": "selection complete on spent heldout7; the selected configuration FAILED the single confirmation on spent heldout8; nothing is frozen, NULL threshold still raises",
+    "floors": {
+      "pair_precision_min": 0.95,
+      "pair_recall_min": 0.85,
+      "scope": "overall and separately EN and DE; final cluster membership; pooled over six core executions"
+    },
+    "frozen": false,
+    "threshold": null,
+    "block_k_default": 10,
+    "max_strict_group": 1000,
+    "candidate_version": "exact blocked cosine top-k per row, ties by smallest ID, bidirectional union; plus same-column valid normalized email/VAT/IBAN/identifier equality within block",
+    "normalization_version": "text_match_records native serialization, kind validation and per-field normalizers (src/anofox_text_match.cpp)",
+    "scoring_version": "typed_records symmetric max(record_score(a,b),record_score(b,a)) with veto on strict/kind conflict in either orientation",
+    "model": "granite-embedding-278m-multilingual",
+    "model_revision": "a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1",
+    "model_registry_sha256": "ebfa2c5351b2e5179991c2ab803397299b42ed7f1c79dfad2f92864c22c80337",
+    "extension_sha256_selection": "b4fc2134298056e7281a8f0e15be6c8440fcb13c34ccf0680b1ffaa365992079",
+    "data": {
+      "confirm_customers.csv": "863a6ed31b55668b30fc185e8e842dd24f16dc824c50a7e169b0f35c82eb55fe",
+      "confirm_materials.csv": "cfb456397b33039eb8752acf9abd1dc97544fd5de2a56516c3e87517547456b9",
+      "confirm_vendors.csv": "cc037aad0167978d3b82eaae836bed8b7334fcabecc484b11a5fab7eff0f32ca",
+      "dev_customers.csv": "f76f74c05bf0f2187cfc3a2659b20f43d8589855da86702ea9bda0eae2384815",
+      "dev_materials.csv": "3c1da47314b4c139f4e4516e93a2d7e030ba60a68b2dd016dcf6f2cd68b3b6de",
+      "dev_vendors.csv": "e9510c02d60ed29cd7be737d34f20eb0fc4c09471a93ee620019dd07e31b2ed8",
+      "select_customers.csv": "3f17a990e9c23290145eaa8ac79ffb708fb311a94ade078430be25b66fbe166f",
+      "select_materials.csv": "1774d257a34120dd603b9ca6d235dc3ecbb908bb650ae028052ccfb0e7afe001",
+      "select_vendors.csv": "d7f3e0ace084709a3b934494a2b50a33402462ae562e60f8aa95fdf1eb6ff93a"
+    },
+    "data_generator_sha256": "8310dd76ba17b5eaa562bf59664c83ca80cc9f4a2e7f0ee4eac5adc162a79e83",
+    "data_card": "test/data/text/dedupe_dev/DATA_CARD.md",
+    "metric_implementation": "bench/text/dedupe/reference.py::pair_counts",
+    "metric_implementation_sha256": "4feffafbca92dec2ea03454fb43dc255babcd5f6aa2e6c1705764dd83f389932",
+    "selection": {
+      "partition": "select (heldout7 123baaa)",
+      "grid": "bench/text/dedupe/selection/select_grid.json",
+      "grid_sha256": "9d4643ff175eaf6e811c6d4f6fc5b0cae4f53d368911d8d2f6c0bd26a7919214",
+      "thresholds": "0.50..1.00 step 0.01",
+      "block_k": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "configurations_passing": 24,
+      "rule": "meet floors globally and in EN/DE; maximize minimum language recall, then precision, then smaller k, then higher threshold",
+      "selected": {
+        "block_k": 50,
+        "by_language": {
+          "DE": {
+            "fn": 47,
+            "fp": 405,
+            "precision": 0.9506278190905766,
+            "recall": 0.9940089228808158,
+            "tp": 7798
+          },
+          "EN": {
+            "fn": 36,
+            "fp": 206,
+            "precision": 0.9663013250449861,
+            "recall": 0.993942453306411,
+            "tp": 5907
+          }
+        },
+        "overall": {
+          "fn": 83,
+          "fp": 611,
+          "precision": 0.9573204805811679,
+          "recall": 0.9939802727008993,
+          "tp": 13705
+        },
+        "passes_floors": true,
+        "threshold": 0.89
+      },
+      "overall_bootstrap_95": {
+        "DE": {
+          "entities": 1818,
+          "precision_recall_95": [
+            [
+              0.9471004430337896,
+              0.9961832061068703
+            ],
+            [
+              0.9845149872801682,
+              0.9984951510422473
+            ]
+          ],
+          "replicates": 1000
+        },
+        "EN": {
+          "entities": 1818,
+          "precision_recall_95": [
+            [
+              0.9625224204663457,
+              0.9966785290628707
+            ],
+            [
+              0.9820535451603413,
+              0.9987862850207343
+            ]
+          ],
+          "replicates": 1000
+        },
+        "overall": {
+          "entities": 1818,
+          "precision_recall_95": [
+            [
+              0.9615931143680727,
+              0.9936705731098254
+            ],
+            [
+              0.9869059937912918,
+              0.9980907209035914
+            ]
+          ],
+          "replicates": 1000
+        }
+      },
+      "parity_proof": [
+        "bench/text/dedupe/selection/runs/select_customers_EN/k10/parity.json",
+        "bench/text/dedupe/selection/runs/select_materials_DE/k50/parity.json"
+      ]
+    },
+    "confirmation": {
+      "partition": "confirm (heldout8 89ac2d3)",
+      "run_once": true,
+      "tuned_after": false,
+      "result": "FAIL",
+      "report": "bench/text/dedupe/selection/confirm_grid.json",
+      "report_sha256": "5f88f07b9b1fd537eced814f934dc409e79e87f36b99b25e321e341097d4bdb8",
+      "configuration": {
+        "block_k": 50,
+        "by_language": {
+          "DE": {
+            "fn": 56,
+            "fp": 551,
+            "precision": 0.9351688433933404,
+            "recall": 0.9930034982508745,
+            "tp": 7948
+          },
+          "EN": {
+            "fn": 56,
+            "fp": 479,
+            "precision": 0.9238594817993959,
+            "recall": 0.9904567143830948,
+            "tp": 5812
+          }
+        },
+        "overall": {
+          "fn": 112,
+          "fp": 1030,
+          "precision": 0.9303583502366464,
+          "recall": 0.9919261822376009,
+          "tp": 13760
+        },
+        "passes_floors": false,
+        "threshold": 0.89
+      },
+      "failure": "materials precision 0.724 (DE) and 0.699 (EN): heldout8 spent material surfaces omit the series token, so different equipment families with identical attributes merge above 0.89; customers (0.965/0.982) and vendors (0.981/0.983) pass"
+    },
+    "execution_populations": {
+      "core": "per partition: customers_EN, customers_DE, vendors_EN, vendors_DE, materials_EN, materials_DE; report_only=false rows only",
+      "report_only": "separate executions per cohort and language; never share with core rows",
+      "filter_rule": "filter report-only rows BEFORE clustering (bridge-row reference case)"
+    },
+    "mappings": {
+      "customers": {
+        "columns": [
+          "person",
+          "company",
+          "street",
+          "unit",
+          "postal_code",
+          "city",
+          "email",
+          "phone",
+          "vat",
+          "iban"
+        ],
+        "kinds": {
+          "person": "person_name",
+          "company": "company_name",
+          "street": "address",
+          "unit": "address",
+          "postal_code": "address",
+          "city": "address",
+          "email": "email",
+          "phone": "phone",
+          "vat": "vat",
+          "iban": "iban"
+        },
+        "block_by": [
+          "country"
+        ]
+      },
+      "vendors": {
+        "columns": [
+          "name",
+          "legal_form",
+          "street",
+          "city",
+          "postal_code"
+        ],
+        "kinds": {
+          "name": "company_name",
+          "legal_form": "free_text",
+          "street": "address",
+          "city": "address",
+          "postal_code": "address"
+        },
+        "block_by": [
+          "country"
+        ]
+      },
+      "materials": {
+        "columns": [
+          "description",
+          "family",
+          "series"
+        ],
+        "kinds": {
+          "description": "material_text",
+          "family": "material_text",
+          "series": "material_text"
+        },
+        "block_by": [
+          "language"
+        ]
+      }
+    },
+    "block_arguments": {
+      "empty_means_one_block": true,
+      "null_key_matches_null": true,
+      "strings_binary": true
+    },
+    "next_step": "revise on spent data only (dev v3 + heldout6 + heldout7) with a new documented selection version; heldout8 is spent and must not be used for tuning; never relax floors",
+    "development_evidence": {
+      "partition": "dev (dev v3 0ee60b3 + heldout6 44c24e0)",
+      "report": "bench/text/dedupe/selection/dev_grid.json",
+      "report_sha256": "ba1fb9a0370b1b33b5af0eda1b01ed965da4d5f6f044a4ee13c3188b0fa1c80f",
+      "gated": false
+    }
   }
 }

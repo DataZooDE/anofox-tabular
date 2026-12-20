@@ -1,0 +1,2 @@
+# 46 MB of reproducible candidate pairs: regenerate with run.py; SHA-256 per run is in meta.json
+runs/*/k*/pairs.csv

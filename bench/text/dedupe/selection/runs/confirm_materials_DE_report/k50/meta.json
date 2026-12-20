@@ -1,0 +1,33 @@
+{
+ "unit": "confirm_materials_DE_report",
+ "partition": "confirm",
+ "cohort": "materials",
+ "language": "DE",
+ "report_only": true,
+ "block_k": 50,
+ "threshold": 0.0,
+ "rows": 100,
+ "pairs": 2934,
+ "edges": 1110,
+ "clustered_rows": 100,
+ "wall_seconds": 27.5430627920432,
+ "phase_seconds": {
+  "scoring_seconds": 8.766778,
+  "preparation_seconds": 4.040862,
+  "retrieval_seconds": 0.008034,
+  "strict_seconds": 0.0
+ },
+ "candidates": {
+  "total": 2934,
+  "embedding": 2934,
+  "strict": 0,
+  "abstained": 0,
+  "vetoed": 1824,
+  "accepted": 1110
+ },
+ "extension_sha256": "b4fc2134298056e7281a8f0e15be6c8440fcb13c34ccf0680b1ffaa365992079",
+ "source_sha256": "cfb456397b33039eb8752acf9abd1dc97544fd5de2a56516c3e87517547456b9",
+ "pairs_sha256": "eeb70e4cf5f41209b6c06fb65a3494ad4a2c440abe3252b82e7637b081fc7d98",
+ "clusters_sha256": "a724605a5f69be04f4a6355f8f0ad1e11b726b7765e2fe99fd2c8615ef1d9552",
+ "sql": "SET threads=8; SET memory_limit='8GB'; SET temp_directory='<TEMP>';\nSET anofox_tab_text_auto_download=false; SET anofox_tab_trace_level='info';\nCREATE TABLE source AS SELECT * FROM read_csv('/home/jr/Projects/datazoo/anofox-tabular-text-g/test/data/text/dedupe_dev/confirm_materials.csv', header=true, all_varchar=true) WHERE report_only = 'true' AND language = 'DE';\nCREATE TABLE pairs_50 AS SELECT a,b,record_score,record_status,veto_reason,candidate_sources,is_edge,threshold\nFROM text_dedupe_clusters('source','row_id',['description', 'family', 'series'],kinds := MAP {'description':'material_text', 'family':'material_text', 'series':'material_text'},block_by := ['language'],block_k := 50,max_strict_group := 1000,threshold := 0.0, output := 'pairs');\nCREATE TABLE clusters_50 AS SELECT id,cluster_id,cluster_size,candidate_count,threshold FROM text_dedupe_clusters('source','row_id',['description', 'family', 'series'],kinds := MAP {'description':'material_text', 'family':'material_text', 'series':'material_text'},block_by := ['language'],block_k := 50,max_strict_group := 1000,threshold := 0.0, output := 'clusters');\nCOPY pairs_50 TO '/home/jr/Projects/datazoo/anofox-tabular-text-g/bench/text/dedupe/selection/runs/confirm_materials_DE_report/k50/pairs.csv' (HEADER, DELIMITER ',');\nCOPY clusters_50 TO '/home/jr/Projects/datazoo/anofox-tabular-text-g/bench/text/dedupe/selection/runs/confirm_materials_DE_report/k50/clusters.csv' (HEADER, DELIMITER ',');\nSELECT (SELECT count(*) FROM source) rows, (SELECT count(*) FROM pairs_50) pairs,\n       (SELECT count(*) FROM pairs_50 WHERE is_edge) edges, (SELECT count(*) FROM clusters_50 WHERE cluster_size > 1) clustered;\n"
+}

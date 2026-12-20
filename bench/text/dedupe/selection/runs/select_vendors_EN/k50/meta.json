@@ -1,0 +1,33 @@
+{
+ "unit": "select_vendors_EN",
+ "partition": "select",
+ "cohort": "vendors",
+ "language": "EN",
+ "report_only": false,
+ "block_k": 50,
+ "threshold": 0.0,
+ "rows": 858,
+ "pairs": 26410,
+ "edges": 3386,
+ "clustered_rows": 843,
+ "wall_seconds": 48.23046369897202,
+ "phase_seconds": {
+  "scoring_seconds": 2.584524,
+  "preparation_seconds": 17.30701,
+  "retrieval_seconds": 0.230763,
+  "strict_seconds": 0.0
+ },
+ "candidates": {
+  "total": 26410,
+  "embedding": 26410,
+  "strict": 0,
+  "abstained": 0,
+  "vetoed": 23024,
+  "accepted": 3386
+ },
+ "extension_sha256": "b4fc2134298056e7281a8f0e15be6c8440fcb13c34ccf0680b1ffaa365992079",
+ "source_sha256": "d7f3e0ace084709a3b934494a2b50a33402462ae562e60f8aa95fdf1eb6ff93a",
+ "pairs_sha256": "3300be84b404b543da5a7b7d59a5d6b9c8acc17f9342da2397f56487a02ce4c9",
+ "clusters_sha256": "e9ca1597aac362d3666982fcb02c6aff0cfbe1f684cf18679a77ce0cf33cca2f",
+ "sql": "SET threads=8; SET memory_limit='8GB'; SET temp_directory='<TEMP>';\nSET anofox_tab_text_auto_download=false; SET anofox_tab_trace_level='info';\nCREATE TABLE source AS SELECT * FROM read_csv('/home/jr/Projects/datazoo/anofox-tabular-text-g/test/data/text/dedupe_dev/select_vendors.csv', header=true, all_varchar=true) WHERE report_only = 'false' AND language = 'EN';\nCREATE TABLE pairs_50 AS SELECT a,b,record_score,record_status,veto_reason,candidate_sources,is_edge,threshold\nFROM text_dedupe_clusters('source','row_id',['name', 'legal_form', 'street', 'city', 'postal_code'],kinds := MAP {'name':'company_name', 'legal_form':'free_text', 'street':'address', 'city':'address', 'postal_code':'address'},block_by := ['country'],block_k := 50,max_strict_group := 1000,threshold := 0.0, output := 'pairs');\nCREATE TABLE clusters_50 AS SELECT id,cluster_id,cluster_size,candidate_count,threshold FROM text_dedupe_clusters('source','row_id',['name', 'legal_form', 'street', 'city', 'postal_code'],kinds := MAP {'name':'company_name', 'legal_form':'free_text', 'street':'address', 'city':'address', 'postal_code':'address'},block_by := ['country'],block_k := 50,max_strict_group := 1000,threshold := 0.0, output := 'clusters');\nCOPY pairs_50 TO '/home/jr/Projects/datazoo/anofox-tabular-text-g/bench/text/dedupe/selection/runs/select_vendors_EN/k50/pairs.csv' (HEADER, DELIMITER ',');\nCOPY clusters_50 TO '/home/jr/Projects/datazoo/anofox-tabular-text-g/bench/text/dedupe/selection/runs/select_vendors_EN/k50/clusters.csv' (HEADER, DELIMITER ',');\nSELECT (SELECT count(*) FROM source) rows, (SELECT count(*) FROM pairs_50) pairs,\n       (SELECT count(*) FROM pairs_50 WHERE is_edge) edges, (SELECT count(*) FROM clusters_50 WHERE cluster_size > 1) clustered;\n"
+}

@@ -158,7 +158,8 @@ overrides are useful when a header or sample cannot reliably identify the field.
 Block only on values that duplicates must share: block strings compare literally
 and NULL matches NULL. A blocking mistake can prevent otherwise valid matches.
 
-Pass an explicit provisional threshold; the default is not frozen. Inspect pairs
+Pass an explicit provisional threshold; the default is not frozen (the spent-data
+selection failed its confirmation, see `bench/text/dedupe/selection/REPORT.md`). Inspect pairs
 before accepting clusters. `veto_reason` includes conflicts in either scoring
 orientation, even if the displayed score is high. Cluster membership is transitive,
 so inspect large components for chains. `best_match_id` is an accepted incident

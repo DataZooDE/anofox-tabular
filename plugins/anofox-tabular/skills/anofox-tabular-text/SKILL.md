@@ -356,7 +356,8 @@ Use `text_dedupe_clusters(table_name, id_column, columns VARCHAR[],
  block_by := [], block_k := 10, max_strict_group := 1000,
  threshold := NULL, output := 'clusters')` (canonical prefix `anofox_tab_`).
 The threshold default is not frozen: always supply an explicit provisional
-threshold. IDs must be unique and non-NULL integer/decimal/date-time/UUID/VARCHAR.
+threshold (the spent-data selection failed its confirmation; see
+`bench/text/dedupe/selection/REPORT.md`). IDs must be unique and non-NULL integer/decimal/date-time/UUID/VARCHAR.
 At least two mapped fields must be non-KIND. Types are inferred across the source,
 not its candidate pairs. TEMP tables and current transaction changes are visible.
 

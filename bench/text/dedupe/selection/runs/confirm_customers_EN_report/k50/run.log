@@ -1,0 +1,30 @@
+[anofox] [info] Money module functions registered
+[anofox] [info] PII configuration options registered
+[anofox] [info] PII detection functions registered
+[anofox] [info] Postal initialization complete
+[anofox] [info] unigram_tokenizer: loaded 250002 pieces from /home/jr/.duckdb/extensions/anofox/text/granite-embedding-278m-multilingual/granite-f32-v1/tokenizer.json
+[anofox] [info] text: prepared fp32 layouts=72 bytes=339738624 released_mapped_bytes=339443712 (shared across executors)
+[anofox] [info] text: ggml loaded granite-embedding-278m-multilingual with 1 weight-owner thread, shared packed q8_0/q6_K weights (0 bytes)
+[anofox] [info] text_embed: process cache loaded granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: phase=strict
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: phase=scoring
+[anofox] [info] text_dedupe: candidates=2812 embedding=2812 strict=19 abstained=303 vetoed=2480 accepted=29 skipped_groups=0 skipped_memberships=0 omitted_group_pairs=0 scoring_seconds=0.411582 cache_hits=217 cache_evictions=0 preparation_seconds=7.060632 retrieval_seconds=0.007617 strict_seconds=0.000078 largest_block=94 retrieval_invalid_parts=0 retrieval_too_long_parts=0 truncated_fields=0 omitted_retrieval=0 identical_text_hub_groups=0 identical_text_hub_members=0
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: phase=strict
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: phase=scoring
+[anofox] [info] text_dedupe: candidates=2812 embedding=2812 strict=19 abstained=303 vetoed=2480 accepted=29 skipped_groups=0 skipped_memberships=0 omitted_group_pairs=0 scoring_seconds=0.296946 cache_hits=217 cache_evictions=0 preparation_seconds=2.827906 retrieval_seconds=0.007472 strict_seconds=0.000057 largest_block=94 retrieval_invalid_parts=0 retrieval_too_long_parts=0 truncated_fields=0 omitted_retrieval=0 identical_text_hub_groups=0 identical_text_hub_members=0

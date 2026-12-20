@@ -170,3 +170,7 @@ from 1,281,413,120 to 1,566,720,000 bytes at 10k and from 6,319,202,304 to
 runs returned identical results (10k: 199,890 candidate memberships, one component
 of 10,000; 100k: 1,999,989 memberships, one component of 100,000). These are
 measurements only; no budget or threshold is frozen by them.
+
+Threshold/block_k selection on spent data lives in `selection/` (see its
+`README.md` and `REPORT.md`): the heldout7 selection chose block_k 50 at 0.89,
+which failed the single heldout8 confirmation on materials; nothing is frozen.

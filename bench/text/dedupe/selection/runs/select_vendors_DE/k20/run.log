@@ -1,0 +1,58 @@
+[anofox] [info] Money module functions registered
+[anofox] [info] PII configuration options registered
+[anofox] [info] PII detection functions registered
+[anofox] [info] Postal initialization complete
+[anofox] [info] unigram_tokenizer: loaded 250002 pieces from /home/jr/.duckdb/extensions/anofox/text/granite-embedding-278m-multilingual/granite-f32-v1/tokenizer.json
+[anofox] [info] text: prepared fp32 layouts=72 bytes=339738624 released_mapped_bytes=339443712 (shared across executors)
+[anofox] [info] text: ggml loaded granite-embedding-278m-multilingual with 1 weight-owner thread, shared packed q8_0/q6_K weights (0 bytes)
+[anofox] [info] text_embed: process cache loaded granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: phase=scoring
+[anofox] [warn] text_dedupe: chaining component cluster_id=H7DVa6d9d9990b150 size=62 accepted_edges=700 threshold=0.000000; connected endpoints may disagree
+[anofox] [info] text_dedupe: candidates=13891 embedding=13891 strict=0 abstained=0 vetoed=11435 accepted=2456 skipped_groups=0 skipped_memberships=0 omitted_group_pairs=0 scoring_seconds=2.091537 cache_hits=3384 cache_evictions=0 preparation_seconds=28.780979 retrieval_seconds=0.645486 strict_seconds=0.000000 largest_block=1064 retrieval_invalid_parts=0 retrieval_too_long_parts=0 truncated_fields=0 omitted_retrieval=0 identical_text_hub_groups=0 identical_text_hub_members=0
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: phase=scoring
+[anofox] [warn] text_dedupe: chaining component cluster_id=H7DVa6d9d9990b150 size=62 accepted_edges=700 threshold=0.000000; connected endpoints may disagree
+[anofox] [info] text_dedupe: candidates=13891 embedding=13891 strict=0 abstained=0 vetoed=11435 accepted=2456 skipped_groups=0 skipped_memberships=0 omitted_group_pairs=0 scoring_seconds=1.515023 cache_hits=3384 cache_evictions=0 preparation_seconds=24.649205 retrieval_seconds=0.652205 strict_seconds=0.000000 largest_block=1064 retrieval_invalid_parts=0 retrieval_too_long_parts=0 truncated_fields=0 omitted_retrieval=0 identical_text_hub_groups=0 identical_text_hub_members=0

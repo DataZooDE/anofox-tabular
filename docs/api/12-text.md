@@ -675,6 +675,9 @@ Canonical name: `anofox_tab_text_dedupe_clusters`. The first three arguments are
 positional; options are named constants. **The threshold default is not frozen:**
 omitting it or supplying NULL raises `threshold default not frozen yet`.
 Every explicit threshold in these examples is provisional, not a calibrated recommendation.
+The spent-data selection (heldout7) chose block_k 50 at 0.89, but that
+configuration failed its single confirmation on heldout8 (materials precision
+0.70–0.72); nothing was frozen. See `bench/text/dedupe/selection/REPORT.md`.
 
 The source is read in the caller's transaction, including TEMP tables and views.
 IDs must be unique and non-NULL, with an integer, decimal, date/time, UUID or
