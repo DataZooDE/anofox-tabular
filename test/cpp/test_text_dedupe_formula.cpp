@@ -6,12 +6,22 @@
 using namespace duckdb;
 using namespace duckdb::anofox::text_match;
 
+static void EnsureExtensionLoaded(DuckDB &db, Connection &con, const string &name = "anofox_tabular_test") {
+    auto loaded = con.Query("SELECT count(*) FROM duckdb_functions() WHERE function_name = 'anofox_tab_phonenumber_parse'");
+    REQUIRE_FALSE(loaded->HasError());
+    auto chunk = loaded->Fetch();
+    REQUIRE(chunk);
+    if (chunk->GetValue(0, 0).GetValue<int64_t>() == 0) {
+        ExtensionLoader loader(*db.instance, name);
+        AnofoxTabularExtension extension;
+        extension.Load(loader);
+    }
+}
+
 TEST_CASE("dedupe prepared strict record formulas match SQL statuses and counts", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
-    ExtensionLoader loader(*db.instance,"dedupe_formula_test");
-    AnofoxTabularExtension extension;
-    extension.Load(loader);
+    EnsureExtensionLoaded(db, con, "dedupe_formula_test");
     REQUIRE_FALSE(con.Query("BEGIN TRANSACTION")->HasError());
     RecordFormulaEvaluator evaluator(*con.context);
     auto no_embedding = [](const PreparedRecordField &) -> RecordEmbedding {
@@ -122,9 +132,8 @@ TEST_CASE("dedupe malformed phone guards retain identifier status counting", "[t
 TEST_CASE("dedupe source plan validates binary IDs inside caller transaction", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
+    EnsureExtensionLoaded(db, con, "dedupe_plan_test");
     ExtensionLoader loader(*db.instance,"dedupe_plan_test");
-    AnofoxTabularExtension extension;
-    extension.Load(loader);
     TableFunction fn("dedupe_plan_test",{LogicalTypeId::VARCHAR,LogicalTypeId::VARCHAR,LogicalType::LIST(LogicalTypeId::VARCHAR)},nullptr,nullptr);
     fn.bind_replace = [](ClientContext &context,TableFunctionBindInput &input) -> unique_ptr<TableRef> {
         auto plan = duckdb::anofox::dedupe::BindSQLPlan(context,input);
@@ -154,9 +163,7 @@ TEST_CASE("dedupe source plan validates binary IDs inside caller transaction", "
 TEST_CASE("dedupe preparation operator executes TEMP input and expires handles", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
-    ExtensionLoader loader(*db.instance,"dedupe_prepare_test");
-    AnofoxTabularExtension extension;
-    extension.Load(loader);
+    EnsureExtensionLoaded(db, con, "dedupe_prepare_test");
     REQUIRE_FALSE(con.Query("BEGIN TRANSACTION")->HasError());
     REQUIRE_FALSE(con.Query("CREATE TEMP TABLE d AS SELECT i id,'x' a,'y' b FROM range(2) t(i)")->HasError());
     auto result=con.Query("SELECT * FROM __anofox_text_dedupe_prepare((SELECT id,0::UBIGINT block,id::UBIGINT ordinal,[a,b] vals,['identifier','identifier'] kinds FROM d ORDER BY id),'DE',true)");
@@ -175,9 +182,7 @@ TEST_CASE("dedupe preparation operator executes TEMP input and expires handles",
 TEST_CASE("dedupe retrieval operator consumes materialized preparation without downloading", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
-    ExtensionLoader loader(*db.instance,"dedupe_retrieval_test");
-    AnofoxTabularExtension extension;
-    extension.Load(loader);
+    EnsureExtensionLoaded(db, con, "dedupe_retrieval_test");
     auto result=con.Query("WITH p AS MATERIALIZED (SELECT * FROM __anofox_text_dedupe_prepare((SELECT i,0::UBIGINT,i::UBIGINT,['x','y'],['identifier','identifier'] FROM range(3) t(i) ORDER BY i),'DE',true)) SELECT * FROM __anofox_text_dedupe_knn((SELECT handle,min(ordinal)::UBIGINT,count(*)::UBIGINT,0::UBIGINT,0::UBIGINT FROM p GROUP BY handle,block_ordinal),1)");
     REQUIRE_FALSE(result->HasError());
     CHECK(result->RowCount()==0);
@@ -208,9 +213,7 @@ TEST_CASE("dedupe preparation rejects nonmonotonic ordinals and blocks", "[text-
         "SELECT i id,(1-i)::UBIGINT block,i::UBIGINT ordinal,['x','y'] vals,['identifier','identifier'] kinds FROM range(2) t(i) ORDER BY i"}) {
         DuckDB db(nullptr);
         Connection con(db);
-        ExtensionLoader loader(*db.instance,"dedupe_ordinal_test");
-        AnofoxTabularExtension extension;
-        extension.Load(loader);
+        EnsureExtensionLoaded(db, con, "dedupe_ordinal_test");
         auto result=con.Query("SELECT * FROM __anofox_text_dedupe_prepare(("+input+"),'DE',true)");
         REQUIRE(result->HasError());
         CHECK(result->GetError().find("non-monotonic prepared")!=string::npos);
@@ -244,9 +247,8 @@ TEST_CASE("dedupe production ScoreRecord aggregates 64 nonassociating fields ser
 TEST_CASE("dedupe full record parity covers statuses unequal fuzzy kinds auto and stub decide", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
+    EnsureExtensionLoaded(db, con, "dedupe_full_parity");
     ExtensionLoader loader(*db.instance,"dedupe_full_parity");
-    AnofoxTabularExtension extension;
-    extension.Load(loader);
     auto embedding=[](const string &text) {
         return RecordEmbedding {text.size()%2 ? std::vector<float>{1.F,0.F} : std::vector<float>{.6F,.8F},false};
     };
@@ -263,7 +265,7 @@ TEST_CASE("dedupe full record parity covers statuses unequal fuzzy kinds auto an
             }
         });
     loader.RegisterFunction(decide);
-    REQUIRE_FALSE(con.Query("CREATE MACRO decide_models() AS TABLE SELECT 'stub' model,'stub' provider,'local' mode,true is_default")->HasError());
+    REQUIRE_FALSE(con.Query("CREATE OR REPLACE MACRO decide_models() AS TABLE SELECT 'stub' model,'stub' provider,'local' \"mode\",true is_default")->HasError());
     struct Case { string kind,left,right; bool address=true,automatic=false,decide=false,lost=false,insufficient=false; };
     const vector<Case> cases {
         {"person_name","'Anna Meyer'","'Anne Meier'"},
@@ -349,9 +351,7 @@ TEST_CASE("dedupe singleton embedding reports truncation from its tokenization",
     using namespace duckdb::anofox;
     DuckDB db(nullptr);
     Connection con(db);
-    ExtensionLoader loader(*db.instance,"dedupe_tokenization");
-    AnofoxTabularExtension extension;
-    extension.Load(loader);
+    EnsureExtensionLoaded(db, con, "dedupe_tokenization");
     TextInterruptScope scope(con.context.get());
     auto model=text_embed::LoadEmbedder(*con.context,"granite-embedding-278m-multilingual");
     std::string long_text;
@@ -372,9 +372,7 @@ TEST_CASE("dedupe token executor throughput measurement", "[.][text-dedupe-bench
     using namespace duckdb::anofox;
     DuckDB db(nullptr);
     Connection con(db);
-    ExtensionLoader loader(*db.instance,"dedupe_benchmark");
-    AnofoxTabularExtension extension;
-    extension.Load(loader);
+    EnsureExtensionLoaded(db, con, "dedupe_benchmark");
     TextInterruptScope scope(con.context.get());
     auto model=text_embed::LoadEmbedder(*con.context,"granite-embedding-278m-multilingual");
     for (size_t target : {16,64,256}) {

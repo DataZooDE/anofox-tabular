@@ -380,14 +380,14 @@ unique_ptr<TableRef> BindDedupe(ClientContext &context,TableFunctionBindInput &i
         ", __dedupe_prepared AS MATERIALIZED (SELECT * FROM __anofox_text_dedupe_prepare((SELECT __dedupe_id_raw,"+
         block+",(row_number() OVER(ORDER BY "+order+")-1)::UBIGINT,"+values+",(SELECT list(kind ORDER BY __ord) FROM __dedupe_types) FROM __anofox_source WHERE __valid ORDER BY "+
         order+"),"+Lit(plan.fields.region)+","+(plan.truncate ? "true" : "false")+"))"+
-        ", __dedupe_keys AS MATERIALIZED (SELECT handle,ordinal,block_ordinal,unnest(strict_keys) key FROM __dedupe_prepared)"+
-        ", __dedupe_groups AS MATERIALIZED (SELECT *,count(*) OVER(PARTITION BY block_ordinal,key)::UBIGINT n,dense_rank() OVER(ORDER BY block_ordinal,key)::UBIGINT group_id FROM __dedupe_keys)"+
-        ", __dedupe_strict AS (SELECT *,2::BIGINT bits FROM __anofox_text_dedupe_strict((SELECT handle,group_id,block_ordinal,key.column_ordinal::UBIGINT,n,ordinal FROM __dedupe_groups ORDER BY group_id,ordinal),"+
+        ", __dedupe_keys AS MATERIALIZED (SELECT handle,ordinal,block_ordinal,unnest(strict_keys) AS strict_key FROM __dedupe_prepared)"+
+        ", __dedupe_groups AS MATERIALIZED (SELECT *,count(*) OVER(PARTITION BY block_ordinal,strict_key)::UBIGINT n,dense_rank() OVER(ORDER BY block_ordinal,strict_key)::UBIGINT group_id FROM __dedupe_keys)"+
+        ", __dedupe_strict AS (SELECT *,2::BIGINT bits FROM __anofox_text_dedupe_strict((SELECT handle,group_id,block_ordinal,strict_key.column_ordinal::UBIGINT,n,ordinal FROM __dedupe_groups ORDER BY group_id,ordinal),"+
         std::to_string(plan.max_strict_group)+","+columns+"))"+
         ", __dedupe_hubs AS (SELECT block_ordinal,count(*)::UBIGINT hub_groups,sum(n)::UBIGINT hub_members FROM (SELECT block_ordinal,count(*) n FROM __dedupe_prepared WHERE retrieval_text IS NOT NULL GROUP BY block_ordinal,retrieval_text HAVING count(*)>"+
         std::to_string(plan.block_k)+") GROUP BY block_ordinal)"+
-        ", __dedupe_blocks AS (SELECT handle,block_ordinal,min(ordinal)::UBIGINT start,count(*)::UBIGINT n FROM __dedupe_prepared GROUP BY handle,block_ordinal)"+
-        ", __dedupe_candidates AS MATERIALIZED (SELECT handle,a,b,bit_or(bits) bits FROM (SELECT *,1::BIGINT bits FROM __anofox_text_dedupe_knn((SELECT handle,start,n,coalesce(hub_groups,0)::UBIGINT,coalesce(hub_members,0)::UBIGINT FROM __dedupe_blocks LEFT JOIN __dedupe_hubs USING(block_ordinal) ORDER BY block_ordinal),"+
+        ", __dedupe_blocks AS (SELECT handle,block_ordinal,min(ordinal)::UBIGINT AS block_start,count(*)::UBIGINT n FROM __dedupe_prepared GROUP BY handle,block_ordinal)"+
+        ", __dedupe_candidates AS MATERIALIZED (SELECT handle,a,b,bit_or(bits) bits FROM (SELECT *,1::BIGINT bits FROM __anofox_text_dedupe_knn((SELECT handle,block_start,n,coalesce(hub_groups,0)::UBIGINT,coalesce(hub_members,0)::UBIGINT FROM __dedupe_blocks LEFT JOIN __dedupe_hubs USING(block_ordinal) ORDER BY block_ordinal),"+
         std::to_string(plan.block_k)+",retrieval := "+Lit(plan.retrieval)+") UNION ALL SELECT * FROM __dedupe_strict) GROUP BY handle,a,b)"+
         ", __dedupe_events AS (SELECT id_template,handle,NULL::STRUCT(a UBIGINT,b UBIGINT,sources BIGINT) candidate,ordinal row_ordinal FROM __dedupe_prepared UNION ALL SELECT "+typed_null+",handle,struct_pack(a:=a,b:=b,sources:=bits),NULL::UBIGINT FROM __dedupe_candidates)"+
         " SELECT * FROM __anofox_text_dedupe_score((SELECT * FROM __dedupe_events ORDER BY row_ordinal NULLS LAST,candidate.a,candidate.b),"+

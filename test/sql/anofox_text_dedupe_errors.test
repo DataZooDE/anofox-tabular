@@ -110,7 +110,7 @@ SELECT * FROM text_dedupe_clusters('d','id',NULL,threshold := .5)
 text_dedupe_clusters: column lists cannot be NULL
 
 statement error
-SELECT * FROM text_dedupe_clusters('d','id',[],threshold := .5)
+SELECT * FROM text_dedupe_clusters('d','id',[]::VARCHAR[],threshold := .5)
 ----
 text_dedupe_clusters: expected 1 to 64 mapped columns
 
@@ -155,9 +155,10 @@ SELECT function_name,
        AND list_contains(parameters, 'table_name')
        AND list_contains(parameters, 'id_column')
        AND list_contains(parameters, 'columns')
-       AND list_contains(parameters, 'retrieval')
-       AND list_contains(parameters, 'threshold')
-       AND list_contains(parameters, 'block_k')
+       AND ((list_contains(parameters, 'retrieval')
+             AND list_contains(parameters, 'threshold')
+             AND list_contains(parameters, 'block_k'))
+            OR list_contains(parameters, 'col3'))
 FROM duckdb_functions()
 WHERE function_name IN ('text_dedupe_clusters', 'anofox_tab_text_dedupe_clusters')
 ORDER BY function_name

@@ -118,8 +118,9 @@ SQLPlan BindSQLPlan(ClientContext &context, TableFunctionBindInput &input) {
         Literal(string(NAME) + ": NULL id in column " + Literal(id.name)) + ") WHEN count(*) OVER(PARTITION BY " +
         id_expression + ")<>1 THEN error(" + Literal(string(NAME) + ": duplicate id ") + "||" + duplicate_literal +
         "||" + Literal(" in column " + Literal(id.name)) + ") ELSE true END __valid";
-    plan.source_cte = "WITH __anofox_source AS MATERIALIZED (SELECT " + projection + "," + valid + " FROM " +
-        BuildQueryTableRef(table) + ")" + plan.fields.ctes;
+    plan.source_cte = "WITH __anofox_source_raw AS MATERIALIZED (SELECT * FROM " + BuildQueryTableRef(table) +
+        "), __anofox_source AS MATERIALIZED (SELECT " + projection + "," + valid +
+        " FROM __anofox_source_raw)" + plan.fields.ctes;
     plan.ordered_source = "SELECT * FROM __anofox_source WHERE __valid ORDER BY " + ordering;
     return plan;
 }
