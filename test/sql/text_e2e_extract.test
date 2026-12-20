@@ -1,0 +1,158 @@
+# Use Case 3 E2E test: order-note entity extraction (EN/DE) via local GLiNER2.
+# Runs self-contained against test/data/text/order_notes.jsonl (validation split).
+# For optional anofox_similarity parse_quantity integration on DuckDB v2.0.1, see docs/api/12-text.md.
+require anofox_tabular
+
+require json
+
+require-env TEXT_MODELS_AVAILABLE
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+LOAD json;
+
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+statement ok
+SET threads = 4;
+
+# Select a deterministic 20-note validation slice: 8 short + 2 long per language.
+statement ok
+CREATE TEMP TABLE e2e_notes AS
+WITH ranked AS (
+    SELECT record_id, language, is_long, text, spans AS gold_spans,
+           row_number() OVER (PARTITION BY language, is_long ORDER BY record_id) AS rn
+    FROM read_json_auto('test/data/text/order_notes.jsonl')
+    WHERE split = 'validation'
+)
+SELECT record_id, language, is_long, text, gold_spans
+FROM ranked
+WHERE (NOT is_long AND rn <= 8) OR (is_long AND rn <= 2)
+ORDER BY record_id;
+
+# Disable external access before any model load or inference.
+statement ok
+SET enable_external_access = false;
+
+query II
+SELECT language, count(*) FROM e2e_notes GROUP BY language ORDER BY language;
+----
+DE	10
+EN	10
+
+query I
+SELECT count(*) FROM e2e_notes WHERE is_long;
+----
+4
+
+statement ok
+CREATE TEMP TABLE e2e_pred AS
+SELECT record_id, language, is_long, text,
+       text_extract(
+           text,
+           ['city', 'delivery_date', 'dimension', 'material', 'postal_code', 'product', 'quantity', 'street', 'unit'],
+           threshold := 0.5
+       ) AS pred_spans,
+       gold_spans
+FROM e2e_notes;
+
+# Every predicted span preserves exact UTF-8 byte offsets and bounds inside the original note.
+query T
+SELECT bool_and(
+    s.start_pos >= 0
+    AND s.end_pos > s.start_pos
+    AND s.end_pos <= octet_length(encode(text))
+    AND (s.end_pos - s.start_pos) = octet_length(encode(s.text))
+    AND decode(encode(text)[s.start_pos + 1 : s.end_pos]) = s.text
+    AND s.confidence >= 0.5
+    AND s.confidence <= 1.0
+)
+FROM (
+    SELECT text, unnest(pred_spans) AS s FROM e2e_pred
+);
+----
+true
+
+# Per note: spans are sorted by start_pos and non-overlapping within each label.
+query T
+WITH flat AS (
+    SELECT record_id,
+           unnest(pred_spans) AS s,
+           unnest(range(1, len(pred_spans) + 1)) AS pos
+    FROM e2e_pred
+),
+order_check AS (
+    SELECT record_id, s.start_pos,
+           lag(s.start_pos) OVER (PARTITION BY record_id ORDER BY pos) AS prev_start
+    FROM flat
+),
+overlap_check AS (
+    SELECT record_id, s.type, s.start_pos,
+           lag(s.end_pos) OVER (PARTITION BY record_id, s.type ORDER BY s.start_pos, s.end_pos) AS prev_end
+    FROM flat
+)
+SELECT coalesce((SELECT bool_and(prev_start IS NULL OR prev_start <= start_pos) FROM order_check), true)
+   AND coalesce((SELECT bool_and(prev_end IS NULL OR prev_end <= start_pos) FROM overlap_check), true);
+----
+true
+
+# Long-note overlapping windowing extracts late entities (>1000 bytes) with exact byte offsets.
+query T
+SELECT count(*) >= 4
+FROM (
+    SELECT record_id, unnest(pred_spans) AS s
+    FROM e2e_pred
+    WHERE is_long
+)
+WHERE s.start_pos > 1000;
+----
+true
+
+# Exact-span F1 meets the design floor (>= 0.80) for both EN and DE (allowing Duden D2 unit-period alignment).
+query T
+WITH pred_set AS (
+    SELECT DISTINCT record_id, language, s.type AS label, s.start_pos,
+           CASE
+               WHEN s.type = 'unit' AND ends_with(s.text, '.')
+                    AND lower(s.text) IN ('stck.', 'stk.', 'st.', 'pck.', 'pkt.', 'ktn.', 'kart.', 'fl.', 'rl.', 'btl.', 'gb.', 'pcs.', 'pc.', 'pkg.', 'ctn.', 'ea.', 'qty.')
+               THEN s.end_pos - 1
+               ELSE s.end_pos
+           END AS norm_end
+    FROM e2e_pred, unnest(pred_spans) AS u(s)
+),
+gold_set AS (
+    SELECT DISTINCT record_id, language, g.label, g.start AS start_pos, g.end AS norm_end
+    FROM e2e_pred, unnest(gold_spans) AS u(g)
+),
+stats AS (
+    SELECT coalesce(p.language, g.language) AS language,
+           count(*) FILTER (WHERE p.record_id IS NOT NULL AND g.record_id IS NOT NULL) AS tp,
+           count(*) FILTER (WHERE p.record_id IS NOT NULL) AS pred_n,
+           count(*) FILTER (WHERE g.record_id IS NOT NULL) AS gold_n
+    FROM pred_set p
+    FULL OUTER JOIN gold_set g
+      USING (record_id, language, label, start_pos, norm_end)
+    GROUP BY coalesce(p.language, g.language)
+),
+f1 AS (
+    SELECT language, 2.0 * tp / (pred_n + gold_n) AS score FROM stats
+)
+SELECT count(*) = 2 AND bool_and(score >= 0.80) FROM f1;
+----
+true
+
+# Duden D2 written unit-abbreviation period attachment on EN and DE prose notes.
+query TT
+SELECT
+    list_contains(list_transform(list_filter(en.spans, lambda s: s.type = 'unit'), lambda s: s.text), 'pcs.'),
+    list_contains(list_transform(list_filter(de.spans, lambda s: s.type = 'unit'), lambda s: s.text), 'Stk.')
+FROM (
+    SELECT text_extract('Please ship 3 pcs. stainless bolts M10.', ['quantity', 'unit', 'product']) AS spans
+) en, (
+    SELECT text_extract('Bitte liefern Sie 12 Stk. Edelstahlschrauben M10 nach München.', ['quantity', 'unit', 'product', 'location']) AS spans
+) de;
+----
+true	true
