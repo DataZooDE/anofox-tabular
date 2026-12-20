@@ -45,8 +45,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Optional override mirror (https:// or file://) matching the registry SHA-256s.
-  # Required while src/anofox_text_embed_registry.inc has no pinned public mirror URL.
+  # Empty uses the registry's pinned commit of datazoo/anofox-text-models
+  # (d542e9144765b043531a603882f4ed58d31379ba). Set an https:// or file:// override
+  # only to test against an alternate mirror matching the registered SHA-256s.
   ANOFOX_TEST_TEXT_MODEL_BASE_URL: ${{ vars.ANOFOX_TEST_TEXT_MODEL_BASE_URL }}
   VCPKG_COMMIT: cd61e1e26a038e82d6550a3ebbe0fbbfe7da78e3
   DATAZOO_DISABLE_TELEMETRY: '1'

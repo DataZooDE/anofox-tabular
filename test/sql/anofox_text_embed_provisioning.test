@@ -30,7 +30,7 @@ SET enable_external_access=false
 statement error
 SELECT text_embed('missing Granite mirror')
 ----
-Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('granite-embedding-278m-multilingual')
+enable_external_access is false
 
 statement ok
 SET anofox_tab_text_auto_download=false
@@ -43,4 +43,4 @@ text_download_model('granite-embedding-278m-multilingual')
 statement error
 SELECT * FROM text_download_model('granite-embedding-278m-multilingual')
 ----
-Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('granite-embedding-278m-multilingual')
+enable_external_access is false
