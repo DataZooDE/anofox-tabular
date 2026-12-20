@@ -44,7 +44,7 @@ SET anofox_tab_text_auto_download=false; SET anofox_tab_text_cache_size={cache};
 CREATE TEMP TABLE d AS SELECT i::INTEGER id,CASE WHEN i<4097 THEN 0 WHEN i<4549 THEN 1 ELSE 2 END block,{fields}
 FROM range({ROWS}) t(i) ORDER BY i {'DESC' if reverse else 'ASC'};
 """
-    call = f"text_dedupe_clusters('d','id',{columns},kinds := {kinds},block_by := ['block'],threshold := .6,block_k := 2,output := '{{mode}}')"
+    call = f"text_dedupe_clusters('d','id',{columns},kinds := {kinds},block_by := ['block'],retrieval := 'exact',threshold := .6,block_k := 2,output := '{{mode}}')"
     setup += "CREATE TEMP TABLE pairs AS SELECT * FROM " + call.replace('{mode}','pairs') + ';\n'
     setup += "CREATE TEMP TABLE clusters AS SELECT * FROM " + call.replace('{mode}','clusters') + ';\n'
     setup += 'SELECT (SELECT list(p ORDER BY a,b) FROM pairs p) pairs,(SELECT list(c ORDER BY id) FROM clusters c) clusters;'
@@ -87,7 +87,7 @@ SELECT i::INTEGER id,
             ELSE 'u_' || i::VARCHAR END code
 FROM range({TRUNCATE_FALSE_ROWS}) t(i) ORDER BY i {'DESC' if reverse else 'ASC'};
 """
-    call = "text_dedupe_clusters('d','id',['body','code'],kinds := MAP {'body':'free_text','code':'identifier'},threshold := .6,block_k := 2,truncate := false,output := '{mode}')"
+    call = "text_dedupe_clusters('d','id',['body','code'],kinds := MAP {'body':'free_text','code':'identifier'},retrieval := 'exact',threshold := .6,block_k := 2,truncate := false,output := '{mode}')"
     setup += "CREATE TEMP TABLE pairs AS SELECT * FROM " + call.replace('{mode}', 'pairs') + ';\n'
     setup += "CREATE TEMP TABLE clusters AS SELECT * FROM " + call.replace('{mode}', 'clusters') + ';\n'
     setup += 'SELECT (SELECT list(p ORDER BY a,b) FROM pairs p) pairs,(SELECT list(c ORDER BY id) FROM clusters c) clusters;'

@@ -109,6 +109,7 @@ def parse_unit(name):
 
 CORE = [(c, l) for c in ('customers', 'vendors', 'materials') for l in ('EN', 'DE')]
 FLOORS = {'precision': 0.95, 'recall': 0.85}
+MARGIN_BAND = 0.001
 
 
 def unit_name(part, cohort, language):
@@ -153,27 +154,60 @@ def passes(point):
             continue  # no pairs in that language for this partition
         if c.precision is None or c.recall is None or c.precision < FLOORS['precision'] or c.recall < FLOORS['recall']:
             return False
+    for entry in point.get('per_unit', {}).values():
+        c = entry['counts']
+        if c.precision is None or c.recall is None:
+            return False
+        if c.precision < FLOORS['precision'] or c.recall < FLOORS['recall']:
+            return False
     return True
 
 
+def worst_floor_margin(point):
+    slices = [point['overall']]
+    for lang in ('EN', 'DE'):
+        c = point['by_language'][lang]
+        if c.tp + c.fp + c.fn > 0:
+            slices.append(c)
+    for entry in point.get('per_unit', {}).values():
+        slices.append(entry['counts'])
+    if any(c.precision is None or c.recall is None for c in slices):
+        return None
+    return min(
+        min((c.precision - FLOORS['precision']) / 0.05,
+            (c.recall - FLOORS['recall']) / 0.15)
+        for c in slices
+    )
+
+
 def choose(points):
-    """Design section 8: meet floors globally and per language; maximize the minimum
-    language recall, then precision, then smaller k, then higher threshold."""
+    """Selection v2: meet floors globally, per language, and per core cohort;
+    maximize normalized worst-floor margin min((P-0.95)/0.05, (R-0.85)/0.15)
+    with a 0.001 band favoring smaller block_k, then higher margin, then
+    higher threshold."""
     ok = [p for p in points if passes(p)]
     if not ok:
         return None
+    margins = {id(p): worst_floor_margin(p) for p in ok}
+    max_margin = max(margins.values())
 
     def key(p):
-        recalls = [p['by_language'][l].recall for l in ('EN', 'DE') if p['by_language'][l].recall is not None]
-        return (-min(recalls), -p['overall'].precision, p['block_k'], -p['threshold'])
+        m = margins[id(p)]
+        in_band = 0 if (max_margin - m) <= MARGIN_BAND else 1
+        return (in_band, p['block_k'], -m, -p['threshold'])
+
     return sorted(ok, key=key)[0], len(ok)
 
 
 def json_point(p):
     def c(x):
         return dict(tp=x.tp, fp=x.fp, fn=x.fn, precision=x.precision, recall=x.recall)
-    return dict(block_k=p['block_k'], threshold=p['threshold'], overall=c(p['overall']),
-                by_language={l: c(v) for l, v in p['by_language'].items()}, passes_floors=passes(p))
+    out = dict(block_k=p['block_k'], threshold=p['threshold'], overall=c(p['overall']),
+               by_language={l: c(v) for l, v in p['by_language'].items()}, passes_floors=passes(p))
+    if p.get('per_unit'):
+        out['per_unit'] = {f'{u[0]}_{u[1]}': c(v['counts']) for u, v in sorted(p['per_unit'].items())}
+        out['worst_floor_margin'] = worst_floor_margin(p)
+    return out
 
 
 def report_slices(part, chosen):
@@ -243,11 +277,13 @@ def main():
     import sys
     part = sys.argv[1] if len(sys.argv) > 1 else 'select'
     points = grid_points(part)
-    best, n_ok = choose(points)
+    chosen_result = choose(points)
+    best, n_ok = chosen_result if chosen_result is not None else (None, 0)
     grid = [json_point(p) for p in points]
-    result = dict(partition=part, floors=FLOORS, thresholds=THRESHOLDS, block_k=[5, 10, 20, 50], grid=grid,
-                  configurations_passing=n_ok, chosen=json_point(best) if best else None,
-                  rule='meet floors globally and in EN/DE; maximize minimum language recall, then precision, then smaller k, then higher threshold',
+    result = dict(partition=part, selection_version='v2', floors=FLOORS, thresholds=THRESHOLDS,
+                  block_k=[5, 10, 20, 50], grid=grid, configurations_passing=n_ok,
+                  chosen=json_point(best) if best else None,
+                  rule='meet floors (P>=0.95, R>=0.85) globally, in EN/DE, and per core cohort; maximize normalized worst-floor margin min((P-0.95)/0.05, (R-0.85)/0.15) with a 0.001 band favoring smaller k, then higher margin, then higher threshold',
                   metric='bench/text/dedupe/reference.py pair_counts over final cluster membership (choose(n,2))')
     if best:
         result['slices'] = report_slices(part, json_point(best))

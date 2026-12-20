@@ -58,18 +58,18 @@ def columns_sql(columns):
     return '[' + ', '.join(f"'{c}'" for c in columns) + ']'
 
 
-def run_unit(part, cohort, language, report, k, threads, memory_limit, binary_hash, keep_sql_dir):
+def run_unit(part, cohort, language, report, k, threads, memory_limit, binary_hash, out_dir, retrieval='auto'):
     unit = unit_name(part, cohort, language, report)
     mapping = MAPPINGS[cohort]
     source = DATA / f'{part}_{cohort}.csv'
-    target = OUT / unit / f'k{k}'
+    target = out_dir / unit / f'k{k}'
     target.mkdir(parents=True, exist_ok=True)
     kinds = kinds_sql(mapping['kinds'])
     columns = columns_sql(mapping['columns'])
     block = '[' + ', '.join(f"'{b}'" for b in mapping['block']) + ']'
     where = unit_filter(language, report)
     function = (f"text_dedupe_clusters('source','row_id',{columns},kinds := {kinds},block_by := {block},"
-                f"block_k := {k},max_strict_group := 1000,threshold := {LOW_THRESHOLD}")
+                f"block_k := {k},max_strict_group := 1000,retrieval := '{retrieval}',threshold := {LOW_THRESHOLD}")
     temp = target / 'tmp'
     temp.mkdir(exist_ok=True)
     sql = f"""SET threads={threads}; SET memory_limit='{memory_limit}'; SET temp_directory='{temp}';
@@ -97,7 +97,7 @@ SELECT (SELECT count(*) FROM source) rows, (SELECT count(*) FROM pairs_{k}) pair
     phases = {n: float(v) for n, v in re.findall(r'(\w+_seconds)=([0-9.]+)', log.read_text())}
     trace = re.search(r'candidates=(\d+) embedding=(\d+) strict=(\d+) abstained=(\d+) vetoed=(\d+) accepted=(\d+)', log.read_text())
     meta = dict(unit=unit, partition=part, cohort=cohort, language=language, report_only=report, block_k=k,
-                threshold=LOW_THRESHOLD, rows=summary['rows'], pairs=summary['pairs'], edges=summary['edges'],
+                retrieval=retrieval, threshold=LOW_THRESHOLD, rows=summary['rows'], pairs=summary['pairs'], edges=summary['edges'],
                 clustered_rows=summary['clustered'], wall_seconds=elapsed, phase_seconds=phases,
                 candidates=dict(zip(('total', 'embedding', 'strict', 'abstained', 'vetoed', 'accepted'), map(int, trace.groups()))) if trace else None,
                 extension_sha256=binary_hash, source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
@@ -119,6 +119,9 @@ def main():
     parser.add_argument('--ks', nargs='+', type=int, default=list(KS))
     parser.add_argument('--threads', type=int, default=8)
     parser.add_argument('--memory-limit', default='8GB')
+    parser.add_argument('--retrieval', choices=('auto', 'exact', 'duckir', 'vss'), default='auto')
+    parser.add_argument('--out-dir', type=Path, default=OUT)
+    parser.add_argument('--overwrite', action='store_true')
     args = parser.parse_args()
     binary = ROOT / 'build/release/extension/anofox_tabular/anofox_tabular.duckdb_extension'
     binary_hash = hashlib.sha256(binary.read_bytes()).hexdigest()
@@ -138,10 +141,10 @@ def main():
     for part, cohort, language, report in units:
         for k in args.ks:
             name = unit_name(part, cohort, language, report)
-            if (OUT / name / f'k{k}' / 'meta.json').exists():
+            if not args.overwrite and (args.out_dir / name / f'k{k}' / 'meta.json').exists():
                 print('skip', name, k, flush=True)
                 continue
-            meta = run_unit(part, cohort, language, report, k, args.threads, args.memory_limit, binary_hash, OUT)
+            meta = run_unit(part, cohort, language, report, k, args.threads, args.memory_limit, binary_hash, args.out_dir, retrieval=args.retrieval)
             print(json.dumps({m: meta[m] for m in ('unit', 'block_k', 'rows', 'pairs', 'edges', 'wall_seconds')}), flush=True)
             results.append(meta)
 

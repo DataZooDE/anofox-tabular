@@ -1,0 +1,64 @@
+{
+  "rows": 5001,
+  "fuzzy_fields": 8,
+  "blocks": 3,
+  "block_sizes": [
+    4097,
+    452,
+    452
+  ],
+  "ample_cache": 32768,
+  "matrix_scope": "one_plus_ample",
+  "fingerprint": "e1de63bcf50c2de5d6b85123bebb70b79426b29e41b7bca1e458cf58dde1b38b",
+  "extension_sha256": "9f262a0af1aa11536ceabdf2abcf807fc356a956ac84277115a2792b964ea7ac",
+  "head": "520c905ddb71460e9d4a015ef7e0ef406cea9488",
+  "configurations": [
+    {
+      "threads": 8,
+      "cache": 32768,
+      "reverse": false,
+      "evictions": [
+        0,
+        0
+      ],
+      "cache_hits": [
+        24360,
+        24360
+      ],
+      "distinct_vectors": 5001,
+      "truncate_false_evictions": [
+        0,
+        0
+      ],
+      "truncate_false_cache_hits": [
+        132,
+        132
+      ]
+    },
+    {
+      "threads": 1,
+      "cache": 1,
+      "reverse": false,
+      "evictions": [
+        45008,
+        45008
+      ],
+      "cache_hits": [
+        0,
+        0
+      ],
+      "distinct_vectors": 5001,
+      "truncate_false_evictions": [
+        70,
+        70
+      ],
+      "truncate_false_cache_hits": [
+        4,
+        4
+      ]
+    }
+  ],
+  "output_sha256": "3769bb01803474fa25479ba322e4d59ad91ff290731d3929a2522970d31cb97d",
+  "raw_vector_sha256": "d32c2c811da3bc45a14dac9173d4e1a89cb415449007476ea901ccba6bc70355",
+  "truncate_false_sha256": "846bb74ef5eff39817f9883d5f3f0828b041c49b4615cca7934992569649a9e4"
+}

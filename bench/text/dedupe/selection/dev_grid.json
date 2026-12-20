@@ -1,62 +1,107 @@
 {
  "configuration": {
-  "block_k": 50,
+  "block_k": 20,
   "by_language": {
    "DE": {
-    "fn": 162,
-    "fp": 204,
-    "precision": 0.9727163300789087,
-    "recall": 0.9782111634162743,
-    "tp": 7273
+    "fn": 1394,
+    "fp": 70,
+    "precision": 0.9885452462772051,
+    "recall": 0.8125084061869536,
+    "tp": 6041
    },
    "EN": {
-    "fn": 57,
-    "fp": 574,
-    "precision": 0.9571417904875681,
-    "recall": 0.9955731593662628,
-    "tp": 12819
+    "fn": 495,
+    "fp": 534,
+    "precision": 0.9586527293844367,
+    "recall": 0.9615563839701771,
+    "tp": 12381
    }
   },
   "overall": {
-   "fn": 219,
-   "fp": 778,
-   "precision": 0.9627216099664591,
-   "recall": 0.9892176653045148,
-   "tp": 20092
+   "fn": 1889,
+   "fp": 604,
+   "precision": 0.9682539682539683,
+   "recall": 0.9069962089508148,
+   "tp": 18422
   },
-  "passes_floors": true,
-  "threshold": 0.89
+  "passes_floors": false,
+  "per_unit": {
+   "customers_DE": {
+    "fn": 252,
+    "fp": 4,
+    "precision": 0.998520162782094,
+    "recall": 0.9146052185699762,
+    "tp": 2699
+   },
+   "customers_EN": {
+    "fn": 314,
+    "fp": 240,
+    "precision": 0.9604873230161344,
+    "recall": 0.9489264801561483,
+    "tp": 5834
+   },
+   "materials_DE": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 1106
+   },
+   "materials_EN": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 1187
+   },
+   "vendors_DE": {
+    "fn": 1142,
+    "fp": 66,
+    "precision": 0.9713292788879235,
+    "recall": 0.6619301361752516,
+    "tp": 2236
+   },
+   "vendors_EN": {
+    "fn": 181,
+    "fp": 294,
+    "precision": 0.948001414927485,
+    "recall": 0.9673344161703663,
+    "tp": 5360
+   }
+  },
+  "threshold": 0.93,
+  "worst_floor_margin": -1.2537990921649889
  },
  "partition": "dev (development evidence only; not a selection or confirmation)",
- "passes_floors": true,
+ "passes_floors": false,
  "slices": {
   "dev_customers_DE": {
    "bootstrap": {
     "entities": 555,
     "precision": [
-     0.9963375553181749,
+     0.9961114711600778,
      1.0
     ],
     "recall": [
-     0.9656103453176069,
-     0.9948521841447272
+     0.8850174216027874,
+     0.956868049293658
     ],
     "replicates": 1000
    },
    "counts": {
-    "fn": 51,
+    "fn": 252,
     "fp": 4,
-    "precision": 0.9986225895316805,
-    "recall": 0.9827177228058286,
-    "tp": 2900
+    "precision": 0.998520162782094,
+    "recall": 0.9146052185699762,
+    "tp": 2699
    },
    "slices": {
     "chain": {
-     "fn": 10,
+     "fn": 112,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9908003679852806,
-     "tp": 1077
+     "recall": 0.8969641214351426,
+     "tp": 975
     },
     "changed_contact": {
      "fn": 0,
@@ -66,11 +111,11 @@
      "tp": 0
     },
     "family_members": {
-     "fn": 3,
+     "fn": 16,
      "fp": 4,
-     "precision": 0.9806763285024155,
-     "recall": 0.9854368932038835,
-     "tp": 203
+     "precision": 0.979381443298969,
+     "recall": 0.9223300970873787,
+     "tp": 190
     },
     "inconsistent_block": {
      "fn": 0,
@@ -115,25 +160,25 @@
      "tp": 0
     },
     "ordinary": {
-     "fn": 6,
+     "fn": 56,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9948186528497409,
-     "tp": 1152
+     "recall": 0.9516407599309153,
+     "tp": 1102
     },
     "same_address_different_unit": {
-     "fn": 7,
+     "fn": 8,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9556962025316456,
-     "tp": 151
+     "recall": 0.9493670886075949,
+     "tp": 150
     },
     "same_name_different_person": {
-     "fn": 17,
+     "fn": 52,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9317269076305221,
-     "tp": 232
+     "recall": 0.7911646586345381,
+     "tp": 197
     },
     "stress60": {
      "fn": 0,
@@ -158,29 +203,29 @@
    "bootstrap": {
     "entities": 626,
     "precision": [
-     0.9150141643059491,
+     0.9104226929177942,
      1.0
     ],
     "recall": [
-     0.9800118448326918,
-     0.9985744584680644
+     0.8768220406855678,
+     0.9842924251321198
     ],
     "replicates": 1000
    },
    "counts": {
-    "fn": 42,
-    "fp": 244,
-    "precision": 0.9615748031496063,
-    "recall": 0.9931685100845804,
-    "tp": 6106
+    "fn": 314,
+    "fp": 240,
+    "precision": 0.9604873230161344,
+    "recall": 0.9489264801561483,
+    "tp": 5834
    },
    "slices": {
     "chain": {
-     "fn": 4,
+     "fn": 92,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9948979591836735,
-     "tp": 780
+     "recall": 0.8826530612244898,
+     "tp": 692
     },
     "changed_contact": {
      "fn": 0,
@@ -190,11 +235,11 @@
      "tp": 0
     },
     "family_members": {
-     "fn": 3,
+     "fn": 33,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9795918367346939,
-     "tp": 144
+     "recall": 0.7755102040816326,
+     "tp": 114
     },
     "inconsistent_block": {
      "fn": 0,
@@ -239,25 +284,25 @@
      "tp": 0
     },
     "ordinary": {
-     "fn": 5,
-     "fp": 4,
-     "precision": 0.9962894248608535,
-     "recall": 0.995366079703429,
-     "tp": 1074
+     "fn": 119,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.8897126969416126,
+     "tp": 960
     },
     "same_address_different_unit": {
-     "fn": 25,
+     "fn": 37,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9110320284697508,
-     "tp": 256
+     "recall": 0.8683274021352313,
+     "tp": 244
     },
     "same_name_different_person": {
-     "fn": 4,
+     "fn": 32,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9811320754716981,
-     "tp": 208
+     "recall": 0.8490566037735849,
+     "tp": 180
     },
     "stress60": {
      "fn": 0,
@@ -282,7 +327,7 @@
    "bootstrap": {
     "entities": 240,
     "precision": [
-     0.9008726003490402,
+     1.0,
      1.0
     ],
     "recall": [
@@ -293,8 +338,8 @@
    },
    "counts": {
     "fn": 0,
-    "fp": 82,
-    "precision": 0.930976430976431,
+    "fp": 0,
+    "precision": 1.0,
     "recall": 1.0,
     "tp": 1106
    },
@@ -315,8 +360,8 @@
     },
     "ordinary": {
      "fn": 0,
-     "fp": 58,
-     "precision": 0.8966131907308378,
+     "fp": 0,
+     "precision": 1.0,
      "recall": 1.0,
      "tp": 503
     }
@@ -336,7 +381,7 @@
    "bootstrap": {
     "entities": 240,
     "precision": [
-     0.961376994122586,
+     1.0,
      1.0
     ],
     "recall": [
@@ -347,8 +392,8 @@
    },
    "counts": {
     "fn": 0,
-    "fp": 30,
-    "precision": 0.9753492193919474,
+    "fp": 0,
+    "precision": 1.0,
     "recall": 1.0,
     "tp": 1187
    },
@@ -369,8 +414,8 @@
     },
     "ordinary": {
      "fn": 0,
-     "fp": 7,
-     "precision": 0.9905660377358491,
+     "fp": 0,
+     "precision": 1.0,
      "recall": 1.0,
      "tp": 735
     }
@@ -390,43 +435,43 @@
    "bootstrap": {
     "entities": 341,
     "precision": [
-     0.9407481797639969,
+     0.9540922791560399,
      1.0
     ],
     "recall": [
-     0.9444704779756327,
-     0.9884085213032582
+     0.5089253376105966,
+     0.9648775661637398
     ],
     "replicates": 1000
    },
    "counts": {
-    "fn": 111,
-    "fp": 118,
-    "precision": 0.9651403249630723,
-    "recall": 0.9671403197158082,
-    "tp": 3267
+    "fn": 1142,
+    "fp": 66,
+    "precision": 0.9713292788879235,
+    "recall": 0.6619301361752516,
+    "tp": 2236
    },
    "slices": {
     "chain": {
-     "fn": 19,
+     "fn": 50,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9684908789386402,
-     "tp": 584
+     "recall": 0.9170812603648425,
+     "tp": 553
     },
     "ordinary": {
-     "fn": 33,
+     "fn": 61,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9671641791044776,
-     "tp": 972
+     "recall": 0.9393034825870646,
+     "tp": 944
     },
     "stress60": {
-     "fn": 59,
+     "fn": 1031,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9666666666666667,
-     "tp": 1711
+     "recall": 0.4175141242937853,
+     "tp": 739
     }
    }
   },
@@ -434,43 +479,43 @@
    "bootstrap": {
     "entities": 344,
     "precision": [
-     0.9203804047329426,
+     0.9203448983781565,
      1.0
     ],
     "recall": [
-     0.9807225474796516,
-     1.0
+     0.9396689802455953,
+     0.9952061735131343
     ],
     "replicates": 1000
    },
    "counts": {
-    "fn": 15,
-    "fp": 300,
-    "precision": 0.9485066941297632,
-    "recall": 0.9972929074174337,
-    "tp": 5526
+    "fn": 181,
+    "fp": 294,
+    "precision": 0.948001414927485,
+    "recall": 0.9673344161703663,
+    "tp": 5360
    },
    "slices": {
     "chain": {
-     "fn": 15,
+     "fn": 42,
      "fp": 0,
      "precision": 1.0,
-     "recall": 0.9821640903686087,
-     "tp": 826
+     "recall": 0.9500594530321046,
+     "tp": 799
     },
     "ordinary": {
-     "fn": 0,
+     "fn": 22,
      "fp": 0,
      "precision": 1.0,
-     "recall": 1.0,
-     "tp": 1160
+     "recall": 0.9810344827586207,
+     "tp": 1138
     },
     "stress60": {
-     "fn": 0,
+     "fn": 117,
      "fp": 0,
      "precision": 1.0,
-     "recall": 1.0,
-     "tp": 3540
+     "recall": 0.9669491525423729,
+     "tp": 3423
     }
    }
   }

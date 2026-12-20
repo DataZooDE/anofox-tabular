@@ -13,12 +13,13 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def cancel(phase, phase_timeout):
+def cancel(phase, phase_timeout, retrieval="auto"):
     if phase == "embedding":
         fixture = "SELECT i id,repeat('word ',480)||i::VARCHAR a,CAST(i AS VARCHAR) b FROM range(1000) t(i)"
         kinds = "MAP {'a':'free_text','b':'identifier'}"
     elif phase == "retrieval":
-        fixture = "SELECT i id,'blue industrial valve' a,'replacement metal part' b FROM range(10000) t(i)"
+        rows = 50000 if retrieval in ("duckir", "vss") else 10000
+        fixture = f"SELECT i id,'blue industrial valve' a,'replacement metal part' b FROM range({rows}) t(i)"
         kinds = "MAP {'a':'free_text','b':'free_text'}"
     elif phase == "spill":
         fixture = "SELECT i id,'shared' a,CAST(i AS VARCHAR) b FROM range(1000) t(i)"
@@ -29,7 +30,7 @@ def cancel(phase, phase_timeout):
     sql = "SET threads=8; SET anofox_tab_trace_enabled=true; SET anofox_tab_trace_level='info'; SET anofox_tab_text_auto_download=false;"
     if phase == "spill":
         sql += "SET threads=1; SET memory_limit='128MB'; CREATE TEMP TABLE pressure AS SELECT repeat('x',4096)||i::VARCHAR payload FROM range(100000) t(i);"
-    sql += f"CREATE TEMP TABLE d AS {fixture}; SELECT count(*) FROM text_dedupe_clusters('d','id',['a','b'],kinds := {kinds},threshold := 1,output := 'pairs');"
+    sql += f"CREATE TEMP TABLE d AS {fixture}; SELECT count(*) FROM text_dedupe_clusters('d','id',['a','b'],kinds := {kinds},retrieval := '{retrieval}',threshold := 1,output := 'pairs');"
     process = subprocess.Popen([str(ROOT / "scripts/duckdb-dev.sh"), "-c", sql], cwd=ROOT,
                                env={**os.environ, "DATAZOO_DISABLE_TELEMETRY": "1"},
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
@@ -61,7 +62,7 @@ def cancel(phase, phase_timeout):
         # The shell suppresses the interrupted-query message on SIGINT, but
         # returns 1 after Connection::Interrupt (signal death would be negative).
         assert process.returncode == 1, (process.returncode, captured.decode(errors="replace"))
-        return {"phase": phase, "latency_seconds": latency, "exit_code": process.returncode}
+        return {"phase": phase, "retrieval": retrieval, "latency_seconds": latency, "exit_code": process.returncode}
     finally:
         if process.poll() is None:
             os.killpg(process.pid, signal.SIGKILL)
@@ -71,13 +72,14 @@ def cancel(phase, phase_timeout):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase", choices=["strict", "scoring", "embedding", "spill", "retrieval"], action="append")
+    parser.add_argument("--retrieval", choices=["auto", "exact", "duckir", "vss"], default="auto")
     parser.add_argument("--samples", type=int, default=5)
     parser.add_argument("--phase-timeout", type=float, default=120)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    results = [cancel(phase, args.phase_timeout) for phase in (args.phase or ["strict", "scoring", "embedding", "spill", "retrieval"])
+    results = [cancel(phase, args.phase_timeout, retrieval=args.retrieval) for phase in (args.phase or ["strict", "scoring", "embedding", "spill", "retrieval"])
                for _ in range(args.samples)]
-    report = {"samples": results, "p99_seconds": {phase: max(r["latency_seconds"] for r in results if r["phase"] == phase)
+    report = {"retrieval": args.retrieval, "samples": results, "p99_seconds": {phase: max(r["latency_seconds"] for r in results if r["phase"] == phase)
                                                   for phase in sorted({r["phase"] for r in results})},
               "percentile_note": "With five samples per phase, nearest-rank p99 is the maximum."}
     report['metadata'] = {

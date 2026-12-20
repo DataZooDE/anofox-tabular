@@ -20,10 +20,13 @@ def main():
     parser.add_argument('--rows', type=int, required=True)
     parser.add_argument('--timeout', type=float, default=10800)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--profile', choices=('fuzzy','strict_hot_key','wide','unique','scattered','contiguous'), default='fuzzy')
+    parser.add_argument('--profile', choices=('fuzzy','clustered','strict_hot_key','wide','unique','scattered','contiguous'), default='fuzzy')
     parser.add_argument('--threads',type=int,default=8)
     parser.add_argument('--memory-limit',default='8GB')
     parser.add_argument('--blocks',choices=('one','balanced','skewed'),default='one')
+    parser.add_argument('--retrieval',choices=('auto','exact','duckir','vss'),default='auto')
+    parser.add_argument('--block-k',type=int,default=20)
+    parser.add_argument('--threshold',type=float,default=0.93)
     parser.add_argument('--pairs',action='store_true')
     args = parser.parse_args()
     if args.profile=='strict_hot_key':
@@ -43,6 +46,14 @@ def main():
         fixture=','.join((f"'industrial blue valve part {i} variant '||(i%5)::VARCHAR {name}" if i<32 else
                           f"'reference-{i}-'||i::VARCHAR {name}") for i,name in enumerate(fields))
         description='64 fields: 32 fuzzy fields with five variants and 32 unique identifier fields per row. Distinct rows, embedding candidates and strict vetoes.'
+    elif args.profile=='clustered':
+        fields=[f'f{i}' for i in range(8)]
+        field_kinds=['free_text']*8
+        fixture=','.join(
+            f"'industrial blue valve specification part {i} cluster '||(i%100)::VARCHAR {name}"
+            if i==0 else f"'industrial blue valve specification part {i}' {name}"
+            for i,name in enumerate(fields))
+        description='100 distinct entity clusters (i % 100) across 8 free_text fields; exercises multi-cluster ANN retrieval without zero-variance collapse.'
     else:
         fields=[f'f{i}' for i in range(8)]
         field_kinds=['free_text']*8
@@ -70,7 +81,7 @@ def main():
 SET anofox_tab_text_auto_download=false; SET anofox_tab_trace_level='info';
 CREATE TEMP TABLE scale_input AS SELECT i::BIGINT id,{block} block_key,{fixture} FROM range({args.rows}) t(i);
 SELECT {projection}
-FROM text_dedupe_clusters('scale_input','id',{columns},kinds := {kinds},threshold := .6,block_k := 10,block_by := ['block_key'],output := '{mode}');
+FROM text_dedupe_clusters('scale_input','id',{columns},kinds := {kinds},threshold := {args.threshold},block_k := {args.block_k},block_by := ['block_key'],retrieval := '{args.retrieval}',output := '{mode}');
 """
         log = args.output.with_suffix('.log')
         output = args.output.with_suffix('.stdout')
@@ -103,7 +114,7 @@ FROM text_dedupe_clusters('scale_input','id',{columns},kinds := {kinds},threshol
     text = log.read_text()
     phases = {name: float(value) for name, value in re.findall(r'(\w+_seconds)=([0-9.]+)', text)}
     cpu = next((line.split(':',1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name')), '')
-    report = {'rows':args.rows, 'one_block':args.blocks=='one','blocks':args.blocks,'threads':args.threads,'output_mode':mode, 'fields':len(fields), 'profile':args.profile, 'block_k':10,'provisional_threshold':.6,
+    report = {'rows':args.rows, 'one_block':args.blocks=='one','blocks':args.blocks,'threads':args.threads,'output_mode':mode, 'fields':len(fields), 'profile':args.profile, 'retrieval':args.retrieval, 'block_k':args.block_k,'threshold':args.threshold,
         'fixture':description,
         'input_sql':sql, 'input_sha256':hashlib.sha256(sql.replace(temp,'<TEMP>').encode()).hexdigest(),
         'wall_seconds':elapsed, 'phase_seconds':phases, 'peak_rss_bytes':rss, 'peak_temp_bytes':spill,

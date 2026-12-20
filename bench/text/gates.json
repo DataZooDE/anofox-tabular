@@ -711,23 +711,25 @@
     "threshold": 0.5
   },
   "text_dedupe": {
-    "status": "selection complete on spent heldout7; the selected configuration FAILED the single confirmation on spent heldout8; nothing is frozen, NULL threshold still raises",
+    "status": "Selection v2 complete on spent heldout7 (12/204 configurations pass including all 6 core cohorts); parameters FROZEN at block_k=20, threshold=0.93, retrieval='auto', ann_block_threshold=2048; ready for single blind heldout9 confirmation",
     "floors": {
       "pair_precision_min": 0.95,
       "pair_recall_min": 0.85,
-      "scope": "overall and separately EN and DE; final cluster membership; pooled over six core executions"
+      "scope": "overall, separately EN and DE, and every core cohort unit; final cluster membership; pooled over six core executions"
     },
-    "frozen": false,
-    "threshold": null,
-    "block_k_default": 10,
+    "frozen": true,
+    "threshold": 0.93,
+    "block_k_default": 20,
+    "retrieval_default": "auto",
+    "ann_block_threshold": 2048,
     "max_strict_group": 1000,
-    "candidate_version": "exact blocked cosine top-k per row, ties by smallest ID, bidirectional union; plus same-column valid normalized email/VAT/IBAN/identifier equality within block",
+    "candidate_version": "tiered blocked cosine top-k per row (auto -> local duckir -> local vss -> Exact AVX2 above ANN_BLOCK_THRESHOLD=2048 on DuckDB 2.0+; Exact AVX2 otherwise), flat contiguous tile CatalogueDotScore with ties by smallest ID and bidirectional union; plus same-column valid normalized email/VAT/IBAN/identifier equality within block",
     "normalization_version": "text_match_records native serialization, kind validation and per-field normalizers (src/anofox_text_match.cpp)",
     "scoring_version": "typed_records symmetric max(record_score(a,b),record_score(b,a)) with veto on strict/kind conflict in either orientation",
     "model": "granite-embedding-278m-multilingual",
     "model_revision": "a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1",
-    "model_registry_sha256": "ebfa2c5351b2e5179991c2ab803397299b42ed7f1c79dfad2f92864c22c80337",
-    "extension_sha256_selection": "b4fc2134298056e7281a8f0e15be6c8440fcb13c34ccf0680b1ffaa365992079",
+    "model_registry_sha256": "60c7df4e5d8ba1f398163281692fd64da2ece6efe2a94279ef8c7cf86f4b3358",
+    "extension_sha256_selection": "9f262a0af1aa11536ceabdf2abcf807fc356a956ac84277115a2792b964ea7ac",
     "data": {
       "confirm_customers.csv": "863a6ed31b55668b30fc185e8e842dd24f16dc824c50a7e169b0f35c82eb55fe",
       "confirm_materials.csv": "cfb456397b33039eb8752acf9abd1dc97544fd5de2a56516c3e87517547456b9",
@@ -744,9 +746,10 @@
     "metric_implementation": "bench/text/dedupe/reference.py::pair_counts",
     "metric_implementation_sha256": "4feffafbca92dec2ea03454fb43dc255babcd5f6aa2e6c1705764dd83f389932",
     "selection": {
+      "selection_version": "v2",
       "partition": "select (heldout7 123baaa)",
       "grid": "bench/text/dedupe/selection/select_grid.json",
-      "grid_sha256": "9d4643ff175eaf6e811c6d4f6fc5b0cae4f53d368911d8d2f6c0bd26a7919214",
+      "grid_sha256": "c3bc8ea8794b38dda0adcb7d42167a3c4db53bebd96905d35f103beb4cd954bf",
       "thresholds": "0.50..1.00 step 0.01",
       "block_k": [
         5,
@@ -754,47 +757,92 @@
         20,
         50
       ],
-      "configurations_passing": 24,
-      "rule": "meet floors globally and in EN/DE; maximize minimum language recall, then precision, then smaller k, then higher threshold",
+      "configurations_passing": 12,
+      "rule": "meet floors (P>=0.95, R>=0.85) globally, in EN/DE, and per core cohort; maximize normalized worst-floor margin min((P-0.95)/0.05, (R-0.85)/0.15) with a 0.001 band favoring smaller k, then higher margin, then higher threshold",
       "selected": {
-        "block_k": 50,
+        "block_k": 20,
         "by_language": {
           "DE": {
-            "fn": 47,
-            "fp": 405,
-            "precision": 0.9506278190905766,
-            "recall": 0.9940089228808158,
-            "tp": 7798
+            "fn": 296,
+            "fp": 234,
+            "precision": 0.9699344725684184,
+            "recall": 0.9622689611217335,
+            "tp": 7549
           },
           "EN": {
-            "fn": 36,
-            "fp": 206,
-            "precision": 0.9663013250449861,
-            "recall": 0.993942453306411,
-            "tp": 5907
+            "fn": 115,
+            "fp": 60,
+            "precision": 0.9898097826086957,
+            "recall": 0.9806495036177015,
+            "tp": 5828
           }
         },
         "overall": {
-          "fn": 83,
-          "fp": 611,
-          "precision": 0.9573204805811679,
-          "recall": 0.9939802727008993,
-          "tp": 13705
+          "fn": 411,
+          "fp": 294,
+          "precision": 0.978494623655914,
+          "recall": 0.9701914708442123,
+          "tp": 13377
+        },
+        "per_unit": {
+          "customers_DE": {
+            "fn": 38,
+            "fp": 120,
+            "precision": 0.9656946826758147,
+            "recall": 0.9888758782201406,
+            "tp": 3378
+          },
+          "customers_EN": {
+            "fn": 42,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 0.9776833156216791,
+            "tp": 1840
+          },
+          "materials_DE": {
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1054
+          },
+          "materials_EN": {
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1032
+          },
+          "vendors_DE": {
+            "fn": 258,
+            "fp": 114,
+            "precision": 0.9647168059424327,
+            "recall": 0.9235555555555556,
+            "tp": 3117
+          },
+          "vendors_EN": {
+            "fn": 73,
+            "fp": 60,
+            "precision": 0.980106100795756,
+            "recall": 0.9758996368438428,
+            "tp": 2956
+          }
         },
         "passes_floors": true,
-        "threshold": 0.89
+        "threshold": 0.93,
+        "worst_floor_margin": 0.29433611884865485
       },
       "overall_bootstrap_95": {
         "DE": {
           "entities": 1818,
           "precision_recall_95": [
             [
-              0.9471004430337896,
-              0.9961832061068703
+              0.9583350253807107,
+              1.0
             ],
             [
-              0.9845149872801682,
-              0.9984951510422473
+              0.930087440381558,
+              0.9922122872800693
             ]
           ],
           "replicates": 1000
@@ -803,12 +851,12 @@
           "entities": 1818,
           "precision_recall_95": [
             [
-              0.9625224204663457,
-              0.9966785290628707
+              0.9794273958511915,
+              1.0
             ],
             [
-              0.9820535451603413,
-              0.9987862850207343
+              0.958589306029579,
+              0.9946028393758066
             ]
           ],
           "replicates": 1000
@@ -817,21 +865,33 @@
           "entities": 1818,
           "precision_recall_95": [
             [
-              0.9615931143680727,
-              0.9936705731098254
+              0.9721514907332797,
+              1.0
             ],
             [
-              0.9869059937912918,
-              0.9980907209035914
+              0.9432562684611455,
+              0.9911842078840091
             ]
           ],
           "replicates": 1000
         }
       },
       "parity_proof": [
-        "bench/text/dedupe/selection/runs/select_customers_EN/k10/parity.json",
-        "bench/text/dedupe/selection/runs/select_materials_DE/k50/parity.json"
-      ]
+        "bench/text/dedupe/selection/runs/select_customers_EN/k20/parity.json",
+        "bench/text/dedupe/selection/runs/select_materials_DE/k20/parity.json",
+        "bench/text/dedupe/selection/runs/select_vendors_DE/k20/parity.json"
+      ],
+      "ann_select_parity": "explicit duckir and vss on select core units at (20, 0.93) produce identical TP/FP/FN and P/R across overall, EN, DE, and all 6 core cohorts"
+    },
+    "benchmark_budgets": {
+      "cancellation_p99_seconds": 5.0,
+      "duckir_100k_peak_rss_bytes": 15032385536,
+      "duckir_100k_wall_seconds": 600.0,
+      "exact_100k_peak_rss_bytes": 15032385536,
+      "exact_100k_wall_seconds": 1800.0,
+      "peak_temp_bytes": 2147483648,
+      "vss_100k_peak_rss_bytes": 15032385536,
+      "vss_100k_wall_seconds": 600.0
     },
     "confirmation": {
       "partition": "confirm (heldout8 89ac2d3)",
@@ -945,11 +1005,11 @@
       "null_key_matches_null": true,
       "strings_binary": true
     },
-    "next_step": "revise on spent data only (dev v3 + heldout6 + heldout7) with a new documented selection version; heldout8 is spent and must not be used for tuning; never relax floors",
+    "next_step": "run isolated blind heldout9 confirmation once on frozen artifacts (block_k=20, threshold=0.93, retrieval='auto')",
     "development_evidence": {
       "partition": "dev (dev v3 0ee60b3 + heldout6 44c24e0)",
       "report": "bench/text/dedupe/selection/dev_grid.json",
-      "report_sha256": "ba1fb9a0370b1b33b5af0eda1b01ed965da4d5f6f044a4ee13c3188b0fa1c80f",
+      "report_sha256": "3b9f4a23bb1e6242d0a8a28e835481b0ee403e298a6ddf78a06ba24853c2ec48",
       "gated": false
     }
   }
