@@ -294,3 +294,93 @@ def test_cli_validate_and_evaluate_formats(tmp_path):
     parsed = json.loads(json_run.stdout)
     assert parsed["verdict"] == "FAIL"
     assert parsed["summary"]["failed"] == 1
+
+
+def test_real_extract_and_dedupe_gate_schemas():
+    real_shapes = {
+        "text_extract": {
+            "exact_f1_min": {"DE": 0.78, "EN": 0.9},
+            "fp32_decoded_spans_identical": True,
+            "fp32_probability_max_error": 0.0001,
+            "q8_heldout_f1_max_drop_per_language": 0.01,
+            "q8_prediction_agreement_min": 0.98,
+            "source": "validation only; exact F1 minus 0.05, rounded down to hundredths",
+            "threshold": 0.5,
+        },
+        "text_dedupe": {
+            "floors": {
+                "pair_precision_min": 0.95,
+                "pair_recall_min": 0.85,
+                "scope": "overall and separately EN and DE; final cluster membership",
+            },
+            "frozen": False,
+            "threshold": None,
+            "block_k_default": 10,
+        },
+    }
+    assert validate_gates(real_shapes) == []
+    assert infer_task("text_extract", real_shapes["text_extract"]) == "extract"
+    assert infer_task("text_dedupe", real_shapes["text_dedupe"]) == "dedupe"
+
+    extract_pass = evaluate_entry(
+        real_shapes,
+        "text_extract",
+        {
+            "exact_f1": {"DE": 0.81, "EN": 0.92},
+            "parity": {
+                "fp32_decoded_spans_identical": True,
+                "fp32_probability_max_error": 0.00005,
+                "q8_heldout_f1_max_drop_per_language": 0.005,
+                "q8_prediction_agreement_min": 0.99,
+            },
+        },
+        strict_parity=True,
+    )
+    assert extract_pass["passed"] is True
+    assert "PASS" in format_markdown(extract_pass)
+
+    extract_fail = evaluate_entry(
+        real_shapes,
+        "text_extract",
+        {
+            "exact_f1": {"DE": 0.81, "EN": 0.92},
+            "parity": {
+                "fp32_decoded_spans_identical": False,
+                "fp32_probability_max_error": 0.00005,
+                "q8_heldout_f1_max_drop_per_language": 0.005,
+                "q8_prediction_agreement_min": 0.99,
+            },
+        },
+        strict_parity=True,
+    )
+    assert extract_fail["passed"] is False
+    assert [c["metric"] for c in extract_fail["checks"] if not c["pass"]] == [
+        "parity.fp32_decoded_spans_identical"
+    ]
+
+    dedupe_pass = evaluate_entry(
+        real_shapes,
+        "text_dedupe",
+        {"metrics": {"pair_precision_min": 0.96, "pair_recall_min": 0.88}},
+    )
+    assert dedupe_pass["passed"] is True
+
+    dedupe_fail = evaluate_entry(
+        real_shapes,
+        "text_dedupe",
+        {"metrics": {"pair_precision_min": 0.93, "pair_recall_min": 0.88}},
+    )
+    assert dedupe_fail["passed"] is False
+    assert [c["metric"] for c in dedupe_fail["checks"] if not c["pass"]] == ["pair_precision_min"]
+
+
+@pytest.mark.parametrize("bad_shape", [
+    {"text_dedupe": {"floors": {"scope": "only metadata, no numeric floor"}}},
+    {"text_dedupe": {"floors": {"pair_precision_min": 0.95, "scope": ""}}},
+    {"text_extract": {"exact_f1_min": {}}},
+    {"text_extract": {"exact_f1_min": {"DE": 1.2}}},
+    {"text_extract": {"exact_f1_min": {"DE": 0.8}, "fp32_decoded_spans_identical": "yes"}},
+    {"text_extract": {"exact_f1_min": {"DE": 0.8}, "threshold": 1.5}},
+])
+def test_validate_gates_rejects_malformed_extract_or_dedupe_shapes(bad_shape):
+    assert validate_gates(bad_shape)

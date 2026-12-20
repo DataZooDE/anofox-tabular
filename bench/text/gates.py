@@ -41,7 +41,16 @@ UNIT_INTERVAL_SUFFIXES = (
     ".false_accept_rate",
     ".far",
     ".rate",
+    "_precision_min",
+    "_recall_min",
+    "_f1_min",
+    "_agreement_min",
+    "_f1_max_drop_per_language",
+    "_max_drop",
 )
+
+# Descriptive string metadata keys allowed inside a floors object (e.g. text_dedupe.floors.scope).
+FLOOR_METADATA_KEYS = frozenset({"scope", "note", "notes", "description", "derivation"})
 
 # Metrics where smaller values are better (<= floor/budget).
 UPPER_BOUND_SUFFIXES = (
@@ -62,6 +71,8 @@ UPPER_BOUND_SUFFIXES = (
     ".max_abs_delta",
     ".hf_score_gap_max",
     "_max_drop",
+    "_max_drop_per_language",
+    "_max_error",
     "_bytes",
     "_seconds",
     "_s",
@@ -73,12 +84,18 @@ PARITY_KEYS_LOWER_BOUND = (
     "q8_cosine_min",
     "batch_cosine_min",
     "span_f1_min",
+    "q8_prediction_agreement_min",
 )
 PARITY_KEYS_UPPER_BOUND = (
     "q8_recall_at_10_max_drop",
     "hf_score_gap_max",
     "max_abs_delta",
     "span_f1_max_drop",
+    "fp32_probability_max_error",
+    "q8_heldout_f1_max_drop_per_language",
+)
+PARITY_KEYS_BOOL = (
+    "fp32_decoded_spans_identical",
 )
 
 
@@ -114,7 +131,22 @@ def _is_valid_number(value: Any) -> bool:
 
 def _is_unit_interval_metric(metric: str) -> bool:
     lower = metric.lower()
-    if lower in ("auc", "f1", "precision", "recall", "accuracy", "top1_accuracy", "far", "false_accept_rate"):
+    if lower in (
+        "auc",
+        "f1",
+        "precision",
+        "recall",
+        "accuracy",
+        "top1_accuracy",
+        "far",
+        "false_accept_rate",
+        "pair_precision_min",
+        "pair_recall_min",
+        "q8_prediction_agreement_min",
+        "q8_heldout_f1_max_drop_per_language",
+    ):
+        return True
+    if lower.startswith("exact_f1_min."):
         return True
     return lower.endswith(UNIT_INTERVAL_SUFFIXES)
 
@@ -168,16 +200,54 @@ def validate_gates(gates_doc: Any) -> list[str]:
             )
 
         floors = entry.get("floors")
-        if not isinstance(floors, dict) or not floors:
-            errors.append(f"{entry_name}: 'floors' must be a non-empty object")
-        else:
-            for metric, value in floors.items():
-                if not isinstance(metric, str) or not metric.strip():
-                    errors.append(f"{entry_name}: invalid floor metric name {metric!r}")
-                    continue
-                err = _validate_metric_number(metric, value, label=f"{entry_name}.floors")
-                if err:
-                    errors.append(err)
+        exact_f1_min = entry.get("exact_f1_min")
+        numeric_floor_count = 0
+
+        if floors is not None:
+            if not isinstance(floors, dict) or not floors:
+                errors.append(f"{entry_name}: 'floors' must be a non-empty object")
+            else:
+                for metric, value in floors.items():
+                    if not isinstance(metric, str) or not metric.strip():
+                        errors.append(f"{entry_name}: invalid floor metric name {metric!r}")
+                        continue
+                    if metric in FLOOR_METADATA_KEYS:
+                        if not isinstance(value, str) or not value.strip():
+                            errors.append(f"{entry_name}.floors: metadata '{metric}' must be a non-empty string")
+                        continue
+                    err = _validate_metric_number(metric, value, label=f"{entry_name}.floors")
+                    if err:
+                        errors.append(err)
+                    else:
+                        numeric_floor_count += 1
+                if numeric_floor_count == 0 and not isinstance(exact_f1_min, dict):
+                    errors.append(f"{entry_name}: 'floors' must contain at least one numeric metric")
+
+        if exact_f1_min is not None:
+            if not isinstance(exact_f1_min, dict) or not exact_f1_min:
+                errors.append(f"{entry_name}: 'exact_f1_min' must be a non-empty object")
+            else:
+                for lang, value in exact_f1_min.items():
+                    if not isinstance(lang, str) or not lang.strip():
+                        errors.append(f"{entry_name}.exact_f1_min: invalid language key {lang!r}")
+                        continue
+                    err = _validate_metric_number(
+                        f"exact_f1_min.{lang}", value, label=f"{entry_name}.exact_f1_min"
+                    )
+                    if err:
+                        errors.append(err)
+                    else:
+                        numeric_floor_count += 1
+
+        if floors is None and exact_f1_min is None:
+            errors.append(f"{entry_name}: 'floors' or 'exact_f1_min' must be a non-empty object")
+
+        if "threshold" in entry and entry["threshold"] is not None:
+            err = _validate_metric_number("threshold", entry["threshold"], label=entry_name)
+            if err:
+                errors.append(err)
+            elif not (0.0 <= entry["threshold"] <= 1.0):
+                errors.append(f"{entry_name}: 'threshold' outside [0, 1] (got {entry['threshold']!r})")
 
         directions = entry.get("directions")
         if directions is not None:
@@ -198,6 +268,9 @@ def validate_gates(gates_doc: Any) -> list[str]:
                     errors.append(err)
                 elif key.endswith("cosine_min") and not (0.0 <= entry[key] <= 1.0):
                     errors.append(f"{entry_name}: '{key}' outside [0, 1] (got {entry[key]!r})")
+        for key in PARITY_KEYS_BOOL:
+            if key in entry and not isinstance(entry[key], bool):
+                errors.append(f"{entry_name}: '{key}' must be a boolean (got {entry[key]!r})")
 
         parity = entry.get("parity")
         if parity is not None:
@@ -211,6 +284,8 @@ def validate_gates(gates_doc: Any) -> list[str]:
                             errors.append(err)
                         elif key.endswith("cosine_min") and not (0.0 <= value <= 1.0):
                             errors.append(f"{entry_name}.parity: '{key}' outside [0, 1] (got {value!r})")
+                    elif key in PARITY_KEYS_BOOL and not isinstance(value, bool):
+                        errors.append(f"{entry_name}.parity: '{key}' must be a boolean (got {value!r})")
 
         budgets = entry.get("benchmark_budgets")
         if budgets is not None:
@@ -402,6 +477,37 @@ def _build_verdict(
     }
 
 
+def _extract_entry_floors(entry: dict[str, Any]) -> dict[str, float]:
+    """Collect numeric floor requirements from either 'floors' or 'exact_f1_min'."""
+    result: dict[str, float] = {}
+    floors = entry.get("floors")
+    if isinstance(floors, dict):
+        for metric, value in floors.items():
+            if metric in FLOOR_METADATA_KEYS:
+                continue
+            result[metric] = float(value)
+    exact_f1_min = entry.get("exact_f1_min")
+    if isinstance(exact_f1_min, dict):
+        for lang, value in exact_f1_min.items():
+            result[f"exact_f1_min.{lang}"] = float(value)
+    return result
+
+
+def _check_bool(kind: str, metric: str, value: Any, expected: bool) -> dict[str, Any]:
+    if not isinstance(value, bool):
+        raise ValueError(f"Invalid candidate boolean for {kind} '{metric}': {value!r}")
+    passed = value is expected
+    return {
+        "kind": kind,
+        "metric": metric,
+        "value": value,
+        "limit": expected,
+        "rule": "==",
+        "pass": passed,
+        "status": "PASS" if passed else "FAIL",
+    }
+
+
 def evaluate_entry(
     gates_doc: dict[str, Any],
     entry_name: str,
@@ -426,9 +532,14 @@ def evaluate_entry(
     entry = gates_doc[entry_name]
     task = infer_task(entry_name, entry)
     values = _extract_entry_metrics(candidate, entry_name, entry, backend=backend, model_key=model_key)
+    # Alias exact_f1.<lang> candidate dicts into exact_f1_min.<lang> when present.
+    exact_f1 = candidate.get("exact_f1")
+    if isinstance(exact_f1, dict):
+        for lang, val in exact_f1.items():
+            values.setdefault(f"exact_f1_min.{lang}", val)
     checks: list[dict[str, Any]] = []
 
-    for metric, limit in sorted(entry["floors"].items()):
+    for metric, limit in sorted(_extract_entry_floors(entry).items()):
         direction = _default_direction(metric, entry)
         if metric not in values:
             if allow_missing:
@@ -447,12 +558,16 @@ def evaluate_entry(
 
     # Optional parity gates
     parity_specs: dict[str, tuple[float, str]] = {}
+    parity_bool_specs: dict[str, bool] = {}
     for key in PARITY_KEYS_LOWER_BOUND:
         if key in entry:
             parity_specs[key] = (float(entry[key]), ">=")
     for key in PARITY_KEYS_UPPER_BOUND:
         if key in entry:
             parity_specs[key] = (float(entry[key]), "<=")
+    for key in PARITY_KEYS_BOOL:
+        if key in entry:
+            parity_bool_specs[key] = bool(entry[key])
     parity_obj = entry.get("parity")
     if isinstance(parity_obj, dict):
         for key in PARITY_KEYS_LOWER_BOUND:
@@ -461,6 +576,9 @@ def evaluate_entry(
         for key in PARITY_KEYS_UPPER_BOUND:
             if key in parity_obj:
                 parity_specs[key] = (float(parity_obj[key]), "<=")
+        for key in PARITY_KEYS_BOOL:
+            if key in parity_obj:
+                parity_bool_specs[key] = bool(parity_obj[key])
 
     cand_parity = _extract_section(candidate, entry_name, "parity")
     for key, (limit, rule) in sorted(parity_specs.items()):
@@ -468,6 +586,13 @@ def evaluate_entry(
             checks.append(_check_metric("parity", f"parity.{key}", cand_parity[key], limit, rule))
         elif key in values:
             checks.append(_check_metric("parity", f"parity.{key}", values[key], limit, rule))
+        elif strict_parity:
+            raise ValueError(f"Missing candidate parity metric for {entry_name}: {key}")
+    for key, expected in sorted(parity_bool_specs.items()):
+        if key in cand_parity:
+            checks.append(_check_bool("parity", f"parity.{key}", cand_parity[key], expected))
+        elif key in values:
+            checks.append(_check_bool("parity", f"parity.{key}", values[key], expected))
         elif strict_parity:
             raise ValueError(f"Missing candidate parity metric for {entry_name}: {key}")
 
@@ -582,15 +707,22 @@ def _iter_rows(verdict: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     return [(verdict["entry"], c) for c in verdict["checks"]]
 
 
+def _fmt_value(value: Any) -> str:
+    if value is None:
+        return "-"
+    if isinstance(value, bool):
+        return str(value).lower()
+    return f"{value:.6g}"
+
+
 def format_table(verdict: dict[str, Any]) -> str:
     lines = [
         f"{'entry':28} {'kind':7} {'metric':42} {'value':>12} {'limit':>12} {'rule':>4} status",
     ]
     for entry, row in _iter_rows(verdict):
-        val = "-" if row["value"] is None else f"{row['value']:.6g}"
         lines.append(
-            f"{entry:28} {row['kind']:7} {row['metric']:42} {val:>12} "
-            f"{row['limit']:12.6g} {row['rule']:>4} {row['status']}"
+            f"{entry:28} {row['kind']:7} {row['metric']:42} {_fmt_value(row['value']):>12} "
+            f"{_fmt_value(row['limit']):>12} {row['rule']:>4} {row['status']}"
         )
     s = verdict["summary"]
     lines.append(
@@ -611,10 +743,9 @@ def format_markdown(verdict: dict[str, Any]) -> str:
         "|---|---|---|---:|---:|---|---|",
     ]
     for entry, row in _iter_rows(verdict):
-        val = "-" if row["value"] is None else f"{row['value']:.6g}"
         lines.append(
-            f"| `{entry}` | {row['kind']} | `{row['metric']}` | {val} | "
-            f"{row['limit']:.6g} | `{row['rule']}` | **{row['status']}** |"
+            f"| `{entry}` | {row['kind']} | `{row['metric']}` | {_fmt_value(row['value'])} | "
+            f"{_fmt_value(row['limit'])} | `{row['rule']}` | **{row['status']}** |"
         )
     return "\n".join(lines)
 
@@ -656,7 +787,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.format == "markdown":
             lines = ["### Text Gates Schema Validation: PASS", "", "| Entry | Task | Floors |", "|---|---|---:|"]
             for name in sorted(gates_doc):
-                lines.append(f"| `{name}` | {infer_task(name, gates_doc[name])} | {len(gates_doc[name]['floors'])} |")
+                lines.append(f"| `{name}` | {infer_task(name, gates_doc[name])} | {len(_extract_entry_floors(gates_doc[name]))} |")
             output = "\n".join(lines)
         else:
             output = f"VALID: {len(gates_doc)} entries in {args.gates}"
