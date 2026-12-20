@@ -15,8 +15,9 @@ A statement reads the PII settings (`anofox_pii_*`, `anofox_ner_required`) and t
 connection while the statement runs applies from the next statement on, never to part of a
 result.
 
-The names use four prefixes: `anofox_tab_` for the email, phone, postal and tracing settings,
-`anofox_pii_` and `anofox_ner_` for PII detection, `anofox_telemetry_` for telemetry, and
+The names use four prefixes: `anofox_tab_` for the email, phone, postal, local text model and
+tracing settings, `anofox_pii_` and `anofox_ner_` for PII/NER detection (four `anofox_ner_*` names
+are deprecated aliases of `anofox_tab_text_*`), `anofox_telemetry_` for telemetry, and
 `datazoo_banner` for the feedback banner that DataZoo extensions share.
 
 ```sql
@@ -43,10 +44,18 @@ ORDER BY name;
 │ anofox_tab_phonenumber_default_region    │ VARCHAR    │
 │ anofox_tab_postal_auto_download          │ BOOLEAN    │
 │ anofox_tab_postal_data_path              │ VARCHAR    │
+│ anofox_tab_text_auto_download            │ BOOLEAN    │
+│ anofox_tab_text_cache_size               │ BIGINT     │
+│ anofox_tab_text_catalogue_memory         │ VARCHAR    │
+│ anofox_tab_text_embed_model              │ VARCHAR    │
+│ anofox_tab_text_extract_model            │ VARCHAR    │
+│ anofox_tab_text_match_model              │ VARCHAR    │
+│ anofox_tab_text_model_base_url           │ VARCHAR    │
+│ anofox_tab_text_ner_model                │ VARCHAR    │
 │ anofox_tab_trace_enabled                 │ BOOLEAN    │
 │ anofox_tab_trace_level                   │ VARCHAR    │
 └──────────────────────────────────────────┴────────────┘
-  14 rows                                     2 columns
+  22 rows                                     2 columns
 ```
 
 `semantic_check` adds no global settings. Its named options are `min_rate` (1.0),
@@ -87,10 +96,10 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_tab_text_auto_download` | `BOOLEAN` | `true` | [Text models](#text-models) |
 | `anofox_tab_text_cache_size` | `BIGINT` | `10000` | [Text models](#text-models) |
 | `anofox_ner_model_base_url` | `VARCHAR` | empty (deprecated alias) | [Text models](#text-models) |
-| `anofox_ner_auto_download` | `BOOLEAN` | `true` | [NER](#ner) |
-| `anofox_ner_model` | `VARCHAR` | `bert-multi` | [NER](#ner) |
+| `anofox_ner_auto_download` | `BOOLEAN` | `true` (deprecated alias) | [Text models](#text-models) |
+| `anofox_ner_model` | `VARCHAR` | `bert-multi` (deprecated alias) | [Text models](#text-models) |
 | `anofox_ner_device` | `VARCHAR` | `AUTO` | [NER](#ner) |
-| `anofox_ner_cache_size` | `BIGINT` | `10000` | [NER](#ner) |
+| `anofox_ner_cache_size` | `BIGINT` | `10000` (deprecated alias) | [Text models](#text-models) |
 | `anofox_ner_required` | `BOOLEAN` | `false` | [NER](#ner) |
 | `anofox_telemetry_enabled` | `BOOLEAN` | `true` (`false` when `DATAZOO_DISABLE_TELEMETRY` is set) | [Telemetry](#telemetry) |
 | `anofox_telemetry_key` | `VARCHAR` | the project's PostHog key | [Telemetry](#telemetry) |
@@ -235,7 +244,7 @@ SELECT current_setting('anofox_pii_require_checksum') AS require_checksum,
        current_setting('anofox_pii_min_confidence') AS min_confidence,
        current_setting('anofox_pii_enabled_types') AS enabled_types,
        current_setting('anofox_pii_default_mask_strategy') AS mask_strategy,
-       current_setting('anofox_ner_model') AS ner_model;
+       current_setting('anofox_tab_text_ner_model') AS ner_model;
 ```
 
 ```text
@@ -346,6 +355,20 @@ are unchanged. The mirror setting now exposes the empty per-family sentinel. `an
 With `warnings_as_errors=true`, a deprecated `SET` is rejected before changing
 either SQL setting or NER's internal configuration; use the replacement name.
 
+### Typed matching settings
+
+`text_match_score` and `text_match_records` reuse the Granite embedding runtime,
+model cache and provisioning settings. Strict kinds and NULL paths need no model.
+The reserved `anofox_tab_text_match_model` setting does not select this scorer.
+The named `region` option defaults to `anofox_tab_phonenumber_default_region`.
+Address matching requires existing postal assets and abstains when unavailable;
+it does not trigger a postal download. Record inference defaults to `sample_size := 200`,
+`use_decide := false` and `allow_remote := false`. With `truncate := true` (default),
+Monge–Elkan uses a 512-code-point normalized-text window; the 262,144 code-point work
+budget applies only when `truncate := false` (the 64 KiB limit always applies).
+Fuzzy matching submits chunk-wide batches to the shared embedding pool; see
+[typed matching](../api/12-text.md#typed-pair-matching).
+
 ## NER
 
 Named-entity recognition finds person names, organizations, locations and other entities. It
@@ -407,44 +430,3 @@ Set `DATAZOO_DISABLE_TELEMETRY=1` in the environment to stop that one too. See
 - [Network and privacy](network-and-privacy.md)
 - [Troubleshooting](troubleshooting.md)
 - [API conventions](../api/00-conventions.md)
-
-### Typed matching settings
-
-`text_match_score` and `text_match_records` reuse the Granite embedding runtime,
-model cache and provisioning settings. Strict kinds and NULL paths need no model.
-The reserved `anofox_tab_text_match_model` setting does not select this scorer.
-The named region option defaults to `anofox_tab_phonenumber_default_region`.
-Address matching requires existing postal assets and abstains when unavailable;
-it does not trigger a postal download. Record inference defaults to sample_size=200,
-use_decide=false and allow_remote=false. These are call options, not new settings.
-See [typed matching](../api/12-text.md#typed-pair-matching).
-
-Fuzzy matching submits chunk-wide batches to the shared embedding pool; it adds
-no separate matching worker setting. Unknown-kind errors list the supported
-scalar kinds; the record-only categorical kind is not a scalar option.
-
-With matching `truncate := true` (the default), Monge–Elkan uses a 512-code-point
-normalized-text window. The classic work budget (262144 code-point product)
-applies only with `truncate := false`; the 64 KiB input limit always applies.
-These are per-call rules, not additional configuration settings.
-
-Mixed E.164/national phone columns can resolve to phone when all sampled values
-are phone-shaped and there is no conflicting structured evidence. National
-values still require a suitable region to validate. Ambiguous scalar results
-have NULL kind. Unresolved record fields retain unresolved_column_type evidence
-and are excluded from eligibility and scoring; at least two other fields must remain.
-
-Practice-v2 matching rules recognize explicit material lengths, dimensions,
-diameters and inch fractions, plus expanded sealing materials and German names.
-An attribute stated on only one side never establishes a veto. Address unit
-conflicts require corroborating street, house number and postcode; bare units
-and labelled apartment/floor forms are supported. Record eligibility requires
-at least two usable ordinary fields; invalid-column counts remain reported.
-These rule changes do not change scoring weights or approve new benchmark floors.
-
-Company matching separates position-independent legal forms from core-name
-Monge–Elkan. It uses .10 cosine + .85 core ME + .05 legal Jaccard, minus .10
-per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
-receive core ME 1 without a token penalty. Legal conflicts are evidence, not
-vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
-unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.

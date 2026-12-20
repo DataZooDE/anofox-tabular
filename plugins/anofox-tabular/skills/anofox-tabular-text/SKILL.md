@@ -1,8 +1,9 @@
 ---
 name: anofox-tabular-text
 description: >
-  Local text-model provisioning for the anofox_tabular DuckDB extension:
-  text_embed, text_extract, text_map_to_catalogue, text_model_status, text_download_model and shared anofox_tab_text settings.
+  Local text-model workflows and provisioning for the anofox_tabular DuckDB extension:
+  text_embed, text_extract, text_map_to_catalogue, text_match_score, text_match_records,
+  text_match_types, text_model_status, text_download_model and shared anofox_tab_text settings.
   Use when a user wants to inspect, download or provision local text models,
   map messy material descriptions to catalogue keys, configure an offline model mirror,
   or migrate deprecated NER settings.
@@ -101,6 +102,21 @@ SELECT id, array_cosine_similarity(text_embed(text, kind := 'passage'),
 FROM candidates
 ORDER BY similarity DESC, id
 LIMIT 10;
+```
+
+For category imputation by kNN vote over `text_embed`:
+
+```sql
+WITH known(id, category, emb) AS (
+    VALUES (1, 'motor', text_embed('Induction motor 2.5 kW', kind := 'passage')),
+           (2, 'fastener', text_embed('Stainless screw M10', kind := 'passage'))
+), ranked AS (
+    SELECT category, row_number() OVER (
+        ORDER BY array_cosine_similarity(text_embed('Drehstrommotor 3 kW', kind := 'query'), emb) DESC, id
+    ) AS rk
+    FROM known
+)
+SELECT category, count(*) AS votes FROM ranked WHERE rk <= 3 GROUP BY category ORDER BY votes DESC, category;
 ```
 
 E5-small DE→EN quality is limited: heldout2 R@1 **0.087912 < 0.12**, R@10 **0.263736 < 0.28**.
@@ -266,15 +282,8 @@ and labelled apartment/floor forms are supported. Record eligibility requires
 at least two usable ordinary fields; invalid-column counts remain reported.
 These rule changes do not change scoring weights or approve new benchmark floors.
 
-Company matching separates position-independent legal forms from core-name
-Monge–Elkan. It uses .10 cosine + .85 core ME + .05 legal Jaccard, minus .10
-per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
-receive core ME 1 without a token penalty. Legal conflicts are evidence, not
-vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
-unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.
-
 Company matching clips cosine to [0,1] and uses .10 cosine + .85 core
-Monge–Elkan + .05 legal Jaccard, minus the unchanged distinctive-token penalty.
+Monge–Elkan + .05 legal Jaccard, minus .10 per unmatched distinctive token (cap .60).
 Exact initialisms also use all non-legal words (IBM and AIG). Connective tokens
 stay in the core unless part of a recognized multi-token legal form; empty cores
 fall back to the full expanded name. Missing company results expose the same

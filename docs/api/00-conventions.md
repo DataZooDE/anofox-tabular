@@ -96,7 +96,12 @@ A few parameters also accept the named form `name := value`:
 
 | Functions | Named parameters |
 |-----------|------------------|
+| [`text_embed`](12-text.md#text_embed) | `kind`, `model`, `truncate` (positional or named) |
 | [`text_extract`](12-text.md#text_extract) | `threshold`, `model` (positional or named) |
+| [`text_match_score`](12-text.md#typed-pair-matching) | `kind`, `region`, `truncate` (positional or named) |
+| [`text_match_records`](12-text.md#comparing-paired-records) | `kinds`, `region`, `truncate`, `sample_size`, `use_decide`, `decide_model`, `allow_remote` (positional or named) |
+| [`text_match_types`](12-text.md#comparing-paired-records) | `kinds`, `region`, `sample_size`, `use_decide`, `decide_model`, `allow_remote` (positional or named) |
+| [`text_map_to_catalogue`](12-text.md#text_map_to_catalogue) | `min_score`, `numbers`, `embed_model` (positional or named) |
 | [`profile_semantic_types`](10-profiling.md#profile_semantic_types) | `columns`, `labels`, `sample_size`, `use_decide`, `allow_remote`, `model` (only by name) |
 | [`semantic_check`](07-data-quality.md#semantic_check) | `min_rate`, `threshold`, `model` (only by name) |
 | [`diff_joindiff`](09-diffing.md#diff_joindiff) | every parameter: `source_table`, `target_table`, `primary_key`, `primary_keys`, `compare_columns`, `include_all`, and `float_tolerance` (only by name) |
@@ -212,6 +217,7 @@ tables of your session, so these functions reject a TEMP table when the query is
 | `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree`, `pii_scan_table`, `pii_audit_table`, `profile_table`, `profile_summary`, `profile_correlations` | regular tables and views, not TEMP tables |
 | `profile_semantic_types` | tables, views and TEMP tables, including uncommitted rows in your transaction |
 | `text_map_to_catalogue` | input and catalogue tables/views, including TEMP tables and uncommitted rows in your transaction |
+| `text_match_records`, `text_match_types` | tables, views and TEMP tables, including uncommitted rows in your transaction |
 | `run_checks` | a checks table (TEMP too, read in your transaction) or a regular checks view; the checked tables may be TEMP tables or views |
 | all other table functions | tables, views and TEMP tables |
 
@@ -342,6 +348,7 @@ unknown currency code raises, because a money value without a valid currency can
 | [Money](04-money.md) | An unknown currency code raises in `money` and `money_from_cents`; arithmetic on two currencies raises | An unknown `money_format` style raises; `money_in_range` raises for `min > max` or a `NaN` bound (a `NULL` bound means no bound) |
 | [VAT](05-vat.md) | `vat_is_valid` is `false`; `vat_validate` has `valid = false` and a `reason` (`empty` for a blank value); `vat_format`, `vat_split` and `vat_country_name` are `NULL`; `vat_normalize` only cleans the text and does not validate | An unknown `vat_format` style raises |
 | [PII](06-pii.md) | No error: text without PII gives an empty list or the unchanged text | An unknown mask strategy raises |
+| [Local text models](12-text.md) | NULL text/labels propagate; `text_match_score` abstains with a status on blank/malformed/too-long input; empty `text_extract` labels, NULL/empty elements or >32 unique labels raise | Unknown/non-constant model, invalid `kind`/`threshold`/`sample_size`, or missing/corrupt weights raise (prefixed with the alias) |
 | Table functions ([checks](07-data-quality.md), [anomaly](08-anomaly-detection.md), [diff](09-diffing.md), [profile](10-profiling.md)) | Data never raises; checks report `fail` | An unknown table or column raises; `run_checks` reports it in an `error` row |
 
 `TRY()` turns a raised error into `NULL` only for errors raised while the query runs. A binder

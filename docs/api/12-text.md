@@ -617,3 +617,17 @@ still inspect the original text. Other kinds and record weights are unchanged.
 - Some real codes are masked as dimensions/grades (C100/H200). Alphabetic codes need lowercase ASCII somewhere in the description; lowercase units can enable uppercase product words as codes.
 - Hyphen/spacing variants, attached units, seal-plus-hardness and uncovered trade names can create false conflicts.
 - Seal aliases are finite (11/26 audited spellings). Spelled-out names do not generally activate the strict seal veto, which still reads the original text.
+
+## Related extensions and parsing boundaries
+
+- **`text_extract` vs [`postal_parse_address`](02-postal.md):** `text_extract` locates spans inside
+  free-form text (order notes, tickets, emails); pass an isolated address string to `postal_parse_address`
+  (libpostal) when you need structured components (`road`, `house_number`, `postcode`, `city`, `country`).
+- **`anofox-similarity`:** pair `text_extract` quantities and units with `parse_quantity` (verified on
+  DuckDB v2.0.1 for scalar quantities such as `'5 pcs.'` and `'12 Stk.'`; compound dimensions such as
+  `'120x135x7 mm'` return NULL fields). Use `cluster_matches`, MinHash/LSH and WL kernels for graph
+  clustering and approximate blocking. Its hash-based `embed_text` placeholder is unrelated to
+  `text_embed` vectors here; never compare them.
+- **`anofox-decide`:** provides local zero-shot classification for `profile_semantic_types` and
+  `semantic_check`.
+- See [Text cleansing workflows](../guides/text-cleansing.md) for runnable end-to-end SQL recipes.

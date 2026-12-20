@@ -5,7 +5,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-BSL%201.1-blue.svg" alt="License: BSL 1.1"></a>
   <a href="https://duckdb.org"><img src="https://img.shields.io/badge/DuckDB-1.5.6%20%7C%202.0-green.svg" alt="DuckDB 1.5.6 | 2.0"></a>
   <a href="https://pypi.org/project/anofox-tabular/"><img src="https://img.shields.io/pypi/v/anofox-tabular.svg" alt="PyPI"></a>
-  <img src="https://img.shields.io/badge/modules-10-blue.svg" alt="10 modules">
+  <img src="https://img.shields.io/badge/modules-11-blue.svg" alt="11 modules">
   <a href="#claude-code-skills"><img src="https://img.shields.io/badge/Claude_Code-skills_plugin-8A2BE2.svg" alt="Claude Code skills plugin"></a>
 </p>
 
@@ -15,7 +15,7 @@ data quality checks, finds and masks personal data, scores anomalies, diffs tabl
 columns. Everything runs inside DuckDB, on your tables, with SQL.
 
 > **Using an AI assistant?** The repository is also a [Claude Code plugin](#claude-code-skills):
-> six skills that give Claude the exact signatures, output columns and pitfalls of every
+> seven skills that give Claude the exact signatures, output columns and pitfalls of every
 > function, so it writes working SQL from a request such as *"check orders for nulls and
 > duplicates every night and keep the results"*. Install with
 > `/plugin marketplace add DataZooDE/anofox-tabular`, then
@@ -25,7 +25,7 @@ columns. Everything runs inside DuckDB, on your tables, with SQL.
 
 | Module | What it does | Docs |
 |--------|--------------|------|
-| Text embeddings | Local Granite FLOAT[768] embeddings, optional E5 FLOAT[384], cosine retrieval and verified model provisioning | [api/12-text](docs/api/12-text.md) |
+| Text models | Local Granite `FLOAT[768]` and E5 `FLOAT[384]` embeddings (`text_embed`), catalogue mapping (`text_map_to_catalogue`), typed pair/record matching (`text_match_score`, `text_match_records`), zero-shot EN/DE span extraction (`text_extract`, GLiNER2 `q8_0`) and verified provisioning | [api/12-text](docs/api/12-text.md) |
 | Email | Validate addresses by regex (format only: a typo like `gmail.con` passes), DNS MX lookup or SMTP handshake | [api/01-email](docs/api/01-email.md) |
 | Postal | Parse and normalize addresses with libpostal (thread-safe, internally serialized); needs ~500 MB of data in `~/.duckdb/extensions/libpostal`; parts are lower-case and the country is the name as written, not an ISO code | [api/02-postal](docs/api/02-postal.md) |
 | Phone | Parse, validate, format and compare phone numbers of all 245 libphonenumber regions and its non-geographic numbers (`+800`, ...), with libphonenumber's metadata (a number with an unknown region or country code is not judged: `NULL`) | [api/03-phone](docs/api/03-phone.md) |
@@ -87,10 +87,10 @@ NER-based PII types (names, organizations, locations) run on the bundled ggml CP
 including Linux x64, macOS arm64 and Windows x64. The postal module is unavailable on Windows.
 The [NER benchmark](bench/ner/README.md#windows-and-macos) collects the same measurement
 schema on all three platforms for comparison against the committed Linux references.
-NER artifacts are verified against pinned SHA-256 checksums. Set `anofox_tab_text_model_base_url`
-to a `file://` mirror for offline provisioning; see [NER configuration](docs/reference/configuration.md#ner).
-The default Hugging Face model repository is pending publication; use the local exported artifacts
-until it is available. `anofox_ner_status()` reports `backend = 'ggml'` and
+NER artifacts are verified against pinned SHA-256 checksums from a pinned Hugging Face revision
+(`datazoo/anofox-ner-models`). Set `anofox_tab_text_model_base_url` to a `file://` mirror for
+offline provisioning; see [NER configuration](docs/reference/configuration.md#ner).
+`anofox_ner_status()` reports `backend = 'ggml'` and
 `max_batch_size`, the largest successfully executed native batch in windows (at most 32).
 NER shares weights across a bounded executor pool. Its total active native threads
 are fixed at first load from that caller's `threads` setting and physical cores;
@@ -280,7 +280,7 @@ The core functions run locally and send nothing. These parts use the network:
 |---------|-------------|---------|
 | Semantic profiling | Local by default; hosted decide models require `allow_remote := true` | `use_decide := false` runs only local validators |
 | PII names, organizations, locations (NER) | Downloads verified model artifacts on first use from a pinned Hugging Face revision (~169 MB for `bert-multi`, ~66 MB for `distilbert-en`) | `SET anofox_tab_text_auto_download = false` |
-| Text model provisioning | `text_download_model(model)` explicitly downloads verified model artifacts, including when auto-download is off | Use a `file://` mirror for offline provisioning; `text_model_status()` uses no network |
+| Text model provisioning | `text_download_model(model)` explicitly downloads verified model artifacts (`granite-embedding-278m-multilingual` ~1.07 GiB, `multilingual-e5-small` ~465 MiB, `gliner2-multi-v1` ~368 MiB), including when auto-download is off | Use a `file://` mirror for offline provisioning; `text_model_status()` uses no network |
 | Postal addresses | Downloads ~500 MB of libpostal data on first use or with `postal_load_data()` | `SET anofox_tab_postal_auto_download = false` (then only `postal_load_data()` downloads) |
 | Email modes `dns` and `smtp` | DNS query; SMTP connection to the mail host | Use mode `regex` (the default) |
 | Semantic checks | Hosted anofox-decide models send non-NULL column values and the question to their provider | Use `stub` or a downloaded local model such as `laya-multilingual` |
@@ -379,6 +379,7 @@ The full map is in [docs/README.md](docs/README.md).
 | [Diffing and migration](docs/guides/05-diffing-and-migration.md) | Compare two versions of a table |
 | [Python](docs/guides/06-python.md) | The `anofox` package with DataFrames |
 | [Customer master data](docs/guides/07-customer-master-data.md) | Clean emails, phones, VAT numbers and money |
+| [Text cleansing](docs/guides/text-cleansing.md) | Map catalogues, extract order-note spans, profile unknown extracts and impute categories |
 
 ### API reference
 
@@ -388,6 +389,7 @@ The full map is in [docs/README.md](docs/README.md).
 | [01 Email](docs/api/01-email.md) | [05 VAT](docs/api/05-vat.md) | [09 Diffing](docs/api/09-diffing.md) |
 | [02 Postal](docs/api/02-postal.md) | [06 PII](docs/api/06-pii.md) | [10 Profiling](docs/api/10-profiling.md) |
 | [03 Phone](docs/api/03-phone.md) | [07 Data quality](docs/api/07-data-quality.md) | [11 Integration contract](docs/api/11-integration-contract.md) |
+| [12 Local text models](docs/api/12-text.md) | | |
 
 ### Reference
 
@@ -465,34 +467,3 @@ Built on:
   density scoring) shaped the Isolation Forest options
 - Google's [libphonenumber](https://github.com/google/libphonenumber), the model for the phone
   module
-
-Mixed E.164/national phone columns can resolve to phone when all sampled values
-are phone-shaped and there is no conflicting structured evidence. National
-values still require a suitable region to validate. Ambiguous scalar results
-have NULL kind. Unresolved record fields retain unresolved_column_type evidence
-and are excluded from eligibility and scoring; at least two other fields must remain.
-
-Practice-v2 matching rules recognize explicit material lengths, dimensions,
-diameters and inch fractions, plus expanded sealing materials and German names.
-An attribute stated on only one side never establishes a veto. Address unit
-conflicts require corroborating street, house number and postcode; bare units
-and labelled apartment/floor forms are supported. Record eligibility requires
-at least two usable ordinary fields; invalid-column counts remain reported.
-These rule changes do not change scoring weights or approve new benchmark floors.
-
-Company matching separates position-independent legal forms from core-name
-Monge–Elkan. It uses .10 cosine + .85 core ME + .05 legal Jaccard, minus .10
-per unmatched distinctive token (cap .60), clipped to [0,1]. Exact initialisms
-receive core ME 1 without a token penalty. Legal conflicts are evidence, not
-vetoes. Components expose core_monge_elkan, legal_jaccard, initialism,
-unmatched_distinctive and distinctive_penalty. These are fixed rules, not settings.
-
-
-Material-v3 limitations:
-
-- At least one shared code suppresses the penalty; masked codes and shared grades can hide conflicts.
-- Uppercase words, code spelling variants and attached units can create false conflicts.
-- Seal aliases are finite (11/26 audited spellings); spelled-out names do not generally activate the strict seal veto.
-
-See the [material limitations](docs/api/12-text.md#material-v3-limitations)
-before using scores as automatic decisions.
