@@ -48,7 +48,7 @@ SELECT note,
        text_extract(note, ['quantity', 'unit', 'product', 'material']) AS spans
 FROM (VALUES
     ('Please ship 5 pcs. shaft seal FKM 120x135x7 mm.'),
-    ('Bitte liefern Sie 12 Stk. Edelstahlschrauben M10 nach München.')
+    ('Bestellung: 12 Stk. Edelstahlschrauben M10, Material A4.')
 ) t(note);
 ```
 

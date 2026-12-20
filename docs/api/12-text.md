@@ -71,6 +71,21 @@ raise an `InvalidInputException` with the same prefix. On an unsupported platfor
 names the platform. Downloads happen during execution, so binding or explaining a call
 alone does not download anything.
 
+### Offline `file://` mirror layout
+
+A single `anofox_tab_text_model_base_url` override spans all model families (`ner`, `embed`,
+`extract`). Mirrors use a **flat** `<base>/<model>/<file>` layout — unlike the local cache,
+which includes a `<format>` directory (`~/.duckdb/extensions/anofox/text/<model>/<format>/<file>`
+or `~/.duckdb/extensions/anofox/ner/<model>/2/<file>`). For example, to mirror a cached model:
+
+```bash
+mkdir -p /srv/anofox-mirror/gliner2-multi-v1
+ln -s ~/.duckdb/extensions/anofox/text/gliner2-multi-v1/gliner2-q8-v1/* /srv/anofox-mirror/gliner2-multi-v1/
+```
+
+Include every model family you call in the same mirror directory, because setting
+`anofox_tab_text_model_base_url` overrides the default pinned mirror for all of them.
+
 ## Settings
 
 See [text settings](../reference/configuration.md#text-models). The old NER model, mirror,
@@ -107,8 +122,10 @@ It returns an L2-normalized `FLOAT[768]`; explicitly selecting `multilingual-e5-
 the model is fixed at bind time, including in prepared statements. Named arguments
 work in any subset and order on both supported DuckDB versions. Kind and model
 require VARCHAR values; truncate requires BOOLEAN (strings and numbers are rejected). NULL text propagates without loading a model;
-empty text produces its model-specific vector. A NULL model selects the setting; NULL kind or truncate
-is an error. Kind is case-insensitive `query` or `passage`.
+empty or whitespace-only text produces its model-specific vector (watch out: empty strings
+can still have a high non-zero cosine similarity — around `0.63` on Granite — to arbitrary
+text, so filter blank strings with `nullif(trim(x), '')` before ranking). A NULL model selects
+the setting; NULL kind or truncate is an error. Kind is case-insensitive `query` or `passage`.
 
 Granite uses CLS pooling and no prefix: `kind` is validated but has no effect.
 For e5-small, use `query` for a search request and `passage` for catalogue/document candidates.
@@ -164,20 +181,34 @@ load or provision a model; use NULL for metadata-only examples. The shared resou
 cache survives statements, and its initial thread budget is fixed by the first load.
 `anofox_tab_text_cache_size` controls per-connection LRU results for NER and `text_extract`, not embedding outputs.
 
-No public embedding artifact mirror is configured. Set `anofox_tab_text_model_base_url` to
-a verified file/HTTPS mirror and call `text_download_model('granite-embedding-278m-multilingual')` (or `multilingual-e5-small`).
-Missing-mirror errors take precedence over external-access errors. Already verified
-cached resources work offline. Changing the mirror does not replace a loaded model
-with the same immutable registry key; restart the process after repairing artifacts.
+When `anofox_tab_text_model_base_url` is empty, downloads resolve to the pinned Hugging Face
+mirror `https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/`
+for both `granite-embedding-278m-multilingual` (1,068 MiB) and `multilingual-e5-small`
+(465 MiB). You can also override `anofox_tab_text_model_base_url` with a verified flat
+`file://` or `https://` mirror and call `text_download_model(...)`.
+The catalog reports `FLOAT[768]` for `text_embed`; `multilingual-e5-small` dynamically returns `FLOAT[384]`.
+Already verified cached resources work offline. Changing the mirror does not replace a loaded
+model with the same immutable registry key; restart the process after repairing artifacts.
 
 ## `text_extract`
 
 Canonical name: `anofox_tab_text_extract`. Signature:
 `text_extract(text VARCHAR, labels VARCHAR[], threshold DOUBLE := 0.5, model VARCHAR := NULL)`.
 Runs zero-shot EN/DE span extraction locally with `gliner2-multi-v1` (default `anofox_tab_text_extract_model`,
-Apache-2.0, `q8_0` weights, 367 MiB total; `f32` is supported in the exporter/runtime API for parity checks).
+Apache-2.0, `q8_0` weights, 368 MiB total; `f32` is supported in the exporter/runtime API for parity checks).
 Returns `LIST(STRUCT(type VARCHAR, text VARCHAR, start_pos BIGINT, end_pos BIGINT, confidence DOUBLE))` —
 the same struct schema as `pii_detect`, with UTF-8 byte offsets and an exclusive `end_pos`.
+
+To slice original text by byte offset in DuckDB 2.0 (where `substr()` is character-based and
+`octet_length(VARCHAR)` is not available; use `octet_length(encode(text))` for byte length),
+use 1-based inclusive slicing on the encoded bytes:
+`decode(array_slice(encode(text), start_pos + 1, end_pos))`.
+
+**German decimal-comma caveat:** upstream GLiNER2's `WhitespaceTokenSplitter` splits both
+`2,50` and `2.50` into three tokens (`'2'`, `','`/`'.'`, `'50'`), and the pretrained weights
+score decimal-comma quantities less reliably (for example `'Drehstrommotor 2,50 kW 400 V'`
+returns `'2'` and `'50'` as separate `quantity` spans, whereas `'2.50 kW'` returns `'2.50'`).
+The extension matches upstream GLiNER2's splitter verbatim to preserve `heldout2` parity.
 
 - `text` and `labels` are row-wise inputs; NULL `text` or NULL `labels` returns NULL without loading a model.
 - `labels` must be non-empty with no NULL or empty strings, and at most 32 unique labels (duplicates are removed,
@@ -241,9 +272,9 @@ is fixed at bind time: `embed_model`, else `anofox_tab_text_embed_model`. This u
 same local provisioning, resource cache, truncation and thread budget as `text_embed`.
 The default is Granite; `kind` is validated but has no effect for it, so both roles
 use the same unprefixed embedding.
-NULL-only requests and empty catalogues do not load a model. Prepared executions rebuild
-the catalogue from their current transaction; embeddings of catalogue rows are not
-cached across executions.
+NULL-only requests and empty catalogues do not load a model. Prepared executions rebuild the catalogue from their current transaction; embeddings of
+catalogue rows are not cached across executions (a 1,000-row catalogue is re-embedded on every
+call, so narrow queries or tune thresholds on a representative subset first).
 
 Every eligible catalogue key is ranked by its **final score**, without a cosine shortlist.
 With `numbers := true`, every description receives `cosine + 0.75 × Tversky(Q,D)`;
@@ -452,7 +483,12 @@ Monge–Elkan M: person .70C+.30M, company .10C+.85 core-M+.05 legal-Jaccard min
 .60C+.10J+.30M, address/free text C. Components retain raw cosine.
 Material number conflicts and parsed address conflicts veto matches. Address
 comparison abstains when postal parsing assets are unavailable; it does not
-download postal assets. Role-word evidence is diagnostic. With truncate=false,
+download postal assets. **Resource warning:** when postal assets are present,
+the first `address` comparison loads libpostal (~3 GB RSS and several seconds of
+fixed initialization cost, even for a handful of strings).
+Strict `date` and `money` kinds require canonical formats (ISO dates and `CUR amount`);
+German formats such as `05.01.2024` and `1.200,50` are rejected as `invalid`.
+Role-word evidence is diagnostic. With truncate=false,
 overlength input reports too_long instead of scoring a truncated embedding.
 The scalar has no categorical KIND constraint.
 
@@ -464,11 +500,17 @@ SELECT text_match_score('alice@example.com', 'alice@EXAMPLE.COM',
 ## Comparing paired records
 
 `text_match_records(table_name, pair_id_column, left_columns VARCHAR[],
-right_columns VARCHAR[], kinds := MAP {...}, region := NULL, truncate := true,
-sample_size := 200, use_decide := false, decide_model := NULL,
-allow_remote := false)` compares aligned column lists in an existing relation.
-The pair ID must be unique and non-NULL. Kinds maps left column names to kinds;
-omit it to infer kinds. Each list must contain 1–64 columns.
+right_columns VARCHAR[], use_decide := false, allow_remote := false,
+truncate := true, region := NULL, decide_model := NULL, sample_size := 200,
+kinds := MAP {...})` compares aligned column lists in an existing relation.
+The pair ID must be unique and non-NULL, and is **renamed to `record_pair_id`** in the
+output. All optional parameters are named-only (note that `duckdb_functions()` displays
+`**options` arguments flatly). Kinds maps left column names to kinds; omit it to infer
+kinds. Each list must contain 1–64 columns. Auto-inference can leave human-name columns
+unresolved (`unresolved_column_type`), silently dropping the 0.50-weighted `person_name`
+field; inspect `text_match_types(...)` first and pass explicit `kinds := MAP {...}` or
+`use_decide := true` when needed. Address columns load libpostal (~3 GB RSS and several
+seconds on first use).
 
 `text_match_types(table_name, left_columns, right_columns, ...)` accepts the
 same detection options (without pair ID or truncate) and reports

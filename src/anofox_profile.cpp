@@ -1221,7 +1221,7 @@ void RegisterProfileFunctions(ExtensionLoader &loader) {
 	duckdb_compat::AddNamedParameter(semantic, "model", LogicalTypeId::VARCHAR);
 	{
 		FunctionDescription desc;
-		desc.description = "Profiles semantic types using deterministic distinct samples, validators and optional local-by-default decide classification.";
+		desc.description = "Profiles semantic types using deterministic distinct samples, validators and optional local-by-default decide classification. Requires anofox_decide unless use_decide := false.";
 		desc.parameter_names = {"table_name"};
 		desc.parameter_types = {LogicalTypeId::VARCHAR};
 		desc.examples = {"SELECT * FROM profile_semantic_types('orders', use_decide := false);"};

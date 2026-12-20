@@ -66,6 +66,8 @@ models with `text_model_status()`; explicitly provision one with
    numbers hash via `anofox_tab_phonenumber_default_region` (default `US`) — set it before hashing
    and keep it fixed while joining hashes.
 10. **Offsets are UTF-8 bytes** (`start_pos` 0-based, `end_pos` exclusive), not characters.
+    On DuckDB 2.0 slice with `decode(array_slice(encode(text), start_pos + 1, end_pos))`
+    (`octet_length(VARCHAR)` is absent; use `octet_length(encode(text))`).
 11. **NER/offline:** first NER-needing detection downloads the verified format-2 model to
     `~/.duckdb/extensions/anofox/ner/<model>/2/`. `SET anofox_tab_text_auto_download = false` → status
     `NOT_DOWNLOADED`, `NAME` falls back to a given-name dictionary (confidence 0.5),
@@ -377,9 +379,9 @@ SELECT onnx_available, model_status, status_message FROM anofox_ner_status();
 
 | `anofox_tab_text_ner_model` | Languages | Entities | Download |
 |--------------------|-----------|----------|----------|
-| `bert-multi` (default) | de, en, fr, es, it, nl, pt, lv, ar, zh | PER, ORG, LOC | 169 MB |
-| `distilbert-multi` | as bert-multi | PER, ORG, LOC | 124 MB |
-| `distilbert-en` | English only | PER, ORG, LOC, MISC | 66 MB |
+| `bert-multi` (default) | de, en, fr, es, it, nl, pt, lv, ar, zh | PER, ORG, LOC | 161 MiB |
+| `distilbert-multi` | as bert-multi | PER, ORG, LOC | 118 MiB |
+| `distilbert-en` | English only | PER, ORG, LOC, MISC | 62 MiB |
 
 File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
 (including encoded leading separators) are rejected at SET and transfer time.
@@ -410,10 +412,11 @@ the same model. Downloads fail closed if curl cannot enforce the security limits
 - Models are cased: lower-case names (`klaus fischer`) are not found. NER < 0.7 never reported.
   Pattern matches win over overlapping NER spans; NER spans widen to whole words; bare ISO
   country/currency codes (`DE`, `EUR`) are dropped.
-- Cost: batched CPU inference per distinct text/window (LRU cache `anofox_tab_text_cache_size`). Values with no
-  word, or whose letters all lie inside pattern matches, skip the model. Long texts are windowed
-  (256 tokens, 64 overlap). For large scans, restrict `anofox_pii_enabled_types` to pattern
-  types so no inference runs.
+- Cost: batched CPU inference per distinct text/window (LRU cache `anofox_tab_text_cache_size`).
+  Unique free-text values average ~4.7 ms/row (~210 rows/s) with NER vs ~0.6 µs/row (~8,000× faster)
+  pattern-only. Values with no word, or whose letters all lie inside pattern matches, skip the model.
+  Long texts are windowed (256 tokens, 64 overlap). For bulk scans, restrict `anofox_pii_enabled_types`
+  to pattern types so no inference runs.
 - **Large tables:** `pii_scan_table` reads every row of every column (no sampling), and
   `pii_audit_table` is a second full pass; with NER, 1M distinct texts take hours. Scan a sample
   *view* first (`CREATE VIEW crm_sample AS SELECT * FROM crm USING SAMPLE 10000;` — a view, not a

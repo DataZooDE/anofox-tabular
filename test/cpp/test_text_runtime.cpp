@@ -390,6 +390,25 @@ TEST_CASE("test/cpp/text_review_repair", "[text-runtime][text-review]") {
 	REQUIRE_FALSE(VerifyArtifact((dest / "missing").string(), model.files.front()).empty());
 	REQUIRE(DownloadToFileAtomic("gopher://127.0.0.1:1/", (dest / "other").string(), model.files.front())
 	            .find("https://") != std::string::npos);
+
+	// Provisioning hint branches on pinned mirror, caller override, and auto_download.
+	auto pinned = GetTextModels().front();
+	pinned.base_url = "https://example.test/models/";
+	const auto pinned_off = TextModelProvisioningHint(pinned, false, "");
+	REQUIRE(pinned_off.find("anofox_tab_text_auto_download is false") != std::string::npos);
+	REQUIRE(pinned_off.find("pinned mirror") != std::string::npos);
+	REQUIRE(pinned_off.find("anofox_tab_text_model_base_url") == std::string::npos);
+	const auto override_off = TextModelProvisioningHint(pinned, false, "file:///tmp/mirror/");
+	REQUIRE(override_off.find("configured mirror") != std::string::npos);
+	REQUIRE(override_off.find("anofox_tab_text_model_base_url") == std::string::npos);
+	auto unpinned = pinned;
+	unpinned.base_url.clear();
+	const auto unpinned_off = TextModelProvisioningHint(unpinned, false, "");
+	REQUIRE(unpinned_off.find("anofox_tab_text_auto_download is false") != std::string::npos);
+	REQUIRE(unpinned_off.find("anofox_tab_text_model_base_url") != std::string::npos);
+	const auto unpinned_on = TextModelProvisioningHint(unpinned, true, "");
+	REQUIRE(unpinned_on.find("anofox_tab_text_model_base_url") != std::string::npos);
+	REQUIRE(unpinned_on.find("auto_download is false") == std::string::npos);
 }
 
 TEST_CASE("test/cpp/text_recheck_repair_permission", "[text-runtime][text-recheck]") {

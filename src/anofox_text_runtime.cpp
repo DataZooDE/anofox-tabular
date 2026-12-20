@@ -326,8 +326,23 @@ std::unique_lock<std::mutex> LockInterruptibly(std::mutex &mutex) {
     return lock;
 }
 
-std::string TextModelProvisioningHint(const TextModelMetadata &model) {
-    return "Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('" + model.name + "')";
+std::string TextModelProvisioningHint(const TextModelMetadata &model, bool auto_download,
+                                      const std::string &override_base) {
+    if (!auto_download) {
+        if (!model.base_url.empty() || !override_base.empty()) {
+            const char *source = override_base.empty() ? "pinned mirror" : "configured mirror";
+            return "model '" + model.name +
+                   "' is not cached and anofox_tab_text_auto_download is false. "
+                   "SET anofox_tab_text_auto_download = true to download from the " +
+                   std::string(source) + ", or call text_download_model('" + model.name + "').";
+        }
+        return "model '" + model.name +
+               "' is not cached, anofox_tab_text_auto_download is false, and no mirror is configured. "
+               "Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('" +
+               model.name + "').";
+    }
+    return "Set anofox_tab_text_model_base_url to a verified file:// or https:// mirror, then call text_download_model('" +
+           model.name + "').";
 }
 
 std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,

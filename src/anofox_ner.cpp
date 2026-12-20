@@ -566,7 +566,11 @@ void NERModelManager::LoadModel() {
     } catch (const PermissionException &) {
         model_.reset();
         status_.store(NERStatus::NOT_LOADED);
-        throw;
+        throw PermissionException(
+            "NER model '" + model_name + "' is not cached and cannot be downloaded because "
+            "enable_external_access is false. SET anofox_tab_text_auto_download = false to run "
+            "pattern-based detection only, or provision the model via text_download_model('" +
+            model_name + "').");
     } catch (const InterruptException &) {
         model_.reset();
         status_.store(NERStatus::NOT_LOADED);

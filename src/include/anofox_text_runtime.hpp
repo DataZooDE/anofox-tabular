@@ -47,7 +47,8 @@ std::string VerifyArtifact(const std::string &path, const TextArtifact &artifact
 std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const TextArtifact &artifact);
 // An empty base uses the model family's pinned revision. Explicit calls bypass
 // auto_download. Returns an error without publishing any unverified file.
-std::string TextModelProvisioningHint(const TextModelMetadata &model);
+std::string TextModelProvisioningHint(const TextModelMetadata &model, bool auto_download = true,
+                                      const std::string &override_base = "");
 std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,
                               const std::string &base, std::function<void(const std::string &)> progress = {});
 std::string TextRuntimeUnavailableReason();

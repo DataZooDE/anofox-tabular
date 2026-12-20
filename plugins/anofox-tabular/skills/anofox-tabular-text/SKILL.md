@@ -30,8 +30,11 @@ identical canonical name with the `anofox_tab_` prefix.
 - `path` is the primary weights file; `size_mb` is the total registered payload in MiB.
 - NER caches stay at `~/.duckdb/extensions/anofox/ner/<model>/2/`. New task models use
   `~/.duckdb/extensions/anofox/text/<model>/<format>/`.
-- The mirror setting defaults to empty, selecting the pinned model-family URL. An explicit `anofox_tab_text_model_base_url` accepts
-  `https://` or `file://`; overrides still require the registered SHA-256 and sizes.
+- Both `datazoo/anofox-ner-models` and `datazoo/anofox-text-models` (embed and extract,
+  pinned at `d542e9144765b043531a603882f4ed58d31379ba`) resolve automatically when
+  `anofox_tab_text_model_base_url` is empty. One override spans all families (`ner`, `embed`,
+  `extract`) and expects a **flat** `<base>/<model>/<file>` mirror layout (unlike the local
+  cache's `<model>/<format>/<file>` directory). Overrides still require registered SHA-256 and sizes.
 - `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
   10000 (zero disables the per-connection, per-task LRU). NER selection defaults to `bert-multi` through
   `anofox_tab_text_ner_model`. Embedding defaults to `granite-embedding-278m-multilingual`, selected with
@@ -122,9 +125,11 @@ SELECT category, count(*) AS votes FROM ranked WHERE rk <= 3 GROUP BY category O
 E5-small DE→EN quality is limited: heldout2 R@1 **0.087912 < 0.12**, R@10 **0.263736 < 0.28**.
 HF fails both frozen floors too; do not describe the model as passing them. Q8 remains
 unapproved; only fp32 is registered for both models. The Granite heldout5 floors passed; see `bench/text/granite-heldout5.md`.
-GTE was removed after its heldout3 failure; its historical gate record is unchanged. No public mirror is configured. Set
-`anofox_tab_text_model_base_url` to a verified file/HTTPS mirror and call
-`text_download_model('granite-embedding-278m-multilingual')` (or `multilingual-e5-small`).
+GTE was removed after its heldout3 failure; its historical gate record is unchanged.
+Both embedding models download from the pinned Hugging Face mirror
+`https://huggingface.co/datazoo/anofox-text-models/resolve/d542e9144765b043531a603882f4ed58d31379ba/`
+when `anofox_tab_text_model_base_url` is empty (or from a flat verified `file://`/`https://` mirror).
+Blank strings still embed to non-zero vectors (cosine ≈0.63 on Granite); filter with `nullif(trim(x), '')` before ranking.
 
 For fixed batch composition, outputs are exactly independent of row order and thread
 count. Across compositions/chunk boundaries/singletons, cosine is ≥0.99999. Vectors
@@ -140,9 +145,12 @@ load/provision models. NULL metadata examples avoid loading.
 
 `text_extract(text VARCHAR, labels VARCHAR[], threshold DOUBLE := 0.5, model VARCHAR := NULL)`
 (canonical `anofox_tab_text_extract`) extracts zero-shot EN/DE entity spans using
-local `gliner2-multi-v1` (Apache-2.0, `q8_0` default, 367 MiB total) and returns
+local `gliner2-multi-v1` (Apache-2.0, `q8_0` default, 368 MiB total) and returns
 `LIST(STRUCT(type VARCHAR, text VARCHAR, start_pos BIGINT, end_pos BIGINT, confidence DOUBLE))`
-with UTF-8 byte offsets (same struct as `pii_detect`).
+with UTF-8 byte offsets (same struct as `pii_detect`). On DuckDB 2.0 slice bytes with
+`decode(array_slice(encode(text), start_pos + 1, end_pos))` (`substr()` is char-based and
+`octet_length(VARCHAR)` is absent). Upstream GLiNER2 splits decimal commas (`2,50 kW` may emit
+separate `2` and `50` quantity spans; `2.50 kW` extracts `2.50`).
 
 - NULL `text` or NULL `labels` returns NULL without loading a model.
 - `labels` must be non-empty, contain no NULL or empty strings, and have at most 32 unique labels (deduped keeping first spelling). Invalid labels fail before loading/downloading.
@@ -231,11 +239,16 @@ Model weights and inference allocations sit outside DuckDB’s `memory_limit`; D
   returns score, kind, status, components, evidence, truncated_a and truncated_b
   in a STRUCT. Inspect status before using score; abstentions have NULL scores.
 - Strict kinds email/phone/vat/iban/number/date/money/identifier validate and
-  normalize without models. Fuzzy person_name/company_name/address/material_text/
-  free_text reuse Granite; address additionally requires existing postal assets.
+  normalize without models (German `05.01.2024` / `1.200,50` are rejected by strict `date`/`money`).
+  Fuzzy person_name/company_name/address/material_text/free_text reuse Granite; `address`
+  requires existing postal assets and loads libpostal (~3 GB RSS, seconds on first use).
   Similarity is not a probability. Conflicting structured auto evidence abstains.
 - `text_match_records(table, pair_id_column, left_columns, right_columns,
-  kinds := MAP {...})` requires unique non-NULL pair IDs. Kinds maps left names.
+  use_decide := false, allow_remote := false, truncate := true, region := NULL,
+  decide_model := NULL, sample_size := 200, kinds := MAP {...})` requires unique non-NULL
+  pair IDs and renames the key column to `record_pair_id` in the output. Kinds maps left names.
+  Auto-inference may drop human-name columns (`unresolved_column_type`); check `text_match_types`
+  and pass explicit `kinds` or `use_decide := true`. All optional args are named-only.
   It emits flat record_* output and ordered record_fields details. At least two
   ordinary fields must be jointly usable; weights are person/material .50,
   company .30 and other ordinary kinds .10. Categorical kind is a constraint
