@@ -1,0 +1,79 @@
+{
+ "generator_sha256": "8310dd76ba17b5eaa562bf59664c83ca80cc9f4a2e7f0ee4eac5adc162a79e83",
+ "head": "4b216cf7d622c566de12fa23eecf6f2fb9125307",
+ "outputs": {
+  "confirm_customers.csv": "863a6ed31b55668b30fc185e8e842dd24f16dc824c50a7e169b0f35c82eb55fe",
+  "confirm_materials.csv": "cfb456397b33039eb8752acf9abd1dc97544fd5de2a56516c3e87517547456b9",
+  "confirm_vendors.csv": "cc037aad0167978d3b82eaae836bed8b7334fcabecc484b11a5fab7eff0f32ca",
+  "dev_customers.csv": "f76f74c05bf0f2187cfc3a2659b20f43d8589855da86702ea9bda0eae2384815",
+  "dev_materials.csv": "3c1da47314b4c139f4e4516e93a2d7e030ba60a68b2dd016dcf6f2cd68b3b6de",
+  "dev_vendors.csv": "e9510c02d60ed29cd7be737d34f20eb0fc4c09471a93ee620019dd07e31b2ed8",
+  "select_customers.csv": "3f17a990e9c23290145eaa8ac79ffb708fb311a94ade078430be25b66fbe166f",
+  "select_materials.csv": "1774d257a34120dd603b9ca6d235dc3ecbb908bb650ae028052ccfb0e7afe001",
+  "select_vendors.csv": "d7f3e0ace084709a3b934494a2b50a33402462ae562e60f8aa95fdf1eb6ff93a"
+ },
+ "python": "3.14.0",
+ "seed": 202612230801,
+ "spent_inputs": {
+  "match_dev_v3": {
+   "commit": "0ee60b3",
+   "files": {
+    "customer_cases.csv": "d46c4d1367061e12fcdfce2341864dbd6d181d49c8d7bcb8216f21d27743e81d",
+    "customer_entities.csv": "d2fcf38880b3a269ec2c9dd2f9e2bea129472f52d012cfdcc6bf355b8a0254b9",
+    "customers.csv": "3a025393a3088ce4a3b5d709c2375606a020af9cef445316c9d16a5b8b104eb6",
+    "vendors_en.csv": "b3bac4f714b3cd52a7e2509362b9fcdd13cdb5eb0e5e2aaabad5d18df4910c92",
+    "vendors_en_truth.csv": "7bab5eb8f67460ae675b81e9a365803b3c1c5ef5499601eb89802f6e62214e14"
+   }
+  },
+  "match_heldout6": {
+   "commit": "44c24e0",
+   "files": {
+    "customer_cases.csv": "0a919fc96ebc09770aa6b4bcafc1a15e84b2b5df9c6688f6ceaa4e455fb78531",
+    "customer_entities.csv": "0ebb6751b124de92fc11af0eb38ac4803a1d05349289d3b5e5bfbaded3ca5a73",
+    "customers.csv": "5c17a010b522fb4e1a37da3315ec0e1368bb5548760e6b4faf310840f0b3515f",
+    "material_families.csv": "055564b71267c9b45966e36ec30a548e8adc8a18d2836940b646a911561adb0d",
+    "material_pairs.csv": "d343fd40bc88ec7c6765537ef344b43699fac53fe6f60807b747a34f3dd885b9",
+    "materials.csv": "9098b588139e6e7945f8afdc1e7861e9a582f2483c250abe793537412902c908",
+    "pair_cases.csv": "a6579ffe8d602d508ae009c1982120752836b7420ac4585e5b432af3ca6d6786",
+    "vendors.csv": "0f2152de88fc51ace0936905d4e6bbd95d434dfa0235b91368a6dad4a24c5295",
+    "vendors_truth.csv": "50ccd7e0a1db63d4e0ba0bc7ca50324294276f694b32edbb5637a0f824f6d8a7"
+   }
+  },
+  "match_heldout7": {
+   "commit": "123baaa",
+   "files": {
+    "customer_cases.csv": "b59dc97d07999a709bbe5bee1dde4d836b05a5459d6ff4e7920d30764247d46e",
+    "customer_entities.csv": "890f225359720f106541e5abbb75971ff9aaa3ce25712a85421eaffa09e98b25",
+    "customers.csv": "a29c01d8558d804306f0e41013e17b12e5d3ffaa4d5f9842680b54ad77a0cd98",
+    "material_families.csv": "24c69663d749a2eefe0c8192cb1a4644bfe1fb46d8402d668153f5a9b97c2b77",
+    "material_pairs.csv": "9f4f4d3bd66a03cec7e09127860a53db763cd5070679e1422d40baff97f3c751",
+    "materials.csv": "f8844941dfbf6892fe6c75f1d0a3763472f3d337e8663593a2cb6151cfc29161",
+    "pair_cases.csv": "c967643fef4af9835d15b539ba15207b3663fc05c0f442d51b587da7c62b6ac3",
+    "vendors.csv": "f1caca6ccbe2ece34b45a8747e97c043ae1e3095365f18d966d4a85136b7f1ee",
+    "vendors_truth.csv": "059ed805c29b2cc1b12ff872c3c36d40b9191543006da4fc26e271e5b2d77de7"
+   }
+  },
+  "match_heldout8": {
+   "commit": "89ac2d3",
+   "files": {
+    "customer_cases.csv": "57ae481b24b953ff0af985704a3233c7dbecfd6ec72cff7b3b88ce72fd82ec79",
+    "customer_entities.csv": "68c199cdcb788c65544041fc55ad04bc303a5fb9451d4b2cde7427301f61a305",
+    "customers.csv": "98a0ed7afb1088467dd2a324efa2e0c145bcfecb811f80ec381d93698efaa388",
+    "material_families.csv": "3d47e76d949534a3cbb12652e7747057253afbce1e69cf51a30957b8b6f17fbe",
+    "material_pairs.csv": "40e09a32c6f39e87e52910a6e194a7c87066eadf72e7ce186a1560077efd7c82",
+    "materials.csv": "0326fe2a63cd2ef64ce13fad7811f69acb9e91d79a9170ee25af8de5a5590555",
+    "pair_cases.csv": "92d19145fdc152248f67c8c17770667e401a81a651ab1c27503ad2abffe4ea6e",
+    "vendors.csv": "38812e27f7159552e80f92122fbd76431dd9c8c01537eb1a7f3e73235d27eaa9",
+    "vendors_truth.csv": "b50eafbe1ce735ba38951129b2dae2a6d0d1ffec20222a4e7a50f8d594603181"
+   }
+  }
+ },
+ "tooling_sha256": {
+  "check.py": "8192ff1298863ff872dd68aee9729773f3c2cb35acbb4880b3d10efbcd652f0b",
+  "generate.py": "8310dd76ba17b5eaa562bf59664c83ca80cc9f4a2e7f0ee4eac5adc162a79e83",
+  "provenance.py": "d46ec034b60ed0a982f321209ea6c158f8c587965907880e1b96949a360c3902",
+  "regenerate.sh": "f3f12e36731a3dcf86e64677c8754c61790502e6da60038b1eac664476061432",
+  "test_check.py": "51814ff3cba40e2d72eabdbdb16246d26bcc0cefccb1eed7a79405a93f76394b"
+ },
+ "vocab_locations_sha256": "be5bf91562db8fe28cc58c786523efe483c34e6c3d5a82d5c8098b5ad6e1f7ca"
+}

@@ -55,7 +55,7 @@ New diagnostics, after the same prefix:
 
 - `id column '<name>' has type <T>; expected integer, decimal, date/time, UUID or VARCHAR`: allow integer, decimal, date/time,
   UUID and VARCHAR IDs with ANY declared collation; reject floating, nested and other types.
-- `VARCHAR id exceeds maximum 1048576 bytes` *(proposed, owner sign-off pending)*: bound VARCHAR IDs to at most 1 MiB (1,048,576 bytes) so prepared row staging and ID-cache reservations stay within the workspace budget.
+- `VARCHAR id exceeds maximum 1048576 bytes` *(approved by the owner)*: bound VARCHAR IDs to at most 1 MiB (1,048,576 bytes) so prepared row staging and ID-cache reservations stay within the workspace budget.
 - `duplicate id <SQL literal> in column '<name>'` or `NULL id in column '<name>'`: execution check before inference, even
   for rows without text. Compare VARCHAR IDs by binary value.
 - `block_by cannot be NULL`; `expected 0 to 64 block columns`; duplicate,
@@ -343,6 +343,17 @@ using spent data only with a new documented selection version. Do not relax
 floors or touch heldout9 to make selection succeed.
 
 9. Freeze and gates
+
+Status 2026-12-19: section 8 selection on rebuilt heldout7 chose block_k 50 at
+threshold 0.89 (24 of 204 configurations passed; DE precision 0.9506 with a
+bootstrap interval of [0.947, 0.984]). The single confirmation on rebuilt
+heldout8 FAILED: overall precision 0.930 (EN 0.924, DE 0.935), recall 0.992.
+Customers and vendors passed; materials did not (precision 0.70–0.72), because
+many heldout8 surfaces omit the series token and different equipment families
+with identical attributes merge. Nothing is frozen, the NULL threshold still
+raises, block_k stays 10, and the floors are unchanged. The next selection
+version uses dev v3 + heldout6 + heldout7 only; heldout8 is spent. Details:
+bench/text/dedupe/selection/REPORT.md.
 
 Before blind generation or scoring, the owner commits bench/text/gates.json
 containing numeric threshold, chosen default k (10 unless selection changes
