@@ -1,0 +1,103 @@
+# name: test/sql/text_e2e_catalogue.test
+# description: E2E Use Case 2 - EN/DE material catalogue mapping and out-of-catalogue rejection
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+require-env TEXT_MODELS_AVAILABLE
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+SET anofox_tab_text_auto_download = false;
+
+statement ok
+SET threads = 4;
+
+# Evaluated bilingual layout: one row per key with nonempty EN/DE joined by ' | '.
+statement ok
+CREATE TEMP TABLE e2e_cat AS
+SELECT material_no,
+       concat_ws(' | ', nullif(canonical_en, ''), nullif(canonical_de, '')) AS description,
+       material_group
+FROM read_csv_auto('test/data/text/materials_catalogue.csv');
+
+# Use only the validation split (heldout split stays untouched).
+statement ok
+CREATE TEMP TABLE e2e_req AS
+SELECT record_id, language, cross_language, description, material_no AS truth_id
+FROM read_csv_auto('test/data/text/materials_messy.csv')
+WHERE split = 'validation';
+
+statement ok
+CREATE TEMP TABLE e2e_mapped AS
+SELECT * FROM text_map_to_catalogue('e2e_req', 'description', 'e2e_cat', 'material_no', 'description');
+
+# All rows kept, method recorded, runner-up distinct and never outscoring the winner.
+query IIII
+SELECT count(*),
+       count(*) FILTER (WHERE match_score_method <> 'embedding+numbers' OR match_score_method IS NULL),
+       count(*) FILTER (WHERE match_runner_up_id = match_id OR match_runner_up_id IS NULL),
+       count(*) FILTER (WHERE match_runner_up_score > match_score + 1e-12)
+FROM e2e_mapped;
+----
+309	0	0	0
+
+# Top-1 accuracy >= 0.85 overall and >= 0.80 on every language direction cohort.
+query TTTTT
+SELECT avg((match_id = truth_id)::INT) FILTER (WHERE truth_id IS NOT NULL) >= 0.85,
+       avg((match_id = truth_id)::INT) FILTER (WHERE truth_id IS NOT NULL AND language = 'EN' AND NOT cross_language) >= 0.80,
+       avg((match_id = truth_id)::INT) FILTER (WHERE truth_id IS NOT NULL AND language = 'DE' AND NOT cross_language) >= 0.80,
+       avg((match_id = truth_id)::INT) FILTER (WHERE truth_id IS NOT NULL AND language = 'EN' AND cross_language) >= 0.80,
+       avg((match_id = truth_id)::INT) FILTER (WHERE truth_id IS NOT NULL AND language = 'DE' AND cross_language) >= 0.80
+FROM e2e_mapped;
+----
+true	true	true	true	true
+
+# Explicit min_score rejects out-of-catalogue rows while retaining review columns.
+# (Demonstration cutoff on the validation split; no calibrated default exists.)
+statement ok
+CREATE TEMP TABLE e2e_rejected AS
+SELECT * FROM text_map_to_catalogue('e2e_req', 'description', 'e2e_cat', 'material_no', 'description', min_score := 1.68);
+
+query III
+SELECT count(*),
+       count(*) FILTER (WHERE truth_id IS NULL AND match_id IS NOT NULL),
+       count(*) FILTER (WHERE match_id IS NULL AND (match_score IS NULL OR match_text IS NULL OR match_runner_up_id IS NULL OR match_runner_up_score IS NULL))
+FROM e2e_rejected;
+----
+309	0	0
+
+# NULL request input stays intact with all match columns NULL.
+statement ok
+CREATE TEMP TABLE e2e_req_null AS
+(SELECT * FROM e2e_req LIMIT 5)
+UNION ALL
+SELECT 'NULL-ROW', 'EN', false, NULL, NULL;
+
+query I
+SELECT count(*)
+FROM text_map_to_catalogue('e2e_req_null', 'description', 'e2e_cat', 'material_no', 'description')
+WHERE record_id = 'NULL-ROW'
+  AND match_id IS NULL AND match_text IS NULL AND match_score IS NULL
+  AND match_score_method IS NULL AND match_runner_up_id IS NULL;
+----
+1
+
+# Mapping result is invariant to input row order.
+statement ok
+CREATE TEMP TABLE e2e_req_rev AS
+SELECT * FROM e2e_req ORDER BY record_id DESC;
+
+query I
+SELECT count(*)
+FROM e2e_mapped a
+FULL OUTER JOIN text_map_to_catalogue('e2e_req_rev', 'description', 'e2e_cat', 'material_no', 'description') b
+  USING (record_id)
+WHERE a.match_id IS DISTINCT FROM b.match_id;
+----
+0
