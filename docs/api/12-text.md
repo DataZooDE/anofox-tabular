@@ -798,3 +798,10 @@ VARCHAR IDs may contain at most 1,048,576 bytes; larger IDs raise
 - **`anofox-decide`:** provides local zero-shot classification for `profile_semantic_types` and
   `semantic_check`.
 - See [Text cleansing workflows](../guides/text-cleansing.md) for runnable end-to-end SQL recipes.
+
+## See also
+
+- [Guide: Text cleansing workflows](../guides/text-cleansing.md)
+- [Guide: TABULAR SQL dialect](../guides/tabular-sql-dialect.md)
+- [Architecture: Local Text Models & Deduplication](../architecture/06-local-text-models-and-dedupe.md)
+- [Configuration: Text models](../reference/configuration.md#text-models)

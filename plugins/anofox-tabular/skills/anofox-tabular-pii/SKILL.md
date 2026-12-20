@@ -51,7 +51,8 @@ models with `text_model_status()`; explicitly provision one with
    mirror, cache size, download policy, required and device settings are caller-scoped. `anofox_pii_enabled_types` limits
    every PII function (incl. scans). Empty = all types except `POSTAL_CODE`; add it with
    `'DEFAULT,POSTAL_CODE'`. An unknown type name fails at `SET` (`Unknown PII type: FOO`).
-   `pii_mask_column` / `pii_mask_value` take an explicit type that overrides the setting.
+   `pii_mask(text, strategy, types)`, `pii_mask_column`, and `pii_mask_value` take explicit
+   type(s) that override the setting without mutating `anofox_pii_enabled_types`.
    `RESET` after a run.
 6. **Bad option raises, bad value does not.** Unknown strategy → `Invalid mask strategy: ...`;
    unknown type → `Unknown PII type: ...`. Text without PII → empty list / unchanged text.
@@ -173,9 +174,15 @@ DE_KVNR, DE_ID_CARD → same plus upper-case; EMAIL → lower-case; others as ma
 ### `pii_mask` / `pii_redact_column`
 
 ```text
-pii_mask(text VARCHAR [, strategy VARCHAR]) -> VARCHAR            -- default 'redact', setting ignored
-pii_redact_column(value VARCHAR [, strategy VARCHAR]) -> VARCHAR  -- default anofox_pii_default_mask_strategy
+pii_mask(text VARCHAR [, strategy VARCHAR [, types VARCHAR[]]]) -> VARCHAR  -- default 'redact', setting ignored; 3rd arg scopes types per call
+pii_redact_column(value VARCHAR [, strategy VARCHAR]) -> VARCHAR            -- default anofox_pii_default_mask_strategy
 ```
+
+In the 3-argument `pii_mask(text, strategy, types)` overload, `types` overrides
+`anofox_pii_enabled_types` for that call only (avoiding NER downloads when only pattern types are
+listed): an empty list `[]` raises `pii_mask: types list cannot be empty`, a `NULL` element raises
+`pii_mask: types list cannot contain NULL`, an empty string raises `pii_mask: types list cannot
+contain empty strings`, `'DEFAULT'` expands all non-opt-in types, and a `NULL` list returns `NULL`.
 
 ```sql
 SELECT s AS strategy, pii_mask('SSN: 123-45-6789, mail a.b@example.com', s) AS masked
@@ -548,3 +555,5 @@ SELECT pii_mask('Mail a@b.de, call +49 171 1234567', 'redact', ['EMAIL']) AS mas
 ## DuckDB 2.0+ dialect
 
 With `SET current_dialect = 'tabular';` you can write `TABULAR MASK [SQL] ON <table> (<col> USING <strategy>, <col> (<TYPE1>, <TYPE2>) USING <strategy>, <col> AS <TYPE> USING <strategy>)`, `TABULAR SCAN PII [SQL] ON <table> [(<cols>)]`, `TABULAR AUDIT PII [SQL] ON <table> [(<cols>)] [BY <id_col>]`, and inline `TABULAR MASK ...`. See `docs/guides/tabular-sql-dialect.md`.
+
+For recognizer anti-false-positive gates, UTF-8 byte-offset normalization, and the `ggml` NER executor pool, see `docs/architecture/03-pii-and-ner-engine.md`.

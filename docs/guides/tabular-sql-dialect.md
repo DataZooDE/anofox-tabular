@@ -1,21 +1,43 @@
 # Guide: The TABULAR SQL Dialect (DuckDB 2.0+)
 
-`anofox-tabular` registers a standalone contextual PEG SQL dialect (`tabular`) on DuckDB 2.0+.
-Every statement and inline expression uses the explicit `TABULAR` prefix, adds zero new reserved
-keywords, and compiles directly to the existing `anofox_tab_*` SQL functions—so standard SQL
-(`EXTRACT(YEAR FROM ...)`, `MAP {...}`, `CREATE TABLE ... CHECK (...)`, and columns named
-`tabular`, `mask`, `profile`, `diff`, `match`, `extract`, or `map`) keeps working unchanged.
+> Declarative data-quality, PII, profiling, anomaly, diff, and text-cleansing statements that compile directly to `anofox-tabular`'s portable SQL functions.
 
-This guide covers:
-- **DuckDB 2.0+ PEG Dialect** (`SET current_dialect = 'tabular';`)
-- **DuckDB 1.5.6+ Standard SQL equivalents** (`anofox_tab_*` / short aliases)
-- **Execute vs. Inspect (`SQL`)** symmetry across verbs
-- **Cross-extension boundaries** with `anofox-decide` and `anofox-scenario`
+On DuckDB 2.0+, `anofox-tabular` registers a standalone contextual Packrat PEG SQL dialect named
+`'tabular'`. It is **off by default** until you opt in per session with
+`SET current_dialect = 'tabular';`.
+
+## Conceptual model: syntactic sugar with zero hidden semantics
+
+Complex data-quality pipelines in plain SQL require nested table-function calls, JSON check
+specifications, and boilerplate `SELECT * REPLACE (...)` wrappers. The `'tabular'` dialect
+compresses those patterns into declarative statements without introducing a second execution engine:
+
+1. **Zero new reserved keywords.** Every statement and inline expression begins with the mandatory
+   `TABULAR` prefix (or `SHOW TABULAR`). Standard SQL — `EXTRACT(YEAR FROM ...)`, `MAP {...}`,
+   `CREATE TABLE ... CHECK (...)`, and identifiers named `tabular`, `mask`, `profile`, `diff`,
+   `match`, `extract`, or `map` — parses identically with the dialect active.
+2. **Pure AST lowering.** Every `TABULAR` clause compiles directly to the existing `anofox_tab_*`
+   SQL functions (`run_checks_spec`, 3-arg `pii_mask`, `text_extract`, `text_map_to_catalogue`,
+   `text_match_records`, `profile_*`, `isolation_forest*`, `dbscan*`, `outlier_tree`, `diff_*`) or
+   standard DuckDB SQL (`SELECT * REPLACE`, fail-closed `COALESCE` filters). There is no dialect-only
+   runtime behavior.
+3. **Execute vs. `SQL` audit symmetry.** Inserting `SQL` immediately after any verb
+   (`TABULAR CHECK SQL ...`, `TABULAR MASK SQL ...`, `TABULAR EXTRACT SQL ...`) returns a single
+   `sql` column with the exact lowered query instead of executing it — letting you inspect, version,
+   or run the lowered SQL offline (and without triggering GLiNER2/Granite model loads).
+4. **Unified surface across DuckDB 1.5.6 and 2.0+.** Because every dialect form lowers to portable
+   SQL functions, DuckDB 1.5.6 users (and parameterized application code) have the exact same
+   capabilities — including `run_checks_spec(spec_json)` and the 3-argument
+   `pii_mask(text, strategy, types)` overload. Functions that stay standard SQL today
+   (`text_embed()`, `money()` / `money_*()`, and `text_dedupe_clusters()` until `TABULAR DEDUPE` is
+   added) compose directly inside the same CTEs and queries alongside `TABULAR` statements.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../assets/peg-dialect-lowering-dark.svg"><source media="(prefers-color-scheme: light)" srcset="../assets/peg-dialect-lowering-light.svg"><img alt="DuckDB 2.0 Packrat PEG lowering for the tabular SQL dialect into Execute and SQL audit modes, with DuckDB 1.5.6 standard SQL portability" src="../assets/peg-dialect-lowering-light.svg" width="880"></picture>
 
 > [!NOTE]
-> The `tabular` dialect requires **DuckDB 2.0+**. On DuckDB 1.5.6, the extension still exposes the
-> full standard SQL API—including `run_checks_spec(spec_json)` and the 3-arg
-> `pii_mask(text, strategy, types)` overload.
+> The `tabular` dialect requires **DuckDB 2.0+**. On DuckDB 1.5.6, the extension exposes the
+> complete standard SQL surface — including `run_checks_spec(spec_json)`, 3-arg
+> `pii_mask(text, strategy, types)`, and `text_dedupe_clusters(...)`.
 
 ---
 
@@ -23,6 +45,7 @@ This guide covers:
 
 ```sql
 -- DuckDB 2.0+
+LOAD anofox_tabular;
 SET current_dialect = 'tabular';
 
 CREATE TABLE raw_orders AS
@@ -53,18 +76,22 @@ SELECT dialect_name FROM duckdb_dialects() WHERE dialect_name = 'tabular';
 
 ## 1. Data Quality Suites & Row Filtering (`TABULAR CHECK`)
 
-`TABULAR CHECK` supports three modes:
+`TABULAR CHECK` unifies two distinct operational questions under one grammar — dataset-level
+gate reporting vs. row-level data routing — plus time-aware event streams:
 
 1. **Dataset check suite** (`TABULAR CHECK ON <table> [WITH (...)] (...)`): compiles to
    [`run_checks_spec(spec_json)`](../api/07-data-quality.md#run_checks_spec) and returns the
-   standard 11-column `run_checks` report table.
+   standard 11-column `run_checks` contract table (`pass` / `warn` / `fail` / `error`).
 2. **Row-level filtering** (`... ON VIOLATION TAG | DROP | QUARANTINE`): Databricks DLT-style
-   row evaluation. `NULL` predicates fail closed (`COALESCE(CAST(pred AS BOOLEAN), FALSE)`).
+   row evaluation. Every rule predicate fails closed on `NULL` via
+   `COALESCE(CAST(pred AS BOOLEAN), FALSE)` so missing values cannot sneak past a `DROP` gate:
    - `DROP`: keeps only passing rows.
    - `TAG`: keeps all rows and appends `_check_passed` (`BOOLEAN`) and `_failed_checks` (`VARCHAR[]`).
    - `QUARANTINE`: returns only failing rows with `_failed_checks`.
 3. **Time-aware events** (`TABULAR CHECK EVENTS ON <table> (<single_rule>)`): lowers to
    `rel_count_change_events`, `metric_anomaly_iqr_events`, or `rolling_values_in_set_events`.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../assets/dq-pipeline-flow-dark.svg"><source media="(prefers-color-scheme: light)" srcset="../assets/dq-pipeline-flow-light.svg"><img alt="Dual data quality paths: dataset check suites producing the 11-column contract and events vs. row-level ON VIOLATION TAG, DROP, and QUARANTINE" src="../assets/dq-pipeline-flow-light.svg" width="880"></picture>
 
 ### Dataset Check Suite
 
@@ -104,7 +131,7 @@ Supported check rule clauses inside `TABULAR CHECK (...)`:
 - `SCHEMA HAS (<col1>, ...)`
 - `OCCURRENCE(<col>) <bound>`
 - `MATCH_RATE(<k1>, ...) IN <table>(<rk1>, ...) <bound>`
-- `SEMANTIC(<col>, '<question>') <bound>` (uses `anofox_decide`)
+- `SEMANTIC(<col>, '<question>') <bound>` (uses `anofox-decide`)
 - `REL_COUNT_CHANGE(<date_col>) <bound>`
 - `METRIC_ANOMALY_IQR(<date_col>, <metric_col>) [<bound>]`
 - `ROLLING_VALUES(<date_col>, <col>) [<bound>]`
@@ -129,6 +156,23 @@ FROM (
     ) ON VIOLATION TAG
 )
 ORDER BY order_id;
+```
+
+```text
+┌──────────┬───────────────┬────────────────────────┐
+│ order_id │ _check_passed │     _failed_checks     │
+│  int32   │    boolean    │       varchar[]        │
+├──────────┼───────────────┼────────────────────────┤
+│        1 │ true          │ []                     │
+│        2 │ false         │ [pos_amt, valid_email] │
+│        3 │ true          │ []                     │
+│        4 │ false         │ [pos_amt]              │
+└──────────┴───────────────┴────────────────────────┘
+```
+
+```sql
+-- DuckDB 2.0+
+SET current_dialect = 'tabular';
 
 -- Quarantine only failing rows from a subquery
 SELECT order_id, _failed_checks
@@ -160,14 +204,25 @@ TABULAR CHECK EVENTS ON orders (
 );
 ```
 
+> [!NOTE]
+> **Under the hood:** For bind-time validation, `NaN`/`±Inf` and UTC rules, `run_checks_spec`
+> JSON execution, fail-closed `COALESCE` lowering, and the cross-extension integration contract,
+> see [Architecture: Data Quality & Contract](../architecture/04-data-quality-and-contract.md).
+
 ---
 
 ## 2. PII Detection, Auditing & Masking (`TABULAR MASK`, `SCAN PII`, `AUDIT PII`)
 
-`TABULAR MASK` replaces one or more columns using DuckDB's `SELECT * REPLACE (...)`:
-- `<col> USING <strategy>` → `pii_mask(col, strategy)`
-- `<col> (<TYPE1>, <TYPE2>) USING <strategy>` → 3-arg `pii_mask(col, strategy, ['TYPE1', 'TYPE2'])`
-- `<col> AS <TYPE> USING <strategy>` → `pii_mask_value(col, 'TYPE', strategy)` (no detection)
+`TABULAR MASK` replaces one or more columns via DuckDB's `SELECT * REPLACE (...)`:
+- `<col> USING <strategy>` → `pii_mask(col, strategy)` (runs all enabled PII types, including NER)
+- `<col> (<TYPE1>, <TYPE2>) USING <strategy>` → 3-arg `pii_mask(col, strategy, ['TYPE1', 'TYPE2'])` (scopes types per call without mutating process-wide `anofox_pii_enabled_types`)
+- `<col> AS <TYPE> USING <strategy>` → `pii_mask_value(col, 'TYPE', strategy)` (whole-cell masking, no detection)
+
+> [!NOTE]
+> Unscoped `<col> USING <strategy>`, `TABULAR SCAN PII`, and `TABULAR AUDIT PII` include NER
+> types (`NAME`, `ORGANIZATION`, `LOCATION`) by default and trigger a one-time 161 MiB
+> `bert-multi` download on first use unless you scope types (`(EMAIL)` / `AS EMAIL`), set
+> `anofox_tab_text_auto_download = false`, or restrict `anofox_pii_enabled_types`.
 
 ```sql
 -- DuckDB 2.0+
@@ -176,7 +231,7 @@ SET current_dialect = 'tabular';
 SELECT order_id, customer_email, note
 FROM (
     TABULAR MASK ON raw_orders (
-        customer_email USING partial,
+        customer_email AS EMAIL USING partial,
         note (PHONE) USING redact
     )
 )
@@ -199,9 +254,9 @@ and `pii_audit_table('raw_orders', 'customer_email', id_column := 'order_id')`.
 
 ## 3. Zero-Shot Span Extraction (`TABULAR EXTRACT`)
 
-`TABULAR EXTRACT` runs `text_extract` over a `<table>.<column>` or `(SELECT ...).<column>`.
+`TABULAR EXTRACT` lowers to `text_extract` over `<table>.<column>` or `(SELECT ...).<column>`:
 - Default **`AS COLUMNS`**: appends one column per label containing the highest-confidence span
-  text (breaking ties by earliest `start_pos`), excluding the temporary span list.
+  text (breaking ties by earliest `start_pos`), excluding the intermediate span list.
 - Opt-in **`AS SPANS`**: unnests spans into one row per match with `type`, `text`, `start_pos`,
   `end_pos`, and `confidence`.
 
@@ -223,8 +278,7 @@ SELECT id, TABULAR EXTRACT (quantity, unit) FROM note WITH (threshold := 0.5) AS
 FROM order_notes;
 ```
 
-Use `EXPLAIN` or `TABULAR EXTRACT SQL` to inspect the lowered query offline without loading any
-model:
+Use `TABULAR EXTRACT SQL` to inspect the lowered query offline without loading model weights:
 
 ```sql
 -- DuckDB 2.0+
@@ -293,6 +347,11 @@ SELECT (TABULAR MATCH SCORE 'a@example.com' AGAINST 'a@EXAMPLE.COM' AS email).sc
        (TABULAR MATCH SCORE 'a@example.com' AGAINST 'A@EXAMPLE.COM' AS email).score AS local_case_score;
 ```
 
+For single-table candidate generation and clustering, call
+[`text_dedupe_clusters`](../api/12-text.md#typed-record-deduplication) directly in standard SQL
+(`TABULAR DEDUPE` is not yet part of the `'tabular'` dialect; see
+[Text cleansing workflows](text-cleansing.md#5-deduplicate-ende-suppliers-vendors-and-materials)).
+
 ---
 
 ## 6. Profiling (`TABULAR PROFILE`)
@@ -312,7 +371,7 @@ SELECT * FROM (TABULAR PROFILE SUMMARY ON raw_orders);
 SELECT * FROM (TABULAR PROFILE CORRELATIONS ON raw_orders (order_id, amount));
 ```
 
-For semantic types (requires `anofox_decide` unless `use_decide := false`):
+For semantic types (requires `anofox-decide` unless `use_decide := false`):
 
 ```sql no-run
 -- DuckDB 2.0+
@@ -390,7 +449,7 @@ SELECT order_id,
        TABULAR VALIDATE VAT vat_id VIA syntax         AS vat_syntax_ok,
        TABULAR PARSE PHONE phone REGION 'DE' FORMAT E164 AS phone_e164,
        TABULAR PARSE VAT vat_id                       AS vat_parts,
-       TABULAR MASK customer_email USING partial      AS email_masked,
+       TABULAR MASK customer_email (EMAIL) USING partial AS email_masked,
        TABULAR MASK note (PHONE) USING redact         AS note_masked
 FROM raw_orders
 ORDER BY order_id;
@@ -399,15 +458,17 @@ ORDER BY order_id;
 Supported `TABULAR VALIDATE` domains:
 - `EMAIL <expr> [VIA regex|dns|smtp]`
 - `PHONE <expr> [REGION '<iso>']`
-- `VAT <expr> [VIA syntax|checksum|vies]`
+- `VAT <expr> [VIA syntax|checksum|vies]` — **strictly offline** (never queries the live EU VIES
+  service). `VIA checksum` (the default) lowers to `vat_is_valid` (prefix + format + check
+  digits); `VIA syntax` lowers to `vat_is_valid_syntax` (prefix + format); `VIA vies` lowers to
+  offline `vat_exists` (known country prefix + ≥1 digit only — **weaker** than `syntax` and
+  `checksum`). Prefer `VIA checksum` (or omit `VIA`) for validation.
 - `IBAN`, `SSN`, `CREDIT_CARD`, `DE_TAX_ID`, `NINO`, `CRYPTO`
 
 Supported `TABULAR PARSE` domains:
 - `PHONE <expr> [REGION '<iso>'] [FORMAT E164|INTERNATIONAL|NATIONAL|RFC3966]`
 - `VAT <expr>`
 - `ADDRESS <expr>` (when built with libpostal)
-
-`text_embed()` and `money()` remain standard SQL functions.
 
 ---
 
@@ -433,7 +494,39 @@ DuckDB SQL without executing the query (useful for auditing, CI gates, and debug
 SET current_dialect = 'tabular';
 
 TABULAR CHECK SQL ON raw_orders (volume >= 1);
-TABULAR MASK SQL ON raw_orders (customer_email USING partial);
+```
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                                         sql                                                          │
+│                                                       varchar                                                        │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ SELECT * FROM anofox_tab_run_checks_spec('[{"check_name":"volume","check_type":"volume","table_name":"raw_orders","l │
+│ ower_threshold":1.0}]')                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+```sql
+-- DuckDB 2.0+
+SET current_dialect = 'tabular';
+
+TABULAR MASK SQL ON raw_orders (customer_email (EMAIL) USING partial);
+```
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                                         sql                                                          │
+│                                                       varchar                                                        │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ SELECT * REPLACE (anofox_tab_pii_mask(customer_email, 'partial', list_value('EMAIL')) AS customer_email) FROM raw_or │
+│ ders                                                                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+```sql
+-- DuckDB 2.0+
+SET current_dialect = 'tabular';
+
 TABULAR PROFILE SQL ON raw_orders (amount);
 TABULAR ANOMALIES SQL ON raw_orders (amount) USING ISOLATION FOREST;
 TABULAR DIFF SQL raw_orders AGAINST raw_orders ON (order_id);
@@ -445,7 +538,9 @@ TABULAR MATCH SQL ON raw_orders BY order_id (customer_email = customer_email AS 
 
 ## 12. End-to-End Cleansing Pipeline
 
-Chain `TABULAR CHECK`, `TABULAR MASK`, and inline `TABULAR PARSE` directly in CTEs:
+Chain `TABULAR CHECK`, `TABULAR MASK`, and inline `TABULAR PARSE` directly in CTEs — and compose
+standard SQL functions like `money()`, `text_embed()`, or `text_dedupe_clusters()` in the same
+query:
 
 ```sql
 -- DuckDB 2.0+
@@ -459,7 +554,7 @@ WITH valid_orders AS (
 ),
 masked AS (
     TABULAR MASK ON valid_orders (
-        customer_email USING partial,
+        customer_email (EMAIL) USING partial,
         note (PHONE) USING redact
     )
 )
@@ -471,7 +566,38 @@ FROM masked
 ORDER BY order_id;
 ```
 
+```text
+┌──────────┬─────────────────┬──────────────┬───────────────┐
+│ order_id │ customer_email  │     note     │  phone_e164   │
+│  int32   │     varchar     │   varchar    │    varchar    │
+├──────────┼─────────────────┼──────────────┼───────────────┤
+│        1 │ a***@*******.de │ Call [PHONE] │ +491711234567 │
+│        3 │ c***@****.com   │ No PII here  │ +49891234567  │
+└──────────┴─────────────────┴──────────────┴───────────────┘
+```
+
 ---
+
+## Unified Surface: Dialect Verbs vs. Standard SQL
+
+Every capability in `anofox-tabular` is callable through standard SQL on both DuckDB 1.5.6 and
+2.0+. The `'tabular'` dialect adds declarative syntax on DuckDB 2.0+ for the statement-heavy
+workflows while leaving scalar constructors and clustering on standard SQL for now:
+
+| Capability | `'tabular'` Dialect (DuckDB 2.0+) | Portable Standard SQL (1.5.6+ & 2.0) |
+|---|---|---|
+| Quality suites & events | `TABULAR CHECK [EVENTS] ON ...` | `run_checks`, `run_checks_spec`, `*_events` |
+| Row-level gating | `TABULAR CHECK ON ... ON VIOLATION TAG\|DROP\|QUARANTINE` | `WHERE` / `CASE` with `COALESCE(..., FALSE)` |
+| PII masking & scans | `TABULAR MASK`, `TABULAR SCAN PII`, `TABULAR AUDIT PII` | `pii_mask` (2- & 3-arg), `pii_mask_value`, `pii_scan_table`, `pii_audit_table` |
+| Span extraction | `TABULAR EXTRACT ...` | `text_extract` |
+| Catalogue mapping | `TABULAR MAP ... TO CATALOGUE` | `text_map_to_catalogue` |
+| Pair & record matching | `TABULAR MATCH [TYPES\|SCORE]` | `text_match_records`, `text_match_types`, `text_match_score` |
+| Profiling | `TABULAR PROFILE [SUMMARY\|CORRELATIONS\|SEMANTIC TYPES]` | `profile_table`, `profile_summary`, `profile_correlations`, `profile_semantic_types` |
+| Anomaly detection | `TABULAR ANOMALIES ... USING ...` | `isolation_forest(_mv)`, `dbscan(_mv)`, `outlier_tree` |
+| Table & schema diffing | `TABULAR DIFF [TABLE\|SCHEMA]` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` |
+| Master-data validate/parse | `TABULAR VALIDATE ...`, `TABULAR PARSE ...` | `email_*`, `phonenumber_*`, `vat_*`, `postal_*`, `pii_is_valid_*` |
+| Single-table deduplication | *(planned: `TABULAR DEDUPE`)* | `text_dedupe_clusters(...)` (standard SQL today) |
+| Embeddings & money | *(standard SQL by design)* | `text_embed(...)`, `money(...)`, `money_*` |
 
 ## Cross-Extension Dialect Boundaries
 
@@ -481,4 +607,10 @@ ORDER BY order_id;
 | `anofox-decide` | `'decide'` | `DECIDE`, `DECIDE CHECK`, `DECIDE MAP ... INTO`, `DECIDE JOIN`, `DECIDE PLOT` | Natural-language SQL, semantic policy checks, schema/column ETL mapping, semantic joins, chart synthesis |
 | `anofox-scenario` | `'scenario'` | `DIFF SCENARIO <s1> (AGAINST\|TO\|VS) <s2>`, `SHOW SCENARIOS`, `AT (SCENARIO => ...)`, `WHAT IF` | Scenario/branch comparison and what-if evaluation |
 
-`TABULAR DEDUPE` is planned separately and is not yet part of the `tabular` dialect.
+> [!NOTE]
+> **Under the hood:** For how `BuildTabularGrammarChanges` registers zero-keyword Packrat PEG
+> rules on DuckDB 2.0+, how `UnwrapTabularNode` and `FinalizeTransformProcess` lower Execute vs.
+> `SQL` ASTs, and how `duckdb-compat` keeps a single source tree building cleanly on DuckDB 1.5.6
+> and 2.0.1, see
+> [Architecture: DuckDB Compatibility & PEG Dialect](../architecture/07-duckdb-compat-and-peg-dialect.md)
+> and [Architecture: Data Quality & Contract](../architecture/04-data-quality-and-contract.md).

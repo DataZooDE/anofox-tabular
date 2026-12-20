@@ -536,4 +536,6 @@ Postal parsing and expansion are thread-safe: calls into libpostal are serialize
 
 ## DuckDB 2.0+ dialect
 
-With `SET current_dialect = 'tabular';` you can use inline `TABULAR VALIDATE EMAIL <e> [VIA regex|dns|smtp]`, `TABULAR VALIDATE PHONE <p> [REGION '<iso>']`, `TABULAR VALIDATE VAT <v> [VIA syntax|checksum|vies]`, `TABULAR VALIDATE IBAN|SSN|CREDIT_CARD|DE_TAX_ID|NINO|CRYPTO <x>`, `TABULAR PARSE PHONE <p> [REGION '<iso>'] [FORMAT E164|INTERNATIONAL|NATIONAL|RFC3966]`, `TABULAR PARSE VAT <v>`, and `TABULAR PARSE ADDRESS <a>`. See `docs/guides/tabular-sql-dialect.md`.
+With `SET current_dialect = 'tabular';` you can use inline `TABULAR VALIDATE EMAIL <e> [VIA regex|dns|smtp]`, `TABULAR VALIDATE PHONE <p> [REGION '<iso>']`, `TABULAR VALIDATE VAT <v> [VIA syntax|checksum|vies]` (`VIA vies` lowers to offline `vat_exists` — prefix + ≥1 digit only, weaker than `syntax`/`checksum`, never queries live EU VIES; use `VIA checksum`, the default, for full offline validation), `TABULAR VALIDATE IBAN|SSN|CREDIT_CARD|DE_TAX_ID|NINO|CRYPTO <x>`, `TABULAR PARSE PHONE <p> [REGION '<iso>'] [FORMAT E164|INTERNATIONAL|NATIONAL|RFC3966]`, `TABULAR PARSE VAT <v>`, and `TABULAR PARSE ADDRESS <a>`. See `docs/guides/tabular-sql-dialect.md`.
+
+For email DNS/SMTP state machines, generated libphonenumber metadata, libpostal mutex serialization, and exact VAT/money internals, see `docs/architecture/02-master-data-and-parsing.md`.

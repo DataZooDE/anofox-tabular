@@ -455,3 +455,5 @@ profile_semantic_types needs the anofox_decide extension: INSTALL anofox_decide 
 ## DuckDB 2.0+ dialect
 
 With `SET current_dialect = 'tabular';` you can write `TABULAR PROFILE [SUMMARY | CORRELATIONS | SEMANTIC TYPES] [SQL] ON <table> [(<cols>)] [WITH (...)]`. See `docs/guides/tabular-sql-dialect.md`.
+
+For exact wide-decimal statistics, fixed-seed reservoir sampling, and semantic-type short-circuiting internals, see `docs/architecture/05-anomaly-detection-and-diffing.md` (and `docs/architecture/07-duckdb-compat-and-peg-dialect.md` for `TABULAR PROFILE` lowering).

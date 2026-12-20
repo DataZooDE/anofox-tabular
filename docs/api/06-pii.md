@@ -1401,6 +1401,7 @@ stays in clear text, so mask columns known to hold PII with
 ## See also
 
 - [Guide: find and mask PII](../guides/04-pii.md)
+- [Architecture: PII detection and local NER engine](../architecture/03-pii-and-ner-engine.md)
 - [Configuration: PII](../reference/configuration.md#pii)
 - [Network and privacy](../reference/network-and-privacy.md)
 - [Conventions](00-conventions.md)

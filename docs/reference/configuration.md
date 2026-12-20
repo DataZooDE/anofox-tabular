@@ -101,7 +101,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_ner_device` | `VARCHAR` | `AUTO` | [NER](#ner) |
 | `anofox_ner_cache_size` | `BIGINT` | `10000` (deprecated alias) | [Text models](#text-models) |
 | `anofox_ner_required` | `BOOLEAN` | `false` | [NER](#ner) |
-| `anofox_telemetry_enabled` | `BOOLEAN` | `true` (`false` when `DATAZOO_DISABLE_TELEMETRY` is set) | [Telemetry](#telemetry) |
+| `anofox_telemetry_enabled` | `BOOLEAN` | `true` (`false` when `DATAZOO_DISABLE_TELEMETRY` is lowercase `1`, `true`, or `yes`) | [Telemetry](#telemetry) |
 | `anofox_telemetry_key` | `VARCHAR` | the project's PostHog key | [Telemetry](#telemetry) |
 | `datazoo_banner` | `BOOLEAN` | `true` | [Banner](#banner) |
 
@@ -400,7 +400,7 @@ setting is needed.
 | Setting | Effect |
 |---------|--------|
 | `anofox_tab_text_model_base_url` | Base for `<model>/model.q8_0.safetensors`, `vocab.txt` and `config.json`. Default: empty (per-family); NER resolves to `https://huggingface.co/datazoo/anofox-ner-models/resolve/bb5d15af973cc2870c71599b4ef86c03543bb6af/` (a pinned commit of [datazoo/anofox-ner-models](https://huggingface.co/datazoo/anofox-ner-models)). Supports `file:///absolute/path/to/anofox-ner-models/`. Files must match the registry SHA-256 and sizes; corrupt files are repaired in the same download call. Cache: `~/.duckdb/extensions/anofox/ner/<model>/2/`. Old ONNX caches are ignored and left untouched. |
-| `anofox_tab_text_auto_download` | `true` downloads the model (161 MiB for the default `bert-multi`, see `anofox_tab_text_ner_model`) from Hugging Face when it is not on disk. `false` never downloads: NER detection is skipped, the pattern recognizers keep working, `NAME` falls back to a name dictionary, `anofox_ner_status()` reports `NOT_DOWNLOADED` while the model is not on disk, and `pii_scan_table` marks its status with `(NER unavailable)`. |
+| `anofox_tab_text_auto_download` | `true` downloads the model (161 MiB for the default `bert-multi`, see `anofox_tab_text_ner_model`) from Hugging Face when it is not on disk. `false` never downloads: already-cached verified models still load and run, while missing models skip NER detection (`NAME` falls back silently to the given-name dictionary, `ORGANIZATION`/`LOCATION`/`MISC` are skipped, pattern recognizers keep working, `anofox_ner_status()` reports `NOT_DOWNLOADED`, and `pii_scan_table` marks status with `(NER unavailable)`). Set `anofox_ner_required = true` to fail closed instead of falling back. |
 | `anofox_tab_text_ner_model` | Model name: `bert-multi` (default, 161 MiB) or `distilbert-multi` (118 MiB; German, English, French, Spanish, Italian, Dutch, Portuguese, Latvian, Arabic, Chinese), or `distilbert-en` (English only, 62 MiB, the only model that tags `MISC`). Selection is per caller; changing it selects another cached model or loads it on next use. Setting it after a load that failed (`FAILED`) or found no model (`NOT_DOWNLOADED`) makes the next detection load again. See [NER model](../api/06-pii.md#ner-model). |
 | `anofox_ner_device` | `AUTO` (default) and `CPU` run on the ggml CPU backend. Legacy values (`GPU`, `NPU`, indexed devices, `AUTO:`, `HETERO:` and `MULTI:` lists) still pass the same SET-time validation and normalization, but fail at model load with `ggml backend: device '<value>' is not supported; use AUTO or CPU`. Setting a device or model after a failed load permits another attempt. Once loaded, a changed device takes effect only in a new process. |
 | `anofox_tab_text_cache_size` | Number of NER results kept in an LRU cache; `0` disables the cache |
@@ -424,13 +424,17 @@ registry entry; see the [runtime guard limitation](../api/10-profiling.md#profil
 
 ## Telemetry
 
+Pseudonymous usage telemetry is sent to PostHog EU (`https://eu.i.posthog.com`) and does not
+check `enable_external_access`.
+
 | Setting | Effect |
 |---------|--------|
-| `anofox_telemetry_enabled` | `false` stops all later telemetry events. Its default is `true`, or `false` when the environment variable `DATAZOO_DISABLE_TELEMETRY` is set. |
+| `anofox_telemetry_enabled` | `false` stops all later telemetry events. Its default is `true`, or `false` when the environment variable `DATAZOO_DISABLE_TELEMETRY` is set to exact lowercase `1`, `true`, or `yes` (other values such as `TRUE` or `on` silently leave telemetry enabled). |
 | `anofox_telemetry_key` | PostHog project key the events are sent with |
 
 A `SET` runs after the extension has loaded, so it cannot stop the one `extension_loaded` event.
-Set `DATAZOO_DISABLE_TELEMETRY=1` in the environment to stop that one too. See
+Set `DATAZOO_DISABLE_TELEMETRY=1` (exact lowercase `1`, `true`, or `yes`) in the environment
+before `LOAD` to stop that one too. See
 [Network and privacy](network-and-privacy.md#telemetry) and [TELEMETRY.md](../../TELEMETRY.md).
 
 ## Banner

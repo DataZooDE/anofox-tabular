@@ -82,7 +82,7 @@ model, kind and truncate are constant and bound at planning time. Optional named
 arguments accept any subset/order on both DuckDB lines. Kind/model require VARCHAR;
 truncate requires BOOLEAN, without string or numeric coercion. NULL text propagates
 without loading, while empty text produces its model-specific vector. Kind is case-insensitive.
-Both DuckDB lines support named arguments. NULL kind/truncate is an error.
+NULL kind/truncate is an error.
 
 Granite uses CLS pooling without prefixes. Kind is validated but has no effect.
 For e5-small, use query for search requests and passage for catalogue/document candidates;
@@ -205,7 +205,7 @@ keys must be orderable. Rename conflicting match output names in a view.
   catalogue gives all NULL match columns; NULL catalogue texts/keys are skipped. A single
   candidate gives NULL runner-up columns. Empty strings are embedded.
 - Review small `match_score - match_runner_up_score` margins; validate task-specific cutoffs on labelled data with fixed settings. Review NULL/single-candidate rows separately.
-- [Expected quality](../../../../bench/text/granite-heldout5.md): about 9 in 10 messy EN↔DE first hits, 95–99% same-language; aliases without shared words are weak (AUC ≈0.69), so review low-margin rows.
+- Expected quality (`bench/text/granite-heldout5.md`): about 9 in 10 messy EN↔DE first hits, 95–99% same-language; aliases without shared words are weak (AUC ≈0.69), so review low-margin rows.
 - Number tokenization uses the first 64 KiB, ending at a UTF-8 boundary; later numbers do not contribute.
 - Number tokens use decimal comma/point and exact unit scaling; ordered 2–4 dimension tuples;
   explicit NPS→DN nominal correspondence; DN/PN; DIN/ISO/EN; bearing-style codes; mm/cm/m,
@@ -405,4 +405,6 @@ VARCHAR IDs may contain at most 1,048,576 bytes; larger IDs raise
 
 ## DuckDB 2.0+ dialect
 
-With `SET current_dialect = 'tabular';` you can write `TABULAR EXTRACT [SQL] (<labels>) FROM <table>.<col> [AS COLUMNS | AS SPANS] [WITH (...)]` (defaults to `AS COLUMNS`), `TABULAR MAP [SQL] <col> FROM <src> TO CATALOGUE <cat> (<id>, <desc>) [WITH (...)]`, `TABULAR MATCH [TYPES] [SQL] ON <tbl> [BY <pair_id>] (<l> = <r> [AS <kind>], ...) [WITH (...)]`, inline `TABULAR EXTRACT ...` and `TABULAR MATCH SCORE <a> AGAINST <b> [AS <kind>]`, and `SHOW TABULAR MODELS | STATUS`. See `docs/guides/tabular-sql-dialect.md`.
+With `SET current_dialect = 'tabular';` you can write `TABULAR EXTRACT [SQL] (<labels>) FROM <table>.<col> [AS COLUMNS | AS SPANS] [WITH (...)]` (defaults to `AS COLUMNS`), `TABULAR MAP [SQL] <col> FROM <src> TO CATALOGUE <cat> (<id>, <desc>) [WITH (...)]`, `TABULAR MATCH [SQL] ON <tbl> BY <pair_id> (<l> = <r> [AS <kind>], ...) [WITH (...)]` (`BY <pair_id>` is mandatory), `TABULAR MATCH TYPES [SQL] ON <tbl> (<l> = <r> [AS <kind>], ...) [WITH (...)]` (`BY` is forbidden), inline `TABULAR EXTRACT ...` and `TABULAR MATCH SCORE <a> AGAINST <b> [AS <kind>]`, and `SHOW TABULAR MODELS | STATUS`. `text_embed` and `text_dedupe_clusters` remain standard SQL functions (`TABULAR DEDUPE` is not yet part of the dialect). See `docs/guides/tabular-sql-dialect.md`.
+
+For shared `ggml` runtime, SHA-256 model store, Granite/GLiNER2 pipeline, hybrid Tversky scoring, and tiered ANN deduplication internals, see `docs/architecture/06-local-text-models-and-dedupe.md` (and `docs/architecture/07-duckdb-compat-and-peg-dialect.md` for PEG lowering).

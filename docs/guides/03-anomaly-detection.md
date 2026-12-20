@@ -1,6 +1,24 @@
 # Anomaly Detection
 
-> Find unusual rows in a table, explain them, and stop a pipeline when they appear.
+> Find unusual rows when fixed thresholds fail, explain why they stand out, and turn density detectors into pipeline gates.
+
+Table-level checks (`zscore`, `iqr`, `agg_check`) work when a column follows one known
+distribution. They miss two common failure modes in real tables: **multimodal populations**
+(retail and wholesale orders sitting in the same column, where a retail order of 850 hides
+inside the wholesale range) and **joint-column anomalies** (a normal amount paired with an
+impossible item count).
+
+`anofox-tabular` provides three detectors with deliberately different trade-offs:
+
+| Detector | Mental model | Use it for | Trade-off / blind spot |
+|----------|--------------|------------|------------------------|
+| `isolation_forest` / `isolation_forest_mv` | Random recursive partitions; isolated points need shorter paths | Ranking rows by score across skewed or mixed numeric + categorical (`_mv`) features | Always flags roughly `contamination` of the table — poor pass/fail gate on its own |
+| `dbscan` / `dbscan_mv` | Density reachability within `eps` and `min_pts` | Clean binary noise detection (`NOISE`) and pass/fail `summary` gates | Sensitive to raw feature scale (`dbscan_mv` requires comparable scales) and `eps` |
+| `outlier_tree` | Conditional decision-tree splits over numeric + categorical columns | Explaining *why* a row is unusual inside a subgroup (`when segment IN ('retail')`) | Unconditioned global rules can still fire across mixed segments; read `explanation` before gating |
+
+All three detectors run native C++ algorithms over a secondary DuckDB connection, so the input
+must be a committed regular table or view: `TEMP` tables and uncommitted writes inside an open
+`BEGIN ... COMMIT` transaction are rejected.
 
 **Use this guide to:**
 - Score one column with an Isolation Forest and pick the anomalies
@@ -37,8 +55,8 @@ SELECT 1000 + i AS order_id,
 FROM range(1, 301) t(i);
 ```
 
-The anomaly functions read the table through a second connection. Use a regular table or a
-view, not a TEMP table.
+The anomaly functions read the table through a second connection. Use a committed regular table
+or view—`TEMP` tables and uncommitted writes inside `BEGIN ... COMMIT` are rejected.
 
 ## 2. Score one column
 
@@ -212,8 +230,17 @@ The Isolation Forest `summary` mode is a poor gate on its own: it flags about th
 `contamination` share of rows on every run, so it fails on almost any data. Use DBSCAN or
 OutlierTree for pass/fail decisions, and the Isolation Forest for ranking rows by score.
 
+On DuckDB 2.0+, the `'tabular'` dialect also exposes `TABULAR ANOMALIES ON orders (amount, items) USING ISOLATION FOREST BY order_id` (and `USING DBSCAN` / `USING OUTLIER TREE`), compiling to the same functions—and inheriting the same restriction against `TEMP` tables and uncommitted transactions—while standard SQL stays portable across DuckDB v1.5.6 and 2.0; see [TABULAR SQL dialect](tabular-sql-dialect.md#7-anomaly-detection-tabular-anomalies).
+
+> [!NOTE]
+> **Under the hood:** See [Anomaly Detection, Diffing & Profiling](../architecture/05-anomaly-detection-and-diffing.md)
+> for Isolation Forest vs. Extended Isolation Forest (`ndim`) and SCiForest splits, 1D
+> sorted-window vs. multivariate DBSCAN, OutlierTree conditional split criteria and explanation
+> synthesis, and why C++ anomaly detectors read tables through a secondary connection.
+
 ## Next steps
 
 - [Anomaly detection reference](../api/08-anomaly-detection.md): every parameter and output column
 - [Data quality checks](02-data-quality-checks.md): rule-based checks such as `zscore`, `iqr` and `metric_anomaly_iqr`
+- [TABULAR SQL dialect](tabular-sql-dialect.md): DuckDB 2.0+ `TABULAR ANOMALIES` syntax
 - [Conventions](../api/00-conventions.md): positional and named parameters

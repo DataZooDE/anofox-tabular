@@ -721,5 +721,6 @@ WHERE drift <> 'same';
 ## See also
 
 - [Guide: diffing and migration checks](../guides/05-diffing-and-migration.md)
+- [Architecture: anomaly detection, diffing and profiling](../architecture/05-anomaly-detection-and-diffing.md)
 - [Data quality checks](07-data-quality.md), for example [`match_rate`](07-data-quality.md#match_rate)
 - [Conventions: named parameters](00-conventions.md#named-parameters)

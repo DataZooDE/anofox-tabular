@@ -195,5 +195,6 @@ FROM rel_count_change_events('daily_orders', 'order_date');
 ## See also
 
 - [Data quality checks](07-data-quality.md)
+- [Architecture: data quality engine and integration contract](../architecture/04-data-quality-and-contract.md)
 - [Profiling](10-profiling.md)
 - [Guide: data quality checks](../guides/02-data-quality-checks.md)

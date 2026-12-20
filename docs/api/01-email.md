@@ -373,6 +373,7 @@ The settings themselves are described in [Configuration](../reference/configurat
 
 ## See also
 
+- [Architecture: master data and parsing](../architecture/02-master-data-and-parsing.md)
 - [Configuration: email settings](../reference/configuration.md#email)
 - [Network and privacy](../reference/network-and-privacy.md)
 - [Conventions](00-conventions.md)

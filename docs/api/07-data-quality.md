@@ -1626,6 +1626,7 @@ ORDER BY check_name;
 ## See also
 
 - [Guide: data quality checks](../guides/02-data-quality-checks.md)
+- [Architecture: data quality engine and integration contract](../architecture/04-data-quality-and-contract.md)
 - [Anomaly detection](08-anomaly-detection.md) for row-level outlier scores
 - [Profiling](10-profiling.md) for column statistics
 - [Integration contract](11-integration-contract.md)

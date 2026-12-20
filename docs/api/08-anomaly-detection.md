@@ -860,5 +860,6 @@ LINE 1: SELECT * FROM isolation_forest('scored', 'temperature', 100, 256, 0.1...
 ## See also
 
 - [Guide: anomaly detection](../guides/03-anomaly-detection.md)
+- [Architecture: anomaly detection, diffing and profiling](../architecture/05-anomaly-detection-and-diffing.md)
 - [Data quality checks: `zscore`, `iqr`, `metric_anomaly_iqr`](07-data-quality.md)
 - [Conventions](00-conventions.md)

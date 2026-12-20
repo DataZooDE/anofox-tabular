@@ -480,3 +480,5 @@ FROM profile_correlations('orders', ['amount', 'quantity']);
 - [Data quality checks](07-data-quality.md)
 - [Integration contract](11-integration-contract.md)
 - [Conventions](00-conventions.md)
+- [Architecture: Anomaly Detection, Diffing & Profiling](../architecture/05-anomaly-detection-and-diffing.md)
+- [Architecture: Local Text Models & Deduplication](../architecture/06-local-text-models-and-dedupe.md) (`profile_semantic_types`)

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" role="img" aria-labelledby="title desc">
+  <title id="title">anofox-tabular Packrat PEG Dialect Lowering</title>
+  <desc id="desc">DuckDB 2.0 Packrat PEG dialect lowering into Execute or SQL Audit mode, plus DuckDB 1.5.6 SFINAE portability.</desc>
+  <defs>
+    <linearGradient id="foxGrad-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B2C"/>
+      <stop offset="100%" stop-color="#E63900"/>
+    </linearGradient>
+    <pattern id="dotgrid-light" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#E5E7EB"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="960" height="230" fill="#FAFAFA"/>
+  <rect x="0" y="0" width="960" height="230" fill="url(#dotgrid-light)"/>
+  <rect x="1" y="1" width="958" height="228" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="21.0" y="23.0" width="178.0" height="132.0" fill="#FF4500"/>
+  <rect x="18.0" y="20.0" width="178.0" height="132.0" fill="#FFFFFF" stroke="#FF4500" stroke-width="1.6"/>
+  <rect x="28.0" y="29.0" width="96.0" height="16.0" fill="#FFF3ED" stroke="#FF4500" stroke-width="1"/>
+  <text x="76.0" y="39.9" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.4" font-weight="700" fill="#B83200">DUCKDB 2.0+</text>
+  <text x="28.0" y="63.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0A0A0A">Packrat PEG</text>
+  <rect x="28" y="72" width="158" height="34" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="34.0" y="86.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.0" font-weight="700" fill="#B83200">SET current_dialect</text>
+  <text x="42.0" y="100.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.0" font-weight="700" fill="#B83200">= 'tabular';</text>
+  <text x="28.0" y="124.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.0" font-weight="400" fill="#1F2937">TABULAR CHECK / MASK</text>
+  <text x="28.0" y="139.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.0" font-weight="400" fill="#4B5563">PROFILE / DIFF ...</text>
+  <line x1="199.0" y1="86.0" x2="211.5" y2="86.0" stroke="#FF4500" stroke-width="1.8"/>
+  <polygon points="216.0,86.0 210.5,82.3 210.5,89.7" fill="#FF4500"/>
+  <rect x="219.0" y="23.0" width="238.0" height="132.0" fill="#0284C7"/>
+  <rect x="216.0" y="20.0" width="238.0" height="132.0" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+  <rect x="226.0" y="29.0" width="118.0" height="16.0" fill="#EFF8FF" stroke="#0284C7" stroke-width="1"/>
+  <text x="285.0" y="39.9" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.4" font-weight="700" fill="#0369A1">GRAMMAR RULES</text>
+  <text x="226.0" y="63.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.3" font-weight="700" fill="#0A0A0A">BuildTabularGrammarChanges</text>
+  <text x="226.0" y="85.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.0" font-weight="400" fill="#1F2937">• 0 reserved SQL keywords</text>
+  <text x="226.0" y="104.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.0" font-weight="400" fill="#1F2937">• Mandatory TABULAR prefix</text>
+  <text x="226.0" y="123.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.7" font-weight="700" fill="#15803D">• 5,342 SQL statements · 0 collisions</text>
+  <text x="226.0" y="141.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.2" font-weight="400" fill="#4B5563">Single-source PEG ruleset</text>
+  <line x1="457.0" y1="86.0" x2="469.5" y2="86.0" stroke="#0A0A0A" stroke-width="1.8"/>
+  <polygon points="474.0,86.0 468.5,82.3 468.5,89.7" fill="#0A0A0A"/>
+  <rect x="477.0" y="37.0" width="156.0" height="104.0" fill="#CBD5E1"/>
+  <rect x="474.0" y="34.0" width="156.0" height="104.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.6"/>
+  <rect x="484.0" y="44.0" width="84.0" height="16.0" fill="#0A0A0A"/>
+  <text x="526.0" y="54.9" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.3" font-weight="700" fill="#FFFFFF">LOWERING</text>
+  <text x="484.0" y="78.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.0" font-weight="700" fill="#0A0A0A">AST Transform</text>
+  <text x="484.0" y="98.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" font-weight="400" fill="#4B5563">UnwrapTabularNode</text>
+  <text x="484.0" y="114.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" font-weight="400" fill="#4B5563">FinalizeTransformProcess</text>
+  <text x="484.0" y="129.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.4" font-weight="400" fill="#1F2937">2 output modes</text>
+  <line x1="633" y1="86" x2="648" y2="86" stroke="#0A0A0A" stroke-width="1.8"/>
+  <line x1="648" y1="50" x2="648" y2="122" stroke="#0A0A0A" stroke-width="1.8"/>
+  <line x1="648.0" y1="50.0" x2="659.5" y2="50.0" stroke="#16A34A" stroke-width="1.8"/>
+  <polygon points="664.0,50.0 658.5,46.3 658.5,53.7" fill="#16A34A"/>
+  <line x1="648.0" y1="122.0" x2="659.5" y2="122.0" stroke="#0284C7" stroke-width="1.8"/>
+  <polygon points="664.0,122.0 658.5,118.3 658.5,125.7" fill="#0284C7"/>
+  <rect x="666.5" y="20.5" width="278.0" height="64.0" fill="#CBD5E1"/>
+  <rect x="664.0" y="18.0" width="278.0" height="64.0" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.6"/>
+  <rect x="674.0" y="25.0" width="146.0" height="16.0" fill="#ECFDF3" stroke="#16A34A" stroke-width="1"/>
+  <text x="747.0" y="35.8" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" font-weight="700" fill="#15803D">EXECUTE MODE (DEFAULT)</text>
+  <text x="674.0" y="57.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#0A0A0A">anofox_tab_* / run_checks_spec</text>
+  <text x="674.0" y="73.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.4" font-weight="400" fill="#4B5563">SELECT * REPLACE (...) — runs directly</text>
+  <rect x="666.5" y="92.5" width="278.0" height="64.0" fill="#0284C7"/>
+  <rect x="664.0" y="90.0" width="278.0" height="64.0" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+  <rect x="674.0" y="97.0" width="146.0" height="16.0" fill="#EFF8FF" stroke="#0284C7" stroke-width="1"/>
+  <text x="747.0" y="107.8" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" font-weight="700" fill="#0369A1">SQL AUDIT MODE (... SQL)</text>
+  <text x="674.0" y="129.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#0A0A0A">SELECT '&lt;lowered sql&gt;' AS sql</text>
+  <text x="674.0" y="145.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.4" font-weight="400" fill="#4B5563">Inspect exact standard SQL before execution</text>
+  <rect x="18.0" y="170.0" width="924.0" height="46.0" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <rect x="30.0" y="184.0" width="184.0" height="18.0" fill="#FFFFFF" stroke="#FF4500" stroke-width="1"/>
+  <text x="122.0" y="196.0" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#B83200">DUCKDB 1.5.6 PORTABILITY</text>
+  <text x="228.0" y="190.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.3" font-weight="700" fill="#0A0A0A">__has_include + SFINAE compile-time guard skips PEG dialect registration on DuckDB 1.5.6</text>
+  <text x="228.0" y="206.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.8" font-weight="400" fill="#4B5563">All standard anofox_tab_* functions &amp; short aliases run identically on DuckDB 1.5.6 and 2.0+ without PEG.</text>
+</svg>

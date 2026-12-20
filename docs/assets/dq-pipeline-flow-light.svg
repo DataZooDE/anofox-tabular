@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" role="img" aria-labelledby="title desc">
+  <title id="title">anofox-tabular Dual Data Quality Pipeline</title>
+  <desc id="desc">Dual data quality paths: Dataset Check Suites with 11-column contract (pass, warn, fail, error) and Row-Level ON VIOLATION filtering (DROP, TAG, QUARANTINE).</desc>
+  <defs>
+    <linearGradient id="foxGrad-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B2C"/>
+      <stop offset="100%" stop-color="#E63900"/>
+    </linearGradient>
+    <pattern id="dotgrid-light" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#E5E7EB"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="960" height="240" fill="#FAFAFA"/>
+  <rect x="0" y="0" width="960" height="240" fill="url(#dotgrid-light)"/>
+  <rect x="1" y="1" width="958" height="238" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="23.0" y="65.0" width="150.0" height="116.0" fill="#0A0A0A"/>
+  <rect x="20.0" y="62.0" width="150.0" height="116.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.8"/>
+  <rect x="32.0" y="72.0" width="62.0" height="16.0" fill="#0A0A0A"/>
+  <text x="63.0" y="83.0" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#FFFFFF">INPUT</text>
+  <text x="32.0" y="108.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.8" font-weight="700" fill="#0A0A0A">Table / View</text>
+  <text x="32.0" y="124.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.8" font-weight="700" fill="#0A0A0A">or Subquery*</text>
+  <text x="32.0" y="145.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.5" font-weight="400" fill="#4B5563">DuckDB relation</text>
+  <text x="32.0" y="160.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="8.7" font-weight="400" fill="#4B5563">*Subquery: ON VIOLATION</text>
+  <line x1="173" y1="120" x2="196" y2="120" stroke="#0A0A0A" stroke-width="2.0"/>
+  <path d="M 196.0 120.0 L 196.0 64.0 L 217.0 64.0" fill="none" stroke="#0284C7" stroke-width="2.0" stroke-linejoin="miter"/>
+  <polygon points="222.0,64.0 216.0,59.9 216.0,68.1" fill="#0284C7"/>
+  <path d="M 196.0 120.0 L 196.0 176.0 L 217.0 176.0" fill="none" stroke="#FF4500" stroke-width="2.0" stroke-linejoin="miter"/>
+  <polygon points="222.0,176.0 216.0,171.9 216.0,180.1" fill="#FF4500"/>
+  <rect x="225.0" y="19.0" width="294.0" height="96.0" fill="#0284C7"/>
+  <rect x="222.0" y="16.0" width="294.0" height="96.0" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+  <rect x="234.0" y="24.0" width="154.0" height="16.0" fill="#EFF8FF" stroke="#0284C7" stroke-width="1"/>
+  <text x="311.0" y="35.0" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#0369A1">DATASET CHECK SUITES</text>
+  <text x="234.0" y="58.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.4" font-weight="700" fill="#0A0A0A">run_checks() / run_checks_spec()</text>
+  <text x="234.0" y="76.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#0369A1">TABULAR CHECK ON t (...)</text>
+  <text x="234.0" y="97.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.8" font-weight="400" fill="#4B5563">Table-level metrics, thresholds &amp; rolling windows</text>
+  <line x1="519.0" y1="64.0" x2="545.0" y2="64.0" stroke="#0284C7" stroke-width="2.0"/>
+  <polygon points="550.0,64.0 544.0,59.9 544.0,68.1" fill="#0284C7"/>
+  <rect x="553.0" y="19.0" width="390.0" height="96.0" fill="#CBD5E1"/>
+  <rect x="550.0" y="16.0" width="390.0" height="96.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.6"/>
+  <text x="562.0" y="36.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.9" font-weight="700" fill="#0A0A0A">11-Column Check Contract</text>
+  <rect x="735.0" y="23.0" width="44.0" height="18.0" fill="#ECFDF3" stroke="#16A34A" stroke-width="1"/>
+  <text x="757.0" y="35.1" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#15803D">pass</text>
+  <rect x="784.0" y="23.0" width="44.0" height="18.0" fill="#FFFBEB" stroke="#D97706" stroke-width="1"/>
+  <text x="806.0" y="35.1" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#B45309">warn</text>
+  <rect x="833.0" y="23.0" width="44.0" height="18.0" fill="#FEF2F2" stroke="#DC2626" stroke-width="1"/>
+  <text x="855.0" y="35.1" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#B91C1C">fail</text>
+  <rect x="882.0" y="23.0" width="46.0" height="18.0" fill="#FAF5FF" stroke="#9333EA" stroke-width="1"/>
+  <text x="905.0" y="35.1" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#7E22CE">error</text>
+  <line x1="562" y1="49" x2="928" y2="49" stroke="#CBD5E1" stroke-width="1"/>
+  <rect x="562" y="57" width="366" height="44" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="572.0" y="74.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#0A0A0A">+ *_events time-aware companion output</text>
+  <text x="572.0" y="91.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.6" font-weight="400" fill="#4B5563">Per-day windows, rolling bounds &amp; breach dates (ds DATE)</text>
+  <rect x="225.0" y="131.0" width="294.0" height="96.0" fill="#FF4500"/>
+  <rect x="222.0" y="128.0" width="294.0" height="96.0" fill="#FFFFFF" stroke="#FF4500" stroke-width="1.6"/>
+  <rect x="234.0" y="136.0" width="154.0" height="16.0" fill="#FFF3ED" stroke="#FF4500" stroke-width="1"/>
+  <text x="311.0" y="147.0" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#B83200">ROW-LEVEL FILTERING</text>
+  <text x="234.0" y="170.0" text-anchor="start" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.3" font-weight="700" fill="#0A0A0A">TABULAR CHECK ... ON VIOLATION</text>
+  <rect x="234.0" y="180.0" width="224.0" height="18.0" fill="#FFF3ED" stroke="#FF4500" stroke-width="1"/>
+  <text x="346.0" y="192.1" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" font-weight="700" fill="#B83200">Fail-closed COALESCE(pred, FALSE)</text>
+  <text x="234.0" y="214.0" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.6" font-weight="400" fill="#4B5563">NULL predicates fail closed · lowered to SQL</text>
+  <line x1="519" y1="176" x2="534" y2="176" stroke="#FF4500" stroke-width="2.0"/>
+  <line x1="534" y1="142" x2="534" y2="210" stroke="#FF4500" stroke-width="2.0"/>
+  <line x1="534.0" y1="142.0" x2="545.5" y2="142.0" stroke="#16A34A" stroke-width="1.8"/>
+  <polygon points="550.0,142.0 544.5,138.3 544.5,145.7" fill="#16A34A"/>
+  <line x1="534.0" y1="176.0" x2="545.5" y2="176.0" stroke="#D97706" stroke-width="1.8"/>
+  <polygon points="550.0,176.0 544.5,172.3 544.5,179.7" fill="#D97706"/>
+  <line x1="534.0" y1="210.0" x2="545.5" y2="210.0" stroke="#DC2626" stroke-width="1.8"/>
+  <polygon points="550.0,210.0 544.5,206.3 544.5,213.7" fill="#DC2626"/>
+  <rect x="552.5" y="130.5" width="390.0" height="28.0" fill="#CBD5E1"/>
+  <rect x="550.0" y="128.0" width="390.0" height="28.0" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <rect x="551" y="129" width="102" height="26" fill="#ECFDF3"/>
+  <line x1="653" y1="128" x2="653" y2="156" stroke="#16A34A" stroke-width="1.3"/>
+  <text x="602.0" y="145.8" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.0" font-weight="700" fill="#15803D">DROP</text>
+  <text x="664.0" y="145.5" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.1" font-weight="400" fill="#1F2937">Clean rows only (violating rows excluded)</text>
+  <rect x="552.5" y="164.5" width="390.0" height="28.0" fill="#CBD5E1"/>
+  <rect x="550.0" y="162.0" width="390.0" height="28.0" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <rect x="551" y="163" width="102" height="26" fill="#FFFBEB"/>
+  <line x1="653" y1="162" x2="653" y2="190" stroke="#D97706" stroke-width="1.3"/>
+  <text x="602.0" y="179.8" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.0" font-weight="700" fill="#B45309">TAG</text>
+  <text x="664.0" y="179.5" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.1" font-weight="400" fill="#1F2937">All rows + _check_passed, _failed_checks</text>
+  <rect x="552.5" y="198.5" width="390.0" height="28.0" fill="#CBD5E1"/>
+  <rect x="550.0" y="196.0" width="390.0" height="28.0" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <rect x="551" y="197" width="102" height="26" fill="#FEF2F2"/>
+  <line x1="653" y1="196" x2="653" y2="224" stroke="#DC2626" stroke-width="1.3"/>
+  <text x="602.0" y="213.8" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.0" font-weight="700" fill="#B91C1C">QUARANTINE</text>
+  <text x="664.0" y="213.5" text-anchor="start" font-family="'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.1" font-weight="400" fill="#1F2937">Failing rows only + _failed_checks (triage)</text>
+</svg>

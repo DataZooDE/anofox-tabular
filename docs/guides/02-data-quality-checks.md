@@ -1,14 +1,32 @@
 # Data Quality Checks
 
-> Check a table once, then run a whole suite of checks from a table and keep the results.
+> Separate check definitions from gate logic: run single assertions, table-driven suites, and time-aware baselines in SQL.
+
+Ad-hoc `SELECT count(*)` assertions break down as soon as a pipeline grows: every check returns
+a different shape, thresholds get buried in scripts, a missing partition silently disappears
+instead of failing, and a nightly load that never arrives leaves yesterday's date looking
+healthy.
+
+`anofox-tabular` models data quality along two complementary paths:
+
+- **Dataset check suites** (sections 1–7) evaluate assertions over whole tables or partitions
+  and emit a uniform 11-column contract (`pass`, `warn`, `fail`, `error`) plus `_events` rows
+  for alarm timelines. Standard SQL functions (`run_checks`, `run_checks_spec`, and the 18
+  direct checks) work identically on DuckDB v1.5.6 and DuckDB 2.0+.
+- **Row-level filtering** (section 8, DuckDB 2.0+ `TABULAR CHECK ... ON VIOLATION`) evaluates
+  per-row predicates with fail-closed `NULL` handling (`COALESCE(pred, FALSE)`) to `DROP`,
+  `TAG`, or `QUARANTINE` bad rows mid-pipeline without writing boilerplate `CASE` expressions.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../assets/dq-pipeline-flow-dark.svg"><source media="(prefers-color-scheme: light)" srcset="../assets/dq-pipeline-flow-light.svg"><img alt="Data quality pipeline: dataset check suites (run_checks, run_checks_spec, TABULAR CHECK) and row-level ON VIOLATION filtering (DROP, TAG, QUARANTINE)" src="../assets/dq-pipeline-flow-light.svg" width="880"></picture>
 
 **Use this guide to:**
 - Run single checks against a table
-- Define checks as rows of a checks table and run them with `run_checks`
+- Define checks as rows of a checks table and run them with `run_checks` (or inline JSON with `run_checks_spec`)
 - Report a check as a warning instead of a failure, and split a check by a column
 - Store the results of each run and watch them over time
 - Check daily volumes over a date range and list the failing days as events
-- Gate a nightly job: fail it when the expected load is missing
+- Gate a nightly job so a missing load or broken check exits non-zero
+- Optionally express suites and row-level filtering declaratively with `TABULAR CHECK` on DuckDB 2.0+
 
 Every example creates its own data. Run the blocks in order in one DuckDB session with the
 extension loaded (`LOAD anofox_tabular;`).
@@ -127,8 +145,11 @@ SELECT 'avg amount', status FROM agg_check('orders', 'amount', 'avg', 20, 80);
 When the list of checks grows, keep it in a table. Each row is one check; `run_checks` runs
 them all and returns the same columns for every check. The checks table may be a TEMP table,
 and `run_checks` reads it in your transaction: a threshold changed after `BEGIN` is used before
-the `COMMIT`. `check_name`, `check_type` and `table_name` are required; the other
-seven columns are optional and read as `NULL` when the table leaves them out.
+the `COMMIT`. A `TEMP` checks *view* is rejected, however, and a regular checks view (or a
+checks table with generated columns) cannot be read inside an uncommitted `BEGIN` transaction—use
+a regular or `TEMP` base table (or a CSV file) for in-transaction suites. `check_name`,
+`check_type` and `table_name` are required; the other seven columns are optional and read as
+`NULL` when the table leaves them out.
 
 ```sql
 CREATE TABLE dq_checks (
@@ -172,8 +193,31 @@ ORDER BY check_name;
 ```
 
 The `value` column holds the measure of each check type: the row count for `volume`, the
-share of NULLs for `null_rate`, and so on. The thresholds come from the checks table. See
-[Check types](../api/07-data-quality.md#check-types) for the full list.
+share of NULLs for `null_rate`, and so on. The thresholds come from the checks table. For
+stateless SQL scripts or CI jobs where maintaining a checks table is unnecessary,
+[`run_checks_spec`](../api/07-data-quality.md#run_checks_spec) accepts the same definitions as
+an inline JSON array and works identically on DuckDB v1.5.6 and DuckDB 2.0+:
+
+```sql
+SELECT check_name, round(value, 3) AS value, status
+FROM run_checks_spec('[
+    {"check_name": "orders_volume", "check_type": "volume", "table_name": "orders", "lower_threshold": 100},
+    {"check_name": "email_nulls", "check_type": "null_rate", "table_name": "orders", "column_name": "email", "upper_threshold": 0.05, "monitor_only": true}
+]')
+ORDER BY check_name;
+```
+
+```text
+┌───────────────┬────────┬─────────┐
+│  check_name   │ value  │ status  │
+│    varchar    │ double │ varchar │
+├───────────────┼────────┼─────────┤
+│ email_nulls   │  0.101 │ warn    │
+│ orders_volume │  396.0 │ pass    │
+└───────────────┴────────┴─────────┘
+```
+
+See [Check types](../api/07-data-quality.md#check-types) for the full list.
 
 ## 3. Warnings and partitions
 
@@ -558,7 +602,9 @@ The checks table can also be a file kept in version control next to the job:
 INSERT INTO nightly_results SELECT * FROM run_checks('nightly_checks.csv');
 ```
 
-Keep in mind what the checks do not cover:
+### What the checks do not cover
+
+Every rule-based system has blind spots; design your gates around them explicitly:
 
 - `schema_check` (the direct function, or a suite row with `check_type` `schema_check` and
   `params` `{"columns": [...]}`, which fails when a listed column is missing) compares column
@@ -566,7 +612,7 @@ Keep in mind what the checks do not cover:
   `DOUBLE` to `VARCHAR` still passes; add a `compliance` or `agg` check on it if the type
   matters.
 - A check with nothing to evaluate passes trivially. For a check whose `filter_expr` matches
-  no row the message says so (`...; filter matched 0/399 rows`), but the status is `pass`; set
+  no row the message says so (`...; filter matched 0/396 rows`), but the status is `pass`; set
   `"fail_on_empty": true` in its `params` to make an empty table or an empty filter result
   fail. `rolling_values_in_set` also passes when only its window is empty, so pair it with a
   volume or `rel_count_change` check anchored to
@@ -579,10 +625,92 @@ Keep in mind what the checks do not cover:
 - A `compliance` expression or `filter_expr` with a subquery or `random()` cannot be wrapped in
   `TRY()`. It runs as written, so a runtime error in it (a failing `CAST`) aborts the whole
   `run_checks` call instead of counting the row as non-compliant.
+- `semantic_check` (direct or inside `run_checks` / `run_checks_spec`) sends evaluated
+  non-`NULL` values to `anofox-decide` and has **no** `allow_remote` guard: when
+  `anofox_decide_model` points to a hosted provider, column values leave the machine. Pass an
+  explicit local model or `'stub'` in air-gapped or privacy-sensitive jobs; see
+  [Network and privacy](../reference/network-and-privacy.md).
+
+## 8. Declarative suites and row-level filtering (DuckDB 2.0+)
+
+Standard SQL (`run_checks`, `run_checks_spec`, and the 18 direct check functions) is the
+portable default for scripts that must run on both DuckDB v1.5.6 and DuckDB 2.0+. On
+DuckDB 2.0+, the `'tabular'` SQL dialect adds `TABULAR CHECK`, which compiles dataset suites
+directly to `run_checks_spec` and adds `ON VIOLATION DROP | TAG | QUARANTINE` for row-level
+filtering with fail-closed `NULL` semantics:
+
+```sql
+-- DuckDB 2.0+
+SET current_dialect = 'tabular';
+
+-- Dataset suite: compiles to run_checks_spec(...)
+SELECT check_name, check_type, round(value, 3) AS value, status
+FROM (
+    TABULAR CHECK ON orders (
+        VOLUME >= 100,
+        NULL_RATE(email) <= 0.05 WARN,
+        UNIQUE(order_id),
+        VALUES(status) IN ('paid', 'shipped', 'cancelled') >= 1.0
+    )
+)
+ORDER BY check_name;
+```
+
+```text
+┌──────────────────────────┬─────────────────┬────────┬─────────┐
+│        check_name        │   check_type    │ value  │ status  │
+│         varchar          │     varchar     │ double │ varchar │
+├──────────────────────────┼─────────────────┼────────┼─────────┤
+│ duplicate_count_order_id │ duplicate_count │    0.0 │ pass    │
+│ null_rate_email          │ null_rate       │  0.101 │ warn    │
+│ values_in_set_status     │ values_in_set   │  0.934 │ fail    │
+│ volume                   │ volume          │  396.0 │ pass    │
+└──────────────────────────┴─────────────────┴────────┴─────────┘
+```
+
+Row-level `ON VIOLATION QUARANTINE` isolates only the failing rows with `_failed_checks`:
+
+```sql
+-- DuckDB 2.0+
+SET current_dialect = 'tabular';
+
+SELECT order_id, region, status, _failed_checks
+FROM (
+    TABULAR CHECK ON orders (
+        valid_status: status IN ('paid', 'shipped', 'cancelled'),
+        has_email: email IS NOT NULL
+    ) ON VIOLATION QUARANTINE
+)
+ORDER BY order_id
+LIMIT 5;
+```
+
+```text
+┌──────────┬─────────┬─────────┬────────────────┐
+│ order_id │ region  │ status  │ _failed_checks │
+│  int64   │ varchar │ varchar │   varchar[]    │
+├──────────┼─────────┼─────────┼────────────────┤
+│        0 │ north   │ paid    │ [has_email]    │
+│        7 │ south   │ on_hold │ [valid_status] │
+│       10 │ south   │ shipped │ [has_email]    │
+│       20 │ west    │ paid    │ [has_email]    │
+│       28 │ south   │ on_hold │ [valid_status] │
+└──────────┴─────────┴─────────┴────────────────┘
+```
+
+See [TABULAR SQL dialect](tabular-sql-dialect.md#1-data-quality-suites--row-filtering-tabular-check)
+for `ON VIOLATION TAG`, `DROP`, `TABULAR CHECK EVENTS`, and `TABULAR CHECK SQL` inspection mode.
+
+> [!NOTE]
+> **Under the hood:** See [Data Quality Engine & Integration Contract](../architecture/04-data-quality-and-contract.md)
+> for bind-time argument validation, `NaN`/`±Inf` and SCD2 `±infinity` timestamp semantics, UTC
+> date-bucketing rules, how `run_checks` and `run_checks_spec` rewrite checks via `bind_replace`,
+> and the cross-extension contract exposed by `anofox_contract_version()`.
 
 ## Next steps
 
 - [Data quality API reference](../api/07-data-quality.md): every check, its parameters and its columns
+- [TABULAR SQL dialect](tabular-sql-dialect.md): declarative DuckDB 2.0+ `TABULAR CHECK` syntax
 - [Anomaly detection guide](03-anomaly-detection.md): scores for single rows instead of table-level checks
 - [Profiling](../api/10-profiling.md): column statistics to choose thresholds
 - [Integration contract](../api/11-integration-contract.md): how `run_checks` and the `_events` functions feed other anofox tools

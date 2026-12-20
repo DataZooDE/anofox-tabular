@@ -407,6 +407,7 @@ FROM suppliers WHERE vat_is_valid(vat_id) ORDER BY id;
 
 ## See also
 
+- [Architecture: master data and parsing](../architecture/02-master-data-and-parsing.md)
 - [Money and currency](04-money.md)
 - [Data quality checks](07-data-quality.md): use `compliance` with `vat_is_valid(...)` to check a
   whole column

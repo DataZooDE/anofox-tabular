@@ -1,12 +1,47 @@
 # Python
 
-> Use anofox-tabular from Python, with SQL or with the `anofox` package and pandas DataFrames.
+> Run anofox-tabular from Python: pass pandas/polars DataFrames or pyarrow Tables through the `anofox` wrappers, or execute any extension SQL directly.
 
 **Use this guide to:**
-- Install the Python package and open a connection
-- Run the SQL functions from Python
-- Validate, check, mask, score and diff pandas or polars DataFrames (or pyarrow Tables)
+- Understand how Python DataFrames cross into the C++ DuckDB extension and what trade-offs apply
+- Install `anofox-tabular` and open a connection
+- Validate, check, mask, score, diff, and profile pandas, polars, or pyarrow data
 - Load the extension into a plain `duckdb` connection instead
+
+## Conceptual model: the Python ↔ DuckDB boundary
+
+`anofox-tabular` is a native C++ DuckDB extension; the `anofox` Python package is a thin wrapper
+around `conn.execute()` that handles extension loading, DataFrame marshalling, index alignment,
+and Pythonic return types. Knowing four boundary invariants up front avoids the common surprises:
+
+1. **Every SQL capability is reachable via `conn.execute()`.** The wrapper modules (`validate`,
+   `vat`, `money`, `quality`, `pii`, `anomaly`, `diff`, `profile`) cover the day-to-day
+   DataFrame workflows. Anything else — including local text models (`text_embed`,
+   `text_extract`, `text_map_to_catalogue`, `text_dedupe_clusters`) and, on DuckDB 2.0+, the
+   `TABULAR` SQL dialect (`SET current_dialect = 'tabular'`) — runs straight through
+   `conn.execute()`.
+2. **DataFrames are materialized as short-lived regular tables, not zero-copy mutated.** Passing a
+   pandas/polars DataFrame or `pyarrow.Table` copies it into a short-lived **regular** table
+   (`CREATE TABLE "_anofox_<uuid>" AS ...`) for the duration of the call and drops it afterward.
+   Using a regular table (rather than a `TEMP` table or `conn.register()` view) lets sibling-connection
+   C++ functions (anomaly detection, profiling, and PII table scans) read it, with three trade-offs:
+   on a file-backed database (`anofox.connect("my.db")`), the copy writes to the file while the call
+   runs; passing a DataFrame fails on a `read_only=True` database connection; and sibling-connection
+   calls fail inside an open `BEGIN` transaction before `COMMIT`.
+3. **Missing values differ between pandas and polars.** pandas turns both `None` and `NaN` into
+   SQL `NULL`; polars preserves float `NaN` as a non-NULL `DOUBLE` value everywhere except the
+   anomaly wrappers (which normalize polars `NaN` to `NULL` so both libraries match). All
+   timestamps normalize to UTC regardless of session `TimeZone`.
+4. **DuckDB 2.0 keeps cursors open until exhausted.** `fetchone()` on a one-row result leaves the
+   cursor open and blocks `register()` / `sql()` on the same connection; `anofox` wrappers drain
+   it automatically (`conn.complete()`).
+
+> [!NOTE]
+> **Under the hood:** Why quality checks and diffs read inside your transaction while anomaly
+> detection, profiling, and PII table scans require committed regular tables comes down to the
+> extension's two C++ table-function execution models (`bind_replace` SQL rewrites vs.
+> secondary-connection native scans). See
+> [Architecture: Extension Architecture](../architecture/01-extension-architecture.md).
 
 ## Install
 
@@ -26,8 +61,9 @@ The package is named `anofox-tabular`. You import it as `anofox`.
 installs the extension from the DuckDB community repository (`INSTALL anofox_tabular FROM
 community`), which DuckDB caches in `~/.duckdb/extensions/`. If that fails, it downloads the
 binary for your DuckDB version and platform from `https://get.erpl.io` and caches it in
-`~/.anofox/extensions/`. To use a binary you built yourself, pass `extension_path=` or set the
-environment variable `ANOFOX_EXT_PATH`.
+`~/.anofox/extensions/`. For air-gapped CI or a binary you built yourself, set `ANOFOX_EXT_PATH`
+(or pass `extension_path=`) to avoid any download, and set `DATAZOO_DISABLE_TELEMETRY=1` in the
+environment to suppress extension usage telemetry at `LOAD` time.
 
 ```python
 import anofox
@@ -41,7 +77,9 @@ print(conn.execute("SELECT email_is_valid('user@example.com') AS ok").fetchall()
 ```
 
 `conn.execute()` runs any SQL, so every function in the [API reference](../api/00-conventions.md)
-is available. The modules below wrap the common calls and accept DataFrames.
+— including [local text workflows](text-cleansing.md) and, on DuckDB 2.0+, the
+[TABULAR SQL dialect](tabular-sql-dialect.md) (`SET current_dialect = 'tabular'`) — is available
+directly. The modules below wrap the common calls and accept DataFrames.
 
 With `duckdb` 2.0, a result of `conn.execute()` stays open until a fetch returns no more rows
 (`fetchone()` on a one-row result does not close it), and DuckDB refuses `register()` and `sql()`
@@ -262,12 +300,14 @@ print(quality.volume(conn, orders, min_rows=orders["qty"].min(), max_rows=orders
 pass
 ```
 
-A DataFrame is copied into a temporary table for the call and dropped afterwards. On a
-connection to a database file (`anofox.connect("my.db")`) that copy is written to the file
-while the call runs. The functions that read through a second connection (anomaly detection,
-profiling, PII table scans) need a regular table: pass a DataFrame, or a table you created,
-not a view you registered with `conn.register()`. Such a view passed by name raises
-`ValueError` with the hint to pass the DataFrame itself.
+A DataFrame is copied into a short-lived regular table (`CREATE TABLE "_anofox_<uuid>" AS ...`)
+for the call and dropped afterwards. On a connection to a database file (`anofox.connect("my.db")`)
+that copy is written to the file while the call runs, so passing a DataFrame is not supported on a
+`read_only=True` connection. The functions that read through a second connection (anomaly
+detection, profiling, PII table scans) require a committed regular table: pass a DataFrame (outside
+an open `BEGIN` transaction) or a committed table you created, not a view registered with
+`conn.register()`. Such a view passed by name raises `ValueError` with the hint to pass the
+DataFrame itself.
 
 All times are UTC, as in the SQL functions. A naive `datetime` (and text without an offset)
 passed as `reference_time`, `reference_date`, `start_date` or `end_date` is taken as UTC; a
@@ -303,7 +343,8 @@ For a scheduled job, keep the checks in a table and run them all at once:
 it (the SQL function `run_checks`; see [Data quality checks](02-data-quality-checks.md) for
 the check types and their parameters). Both table names may be schema-qualified. The checks
 name their target by table name, so the targets must be tables or views in the database, not
-DataFrames:
+DataFrames. For stateless inline JSON suites without a checks table, call
+`run_checks_spec(spec_json)` directly via `conn.execute()` (not wrapped in `anofox.quality`):
 
 ```python
 conn.execute("CREATE SCHEMA IF NOT EXISTS sales")
@@ -877,12 +918,19 @@ print(quality.volume(con, "orders", min_rows=1)["status"])
 print(profile.profile_summary(con, orders_df))
 ```
 
+On DuckDB 2.0, a plain `duckdb` connection does not have `con.complete()`: exhaust any pending
+`con.execute(...)` cursor (`fetchall()`) before calling `con.register()` or `con.sql()` directly
+(`anofox` wrappers drain pending results automatically before registering a DataFrame).
+
 These snippets download the extension from the community repository. They were run once by
 hand for this guide; the automatic check of this page does not run them.
 
 ## Next steps
 
 - [Getting started](01-getting-started.md): the SQL functions without Python
+- [Text cleansing workflows](text-cleansing.md): local embeddings, extraction, catalogue mapping, and deduplication via `conn.execute()`
+- [TABULAR SQL dialect](tabular-sql-dialect.md): contextual DuckDB 2.0+ SQL syntax
 - [python/README.md](../../python/README.md): the full Python API, the `anofox` CLI and the
   pytest plugin
 - [API reference](../api/00-conventions.md)
+- [Architecture: Extension Architecture](../architecture/01-extension-architecture.md): execution models, registration, and C++ internals

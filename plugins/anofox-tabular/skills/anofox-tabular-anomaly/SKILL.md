@@ -483,3 +483,5 @@ SELECT status FROM anofox_tab_dbscan('orders', 'amount', 60, 5);
 ## DuckDB 2.0+ dialect
 
 With `SET current_dialect = 'tabular';` you can write `TABULAR ANOMALIES [SQL] ON <table> (<col1>[, ...]) USING ISOLATION FOREST | DBSCAN | OUTLIER TREE [BY <id_col>] [WITH (...)]`. Single-column queries route to univariate functions; multi-column lists route to `_mv` variants or `outlier_tree`. See `docs/guides/tabular-sql-dialect.md`.
+
+For algorithm internals (iForest/EIF/SCiForest, DBSCAN, OutlierTree, `id_column` alignment, and secondary-connection scans), see `docs/architecture/05-anomaly-detection-and-diffing.md`.
