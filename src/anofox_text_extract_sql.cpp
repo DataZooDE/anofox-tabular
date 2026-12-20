@@ -268,7 +268,7 @@ std::shared_ptr<Extractor> Load(ClientContext &context, const TextModelMetadata 
 			for (const auto &file : meta.files) {
 				TextInterruptScope::Check();
 				if (!VerifyArtifact((directory / file.name).string(), file).empty()) {
-					throw InvalidInputException("text_extract: " + TextModelProvisioningHint(meta));
+					throw InvalidInputException("text_extract: " + TextModelProvisioningHint(meta, false, StringValue::Get(base)));
 				}
 			}
 		}

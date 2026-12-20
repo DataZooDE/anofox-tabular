@@ -4384,9 +4384,9 @@ void PIIStatusFunction(ClientContext &context, TableFunctionInput &input, DataCh
         {PIIType::DE_TAX_ID, "11-digit Steueridentifikationsnummer"},
         {PIIType::URL, "HTTP, HTTPS, FTP and FTPS URLs"},
 #if HAVE_NER_GGML
-        {PIIType::NAME, "ggml NER model (anofox_ner_model), PER entities; name dictionary fallback"},
-        {PIIType::ORGANIZATION, "ggml NER model (anofox_ner_model), ORG entities (companies, institutions)"},
-        {PIIType::LOCATION, "ggml NER model (anofox_ner_model), LOC entities (cities, countries, regions)"},
+        {PIIType::NAME, "ggml NER model (anofox_tab_text_ner_model), PER entities; name dictionary fallback"},
+        {PIIType::ORGANIZATION, "ggml NER model (anofox_tab_text_ner_model), ORG entities (companies, institutions)"},
+        {PIIType::LOCATION, "ggml NER model (anofox_tab_text_ner_model), LOC entities (cities, countries, regions)"},
         {PIIType::MISC, "ggml NER model distilbert-en only, MISC entities (events, nationalities, products)"},
 #else
         {PIIType::NAME, "Dictionary-based name detection (200+ first names)"},

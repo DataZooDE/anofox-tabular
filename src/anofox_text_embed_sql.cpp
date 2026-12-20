@@ -205,7 +205,7 @@ std::shared_ptr<Embedder> Load(ClientContext &context, const EmbedBind &data) {
 			for (const auto &file : meta->files) {
 				TextInterruptScope::Check();
 				if (!VerifyArtifact((directory / file.name).string(), file).empty())
-					throw InvalidInputException("text_embed: " + TextModelProvisioningHint(*meta));
+					throw InvalidInputException("text_embed: " + TextModelProvisioningHint(*meta, false, StringValue::Get(base)));
 			}
 		}
 		auto model = std::make_shared<Embedder>(directory.string(), data.model);
@@ -295,8 +295,9 @@ void RegisterEmbedFunctions(ExtensionLoader &loader) {
 	}
 	FunctionDescription desc;
 	desc.parameter_names = {"text", "kind", "model", "truncate"};
-	desc.description = "L2-normalized local embedding; Granite CLS without prefixes, E5 mask mean with prefixes; 512-token truncation. NULL "
-	                   "propagates; empty text is embedded.";
+	desc.description = "L2-normalized local embedding; Granite CLS without prefixes, E5 mask mean with prefixes; 512-token truncation. "
+	                   "Returns FLOAT[768] for Granite or FLOAT[384] for multilingual-e5-small (catalog lists FLOAT[768]). "
+	                   "NULL propagates; empty text is embedded.";
 	RegisterScalarFunctionSetWithAlias(loader, functions, "text_embed", {std::move(desc)});
 }
 } // namespace text_embed

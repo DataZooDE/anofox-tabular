@@ -374,8 +374,12 @@ void RegisterRecordFunctions(ExtensionLoader &loader) {
 	duckdb_compat::AddNamedParameter(fn, "sample_size", LogicalTypeId::BIGINT);
 	duckdb_compat::AddNamedParameter(fn, "kinds", LogicalType::MAP(LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR));
 	FunctionDescription recordDescription;
-    recordDescription.parameter_names = {"table_name", "pair_id_column", "left_columns", "right_columns"};
-    RegisterTableFunctionWithAlias(loader, fn, "text_match_records", {std::move(recordDescription)});
+	recordDescription.description =
+	    "Compares mapped column pairs per record using validator-first type inference, optional decide classification, "
+	    "weighted scores and strict conflict counts. Optional arguments are named-only; output renames the key column "
+	    "to record_pair_id, and address columns load libpostal (~3 GB RSS on first use).";
+	recordDescription.parameter_names = {"table_name", "pair_id_column", "left_columns", "right_columns"};
+	RegisterTableFunctionWithAlias(loader, fn, "text_match_records", {std::move(recordDescription)});
 	TableFunction types(
 	    "anofox_tab_text_match_types",
 	    {LogicalTypeId::VARCHAR, LogicalType::LIST(LogicalTypeId::VARCHAR), LogicalType::LIST(LogicalTypeId::VARCHAR)},
@@ -389,8 +393,11 @@ void RegisterRecordFunctions(ExtensionLoader &loader) {
 	duckdb_compat::AddNamedParameter(types, "sample_size", LogicalTypeId::BIGINT);
 	duckdb_compat::AddNamedParameter(types, "kinds", LogicalType::MAP(LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR));
 	FunctionDescription typesDescription;
-    typesDescription.parameter_names = {"table_name", "left_columns", "right_columns"};
-    RegisterTableFunctionWithAlias(loader, types, "text_match_types", {std::move(typesDescription)});
+	typesDescription.description =
+	    "Inspects mapped column pairs and reports inferred semantic kinds, inference method and evidence without scoring rows. "
+	    "Optional arguments are named-only.";
+	typesDescription.parameter_names = {"table_name", "left_columns", "right_columns"};
+	RegisterTableFunctionWithAlias(loader, types, "text_match_types", {std::move(typesDescription)});
 }
 } // namespace text_match
 } // namespace anofox
