@@ -1,0 +1,7 @@
+entity,column_name,source_type,target_type,drift
+customers,credit_cap_eur,—,"DECIMAL(12,2)",added
+customers,crm_sync_status,—,VARCHAR,added
+customers,account_manager,VARCHAR,—,removed
+customers,credit_limit_eur,"DECIMAL(12,2)",—,removed
+customers,payment_terms_days,INTEGER,VARCHAR,retyped
+orders,migrated_batch_id,—,VARCHAR,added

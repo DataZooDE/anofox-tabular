@@ -1,0 +1,10 @@
+id,option,probability
+After Schema & FK Patch,GO,0.4649
+After Schema & FK Patch,GO_WITH_HOTFIX,0.4002
+After Schema & FK Patch,NO_GO_BLOCKING_DRIFT,0.1348
+Clean Cutover Target,GO,0.7073
+Clean Cutover Target,GO_WITH_HOTFIX,0.2304
+Clean Cutover Target,NO_GO_BLOCKING_DRIFT,0.0623
+Current Candidate (Fri),GO,0.012
+Current Candidate (Fri),GO_WITH_HOTFIX,0.0226
+Current Candidate (Fri),NO_GO_BLOCKING_DRIFT,0.9654

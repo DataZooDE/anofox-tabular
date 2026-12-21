@@ -1,0 +1,10 @@
+check_name,check_type,table_name,value,lower_threshold,upper_threshold,status,message
+Cust: rows >= 180,volume,erp_customers_target,174.0,180.0,,fail,volume value 174.0 violates thresholds (174.0 < lower 180.0)
+Cust: schema intact,schema_check,erp_customers_target,2.0,,0.0,fail,"schema_check value 2.0 violates thresholds (2.0 > upper 0.0); missing columns: 'credit_limit_eur', 'account_manager'"
+Orders: FK match 100%,match_rate,erp_orders_target,0.9356,1.0,,fail,"match_rate value 0.936 violates thresholds (0.936 < lower 1.0); samples: 'CUST-1041', 'CUST-1042', 'CUST-1043', 'CUST-1044', 'CUST-1045'"
+Orders: ISO currency,values_in_set,erp_orders_target,0.9933,1.0,,fail,values_in_set value 0.993 violates thresholds (0.993 < lower 1.0); samples: 'EURO'
+Orders: avg <= 1900,agg,erp_orders_target,2302.7882,1200.0,1900.0,fail,agg value 2302.788 violates thresholds (2302.788 > upper 1900.0)
+Orders: max <= 10k,agg,erp_orders_target,58539.66,,10000.0,fail,agg value 58539.66 violates thresholds (58539.66 > upper 10000.0)
+Cust: ID unique,duplicate_count,erp_customers_target,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+Orders: ID unique,duplicate_count,erp_orders_target,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+Orders: rows = 450,volume,erp_orders_target,450.0,450.0,450.0,pass,volume value 450.0 is within thresholds

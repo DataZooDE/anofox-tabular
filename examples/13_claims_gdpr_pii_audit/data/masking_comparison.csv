@@ -1,0 +1,8 @@
+column_name,raw_pii_matches,pattern_only_residual,full_ner_residual,hash_joinable_distinct,ner_reduction_pct
+fnol_notes,292,220,2,0,99.3
+adjuster_memo,153,119,0,0,100.0
+claimant_email,120,0,0,119,100.0
+claimant_phone,115,0,0,8,100.0
+payout_iban,104,0,0,13,100.0
+tax_id,34,0,0,0,100.0
+card_reference,14,0,0,0,100.0

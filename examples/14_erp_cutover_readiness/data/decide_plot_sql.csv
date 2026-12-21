@@ -1,0 +1,2 @@
+chart_type,encodings,title,status,confidence,bind_ok,plot_sql
+BARCHART,"{XAXIS=defect_area, BARCHART=eur_exposure, TITLE=Bar chart of financial exposure in EUR by blocking migration defect}",Bar chart of financial exposure in EUR by blocking migration defect,ok,0.7889,true,"SELECT ""defect_area""::XAXIS, ""eur_exposure""::BARCHART, 'Bar chart of financial exposure in EUR by blocking migration defect'::TITLE FROM (SELECT * FROM ""erp_defect_totals"")"

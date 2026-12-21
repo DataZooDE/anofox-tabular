@@ -1,0 +1,11 @@
+order_id,country,product_group,quantity,unit_price,net_amount,currency,column_name,outlier_value,z_score,explanation
+ORD-50425,CH,valves,13,4594.95,58539.66,CHF,unit_price,4594.95,840.1,"Value 4594.95 for column 'unit_price' is unusually high (median: 98.37, MAD: 5.35, z-score: 840.14) when quantity > 8 AND product_group IN ('valves') AND net_amount > 2251.06"
+ORD-50381,NL,valves,13,3967.2,49510.66,EUR,unit_price,3967.2,615.6,"Value 3967.2 for column 'unit_price' is unusually high (median: 97.28, MAD: 6.29, z-score: 615.62) when quantity > 8 AND product_group IN ('valves')"
+ORD-50080,DE,fasteners,2,455.4,35703.36,EUR,net_amount,35703.4,310.4,"Value 35703.4 for column 'net_amount' is unusually high (median: 1753.70, MAD: 109.37, z-score: 310.41) when unit_price > 452.66 AND unit_price <= 494.555 AND quantity <= 4"
+ORD-50425,CH,valves,13,4594.95,58539.66,CHF,net_amount,58539.7,60.0,"Value 58539.7 for column 'net_amount' is unusually high (median: 1672.96, MAD: 948.12, z-score: 59.98)"
+ORD-50272,AT,fasteners,2,593.1,51291.29,EUR,net_amount,51291.3,52.3,"Value 51291.3 for column 'net_amount' is unusually high (median: 1672.96, MAD: 948.12, z-score: 52.33)"
+ORD-50381,NL,valves,13,3967.2,49510.66,EUR,net_amount,49510.7,50.5,"Value 49510.7 for column 'net_amount' is unusually high (median: 1672.96, MAD: 948.12, z-score: 50.46)"
+ORD-50336,DE,fasteners,2,499.05,36410.69,EUR,net_amount,36410.7,36.6,"Value 36410.7 for column 'net_amount' is unusually high (median: 1672.96, MAD: 948.12, z-score: 36.64)"
+ORD-50144,FR,fasteners,2,550.35,31700.16,EUR,net_amount,31700.2,13.5,"Value 31700.2 for column 'net_amount' is unusually high (median: 3376.15, MAD: 2095.74, z-score: 13.52) when unit_price > 452.66"
+ORD-50022,AT,pumps,8,451.05,3391.900001,EUR,net_amount,3391.9,10.6,"Value 3391.9 for column 'net_amount' is unusually high (median: 939.91, MAD: 232.32, z-score: 10.55) when unit_price <= 452.66 AND unit_price > 13.34 AND quantity <= 15"
+ORD-50208,CH,fasteners,2,547.2,24164.35,CHF,net_amount,24164.3,9.9,"Value 24164.3 for column 'net_amount' is unusually high (median: 3376.15, MAD: 2095.74, z-score: 9.92) when unit_price > 452.66"
