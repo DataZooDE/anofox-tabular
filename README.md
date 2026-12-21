@@ -42,7 +42,7 @@ LOAD anofox_tabular;
 -- FORCE INSTALL anofox_tabular FROM community;
 ```
 
-Published for **DuckDB v1.5.6 and v2.0** on `linux_amd64`, `osx_arm64` (Apple silicon), and `windows_amd64` (the postal module is unavailable on Windows; Intel Macs were dropped in v2026.10.31). Releases use date versions such as `v2026.12.10` (check with `SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'anofox_tabular';`). Building from source: [docs/dev/building.md](docs/dev/building.md).
+Published for **DuckDB v1.5.6 and v2.0** on `linux_amd64`, `osx_arm64` (Apple silicon), and `windows_amd64` (the postal module is unavailable on Windows; Intel Macs were dropped in v2026.10.31). Releases use date versions such as `v2026.12.21` (check with `SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'anofox_tabular';`). Building from source: [docs/dev/building.md](docs/dev/building.md).
 
 ### Portable Standard SQL (DuckDB 1.5.6 & 2.0)
 

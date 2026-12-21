@@ -7,13 +7,13 @@ description: >
   Use when a user wants to inspect, download or provision local text models,
   map messy material descriptions to catalogue keys, deduplicate supplier or material records,
   configure an offline model mirror, or migrate deprecated NER settings.
-version: 2026.12.10
+version: 2026.12.21
 user-invocable: false
 ---
 
 # Anofox Tabular — Local Text Model Runtime
 
-**Extension:** `anofox_tabular` v2026.12.10 | **DuckDB:** v2.0.1 / v1.5.6
+**Extension:** `anofox_tabular` v2026.12.21 | **DuckDB:** v2.0.1 / v1.5.6
 
 Load `anofox_tabular` before calling these functions. Every short name has an
 identical canonical name with the `anofox_tab_` prefix.
