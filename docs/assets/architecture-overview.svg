@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="444" viewBox="0 0 1040 444" role="img" aria-labelledby="ao-title ao-desc">
+  <title id="ao-title">anofox-tabular Architecture</title>
+  <desc id="ao-desc">Four-column architecture: master data, tables and views, free-text notes, and rules and models flow through the optional DuckDB 2.0 Tabular SQL PEG dialect or standard anofox_tab_* SQL API into five core engine areas producing validated and masked rows, quality and PII audits, anomalies and diffs, and clusters and extracted spans.</desc>
+
+  <defs>
+    <marker id="ao-arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#FF4500"/>
+    </marker>
+    <marker id="ao-arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#87CEEB"/>
+    </marker>
+    <marker id="ao-arrow-white" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 Z" fill="#FFFFFF"/>
+    </marker>
+    <pattern id="ao-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#181818" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Canvas background (anofox.com Void Black) -->
+  <rect x="0" y="0" width="1040" height="444" fill="#0A0A0A"/>
+  <rect x="0" y="0" width="1040" height="444" fill="url(#ao-grid)"/>
+  <rect x="1" y="1" width="1038" height="442" fill="none" stroke="#333333" stroke-width="2"/>
+
+  <!-- Top Header Bar -->
+  <rect x="1" y="1" width="1038" height="54" fill="#111111"/>
+  <line x1="0" y1="55" x2="1040" y2="55" stroke="#FF4500" stroke-width="2"/>
+
+  <!-- Geometric Fox Logo -->
+  <g transform="translate(24, 14) scale(1.12)">
+    <path fill="#FF4500" fill-rule="evenodd" clip-rule="evenodd" d="M12 22L4 16L3 3L9 9L12 6L15 9L21 3L20 16L12 22ZM8 12H10V14H8V12ZM14 12H16V14H14V12Z"/>
+  </g>
+  <text x="64" y="33" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700" fill="#FFFFFF" letter-spacing="0.02em">ANOFOX<tspan fill="#FF4500">-</tspan>TABULAR</text>
+  <text x="246" y="33" font-family="'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#9CA3AF">// ARCHITECTURE</text>
+
+  <!-- Single Header Pill -->
+  <rect x="886" y="16" width="126" height="24" fill="#0A0A0A" stroke="#87CEEB" stroke-width="1"/>
+  <text x="949" y="32" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" font-weight="700" fill="#87CEEB">DUCKDB 1.5 &amp; 2.0</text>
+
+  <!-- Column Headers -->
+  <g font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="0.1em" fill="#9CA3AF">
+    <text x="28" y="82">01 / INPUTS</text>
+    <text x="232" y="82">02 / SQL ENTRY</text>
+    <text x="482" y="82">03 / ENGINE</text>
+    <text x="822" y="82">04 / OUTPUTS</text>
+  </g>
+  <line x1="28" y1="90" x2="198" y2="90" stroke="#333333" stroke-width="1"/>
+  <line x1="232" y1="90" x2="444" y2="90" stroke="#333333" stroke-width="1"/>
+  <line x1="482" y1="90" x2="784" y2="90" stroke="#333333" stroke-width="1"/>
+  <line x1="822" y1="90" x2="1012" y2="90" stroke="#333333" stroke-width="1"/>
+
+  <!-- ==================== COLUMN 1: INPUTS (x=28, w=170, h=62) ==================== -->
+  <!-- Master Data -->
+  <rect x="31" y="115" width="170" height="62" fill="#222222"/>
+  <rect x="28" y="112" width="170" height="62" fill="#111111" stroke="#333333" stroke-width="1.5"/>
+  <rect x="28" y="112" width="4" height="62" fill="#87CEEB"/>
+  <text x="44" y="138" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">Master Data</text>
+  <text x="44" y="156" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.5" fill="#9CA3AF">Emails, phones &amp; VAT</text>
+
+  <!-- Tables & Views -->
+  <rect x="31" y="195" width="170" height="62" fill="#222222"/>
+  <rect x="28" y="192" width="170" height="62" fill="#111111" stroke="#333333" stroke-width="1.5"/>
+  <rect x="28" y="192" width="4" height="62" fill="#87CEEB"/>
+  <text x="44" y="218" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">Tables &amp; Views</text>
+  <text x="44" y="236" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.5" fill="#9CA3AF">Tables, Parquet &amp; CSV</text>
+
+  <!-- Free-Text Notes -->
+  <rect x="31" y="275" width="170" height="62" fill="#222222"/>
+  <rect x="28" y="272" width="170" height="62" fill="#111111" stroke="#333333" stroke-width="1.5"/>
+  <rect x="28" y="272" width="4" height="62" fill="#87CEEB"/>
+  <text x="44" y="298" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">Free-Text Notes</text>
+  <text x="44" y="316" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.5" fill="#9CA3AF">PII, spans &amp; catalogs</text>
+
+  <!-- Rules & Models -->
+  <rect x="31" y="355" width="170" height="62" fill="#222222"/>
+  <rect x="28" y="352" width="170" height="62" fill="#111111" stroke="#333333" stroke-width="1.5"/>
+  <rect x="28" y="352" width="4" height="62" fill="#87CEEB"/>
+  <text x="44" y="378" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">Rules &amp; Models</text>
+  <text x="44" y="396" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.5" fill="#9CA3AF">Checks &amp; local ggml</text>
+
+  <!-- ==================== COLUMN 2: SQL ENTRY (x=232, w=212) ==================== -->
+  <!-- Opt-in Dialect (DuckDB 2.0+) -->
+  <rect x="236" y="116" width="212" height="124" fill="#FF4500"/>
+  <rect x="232" y="112" width="212" height="124" fill="#151515" stroke="#FF4500" stroke-width="2"/>
+  <rect x="232" y="112" width="212" height="24" fill="#FF4500"/>
+  <text x="244" y="128" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" font-weight="700" fill="#0A0A0A">OPT-IN DIALECT (DUCKDB 2.0+)</text>
+  <text x="246" y="164" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#FFFFFF">Tabular SQL</text>
+  <text x="246" y="186" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" fill="#FF581A">CHECK · MASK · DEDUPE · DIFF</text>
+  <text x="246" y="206" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.8" fill="#9CA3AF">Zero-keyword PEG dialect</text>
+
+  <!-- Clean Lowering Arrow -->
+  <line x1="338" y1="240" x2="338" y2="286" stroke="#FF4500" stroke-width="2" marker-end="url(#ao-arrow-orange)"/>
+  <rect x="302" y="253" width="72" height="18" fill="#0A0A0A"/>
+  <text x="338" y="266" text-anchor="middle" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#FF581A">lowers to</text>
+
+  <!-- Standard SQL API -->
+  <rect x="236" y="296" width="212" height="122" fill="#87CEEB"/>
+  <rect x="232" y="292" width="212" height="122" fill="#111111" stroke="#87CEEB" stroke-width="1.5"/>
+  <rect x="232" y="292" width="212" height="24" fill="#87CEEB"/>
+  <text x="244" y="308" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.6" font-weight="700" fill="#0A0A0A">STANDARD SQL API</text>
+  <text x="246" y="344" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" fill="#FFFFFF">anofox_tab_* &amp; Aliases</text>
+  <text x="246" y="368" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.8" fill="#9CA3AF">Portable SQL on 1.5.6 &amp; 2.0</text>
+  <text x="246" y="388" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.8" fill="#9CA3AF">SQL audit mode &amp; Python API</text>
+
+  <!-- ==================== COLUMN 3: ENGINE (x=482, w=302, y=112..414) ==================== -->
+  <rect x="486" y="116" width="302" height="302" fill="#FFFFFF"/>
+  <rect x="482" y="112" width="302" height="302" fill="#111111" stroke="#FFFFFF" stroke-width="1.5"/>
+
+  <g font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace">
+    <!-- Row 1: Master Data & Parsing -->
+    <rect x="496" y="126" width="274" height="46" fill="#151515" stroke="#333333" stroke-width="1"/>
+    <rect x="496" y="126" width="6" height="46" fill="#FF4500"/>
+    <text x="514" y="146" font-size="11.5" font-weight="700" fill="#FFFFFF">Master Data &amp; Parsing</text>
+    <text x="514" y="162" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10" fill="#9CA3AF">Email · phone · VAT · postal · money</text>
+
+    <!-- Row 2: Data Quality & Checks -->
+    <rect x="496" y="183" width="274" height="46" fill="#151515" stroke="#333333" stroke-width="1"/>
+    <rect x="496" y="183" width="6" height="46" fill="#FF4500"/>
+    <text x="514" y="203" font-size="11.5" font-weight="700" fill="#FFFFFF">Data Quality &amp; Checks</text>
+    <text x="514" y="219" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10" fill="#9CA3AF">18 checks · suites · ON VIOLATION</text>
+
+    <!-- Row 3: PII & Local NER -->
+    <rect x="496" y="240" width="274" height="46" fill="#151515" stroke="#333333" stroke-width="1"/>
+    <rect x="496" y="240" width="6" height="46" fill="#87CEEB"/>
+    <text x="514" y="260" font-size="11.5" font-weight="700" fill="#FFFFFF">PII &amp; Local NER</text>
+    <text x="514" y="276" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10" fill="#9CA3AF">Patterns · ggml NER · 4 mask modes</text>
+
+    <!-- Row 4: Anomaly, Diff & Profile -->
+    <rect x="496" y="297" width="274" height="46" fill="#151515" stroke="#333333" stroke-width="1"/>
+    <rect x="496" y="297" width="6" height="46" fill="#87CEEB"/>
+    <text x="514" y="317" font-size="11.5" font-weight="700" fill="#FFFFFF">Anomaly, Diff &amp; Profile</text>
+    <text x="514" y="333" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10" fill="#9CA3AF">iForest · DBSCAN · OutlierTree · diffs</text>
+
+    <!-- Row 5: Local Text ML & Dedupe -->
+    <rect x="496" y="354" width="274" height="46" fill="#151515" stroke="#333333" stroke-width="1"/>
+    <rect x="496" y="354" width="6" height="46" fill="#E0E0E0"/>
+    <text x="514" y="374" font-size="11.5" font-weight="700" fill="#FFFFFF">Local Text ML &amp; Dedupe</text>
+    <text x="514" y="390" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10" fill="#9CA3AF">Granite · GLiNER2 · catalogue · ANN</text>
+  </g>
+
+  <!-- ==================== COLUMN 4: OUTPUTS (x=822, w=190, h=62) ==================== -->
+  <!-- Validated & Masked -->
+  <rect x="825" y="115" width="190" height="62" fill="#222222"/>
+  <rect x="822" y="112" width="190" height="62" fill="#111111" stroke="#333333" stroke-width="1.5"/>
+  <rect x="822" y="112" width="4" height="62" fill="#00FF00"/>
+  <text x="838" y="138" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">Validated &amp; Masked</text>
+  <text x="838" y="156" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.5" fill="#9CA3AF">Clean rows &amp; quarantine</text>
+
+  <!-- Quality & PII Audits -->
+  <rect x="825" y="195" width="190" height="62" fill="#222222"/>
+  <rect x="822" y="192" width="190" height="62" fill="#111111" stroke="#FF4500" stroke-width="1.5"/>
+  <rect x="822" y="192" width="4" height="62" fill="#FF4500"/>
+  <text x="838" y="218" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">Quality &amp; PII Audits</text>
+  <text x="838" y="236" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.5" fill="#9CA3AF">Contract rows &amp; events</text>
+
+  <!-- Anomalies & Diffs -->
+  <rect x="825" y="275" width="190" height="62" fill="#222222"/>
+  <rect x="822" y="272" width="190" height="62" fill="#111111" stroke="#333333" stroke-width="1.5"/>
+  <rect x="822" y="272" width="4" height="62" fill="#87CEEB"/>
+  <text x="838" y="298" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">Anomalies &amp; Diffs</text>
+  <text x="838" y="316" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.5" fill="#9CA3AF">Scores, drift &amp; profiles</text>
+
+  <!-- Clusters & Spans -->
+  <rect x="825" y="355" width="190" height="62" fill="#222222"/>
+  <rect x="822" y="352" width="190" height="62" fill="#111111" stroke="#333333" stroke-width="1.5"/>
+  <rect x="822" y="352" width="4" height="62" fill="#FFFF00"/>
+  <text x="838" y="378" font-family="'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">Clusters &amp; Spans</text>
+  <text x="838" y="396" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="10.5" fill="#9CA3AF">Dedupe IDs &amp; extracted</text>
+
+  <!-- ==================== CONNECTORS ==================== -->
+  <!-- Inputs -> SQL Entry (bus at x=214) -->
+  <g fill="none" stroke="#87CEEB" stroke-width="1.5">
+    <line x1="201" y1="143" x2="214" y2="143"/>
+    <line x1="201" y1="223" x2="214" y2="223"/>
+    <line x1="201" y1="303" x2="214" y2="303"/>
+    <line x1="201" y1="383" x2="214" y2="383"/>
+    <line x1="214" y1="143" x2="214" y2="383"/>
+    <line x1="214" y1="174" x2="229" y2="174" marker-end="url(#ao-arrow-blue)"/>
+    <line x1="214" y1="353" x2="229" y2="353" marker-end="url(#ao-arrow-blue)"/>
+  </g>
+
+  <!-- SQL Functions & Macros -> Engine -->
+  <line x1="448" y1="353" x2="479" y2="353" stroke="#87CEEB" stroke-width="2" marker-end="url(#ao-arrow-blue)"/>
+
+  <!-- Engine -> Outputs (bus at x=803) -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="1.5">
+    <line x1="788" y1="263" x2="803" y2="263"/>
+    <line x1="803" y1="143" x2="803" y2="383"/>
+    <line x1="803" y1="143" x2="819" y2="143" marker-end="url(#ao-arrow-white)"/>
+    <line x1="803" y1="223" x2="819" y2="223" marker-end="url(#ao-arrow-orange)" stroke="#FF4500"/>
+    <line x1="803" y1="303" x2="819" y2="303" marker-end="url(#ao-arrow-white)"/>
+    <line x1="803" y1="383" x2="819" y2="383" marker-end="url(#ao-arrow-white)"/>
+  </g>
+</svg>
