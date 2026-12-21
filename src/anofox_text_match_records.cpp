@@ -336,9 +336,9 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 	    ", __anofox_fields AS MATERIALIZED (SELECT __anofox_id AS record_pair_id, unnest([" + fields +
 	    "]) f FROM __anofox_source" + joins + "), __anofox_agg AS (SELECT record_pair_id,";
 	sql += "count(*) FILTER(WHERE NOT f.categorical)::BIGINT m, count(*) FILTER(WHERE NOT f.categorical AND "
-	       "f.filled AND NOT list_contains(f.r.evidence,'unresolved_column_type') AND NOT (coalesce(f.r.kind,'')='phone' AND f.r.status='invalid'))::BIGINT filled, count(*) FILTER(WHERE NOT f.categorical AND f.r.status='ok')::BIGINT usable,";
+	       "f.filled AND NOT list_contains(f.r.evidence,'unresolved_column_type') AND NOT (coalesce(f.r.kind,'') IN ('phone','vat') AND f.r.status='invalid'))::BIGINT filled, count(*) FILTER(WHERE NOT f.categorical AND f.r.status='ok')::BIGINT usable,";
 	for (auto status : {"invalid", "ambiguous", "unavailable", "too_long"})
-		sql += "count(*) FILTER(WHERE NOT f.categorical AND f.filled AND NOT list_contains(f.r.evidence,'unresolved_column_type') AND NOT (coalesce(f.r.kind,'')='phone' AND f.r.status='invalid') AND f.r.status=" + Literal(status) +
+		sql += "count(*) FILTER(WHERE NOT f.categorical AND f.filled AND NOT list_contains(f.r.evidence,'unresolved_column_type') AND NOT (coalesce(f.r.kind,'') IN ('phone','vat') AND f.r.status='invalid') AND f.r.status=" + Literal(status) +
 		       ")::BIGINT n_" + status + ",";
 	sql += "count(*) FILTER(WHERE NOT f.categorical AND f.r.status='invalid')::BIGINT reported_invalid, "
            "bool_or(f.categorical AND f.r.status='invalid') kind_invalid, "

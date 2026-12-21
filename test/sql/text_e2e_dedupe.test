@@ -234,3 +234,85 @@ SELECT bool_and(a < b),
 FROM e2e_sup_pairs;
 ----
 true	true	true	true	true
+
+# ---------------------------------------------------------------------------
+# 4. Comma-separated ERP material specs, voltage conflicts & elastomer aliases
+# ---------------------------------------------------------------------------
+statement ok
+CREATE TEMP TABLE e2e_materials_delimited AS SELECT * FROM (VALUES
+    (1, 'Refrigerant Chiller VORTA-19 DN65 PN16 L350mm EN-GJS-400 EPDM 24VDC',                                'Refrigerant Chiller', 'VORTA-19', 'EN'),
+    (2, 'REFRIGERANT CHILLER, VORTA-19, DN, 80, PN, 63, 150, mm, EN-GJS-400, 400VAC, ETHYLENE-PROPYLENE,',    'Refrigerant Chiller', 'VORTA-19', 'EN'),
+    (3, 'Refrigerant Chiller VORTA-19 DN80 PN63 L150mm EN-GJS-400 EPDM 400VAC',                                'Refrigerant Chiller', 'VORTA-19', 'EN')
+) t(id, description, family, series, language);
+
+query III rowsort
+SELECT id, cluster_id, cluster_size
+FROM text_dedupe_clusters(
+    'e2e_materials_delimited',
+    'id',
+    ['description', 'family', 'series'],
+    kinds := MAP {'description': 'material_text', 'family': 'material_text', 'series': 'material_text'},
+    block_by := ['language']
+);
+----
+1	1	1
+2	2	2
+3	2	2
+
+query IITI
+SELECT a, b, veto_reason, is_edge
+FROM text_dedupe_clusters(
+    'e2e_materials_delimited',
+    'id',
+    ['description', 'family', 'series'],
+    kinds := MAP {'description': 'material_text', 'family': 'material_text', 'series': 'material_text'},
+    block_by := ['language'],
+    output := 'pairs'
+)
+ORDER BY a, b;
+----
+1	2	strict_conflict	false
+1	3	strict_conflict	false
+2	3	NULL	true
+
+# ---------------------------------------------------------------------------
+# 5. DACH customers (DE/AT/CH): invalid/Swiss VAT pass-through + ALL-CAPS/ß
+# ---------------------------------------------------------------------------
+statement ok
+CREATE TEMP TABLE e2e_dach_customers AS SELECT * FROM (VALUES
+    (1, 'Kunigunde Eichhorn', 'Diamantweg 157', 'Whg. 35', '6900', 'Bregenz', 'AT', NULL,                 'AT434584601158911008', NULL,                           NULL),
+    (2, 'KUNIGUNDE EICHHORN', 'DIAMANTWEG 157', 'Whg. 35', '6900', 'BREGENZ', 'AT', NULL,                 'AT434584601158911008', NULL,                           NULL),
+    (3, 'Jolanda Wasserfuhr', 'Edelweißweg 190', NULL,     '6900', 'Bregenz', 'AT', 'ATU51959202',        NULL,                   '+43 7242 2216642',             NULL),
+    (4, 'Jolanda Wasserfuhr', 'EDELWEISSWEG 190', NULL,    '6900', 'BREGENZ', 'AT', 'ATU51959202',        NULL,                   '+43 7242 2216642',             NULL),
+    (5, 'Anna Keller',        'Bahnhofstrasse 12', NULL,   '5000', 'Aarau',   'CH', 'CHE283409970MWST',   NULL,                   '+41 62 439 85 80',             'anna.keller@ch.example.test'),
+    (6, 'ANNA KELLER',        'BAHNHOFSTRASSE 12', NULL,   '5000', 'AARAU',   'CH', 'CHE283409970MWST',   NULL,                   '+41 62 439 85 80',             'anna.keller@ch.example.test'),
+    (7, 'Lukas Weber',        'Mühlenweg 4',       NULL,   '5000', 'Aarau',   'CH', 'CHE283409970MWST',   NULL,                   '+41 62 247 70 10',             'lukas.weber@ch.example.test')
+) t(id, person, street, unit, postal_code, city, country, vat, iban, phone, email);
+
+query IIII rowsort
+SELECT id, cluster_id, cluster_size, abstained_count
+FROM text_dedupe_clusters(
+    'e2e_dach_customers',
+    'id',
+    ['person', 'street', 'unit', 'postal_code', 'city', 'vat', 'iban', 'phone', 'email'],
+    kinds := MAP {
+        'person': 'person_name',
+        'street': 'address',
+        'unit': 'address',
+        'postal_code': 'address',
+        'city': 'address',
+        'vat': 'vat',
+        'iban': 'iban',
+        'phone': 'phone',
+        'email': 'email'
+    },
+    block_by := ['country']
+);
+----
+1	1	2	0
+2	1	2	0
+3	3	2	0
+4	3	2	0
+5	5	2	0
+6	5	2	0
+7	7	1	0

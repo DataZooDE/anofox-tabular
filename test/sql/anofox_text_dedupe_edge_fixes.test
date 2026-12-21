@@ -1,0 +1,100 @@
+# name: test/sql/anofox_text_dedupe_edge_fixes.test
+# description: Verify per-field invalid VAT pass-through (matching phone) while keeping scalar/insufficient/raw-invalid contracts strict
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level='warn'
+
+# 3-column record with invalid Swiss VAT and bad-checksum EU VAT still scores ok
+# using the two valid fields, while reporting record_invalid_columns = 1.
+statement ok
+CREATE TEMP TABLE vat_edge_pairs(id INTEGER, a1 VARCHAR, b1 VARCHAR, a2 VARCHAR, b2 VARCHAR, v1 VARCHAR, v2 VARCHAR)
+
+statement ok
+INSERT INTO vat_edge_pairs VALUES
+    (1, 'ID-1', 'ID-1', 'KEY-1', 'KEY-1', 'CHE-123.456.789 MWST', 'CHE-123.456.789 MWST'),
+    (2, 'ID-2', 'ID-2', 'KEY-2', 'KEY-2', 'DE123456789', 'DE123456789'),
+    (3, 'ID-3', 'ID-3', 'KEY-3', 'KEY-3', 'ATU51959202', 'ATU51959202')
+
+query IRTII rowsort
+SELECT record_pair_id, record_score, record_status, record_invalid_columns, record_compared_columns
+FROM text_match_records('vat_edge_pairs', 'id', ['a1', 'a2', 'v1'], ['b1', 'b2', 'v2'],
+                        kinds := MAP {'a1': 'identifier', 'a2': 'identifier', 'v1': 'vat'})
+----
+1	1.0	ok	1	2
+2	1.0	ok	1	2
+3	1.0	ok	1	2
+
+query IT
+SELECT record_pair_id, record_fields[3].status
+FROM text_match_records('vat_edge_pairs', 'id', ['a1', 'a2', 'v1'], ['b1', 'b2', 'v2'],
+                        kinds := MAP {'a1': 'identifier', 'a2': 'identifier', 'v1': 'vat'})
+ORDER BY record_pair_id
+----
+1	invalid
+2	invalid
+3	invalid
+
+# Strict-only dedupe clusters pairs linked by valid identifiers even when VAT is invalid.
+statement ok
+CREATE TEMP TABLE vat_edge_rows(id INTEGER, a1 VARCHAR, a2 VARCHAR, v VARCHAR)
+
+statement ok
+INSERT INTO vat_edge_rows VALUES
+    (1, 'ID-1', 'KEY-1', 'CHE-123.456.789 MWST'),
+    (2, 'ID-1', 'KEY-1', 'CHE-123.456.789 MWST'),
+    (3, 'ID-2', 'KEY-2', 'DE123456789'),
+    (4, 'ID-2', 'KEY-2', 'DE123456789'),
+    (5, 'ID-3', 'KEY-3', 'ATU51959202'),
+    (6, 'ID-3', 'KEY-3', 'ATU51959202')
+
+query IIII rowsort
+SELECT id, cluster_id, cluster_size, abstained_count
+FROM text_dedupe_clusters('vat_edge_rows', 'id', ['a1', 'a2', 'v'],
+                          kinds := MAP {'a1': 'identifier', 'a2': 'identifier', 'v': 'vat'})
+----
+1	1	2	0
+2	1	2	0
+3	3	2	0
+4	3	2	0
+5	5	2	0
+6	5	2	0
+
+# 2-column record with only 1 valid field + invalid VAT STILL returns insufficient.
+query TI
+SELECT record_status, record_invalid_columns
+FROM text_match_records('vat_edge_pairs', 'id', ['a1', 'v1'], ['b1', 'v2'],
+                        kinds := MAP {'a1': 'identifier', 'v1': 'vat'})
+WHERE record_pair_id = 1
+----
+insufficient	1
+
+# Scalar VAT matching STILL returns invalid for unsupported/bad-checksum VATs.
+query TT
+SELECT (text_match_score('CHE-123.456.789 MWST', 'CHE-123.456.789 MWST', kind := 'vat')).status,
+       (text_match_score('DE123456789', 'DE123456789', kind := 'vat')).status
+----
+invalid	invalid
+
+# Invalid VAT alone STILL never generates a strict blocking candidate.
+statement ok
+CREATE TEMP TABLE invalid_vat_only(id INTEGER, v VARCHAR, code VARCHAR)
+
+statement ok
+INSERT INTO invalid_vat_only VALUES
+    (1, 'CHE-123.456.789 MWST', 'A'),
+    (2, 'CHE-123.456.789 MWST', 'B'),
+    (3, 'DE123456789', 'C'),
+    (4, 'DE123456789', 'D')
+
+query II
+SELECT count(*), sum(candidate_count)
+FROM text_dedupe_clusters('invalid_vat_only', 'id', ['v', 'code'],
+                          kinds := MAP {'v': 'vat', 'code': 'identifier'}, threshold := 0)
+----
+4	0

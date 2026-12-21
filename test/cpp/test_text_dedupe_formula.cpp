@@ -2,6 +2,7 @@
 #include "duckdb.hpp"
 #include "anofox_tabular_extension.hpp"
 #include "anofox_text_record_formula.hpp"
+#include "anofox_text_match_material_v3.hpp"
 
 using namespace duckdb;
 using namespace duckdb::anofox::text_match;
@@ -363,6 +364,76 @@ TEST_CASE("dedupe singleton embedding reports truncation from its tokenization",
     CHECK(flags[1]);
     CHECK(result[0].has_value());
     CHECK_FALSE(result[1].has_value());
+}
+
+TEST_CASE("material attribute conflicts handle delimited specs, voltages, and elastomer aliases", "[text-dedupe]") {
+    auto contains = [](const std::vector<std::string> &v, const std::string &needle) {
+        return std::find(v.begin(), v.end(), needle) != v.end();
+    };
+
+    auto a = MaterialAttributes("refrigerant chiller vorta-19 dn65 pn16 l350mm en-gjs-400 epdm 24vdc");
+    auto b = MaterialAttributes("refrigerant chiller, vorta-19, dn, 80, pn, 63, 150, mm, en-gjs-400, epdm, 400vac");
+    auto conflicts = MaterialConflicts(a, b);
+    CHECK(contains(conflicts, "attribute_conflict:dn"));
+    CHECK(contains(conflicts, "attribute_conflict:pn"));
+    CHECK(contains(conflicts, "attribute_conflict:mm"));
+    CHECK(contains(conflicts, "attribute_conflict:voltage"));
+
+    auto norm_a = MaterialAttributes("valve dn: 25 pn: 16 l: 150, mm ethylene-propylene 24 v dc");
+    auto norm_b = MaterialAttributes("valve dn25 pn16 l150mm epdm 24vdc");
+    CHECK(MaterialConflicts(norm_a, norm_b).empty());
+
+    auto rub_conflicts = MaterialConflicts(MaterialAttributes("seal fkm 24vdc"),
+                                           MaterialAttributes("seal ethylene-propylene 24vdc"));
+    CHECK(contains(rub_conflicts, "attribute_conflict:rubber"));
+
+    CHECK(contains(MaterialConflicts(MaterialAttributes("motor 24vdc"), MaterialAttributes("motor 400vac")),
+                   "attribute_conflict:voltage"));
+    CHECK(contains(MaterialConflicts(MaterialAttributes("motor 24vdc"), MaterialAttributes("motor 24vac")),
+                   "attribute_conflict:voltage"));
+    CHECK(MaterialConflicts(MaterialAttributes("motor 24vdc"), MaterialAttributes("motor standard")).empty());
+
+    auto measured = material_v3::Measures("valve, dn, 80, 150, mm, ethylene-propylene");
+    CHECK(measured.find("150mm") != std::string::npos);
+    CHECK(measured.find("epdm") != std::string::npos);
+}
+
+TEST_CASE("dedupe invalid vat passes through when two usable fields remain", "[text-dedupe]") {
+    DuckDB db(nullptr);
+    Connection con(db);
+    REQUIRE_FALSE(con.Query("BEGIN TRANSACTION")->HasError());
+    RecordFormulaEvaluator evaluator(*con.context);
+    const vector<RecordFieldPlan> plan {{"a", false, false}, {"b", false, false}, {"v", false, false}};
+    auto no_embedding = [](const PreparedRecordField &) -> RecordEmbedding {
+        throw std::runtime_error("unexpected embedding");
+    };
+
+    for (const string &bad_vat : {"CHE-123.456.789 MWST", "DE123456789"}) {
+        vector<PreparedRecordField> fields {
+            evaluator.Prepare(Value("x"), "identifier", "DE"),
+            evaluator.Prepare(Value("y"), "identifier", "DE"),
+            evaluator.Prepare(Value(bad_vat), "vat", "DE")
+        };
+        auto result = evaluator.ScoreRecord(fields, fields, plan, true, no_embedding);
+        CHECK(result.orientation.status == "ok");
+        REQUIRE(result.orientation.score.has_value());
+        CHECK(*result.orientation.score == Approx(1.0));
+        CHECK(result.values[6] == Value::BIGINT(1)); // record_invalid_columns
+        auto field_list = ListValue::GetChildren(result.values[11]);
+        REQUIRE(field_list.size() == 3);
+        CHECK(StructValue::GetChildren(field_list[2])[3] == Value("invalid"));
+    }
+
+    // Raw malformed UTF-8 in a VAT column MUST still force record_status = 'invalid'.
+    vector<PreparedRecordField> corrupt_fields {
+        evaluator.Prepare(Value("x"), "identifier", "DE"),
+        evaluator.Prepare(Value("y"), "identifier", "DE"),
+        evaluator.PrepareText(std::string("\xff", 1), "vat", "DE")
+    };
+    auto corrupt_result = evaluator.ScoreRecord(corrupt_fields, corrupt_fields, plan, true, no_embedding);
+    CHECK(corrupt_result.orientation.status == "invalid");
+    CHECK_FALSE(corrupt_result.orientation.score.has_value());
+    CHECK(corrupt_result.values[6] == Value::BIGINT(1));
 }
 
 #include <iostream>

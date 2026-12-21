@@ -511,14 +511,17 @@ Value FuzzyText(FormulaHost &state, const std::string &a, const std::string &b, 
 	    jaccard(LogicalTypeId::DOUBLE);
 	if (std::string(status) == "ok") {
 
-		cosine = Value::DOUBLE(dot);
-		score = Value::DOUBLE(FuzzyScore(kind, dot, 0, 0));
 		auto lexical = [&](const std::string &input) {
 			auto lower = ReferenceFold(input);
 			duckdb_re2::RE2::GlobalReplace(&lower, duckdb_re2::RE2("[ \t\r\n\v\f]+"), " ");
 			return lower;
 		};
 		auto x = lexical(a), y = lexical(b);
+		if ((kind == "person_name" || kind == "address") && x == y) {
+			dot = 1.0;
+		}
+		cosine = Value::DOUBLE(dot);
+		score = Value::DOUBLE(FuzzyScore(kind, dot, 0, 0));
 		if (kind == "material_text") {
 			auto aa = MaterialAttributes(x), bb = MaterialAttributes(y);
 			for (auto &reason : MaterialConflicts(aa, bb))
@@ -1196,8 +1199,9 @@ PreparedRecordScore RecordFormulaEvaluator::ScoreRecord(const vector<PreparedRec
             kind_conflict |= kc;
         } else {
             ++total;
-            bool counts_filled = present && !contains(parts[4],"unresolved_column_type") &&
-                                 !(!parts[1].IsNull() && parts[1].GetValue<string>() == "phone" && status == "invalid");
+            const bool soft_invalid = !parts[1].IsNull() && status == "invalid" &&
+                                      (parts[1].GetValue<string>() == "phone" || parts[1].GetValue<string>() == "vat");
+            bool counts_filled = present && !contains(parts[4],"unresolved_column_type") && !soft_invalid;
             filled += counts_filled;
             usable += status == "ok";
             invalid += counts_filled && status == "invalid";

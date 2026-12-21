@@ -105,3 +105,30 @@ Prefiltered out of core clustering and executed in isolated populations:
 - `bench/text/dedupe/heldout9/disjointness_audit.json`
 - `bench/text/dedupe/heldout9/runs/<unit>/{clusters.csv,run.sql,run.log,meta.json}`
 - `bench/text/gates.json` (`text_dedupe.heldout9_confirmation`)
+
+## Post-fix verification (non-blind)
+
+The historical blind confirmation verdict above remains **FAIL** for commit
+`61d4ed1fbb9a142b43bae491de8b78b9a5127379`. After diagnosing the two failure
+modes and applying targeted rule fixes (delimited material spec extraction,
+`voltage` attribute conflict detection, expanded elastomer aliases, per-field
+invalid-`vat` pass-through matching `phone`, and case-folded exact equality
+for `person_name`/`address`), re-running the exact 6 core `run.sql` queries on
+`test/data/text/dedupe_heldout9/` with `bench/text/dedupe/reference.py::pair_counts`
+produced:
+
+| Scope (post-fix, non-blind) | TP | FP | FN | Precision | Recall | Abstained (sum) | Floor Status |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **Overall** | 5,972 | 0 | 88 | **1.0000** | **0.9855** | 0 | PASS |
+| **EN** | 2,970 | 0 | 60 | **1.0000** | **0.9802** | 0 | PASS |
+| **DE** | 3,002 | 0 | 28 | **1.0000** | **0.9908** | 0 | PASS |
+| `customers_EN` | 1,001 | 0 | 9 | 1.0000 | 0.9911 | 0 | PASS |
+| `customers_DE` | 1,010 | 0 | 0 | 1.0000 | 1.0000 | 0 | PASS |
+| `vendors_EN` | 959 | 0 | 51 | 1.0000 | 0.9495 | 0 | PASS |
+| `vendors_DE` | 982 | 0 | 28 | 1.0000 | 0.9723 | 0 | PASS |
+| `materials_EN` | 1,010 | 0 | 0 | 1.0000 | 1.0000 | 0 | PASS |
+| `materials_DE` | 1,010 | 0 | 0 | 1.0000 | 1.0000 | 0 | PASS |
+
+All 13 SHA-256 golden hashes in `test/sql/anofox_text_match_records_golden.test`
+remain unchanged. This re-run is post-fix regression verification (not a new
+blind confirmation).
