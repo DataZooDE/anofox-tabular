@@ -1,0 +1,7 @@
+column_a,column_b,pearson,spearman,n
+col_a,col_g,0.0255,0.0124,190
+col_a,col_h,0.0255,0.012,190
+col_a,col_i,-0.0289,-0.03,200
+col_g,col_h,1.0,0.9999,190
+col_g,col_i,0.0072,0.6157,190
+col_h,col_i,0.0072,0.616,190

@@ -1,0 +1,25 @@
+id,option,probability
+AlpenHydraulik AG,CAPACITY_SHORTAGE,0.0343
+AlpenHydraulik AG,DATA_ENTRY_ERROR,0.0536
+AlpenHydraulik AG,FORCE_MAJEURE,0.0067
+AlpenHydraulik AG,PRICE_DISPUTE,0.9053
+Atelier Mecanique Lyon SAS,CAPACITY_SHORTAGE,0.0099
+Atelier Mecanique Lyon SAS,DATA_ENTRY_ERROR,0.0097
+Atelier Mecanique Lyon SAS,FORCE_MAJEURE,0.9707
+Atelier Mecanique Lyon SAS,PRICE_DISPUTE,0.0097
+Benelux Fasteners BV,CAPACITY_SHORTAGE,0.0793
+Benelux Fasteners BV,DATA_ENTRY_ERROR,0.1247
+Benelux Fasteners BV,FORCE_MAJEURE,0.6801
+Benelux Fasteners BV,PRICE_DISPUTE,0.1159
+NordStahl Precision GmbH,CAPACITY_SHORTAGE,0.0056
+NordStahl Precision GmbH,DATA_ENTRY_ERROR,0.9919
+NordStahl Precision GmbH,FORCE_MAJEURE,0.0013
+NordStahl Precision GmbH,PRICE_DISPUTE,0.0012
+RheinGuss Metallbau GmbH,CAPACITY_SHORTAGE,0.7895
+RheinGuss Metallbau GmbH,DATA_ENTRY_ERROR,0.1758
+RheinGuss Metallbau GmbH,FORCE_MAJEURE,0.0076
+RheinGuss Metallbau GmbH,PRICE_DISPUTE,0.0271
+SuedAlu Komponenten GmbH,CAPACITY_SHORTAGE,0.0164
+SuedAlu Komponenten GmbH,DATA_ENTRY_ERROR,0.9642
+SuedAlu Komponenten GmbH,FORCE_MAJEURE,0.0097
+SuedAlu Komponenten GmbH,PRICE_DISPUTE,0.0096

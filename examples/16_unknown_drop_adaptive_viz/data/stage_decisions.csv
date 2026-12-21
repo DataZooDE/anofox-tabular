@@ -1,0 +1,3 @@
+stage,row_count,passed_checks,failed_checks,defective_rows,iban_leaks,imputed_categories,max_collinearity,readiness_state,readiness_confidence,recommended_action,action_confidence,viz_focus,focus_confidence
+BEFORE,200,0,8,114,18,29,1.0,UNHEALTHY_RAW_DROP,0.9899,QUARANTINE_AND_CLEANSE,0.9969,defect_triage,0.9999
+AFTER,129,8,0,0,0,29,0.653,READY_FOR_ANALYTICS,0.9505,PUBLISH_EXECUTIVE_KPI,0.9125,revenue_by_category,0.9982

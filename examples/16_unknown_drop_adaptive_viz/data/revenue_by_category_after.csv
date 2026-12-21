@@ -1,0 +1,7 @@
+product_category,deal_count,total_revenue_eur,avg_deal_eur,imputed_deals,mean_impute_sim
+Industrial Automation,22,719088.0,32685.82,5,0.857
+Thermal Control,21,645955.2,30759.77,4,0.758
+Safety Valves,20,498121.6,24906.08,6,0.774
+Precision Fasteners,27,494680.0,18321.48,7,0.812
+Process Sensors,21,491575.2,23408.34,4,0.916
+Hydraulic Systems,18,491086.4,27282.58,3,0.778
