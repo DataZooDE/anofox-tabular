@@ -392,6 +392,9 @@ TEST_CASE("material attribute conflicts handle delimited specs, voltages, and el
     CHECK(contains(MaterialConflicts(MaterialAttributes("motor 24vdc"), MaterialAttributes("motor 24vac")),
                    "attribute_conflict:voltage"));
     CHECK(MaterialConflicts(MaterialAttributes("motor 24vdc"), MaterialAttributes("motor standard")).empty());
+    CHECK(MaterialConflicts(MaterialAttributes("motor 24,5 vdc"), MaterialAttributes("motor 24.5 v dc")).empty());
+    CHECK(contains(MaterialConflicts(MaterialAttributes("motor 24,5 vdc"), MaterialAttributes("motor 245 vdc")),
+                   "attribute_conflict:voltage"));
 
     auto measured = material_v3::Measures("valve, dn, 80, 150, mm, ethylene-propylene");
     CHECK(measured.find("150mm") != std::string::npos);

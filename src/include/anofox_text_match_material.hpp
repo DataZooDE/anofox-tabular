@@ -1,6 +1,7 @@
 #pragma once
 #include "anofox_text_numbers.hpp"
 #include "re2/re2.h"
+#include <cctype>
 #include <map>
 #include <vector>
 #include <algorithm>
@@ -61,12 +62,18 @@ inline Attributes MaterialAttributes(std::string text) {
             if (rule.number)
 				value = text_numbers::NormalizeNumber(value);
 			if (std::string(rule.key) == "voltage") {
-				value.erase(std::remove_if(value.begin(), value.end(),
-				                           [](unsigned char c) { return std::isspace(c) || c == ','; }),
-				            value.end());
 				auto vpos = value.find('v');
 				if (vpos != std::string::npos) {
-					value = text_numbers::NormalizeNumber(value.substr(0, vpos)) + value.substr(vpos);
+					std::string num = value.substr(0, vpos);
+					while (!num.empty() &&
+					       (std::isspace(static_cast<unsigned char>(num.back())) || num.back() == ',')) {
+						num.pop_back();
+					}
+					std::string unit = value.substr(vpos);
+					unit.erase(std::remove_if(unit.begin(), unit.end(),
+					                          [](unsigned char c) { return std::isspace(c) || c == ','; }),
+					           unit.end());
+					value = text_numbers::NormalizeNumber(num) + unit;
 				}
 			}
 			if (std::string(rule.key) == "rubber" && value == "viton")
