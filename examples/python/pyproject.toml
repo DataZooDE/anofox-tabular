@@ -1,0 +1,14 @@
+[project]
+name = "anofox-tabular-examples"
+version = "0.1.0"
+description = "DuckDB 2.0 + Python pipeline examples for the anofox-tabular extension"
+requires-python = ">=3.11"
+dependencies = [
+    "anofox-tabular[pandas]>=2026.12.21",
+    "duckdb==2.0.1",
+]
+
+# Remove [tool.uv.sources] when copying this directory outside the repository
+# checkout to install anofox-tabular from PyPI instead of ../../python.
+[tool.uv.sources]
+anofox-tabular = { path = "../../python", editable = true }

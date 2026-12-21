@@ -18,6 +18,7 @@
   <a href="#quick-start">Quick Start</a> ·
   <a href="#capabilities">Capabilities</a> ·
   <a href="#5-duckdb-156-portable-surface">1.5.6 Surface</a> ·
+  <a href="examples/README.md">Examples</a> ·
   <a href="docs/README.md">Guides (Track 1)</a> ·
   <a href="docs/architecture/README.md">Architecture (Track 2)</a> ·
   <a href="docs/api/00-conventions.md">API Ref</a> ·
@@ -416,6 +417,25 @@ ORDER BY id;
 
 ---
 
+## Examples
+
+Explore 16 runnable SQL examples across all 11 modules plus a modernized DuckDB 2.0 Python
+pipeline in **[examples/README.md](examples/README.md)**:
+
+- **Tier 1 — Offline Core SQL (`01`–`08`):** zero network, zero model downloads, zero libpostal
+  (including `08_portable_duckdb_1_5_surface.sql` for DuckDB 1.5.6 &amp; 2.0.1). Run the full
+  offline suite with `make check-examples` or `scripts/run_examples.sh`.
+- **Tier 2 — Local CPU Models (`09`–`10`):** local Granite 278M / GLiNER2 text cleansing and
+  multilingual `bert-multi` NER PII masking (`scripts/run_examples.sh --with-models`).
+- **Tier 3 — Enterprise Cross-Extension (`11`–`16`):** six realistic workflows combining
+  `anofox-tabular`, `anofox-decide`, and `anofox-visualization` with committed CSVs, SVGs, and
+  adaptive dashboards (`scripts/run_examples.sh --all`).
+- **Python Pipeline:** [`examples/python/tabular_pipeline.py`](examples/python/tabular_pipeline.py)
+  pairing DuckDB 2.0 `TABULAR` PEG SQL with portable pandas DataFrame helpers and optional SVG
+  check rendering.
+
+---
+
 ## Two Documentation Tracks
 
 All documentation is indexed from the **[Two-Track Hub (`docs/README.md`)](docs/README.md)** with bidirectional `Under the hood` ↔ `See in practice` cross-links:
@@ -447,7 +467,8 @@ df = pd.DataFrame({"email": ["ana@example.com", "bob(at)example.com"]})
 print(validate.email_is_valid(conn, df, column="email"))
 ```
 
-See the [Python guide](docs/guides/06-python.md), [python/README.md](python/README.md), and
+See the [Python guide](docs/guides/06-python.md), [python/README.md](python/README.md),
+[examples/python/tabular_pipeline.py](examples/python/tabular_pipeline.py), and
 [examples/README.md](examples/README.md).
 
 ---
