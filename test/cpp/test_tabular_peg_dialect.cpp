@@ -21,6 +21,14 @@ namespace {
 		REQUIRE(!nf_result->HasError());                                                                               \
 	} while (0)
 
+static string ColNameStr(const string &name) {
+	return name;
+}
+template <class T>
+static auto ColNameStr(const T &id) -> decltype(id.GetIdentifierName()) {
+	return id.GetIdentifierName();
+}
+
 string GetScalarString(unique_ptr<QueryResult> res) {
 	REQUIRE(res);
 	REQUIRE(!res->HasError());
@@ -442,8 +450,8 @@ TEST_CASE("TABULAR PEG end-to-end DataZoo cleansing execution", "[tabular_peg_di
 		INFO(q);
 		INFO(res->GetError());
 		REQUIRE(!res->HasError());
-		CHECK(res->GetNames().size() == 1);
-		CHECK(res->ColumnName(0).GetIdentifierName() == "sql");
+		CHECK(res->ColumnCount() == 1);
+		CHECK(ColNameStr(res->ColumnName(0)) == "sql");
 		auto ch = res->Fetch();
 		REQUIRE(ch);
 		CHECK(ch->size() == 1);
@@ -523,8 +531,8 @@ TEST_CASE("TABULAR PEG end-to-end DataZoo cleansing execution", "[tabular_peg_di
 	auto d_sql_res = con.Query("TABULAR DEDUPE SQL ON suppliers BY id (code AS identifier, second AS identifier)");
 	INFO(d_sql_res->GetError());
 	REQUIRE(!d_sql_res->HasError());
-	CHECK(d_sql_res->GetNames().size() == 1);
-	CHECK(d_sql_res->ColumnName(0).GetIdentifierName() == "sql");
+	CHECK(d_sql_res->ColumnCount() == 1);
+	CHECK(ColNameStr(d_sql_res->ColumnName(0)) == "sql");
 	auto d_sql_chunk = d_sql_res->Fetch();
 	REQUIRE(d_sql_chunk);
 	CHECK(d_sql_chunk->GetValue(0, 0).ToString().find("SELECT * FROM anofox_tab_text_dedupe_clusters(") !=

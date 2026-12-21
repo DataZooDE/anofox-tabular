@@ -391,7 +391,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
     )
     # Propagate DuckDB's include directories (compile-time usage requirements
     # only — the objects are linked into unittest, which links duckdb itself).
-    target_link_libraries(anofox_tabular_unittest_tests PRIVATE duckdb_static)
+    target_link_libraries(anofox_tabular_unittest_tests PRIVATE duckdb_static OpenSSL::Crypto)
 
     function(anofox_tabular_register_cpp_tests)
         if(TARGET unittest)

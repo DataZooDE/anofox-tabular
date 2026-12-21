@@ -128,7 +128,7 @@ void InitScoringWorkers(ClientContext &context, const ScoreBind &bind, ScoreStat
         throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
     const size_t desired = std::min<size_t>(MAX_SCORING_BUDGET,
         requested_workers * worker_base + std::min<size_t>(STANDARD_VECTOR_SIZE, 2048) * per_pair_output);
-    const size_t soft_cap = std::max(per_worker_peak, manager.GetMaxMemory() / 2);
+    const size_t soft_cap = std::max<size_t>(per_worker_peak, static_cast<size_t>(manager.GetMaxMemory() / 2));
     size_t budget_bytes = std::min(desired, soft_cap);
     for (;;) {
         if (budget_bytes < per_worker_peak)
