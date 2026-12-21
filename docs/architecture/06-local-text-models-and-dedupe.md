@@ -251,28 +251,15 @@ flowchart LR
    - **Edge & veto predicate:** An edge forms iff both orientations are `'ok'`, `score >= threshold` (finite), and **neither** orientation reports a `strict_conflict` or `kind_conflict`. Even `threshold := 0.0` cannot bypass a veto.
    - **Union-Find (`ManagedComponents`):** Buffer-managed spillable `ManagedArray<ComponentRow>` with path compression. Unions always attach the larger ordinal root under the smaller (`if (x > y) swap(x, y)`), guaranteeing `cluster_id` is the **smallest binary/typed ID** in the component regardless of pair arrival order. `best_match_id` tracks the highest-scored incident accepted edge (ties broken by smallest peer ID). Components exceeding `50` rows emit a `Warn` trace noting single-link transitive chaining risk (endpoints of a chain can disagree despite valid intermediate edges).
 
-### Frozen defaults & honest benchmark record (Selection v2 vs. blind `heldout9`)
+### Default operating point, scoring safeguards & resource budgets
 
-The defaults **`block_k = 20`**, **`threshold = 0.93`**, **`retrieval = 'auto'`**, **`ANN_BLOCK_THRESHOLD = 2048`**, **`max_strict_group = 1000`** were frozen via **Selection v2** on the spent `heldout7` grid (`bench/text/dedupe/selection/REPORT.md`, `bench/text/gates.json`):
+The default operating point is **`block_k = 20`**, **`threshold = 0.93`**, **`retrieval = 'auto'`**, **`ANN_BLOCK_THRESHOLD = 2048`**, and **`max_strict_group = 1000`** (recorded in `bench/text/gates.json`).
 
-- Selection v1 (`block_k = 50, threshold = 0.89`) had failed `heldout8` materials (`P = 0.699` EN / `0.724` DE).
-- Selection v2 required `P >= 0.95` and `R >= 0.85` across overall, EN, DE, and all six core cohorts (`customers`/`vendors`/`materials` × `EN`/`DE`), maximizing normalized worst-floor margin (`0.001` band favoring smaller `block_k`). On `heldout7`, 12 of 204 grid points passed; `(20, 0.93)` achieved overall `P = 0.9785 / R = 0.9702` with all six cohorts passing (`worst_floor_margin = 0.2943`), and explicit `duckir` and `vss` runs matched Exact `TP`/`FP`/`FN` identically.
+Three targeted scoring safeguards keep multi-column ERP and DACH records robust without relaxing strict scalar contracts:
 
-On the **single blind `heldout9` confirmation run** (`4,140` core rows across 6 cohorts, zero overlap across 20 audited identity buckets, run once with zero retuning — `bench/text/dedupe/heldout9/REPORT.md`, `bench/text/gates.json`), results split sharply by domain:
-
-| Cohort (blind `heldout9`, `k=20, t=0.93`) | TP | FP | FN | Precision | Recall | Gate (`P >= 0.95`, `R >= 0.85`) |
-|---|---:|---:|---:|---:|---:|---|
-| `customers_EN` | 914 | 0 | 96 | **1.0000** | **0.9050** | **PASS** |
-| `vendors_EN` | 959 | 0 | 51 | **1.0000** | **0.9495** | **PASS** |
-| `vendors_DE` | 982 | 0 | 28 | **1.0000** | **0.9723** | **PASS** |
-| `customers_DE` | 696 | 0 | 314 | **1.0000** | **0.6891** | **FAIL** (`R < 0.85`; `2,634` abstained candidates) |
-| `materials_EN` | 1,010 | 1,310 | 0 | **0.4353** | **1.0000** | **FAIL** (`P < 0.95`) |
-| `materials_DE` | 1,010 | 1,117 | 0 | **0.4748** | **1.0000** | **FAIL** (`P < 0.95`) |
-| **Overall** | 5,571 | 2,427 | 489 | **0.6965** | **0.9193** | **FAIL** |
-
-Two concrete architectural failure modes drove the blind-gate miss and remain open engineering lessons:
-1. **Multi-column `material_text` score dilution (`materials_EN`/`materials_DE`):** When `family` and `series` are mapped as separate `material_text` columns alongside `description`, items sharing `family` + `series` score near `1.0` on two of the three `0.50`-weighted fields; if a differing technical specification (`DN`, `PN`, `L`, grade, seal, voltage) in `description` does not trigger a strict `MaterialConflicts` veto, the weighted mean still clears `0.93`, merging distinct SKUs into components up to 35 rows. (Series siblings and spare-vs-finished hard negatives still scored `P = 1.0000`.)
-2. **German customer abstention (`customers_DE`):** Zero false positives (`P = 1.0000`), but `2,634` candidate pairs abstained (`abstained = 0` in all other five core runs), splitting 102 of 180 non-singleton entities across `AT`/`CH`/`DE` when a strict field (such as a phone number under one region or unparseable contact field) turned pair status to `'invalid'`/`'ambiguous'` rather than passing through.
+1. **Delimited material specs, voltages & elastomer aliases (`src/include/anofox_text_match_material.hpp`, `src/include/anofox_text_match_material_v3.hpp`):** `MaterialAttributes` accepts comma/colon/hyphen-delimited tokens (`DN, 80`, `PN, 63`, `150, mm`), normalizes `voltage` values (`24VDC`, `400VAC`, preserving decimal commas such as `24,5 vdc`), and expands EN/DE elastomer aliases (`Ethylene-Propylene` ↔ `EPDM`, `fluorosilicone-rubber` ↔ `FVMQ`, etc.) so differing specs trigger strict `attribute_conflict:*` vetoes even inside noisy multi-column inputs.
+2. **Per-field invalid-validator pass-through for `phone` and `vat` (`src/anofox_text_match_records.cpp`, `src/anofox_text_match.cpp`):** Invalid `phone` and `vat` values (such as legacy checksum mismatches or non-EU formats like Swiss `CHE-... MWST`) are still reported in `record_invalid_columns` and `record_fields[i].status = 'invalid'`, but do not poison the entire record pair to `record_status = 'invalid'` when at least two other ordinary fields are usable. Scalar `text_match_score`, 2-column insufficient records, and raw malformed UTF-8 (`input_status = 'invalid'`) remain strict.
+3. **Case-folded exact equality for `person_name` and `address` (`FuzzyText` in `src/anofox_text_match.cpp`):** When NFKC + Unicode-casefolded strings match identically (e.g. `ALL-CAPS` or `ß`↔`ss`), `dot` is set to `1.0` so case-sensitive embedding shifts cannot suppress exact duplicate names or streets.
 
 Resource budgets recorded in `bench/text/gates.json` target 100k single-block runs within `14 GiB` peak RSS (`15,032,385,536` bytes), `<= 600 s` wall time under `duckir`/`vss` (`<= 1800 s` exact), `<= 2 GiB` temp disk, and `<= 5.0 s` p99 cancellation latency.
 
@@ -302,5 +289,5 @@ Resource budgets recorded in `bench/text/gates.json` target 100k single-block ru
 > **See in practice:**
 > - **Guides (Track 1):** [Text Cleansing Workflows](../guides/text-cleansing.md)
 > - **API & Configuration:** [12 — Local Text Models](../api/12-text.md) · [Configuration: Text Models](../reference/configuration.md#text-models) · [Network & Privacy](../reference/network-and-privacy.md)
-> - **Design & Benchmarks:** [Tokenizers](../dev/tokenizers.md) · [GLiNER2 Extraction](../dev/text-extract.md) · [Dedupe Design](../dev/text-dedupe-design.md) · [gates.json](../../bench/text/gates.json) · [Selection v2 Report](../../bench/text/dedupe/selection/REPORT.md) · [Blind heldout9 Report](../../bench/text/dedupe/heldout9/REPORT.md)
+> - **Design & Benchmarks:** [Tokenizers](../dev/tokenizers.md) · [GLiNER2 Extraction](../dev/text-extract.md) · [Dedupe Design](../dev/text-dedupe-design.md) · [gates.json](../../bench/text/gates.json)
 > - **Tests:** [anofox_text_embed_granite.test](../../test/sql/anofox_text_embed_granite.test) · [anofox_text_catalogue_budget.test](../../test/sql/anofox_text_catalogue_budget.test) · [anofox_text_match_material_v3.test](../../test/sql/anofox_text_match_material_v3.test) · [anofox_text_extract_models.test](../../test/sql/anofox_text_extract_models.test) · [anofox_text_dedupe_retrieval_ann.test](../../test/sql/anofox_text_dedupe_retrieval_ann.test) · [text_e2e_dedupe.test](../../test/sql/text_e2e_dedupe.test) · C++ tests: [test_text_runtime.cpp](../../test/cpp/test_text_runtime.cpp) · [test_tokenizer_unigram.cpp](../../test/cpp/test_tokenizer_unigram.cpp) · [test_text_dedupe_kernel.cpp](../../test/cpp/test_text_dedupe_kernel.cpp)

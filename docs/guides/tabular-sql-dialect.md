@@ -347,9 +347,42 @@ SELECT (TABULAR MATCH SCORE 'a@example.com' AGAINST 'a@EXAMPLE.COM' AS email).sc
        (TABULAR MATCH SCORE 'a@example.com' AGAINST 'A@EXAMPLE.COM' AS email).score AS local_case_score;
 ```
 
-For single-table candidate generation and clustering, call
-[`text_dedupe_clusters`](../api/12-text.md#typed-record-deduplication) directly in standard SQL
-(`TABULAR DEDUPE` is not yet part of the `'tabular'` dialect; see
+For single-table candidate generation and clustering, use `TABULAR DEDUPE` (or call
+[`text_dedupe_clusters`](../api/12-text.md#typed-record-deduplication) directly in standard SQL):
+
+```sql
+-- DuckDB 2.0+ (strict-only offline example — zero model downloads)
+SET current_dialect = 'tabular';
+
+CREATE TEMP TABLE dedupe_suppliers (id INT, code VARCHAR, second VARCHAR, country VARCHAR);
+INSERT INTO dedupe_suppliers VALUES
+    (1, 'ACME-01', 'OK', 'DE'),
+    (2, 'ACME-01', 'OK', 'DE'),
+    (3, 'ACME-01', 'OTHER', 'DE'),
+    (4, 'ACME-01', 'OK', 'AT');
+
+SELECT id, cluster_id, cluster_size
+FROM (
+    TABULAR DEDUPE ON dedupe_suppliers BY id (code AS identifier, second AS identifier)
+    BLOCK BY (country)
+    WITH (threshold := 1.0)
+)
+ORDER BY id;
+```
+
+```text
+┌───────┬────────────┬──────────────┐
+│  id   │ cluster_id │ cluster_size │
+│ int32 │   int32    │    int64     │
+├───────┼────────────┼──────────────┤
+│     1 │          1 │            2 │
+│     2 │          1 │            2 │
+│     3 │          3 │            1 │
+│     4 │          4 │            1 │
+└───────┴────────────┴──────────────┘
+```
+
+Inspect the exact lowered SQL without executing via `TABULAR DEDUPE SQL ON ...` (see
 [Text cleansing workflows](text-cleansing.md#5-deduplicate-ende-suppliers-vendors-and-materials)).
 
 ---
@@ -458,11 +491,12 @@ ORDER BY order_id;
 Supported `TABULAR VALIDATE` domains:
 - `EMAIL <expr> [VIA regex|dns|smtp]`
 - `PHONE <expr> [REGION '<iso>']`
-- `VAT <expr> [VIA syntax|checksum|vies]` — **strictly offline** (never queries the live EU VIES
+- `VAT <expr> [VIA syntax|checksum|prefix]` — **strictly offline** (never queries the live EU VIES
   service). `VIA checksum` (the default) lowers to `vat_is_valid` (prefix + format + check
-  digits); `VIA syntax` lowers to `vat_is_valid_syntax` (prefix + format); `VIA vies` lowers to
+  digits); `VIA syntax` lowers to `vat_is_valid_syntax` (prefix + format); `VIA prefix` lowers to
   offline `vat_exists` (known country prefix + ≥1 digit only — **weaker** than `syntax` and
-  `checksum`). Prefer `VIA checksum` (or omit `VIA`) for validation.
+  `checksum`). Passing `VIA vies` raises a `ParserException` because VAT validation is strictly
+  offline. Prefer `VIA checksum` (or omit `VIA`) for validation.
 - `IBAN`, `SSN`, `CREDIT_CARD`, `DE_TAX_ID`, `NINO`, `CRYPTO`
 
 Supported `TABULAR PARSE` domains:
@@ -532,6 +566,7 @@ TABULAR ANOMALIES SQL ON raw_orders (amount) USING ISOLATION FOREST;
 TABULAR DIFF SQL raw_orders AGAINST raw_orders ON (order_id);
 TABULAR MAP SQL note FROM raw_orders TO CATALOGUE raw_orders (order_id, note);
 TABULAR MATCH SQL ON raw_orders BY order_id (customer_email = customer_email AS email);
+TABULAR DEDUPE SQL ON raw_orders BY order_id (customer_email AS email, phone AS phone);
 ```
 
 ---
@@ -596,14 +631,14 @@ workflows while leaving scalar constructors and clustering on standard SQL for n
 | Anomaly detection | `TABULAR ANOMALIES ... USING ...` | `isolation_forest(_mv)`, `dbscan(_mv)`, `outlier_tree` |
 | Table & schema diffing | `TABULAR DIFF [TABLE\|SCHEMA]` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` |
 | Master-data validate/parse | `TABULAR VALIDATE ...`, `TABULAR PARSE ...` | `email_*`, `phonenumber_*`, `vat_*`, `postal_*`, `pii_is_valid_*` |
-| Single-table deduplication | *(planned: `TABULAR DEDUPE`)* | `text_dedupe_clusters(...)` (standard SQL today) |
+| Single-table deduplication | `TABULAR DEDUPE [SQL] ON ... BY ... (...) [BLOCK BY (...)] [WITH (...)]` | `text_dedupe_clusters(...)` |
 | Embeddings & money | *(standard SQL by design)* | `text_embed(...)`, `money(...)`, `money_*` |
 
 ## Cross-Extension Dialect Boundaries
 
 | Extension | Dialect | Verbs / Prefix | Purpose |
 |-----------|---------|----------------|---------|
-| `anofox-tabular` | `'tabular'` | `TABULAR CHECK/MASK/SCAN/AUDIT/EXTRACT/MAP ... TO CATALOGUE/MATCH/PROFILE/ANOMALIES/DIFF`, `SHOW TABULAR MODELS\|STATUS` | Data quality, PII masking, span extraction, value→catalogue mapping, matching, profiling, anomalies, table diff |
+| `anofox-tabular` | `'tabular'` | `TABULAR CHECK/MASK/SCAN/AUDIT/EXTRACT/MAP ... TO CATALOGUE/MATCH/DEDUPE/PROFILE/ANOMALIES/DIFF`, `SHOW TABULAR MODELS\|STATUS` | Data quality, PII masking, span extraction, value→catalogue mapping, matching, dedupe, profiling, anomalies, table diff |
 | `anofox-decide` | `'decide'` | `DECIDE`, `DECIDE CHECK`, `DECIDE MAP ... INTO`, `DECIDE JOIN`, `DECIDE PLOT` | Natural-language SQL, semantic policy checks, schema/column ETL mapping, semantic joins, chart synthesis |
 | `anofox-scenario` | `'scenario'` | `DIFF SCENARIO <s1> (AGAINST\|TO\|VS) <s2>`, `SHOW SCENARIOS`, `AT (SCENARIO => ...)`, `WHAT IF` | Scenario/branch comparison and what-if evaluation |
 

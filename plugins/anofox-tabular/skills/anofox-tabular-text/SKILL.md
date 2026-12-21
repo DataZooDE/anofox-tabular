@@ -365,7 +365,13 @@ email/VAT/IBAN/identifier equality. `block_k` is 1–1000 (default `20`);
 `max_strict_group` is 2–1000. Oversized strict groups are skipped entirely and counted.
 Map structured SKU, part-code or equipment series columns as `'identifier'` (not
 `'material_text'`) when descriptions share boilerplate specs so differing codes enforce
-a `strict_conflict` veto. Strict-only queries do not need a model download. Fuzzy queries
+a `strict_conflict` veto. `material_text` recognizes comma/colon/hyphen-delimited specs
+(`DN, 80`, `PN, 63`, `150, mm`), voltages (`24VDC`/`400VAC`, preserving decimal commas),
+and EN/DE elastomer aliases (`Ethylene-Propylene` ↔ `EPDM`). Invalid `phone` and `vat`
+values (e.g., bad checksums or Swiss `CHE-... MWST`) are reported in `record_invalid_columns`
+and `record_fields` without aborting scoring when at least two other fields are usable;
+case- and `ß`↔`ss`-folded identical `person_name`/`address` values score cosine `1.0`.
+Strict-only queries do not need a model download. Fuzzy queries
 use pinned Granite. The query-local singleton cache reserves lazily: 4 KiB per configured
 `anofox_tab_text_cache_size` entry, capped at 128 MiB and memory_limit/16.
 Deterministic key-order eviction recomputes vectors without changing results.
@@ -405,6 +411,6 @@ VARCHAR IDs may contain at most 1,048,576 bytes; larger IDs raise
 
 ## DuckDB 2.0+ dialect
 
-With `SET current_dialect = 'tabular';` you can write `TABULAR EXTRACT [SQL] (<labels>) FROM <table>.<col> [AS COLUMNS | AS SPANS] [WITH (...)]` (defaults to `AS COLUMNS`), `TABULAR MAP [SQL] <col> FROM <src> TO CATALOGUE <cat> (<id>, <desc>) [WITH (...)]`, `TABULAR MATCH [SQL] ON <tbl> BY <pair_id> (<l> = <r> [AS <kind>], ...) [WITH (...)]` (`BY <pair_id>` is mandatory), `TABULAR MATCH TYPES [SQL] ON <tbl> (<l> = <r> [AS <kind>], ...) [WITH (...)]` (`BY` is forbidden), inline `TABULAR EXTRACT ...` and `TABULAR MATCH SCORE <a> AGAINST <b> [AS <kind>]`, and `SHOW TABULAR MODELS | STATUS`. `text_embed` and `text_dedupe_clusters` remain standard SQL functions (`TABULAR DEDUPE` is not yet part of the dialect). See `docs/guides/tabular-sql-dialect.md`.
+With `SET current_dialect = 'tabular';` you can write `TABULAR EXTRACT [SQL] (<labels>) FROM <table>.<col> [AS COLUMNS | AS SPANS] [WITH (...)]` (defaults to `AS COLUMNS`), `TABULAR MAP [SQL] <col> FROM <src> TO CATALOGUE <cat> (<id>, <desc>) [WITH (...)]`, `TABULAR MATCH [SQL] ON <tbl> BY <pair_id> (<l> = <r> [AS <kind>], ...) [WITH (...)]` (`BY <pair_id>` is mandatory), `TABULAR MATCH TYPES [SQL] ON <tbl> (<l> = <r> [AS <kind>], ...) [WITH (...)]` (`BY` is forbidden), `TABULAR DEDUPE [SQL] ON <tbl> BY <id> (<col> [AS <kind>], ...) [BLOCK BY (<cols>)] [WITH (...)]` (rejects duplicate `AS` + `WITH (kinds = ...)` or `BLOCK BY` + `WITH (block_by = ...)`), inline `TABULAR EXTRACT ...` and `TABULAR MATCH SCORE <a> AGAINST <b> [AS <kind>]`, and `SHOW TABULAR MODELS | STATUS`. `text_embed` remains a standard SQL function. See `docs/guides/tabular-sql-dialect.md`.
 
 For shared `ggml` runtime, SHA-256 model store, Granite/GLiNER2 pipeline, hybrid Tversky scoring, and tiered ANN deduplication internals, see `docs/architecture/06-local-text-models-and-dedupe.md` (and `docs/architecture/07-duckdb-compat-and-peg-dialect.md` for PEG lowering).

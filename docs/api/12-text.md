@@ -672,12 +672,19 @@ still inspect the original text. Other kinds and record weights are unchanged.
  threshold DOUBLE := 0.93, retrieval VARCHAR := 'auto', output VARCHAR := 'clusters')`
 
 Canonical name: `anofox_tab_text_dedupe_clusters`. The first three arguments are
-positional; options are named constants. The frozen defaults are `block_k = 20`,
+positional; options are named constants. The defaults are `block_k = 20`,
 `threshold = 0.93` (omitting `threshold` or passing `NULL` selects `0.93`), and
-`retrieval = 'auto'`. See `bench/text/dedupe/selection/REPORT.md` and
-`bench/text/gates.json` for selection details (the earlier `block_k = 50,
-threshold = 0.89` heldout7 candidate failed heldout8 and was replaced by
-Selection v2).
+`retrieval = 'auto'`. See `bench/text/gates.json` for resource and quality targets.
+
+Record scoring includes three practical safeguards:
+- `material_text` recognizes comma/colon/hyphen-delimited specs (`DN, 80`, `PN, 63`,
+  `150, mm`), voltages (`24VDC` / `400VAC`, preserving decimal commas such as `24,5 vdc`),
+  and expanded EN/DE elastomer aliases (`Ethylene-Propylene` ↔ `EPDM`, `FVMQ`, etc.).
+- Invalid `phone` and `vat` values (such as legacy checksum typos or non-EU formats like
+  Swiss `CHE-... MWST`) are reported in `record_invalid_columns` and `record_fields`, but do
+  not force `record_status = 'invalid'` when at least two other fields are usable. Scalar
+  `text_match_score`, 2-column insufficient records, and raw malformed UTF-8 remain strict.
+- Case- and `ß`↔`ss`-folded identical `person_name` and `address` values receive cosine `1.0`.
 
 The source is read in the caller's transaction, including TEMP tables and views.
 IDs must be unique and non-NULL, with an integer, decimal, date/time, UUID or

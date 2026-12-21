@@ -179,11 +179,11 @@ Multiple DataZoo extensions (`anofox-tabular`, `anofox-forecast`, `anofox-statis
 
 | Contract Schema (`anofox.output`) | Tagged Producers (canonical + alias) | Required Contract Columns |
 |---|---|---|
-| **`check`** | `anofox_tab_run_checks` / `run_checks` | `check_name`, `status`, `value`, `lower_threshold`, `upper_threshold`, `identifier`, `message`, `run_ts` |
+| **`check`** | `anofox_tab_run_checks` / `run_checks`, `anofox_tab_run_checks_spec` / `run_checks_spec` | `check_name`, `status`, `value`, `lower_threshold`, `upper_threshold`, `identifier`, `message`, `run_ts` |
 | **`matrix`** | `anofox_tab_profile_correlations` / `profile_correlations` | `column_a`, `column_b`, `pearson` |
 | **`events`** | `rel_count_change_events`, `metric_anomaly_iqr_events`, `rolling_values_in_set_events` (and `anofox_tab_*`) | `ds`, `kind`, `label`, `severity`, `value`, `threshold`, `series` |
 
-A producer is added to `CONTRACT_PRODUCERS` only once its output directly carries every required column of that schema; `test/sql/contract_anofox_tabular.test` verifies both the catalog tags and every producer's column layout on every build. Note that `run_checks_spec` emits the exact same 11-column result schema as `run_checks`, but is not currently listed in `CONTRACT_PRODUCERS` (`src/anofox_contract.cpp`), so catalog discovery via `duckdb_functions().tags` returns `run_checks` only.
+A producer is added to `CONTRACT_PRODUCERS` only once its output directly carries every required column of that schema; `test/sql/contract_anofox_tabular.test` verifies both the catalog tags and every producer's column layout on every build.
 
 ---
 

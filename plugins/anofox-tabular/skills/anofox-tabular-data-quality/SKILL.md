@@ -455,7 +455,8 @@ FROM run_checks_spec('[
 Malformed/non-array/empty JSON (`[]`), non-object elements, or wrong JSON field types raise a
 `BinderException`. Empty or duplicate `check_name`, missing `table_name`, and invalid `params`
 emit `error` rows just like `run_checks`. `run_checks_spec` emits the same 11-column schema as
-`run_checks`, but is not currently tagged in `duckdb_functions().tags` (`anofox.contract`).
+`run_checks` and carries the same `anofox.output = 'check'` / `anofox.contract = '1'` tags in
+`duckdb_functions().tags`.
 
 ## Result history and pipeline gate
 

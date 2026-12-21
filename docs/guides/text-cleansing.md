@@ -43,7 +43,7 @@ Before jumping into SQL, four architectural constraints shape how these workflow
 | **2. Span extraction** | Pull typed spans & byte offsets from free text | `text_extract(...)` | `TABULAR EXTRACT ...` |
 | **3. Unknown extract** | Infer column types on unnamed CSV/table dumps | `profile_semantic_types(...)` | `TABULAR PROFILE SEMANTIC TYPES` |
 | **4. Category imputation** | Label unlabelled descriptions via kNN voting | `text_embed(...)` + `array_cosine_similarity` | Standard SQL |
-| **5. Record deduplication** | Block, score, and cluster duplicate entities | `text_dedupe_clusters(...)` / `text_match_records(...)` | `TABULAR MATCH` (dedupe: standard SQL) |
+| **5. Record deduplication** | Block, score, and cluster duplicate entities | `text_dedupe_clusters(...)` / `text_match_records(...)` | `TABULAR DEDUPE` / `TABULAR MATCH` |
 
 See [Local text models](../api/12-text.md) for full signatures, [Configuration](../reference/configuration.md#text-models)
 for settings, and [TABULAR SQL dialect](tabular-sql-dialect.md) for DuckDB 2.0+ syntax.
@@ -51,8 +51,7 @@ for settings, and [TABULAR SQL dialect](tabular-sql-dialect.md) for DuckDB 2.0+ 
 > [!NOTE]
 > **Under the hood:** For the shared `ggml` runtime and SHA-256 model store, SentencePiece
 > Unigram Viterbi tokenization, Granite/E5 batch determinism, hybrid Tversky number
-> extraction, GLiNER2 windowing, and the tiered AVX2/ANN deduplication architecture (including the
-> blind `heldout9` evaluation), see
+> extraction, GLiNER2 windowing, and the tiered AVX2/ANN deduplication architecture, see
 > [Architecture: Local Text Models & Deduplication](../architecture/06-local-text-models-and-dedupe.md).
 
 ---
@@ -313,19 +312,19 @@ backend, every candidate pair is scored deterministically by the C++ pair kernel
   `veto_reason` reports conflicts from *either* scoring orientation even when the displayed score
   exceeds `threshold`. For unexplained singletons, compare `candidate_count` (zero candidates =
   blocking/recall gap) against `abstained_count`, `vetoed_count`, and `below_threshold_count`.
-- **Where the frozen defaults excel — and where blind `heldout9` failed:** on the blind `heldout9`
-  confirmation suite (`block_k = 20`, `threshold = 0.93`), the frozen defaults **failed the
-  overall gate** (`P = 0.6965`, `R = 0.9193`). EN/DE vendors (`P = 1.00`, `R = 0.95–0.97`) and EN
-  customers (`P = 1.00`, `R = 0.91`) pass all floors, while two regimes fail and require explicit
-  mitigation:
-  1. `materials_EN` (`P = 0.4353`, `R = 1.00`) and `materials_DE` (`P = 0.4748`, `R = 1.00`)
-     over-merged distinct items sharing a `family` and `series` but differing in dimensions,
-     grades, or seals into components up to 35 rows → map distinguishing spec/series codes as
-     `'identifier'` and audit borderline merges via `output := 'pairs'`.
-  2. `customers_DE` (`P = 1.00`, `R = 0.6891`) lost recall due to `2,634` strict-field abstentions
-     across `AT`/`CH`/`DE` (splitting even identical-IBAN/email pairs, vs. `0` abstentions in the
-     other five cohorts) → inspect `abstained_count` and `output := 'pairs'` when auditing German
-     customer singletons.
+- **Practical mapping guidance for materials and contact records:**
+  - Map distinguishing SKU, part, or series codes as `'identifier'` when descriptions share
+    boilerplate specs so differing codes enforce a `strict_conflict` veto.
+  - `material_text` extracts comma- and colon-delimited specs (e.g. `DN, 80`, `PN, 63`, `150, mm`),
+    voltages (`24VDC` / `400VAC`, including decimal commas like `24,5 VDC`), and EN/DE elastomer
+    aliases (`Ethylene-Propylene` ↔ `EPDM`).
+  - Invalid `phone` and `vat` values (such as legacy checksum typos or non-EU formats like Swiss
+    `CHE-... MWST`) are reported in `record_invalid_columns` and `record_fields`, but do not abort
+    scoring when at least two other fields are usable. Raw malformed UTF-8 still forces
+    `record_status = 'invalid'`.
+  - Case- and `ß`↔`ss`-folded identical `person_name` and `address` values score full cosine
+    similarity (`1.0`).
+  - Inspect borderline edges, vetoes, and transitive chains with `output := 'pairs'`.
 - **Strict-only vs. fuzzy provisioning:** strict-only workloads never load an embedding model;
   empty fuzzy cells can still generate candidates through valid strict fields. Optional remote
   `anofox-decide` inference is confined to type inference (`use_decide := true, allow_remote := true`).
