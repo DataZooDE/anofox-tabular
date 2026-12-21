@@ -1,0 +1,25 @@
+pair_id,a_id,b_id,a_source,b_source,name_a,name_b,street_a,street_b,dedupe_score,match_score,match_strict_conflicts,match_missing_columns,truth,evidence,has_dirty_key,bucket,p_same_person,decide_action,action_confidence
+L-1005+L-1059,L-1005,L-1059,loyalty,loyalty,Andreas Richter,Birgit Richter,Muehlenweg 24,Muehlenweg 24,0.8334,0.8334,0,2,same household,same phone,false,hh,0.0878,KEEP_SEPARATE_HOUSEHOLD,0.5818
+L-1002+L-1056,L-1002,L-1056,loyalty,loyalty,Lukas Schroeder,Monika Schroeder,Bahnhofstrasse 73,Bahnhofstrasse 73,0.8384,0.8384,0,2,same household,same phone,false,hh,0.1296,KEEP_SEPARATE_HOUSEHOLD,0.5825
+L-1010+L-1064,L-1010,L-1064,loyalty,loyalty,Lukas Weiss,Monika Weiss,Birkenweg 2,Birkenweg 2,0.8395,0.8395,0,2,same household,same phone,false,hh,0.2074,KEEP_SEPARATE_HOUSEHOLD,0.6115
+L-1055+W-1001,L-1055,W-1001,loyalty,webshop,Monika Fischer,Sarah Fischer,Muehlenweg 54,Mühlenweg 54,0.8458,0.8458,0,2,same household,same phone,false,hh,0.1098,KEEP_SEPARATE_HOUSEHOLD,0.4971
+L-1001+L-1055,L-1001,L-1055,loyalty,loyalty,Sarah Fischer,Monika Fischer,Muehlenweg 54,Muehlenweg 54,0.8471,0.8471,0,2,same household,same phone,false,hh,0.1414,KEEP_SEPARATE_HOUSEHOLD,0.5015
+L-1013+L-1067,L-1013,L-1067,loyalty,loyalty,Sabine Mueller,Monika Mueller,Kirchstrasse 71,Kirchstrasse 71,0.8473,0.8473,0,2,same household,same phone,false,hh,0.0638,KEEP_SEPARATE_HOUSEHOLD,0.4474
+L-1057+W-1003,L-1057,W-1003,loyalty,webshop,Monika Becker,Lukas Becker,Schillerstrasse 22,Schillerstraße 22,0.8492,0.8492,0,2,same household,same phone,false,hh,0.2517,KEEP_SEPARATE_HOUSEHOLD,0.4473
+L-1057+W-1004,L-1057,W-1004,loyalty,webshop,Monika Becker,Lukas Becker,Schillerstrasse 22,Schillerstraße 22,0.8492,0.8492,0,2,same household,same phone,false,hh,0.2517,KEEP_SEPARATE_HOUSEHOLD,0.4473
+E-1033+W-1106,E-1033,W-1106,erp,webshop,Matthias MEYRE,Matthias Meyer,Goethestr. 83,Goethestraße 83,0.9199,0.9199,0,1,same customer,same email,true,dirty,0.9602,FIX_SOURCE_KEY,0.9634
+E-1025+W-1079,E-1025,W-1079,erp,webshop,Michael HOFFMANN,Michael Hoffmann,Hauptstr. 35,Hauptstraße 35,0.9969,0.9969,0,1,same customer,same email,true,dirty,0.9723,FIX_SOURCE_KEY,0.9772
+E-1013+W-1043,E-1013,W-1043,erp,webshop,Laura SCHRÖDER,Laura Schröder,Kirchstr. 69,Kirchstraße 69,0.9972,0.9972,0,2,same customer,same email,true,dirty,0.9747,FIX_SOURCE_KEY,0.9715
+L-1051+W-1097,L-1051,W-1097,loyalty,webshop,Frank Krueger,Frank Krüger,Waldstrasse 21,Waldstraße 21,0.9612,,0,1,same customer,same phone,true,dirty,0.941,FIX_SOURCE_KEY,0.9805
+L-1033+W-1066,L-1033,W-1066,loyalty,webshop,Lena Jaeger,Lena Jäger,Gartenstrasse 78,Gartenstraße 78,0.8151,0.8151,1,1,same customer,same phone,false,mid_same,0.9138,STEWARD_REVIEW,0.9999
+W-1020+W-1021,W-1020,W-1021,webshop,webshop,Birgit Köhelr,Birgit Köhler,Mühlenweg 90,Mühlenweg 90,0.8292,0.8292,1,2,same customer,name & street only,false,mid_same,0.9541,STEWARD_REVIEW,1.0
+W-1065+W-1066,W-1065,W-1066,webshop,webshop,Lena Jäger,Lena Jäger,Gartenstraße 78,Gartenstraße 78,0.8571,0.8571,1,2,same customer,name & street only,false,mid_same,0.9243,STEWARD_REVIEW,0.9995
+W-1092+W-1093,W-1092,W-1093,webshop,webshop,Anna Wagner,Anna Wagner,Gartenstraße 58,Gartenstraße 58,0.8571,0.8571,1,2,same customer,name & street only,false,mid_same,0.936,STEWARD_REVIEW,0.9998
+L-1003+W-1004,L-1003,W-1004,loyalty,webshop,Lukas Becker,Lukas Becker,Schillerstrasse 22,Schillerstraße 22,0.8731,0.8731,1,1,same customer,same phone,false,mid_same,0.939,STEWARD_REVIEW,0.9868
+L-1040+W-1082,L-1040,W-1082,loyalty,webshop,Michael Braun,Michael Braun,Bahnhofstrasse 42,Bahnhofstraße 42,0.8735,0.8735,1,1,same customer,same phone,false,mid_same,0.9414,STEWARD_REVIEW,0.9572
+L-1031+W-1082,L-1031,W-1082,loyalty,webshop,Michael Richter,Michael Braun,Lindenstrasse 78,Bahnhofstraße 42,0.7156,0.7156,0,3,different customers,name & street only,false,diff,0.8913,STEWARD_REVIEW,0.9951
+L-1031+L-1040,L-1031,L-1040,loyalty,loyalty,Michael Richter,Michael Braun,Lindenstrasse 78,Bahnhofstrasse 42,0.7193,0.7193,0,3,different customers,name & street only,false,diff,0.6594,STEWARD_REVIEW,0.9971
+L-1043+W-1085,L-1043,W-1085,loyalty,webshop,Joerg Schulz,Jörg Schulz,Lindenstrasse 30,Lindenstraße 30,0.9096,0.9096,0,3,same customer,name & street only,false,high_same,0.9967,AUTO_MERGE,0.9976
+L-1038+W-1078,L-1038,W-1078,loyalty,webshop,Juergen Schroeder,Jürgen Schröder,Schillerstrasse 37,Schillerstraße 37,0.9162,0.9162,0,2,same customer,same phone,false,high_same,0.9968,AUTO_MERGE,0.9992
+L-1010+W-1013,L-1010,W-1013,loyalty,webshop,Lukas Weiss,Lukas Wieß,Birkenweg 2,Birkenweg 2,0.925,0.925,0,2,same customer,same phone,false,high_same,0.9993,AUTO_MERGE,0.9982
+L-1065+W-1122,L-1065,W-1122,loyalty,webshop,Sabine Jaeger,Sabine Jäger,Muehlenweg 12,Mühlenweg 12,0.9282,0.9282,0,2,same customer,same phone,false,high_same,0.9989,AUTO_MERGE,0.9991

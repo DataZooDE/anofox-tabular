@@ -1,0 +1,10 @@
+source,match_key,fill_rate,valid_rate,invalid_count
+erp,Email,1.0,0.9706,1
+erp,Phone,1.0,0.9118,3
+erp,VAT ID,0.7059,0.8333,4
+loyalty,Email,0.3529,1.0,0
+loyalty,Phone,0.8971,1.0,0
+loyalty,VAT ID,0.0,1.0,0
+webshop,Email,1.0,0.976,3
+webshop,Phone,0.912,1.0,0
+webshop,VAT ID,0.096,1.0,0

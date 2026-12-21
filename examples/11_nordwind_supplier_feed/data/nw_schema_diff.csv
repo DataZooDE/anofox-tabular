@@ -1,0 +1,13 @@
+column_name,yesterday_type,today_type,drift
+stock_qty,INTEGER,—,removed
+promo_flag,—,BOOLEAN,added
+stock_level,—,INTEGER,added
+category,VARCHAR,VARCHAR,same
+currency,VARCHAR,VARCHAR,same
+delivery_date,DATE,DATE,same
+ean,VARCHAR,VARCHAR,same
+price_valid_from,TIMESTAMP,TIMESTAMP,same
+product_name,VARCHAR,VARCHAR,same
+received_at,TIMESTAMP,TIMESTAMP,same
+sku,VARCHAR,VARCHAR,same
+unit_price,DOUBLE,DOUBLE,same

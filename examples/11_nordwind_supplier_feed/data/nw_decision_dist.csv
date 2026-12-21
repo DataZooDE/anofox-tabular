@@ -1,0 +1,41 @@
+id,delivery_date,option,probability,model_id
+18 Sep · Cut-off upload,2026-09-18,AUTO_LOAD,0.0891,laya-multilingual
+18 Sep · Cut-off upload,2026-09-18,ESCALATE_SUPPLIER_EDI,0.0574,laya-multilingual
+18 Sep · Cut-off upload,2026-09-18,HOLD_USE_YESTERDAY,0.4717,laya-multilingual
+18 Sep · Cut-off upload,2026-09-18,QUARANTINE_AND_LOAD,0.3819,laya-multilingual
+23 Sep · Duplicate SKUs,2026-09-23,AUTO_LOAD,0.012,laya-multilingual
+23 Sep · Duplicate SKUs,2026-09-23,ESCALATE_SUPPLIER_EDI,0.03,laya-multilingual
+23 Sep · Duplicate SKUs,2026-09-23,HOLD_USE_YESTERDAY,0.0102,laya-multilingual
+23 Sep · Duplicate SKUs,2026-09-23,QUARANTINE_AND_LOAD,0.9478,laya-multilingual
+27 Sep · USD leak (day 1),2026-09-27,AUTO_LOAD,0.0097,laya-multilingual
+27 Sep · USD leak (day 1),2026-09-27,ESCALATE_SUPPLIER_EDI,0.0041,laya-multilingual
+27 Sep · USD leak (day 1),2026-09-27,HOLD_USE_YESTERDAY,0.0045,laya-multilingual
+27 Sep · USD leak (day 1),2026-09-27,QUARANTINE_AND_LOAD,0.9816,laya-multilingual
+28 Sep · USD leak (day 2),2026-09-28,AUTO_LOAD,0.0097,laya-multilingual
+28 Sep · USD leak (day 2),2026-09-28,ESCALATE_SUPPLIER_EDI,0.0041,laya-multilingual
+28 Sep · USD leak (day 2),2026-09-28,HOLD_USE_YESTERDAY,0.0045,laya-multilingual
+28 Sep · USD leak (day 2),2026-09-28,QUARANTINE_AND_LOAD,0.9816,laya-multilingual
+01 Oct · Late arrival,2026-10-01,AUTO_LOAD,0.7726,laya-multilingual
+01 Oct · Late arrival,2026-10-01,ESCALATE_SUPPLIER_EDI,0.0452,laya-multilingual
+01 Oct · Late arrival,2026-10-01,HOLD_USE_YESTERDAY,0.0822,laya-multilingual
+01 Oct · Late arrival,2026-10-01,QUARANTINE_AND_LOAD,0.0999,laya-multilingual
+05 Oct · Cents bug (day 1),2026-10-05,AUTO_LOAD,0.0169,laya-multilingual
+05 Oct · Cents bug (day 1),2026-10-05,ESCALATE_SUPPLIER_EDI,0.0513,laya-multilingual
+05 Oct · Cents bug (day 1),2026-10-05,HOLD_USE_YESTERDAY,0.8929,laya-multilingual
+05 Oct · Cents bug (day 1),2026-10-05,QUARANTINE_AND_LOAD,0.0389,laya-multilingual
+06 Oct · Cents bug (day 2),2026-10-06,AUTO_LOAD,0.0179,laya-multilingual
+06 Oct · Cents bug (day 2),2026-10-06,ESCALATE_SUPPLIER_EDI,0.0587,laya-multilingual
+06 Oct · Cents bug (day 2),2026-10-06,HOLD_USE_YESTERDAY,0.8814,laya-multilingual
+06 Oct · Cents bug (day 2),2026-10-06,QUARANTINE_AND_LOAD,0.0421,laya-multilingual
+10 Oct · Stale re-send,2026-10-10,AUTO_LOAD,0.042,laya-multilingual
+10 Oct · Stale re-send,2026-10-10,ESCALATE_SUPPLIER_EDI,0.0147,laya-multilingual
+10 Oct · Stale re-send,2026-10-10,HOLD_USE_YESTERDAY,0.8081,laya-multilingual
+10 Oct · Stale re-send,2026-10-10,QUARANTINE_AND_LOAD,0.1352,laya-multilingual
+14 Oct · Healthy baseline,2026-10-14,AUTO_LOAD,0.8697,laya-multilingual
+14 Oct · Healthy baseline,2026-10-14,ESCALATE_SUPPLIER_EDI,0.01,laya-multilingual
+14 Oct · Healthy baseline,2026-10-14,HOLD_USE_YESTERDAY,0.0938,laya-multilingual
+14 Oct · Healthy baseline,2026-10-14,QUARANTINE_AND_LOAD,0.0266,laya-multilingual
+15 Oct · Breaking EDI export,2026-10-15,AUTO_LOAD,0.0804,laya-multilingual
+15 Oct · Breaking EDI export,2026-10-15,ESCALATE_SUPPLIER_EDI,0.6871,laya-multilingual
+15 Oct · Breaking EDI export,2026-10-15,HOLD_USE_YESTERDAY,0.0427,laya-multilingual
+15 Oct · Breaking EDI export,2026-10-15,QUARANTINE_AND_LOAD,0.1898,laya-multilingual
