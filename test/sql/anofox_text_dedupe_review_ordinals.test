@@ -1,0 +1,37 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+# F9: ordinals are supplied by the SQL ordering, never inferred from arrival.
+query I
+SELECT ordinal FROM __anofox_text_dedupe_prepare((SELECT 7 id,0::UBIGINT block,0::UBIGINT ordinal,['x','y'] vals,['identifier','identifier'] kinds),'DE',true)
+----
+0
+
+
+statement ok
+CREATE TEMP TABLE reversed_blocks(id VARCHAR,blk INTEGER,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO reversed_blocks VALUES ('z',NULL,'same','same'),('y',NULL,'same','same'),('x',NULL,'same','same'),('c',1,'same','same'),('b',1,'same','same'),('a',1,'same','same')
+
+query TTT rowsort
+SELECT id,cluster_id,best_match_id FROM text_dedupe_clusters('reversed_blocks','id',['a','b'],kinds:=MAP {'a':'identifier','b':'identifier'},block_by:= ['blk'],threshold:=1)
+----
+a	a	b
+b	a	a
+c	a	a
+x	x	y
+y	x	x
+z	x	x
+
+query TT rowsort
+SELECT a,b FROM text_dedupe_clusters('reversed_blocks','id',['a','b'],kinds:=MAP {'a':'identifier','b':'identifier'},block_by:= ['blk'],threshold:=1,output:='pairs')
+----
+a	b
+a	c
+b	c
+x	y
+x	z
+y	z

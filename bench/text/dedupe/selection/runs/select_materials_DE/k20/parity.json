@@ -1,0 +1,12 @@
+{
+ "0.89": {
+  "rows": 666,
+  "equal": true,
+  "retrieval": "auto"
+ },
+ "0.93": {
+  "rows": 666,
+  "equal": true,
+  "retrieval": "auto"
+ }
+}

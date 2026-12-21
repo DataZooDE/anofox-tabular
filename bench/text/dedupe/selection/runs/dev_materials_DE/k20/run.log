@@ -1,0 +1,55 @@
+[anofox] [info] Money module functions registered
+[anofox] [info] PII configuration options registered
+[anofox] [info] PII detection functions registered
+[anofox] [info] unigram_tokenizer: loaded 250002 pieces from /home/jr/.duckdb/extensions/anofox/text/granite-embedding-278m-multilingual/granite-f32-v1/tokenizer.json
+[anofox] [info] text: prepared fp32 layouts=72 bytes=339738624 released_mapped_bytes=339443712 (shared across executors)
+[anofox] [info] text: ggml loaded granite-embedding-278m-multilingual with 1 weight-owner thread, shared f32 weights (0 bytes)
+[anofox] [info] text_embed: process cache loaded granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: retrieval_backend=exact block_size=686
+[anofox] [info] text_dedupe: phase=scoring
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM00bc87102525050 size=58 accepted_edges=772 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM00f4ae8303bd2a0 size=71 accepted_edges=1019 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM01ccea4743a5000 size=77 accepted_edges=1042 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM03aca2311dc18d0 size=72 accepted_edges=1008 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM044215f24ac0dc0 size=80 accepted_edges=1115 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM044d53b2698f080 size=63 accepted_edges=834 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM06d6f697d04bca0 size=79 accepted_edges=1087 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM0760773c5e173e0 size=69 accepted_edges=890 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM0dfe31c0b9b8150 size=70 accepted_edges=893 threshold=0.000000; connected endpoints may disagree
+[anofox] [info] text_dedupe: candidates=9301 embedding=9301 strict=0 abstained=0 vetoed=8 accepted=9293 skipped_groups=0 skipped_memberships=0 omitted_group_pairs=0 scoring_seconds=27.110183 cache_hits=1201 cache_evictions=0 preparation_seconds=18.432120 retrieval_seconds=0.056739 strict_seconds=0.000000 largest_block=686 retrieval_invalid_parts=0 retrieval_too_long_parts=0 truncated_fields=0 omitted_retrieval=0 identical_text_hub_groups=0 identical_text_hub_members=0
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: retrieval_backend=exact block_size=686
+[anofox] [info] text_dedupe: phase=scoring
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM00bc87102525050 size=58 accepted_edges=772 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM00f4ae8303bd2a0 size=71 accepted_edges=1019 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM01ccea4743a5000 size=77 accepted_edges=1042 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM03aca2311dc18d0 size=72 accepted_edges=1008 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM044215f24ac0dc0 size=80 accepted_edges=1115 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM044d53b2698f080 size=63 accepted_edges=834 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM06d6f697d04bca0 size=79 accepted_edges=1087 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM0760773c5e173e0 size=69 accepted_edges=890 threshold=0.000000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=H6DM0dfe31c0b9b8150 size=70 accepted_edges=893 threshold=0.000000; connected endpoints may disagree
+[anofox] [info] text_dedupe: candidates=9301 embedding=9301 strict=0 abstained=0 vetoed=8 accepted=9293 skipped_groups=0 skipped_memberships=0 omitted_group_pairs=0 scoring_seconds=30.742987 cache_hits=1201 cache_evictions=0 preparation_seconds=17.089673 retrieval_seconds=0.056828 strict_seconds=0.000000 largest_block=686 retrieval_invalid_parts=0 retrieval_too_long_parts=0 truncated_fields=0 omitted_retrieval=0 identical_text_hub_groups=0 identical_text_hub_members=0

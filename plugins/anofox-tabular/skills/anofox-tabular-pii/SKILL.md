@@ -7,13 +7,13 @@ description: >
   `pii_audit_table`, `pii_status`, `pii_config` and the NER model (`anofox_ner_status`).
   Use when a user wants to find, audit, hash, redact or partially mask personal data
   (emails, phones, IBANs, cards, SSNs, German IDs, names) in DuckDB columns or tables.
-version: 2026.12.10
+version: 2026.12.21
 user-invocable: false
 ---
 
 # Anofox Tabular — PII Detection and Masking Cheat Sheet
 
-**Extension:** `anofox_tabular` v2026.12.10 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`pii_mask`) = canonical `anofox_tab_pii_mask` (exception: `anofox_ner_status` has no alias)
+**Extension:** `anofox_tabular` v2026.12.21 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`pii_mask`) = canonical `anofox_tab_pii_mask` (exception: `anofox_ner_status` has no alias)
 
 Find PII in text values and tables, check identifiers by checksum, and mask PII with a redact,
 partial, asterisk or hash strategy. Pattern types run locally; `NAME`, `ORGANIZATION`,
@@ -51,7 +51,8 @@ models with `text_model_status()`; explicitly provision one with
    mirror, cache size, download policy, required and device settings are caller-scoped. `anofox_pii_enabled_types` limits
    every PII function (incl. scans). Empty = all types except `POSTAL_CODE`; add it with
    `'DEFAULT,POSTAL_CODE'`. An unknown type name fails at `SET` (`Unknown PII type: FOO`).
-   `pii_mask_column` / `pii_mask_value` take an explicit type that overrides the setting.
+   `pii_mask(text, strategy, types)`, `pii_mask_column`, and `pii_mask_value` take explicit
+   type(s) that override the setting without mutating `anofox_pii_enabled_types`.
    `RESET` after a run.
 6. **Bad option raises, bad value does not.** Unknown strategy → `Invalid mask strategy: ...`;
    unknown type → `Unknown PII type: ...`. Text without PII → empty list / unchanged text.
@@ -173,9 +174,15 @@ DE_KVNR, DE_ID_CARD → same plus upper-case; EMAIL → lower-case; others as ma
 ### `pii_mask` / `pii_redact_column`
 
 ```text
-pii_mask(text VARCHAR [, strategy VARCHAR]) -> VARCHAR            -- default 'redact', setting ignored
-pii_redact_column(value VARCHAR [, strategy VARCHAR]) -> VARCHAR  -- default anofox_pii_default_mask_strategy
+pii_mask(text VARCHAR [, strategy VARCHAR [, types VARCHAR[]]]) -> VARCHAR  -- default 'redact', setting ignored; 3rd arg scopes types per call
+pii_redact_column(value VARCHAR [, strategy VARCHAR]) -> VARCHAR            -- default anofox_pii_default_mask_strategy
 ```
+
+In the 3-argument `pii_mask(text, strategy, types)` overload, `types` overrides
+`anofox_pii_enabled_types` for that call only (avoiding NER downloads when only pattern types are
+listed): an empty list `[]` raises `pii_mask: types list cannot be empty`, a `NULL` element raises
+`pii_mask: types list cannot contain NULL`, an empty string raises `pii_mask: types list cannot
+contain empty strings`, `'DEFAULT'` expands all non-opt-in types, and a `NULL` list returns `NULL`.
 
 ```sql
 SELECT s AS strategy, pii_mask('SSN: 123-45-6789, mail a.b@example.com', s) AS masked
@@ -540,4 +547,13 @@ RESET anofox_pii_enabled_types;
 -- Pseudonymous join key: hashes of differently formatted cards match
 SELECT pii_mask_value('4111-1111-1111-1111', 'CREDIT_CARD', 'hash')
      = pii_mask_value('4111 1111 1111 1111', 'CREDIT_CARD', 'hash') AS same;   -- true
+
+-- Mask specific PII types without mutating anofox_pii_enabled_types
+SELECT pii_mask('Mail a@b.de, call +49 171 1234567', 'redact', ['EMAIL']) AS masked;
 ```
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR MASK [SQL] ON <table> (<col> USING <strategy>, <col> (<TYPE1>, <TYPE2>) USING <strategy>, <col> AS <TYPE> USING <strategy>)`, `TABULAR SCAN PII [SQL] ON <table> [(<cols>)]`, `TABULAR AUDIT PII [SQL] ON <table> [(<cols>)] [BY <id_col>]`, and inline `TABULAR MASK ...`. See `docs/guides/tabular-sql-dialect.md`.
+
+For recognizer anti-false-positive gates, UTF-8 byte-offset normalization, and the `ggml` NER executor pool, see `docs/architecture/03-pii-and-ner-engine.md`.

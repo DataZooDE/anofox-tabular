@@ -5,17 +5,18 @@ description: >
   `null_rate`, `distinct_count`, `schema_check`, `regex_match`, `values_in_set`, `agg_check`,
   `duplicate_count`, `occurrence`, `match_rate`, `compliance`, `semantic_check`, `freshness`, `zscore`, `iqr`),
   the time-aware checks (`rel_count_change`, `metric_anomaly_iqr`, `rolling_values_in_set`) with
-  their `_events` companions, the table-driven suite runner `run_checks` and the integration
+  their `_events` companions, the table-driven suite runner `run_checks`, the inline JSON suite
+  runner `run_checks_spec`, and the integration
   contract (`anofox_contract_version`, output tags). Use when asserting row counts, NULL rates,
   value sets, keys, foreign keys, freshness or daily volumes in SQL, building a checks table,
   storing check history, or failing a nightly pipeline on bad data.
-version: 2026.12.10
+version: 2026.12.21
 user-invocable: false
 ---
 
 # Anofox Tabular — Data Quality Checks Cheat Sheet
 
-**Extension:** `anofox_tabular` v2026.12.10 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`volume`) = canonical `anofox_tab_volume`
+**Extension:** `anofox_tabular` v2026.12.21 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`volume`) = canonical `anofox_tab_volume`
 
 Table functions that assert properties of a table and return a `status` row, plus a suite runner
 that executes many checks from a checks table. Load with `LOAD anofox_tabular;` (install:
@@ -337,7 +338,7 @@ Required: `check_name`, `check_type`, `table_name`. Optional (missing = `NULL`,
 | `identifier_column` | `VARCHAR` | one row per distinct value (NULLs form one partition) |
 | `filter_expr` | `VARCHAR` | SQL pre-filter; date tokens `${today}`, `${yesterday}`, `${today-N}`, `${yesterday-N}` (UTC) |
 
-### Suite types (15) and their `value`
+### Suite types (16) and their `value`
 
 | `check_type` | `value` | `params` keys (plus `fail_on_empty` everywhere except `schema_check`) | `identifier_column` |
 |---|---|---|---|
@@ -433,6 +434,30 @@ SELECT check_name, status, message FROM run_checks('mini_checks');
 -- outliers: error "... check type 'zscore' is not supported in run_checks (use the zscore() function)"
 ```
 
+### `run_checks_spec` — inline JSON suite
+
+```text
+run_checks_spec(spec_json VARCHAR) -> TABLE(same 11 columns as run_checks)
+```
+
+Canonical name: `anofox_tab_run_checks_spec`. Runs a JSON array of check objects (same fields as
+the `run_checks` checks table, with `params` as a JSON object or JSON string) without creating a
+checks table first:
+
+```sql
+SELECT check_name, check_type, value, status
+FROM run_checks_spec('[
+  {"check_name": "has_rows", "check_type": "volume", "table_name": "orders", "lower_threshold": 100},
+  {"check_name": "email_nulls", "check_type": "null_rate", "table_name": "orders", "column_name": "email", "upper_threshold": 0.05}
+]') ORDER BY check_name;
+```
+
+Malformed/non-array/empty JSON (`[]`), non-object elements, or wrong JSON field types raise a
+`BinderException`. Empty or duplicate `check_name`, missing `table_name`, and invalid `params`
+emit `error` rows just like `run_checks`. `run_checks_spec` emits the same 11-column schema as
+`run_checks` and carries the same `anofox.output = 'check'` / `anofox.contract = '1'` tags in
+`duckdb_functions().tags`.
+
 ## Result history and pipeline gate
 
 Run the suite once into a TEMP table, append it to the history, and gate on that run (a second
@@ -521,3 +546,6 @@ In production replace the fixed dates with tokens so the table needs no daily `U
   anofox-tabular-diff): `SELECT * FROM diff_schema('orders_expected', 'orders') WHERE drift <> 'same'`;
   for a gate wrap it in `CASE WHEN count(*) > 0 THEN error(...) END`.
 - **Qualified/quoted names**: `'sales.orders'` (schema or attached DB); a table named with a dot is `'"orders.archive"'`.
+- **Inline JSON suites (`run_checks_spec`)**: see `### run_checks_spec` above for stateless CI checks without creating a checks table.
+- **DuckDB 2.0+ dialect (`SET current_dialect = 'tabular';`)**: suite form `TABULAR CHECK [SQL] ON <table> [WITH (...)] (<rules>)` lowers to `run_checks_spec` (`WITH (...)` applies to suites only); events form `TABULAR CHECK EVENTS [SQL] ON <table> (<rule>)` lowers to `*_events`; row-level form `TABULAR CHECK [SQL] ON (<table> | (<subquery>)) (<rules>) ON VIOLATION TAG | DROP | QUARANTINE` filters rows with fail-closed `COALESCE` on `NULL` predicates. See `docs/guides/tabular-sql-dialect.md`.
+- **Internals**: See `docs/architecture/04-data-quality-and-contract.md` (check execution, suites, fail-closed filtering, integration contract) and `docs/architecture/07-duckdb-compat-and-peg-dialect.md` (`TABULAR CHECK` lowering).

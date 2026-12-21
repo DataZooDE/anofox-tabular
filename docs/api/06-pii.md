@@ -528,27 +528,29 @@ Canonical name: `anofox_tab_pii_mask`. Scalar function.
 Replaces every PII match in the text according to the strategy.
 
 ```text
-pii_mask(text VARCHAR [, strategy VARCHAR]) -> VARCHAR
+pii_mask(text VARCHAR [, strategy VARCHAR [, types VARCHAR[]]]) -> VARCHAR
 ```
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `text` | `VARCHAR` | required | The text to mask |
 | `strategy` | `VARCHAR` | `redact` (the setting `anofox_pii_default_mask_strategy` does not apply) | See [Masking strategies](#masking-strategies). `NULL` returns `NULL`. |
+| `types` | `VARCHAR[]` | all enabled types | Optional list of PII type names to mask (case-insensitive, e.g. `['EMAIL', 'PHONE']`, including opt-in types like `'POSTAL_CODE'`) without mutating `anofox_pii_enabled_types`. Empty lists, `NULL` elements, and unknown type names raise an error; `NULL` returns `NULL`. |
 
 ```sql
 SELECT pii_mask('Email: test@example.com')            AS redacted,
        pii_mask('SSN: 123-45-6789', 'partial')        AS partial,
-       pii_mask('Card: 4111111111111111', 'asterisk') AS asterisk;
+       pii_mask('Card: 4111111111111111', 'asterisk') AS asterisk,
+       pii_mask('Mail a@b.de, call +49 171 1234567', 'redact', ['EMAIL']) AS email_only;
 ```
 
 ```text
-┌────────────────┬──────────────────┬────────────────────────┐
-│    redacted    │     partial      │        asterisk        │
-│    varchar     │     varchar      │        varchar         │
-├────────────────┼──────────────────┼────────────────────────┤
-│ Email: [EMAIL] │ SSN: ***-**-6789 │ Card: **************** │
-└────────────────┴──────────────────┴────────────────────────┘
+┌────────────────┬──────────────────┬────────────────────────┬────────────────────────────────────┐
+│    redacted    │     partial      │        asterisk        │             email_only             │
+│    varchar     │     varchar      │        varchar         │              varchar               │
+├────────────────┼──────────────────┼────────────────────────┼────────────────────────────────────┤
+│ Email: [EMAIL] │ SSN: ***-**-6789 │ Card: **************** │ Mail [EMAIL], call +49 171 1234567 │
+└────────────────┴──────────────────┴────────────────────────┴────────────────────────────────────┘
 ```
 
 ---
@@ -1399,6 +1401,7 @@ stays in clear text, so mask columns known to hold PII with
 ## See also
 
 - [Guide: find and mask PII](../guides/04-pii.md)
+- [Architecture: PII detection and local NER engine](../architecture/03-pii-and-ner-engine.md)
 - [Configuration: PII](../reference/configuration.md#pii)
 - [Network and privacy](../reference/network-and-privacy.md)
 - [Conventions](00-conventions.md)

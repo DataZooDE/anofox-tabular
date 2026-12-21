@@ -7,13 +7,13 @@ description: >
   Pearson/Spearman correlations with `profile_correlations`, and semantic types with `profile_semantic_types`. Use when a user asks to profile,
   explore or summarise a table, find null-heavy, constant, unique or correlated columns, or
   derive data-quality checks (thresholds, allowed values) from what the data looks like.
-version: 2026.12.10
+version: 2026.12.21
 user-invocable: false
 ---
 
 # Anofox Tabular — Profiling Cheat Sheet
 
-**Extension:** `anofox_tabular` v2026.12.10 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`profile_table`) = canonical `anofox_tab_profile_table`
+**Extension:** `anofox_tabular` v2026.12.21 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`profile_table`) = canonical `anofox_tab_profile_table`
 
 Describe a table before you validate it: one row per column, one row per table, one row per
 numeric column pair. Load with `LOAD anofox_tabular;` (install: `INSTALL anofox_tabular FROM community;`).
@@ -451,3 +451,9 @@ Without decide loaded:
 ```text
 profile_semantic_types needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide; Or pass use_decide := false to use tabular's validators only.
 ```
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR PROFILE [SUMMARY | CORRELATIONS | SEMANTIC TYPES] [SQL] ON <table> [(<cols>)] [WITH (...)]`. See `docs/guides/tabular-sql-dialect.md`.
+
+For exact wide-decimal statistics, fixed-seed reservoir sampling, and semantic-type short-circuiting internals, see `docs/architecture/05-anomaly-detection-and-diffing.md` (and `docs/architecture/07-duckdb-compat-and-peg-dialect.md` for `TABULAR PROFILE` lowering).

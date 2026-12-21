@@ -1,0 +1,86 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level='warn'
+
+statement ok
+CREATE TABLE id_boundary AS SELECT repeat('x',1048576) id,'same' a,'same' b
+
+query I
+SELECT count(*) FROM text_dedupe_clusters('id_boundary','id',['a','b'],kinds:=MAP {'a':'identifier','b':'identifier'},threshold:=.6)
+----
+1
+
+statement ok
+INSERT INTO id_boundary VALUES (repeat('y',1048577),'same','same')
+
+statement error
+SELECT * FROM text_dedupe_clusters('id_boundary','id',['a','b'],kinds:=MAP {'a':'identifier','b':'identifier'},threshold:=.6)
+----
+VARCHAR id exceeds maximum 1048576 bytes
+
+# Worst-case-width boundary (R9): 1 MiB VARCHAR IDs plus 64 x 64 KiB fields across
+# four rows (exceeding the 3-part ID cache) in both clusters and pairs output modes.
+statement ok
+CREATE TABLE id_worst_case AS
+SELECT repeat('x',1048575) || i::VARCHAR id,
+       repeat('a',65536) f0,  repeat('b',65536) f1,  repeat('c',65536) f2,  repeat('d',65536) f3,
+       repeat('e',65536) f4,  repeat('f',65536) f5,  repeat('g',65536) f6,  repeat('h',65536) f7,
+       repeat('i',65536) f8,  repeat('j',65536) f9,  repeat('k',65536) f10, repeat('l',65536) f11,
+       repeat('m',65536) f12, repeat('n',65536) f13, repeat('o',65536) f14, repeat('p',65536) f15,
+       repeat('q',65536) f16, repeat('r',65536) f17, repeat('s',65536) f18, repeat('t',65536) f19,
+       repeat('u',65536) f20, repeat('v',65536) f21, repeat('w',65536) f22, repeat('x',65536) f23,
+       repeat('y',65536) f24, repeat('z',65536) f25, repeat('a',65536) f26, repeat('b',65536) f27,
+       repeat('c',65536) f28, repeat('d',65536) f29, repeat('e',65536) f30, repeat('f',65536) f31,
+       repeat('g',65536) f32, repeat('h',65536) f33, repeat('i',65536) f34, repeat('j',65536) f35,
+       repeat('k',65536) f36, repeat('l',65536) f37, repeat('m',65536) f38, repeat('n',65536) f39,
+       repeat('o',65536) f40, repeat('p',65536) f41, repeat('q',65536) f42, repeat('r',65536) f43,
+       repeat('s',65536) f44, repeat('t',65536) f45, repeat('u',65536) f46, repeat('v',65536) f47,
+       repeat('w',65536) f48, repeat('x',65536) f49, repeat('y',65536) f50, repeat('z',65536) f51,
+       repeat('a',65536) f52, repeat('b',65536) f53, repeat('c',65536) f54, repeat('d',65536) f55,
+       repeat('e',65536) f56, repeat('f',65536) f57, repeat('g',65536) f58, repeat('h',65536) f59,
+       repeat('i',65536) f60, repeat('j',65536) f61, repeat('k',65536) f62, repeat('l',65536) f63
+FROM range(4) t(i)
+
+query IIIII
+SELECT count(*), min(strlen(id)), max(strlen(cluster_id)), max(strlen(best_match_id)), max(cluster_size)
+FROM text_dedupe_clusters('id_worst_case','id',
+    ['f0','f1','f2','f3','f4','f5','f6','f7','f8','f9','f10','f11','f12','f13','f14','f15',
+     'f16','f17','f18','f19','f20','f21','f22','f23','f24','f25','f26','f27','f28','f29','f30','f31',
+     'f32','f33','f34','f35','f36','f37','f38','f39','f40','f41','f42','f43','f44','f45','f46','f47',
+     'f48','f49','f50','f51','f52','f53','f54','f55','f56','f57','f58','f59','f60','f61','f62','f63'],
+    kinds := MAP {
+     'f0':'identifier','f1':'identifier','f2':'identifier','f3':'identifier','f4':'identifier','f5':'identifier','f6':'identifier','f7':'identifier',
+     'f8':'identifier','f9':'identifier','f10':'identifier','f11':'identifier','f12':'identifier','f13':'identifier','f14':'identifier','f15':'identifier',
+     'f16':'identifier','f17':'identifier','f18':'identifier','f19':'identifier','f20':'identifier','f21':'identifier','f22':'identifier','f23':'identifier',
+     'f24':'identifier','f25':'identifier','f26':'identifier','f27':'identifier','f28':'identifier','f29':'identifier','f30':'identifier','f31':'identifier',
+     'f32':'identifier','f33':'identifier','f34':'identifier','f35':'identifier','f36':'identifier','f37':'identifier','f38':'identifier','f39':'identifier',
+     'f40':'identifier','f41':'identifier','f42':'identifier','f43':'identifier','f44':'identifier','f45':'identifier','f46':'identifier','f47':'identifier',
+     'f48':'identifier','f49':'identifier','f50':'identifier','f51':'identifier','f52':'identifier','f53':'identifier','f54':'identifier','f55':'identifier',
+     'f56':'identifier','f57':'identifier','f58':'identifier','f59':'identifier','f60':'identifier','f61':'identifier','f62':'identifier','f63':'identifier'},
+    threshold := .6,output := 'clusters')
+----
+4	1048576	1048576	1048576	4
+
+query IIII
+SELECT count(*), min(strlen(a)), max(strlen(b)), sum(is_edge::BIGINT)
+FROM text_dedupe_clusters('id_worst_case','id',
+    ['f0','f1','f2','f3','f4','f5','f6','f7','f8','f9','f10','f11','f12','f13','f14','f15',
+     'f16','f17','f18','f19','f20','f21','f22','f23','f24','f25','f26','f27','f28','f29','f30','f31',
+     'f32','f33','f34','f35','f36','f37','f38','f39','f40','f41','f42','f43','f44','f45','f46','f47',
+     'f48','f49','f50','f51','f52','f53','f54','f55','f56','f57','f58','f59','f60','f61','f62','f63'],
+    kinds := MAP {
+     'f0':'identifier','f1':'identifier','f2':'identifier','f3':'identifier','f4':'identifier','f5':'identifier','f6':'identifier','f7':'identifier',
+     'f8':'identifier','f9':'identifier','f10':'identifier','f11':'identifier','f12':'identifier','f13':'identifier','f14':'identifier','f15':'identifier',
+     'f16':'identifier','f17':'identifier','f18':'identifier','f19':'identifier','f20':'identifier','f21':'identifier','f22':'identifier','f23':'identifier',
+     'f24':'identifier','f25':'identifier','f26':'identifier','f27':'identifier','f28':'identifier','f29':'identifier','f30':'identifier','f31':'identifier',
+     'f32':'identifier','f33':'identifier','f34':'identifier','f35':'identifier','f36':'identifier','f37':'identifier','f38':'identifier','f39':'identifier',
+     'f40':'identifier','f41':'identifier','f42':'identifier','f43':'identifier','f44':'identifier','f45':'identifier','f46':'identifier','f47':'identifier',
+     'f48':'identifier','f49':'identifier','f50':'identifier','f51':'identifier','f52':'identifier','f53':'identifier','f54':'identifier','f55':'identifier',
+     'f56':'identifier','f57':'identifier','f58':'identifier','f59':'identifier','f60':'identifier','f61':'identifier','f62':'identifier','f63':'identifier'},
+    threshold := .6,output := 'pairs')
+----
+6	1048576	1048576	6

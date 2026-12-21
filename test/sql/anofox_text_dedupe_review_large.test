@@ -1,0 +1,39 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TEMP TABLE large_dedupe AS SELECT i id,'key' k,'aux' a,repeat('x',17000000) big,repeat('z',9000000) b1,repeat('z',9000000) b2 FROM range(2) t(i)
+
+statement ok
+CREATE TEMP TABLE large_pairs AS SELECT 1 id,l.k,l.a,l.big,l.b1,l.b2,r.k rk,r.a ra,r.big rbig,r.b1 rb1,r.b2 rb2 FROM large_dedupe l JOIN large_dedupe r ON l.id=0 AND r.id=1
+
+# F3: this is the records contract for the same 17 MB input, including raw equality.
+query TIR
+SELECT record_status,record_too_long_columns,record_fields[3].components['raw_equal'] FROM text_match_records('large_pairs','id',['k','a','big'],['rk','ra','rbig'],kinds := MAP {'k':'identifier','a':'identifier','big':'identifier'})
+----
+too_long	1	1.0
+
+query TIR
+SELECT record_status,record_too_long_columns,record_fields[3].components['raw_equal'] FROM text_dedupe_clusters('large_dedupe','id',['k','a','big'],kinds := MAP {'k':'identifier','a':'identifier','big':'identifier'},threshold := 1,output := 'pairs')
+----
+too_long	1	1.0
+
+query TIRR
+SELECT record_status,record_too_long_columns,record_fields[3].components['raw_equal'],record_fields[4].components['raw_equal'] FROM text_match_records('large_pairs','id',['k','a','b1','b2'],['rk','ra','rb1','rb2'],kinds := MAP {'k':'identifier','a':'identifier','b1':'identifier','b2':'identifier'})
+----
+too_long	2	1.0	1.0
+
+query TIRR
+SELECT record_status,record_too_long_columns,record_fields[3].components['raw_equal'],record_fields[4].components['raw_equal'] FROM text_dedupe_clusters('large_dedupe','id',['k','a','b1','b2'],kinds := MAP {'k':'identifier','a':'identifier','b1':'identifier','b2':'identifier'},threshold := 1,output := 'pairs')
+----
+too_long	2	1.0	1.0
+
+statement ok
+UPDATE large_dedupe SET big=repeat('y',17000000) WHERE id=1
+
+query TIR
+SELECT record_status,record_too_long_columns,record_fields[3].components['raw_equal'] FROM text_dedupe_clusters('large_dedupe','id',['k','a','big'],kinds := MAP {'k':'identifier','a':'identifier','big':'identifier'},threshold := 1,output := 'pairs')
+----
+too_long	1	0.0

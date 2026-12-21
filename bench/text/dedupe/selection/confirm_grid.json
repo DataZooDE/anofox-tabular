@@ -1,0 +1,470 @@
+{
+ "configuration": {
+  "block_k": 50,
+  "by_language": {
+   "DE": {
+    "fn": 56,
+    "fp": 551,
+    "precision": 0.9351688433933404,
+    "recall": 0.9930034982508745,
+    "tp": 7948
+   },
+   "EN": {
+    "fn": 56,
+    "fp": 479,
+    "precision": 0.9238594817993959,
+    "recall": 0.9904567143830948,
+    "tp": 5812
+   }
+  },
+  "overall": {
+   "fn": 112,
+   "fp": 1030,
+   "precision": 0.9303583502366464,
+   "recall": 0.9919261822376009,
+   "tp": 13760
+  },
+  "passes_floors": false,
+  "threshold": 0.89
+ },
+ "floors": {
+  "precision": 0.95,
+  "recall": 0.85
+ },
+ "metric": "Offline threshold sweep over stored pairs; final-component pair metrics.",
+ "metric_implementation_sha256": "4feffafbca92dec2ea03454fb43dc255babcd5f6aa2e6c1705764dd83f389932",
+ "partition": "confirm",
+ "passes_floors": false,
+ "slices": {
+  "confirm_customers_DE": {
+   "bootstrap": {
+    "entities": 362,
+    "precision": [
+     0.967254866290704,
+     1.0
+    ],
+    "recall": [
+     0.9723997675769901,
+     0.9985514681473882
+    ],
+    "replicates": 1000
+   },
+   "counts": {
+    "fn": 28,
+    "fp": 63,
+    "precision": 0.9820410490307868,
+    "recall": 0.9919378059314714,
+    "tp": 3445
+   },
+   "slices": {
+    "chain": {
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 570
+    },
+    "changed_contact": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "family_members": {
+     "fn": 1,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.9523809523809523,
+     "tp": 20
+    },
+    "inconsistent_block": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "invalid_email": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "kind_conflict": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "null_block": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "null_fields": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "ordinary": {
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 557
+    },
+    "same_address_different_unit": {
+     "fn": 16,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.934156378600823,
+     "tp": 227
+    },
+    "same_name_different_person": {
+     "fn": 11,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.9647435897435898,
+     "tp": 301
+    },
+    "stress60": {
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1770
+    }
+   }
+  },
+  "confirm_customers_DE_report": {
+   "counts": {
+    "fn": 0,
+    "fp": 18,
+    "precision": 0.0,
+    "recall": null,
+    "tp": 0
+   },
+   "report_only": true
+  },
+  "confirm_customers_EN": {
+   "bootstrap": {
+    "entities": 365,
+    "precision": [
+     0.9463548830811555,
+     1.0
+    ],
+    "recall": [
+     0.96033934252386,
+     0.9963985594237695
+    ],
+    "replicates": 1000
+   },
+   "counts": {
+    "fn": 34,
+    "fp": 70,
+    "precision": 0.9645748987854251,
+    "recall": 0.9824742268041237,
+    "tp": 1906
+   },
+   "slices": {
+    "chain": {
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 702
+    },
+    "changed_contact": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "family_members": {
+     "fn": 14,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.8813559322033898,
+     "tp": 104
+    },
+    "inconsistent_block": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "invalid_email": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "kind_conflict": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "null_block": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "null_fields": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "ordinary": {
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 625
+    },
+    "same_address_different_unit": {
+     "fn": 5,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.9747474747474747,
+     "tp": 193
+    },
+    "same_name_different_person": {
+     "fn": 15,
+     "fp": 25,
+     "precision": 0.9185667752442996,
+     "recall": 0.9494949494949495,
+     "tp": 282
+    },
+    "stress60": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    }
+   }
+  },
+  "confirm_customers_EN_report": {
+   "counts": {
+    "fn": 0,
+    "fp": 29,
+    "precision": 0.0,
+    "recall": null,
+    "tp": 0
+   },
+   "report_only": true
+  },
+  "confirm_materials_DE": {
+   "bootstrap": {
+    "entities": 240,
+    "precision": [
+     0.7487730061349693,
+     0.9495184324144802
+    ],
+    "recall": [
+     1.0,
+     1.0
+    ],
+    "replicates": 1000
+   },
+   "counts": {
+    "fn": 0,
+    "fp": 428,
+    "precision": 0.723692704970949,
+    "recall": 1.0,
+    "tp": 1121
+   },
+   "slices": {
+    "chain": {
+     "fn": 0,
+     "fp": 48,
+     "precision": 0.904950495049505,
+     "recall": 1.0,
+     "tp": 457
+    },
+    "mixed_language": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "ordinary": {
+     "fn": 0,
+     "fp": 155,
+     "precision": 0.8107448107448108,
+     "recall": 1.0,
+     "tp": 664
+    }
+   }
+  },
+  "confirm_materials_DE_report": {
+   "counts": {
+    "fn": 0,
+    "fp": 0,
+    "precision": null,
+    "recall": null,
+    "tp": 0
+   },
+   "report_only": true
+  },
+  "confirm_materials_EN": {
+   "bootstrap": {
+    "entities": 240,
+    "precision": [
+     0.7182117991938439,
+     0.9476744186046512
+    ],
+    "recall": [
+     1.0,
+     1.0
+    ],
+    "replicates": 1000
+   },
+   "counts": {
+    "fn": 0,
+    "fp": 349,
+    "precision": 0.6988783433994823,
+    "recall": 1.0,
+    "tp": 810
+   },
+   "slices": {
+    "chain": {
+     "fn": 0,
+     "fp": 25,
+     "precision": 0.9237804878048781,
+     "recall": 1.0,
+     "tp": 303
+    },
+    "mixed_language": {
+     "fn": 0,
+     "fp": 0,
+     "precision": null,
+     "recall": null,
+     "tp": 0
+    },
+    "ordinary": {
+     "fn": 0,
+     "fp": 173,
+     "precision": 0.7455882352941177,
+     "recall": 1.0,
+     "tp": 507
+    }
+   }
+  },
+  "confirm_materials_EN_report": {
+   "counts": {
+    "fn": 0,
+    "fp": 0,
+    "precision": null,
+    "recall": null,
+    "tp": 0
+   },
+   "report_only": true
+  },
+  "confirm_vendors_DE": {
+   "bootstrap": {
+    "entities": 341,
+    "precision": [
+     0.9696765498652291,
+     1.0
+    ],
+    "recall": [
+     0.9728033472803347,
+     0.9985443959243085
+    ],
+    "replicates": 1000
+   },
+   "counts": {
+    "fn": 28,
+    "fp": 60,
+    "precision": 0.9825682742591516,
+    "recall": 0.9917888563049854,
+    "tp": 3382
+   },
+   "slices": {
+    "chain": {
+     "fn": 11,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.9833836858006042,
+     "tp": 651
+    },
+    "ordinary": {
+     "fn": 17,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.9826175869120655,
+     "tp": 961
+    },
+    "stress60": {
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1770
+    }
+   }
+  },
+  "confirm_vendors_EN": {
+   "bootstrap": {
+    "entities": 251,
+    "precision": [
+     0.9636290159628208,
+     1.0
+    ],
+    "recall": [
+     0.9573324905183312,
+     1.0
+    ],
+    "replicates": 1000
+   },
+   "counts": {
+    "fn": 22,
+    "fp": 60,
+    "precision": 0.9809885931558935,
+    "recall": 0.9929441949967928,
+    "tp": 3096
+   },
+   "slices": {
+    "chain": {
+     "fn": 15,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.9747474747474747,
+     "tp": 579
+    },
+    "ordinary": {
+     "fn": 7,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.9907161803713528,
+     "tp": 747
+    },
+    "stress60": {
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1770
+    }
+   }
+  }
+ }
+}

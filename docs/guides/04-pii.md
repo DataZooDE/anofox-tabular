@@ -1,14 +1,32 @@
 # Find and Mask PII
 
-> Locate personal data in a table, inspect it row by row, and mask it before you share the data.
+> Separate discovery from deterministic masking: audit personal data across a table, understand what detection can miss, and mask exports safely.
+
+PII pipelines fail in production when teams treat **detection** as proof of absence. Detection
+combines two engines with different failure profiles:
+
+- **Deterministic pattern and checksum recognizers** (`EMAIL`, `PHONE`, `IBAN`, `CREDIT_CARD`,
+  `US_SSN`, `IP_ADDRESS`, German IDs/dates of birth) run offline in microseconds per row with
+  strict anti-false-positive checks—so bare 9-digit unformatted SSNs, compact phone numbers
+  without separators or a phone keyword, and mistyped IBAN checksums are deliberately skipped
+  unless configured otherwise.
+- **Local `ggml` NER inference** (`NAME`, `ORGANIZATION`, `LOCATION`, `MISC`) runs on CPU in
+  milliseconds per distinct text and is statistical and cased—it can miss short names (`Li`),
+  lowercase input (`klaus fischer`), or mislabel a surname as a company.
+
+The operational rule follows directly: **discover unknown PII in free text with `pii_scan_table`
+and `pii_mask`, but mask columns you already know hold personal data unconditionally with
+`pii_mask_value`.** GDPR Art. 9 special categories (health diagnoses, political or religious
+beliefs) are never detected automatically.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../assets/pii-pipeline-dark.svg"><source media="(prefers-color-scheme: light)" srcset="../assets/pii-pipeline-light.svg"><img alt="PII detection and masking pipeline: UTF-8 normalization, pattern-first deterministic recognizers with short-circuit to optional local ggml NER, overlap resolution, and masking strategies" src="../assets/pii-pipeline-light.svg" width="880"></picture>
 
 **Use this guide to:**
-- Find which columns of a table contain PII
-- Inspect each finding with the key of its row
-- Prove which columns a scan covered
-- Mask PII for an export, with the strategy that fits each column
-- Restrict detection to the types you care about
-- Run without network access
+- Find which columns of a table contain PII and keep an auditable column-coverage record
+- Inspect each finding row by row with its primary key
+- Pick the right masking function and strategy per column (`pii_mask_value` vs. `pii_mask`)
+- Restrict detection to specific types (globally or per call) for speed and precision
+- Run offline without downloading NER weights
 
 Every step runs in a fresh DuckDB session. Start with the extension loaded:
 
@@ -288,18 +306,50 @@ review them before you act on them. The default model `bert-multi` covers German
 eight other languages; the English-only `distilbert-en` misses many names and places in German
 or other non-English free text (see [NER model](../api/06-pii.md#ner-model)).
 
-`hash` is the first 16 hex characters of the SHA-256 of the card number with spaces and dashes
-removed, so `4111 1111 1111 1111` and `4111-1111-1111-1111` give the same value; a no-break
-space or another Unicode space separator (common in values pasted from PDFs and spreadsheets)
-counts as a space, in detection as in the hash, and so does a single line break in a card number
-or IBAN that a mail client wrapped over two lines. It has no key:
-it is a pseudonym, not anonymisation. Card numbers, phone numbers and SSNs can be enumerated, so
-a determined reader can recover them from their hashes. See
-[Hashing](../api/06-pii.md#hashing).
+`hash` is an unsalted 64-bit truncated SHA-256 (the first 16 hex characters, with no key or
+salt) of the normalized value—spaces and dashes are removed from card numbers so
+`4111 1111 1111 1111` and `4111-1111-1111-1111` give the same digest; a no-break space or
+another Unicode space separator (common in values pasted from PDFs and spreadsheets) counts as a
+space in detection and hashing, and so does a single line break in a card number or IBAN that a
+mail client wrapped over two lines. Because it is unsalted, it is a pseudonym, not
+anonymisation: small value spaces can be enumerated and reversed by brute force—phone numbers,
+SSNs, card numbers of a known issuer, dates of birth (`DATE_OF_BIRTH`, ~46,000 days since 1900),
+German postal codes (`POSTAL_CODE`, ~8,200 codes), and German health insurance numbers
+(`DE_KVNR`, under 3 billion candidates). Treat hashed exports as personal data; use `redact`
+when values must not be recoverable. See [Hashing](../api/06-pii.md#hashing).
 
 A strategy name that is not `redact`, `partial`, `asterisk`, `hash` or `none` is an error
 (`Invalid mask strategy: …`), so a typo never leaves the text unmasked.
 `SET anofox_pii_default_mask_strategy = 'none'` is rejected as well.
+
+To restrict which PII types a single free-text expression masks without changing the
+connection-wide `anofox_pii_enabled_types` setting, pass a third argument to `pii_mask` (works
+on both DuckDB v1.5.6 and DuckDB 2.0+): `pii_mask(note, 'redact', ['PHONE', 'IBAN'])`.
+
+### Declarative masking on DuckDB 2.0+
+
+Standard SQL (`pii_mask_value`, `pii_mask`, `pii_scan_table`, `pii_audit_table`) is the
+portable default across DuckDB v1.5.6 and DuckDB 2.0+. On DuckDB 2.0+, `TABULAR MASK` replaces
+selected columns in place via `SELECT * REPLACE (...)`, keeping unconditional (`AS <TYPE>`) and
+type-filtered (`(<TYPE>, ...)`) strategies explicit in one clause:
+
+```sql
+-- DuckDB 2.0+
+SET current_dialect = 'tabular';
+
+SELECT customer_id, first_name, email, note
+FROM (
+    TABULAR MASK ON customers (
+        first_name AS NAME USING redact,
+        email AS EMAIL USING partial,
+        note (PHONE, IBAN, IP_ADDRESS) USING redact
+    )
+)
+ORDER BY customer_id;
+```
+
+See [TABULAR SQL dialect](tabular-sql-dialect.md#2-pii-detection-auditing--masking-tabular-mask-scan-pii-audit-pii)
+for `TABULAR SCAN PII`, `TABULAR AUDIT PII`, and `TABULAR MASK SQL`.
 
 ## 5. Detect only some types
 
@@ -359,25 +409,37 @@ are best masked as a whole with `pii_mask_value`.
 ## 6. Run without network access
 
 Names, organizations and places are found by a NER model. The first detection that needs it
-downloads the model (`bert-multi`, about 178 MB, for German, English and other European
-languages; see `anofox_ner_model`) from Hugging Face into
-`~/.duckdb/extensions/anofox/ner/<model>/`.
+downloads the model (`bert-multi`, 161 MiB, for German, English and eight other languages;
+selected via `anofox_tab_text_ner_model`) from Hugging Face into
+`~/.duckdb/extensions/anofox/ner/<model>/2/`.
 To prevent the download:
 
 ```sql no-run
-SET anofox_ner_auto_download = false;
+SET anofox_tab_text_auto_download = false;
 SELECT model_status FROM anofox_ner_status();
 -- NOT_DOWNLOADED when the model is not on disk yet
 ```
 
 `anofox_ner_status()` reports `NOT_DOWNLOADED` as soon as the setting is off and the model is
-missing, before any detection runs. The pattern-based types keep working, and `NAME` falls back
+missing, before any detection runs. Setting `anofox_tab_text_auto_download = false` only blocks
+automatic downloads when weights are absent; already-cached verified weights on disk still load
+and run. When the model is missing, pattern-based types keep working, `NAME` falls back silently
 to a dictionary of common given names (with German, Austrian and Swiss names; `Sabine Weiß` and
-`Peter Müller` are found as whole names).
-`ORGANIZATION`, `LOCATION` and `MISC` are not detected. `pii_scan_table` says so in its status:
-`scanned (NER unavailable)` or `no_match (NER unavailable)` instead of `scanned` or `no_match`,
-so an audit can see that the NER types were not checked. This snippet is not run as part of the
-docs because its result depends on whether the model is already on disk.
+`Peter Müller` are found as whole names), and `ORGANIZATION`, `LOCATION` and `MISC` are not
+detected. `pii_scan_table` records this in its status (`scanned (NER unavailable)` or
+`no_match (NER unavailable)`), so an audit can see that the NER types were not checked. This
+snippet is not run as part of the docs because its result depends on whether the model is
+already on disk.
+
+For compliance exports where silent fallback to the name dictionary is unacceptable, fail closed
+with `anofox_ner_required`:
+
+```sql no-run
+SET anofox_ner_required = true;
+-- Raises an error instead of falling back to the name dictionary when NER weights are missing or fail to load
+```
+
+Detections restricted to pattern-based types only are unaffected by `anofox_ner_required`.
 
 To keep detection fully pattern-based, restrict the types instead:
 
@@ -395,9 +457,16 @@ SELECT pii_mask('Anna Schmidt, anna@example.com, server 10.0.0.7') AS masked;
 └────────────────────────────────────────────┘
 ```
 
+> [!NOTE]
+> **Under the hood:** See [PII Detection & Local NER Engine](../architecture/03-pii-and-ner-engine.md)
+> for UTF-8 byte-offset-preserving normalization (NBSP and wrapped single-line IBAN/card
+> reconstruction), checksum and German context anti-false-positive gates, the `ggml` CPU
+> executor pool and dictionary fallback, overlap precedence, and SHA-256 hash normalization.
+
 ## Next steps
 
 - [PII API reference](../api/06-pii.md): every function, type and strategy
+- [TABULAR SQL dialect](tabular-sql-dialect.md): DuckDB 2.0+ `TABULAR MASK`, `SCAN PII`, and `AUDIT PII`
 - [Configuration: PII](../reference/configuration.md#pii): all PII and NER settings
 - [Network and privacy](../reference/network-and-privacy.md): what is downloaded and when
 - [Data quality checks](02-data-quality-checks.md): validate the rest of the table

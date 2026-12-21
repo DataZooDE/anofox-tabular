@@ -1,450 +1,215 @@
-<h1 align="center">Anofox Tabular</h1>
-<p align="center"><strong>Data quality, validation, PII detection and anomaly detection for DuckDB</strong></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
+    <img alt="anofox-tabular — Data quality, validation, PII masking, anomaly detection and local text SQL for DuckDB" src="docs/assets/logo-light.svg" width="460">
+  </picture>
+</p>
+
+<h3 align="center">Data Quality, Validation, PII Masking, Anomaly Detection &amp; Local Text SQL for DuckDB</h3>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-BSL%201.1-blue.svg" alt="License: BSL 1.1"></a>
-  <a href="https://duckdb.org"><img src="https://img.shields.io/badge/DuckDB-1.5.6%20%7C%202.0-green.svg" alt="DuckDB 1.5.6 | 2.0"></a>
+  <a href="https://duckdb.org"><img src="https://img.shields.io/badge/DuckDB-1.5.6%20%7C%202.0.1-green.svg" alt="DuckDB 1.5.6 | 2.0.1"></a>
   <a href="https://pypi.org/project/anofox-tabular/"><img src="https://img.shields.io/pypi/v/anofox-tabular.svg" alt="PyPI"></a>
-  <img src="https://img.shields.io/badge/modules-11-blue.svg" alt="11 modules">
-  <a href="#claude-code-skills"><img src="https://img.shields.io/badge/Claude_Code-skills_plugin-8A2BE2.svg" alt="Claude Code skills plugin"></a>
+  <img src="https://img.shields.io/badge/modules-11-blue.svg" alt="11 Modules">
+  <a href="#claude-code-skills-plugin"><img src="https://img.shields.io/badge/Claude_Code-skills_plugin-8A2BE2.svg" alt="Claude Code Skills Plugin"></a>
 </p>
 
-Anofox Tabular is a DuckDB extension with about 100 SQL functions for checking and cleaning
-tabular data. It validates emails, phone numbers, addresses, VAT numbers and money values, runs
-data quality checks, finds and masks personal data, scores anomalies, diffs tables and profiles
-columns. Everything runs inside DuckDB, on your tables, with SQL.
+---
 
-> **Using an AI assistant?** The repository is also a [Claude Code plugin](#claude-code-skills):
-> seven skills that give Claude the exact signatures, output columns and pitfalls of every
-> function, so it writes working SQL from a request such as *"check orders for nulls and
-> duplicates every night and keep the results"*. Install with
-> `/plugin marketplace add DataZooDE/anofox-tabular`, then
-> `/plugin install anofox-tabular@anofox-tabular`.
+**anofox-tabular** is a DuckDB C++ extension with ~100 in-process SQL functions across 11 modules for validating master data, running data quality suites, detecting and masking PII, scoring anomalies, diffing and profiling tables, and cleansing text with local CPU models. Everything runs inside DuckDB on **v1.5.6** and **v2.0** through portable SQL (`anofox_tab_*` and short aliases), with an opt-in DuckDB 2.0+ `'tabular'` PEG SQL dialect.
 
-## Key Features
+### Is This for You?
 
-| Module | What it does | Docs |
-|--------|--------------|------|
-| Text models | Local Granite `FLOAT[768]` and E5 `FLOAT[384]` embeddings (`text_embed`), catalogue mapping (`text_map_to_catalogue`), typed pair/record matching (`text_match_score`, `text_match_records`), zero-shot EN/DE span extraction (`text_extract`, GLiNER2 `q8_0`) and verified provisioning | [api/12-text](docs/api/12-text.md) |
-| Email | Validate addresses by regex (format only: a typo like `gmail.con` passes), DNS MX lookup or SMTP handshake | [api/01-email](docs/api/01-email.md) |
-| Postal | Parse and normalize addresses with libpostal (thread-safe, internally serialized); needs ~500 MB of data in `~/.duckdb/extensions/libpostal`; parts are lower-case and the country is the name as written, not an ISO code | [api/02-postal](docs/api/02-postal.md) |
-| Phone | Parse, validate, format and compare phone numbers of all 245 libphonenumber regions and its non-geographic numbers (`+800`, ...), with libphonenumber's metadata (a number with an unknown region or country code is not judged: `NULL`) | [api/03-phone](docs/api/03-phone.md) |
-| Money | Exact `DECIMAL(18,3)` money values, currency-safe arithmetic, formatting for 38 currencies | [api/04-money](docs/api/04-money.md) |
-| VAT | Validate VAT numbers of 28 countries (27 EU member states plus GB/XI): syntax for all, check digits for 16 of them | [api/05-vat](docs/api/05-vat.md) |
-| PII | Detect and mask emails, card numbers, IBANs, SSNs, dates of birth, German SV, health insurance (KVNR) and ID card numbers, names and more; scan whole tables | [api/06-pii](docs/api/06-pii.md) |
-| Data quality | 18 checks including `semantic_check` via anofox-decide, a table-driven suite runner and event outputs | [api/07-data-quality](docs/api/07-data-quality.md) |
-| Anomaly detection | Isolation Forest, DBSCAN and OutlierTree with explanations | [api/08-anomaly-detection](docs/api/08-anomaly-detection.md) |
-| Diffing | Row-level diff of two tables on a primary key, column-level schema drift | [api/09-diffing](docs/api/09-diffing.md) |
-| Profiling | Per-column statistics, semantic types (`profile_semantic_types` — requires `anofox_decide` unless `use_decide := false`; phone validator uses `anofox_tab_phonenumber_default_region`), table overview, correlations | [api/10-profiling](docs/api/10-profiling.md) |
+**A good fit if** you need:
 
-## Table of Contents
+- **Master-data hygiene in SQL** — validate and standardise emails (regex/DNS/SMTP), 245-region phone numbers, libpostal addresses, 28-country EU/GB VAT IDs, and exact `DECIMAL(18,3)` money values inside DuckDB.
+- **Automated quality & migration gates** — run 18 checks, table-driven suites (`run_checks` / `run_checks_spec`), row-level `ON VIOLATION DROP|TAG|QUARANTINE` filters, and key-based or schema diffs in ETL and CI.
+- **Local PII governance & outlier triage** — audit and mask structured identifiers plus multilingual ggml CPU NER entities, and score or explain outliers with Isolation Forest, DBSCAN, and OutlierTree.
+- **Local EN/DE text cleansing & deduplication** — compute Granite/E5 embeddings, map messy descriptions to canonical catalogues, extract zero-shot spans (GLiNER2), and cluster duplicate records locally (offline after one-time model provisioning).
 
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Conventions](#conventions)
-- [Network and Privacy](#network-and-privacy)
-- [Python](#python)
-- [Claude Code Skills](#claude-code-skills)
-- [Documentation](#documentation)
-- [Development](#development)
-- [Support and Feedback](#support-and-feedback)
-- [License](#license)
-- [Citation](#citation)
-- [Acknowledgments](#acknowledgments)
+**Not a fit / sibling boundaries:** `anofox-tabular` runs in-process on single-node DuckDB tables with no external orchestrators or hosted LLM inference. Use [anofox-decide](https://github.com/DataZooDE/anofox-decide) for natural-language SQL, schema-to-schema ETL mapping, or semantic policy judgment; [anofox-similarity](https://github.com/DataZooDE/anofox-similarity) for MinHash/LSH, graph kernels, or calibrated similarity search; and [anofox-scenario](https://github.com/DataZooDE/anofox-scenario) for Git-like table branching, `WHAT IF` counterfactuals, and dry-run merges.
 
-## Installation
+---
 
-### Community extension
+## Install & 60-Second Quick Start
 
-```sql
+```sql no-run
 INSTALL anofox_tabular FROM community;
 LOAD anofox_tabular;
+-- Upgrade to the latest release:
+-- FORCE INSTALL anofox_tabular FROM community;
 ```
 
-To upgrade to the newest release:
+Published for **DuckDB v1.5.6 and v2.0** on `linux_amd64`, `osx_arm64` (Apple silicon), and `windows_amd64` (the postal module is unavailable on Windows; Intel Macs were dropped in v2026.10.31). Releases use date versions such as `v2026.12.21` (check with `SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'anofox_tabular';`). Building from source: [docs/dev/building.md](docs/dev/building.md).
 
-```sql
-FORCE INSTALL anofox_tabular FROM community;
-```
+### Portable Standard SQL (DuckDB 1.5.6 & 2.0)
 
-Supported: DuckDB v1.5.6 and 2.0 on `linux_amd64`, `osx_arm64` (Apple silicon) and
-`windows_amd64`. Intel Macs (`osx_amd64`) are no longer supported since v2026.10.31. Releases use
-date versions such as `v2026.12.10`.
-
-The community build can be older than these docs. Check which release you have:
-
-```sql
-SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'anofox_tabular';
-```
-
-This is the date version of the release (`v2026.12.10`). Builds for DuckDB v1.5.6 up to
-v2026.10.29 report the short git commit hash of the release instead (for example `a3bc642`), as
-does a build made from a checkout without the release tags. To map a hash to its release, open `https://github.com/DataZooDE/anofox-tabular/commit/<hash>`
-(GitHub lists the release tags that contain the commit), or run `git tag --contains <hash>` in
-a clone of the repository.
-
-NER-based PII types (names, organizations, locations) run on the bundled ggml CPU backend,
-including Linux x64, macOS arm64 and Windows x64. The postal module is unavailable on Windows.
-The [NER benchmark](bench/ner/README.md#windows-and-macos) collects the same measurement
-schema on all three platforms for comparison against the committed Linux references.
-NER artifacts are verified against pinned SHA-256 checksums from a pinned Hugging Face revision
-(`datazoo/anofox-ner-models`). Set `anofox_tab_text_model_base_url` to a `file://` mirror for
-offline provisioning; see [NER configuration](docs/reference/configuration.md#ner).
-`anofox_ner_status()` reports `backend = 'ggml'` and
-`max_batch_size`, the largest successfully executed native batch in windows (at most 32).
-NER shares weights across a bounded executor pool. Its total active native threads
-are fixed at first load from that caller's `threads` setting and physical cores;
-`SET threads=1` before first load uses one native thread. Later changes do not resize the loaded pool. Large batches can use multiple executors,
-and concurrent callers can combine partial batches.
-
-### Python
-
-```bash
-pip install anofox-tabular      # or: uv add anofox-tabular
-```
-
-The package is imported as `anofox`. See [Python](#python).
-
-### From source
-
-See [docs/dev/building.md](docs/dev/building.md).
-
-## Quick Start
-
-This runs as pasted in the DuckDB CLI after the `INSTALL` above. It creates its own data.
+Self-contained example — validates contact and tax fields, masks email and credit card PII with deterministic pattern recognizers (scoped so no NER download occurs), and runs a table-level null-rate check:
 
 ```sql
 LOAD anofox_tabular;
-SET anofox_tab_trace_level = 'warn';   -- optional: hide the [anofox] [info] trace lines
+SET anofox_tab_trace_level = 'warn';   -- hide [info] trace lines on stderr
 
--- Validate contact data
-SELECT email_is_valid('user@example.com') AS email_ok,
-       vat_is_valid('DE136695976') AS vat_ok;
+-- 1. Validate & format master data
+SELECT email_is_valid('anna@example.de')                AS email_ok,
+       phonenumber_format('030 12345678', 'DE', 'E164') AS phone_e164,
+       vat_is_valid('DE136695976')                      AS vat_ok;
 
--- Find and mask PII in free text
-SELECT pii_mask('Reach jane@corp.com, card 4111 1111 1111 1111', 'redact') AS masked;
+-- 2. Mask PII in free text (3-arg type list uses offline pattern recognizers only)
+SELECT pii_mask('Reach jane@corp.com, card 4111 1111 1111 1111', 'redact', ['EMAIL', 'CREDIT_CARD']) AS masked;
 
--- A data quality check: one pass/fail row with a message
+-- 3. Data quality check: returns a contract row with status and message
 CREATE TABLE orders AS
-  SELECT i AS id,
-         CASE WHEN i % 50 = 0 THEN NULL ELSE i % 7 END AS customer_id,
-         CASE WHEN i = 77 THEN 99999.0 ELSE 20 + i % 13 END AS amount
-  FROM range(1, 501) t(i);
+SELECT i AS id,
+       CASE WHEN i % 50 = 0 THEN NULL ELSE i % 7 END AS customer_id
+FROM range(1, 501) t(i);
+
 SELECT status, message FROM null_rate('orders', 'customer_id', 0.01);
-
--- Anomaly scores with Isolation Forest
--- (trees, sample size, contamination, output mode, seed)
-SELECT row_id, value, round(anomaly_score, 3) AS score, is_anomaly
-FROM isolation_forest('orders', 'amount', 100, 256, 0.01, 'scores', 42)
-ORDER BY anomaly_score DESC
-LIMIT 3;
-
--- Compare two versions of a table
-CREATE TABLE customers_v1 AS
-  FROM (VALUES (1, 'Ada', 'ada@example.com'),
-               (2, 'Bob', 'bob@example.com'),
-               (3, 'Cy',  'cy@example.com')) t(id, name, email);
-CREATE TABLE customers_v2 AS
-  FROM (VALUES (1, 'Ada', 'ada@example.com'),
-               (2, 'Bob', 'robert@example.com'),
-               (4, 'Dee', 'dee@example.com')) t(id, name, email);
-SELECT * FROM diff_joindiff('customers_v1', 'customers_v2', 'id') ORDER BY id;
 ```
 
-Expected output:
-
-```
-┌──────────┬─────────┐
-│ email_ok │ vat_ok  │
-├──────────┼─────────┤
-│ true     │ true    │
-└──────────┴─────────┘
-┌───────────────────────────────────┐
-│              masked               │
-├───────────────────────────────────┤
-│ Reach [EMAIL], card [CREDIT_CARD] │
-└───────────────────────────────────┘
-┌─────────┬──────────────────────────────────────────────┐
-│ status  │                   message                    │
-├─────────┼──────────────────────────────────────────────┤
-│ fail    │ Null rate 0.02 (10/500) exceeds maximum 0.01 │
-└─────────┴──────────────────────────────────────────────┘
-┌────────┬─────────┬────────┬────────────┐
-│ row_id │  value  │ score  │ is_anomaly │
-├────────┼─────────┼────────┼────────────┤
-│     77 │ 99999.0 │  0.752 │ true       │
-│     25 │    32.0 │  0.557 │ false      │
-│     38 │    32.0 │  0.557 │ false      │
-└────────┴─────────┴────────┴────────────┘
-┌───────────┬───────┬─────────┬────────────────────┬─────────────────┐
-│ diff_type │  id   │  name   │       email        │ changed_columns │
-├───────────┼───────┼─────────┼────────────────────┼─────────────────┤
-│ changed   │     2 │ Bob     │ robert@example.com │ [email]         │
-│ removed   │     3 │ NULL    │ NULL               │ NULL            │
-│ added     │     4 │ Dee     │ dee@example.com    │ NULL            │
-└───────────┴───────┴─────────┴────────────────────┴─────────────────┘
+```text
+-- 1. Validate & format master data
+┌──────────┬───────────────┬─────────┐
+│ email_ok │  phone_e164   │ vat_ok  │
+├──────────┼───────────────┼─────────┤
+│ true     │ +493012345678 │ true    │
+└──────────┴───────────────┴─────────┘
+-- 2. Mask PII:  Reach [EMAIL], card [CREDIT_CARD]
+-- 3. Check:     fail | Null rate 0.02 (10/500) exceeds maximum 0.01
 ```
 
-The first PII call downloads the NER model used for names, organizations and locations
-(`bert-multi`, 161 MiB, for German, English and eight other languages; `anofox_tab_text_ner_model`
-selects the smaller English-only `distilbert-en`, 62 MiB, instead). Run `SET anofox_tab_text_auto_download = false;` first to skip it; the pattern-based
-types (email, credit card, IBAN, …) work without it, and the output above is the same.
-For bulk scans over unique free text, restrict `anofox_pii_enabled_types` to pattern types
-(`~210 rows/s` with NER vs `~8,000×` faster pattern-only).
+> **Conventions to know upfront:** Every function has a canonical `anofox_tab_*` name and a short alias (`vat_is_valid` = `anofox_tab_vat_is_valid`). Email defaults to `'regex'` (format only; pass `'dns'`/`'smtp'` to query servers). NER PII types (`NAME`, `ORGANIZATION`, `LOCATION`) are **enabled by default**, so unscoped `pii_mask` / `pii_scan_table` downloads `bert-multi` (161 MiB) unless scoped to pattern types (as above) or `SET anofox_tab_text_auto_download = false;` is set first. See [API conventions](docs/api/00-conventions.md) for `TEMP`-table and `NULL`/error rules.
 
-To try the Python example scripts, see [`examples/README.md`](examples/README.md).
+### DuckDB 2.0+ `'tabular'` PEG Dialect
 
-More: [Getting started](docs/guides/01-getting-started.md). Importing CRM data? The
-[CRM import recipe](docs/guides/07-customer-master-data.md#8-recipe-check-a-crm-import-in-one-query)
-checks email, phone, VAT, amounts and currencies of a text import in one query.
-
-### Typed text matching
-
-Use `text_match_score(a, b, kind := 'email')` for validated scalar comparison,
-or fuzzy kinds such as `person_name` and `material_text` with the shared Granite
-runtime. Inspect the returned status, components and evidence alongside score.
-`text_match_records` compares mapped fields of paired records;
-`text_match_types` previews their inferred kinds. Records require at least two
-jointly usable ordinary fields. KIND compares literal trimmed NFC text, so
-DECIMAL 10.00 differs from INTEGER 10. Auto column inference excludes bad input;
-truncated material matching bounds Monge–Elkan to 512 code points. Material v3 normalizes seal aliases and length notation for Granite and classical measures, and applies a .10 penalty to conflicting model-code sets. See [typed matching](docs/api/12-text.md#typed-pair-matching)
-for signatures, weights, constraints and examples.
-
-Fuzzy pair matching batches each DuckDB chunk through the shared Granite pool.
-The [text API](docs/api/12-text.md#typed-pair-matching) documents accepted kinds,
-diagnostics and development throughput measurements.
+On DuckDB 2.0+, activate the zero-keyword `tabular` dialect to compose row-level quality filters (`ON VIOLATION DROP|TAG|QUARANTINE`) and multi-column masking directly inside CTEs — every statement lowers to the standard `anofox_tab_*` functions:
 
 ```sql
-SELECT text_match_score('alice@example.com', 'alice@EXAMPLE.COM',
-                        kind := 'email') AS comparison;
-```
+-- DuckDB 2.0+
+SET current_dialect = 'tabular';
 
-## Conventions
+CREATE TABLE raw_leads AS
+SELECT * FROM (VALUES
+    (1, 'anna@example.de', 'Call +49 171 1234567', 120.50),
+    (2, 'bad-email',       'Mail b@example.com',    -5.00),
+    (3, 'carl@acme.com',   'No contact info',       80.00)
+) t(lead_id, customer_email, note, amount);
 
-Every function has a canonical name with the prefix `anofox_tab_` and a short alias, so
-`vat_is_valid` and `anofox_tab_vat_is_valid` are the same function. Arguments are positional;
-`id_column`, `start_date`/`end_date` and every `diff_*` parameter also accept the named form
-`name := value`. `semantic_check` takes named options `min_rate`, `threshold` and `model`.
-Table functions take the table name as a string, and a few of them need a regular table instead of a TEMP table and read only committed data; see
-[API conventions](docs/api/00-conventions.md).
-
-A few things that often trip people up:
-
-- Email mode `regex`, the default, checks the format only: `claire@exemple` and `gmail.con`
-  pass. Mode `dns` also looks up the domain's mail servers.
-- The phone `region` argument is an ISO 3166 alpha-2 code such as `'DE'`; `'UK'` is accepted as
-  `'GB'`; three-letter codes such as `'DEU'` leave the number unjudged (`NULL`). `phonenumber_region(phone, region)`
-  also takes the region; pass `NULL` to use `anofox_tab_phonenumber_default_region`.
-- `money_format(money, style)` and `vat_format(vat, style)` need a style: `'symbol'`, `'long'`
-  or `'code'` for money, `'plain'` or `'iso'` for VAT.
-- `money('1250.00', 'EUR')` with a string literal is a binder error (the `DOUBLE` and `DECIMAL`
-  overloads tie), also inside `TRY()`. Cast first: `money(CAST('1250.00' AS DECIMAL(18,3)), 'EUR')`.
-- Validation functions return `false` or `NULL` for bad values; `money` raises for an unknown
-  currency. The table in [API conventions](docs/api/00-conventions.md#null-or-error) lists what
-  each module does.
-
-- `profile_semantic_types` needs anofox_decide for VARCHAR columns unless you pass
-  `use_decide := false`. Its named options support TEMP tables and uncommitted rows;
-  hosted models require explicit `allow_remote := true`.
-
-[`text_map_to_catalogue`](docs/api/12-text.md#text_map_to_catalogue) maps messy EN/DE material
-text to distinct catalogue keys with embedding cosine plus normalized-number Tversky
-(weight 0.75, catalogue-only penalty 0.25) across every eligible key, without a cosine
-shortlist. It keeps every input
-row and reports a runner-up. For the evaluated bilingual layout, supply one joined
-English ` | ` German canonical description per key; separate language rows use a
-per-description maximum and are not equivalent. It uses no reranker;
-`min_score := NULL` means no rejection because no calibrated threshold exists. Number
-rules cover decimal commas, units and nominal sizes with documented limits.
-Exact block scoring uses `anofox_tab_text_catalogue_memory` (25% of DuckDB's memory limit by default, or a size such as `'2GB'`) and spills larger workloads; see [measured runtimes](bench/text/catalogue-scale.md). With eight threads, 10k unique requests against 10k/100k development descriptions took 7.0/34.2 minutes including inference; the budget is not a total RSS cap. Disabling numbers also removes numeric token-node charges from text staging.
-[Expected quality](bench/text/granite-heldout5.md): about 9 in 10 messy EN↔DE first hits, 95–99% same-language; aliases without shared words are weak (AUC ≈0.69), so review low-margin rows.
-
-## Network and Privacy
-
-[`text_embed(text, kind := 'passage')`](docs/api/12-text.md#text_embed) returns local,
-L2-normalized embeddings. The default `granite-embedding-278m-multilingual` returns `FLOAT[768]`
-with CLS pooling and no prefixes; `kind` is validated but has no effect.
-`multilingual-e5-small` remains the small option (`FLOAT[384]`, query/passage prefixes).
-Both download from the pinned Hugging Face mirror `datazoo/anofox-text-models` (`d542e9144765b043531a603882f4ed58d31379ba`) when `anofox_tab_text_model_base_url` is empty, or from an explicit verified `file://`/`https://` mirror.
-
-[`text_model_status()` and `text_download_model(model)`](docs/api/12-text.md) inspect and
-explicitly provision local text models, including NER. Status inspection uses no network;
-explicit downloads work with automatic downloads disabled. Text sent to NER stays local.
-
-`anofox_ner_model`, `anofox_ner_model_base_url`, `anofox_ner_auto_download` and
-`anofox_ner_cache_size` are deprecated aliases of the corresponding `anofox_tab_text_*`
-settings (the model setting is `anofox_tab_text_ner_model`). Both names stay synchronized;
-setting an old name warns. They will remain for at least two releases after deprecation.
-`anofox_ner_device` and `anofox_ner_required` remain unchanged.
-
-The core functions run locally and send nothing. These parts use the network:
-
-| Feature | Network use | Opt out |
-|---------|-------------|---------|
-| Semantic profiling | Local by default; hosted decide models require `allow_remote := true` | `use_decide := false` runs only local validators |
-| PII names, organizations, locations (NER) | Downloads verified model artifacts on first use from a pinned Hugging Face revision (161 MiB for `bert-multi`, 62 MiB for `distilbert-en`) | `SET anofox_tab_text_auto_download = false` |
-| Text model provisioning | `text_download_model(model)` explicitly downloads verified model artifacts (`granite-embedding-278m-multilingual` 1,068 MiB, `multilingual-e5-small` 465 MiB, `gliner2-multi-v1` 368 MiB) from pinned `datazoo/anofox-text-models`, including when auto-download is off | Use a flat `file://` mirror for offline provisioning; `text_model_status()` uses no network |
-| Postal addresses | Downloads ~500 MB of libpostal data on first use or with `postal_load_data()` | `SET anofox_tab_postal_auto_download = false` (then only `postal_load_data()` downloads) |
-| Email modes `dns` and `smtp` | DNS query; SMTP connection to the mail host | Use mode `regex` (the default) |
-| Semantic checks | Hosted anofox-decide models send non-NULL column values and the question to their provider | Use `stub` or a downloaded local model such as `laya-multilingual` |
-| Telemetry | Anonymous usage events to PostHog EU; on by default | `SET anofox_telemetry_enabled = false` or `DATAZOO_DISABLE_TELEMETRY=1` |
-
-Telemetry sends the extension and DuckDB version, the platform and per-function call counts,
-never your data, table names or SQL. The environment variable also stops the event sent when
-the extension loads. Details: [Network and privacy](docs/reference/network-and-privacy.md) and
-[TELEMETRY.md](TELEMETRY.md).
-
-File mirrors must have an empty host or `localhost`; remote hosts and UNC paths
-(including encoded leading separators) are rejected at SET and transfer time.
-Query interruption also cancels waits for another connection to load or download
-the same model. Downloads fail closed if curl cannot enforce the security limits.
-
-Text model downloads honor `enable_external_access`, including `file://` mirrors.
-Only HTTPS/file transfers and at most five HTTPS redirects are allowed; each transfer
-is capped at 1.2× the registry size and supports query interruption. Status inspection
-checks file sizes; load/download verify SHA-256. See [network and privacy](docs/reference/network-and-privacy.md).
-
-## Python
-
-```python
-import anofox
-import pandas as pd
-from anofox import validate, anomaly
-
-conn = anofox.connect()  # downloads the extension on first use
-
-customers = pd.DataFrame({
-    "id": [1, 2, 3],
-    "email": ["ana@example.com", "bob(at)example.com", "carla@example.org"],
-})
-print(validate.email_is_valid(conn, customers, column="email"))
-
-readings = pd.DataFrame({
-    "sensor_id": range(1, 21),
-    "value": [10.0 + (i % 5) for i in range(19)] + [95.0],
-})
-scores = anomaly.isolation_forest(
-    conn, readings, "value",
-    output_mode="scores", n_trees=100, sample_size=16, contamination=0.05,
-    id_column="sensor_id",
+WITH valid_leads AS (
+    TABULAR CHECK ON raw_leads (
+        amount > 0,
+        TABULAR VALIDATE EMAIL customer_email
+    ) ON VIOLATION DROP
+),
+masked_leads AS (
+    TABULAR MASK ON valid_leads (
+        customer_email (EMAIL) USING partial,
+        note (PHONE) USING redact
+    )
 )
-print(scores[scores["is_anomaly"]][["sensor_id", "value"]])
+SELECT lead_id, customer_email, note, amount
+FROM masked_leads
+ORDER BY lead_id;
 ```
 
-The extension also loads into any DuckDB client (R, Node.js, Java, Go, Rust, ...) with
-`INSTALL anofox_tabular FROM community`. See the [Python guide](docs/guides/06-python.md)
-and [python/README.md](python/README.md).
+```text
+┌─────────┬─────────────────┬─────────────────┬──────────────┐
+│ lead_id │ customer_email  │      note       │    amount    │
+├─────────┼─────────────────┼─────────────────┼──────────────┤
+│       1 │ a***@*******.de │ Call [PHONE]    │       120.50 │
+│       3 │ c***@****.com   │ No contact info │        80.00 │
+└─────────┴─────────────────┴─────────────────┴──────────────┘
+```
 
-## Claude Code Skills
+Row `2` (`bad-email`, `-5.00`) is dropped; rows `1` and `3` pass with partial email masking and phone-only redaction in `note`. See the full grammar, `SQL` audit mode, and DuckDB 1.5.6 equivalents in [docs/guides/tabular-sql-dialect.md](docs/guides/tabular-sql-dialect.md).
 
-The repository ships a [Claude Code](https://claude.com/claude-code) plugin. Its skills hold the
-SQL surface of the extension: signatures and parameter order, output columns, settings, and the
-pitfalls (TEMP tables, list versus comma-separated column arguments, network use). With the
-plugin installed, Claude writes the queries for a request in plain language instead of guessing
-at signatures.
+---
 
-Install it in any Claude Code session:
+## Architecture
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/overview-architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/overview-architecture-light.svg">
+    <img alt="anofox-tabular architecture: standard SQL and DuckDB 2.0 TABULAR dialect over 11 modules, dual execution engines, and shared native runtimes" src="docs/assets/overview-architecture-light.svg" width="880">
+  </picture>
+</p>
+
+---
+
+## Capabilities at a Glance
+
+| Module | What it does | Guide &amp; API (Track 1) | Internals (Track 2) |
+|---|---|---|---|
+| **Text models** | Local Granite/E5 embeddings (`text_embed`), catalogue mapping (`text_map_to_catalogue`), typed matching (`text_match_score`, `text_match_records`), zero-shot GLiNER2 extraction (`text_extract`), and tiered ANN dedupe (`text_dedupe_clusters`) | [Guide](docs/guides/text-cleansing.md) · [API](docs/api/12-text.md) | [Ch. 06](docs/architecture/06-local-text-models-and-dedupe.md) |
+| **Email** | Regex syntax check, async `c-ares` DNS MX lookup, and socket SMTP handshake validation | [Guide](docs/guides/07-customer-master-data.md) · [API](docs/api/01-email.md) | [Ch. 02](docs/architecture/02-master-data-and-parsing.md) |
+| **Phone** | 245-region libphonenumber parsing, validation, formatting (`E164`/international/national/RFC3966), and matching | [Guide](docs/guides/07-customer-master-data.md) · [API](docs/api/03-phone.md) | [Ch. 02](docs/architecture/02-master-data-and-parsing.md) |
+| **Postal** | libpostal address parsing and expansion (Linux/macOS, unavailable on Windows; ~500 MiB data bundle, ~3 GB RSS when loaded, serialized) | [Guide](docs/guides/07-customer-master-data.md) · [API](docs/api/02-postal.md) | [Ch. 02](docs/architecture/02-master-data-and-parsing.md) |
+| **Money** | Exact `DECIMAL(18,3)` currency-tagged money values, currency-safe arithmetic, and 38-currency formatting | [Guide](docs/guides/07-customer-master-data.md) · [API](docs/api/04-money.md) | [Ch. 02](docs/architecture/02-master-data-and-parsing.md) |
+| **VAT** | 28-country EU/GB VAT syntax validation and 16 national check-digit algorithms | [Guide](docs/guides/07-customer-master-data.md) · [API](docs/api/05-vat.md) | [Ch. 02](docs/architecture/02-master-data-and-parsing.md) |
+| **PII &amp; NER** | Pattern/checksum recognizers, local ggml CPU NER, table scans/audits, and masking (`redact`, `partial`, `asterisk`, `hash`) | [Guide](docs/guides/04-pii.md) · [API](docs/api/06-pii.md) | [Ch. 03](docs/architecture/03-pii-and-ner-engine.md) |
+| **Data quality** | 18 checks, time-aware `_events` outputs, `run_checks` / `run_checks_spec` suites, and integration contract | [Guide](docs/guides/02-data-quality-checks.md) · [API](docs/api/07-data-quality.md) | [Ch. 04](docs/architecture/04-data-quality-and-contract.md) |
+| **Anomaly detection** | Isolation Forest (IF/EIF/SCiForest), DBSCAN, and OutlierTree with human-readable explanations | [Guide](docs/guides/03-anomaly-detection.md) · [API](docs/api/08-anomaly-detection.md) | [Ch. 05](docs/architecture/05-anomaly-detection-and-diffing.md) |
+| **Diffing** | Row-level key diffs (`diff_joindiff`, `diff_hashdiff`) and column-level schema drift (`diff_schema`) | [Guide](docs/guides/05-diffing-and-migration.md) · [API](docs/api/09-diffing.md) | [Ch. 05](docs/architecture/05-anomaly-detection-and-diffing.md) |
+| **Profiling** | Per-column statistics, table summaries, Pearson/Spearman correlations, and semantic type inference | [API](docs/api/10-profiling.md) | [Ch. 05](docs/architecture/05-anomaly-detection-and-diffing.md) |
+
+On DuckDB 2.0+, `SET current_dialect = 'tabular';` adds the zero-keyword `'tabular'` PEG SQL dialect lowering to the same SQL functions — see the [TABULAR SQL dialect guide](docs/guides/tabular-sql-dialect.md) and [Ch. 07: DuckDB Compat &amp; PEG Dialect](docs/architecture/07-duckdb-compat-and-peg-dialect.md).
+
+---
+
+## Two Documentation Tracks
+
+All documentation is indexed from the **[Two-Track Hub (`docs/README.md`)](docs/README.md)** with bidirectional `Under the hood` ↔ `See in practice` cross-links:
+
+| Track 1 — Onboarding, Guides &amp; API Reference | Track 2 — Architecture, Algorithms &amp; Internals |
+|---|---|
+| Task-oriented walkthroughs ([01 Getting started](docs/guides/01-getting-started.md) through [09 TABULAR SQL dialect](docs/guides/tabular-sql-dialect.md)), complete signatures &amp; return schemas ([00 Conventions](docs/api/00-conventions.md) + 12 API pages), and operational reference ([Configuration](docs/reference/configuration.md), [Troubleshooting](docs/reference/troubleshooting.md)). | Seven source-grounded engineering chapters in [docs/architecture/README.md](docs/architecture/README.md): dual table-function execution, master-data parsers, PII/NER pipeline, DQ &amp; integration contract, anomaly/diff engines, local text ML/dedupe, and DuckDB 1.5.6/2.0 PEG lowering. |
+
+---
+
+## Claude Code Skills Plugin
+
+This repository ships an installable [Claude Code](https://claude.com/claude-code) plugin with 7 source-verified skills encoding exact function signatures, output schemas, settings, and pitfalls (every SQL example is executed against the build in CI via `make check-docs`):
 
 ```text
 /plugin marketplace add DataZooDE/anofox-tabular
 /plugin install anofox-tabular@anofox-tabular
 ```
 
-| Skill | Covers |
-|-------|--------|
-| `anofox-tabular-data-quality` | The 18 checks, `_events` outputs, `run_checks` suites with a result history, the integration contract |
-| `anofox-tabular-anomaly` | Isolation Forest, DBSCAN and OutlierTree: output modes, `id_column`, explanations, gating a pipeline |
-| `anofox-tabular-pii` | PII detection and masking, table scans and audits, NER and its settings |
-| `anofox-tabular-text` | Embeddings, zero-shot span extraction, catalogue mapping, verified downloads and shared settings |
-| `anofox-tabular-master-data` | Email, phone, VAT, postal address and money validation and standardisation |
-| `anofox-tabular-diff` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` and migration sign-off |
-| `anofox-tabular-profiling` | `profile_table`, `profile_semantic_types`, `profile_summary`, `profile_correlations` |
+Included skills: `anofox-tabular-data-quality`, `anofox-tabular-anomaly`, `anofox-tabular-pii`, `anofox-tabular-text`, `anofox-tabular-master-data`, `anofox-tabular-diff`, and `anofox-tabular-profiling`. See the full catalog in [docs/README.md#ai-assistants-claude-code-plugin](docs/README.md#ai-assistants-claude-code-plugin), or test locally with `claude --plugin-dir ./plugins/anofox-tabular`.
 
-The skills live in [`plugins/anofox-tabular/`](plugins/anofox-tabular/). Every SQL example in
-them runs against the extension in CI (`make check-docs`), like the examples in these docs. An
-on-demand `claude plugin eval` suite (`make eval-plugin`, see
-[docs/dev/testing.md](docs/dev/testing.md)) checks that Claude loads the right skill for a
-request and that the SQL it writes runs. To try a local change to the skills, start Claude Code
-with `claude --plugin-dir ./plugins/anofox-tabular`.
+---
 
-## Documentation
+## Python
 
-The full map is in [docs/README.md](docs/README.md).
+Install via `uv add anofox-tabular` or `pip install anofox-tabular` (imported as `anofox`; add `[pandas]` or `[polars]` for DataFrames):
 
-### Guides
+```python
+import anofox, pandas as pd
+from anofox import validate
 
-| Guide | Topic |
-|-------|-------|
-| [Getting started](docs/guides/01-getting-started.md) | Install and run a first check, PII scan and anomaly score |
-| [Data quality checks](docs/guides/02-data-quality-checks.md) | Single checks, check suites, result history |
-| [Anomaly detection](docs/guides/03-anomaly-detection.md) | Score, explain and gate on outliers |
-| [PII](docs/guides/04-pii.md) | Find, audit and mask personal data |
-| [Diffing and migration](docs/guides/05-diffing-and-migration.md) | Compare two versions of a table |
-| [Python](docs/guides/06-python.md) | The `anofox` package with DataFrames |
-| [Customer master data](docs/guides/07-customer-master-data.md) | Clean emails, phones, VAT numbers and money |
-| [Text cleansing](docs/guides/text-cleansing.md) | Map catalogues, extract order-note spans, profile unknown extracts and impute categories |
+conn = anofox.connect()  # installs/loads anofox_tabular into DuckDB
+df = pd.DataFrame({"email": ["ana@example.com", "bob(at)example.com"]})
+print(validate.email_is_valid(conn, df, column="email"))
+```
 
-### API reference
+Every SQL function also works from R, Node.js, Go, Rust, or Java via `INSTALL anofox_tabular FROM community`. See the [Python guide](docs/guides/06-python.md), [python/README.md](python/README.md), and [examples/README.md](examples/README.md).
 
-| Page | Page | Page |
-|------|------|------|
-| [00 Conventions](docs/api/00-conventions.md) | [04 Money](docs/api/04-money.md) | [08 Anomaly detection](docs/api/08-anomaly-detection.md) |
-| [01 Email](docs/api/01-email.md) | [05 VAT](docs/api/05-vat.md) | [09 Diffing](docs/api/09-diffing.md) |
-| [02 Postal](docs/api/02-postal.md) | [06 PII](docs/api/06-pii.md) | [10 Profiling](docs/api/10-profiling.md) |
-| [03 Phone](docs/api/03-phone.md) | [07 Data quality](docs/api/07-data-quality.md) | [11 Integration contract](docs/api/11-integration-contract.md) |
-| [12 Local text models](docs/api/12-text.md) | | |
+---
 
-### Reference
+## Network, Privacy & Offline Use
 
-- [Configuration](docs/reference/configuration.md): all settings with type and default
-- [Network and privacy](docs/reference/network-and-privacy.md)
-- [Troubleshooting](docs/reference/troubleshooting.md)
+Core validation (email `regex`, phone, VAT), money, non-semantic checks, anomaly detection, diffing, statistical profiling, and pattern-based PII process data locally without sending table values.
+Network access occurs for: first-use SHA-256-verified Hugging Face downloads of local NER/text models (supports local `file://` mirrors via `anofox_tab_text_model_base_url`; for air-gapped runs, provision once with `enable_external_access = true` or pre-populate caches, then run locked-down jobs with `anofox_tab_text_auto_download = false` and `enable_external_access = false`), libpostal data (`anofox_tab_postal_auto_download = false`), explicit `dns`/`smtp` email modes (cleartext `RCPT TO` on port 25), hosted `anofox-decide` models (gated by `allow_remote := true` in `profile_semantic_types` / `text_match_*` / `text_dedupe_clusters`, whereas `semantic_check` / `run_checks` / `run_checks_spec` follow `anofox-decide`'s configured model without `allow_remote`), and pseudonymous usage telemetry to PostHog EU (no table data or SQL; set `DATAZOO_DISABLE_TELEMETRY=1` before `LOAD` to also suppress the load event, or `SET anofox_telemetry_enabled = false` for later events).
+See [Network and privacy](docs/reference/network-and-privacy.md), [Configuration](docs/reference/configuration.md), and [TELEMETRY.md](TELEMETRY.md) for full egress boundaries and air-gapped provisioning.
 
-## Development
+---
 
-Zero-shot EN/DE span extraction (`text_extract`, canonical `anofox_tab_text_extract`)
-runs locally on GLiNER2 (`gliner2-multi-v1`, Apache-2.0, `q8_0` default weights) with
-overlapping 512-token windows and Duden D2 written-unit-abbreviation period attachment;
-see [Local text models](docs/api/12-text.md#text_extract),
-[GLiNER2 development](docs/dev/text-extract.md), and the heldout2 results in `bench/text/`.
+## License, Citation & Acknowledgments
 
-Build, test and architecture notes are in [docs/dev/](docs/dev/):
-[building](docs/dev/building.md), [testing](docs/dev/testing.md),
-[architecture](docs/dev/architecture.md), [tokenizers](docs/dev/tokenizers.md) and
-[updating DuckDB](docs/dev/updating-duckdb.md).
-The [Granite export and validation workflow](tools/export_text/granite/README.md) covers the
-default IBM Granite embedder, pinned artifacts and validation evidence. The [Granite heldout5 floors passed](bench/text/granite-heldout5.md). The single
-[GTE heldout3 gate](bench/text/gte-heldout3.md) failed EN→DE recall@1; GTE is no longer registered and its record is retained. The
-[E5 workflow](tools/export_text/e5/README.md) retains the small model's frozen evidence.
-Both use shared length-bucketed inference through `text_embed`.
-Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Support and Feedback
-
-- Documentation: [docs/](docs/README.md)
-- Issues: [GitHub Issues](https://github.com/DataZooDE/anofox-tabular/issues)
-- Discussions: [GitHub Discussions](https://github.com/DataZooDE/anofox-tabular/discussions)
-
-If `anofox_tabular` misbehaves (a profile that looks wrong, a PII match it missed, a diff that
-surprises you), please [open an issue](https://github.com/DataZooDE/anofox-tabular/issues).
-Results depend on real data shapes we cannot reproduce here, so a report with a small sample of
-your input is the fastest path to a fix. If it saved you time, a star on the repo helps other
-people find it.
-
-The first time you load the extension in an interactive terminal each day, a small banner says
-the same. It never prints when output is piped, in notebooks or in CI. Silence it with
-`SET datazoo_banner = false;` or `DATAZOO_NO_BANNER=1`.
-
-## License
-
-Business Source License 1.1. Production use is permitted, except offering the extension to
-third parties on a hosted or embedded basis. Each version converts to MPL 2.0 five years after
-its first publication. See [LICENSE](LICENSE) for the full terms and
-[THIRD_PARTY_NOTICE](THIRD_PARTY_NOTICE) for the licenses of the bundled libraries.
-
-## Citation
-
-If you use this extension in research, please cite:
+**License:** [Business Source License 1.1](LICENSE). Internal production, development, and evaluation use is permitted; offering the extension to third parties on a hosted or embedded basis requires a commercial license from [DataZoo GmbH](https://www.datazoo.de). Each version converts to MPL 2.0 five years after first publication. Bundled licenses: [THIRD_PARTY_NOTICE](THIRD_PARTY_NOTICE).
 
 ```bibtex
 @software{anofox_tabular,
@@ -455,18 +220,6 @@ If you use this extension in research, please cite:
 }
 ```
 
-## Acknowledgments
+**Acknowledgments:** Built on [DuckDB](https://duckdb.org), [libpostal](https://github.com/openvenues/libpostal), [anofox-ggml-adapter](https://github.com/DataZooDE/anofox-ggml-adapter) / ggml and Hugging Face models (IBM Granite, Multilingual E5, GLiNER2, Davlan NER-HRL), [c-ares](https://github.com/c-ares/c-ares), [spdlog](https://github.com/gabime/spdlog), [curl](https://curl.se/), [OpenSSL](https://www.openssl.org/), [isotree](https://github.com/david-cortes/isotree), and Google's [libphonenumber](https://github.com/google/libphonenumber).
 
-Built on:
-
-- [DuckDB](https://duckdb.org) and its extension framework
-- [libpostal](https://github.com/openvenues/libpostal) for address parsing
-- [anofox-ggml-adapter](https://github.com/DataZooDE/anofox-ggml-adapter), ggml and NER models from Hugging Face
-  (Davlan's multilingual NER-HRL BERT and DistilBERT, an English CoNLL-2003 DistilBERT) for
-  name, organization and location detection
-- [c-ares](https://github.com/c-ares/c-ares) for DNS lookups, [spdlog](https://github.com/gabime/spdlog)
-  for logging, [curl](https://curl.se/) and [OpenSSL](https://www.openssl.org/)
-- [isotree](https://github.com/david-cortes/isotree), whose ideas (Extended IF, SCiForest,
-  density scoring) shaped the Isolation Forest options
-- Google's [libphonenumber](https://github.com/google/libphonenumber), the model for the phone
-  module
+Support &amp; contributions: [GitHub Issues](https://github.com/DataZooDE/anofox-tabular/issues) · [GitHub Discussions](https://github.com/DataZooDE/anofox-tabular/discussions) · [Contributing](CONTRIBUTING.md).

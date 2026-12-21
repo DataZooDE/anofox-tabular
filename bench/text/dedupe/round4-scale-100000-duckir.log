@@ -1,0 +1,115 @@
+[anofox] [info] Money module functions registered
+[anofox] [info] PII configuration options registered
+[anofox] [info] PII detection functions registered
+[anofox] [info] unigram_tokenizer: loaded 250002 pieces from /home/jr/.duckdb/extensions/anofox/text/granite-embedding-278m-multilingual/granite-f32-v1/tokenizer.json
+[anofox] [info] text: prepared fp32 layouts=72 bytes=339738624 released_mapped_bytes=339443712 (shared across executors)
+[anofox] [info] text: ggml loaded granite-embedding-278m-multilingual with 1 weight-owner thread, shared f32 weights (0 bytes)
+[anofox] [info] text_embed: process cache loaded granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=embedding
+[anofox] [info] text_dedupe: phase=retrieval
+[anofox] [info] text_dedupe: retrieval_backend=duckir block_size=100000 pairs=2097900
+[anofox] [info] text_dedupe: phase=scoring
+[anofox] [warn] text_dedupe: chaining component cluster_id=0 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=1 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=2 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=3 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=4 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=5 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=6 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=7 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=8 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=9 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=10 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=11 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=12 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=13 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=14 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=15 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=16 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=17 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=18 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=19 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=20 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=21 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=22 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=23 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=24 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=25 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=26 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=27 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=28 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=29 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=30 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=31 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=32 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=33 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=34 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=35 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=36 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=37 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=38 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=39 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=40 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=41 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=42 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=43 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=44 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=45 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=46 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=47 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=48 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=49 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=50 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=51 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=52 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=53 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=54 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=55 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=56 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=57 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=58 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=59 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=60 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=61 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=62 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=63 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=64 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=65 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=66 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=67 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=68 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=69 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=70 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=71 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=72 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=73 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=74 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=75 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=76 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=77 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=78 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=79 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=80 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=81 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=82 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=83 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=84 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=85 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=86 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=87 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=88 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=89 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=90 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=91 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=92 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=93 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=94 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=95 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=96 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=97 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=98 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [warn] text_dedupe: chaining component cluster_id=99 size=1000 accepted_edges=20769 threshold=0.930000; connected endpoints may disagree
+[anofox] [info] text_dedupe: candidates=2076900 embedding=2076900 strict=0 abstained=0 vetoed=0 accepted=2076900 skipped_groups=0 skipped_memberships=0 omitted_group_pairs=0 scoring_seconds=273.045065 cache_hits=899583 cache_evictions=0 preparation_seconds=12.788491 retrieval_seconds=4.526731 strict_seconds=0.000000 largest_block=100000 retrieval_invalid_parts=0 retrieval_too_long_parts=0 truncated_fields=0 omitted_retrieval=0 identical_text_hub_groups=100 identical_text_hub_members=100000

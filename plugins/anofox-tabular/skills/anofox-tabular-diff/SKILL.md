@@ -7,13 +7,13 @@ description: >
   `diff_schema` (added / removed / retyped columns), plus migration sign-off with `volume`,
   `match_rate` and `profile_summary`. Use when the user wants to compare two versions of a
   table, validate a data migration or reconcile old and new copies, or list schema drift.
-version: 2026.12.10
+version: 2026.12.21
 user-invocable: false
 ---
 
 # Anofox Tabular — Diffing & Migration Cheat Sheet
 
-**Extension:** `anofox_tabular` v2026.12.10 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`diff_joindiff`) = canonical `anofox_tab_diff_joindiff`
+**Extension:** `anofox_tabular` v2026.12.21 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`diff_joindiff`) = canonical `anofox_tab_diff_joindiff`
 
 Compares a source (old) and a target (new) table on a primary key, or their column lists. The
 row diffs are rewritten into one native `FULL OUTER JOIN` query.
@@ -476,3 +476,9 @@ SELECT * FROM diff_joindiff('c1_norm', 'c2_norm', 'id');
 
 Canonical names work the same: `anofox_tab_diff_joindiff`, `anofox_tab_diff_hashdiff`,
 `anofox_tab_diff_schema`.
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR DIFF [TABLE] [SQL] <src> (AGAINST | TO | VS) <tgt> ON (<keys>) [COMPARE (<cols>)] [USING HASH] [WITH (...)]` and `TABULAR DIFF SCHEMA [SQL] <src> (AGAINST | TO | VS) <tgt>`. See `docs/guides/tabular-sql-dialect.md`.
+
+For `FULL OUTER JOIN` query rewriting, `float_tolerance` semantics, and schema-drift internals, see `docs/architecture/05-anomaly-detection-and-diffing.md`.

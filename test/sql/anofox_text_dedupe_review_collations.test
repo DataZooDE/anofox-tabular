@@ -1,0 +1,43 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TEMP TABLE collated_dedupe(id VARCHAR COLLATE NOCASE,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO collated_dedupe VALUES ('A','same','same'),('B','same','same')
+
+# F1: outputs retain the source ID collation so the documented join-back binds.
+query I
+SELECT count(*) FROM collated_dedupe s JOIN text_dedupe_clusters('collated_dedupe','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1) c ON s.id=c.id AND s.id=c.cluster_id
+----
+1
+
+query I
+SELECT count(*) FROM collated_dedupe s JOIN text_dedupe_clusters('collated_dedupe','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1) c ON s.id=c.best_match_id
+----
+2
+
+query I
+SELECT count(*) FROM text_dedupe_clusters('collated_dedupe','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1,output := 'pairs') p JOIN collated_dedupe a ON p.a=a.id JOIN collated_dedupe b ON p.b=b.id
+----
+1
+
+statement ok
+DELETE FROM collated_dedupe
+
+statement ok
+INSERT INTO collated_dedupe VALUES ('a','same','same'),('B','same','same')
+
+query TT
+SELECT a,b FROM text_dedupe_clusters('collated_dedupe','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1,output := 'pairs')
+----
+B	a
+
+query TTT rowsort
+SELECT id,cluster_id,best_match_id FROM text_dedupe_clusters('collated_dedupe','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+B	B	a
+a	B	B

@@ -97,6 +97,7 @@ instant it names; text without an offset is taken as UTC.
 | [`metric_anomaly_iqr_events`](#events-companions) | `anofox_tab_metric_anomaly_iqr_events` | failing dates of `metric_anomaly_iqr` as events |
 | [`rolling_values_in_set_events`](#events-companions) | `anofox_tab_rolling_values_in_set_events` | failing dates of `rolling_values_in_set` as events |
 | [`run_checks`](#run_checks) | `anofox_tab_run_checks` | every check defined in a checks table |
+| [`run_checks_spec`](#run_checks_spec) | `anofox_tab_run_checks_spec` | every check defined in an inline JSON array |
 
 ## Example data
 
@@ -1592,9 +1593,40 @@ SELECT * FROM metric_anomaly_iqr('dq_results', 'run_ts', 'value', 30, 1.5, 'both
 `run_checks` carries the tags `{'anofox.output': 'check', 'anofox.contract': '1'}`; see the
 [integration contract](11-integration-contract.md).
 
+## `run_checks_spec`
+
+Canonical name: `anofox_tab_run_checks_spec`. Table function.
+
+Runs every check defined in an inline JSON array of check objects using the same fields and
+uniform 11-column result schema as [`run_checks`](#run_checks). This is the lowering target of
+DuckDB 2.0's `TABULAR CHECK ON <table> (...)` dialect statement.
+
+```text
+run_checks_spec(spec_json VARCHAR)
+  -> TABLE(run_ts TIMESTAMP, check_name VARCHAR, check_type VARCHAR, table_name VARCHAR,
+           column_name VARCHAR, identifier VARCHAR, value DOUBLE, lower_threshold DOUBLE,
+           upper_threshold DOUBLE, status VARCHAR, message VARCHAR)
+```
+
+Each element of the JSON array is an object with the same keys as the columns of a `run_checks`
+table (`check_name`, `check_type`, `table_name` required; `column_name`, `params`,
+`lower_threshold`, `upper_threshold`, `monitor_only`, `identifier_column`, `filter_expr` optional).
+`params` may be either a JSON object or a JSON-encoded string. Empty arrays, non-array JSON, and
+duplicate `check_name` values raise a binder error.
+
+```sql
+SELECT check_name, check_type, value, status
+FROM run_checks_spec('[
+  {"check_name": "row_count", "check_type": "volume", "table_name": "orders", "lower_threshold": 100},
+  {"check_name": "email_nulls", "check_type": "null_rate", "table_name": "orders", "column_name": "email", "upper_threshold": 0.15}
+]')
+ORDER BY check_name;
+```
+
 ## See also
 
 - [Guide: data quality checks](../guides/02-data-quality-checks.md)
+- [Architecture: data quality engine and integration contract](../architecture/04-data-quality-and-contract.md)
 - [Anomaly detection](08-anomaly-detection.md) for row-level outlier scores
 - [Profiling](10-profiling.md) for column statistics
 - [Integration contract](11-integration-contract.md)

@@ -1,0 +1,249 @@
+{
+ "confirm": {
+  "customers": {
+   "by_challenge": {
+    "chain": 559,
+    "changed_contact": 40,
+    "family_members": 82,
+    "inconsistent_block": 40,
+    "invalid_email": 40,
+    "kind_conflict": 40,
+    "null_block": 40,
+    "null_fields": 40,
+    "ordinary": 884,
+    "same_address_different_unit": 322,
+    "same_name_different_person": 368,
+    "stress60": 60
+   },
+   "by_language": {
+    "DE": 1119,
+    "EN": 1156
+   },
+   "core": 2275,
+   "entities": 727,
+   "report_only": 240,
+   "rows": 2515,
+   "sizes": {
+    "1": 121,
+    "2": 258,
+    "3": 141,
+    "4": 76,
+    "5": 63,
+    "8": 67,
+    "60": 1
+   }
+  },
+  "materials": {
+   "by_challenge": {
+    "chain": 426,
+    "mixed_language": 200,
+    "ordinary": 893
+   },
+   "by_language": {
+    "DE": 705,
+    "EN": 614
+   },
+   "core": 1319,
+   "entities": 480,
+   "report_only": 200,
+   "rows": 1519,
+   "sizes": {
+    "1": 132,
+    "2": 129,
+    "3": 102,
+    "4": 49,
+    "5": 39,
+    "8": 29
+   }
+  },
+  "vendors": {
+   "by_challenge": {
+    "chain": 583,
+    "ordinary": 1260,
+    "stress60": 120
+   },
+   "by_language": {
+    "DE": 1089,
+    "EN": 874
+   },
+   "core": 1963,
+   "entities": 592,
+   "report_only": 0,
+   "rows": 1963,
+   "sizes": {
+    "1": 82,
+    "2": 179,
+    "3": 175,
+    "4": 48,
+    "5": 54,
+    "8": 52,
+    "60": 2
+   }
+  }
+ },
+ "dev": {
+  "customers": {
+   "by_challenge": {
+    "chain": 857,
+    "changed_contact": 40,
+    "family_members": 189,
+    "inconsistent_block": 40,
+    "invalid_email": 40,
+    "kind_conflict": 40,
+    "lookalike_company": 148,
+    "null_block": 40,
+    "null_fields": 40,
+    "ordinary": 1675,
+    "same_address_different_unit": 335,
+    "same_name_different_person": 311,
+    "stress60": 120
+   },
+   "by_language": {
+    "DE": 1723,
+    "EN": 1912
+   },
+   "core": 3635,
+   "entities": 1181,
+   "report_only": 240,
+   "rows": 3875,
+   "sizes": {
+    "1": 189,
+    "2": 460,
+    "3": 211,
+    "4": 104,
+    "5": 121,
+    "8": 94,
+    "60": 2
+   }
+  },
+  "materials": {
+   "by_challenge": {
+    "chain": 488,
+    "mixed_language": 200,
+    "ordinary": 906
+   },
+   "by_language": {
+    "DE": 686,
+    "EN": 708
+   },
+   "core": 1394,
+   "entities": 480,
+   "report_only": 200,
+   "rows": 1594,
+   "sizes": {
+    "1": 127,
+    "2": 139,
+    "3": 86,
+    "4": 35,
+    "5": 51,
+    "8": 42
+   }
+  },
+  "vendors": {
+   "by_challenge": {
+    "chain": 665,
+    "ordinary": 1508,
+    "stress60": 180
+   },
+   "by_language": {
+    "DE": 1074,
+    "EN": 1279
+   },
+   "core": 2353,
+   "entities": 685,
+   "report_only": 0,
+   "rows": 2353,
+   "sizes": {
+    "1": 94,
+    "2": 209,
+    "3": 174,
+    "4": 72,
+    "5": 71,
+    "8": 62,
+    "60": 3
+   }
+  }
+ },
+ "select": {
+  "customers": {
+   "by_challenge": {
+    "chain": 466,
+    "changed_contact": 40,
+    "family_members": 85,
+    "inconsistent_block": 40,
+    "invalid_email": 40,
+    "kind_conflict": 40,
+    "null_block": 40,
+    "null_fields": 40,
+    "ordinary": 956,
+    "same_address_different_unit": 350,
+    "same_name_different_person": 332,
+    "stress60": 60
+   },
+   "by_language": {
+    "DE": 1111,
+    "EN": 1138
+   },
+   "core": 2249,
+   "entities": 746,
+   "report_only": 240,
+   "rows": 2489,
+   "sizes": {
+    "1": 139,
+    "2": 288,
+    "3": 128,
+    "4": 58,
+    "5": 66,
+    "8": 66,
+    "60": 1
+   }
+  },
+  "materials": {
+   "by_challenge": {
+    "chain": 458,
+    "mixed_language": 200,
+    "ordinary": 877
+   },
+   "by_language": {
+    "DE": 666,
+    "EN": 669
+   },
+   "core": 1335,
+   "entities": 480,
+   "report_only": 200,
+   "rows": 1535,
+   "sizes": {
+    "1": 143,
+    "2": 129,
+    "3": 85,
+    "4": 44,
+    "5": 43,
+    "8": 36
+   }
+  },
+  "vendors": {
+   "by_challenge": {
+    "chain": 678,
+    "ordinary": 1124,
+    "stress60": 120
+   },
+   "by_language": {
+    "DE": 1064,
+    "EN": 858
+   },
+   "core": 1922,
+   "entities": 592,
+   "report_only": 0,
+   "rows": 1922,
+   "sizes": {
+    "1": 92,
+    "2": 183,
+    "3": 167,
+    "4": 41,
+    "5": 59,
+    "8": 48,
+    "60": 2
+   }
+  }
+ }
+}

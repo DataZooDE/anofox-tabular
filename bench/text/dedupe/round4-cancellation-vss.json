@@ -1,0 +1,49 @@
+{
+  "retrieval": "vss",
+  "samples": [
+    {
+      "phase": "retrieval",
+      "retrieval": "vss",
+      "latency_seconds": 0.03912466811016202,
+      "exit_code": 1
+    },
+    {
+      "phase": "retrieval",
+      "retrieval": "vss",
+      "latency_seconds": 0.04399379307869822,
+      "exit_code": 1
+    },
+    {
+      "phase": "retrieval",
+      "retrieval": "vss",
+      "latency_seconds": 0.0399118090281263,
+      "exit_code": 1
+    },
+    {
+      "phase": "retrieval",
+      "retrieval": "vss",
+      "latency_seconds": 0.042386436951346695,
+      "exit_code": 1
+    },
+    {
+      "phase": "retrieval",
+      "retrieval": "vss",
+      "latency_seconds": 0.047668145038187504,
+      "exit_code": 1
+    }
+  ],
+  "p99_seconds": {
+    "retrieval": 0.047668145038187504
+  },
+  "percentile_note": "With five samples per phase, nearest-rank p99 is the maximum.",
+  "metadata": {
+    "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 9 3950X 16-Core Processor",
+    "head": "520c905ddb71460e9d4a015ef7e0ef406cea9488",
+    "extension_sha256": "6df8c8f2d216b1c99033d79fdfe4bd8f3488335ee02425c2d8e6c0a1dad70514",
+    "model": "granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1",
+    "model_registry_sha256": "60c7df4e5d8ba1f398163281692fd64da2ece6efe2a94279ef8c7cf86f4b3358",
+    "spill_fixture": "128MB limit, a pre-existing pressure table has actual buffer-manager swap; cancellation at preparation under spill pressure.",
+    "concurrency_note": "Other verification and scale processes may run concurrently; this is a local cancellation measurement, not an isolated throughput benchmark."
+  }
+}

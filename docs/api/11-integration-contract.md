@@ -63,18 +63,21 @@ ORDER BY function_name;
 │ anofox_tab_rel_count_change_events      │ events  │ 1        │
 │ anofox_tab_rolling_values_in_set_events │ events  │ 1        │
 │ anofox_tab_run_checks                   │ check   │ 1        │
+│ anofox_tab_run_checks_spec              │ check   │ 1        │
 │ metric_anomaly_iqr_events               │ events  │ 1        │
 │ profile_correlations                    │ matrix  │ 1        │
 │ rel_count_change_events                 │ events  │ 1        │
 │ rolling_values_in_set_events            │ events  │ 1        │
 │ run_checks                              │ check   │ 1        │
+│ run_checks_spec                         │ check   │ 1        │
 └─────────────────────────────────────────┴─────────┴──────────┘
-  10 rows                                            3 columns
+  12 rows                                            3 columns
 ```
 
 | Producer | Canonical name | Schema | Columns |
 |----------|----------------|--------|---------|
 | [`run_checks`](07-data-quality.md#run_checks) | `anofox_tab_run_checks` | `check` | `run_ts, check_name, check_type, table_name, column_name, identifier, value, lower_threshold, upper_threshold, status, message` |
+| [`run_checks_spec`](07-data-quality.md#run_checks_spec) | `anofox_tab_run_checks_spec` | `check` | same |
 | [`profile_correlations`](10-profiling.md#profile_correlations) | `anofox_tab_profile_correlations` | `matrix` | `column_a, column_b, pearson, spearman, n` |
 | [`rel_count_change_events`](07-data-quality.md#events-companions) | `anofox_tab_rel_count_change_events` | `events` | `ds, kind, label, severity, value, threshold, series` |
 | [`metric_anomaly_iqr_events`](07-data-quality.md#events-companions) | `anofox_tab_metric_anomaly_iqr_events` | `events` | same |
@@ -195,5 +198,6 @@ FROM rel_count_change_events('daily_orders', 'order_date');
 ## See also
 
 - [Data quality checks](07-data-quality.md)
+- [Architecture: data quality engine and integration contract](../architecture/04-data-quality-and-contract.md)
 - [Profiling](10-profiling.md)
 - [Guide: data quality checks](../guides/02-data-quality-checks.md)

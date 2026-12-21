@@ -1,13 +1,32 @@
 # Diffing and Migration Checks
 
-> Compare the old and the new copy of a table after a migration, and decide whether to sign it off.
+> Layer schema drift, row-level value diffs, and table invariants before signing off a migration.
+
+Single checks give false confidence during a migration: a row-count check passes when one row
+is dropped and a bogus row is invented; a key-based row diff ignores columns that were dropped
+or renamed; a schema diff cannot catch silent numeric rounding or broken foreign keys.
+
+Reliable migration sign-off layers three orthogonal views:
+
+1. **Schema drift (`diff_schema`)** — surfaces added, removed, renamed, or retyped columns
+   before comparing rows.
+2. **Row-level diff (`diff_joindiff` or `diff_hashdiff`)** — classifies every key as `added`,
+   `removed`, `changed`, or `unchanged`. Use `diff_joindiff` as the default inside DuckDB: it
+   joins on primary keys, returns `changed_columns` per row, and supports `compare_columns`,
+   `include_all`, and `float_tolerance`. `diff_hashdiff` currently executes the same
+   `FULL OUTER JOIN` SQL plan and still returns `changed_columns` (hash bisection is not
+   implemented); choose it only when you want `float_precision` decimal rounding instead of
+   `diff_joindiff`'s `float_tolerance`, noting that it omits `compare_columns` and
+   `include_all`.
+3. **Whole-table invariants (`profile_summary`, `volume`, `match_rate`)** — verify shape,
+   null counts, duplicates, and referential integrity against reference tables.
 
 **Use this guide to:**
 - List the rows that a migration added, removed or changed
 - Count the changes by type and inspect old and new values side by side
 - Diff tables with a compound key, or on a subset of columns
-- Back the diff with a profile and a few checks before you switch over
-- See which columns a migration added, dropped, renamed or retyped
+- Back the diff with a profile and referential checks before switching over
+- Detect added, dropped, renamed or retyped columns with `diff_schema`
 
 Every example creates its own data. Run them in order in one DuckDB session, after
 `LOAD anofox_tabular;`.
@@ -184,7 +203,10 @@ SELECT * FROM diff_joindiff('prices_old', 'prices_new', ['region', 'sku']);
 A diff tells you which rows differ. Before you switch over, also check the new table as a whole.
 
 Compare the shape of both tables with
-[`profile_summary`](../api/10-profiling.md#profile_summary):
+[`profile_summary`](../api/10-profiling.md#profile_summary). Unlike `diff_joindiff`, `volume`,
+and `match_rate` (which accept `TEMP` tables and run inside open `BEGIN` transactions),
+`profile_summary` reads tables through a sibling DuckDB connection and rejects `TEMP` tables and
+uncommitted writes with a `BinderException`:
 
 ```sql
 SELECT 'old' AS copy, row_count, column_count, total_nulls, duplicate_row_count
@@ -325,9 +347,74 @@ FROM d, v, m;
 └─────────────┴─────────┴─────────────┴──────────┘
 ```
 
+In a CI job or cutover script, turn a `false` verdict into a non-zero exit code with DuckDB's
+`error()` function:
+
+```sql
+WITH d AS (
+    SELECT count(*) AS differences
+    FROM diff_joindiff('orders_old', 'orders_new', 'order_id',
+                       compare_columns := ['amount', 'customer_id'])
+),
+v AS (SELECT status FROM volume('orders_new', 10, 10)),
+m AS (SELECT status FROM match_rate('orders_new', 'customers', 'customer_id', 'id', 1.0))
+SELECT CASE
+           WHEN d.differences = 0 AND v.status = 'pass' AND m.status = 'pass'
+           THEN 'migration sign-off passed'
+           ELSE error('migration gate failed: differences=' || d.differences ||
+                      ', volume=' || v.status || ', customer_fk=' || m.status)
+       END AS gate
+FROM d, v, m;
+```
+
+```text
+Invalid Input Error: migration gate failed: differences=3, volume=pass, customer_fk=fail
+```
+
+Run the script with `-bail` so the DuckDB CLI stops immediately and exits non-zero before any
+cutover statement runs:
+
+```bash
+duckdb -bail warehouse.duckdb < migration_signoff.sql
+```
+
+## Declarative diff syntax on DuckDB 2.0+
+
+Standard SQL (`diff_joindiff`, `diff_hashdiff`, `diff_schema`) is the portable default across
+DuckDB v1.5.6 and DuckDB 2.0+. On DuckDB 2.0+, the `'tabular'` dialect adds `TABULAR DIFF`
+(accepting `AGAINST`, `TO`, or `VS` as synonyms) and compiles directly to the same functions:
+
+```sql
+-- DuckDB 2.0+
+SET current_dialect = 'tabular';
+
+SELECT diff_type, order_id, changed_columns
+FROM (
+    TABULAR DIFF TABLE orders_old AGAINST orders_new
+    ON (order_id)
+    COMPARE (amount, customer_id)
+)
+ORDER BY order_id;
+
+SELECT column_name, source_type, target_type, drift
+FROM (TABULAR DIFF SCHEMA crm_old TO crm_new)
+WHERE drift <> 'same'
+ORDER BY column_name;
+```
+
+See [TABULAR SQL dialect](tabular-sql-dialect.md#8-table--schema-diffing-tabular-diff) for
+`USING HASH` and `TABULAR DIFF SQL`.
+
+> [!NOTE]
+> **Under the hood:** See [Anomaly Detection, Diffing & Profiling](../architecture/05-anomaly-detection-and-diffing.md)
+> for how `diff_joindiff`, `diff_hashdiff`, and `diff_schema` generate SQL via `bind_replace`,
+> how `float_tolerance`, cross-type text vs. numeric comparison, and UTC `TIMESTAMPTZ` equality
+> work, and how `profile_summary` computes table-wide statistics.
+
 ## Next steps
 
 - [Diffing API reference](../api/09-diffing.md)
 - [Profiling API reference](../api/10-profiling.md)
+- [TABULAR SQL dialect](tabular-sql-dialect.md): DuckDB 2.0+ `TABULAR DIFF` syntax
 - [Guide: data quality checks](02-data-quality-checks.md), to keep checking the new table after the migration
 - [Conventions: named parameters](../api/00-conventions.md#named-parameters)

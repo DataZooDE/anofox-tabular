@@ -1,0 +1,52 @@
+{
+  "rows": 100000,
+  "one_block": true,
+  "blocks": "one",
+  "threads": 8,
+  "output_mode": "clusters",
+  "fields": 8,
+  "profile": "fuzzy",
+  "retrieval": "exact",
+  "block_k": 20,
+  "threshold": 0.93,
+  "fixture": "Eight distinct fixed fuzzy values repeated on every row; identical-vector hub; no strict fields.",
+  "input_sql": "SET threads=8; SET memory_limit='8GB'; SET temp_directory='/tmp/dedupe-scale-1si4z9e7';\nSET anofox_tab_text_auto_download=false; SET anofox_tab_trace_level='info';\nCREATE TEMP TABLE scale_input AS SELECT i::BIGINT id,0 block_key,'industrial blue valve specification part 0' f0,'industrial blue valve specification part 1' f1,'industrial blue valve specification part 2' f2,'industrial blue valve specification part 3' f3,'industrial blue valve specification part 4' f4,'industrial blue valve specification part 5' f5,'industrial blue valve specification part 6' f6,'industrial blue valve specification part 7' f7 FROM range(100000) t(i);\nSELECT count(*) rows,sum(candidate_count) candidate_memberships,max(cluster_size) largest_component\nFROM text_dedupe_clusters('scale_input','id',['f0','f1','f2','f3','f4','f5','f6','f7'],kinds := MAP {'f0':'free_text','f1':'free_text','f2':'free_text','f3':'free_text','f4':'free_text','f5':'free_text','f6':'free_text','f7':'free_text'},threshold := 0.93,block_k := 20,block_by := ['block_key'],retrieval := 'exact',output := 'clusters');\n",
+  "input_sha256": "5405d87296929878ac079f00ac45524db805a27f63ceb22557e999a1425c0739",
+  "wall_seconds": 1015.3444804879837,
+  "phase_seconds": {
+    "scoring_seconds": 235.711914,
+    "preparation_seconds": 6.963395,
+    "retrieval_seconds": 770.419018,
+    "strict_seconds": 0.0
+  },
+  "peak_rss_bytes": 6726635520,
+  "peak_temp_bytes": 0,
+  "timed_out": false,
+  "timeout_seconds": 3600.0,
+  "exit_code": 0,
+  "completed": true,
+  "projected_seconds": null,
+  "projection_note": "No projection without completed comparable measurements.",
+  "machine": {
+    "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 9 3950X 16-Core Processor",
+    "logical_cpus": 32,
+    "meminfo": "MemTotal:       131831740 kB\nMemFree:        60852988 kB\nMemAvailable:   79865192 kB\nBuffers:          745444 kB\nCached:         17834520 kB\nSwapCached:      3363164 kB\nActive:         36956492 kB\nInactive:       20863792 kB\nActive(anon):   34918224 kB\nInactive(anon):  6179964 kB\nActive(file):    2038268 kB\nInactive(file): 14683828 kB\nUnevictable:        9852 kB\nMlocked:            9848 kB\nSwapTotal:      145023884 kB\nSwapFree:       64412952 kB\nZswap:           5741160 kB\nZswapped:       12160424 kB\nDirty:              2648 kB\nWriteback:             0 kB\nAnonPages:      35003096 kB\nMapped:          2880044 kB\nShmem:           1857740 kB\nKReclaimable:    3538672 kB\nSlab:            5096736 kB\nSReclaimable:    3538672 kB\nSUnreclaim:      1558064 kB\nKernelStack:      151120 kB\nPageTables:       894776 kB\nSecPageTables:      8100 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    210939752 kB\nCommitted_AS:   289798504 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:      277616 kB\nVmallocChunk:          0 kB\nPercpu:            58112 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:   9342976 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:   5085184 kB\nFilePmdMapped:    380928 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nGPUActive:        332932 kB\nGPUReclaim:        19712 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:    100215964 kB\nDirectMap2M:    32894976 kB\nDirectMap1G:     1048576 kB\n"
+  },
+  "head": "520c905ddb71460e9d4a015ef7e0ef406cea9488",
+  "working_source_sha256": "c169f7c3760261fd833fe2f001c48b741b303622a6f6ce047065014fbbe2927d",
+  "extension_sha256": "6df8c8f2d216b1c99033d79fdfe4bd8f3488335ee02425c2d8e6c0a1dad70514",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "duckdb": "v2.0.1 (Cyanoptera) 8d78114e90",
+  "model_registry_sha256": "60c7df4e5d8ba1f398163281692fd64da2ece6efe2a94279ef8c7cf86f4b3358",
+  "cpu_seconds": {
+    "user": 7146.467168,
+    "system": 53.496607
+  },
+  "model": "granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1",
+  "stdout": "[{\"rows\":100000,\"candidate_memberships\":\"3999580\",\"largest_component\":100000}]\n",
+  "log": "bench/text/dedupe/round4-scale-100000-exact.log",
+  "cpu_utilization_percent": 709.1153705331252,
+  "embeddings_per_second": null,
+  "cancellation_report": "review-cancellation.json"
+}

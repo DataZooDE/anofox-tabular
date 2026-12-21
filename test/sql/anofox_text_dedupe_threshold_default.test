@@ -1,0 +1,104 @@
+# title: NULL/omitted threshold uses 0.93 and omitted block_k uses 20
+# description: NULL or omitted threshold selects frozen 0.93 and default block_k = 20
+require anofox_tabular
+
+require-env ANOFOX_TEXT_EMBED_MODELS_READY
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level = 'warn'
+
+statement ok
+CREATE TABLE frozen_default(id INTEGER, a VARCHAR, b VARCHAR)
+
+statement ok
+INSERT INTO frozen_default VALUES
+    (1,'same','x'), (2,'same','x'), (3,'other','y'), (4,'same','x')
+
+# omitted threshold: pairs 1-2, 1-4, 2-4 are edges at score 1; 3 is a singleton
+query III
+SELECT id, cluster_id, cluster_size FROM text_dedupe_clusters('frozen_default','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'}) ORDER BY id
+----
+1	1	3
+2	1	3
+3	3	1
+4	1	3
+
+# NULL threshold behaves exactly like omitting it
+query III
+SELECT id, cluster_id, cluster_size FROM text_dedupe_clusters('frozen_default','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := NULL) ORDER BY id
+----
+1	1	3
+2	1	3
+3	3	1
+4	1	3
+
+# the output threshold column reports the frozen default (0.93), not zero
+query R
+SELECT DISTINCT threshold FROM text_dedupe_clusters('frozen_default','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'})
+----
+0.93
+
+query R
+SELECT DISTINCT threshold FROM text_dedupe_clusters('frozen_default','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := NULL)
+----
+0.93
+
+# a record pair scoring between 0.90 and the frozen 0.93 default is not an edge under NULL or omitted threshold
+statement ok
+CREATE TABLE below_default(id INTEGER, a VARCHAR, b VARCHAR)
+
+statement ok
+INSERT INTO below_default VALUES (1,'Alpha Beta','x'), (2,'Alpa Beta','y'), (3,'Alpha Beta','x')
+
+query IITT
+SELECT a, b, is_edge, record_score >= (SELECT DISTINCT threshold FROM text_dedupe_clusters('below_default','id',['a','b'],threshold := NULL)) FROM text_dedupe_clusters('below_default','id',['a','b'],threshold := NULL, output := 'pairs') ORDER BY a, b
+----
+1	2	false	false
+1	3	true	true
+2	3	false	false
+
+query IITT
+SELECT a, b, is_edge, record_score >= 0.93 FROM text_dedupe_clusters('below_default','id',['a','b'],output := 'pairs') ORDER BY a, b
+----
+1	2	false	false
+1	3	true	true
+2	3	false	false
+
+# default block_k = 20: a 22-row block retrieves 20 (> 10) neighbors for the last ordinal by default
+statement ok
+CREATE TABLE default_block_k AS
+SELECT i::INTEGER AS id,
+       'A quiet room with a blue chair.' AS descr,
+       i::VARCHAR AS code
+FROM range(22) t(i)
+
+query III
+SELECT id, candidate_count, cluster_size
+FROM text_dedupe_clusters('default_block_k','id',['descr','code'],kinds := MAP {'descr':'free_text','code':'identifier'})
+WHERE id = 21
+----
+21	20	1
+
+query TT
+SELECT min(candidate_count) > 10, max(candidate_count) >= 20
+FROM text_dedupe_clusters('default_block_k','id',['descr','code'],kinds := MAP {'descr':'free_text','code':'identifier'})
+----
+true	true
+
+query TI
+SELECT count(*) > 165, count(*)
+FROM text_dedupe_clusters('default_block_k','id',['descr','code'],kinds := MAP {'descr':'free_text','code':'identifier'},output := 'pairs')
+----
+true	230
+
+statement ok
+DROP TABLE default_block_k
+
+statement ok
+DROP TABLE below_default
+
+statement ok
+DROP TABLE frozen_default

@@ -3866,6 +3866,96 @@ struct PIIMaskFunction {
     }
 };
 
+// anofox_tab_pii_mask(text, strategy, types) -> masked text for only the named PII types
+struct PIIMaskWithTypesFunction {
+    static std::vector<PIIType> ParseTypesList(const list_entry_t &entry,
+                                               const UnifiedVectorFormat &child_format,
+                                               const string_t *child_data) {
+        if (entry.length == 0) {
+            throw InvalidInputException("pii_mask: types list cannot be empty");
+        }
+        std::vector<PIIType> parsed_types;
+        for (idx_t j = 0; j < entry.length; j++) {
+            const auto child_idx = child_format.sel->get_index(entry.offset + j);
+            if (!child_format.validity.RowIsValid(child_idx)) {
+                throw InvalidInputException("pii_mask: types list cannot contain NULL");
+            }
+            std::string token = child_data[child_idx].GetString();
+            StringUtil::Trim(token);
+            if (token.empty()) {
+                throw InvalidInputException("pii_mask: types list cannot contain empty strings");
+            }
+            if (StringUtil::Upper(token) == "DEFAULT") {
+                for (int t = 0; t < static_cast<int>(PIIType::UNKNOWN); t++) {
+                    const auto type = static_cast<PIIType>(t);
+                    if (!IsOptInPIIType(type) &&
+                        std::find(parsed_types.begin(), parsed_types.end(), type) == parsed_types.end()) {
+                        parsed_types.push_back(type);
+                    }
+                }
+                continue;
+            }
+            auto pii_type = StringToPIIType(token);
+            if (pii_type == PIIType::UNKNOWN) {
+                throw InvalidInputException("Unknown PII type: " + token);
+            }
+            if (std::find(parsed_types.begin(), parsed_types.end(), pii_type) == parsed_types.end()) {
+                parsed_types.push_back(pii_type);
+            }
+        }
+        return parsed_types;
+    }
+
+    static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
+        NERInterruptScope interrupt_scope(InterruptContext(state));
+        auto &engine = PIIEngine::Instance();
+        const auto config = StatementPIIConfig(StatementContext(state));
+
+        const idx_t count = args.size();
+        UnifiedVectorFormat text_fmt, strat_fmt, types_fmt, child_fmt;
+        args.data[0].ToUnifiedFormat(count, text_fmt);
+        args.data[1].ToUnifiedFormat(count, strat_fmt);
+        args.data[2].ToUnifiedFormat(count, types_fmt);
+        auto &elem_vec = ListVector::GetEntry(args.data[2]);
+        elem_vec.ToUnifiedFormat(ListVector::GetListSize(args.data[2]), child_fmt);
+
+        const auto text_data = UnifiedVectorFormat::GetData<string_t>(text_fmt);
+        const auto strat_data = UnifiedVectorFormat::GetData<string_t>(strat_fmt);
+        const auto list_entries = UnifiedVectorFormat::GetData<list_entry_t>(types_fmt);
+        const auto child_data = UnifiedVectorFormat::GetData<string_t>(child_fmt);
+
+        result.SetVectorType(VectorType::FLAT_VECTOR);
+        auto out_data = duckdb_compat::FlatData<string_t>(result);
+
+        for (idx_t i = 0; i < count; i++) {
+            const auto t_idx = text_fmt.sel->get_index(i);
+            const auto s_idx = strat_fmt.sel->get_index(i);
+            const auto l_idx = types_fmt.sel->get_index(i);
+            if (!text_fmt.validity.RowIsValid(t_idx) || !strat_fmt.validity.RowIsValid(s_idx) ||
+                !types_fmt.validity.RowIsValid(l_idx)) {
+                FlatVector::SetNull(result, i, true);
+                continue;
+            }
+            std::string text = text_data[t_idx].GetString();
+            MaskStrategy strategy = ParseMaskStrategy(strat_data[s_idx].GetString());
+            auto parsed_types = ParseTypesList(list_entries[l_idx], child_fmt, child_data);
+            std::string masked = engine.Mask(text, strategy, parsed_types, config);
+            out_data[i] = StringVector::AddString(result, masked);
+        }
+
+        if (args.AllConstant()) {
+            result.SetVectorType(VectorType::CONSTANT_VECTOR);
+        }
+    }
+
+    static ScalarFunction GetFunction() {
+        return ScalarFunction("anofox_tab_pii_mask",
+                              {LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR),
+                               LogicalType::LIST(LogicalType(LogicalTypeId::VARCHAR))},
+                              LogicalType(LogicalTypeId::VARCHAR), Execute);
+    }
+};
+
 // anofox_tab_pii_mask with default strategy (redact)
 struct PIIMaskDefaultFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
@@ -5668,11 +5758,16 @@ void RegisterPIIFunctions(ExtensionLoader &loader) {
     // anofox_tab_pii_mask (alias: pii_mask) - with function set for overloads
     {
         FunctionDescription desc;
-        desc.description = "Masks all detected PII in a text string using the specified strategy ('redact', 'hash', 'partial'). Defaults to 'redact'.";
-        desc.parameter_names = {"text", "strategy"};
-        desc.examples = {"SELECT pii_mask('Call me at +1-555-123-4567');", "SELECT pii_mask('john@example.com', 'hash');"};
+        desc.description = "Masks detected PII in a text string using the specified strategy ('redact', 'hash', 'partial', 'asterisk', 'none'). Defaults to 'redact'. Optionally pass a list of PII types to restrict masking to those types without changing anofox_pii_enabled_types.";
+        desc.parameter_names = {"text", "strategy", "types"};
+        desc.examples = {"SELECT pii_mask('Call me at +1-555-123-4567');",
+                         "SELECT pii_mask('john@example.com', 'hash');",
+                         "SELECT pii_mask('john@example.com +1-555-123-4567', 'redact', ['EMAIL']);"};
         desc.categories = {"pii", "masking"};
         ScalarFunctionSet mask_set("anofox_tab_pii_mask");
+        auto pii_mask_types_func = PIIMaskWithTypesFunction::GetFunction();
+        pii_mask_types_func.SetBindCallback(&ScalarContextBind<PIIMaskBind>::Bind);
+        mask_set.AddFunction(pii_mask_types_func);
         auto pii_mask_func = PIIMaskFunction::GetFunction();
         pii_mask_func.SetBindCallback(&ScalarContextBind<PIIMaskBind>::Bind);
         mask_set.AddFunction(pii_mask_func);

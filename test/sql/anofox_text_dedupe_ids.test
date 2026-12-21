@@ -1,0 +1,204 @@
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+CREATE TABLE ids_0(id TINYINT,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_0 VALUES (2,'x','y'),(-1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(-1 AS TINYINT)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_0','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_1(id SMALLINT,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_1 VALUES (2,'x','y'),(-1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(-1 AS SMALLINT)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_1','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_2(id INTEGER,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_2 VALUES (2,'x','y'),(-1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(-1 AS INTEGER)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_2','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_3(id BIGINT,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_3 VALUES (2,'x','y'),(-1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(-1 AS BIGINT)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_3','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_4(id HUGEINT,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_4 VALUES (2,'x','y'),(-1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(-1 AS HUGEINT)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_4','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_5(id UTINYINT,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_5 VALUES (2,'x','y'),(1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(1 AS UTINYINT)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_5','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_6(id USMALLINT,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_6 VALUES (2,'x','y'),(1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(1 AS USMALLINT)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_6','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_7(id UINTEGER,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_7 VALUES (2,'x','y'),(1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(1 AS UINTEGER)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_7','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_8(id UBIGINT,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_8 VALUES (2,'x','y'),(1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(1 AS UBIGINT)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_8','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_9(id UHUGEINT,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_9 VALUES (2,'x','y'),(1,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(1 AS UHUGEINT)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_9','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_10(id DECIMAL(18,3),a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_10 VALUES (1.02,'x','y'),(1.01,'x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST(1.01 AS DECIMAL(18,3))),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_10','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_11(id DATE,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_11 VALUES ('2024-01-02','x','y'),('2024-01-01','x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST('2024-01-01' AS DATE)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_11','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_12(id TIME,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_12 VALUES ('02:00:00','x','y'),('01:00:00','x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST('01:00:00' AS TIME)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_12','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_13(id TIMESTAMP,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_13 VALUES ('2024-01-01 02:00:00','x','y'),('2024-01-01 01:00:00','x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST('2024-01-01 01:00:00' AS TIMESTAMP)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_13','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_14(id TIMESTAMP WITH TIME ZONE,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_14 VALUES ('2024-01-01 02:00:00+00','x','y'),('2024-01-01 01:00:00+00','x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST('2024-01-01 01:00:00+00' AS TIMESTAMP WITH TIME ZONE)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_14','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_15(id UUID,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_15 VALUES ('00000000-0000-0000-0000-000000000002','x','y'),('00000000-0000-0000-0000-000000000001','x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST('00000000-0000-0000-0000-000000000001' AS UUID)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_15','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+statement ok
+CREATE TABLE ids_16(id VARCHAR,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO ids_16 VALUES ('a','x','y'),('A','x','y')
+
+query IIII
+SELECT count(*),bool_and(cluster_id=CAST('A' AS VARCHAR)),bool_and(cluster_size=2),bool_and(typeof(id)=typeof(cluster_id) AND typeof(id)=typeof(best_match_id)) FROM text_dedupe_clusters('ids_16','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+2	1	1	1
+
+
+# Non-numeric duplicate IDs are rendered as SQL string literals as well.
+statement ok
+CREATE TEMP TABLE duplicate_date(id DATE,a VARCHAR,b VARCHAR)
+
+statement ok
+INSERT INTO duplicate_date VALUES (DATE '2026-01-01','x','y'),(DATE '2026-01-01','x','y')
+
+statement error
+SELECT * FROM text_dedupe_clusters('duplicate_date','id',['a','b'],kinds := MAP {'a':'identifier','b':'identifier'},threshold := 1)
+----
+text_dedupe_clusters: duplicate id '2026-01-01' in column 'id'

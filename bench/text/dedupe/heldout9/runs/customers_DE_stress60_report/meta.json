@@ -1,0 +1,25 @@
+{
+  "candidates": {
+    "abstained": 1711,
+    "accepted": 1648,
+    "embedding": 1392,
+    "strict": 3540,
+    "total": 3540,
+    "vetoed": 0
+  },
+  "clustered_rows": 120,
+  "clusters": 2,
+  "clusters_sha256": "75a39bbdb9b3680631966334503f20ae98d933c53eb077d9fc162422b86e6852",
+  "cohort": "customers",
+  "input_rows": 120,
+  "output_rows": 120,
+  "phase_seconds": {
+    "preparation_seconds": 5.361792,
+    "retrieval_seconds": 0.003192,
+    "scoring_seconds": 0.414894,
+    "strict_seconds": 0.00046
+  },
+  "threshold_used": 0.93,
+  "unit": "customers_DE_stress60_report",
+  "wall_seconds": 5.974434050964192
+}

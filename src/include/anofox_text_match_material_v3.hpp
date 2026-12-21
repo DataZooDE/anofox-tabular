@@ -65,6 +65,8 @@ inline std::string Aliases(const std::string &text) {
 	    {"ethylene[\\s-]+propylene[\\s-]+diene[\\s-]+rubber", "epdm"},
 	    {"methyl[\\s-]+vinyl[\\s-]+silicone[\\s-]+rubber", "vmq"},
 	    {"hydrierter[\\s-]+nitrilkautschuk", "hnbr"},
+	    {"ethylene[\\s-]+propylene", "epdm"},
+	    {"ethylen[\\s-]+propylen", "epdm"},
 	    {"nitrile[\\s-]+butadiene[\\s-]+rubber", "nbr"},
 	    {"fluorosilicone[\\s-]+rubber", "fvmq"},
 	    {"fluorsilikonkautschuk", "fvmq"},
@@ -109,7 +111,7 @@ inline std::string Decimal(std::string s) {
 inline std::string Measures(const std::string &folded) {
 	static const duckdb_re2::RE2 pattern(
 	    Classes(R"(((?:(?:ø|Ø)\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?(?:\s*(?:x|×)\s*\d+(?:[.,]\d+)?)+)\s*mm))" + Right() +
-		        "|" + R"((?:^|[^\p{L}\p{N}_×xØø])((?:l\s*)?\d+(?:[.,]\d+)?\s*mm))" + Right()));
+		        "|" + R"((?:^|[^\p{L}\p{N}_×xØø])((?:l[\s,]*)?\d+(?:[.,]\d+)?[\s,]*mm))" + Right()));
 	static const duckdb_re2::RE2 number(Classes(R"(\d+(?:[.,]\d+)?)"));
 	return Replace(Aliases(folded), pattern, [](const std::string &body, int slot) {
 		if (slot == 1)

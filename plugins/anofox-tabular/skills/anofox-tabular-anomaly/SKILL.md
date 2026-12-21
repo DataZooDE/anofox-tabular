@@ -8,13 +8,13 @@ description: >
   score, explain or join back unusual rows of a table, or stop a pipeline when outlier rows
   appear. Row-level detectors only: for a daily count or metric against its own history use
   anofox-tabular-data-quality (`rel_count_change`, `metric_anomaly_iqr`).
-version: 2026.12.10
+version: 2026.12.21
 user-invocable: false
 ---
 
 # Anofox Tabular — Anomaly Detection Cheat Sheet
 
-**Extension:** `anofox_tabular` v2026.12.10 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`isolation_forest`) = canonical `anofox_tab_isolation_forest`
+**Extension:** `anofox_tabular` v2026.12.21 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`isolation_forest`) = canonical `anofox_tab_isolation_forest`
 
 Five table functions that flag unusual rows without labels. Each has a one-row `'summary'` mode
 (`status` = `'pass'`/`'fail'`) and a row-level mode.
@@ -479,3 +479,9 @@ SELECT status, outlier_count FROM outlier_tree('orders_num', 'amount, day_epoch'
 -- Canonical name works identically
 SELECT status FROM anofox_tab_dbscan('orders', 'amount', 60, 5);
 ```
+
+## DuckDB 2.0+ dialect
+
+With `SET current_dialect = 'tabular';` you can write `TABULAR ANOMALIES [SQL] ON <table> (<col1>[, ...]) USING ISOLATION FOREST | DBSCAN | OUTLIER TREE [BY <id_col>] [WITH (...)]`. Single-column queries route to univariate functions; multi-column lists route to `_mv` variants or `outlier_tree`. See `docs/guides/tabular-sql-dialect.md`.
+
+For algorithm internals (iForest/EIF/SCiForest, DBSCAN, OutlierTree, `id_column` alignment, and secondary-connection scans), see `docs/architecture/05-anomaly-detection-and-diffing.md`.

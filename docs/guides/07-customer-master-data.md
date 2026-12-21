@@ -1,18 +1,53 @@
 # Clean a Customer Master
 
-> Validate and standardise the contact data of a customer table from several countries.
+> Validate, normalize, and triage contact, tax, address, and currency fields across multi-country customer tables.
 
 **Use this guide to:**
-- Normalise and validate email addresses, and see why one fails
-- Parse phone numbers with each customer's country as the region, split off extensions, and format them
-- Check EU VAT numbers that are stored without or with their country prefix
-- Turn amounts and currency codes into money values without failing on a bad code
-- Find duplicate customers whose addresses are spelled differently
-- Score each column so you know how clean the table is
-- Check a text CRM import field by field in one query (section 8)
+- Understand the three-valued validation model (`true` / `false` / `NULL`) and why routing on `valid` prevents silent gaps
+- Normalize and validate email addresses, and distinguish format failures from inconclusive DNS lookups
+- Parse phone numbers with per-row country hints, split off extensions, and store canonical E.164 keys
+- Check EU VAT numbers stored with or without their country prefix (offline syntax + check digits)
+- Construct exact `DECIMAL(18,3)` money values without letting one bad currency code abort a batch
+- Find duplicate customers whose addresses are spelled differently via libpostal expansion
+- Score column cleanliness and triage a raw text CRM import in a single SQL query (section 8)
 
 Every example creates its own data. Run them in order in one DuckDB session, after
-`LOAD anofox_tabular;`.
+`LOAD anofox_tabular;`. On DuckDB 2.0+, the same scalar validators and parsers are also exposed as
+inline `TABULAR VALIDATE` and `TABULAR PARSE` expressions; see
+[TABULAR SQL dialect](tabular-sql-dialect.md).
+
+## The validation model
+
+Dirty master data breaks binary `valid` / `invalid` assumptions. A blank CSV cell, a SQL `NULL`,
+an unreachable DNS server, and an unknown country code are four distinct failure modes that require
+different operational actions. `anofox-tabular` makes those distinctions explicit:
+
+- **Three-valued validity:** Validators return `true` (confirmed valid), `false` (confirmed bad,
+  accompanied by a machine-readable `reason`), or `NULL` (missing input, or an outcome the engine
+  cannot judge — such as a DNS timeout, an unsupported region `'XX'`, or an unassigned country
+  code `+999`). Blank strings (`''`, `'   '`) are **not** `NULL`: they return `false` with
+  `reason = 'empty'`.
+- **Invariant — route on `valid`, never on `reason` alone:** `reason` is `NULL` both for a valid
+  value and for a `NULL` input. Checking `reason IS NULL` silently treats missing contact data as
+  clean.
+- **Offline by default, explicit external boundaries:** Email `regex` mode, phone parsing
+  (embedded libphonenumber metadata for 245 regions), VAT validation (28 countries, syntax plus
+  check digits — no live VIES lookup), and money arithmetic make zero data-plane network calls.
+  Only email `dns`/`smtp` modes touch the network, and postal parsing/expansion requires a
+  one-time ~500 MB libpostal data bundle (Linux and macOS only; not compiled on Windows). For
+  default extension usage telemetry at `LOAD` time and `DATAZOO_DISABLE_TELEMETRY=1`, see
+  [Network & privacy](../reference/network-and-privacy.md).
+- **Fail-soft validators vs. fail-fast constructors:** Validators never throw on malformed cell
+  values; they raise only on invalid configuration options (such as an unknown format name).
+  `money()` is the deliberate exception: an unknown currency code raises an error so dirty codes
+  cannot silently distort financial sums. Wrap untrusted imports in a single `TRY(money(...))` and
+  reuse the alias.
+
+> [!NOTE]
+> **Under the hood:** For the three-stage email state machine (RE2 → async `c-ares` DNS cache →
+> socket SMTP deadlines), generated libphonenumber rule tables, why libpostal serializes calls
+> behind a global mutex, and the 16 VAT check-digit algorithms plus `DECIMAL(18,3)` money
+> representation, see [Architecture: Master Data & Parsing](../architecture/02-master-data-and-parsing.md).
 
 ## 1. The table
 
@@ -284,8 +319,11 @@ and run `compliance('checked', ...)`. Re-check the excluded rows later.
 
 ## 7. Addresses
 
-`postal_parse_address` splits an address into its parts. It needs the libpostal data, and is
-not available on Windows.
+`postal_parse_address` splits an isolated address string into structured components using
+libpostal. Two operational trade-offs apply before turning it on in a pipeline: it is **not
+built on Windows**, and libpostal loads roughly ~3 GB of resident memory on first initialization
+while serializing concurrent calls behind an internal mutex (so increasing DuckDB `threads` does
+not parallelize postal parsing).
 
 > **About 500 MB download.** If the data is missing, the first `postal_parse_address` call
 > downloads it, inside your query, and the query waits for it. Download it on purpose first,
@@ -513,5 +551,8 @@ review instead of being loaded with a wrong amount.
 ## Next steps
 
 - [Guide: PII](04-pii.md), to find and mask the personal data in the same table
-- [Guide: data quality checks](02-data-quality-checks.md), to run these checks on every load
+- [Guide: Data quality checks](02-data-quality-checks.md), to run these checks on every load
+- [Guide: Text cleansing workflows](text-cleansing.md), to deduplicate supplier and customer records across free-text fields
+- [Guide: TABULAR SQL dialect](tabular-sql-dialect.md), for inline `TABULAR VALIDATE` and `TABULAR PARSE` syntax on DuckDB 2.0+
 - [Conventions: errors and `TRY()`](../api/00-conventions.md)
+- [Architecture: Master Data & Parsing](../architecture/02-master-data-and-parsing.md), for the underlying C++ parsing, caching, and checksum engines

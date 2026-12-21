@@ -1,0 +1,25 @@
+{
+  "candidates": {
+    "abstained": 0,
+    "accepted": 1,
+    "embedding": 3,
+    "strict": 0,
+    "total": 3,
+    "vetoed": 2
+  },
+  "clustered_rows": 2,
+  "clusters": 5,
+  "clusters_sha256": "a7072a9c229d3be2157c7e6d84dc625d0be3bb67ac308c1f5d3acffb6ab8cb7a",
+  "cohort": "vendors",
+  "input_rows": 6,
+  "output_rows": 6,
+  "phase_seconds": {
+    "preparation_seconds": 4.462034,
+    "retrieval_seconds": 0.001743,
+    "scoring_seconds": 0.005451,
+    "strict_seconds": 0.0
+  },
+  "threshold_used": 0.93,
+  "unit": "vendors_EN_controls_report",
+  "wall_seconds": 4.636630374006927
+}

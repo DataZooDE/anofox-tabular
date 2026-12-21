@@ -1,0 +1,84 @@
+# name: test/sql/anofox_check_suite_spec.test
+# description: Tests for run_checks_spec(spec_json) inline JSON check suite runner
+# group: [sql]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+CREATE TEMP TABLE spec_orders (
+    order_id INTEGER,
+    email VARCHAR,
+    status VARCHAR,
+    amount DOUBLE,
+    order_date DATE
+);
+
+statement ok
+INSERT INTO spec_orders VALUES
+    (1, 'a@example.com', 'paid',      100.0, DATE '2026-01-01'),
+    (2, 'b@example.com', 'open',       50.0, DATE '2026-01-02'),
+    (3, NULL,            'cancelled',  25.0, DATE '2026-01-03'),
+    (4, 'd@example.com', 'paid',      200.0, DATE '2026-01-04');
+
+# Basic inline JSON array with params as both object and JSON string
+query TTRRT
+SELECT check_name, check_type, value, upper_threshold, status
+FROM run_checks_spec('[
+    {"check_name": "row_count", "check_type": "volume", "table_name": "spec_orders", "lower_threshold": 3},
+    {"check_name": "email_nulls", "check_type": "null_rate", "table_name": "spec_orders", "column_name": "email", "upper_threshold": 0.25},
+    {"check_name": "valid_status", "check_type": "values_in_set", "table_name": "spec_orders", "column_name": "status", "params": {"allowed_values": ["open", "paid"]}, "lower_threshold": 0.90, "monitor_only": true},
+    {"check_name": "pos_amt", "check_type": "compliance", "table_name": "spec_orders", "params": "{\"expression\":\"amount > 0\"}", "lower_threshold": 1.0}
+]')
+ORDER BY check_name;
+----
+email_nulls	null_rate	0.25	0.25	pass
+pos_amt	compliance	1.0	NULL	pass
+row_count	volume	4.0	NULL	pass
+valid_status	values_in_set	0.75	NULL	warn
+
+# Canonical name works identically
+query I
+SELECT count(*) FROM anofox_tab_run_checks_spec('[{"check_name":"c1","check_type":"volume","table_name":"spec_orders","lower_threshold":1}]');
+----
+1
+
+# Per-check error isolation (duplicate name & invalid check)
+query TT
+SELECT check_name, status
+FROM run_checks_spec('[
+    {"check_name": "dup", "check_type": "volume", "table_name": "spec_orders", "lower_threshold": 1},
+    {"check_name": "dup", "check_type": "volume", "table_name": "spec_orders", "lower_threshold": 1},
+    {"check_name": "ok_check", "check_type": "volume", "table_name": "spec_orders", "lower_threshold": 1}
+]')
+ORDER BY check_name, status;
+----
+dup	error
+dup	error
+ok_check	pass
+
+# Invalid JSON / non-array / empty array rejected cleanly
+statement error
+SELECT * FROM run_checks_spec('not json');
+----
+run_checks_spec: expected a JSON array
+
+statement error
+SELECT * FROM run_checks_spec('{"check_name": "x"}');
+----
+run_checks_spec: expected a JSON array
+
+statement error
+SELECT * FROM run_checks_spec('[]');
+----
+run_checks_spec: check specification array cannot be empty
+
+statement error
+SELECT * FROM run_checks_spec(NULL);
+----
+run_checks_spec

@@ -645,5 +645,6 @@ SELECT is_valid_currency('SEK') AS sek, is_valid_currency(' usd ') AS usd, is_va
 
 ## See also
 
+- [Architecture: master data and parsing](../architecture/02-master-data-and-parsing.md)
 - [VAT numbers](05-vat.md)
 - [Conventions](00-conventions.md)

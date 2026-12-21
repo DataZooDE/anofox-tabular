@@ -11,6 +11,7 @@
 #include "anofox_text_embed_load.hpp"
 #include "anofox_text_match_rules.hpp"
 #include <numeric>
+#include <openssl/sha.h>
 #include "anofox_text_fold.hpp"
 #include "anofox_text_type_detection.hpp"
 #include "duckdb/catalog/catalog.hpp"
@@ -28,6 +29,8 @@
 #include <regex>
 #include <set>
 #include "anofox_text_match.hpp"
+#include "anofox_text_record_formula.hpp"
+#include "duckdb/main/client_context_state.hpp"
 
 #include "anofox_function_alias.hpp"
 #include "duckdb.hpp"
@@ -47,6 +50,12 @@ namespace duckdb {
 namespace anofox {
 namespace text_match {
 namespace {
+struct RecordProviders : ClientContextState {
+    std::function<RecordEmbedding(const std::string &)> embedding;
+    std::optional<bool> address_available;
+};
+constexpr const char *PROVIDERS_STATE="anofox.text_match.formula_providers";
+
 template <class EXPR>
 auto Data(EXPR &expr, int) -> decltype(expr.BindInfo().get()) {
 	return expr.BindInfo().get();
@@ -252,20 +261,42 @@ struct HostCall {
         return output.data[0].GetValue(0);
     }
 };
-struct MatchHostState : public FunctionLocalState {
+struct FormulaHost {
+    ClientContext &context;
     std::map<std::string, unique_ptr<HostCall>> calls;
+    explicit FormulaHost(ClientContext &context) : context(context) {}
+    ClientContext &GetContext() { return context; }
 };
-Value HostValue(ExpressionState &state, const std::string &name, const vector<Value> &values, LogicalTypeId type) {
+struct MatchHostState : public FunctionLocalState {
+    FormulaHost host;
+    explicit MatchHostState(ClientContext &context) : host(context) {}
+};
+FormulaHost &Host(ExpressionState &state) {
     auto &local = state.Cast<ExecuteFunctionState>().local_state;
-    if (!local) local = make_uniq<MatchHostState>();
-    auto &calls = local->Cast<MatchHostState>().calls;
-    const auto key = name + "/" + std::to_string(values.size());
-    auto found = calls.find(key);
-    if (found == calls.end())
-        found = calls.emplace(key, make_uniq<HostCall>(state.GetContext(), name, values.size(), type)).first;
-    return found->second->Run(values);
+    if (!local) local = make_uniq<MatchHostState>(state.GetContext());
+    return local->Cast<MatchHostState>().host;
 }
-Value HostInteger(ExpressionState &state, const std::string &name, const vector<Value> &values) {
+std::mutex &HostBindMutex() {
+    static std::mutex mutex;
+    return mutex;
+}
+HostCall &EnsureHostCall(FormulaHost &state, const std::string &name, idx_t arity, LogicalTypeId type) {
+    auto &calls = state.calls;
+    const auto key = name + "/" + std::to_string(arity);
+    auto found = calls.find(key);
+    if (found == calls.end()) {
+        std::lock_guard<std::mutex> guard(HostBindMutex());
+        found = calls.emplace(key, make_uniq<HostCall>(state.GetContext(), name, arity, type)).first;
+    }
+    return *found->second;
+}
+Value HostValue(FormulaHost &state, const std::string &name, const vector<Value> &values, LogicalTypeId type) {
+    return EnsureHostCall(state, name, values.size(), type).Run(values);
+}
+Value HostValue(ExpressionState &state, const std::string &name, const vector<Value> &values, LogicalTypeId type) {
+    return HostValue(Host(state), name, values, type);
+}
+Value HostInteger(FormulaHost &state, const std::string &name, const vector<Value> &values) {
 	return HostValue(state, name, values, LogicalTypeId::BIGINT);
 }
 // Status eligibility is Unicode-defined, independent of host metric units.
@@ -297,11 +328,11 @@ std::string ClassicWindow(const std::string &text) {
     }
     return text.substr(0, offset);
 }
-int64_t HostUnits(ExpressionState &state, const std::string &text) {
+int64_t HostUnits(FormulaHost &state, const std::string &text) {
 	ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
 	return HostInteger(state, HasDefaults(probe, 0) ? "length" : "strlen", {Value(text)}).GetValue<int64_t>();
 }
-Value Hamming(ExpressionState &state, const std::string &a, const std::string &b) {
+Value Hamming(FormulaHost &state, const std::string &a, const std::string &b) {
 	auto left = HostInteger(state, "length", {Value(a)}), right = HostInteger(state, "length", {Value(b)});
 	// The older host's hamming uses bytes, even though length counts code points.
 	ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
@@ -438,6 +469,8 @@ Value AddressUnavailable(bool rawEqual) {
 }
 bool AddressParts(ClientContext &context, const std::string &text,
                   std::map<std::string, std::vector<std::string>> &parts) {
+    auto providers=context.registered_state->Get<RecordProviders>(PROVIDERS_STATE);
+    if (providers && providers->address_available.has_value()) return *providers->address_available;
 #if HAVE_LIBPOSTAL
 	return postal::PostalManager::Instance().TryParseAvailable(context, text, parts);
 #else
@@ -460,7 +493,7 @@ std::string ReferenceFold(const std::string &text) {
     return transform(transform(text, static_cast<utf8proc_option_t>(UTF8PROC_STABLE | UTF8PROC_COMPAT | UTF8PROC_COMPOSE)),
                      UTF8PROC_CASEFOLD);
 }
-Value FuzzyText(ExpressionState &state, const std::string &a, const std::string &b, bool truncate, bool rawEqual,
+Value FuzzyText(FormulaHost &state, const std::string &a, const std::string &b, bool truncate, bool rawEqual,
                 const std::string &kind, const Attributes &addressA, const Attributes &addressB,
                 bool unresolved, bool ta, bool tb, bool eligible, double dot,
                 const std::string &measureA, const std::string &measureB) {
@@ -478,14 +511,17 @@ Value FuzzyText(ExpressionState &state, const std::string &a, const std::string 
 	    jaccard(LogicalTypeId::DOUBLE);
 	if (std::string(status) == "ok") {
 
-		cosine = Value::DOUBLE(dot);
-		score = Value::DOUBLE(FuzzyScore(kind, dot, 0, 0));
 		auto lexical = [&](const std::string &input) {
 			auto lower = ReferenceFold(input);
 			duckdb_re2::RE2::GlobalReplace(&lower, duckdb_re2::RE2("[ \t\r\n\v\f]+"), " ");
 			return lower;
 		};
 		auto x = lexical(a), y = lexical(b);
+		if ((kind == "person_name" || kind == "address") && x == y) {
+			dot = 1.0;
+		}
+		cosine = Value::DOUBLE(dot);
+		score = Value::DOUBLE(FuzzyScore(kind, dot, 0, 0));
 		if (kind == "material_text") {
 			auto aa = MaterialAttributes(x), bb = MaterialAttributes(y);
 			for (auto &reason : MaterialConflicts(aa, bb))
@@ -743,7 +779,7 @@ vector<Value> ComponentKeys(const std::string &kind) {
 	}
 	return keys;
 }
-const char *InputStatus(const std::string &text) {
+const char *InputStatus(std::string_view text) {
     if (text.size() > 65536) return "too_long";
     if (!Utf8Proc::IsValid(text.data(), text.size())) return "invalid";
     return "ok";
@@ -860,7 +896,7 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
 		if (status == "ok") {
 			values[1] = score;
 			if (kind == "identifier")
-				values[2] = Hamming(state, x, y);
+				values[2] = Hamming(Host(state), x, y);
 		}
 		result.SetValue(
 		    i, Value::STRUCT({{"score", score},
@@ -876,20 +912,28 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
 	}
     if (!pending.empty()) {
         TextInterruptScope scope(&state.GetContext());
-        auto model = text_embed::LoadEmbedder(state.GetContext(), "granite-embedding-278m-multilingual");
+        auto providers=state.GetContext().registered_state->Get<RecordProviders>(PROVIDERS_STATE);
+        const bool injected=providers && bool(providers->embedding);
+        auto model = injected ? std::shared_ptr<text_embed::Embedder>() :
+            text_embed::LoadEmbedder(state.GetContext(), "granite-embedding-278m-multilingual");
         std::vector<std::optional<std::string>> texts;
         std::vector<bool> eligible, truncatedA, truncatedB;
         for (auto &row : pending) {
             bool ta = false, tb = false;
-            const auto &spec = model->Spec();
             row.measureA = row.kind == "material_text" ? material_v3::Measures(ReferenceFold(row.a)) : row.a;
             const auto &embedA = row.measureA;
             row.measureB = row.kind == "material_text" ? material_v3::Measures(ReferenceFold(row.b)) : row.b;
             const auto &embedB = row.measureB;
-            text_embed::Tokenize(model->Tokenizer(), embedA, text_embed::Kind::Passage, true,
-                                 spec.vocabulary_rows, &ta, spec.uses_prefix);
-            text_embed::Tokenize(model->Tokenizer(), embedB, text_embed::Kind::Passage, true,
-                                 spec.vocabulary_rows, &tb, spec.uses_prefix);
+            if (injected) {
+                ta=providers->embedding(embedA).truncated;
+                tb=providers->embedding(embedB).truncated;
+            } else {
+                const auto &spec=model->Spec();
+                text_embed::Tokenize(model->Tokenizer(), embedA, text_embed::Kind::Passage, true,
+                                     spec.vocabulary_rows, &ta, spec.uses_prefix);
+                text_embed::Tokenize(model->Tokenizer(), embedB, text_embed::Kind::Passage, true,
+                                     spec.vocabulary_rows, &tb, spec.uses_prefix);
+            }
             // Bound classic whole-string and token work independently of model truncation.
             constexpr size_t MAX_CLASSIC_WORK = 262144;
             auto unitsA = CodePointCount(row.a), unitsB = CodePointCount(row.b);
@@ -906,7 +950,10 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
         }
         // One chunk request lets the shared embedder schedule cache misses over
         // its worker pool, exactly as text_embed does.
-        auto vectors = model->Embed(texts, text_embed::Kind::Passage, true, data.truncate);
+        std::vector<std::optional<std::vector<float>>> vectors;
+        if (injected) {
+            for (const auto &text : texts) vectors.emplace_back(providers->embedding(*text).vector);
+        } else vectors=model->Embed(texts,text_embed::Kind::Passage,true,data.truncate);
         size_t offset = 0;
         for (size_t j = 0; j < pending.size(); ++j) {
             auto &row = pending[j];
@@ -917,7 +964,7 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
                 dot = std::max(-1.0, std::min(1.0, dot));
                 offset += 2;
             }
-            result.SetValue(row.row, FuzzyText(state, row.a, row.b, data.truncate, row.equal,
+            result.SetValue(row.row, FuzzyText(Host(state), row.a, row.b, data.truncate, row.equal,
                 row.kind, row.left, row.right, row.unresolved, truncatedA[j], truncatedB[j], eligible[j], dot, row.measureA, row.measureB));
         }
     }
@@ -978,6 +1025,233 @@ void DetectForRecords(DataChunk &args,ExpressionState &state,Vector &result) {
 }
 
 } // namespace
+void SetRecordFormulaProviders(ClientContext &context,
+        std::function<RecordEmbedding(const std::string &)> embedding,std::optional<bool> address_available) {
+    auto state=context.registered_state->GetOrCreate<RecordProviders>(PROVIDERS_STATE);
+    state->embedding=std::move(embedding); state->address_available=address_available;
+}
+RecordRetrievalInput PrepareRecordRetrieval(const vector<PreparedRecordField> &fields) {
+    RecordRetrievalInput result;
+    for (const auto &field : fields) {
+        if (field.kind != "person_name" && field.kind != "company_name" && field.kind != "address" &&
+            field.kind != "material_text" && field.kind != "free_text") continue;
+        if (field.is_null) continue;
+        if (field.input_status == "invalid") { ++result.invalid_parts; continue; }
+        if (field.input_status == "too_long") { ++result.too_long_parts; continue; }
+        if (field.text.empty()) continue;
+        if (!result.text.empty()) result.text += " | ";
+        result.text += field.original;
+    }
+    return result;
+}
+struct RecordFormulaEvaluator::Impl {
+    FormulaHost host;
+    explicit Impl(ClientContext &context) : host(context) {}
+};
+RecordFormulaEvaluator::RecordFormulaEvaluator(ClientContext &context) : impl(new Impl(context)) {}
+RecordFormulaEvaluator::~RecordFormulaEvaluator() = default;
+void RecordFormulaEvaluator::WarmUp() {
+    ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
+    EnsureHostCall(impl->host, "length", 1, LogicalTypeId::BIGINT);
+    if (!HasDefaults(probe, 0)) EnsureHostCall(impl->host, "strlen", 1, LogicalTypeId::BIGINT);
+    EnsureHostCall(impl->host, "hamming", 2, LogicalTypeId::BIGINT);
+    EnsureHostCall(impl->host, "jaro_winkler_similarity", 2, LogicalTypeId::DOUBLE);
+    EnsureHostCall(impl->host, "jaro_similarity", 2, LogicalTypeId::DOUBLE);
+    EnsureHostCall(impl->host, "levenshtein", 2, LogicalTypeId::BIGINT);
+    EnsureHostCall(impl->host, "damerau_levenshtein", 2, LogicalTypeId::BIGINT);
+    EnsureHostCall(impl->host, "lower", 1, LogicalTypeId::VARCHAR);
+    EnsureHostCall(impl->host, "nfc_normalize", 1, LogicalTypeId::VARCHAR);
+}
+PreparedRecordField RecordFormulaEvaluator::Prepare(const Value &value, const std::string &kind,
+                                                    const std::string &region) {
+    return PrepareText(value.IsNull() ? std::optional<std::string>() : value.GetValue<string>(),kind,region);
+}
+PreparedRecordField RecordFormulaEvaluator::PrepareText(const std::optional<std::string> &value,
+                                                       const std::string &kind, const std::string &region) {
+    return PrepareView(value ? std::optional<std::string_view>(*value) : std::nullopt,kind,region);
+}
+PreparedRecordField RecordFormulaEvaluator::PrepareView(const std::optional<std::string_view> &value,
+                                                       const std::string &kind, const std::string &region) {
+    PreparedRecordField field;
+    field.kind = kind;
+    field.is_null = !value.has_value();
+    if (field.is_null) { field.input_status = field.status = "missing"; return field; }
+    field.input_status = field.status = InputStatus(*value);
+    if (field.status != "ok") {
+        unsigned char digest[SHA256_DIGEST_LENGTH];
+        SHA256(reinterpret_cast<const unsigned char *>(value->data()),value->size(),digest);
+        field.equality_digest=std::to_string(value->size())+":"+
+            std::string(reinterpret_cast<const char *>(digest),SHA256_DIGEST_LENGTH);
+        return field;
+    }
+    field.original = *value;
+    field.text = std::string(TrimUnicodeSpaces(field.original));
+    if (field.text.empty()) { field.status = "missing"; return field; }
+    if (kind.empty()) { field.status = "ambiguous"; return field; }
+    field.fuzzy = kind == "person_name" || kind == "company_name" || kind == "address" ||
+                  kind == "material_text" || kind == "free_text";
+    field.normalized = field.text;
+    if (kind == "kind") field.categorical_value = HostValue(impl->host,"nfc_normalize",{Value(field.text)},LogicalTypeId::VARCHAR).GetValue<string>();
+    if (!field.fuzzy) {
+        if (!Normalize(field.normalized, kind == "kind" ? "identifier" : kind, region)) field.status = "invalid";
+    } else {
+        field.embedding_text = kind == "material_text" ? material_v3::Measures(ReferenceFold(field.text)) : field.text;
+        if (kind == "address") {
+            std::map<std::string,std::vector<std::string>> parts;
+            if (!AddressParts(impl->host.context, field.text, parts)) field.status = "unavailable";
+            else field.address = ExplicitAddress(ReferenceFold(field.text));
+        }
+    }
+    return field;
+}
+Value RecordFormulaEvaluator::Score(const PreparedRecordField &a, const PreparedRecordField &b,
+                                    bool truncate, const RecordEmbeddingProvider &provider) {
+    const bool raw_equal = a.equality_digest.empty() && b.equality_digest.empty()
+        ? a.original == b.original
+        : !a.equality_digest.empty() && a.equality_digest == b.equality_digest;
+    const bool bad_input = a.input_status == "invalid" || a.input_status == "too_long" ||
+                           b.input_status == "invalid" || b.input_status == "too_long";
+    if (a.kind.empty() && !bad_input) {
+        bool filled = !a.is_null && !b.is_null && !a.text.empty() && !b.text.empty();
+        return Value::STRUCT({{"score",Value(LogicalTypeId::DOUBLE)}, {"kind",Value(LogicalTypeId::VARCHAR)},
+            {"status",Value(filled ? "ambiguous" : "missing")},
+            {"components",Value::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::DOUBLE,{}, {})},
+            {"evidence",Value::LIST(LogicalTypeId::VARCHAR,{Value("unresolved_column_type")})},
+            {"truncated_a",Value::BOOLEAN(false)}, {"truncated_b",Value::BOOLEAN(false)}});
+    }
+    if (a.is_null || b.is_null) return Value(ResultType());
+    auto kind = a.kind;
+    // Input guards precede empty/validator checks, with left-to-right precedence.
+    std::string status = a.input_status != "ok" ? a.input_status : b.input_status;
+    if (status == "ok") {
+        if (a.text.empty() || b.text.empty()) status = "missing";
+        else if (a.status != "ok") status = a.status;
+        else if (b.status != "ok") status = b.status;
+    }
+    if (status == "unavailable" && kind == "address") return AddressUnavailable(raw_equal);
+    if (status == "ok" && a.fuzzy) {
+        auto left = provider(a), right = provider(b);
+        constexpr size_t MAX_CLASSIC_WORK = 262144;
+        const auto na = CodePointCount(a.text), nb = CodePointCount(b.text);
+        bool budget = !nb || na <= MAX_CLASSIC_WORK / nb;
+        bool eligible = (truncate || budget) && (truncate || (!left.truncated && !right.truncated)) &&
+            ((kind != "person_name" && kind != "company_name" && kind != "address") || (na <= 512 && nb <= 512));
+        double dot = 0;
+        if (eligible) {
+            if (left.vector.size() != right.vector.size() || left.vector.empty())
+                throw InternalException("text_dedupe_clusters: invalid embedding provider dimensions");
+            for (size_t i = 0; i < left.vector.size(); ++i) dot += double(left.vector[i]) * right.vector[i];
+            dot = std::max(-1.,std::min(1.,dot));
+        }
+        return FuzzyText(impl->host,a.text,b.text,truncate,raw_equal,kind,a.address,b.address,
+                         false,left.truncated,right.truncated,eligible,dot,a.embedding_text,b.embedding_text);
+    }
+    // Malformed input has the records caller's identifier status-only schema.
+    if (a.input_status == "invalid" || a.input_status == "too_long" ||
+        b.input_status == "invalid" || b.input_status == "too_long") kind = "identifier";
+    if (kind == "kind") kind = "identifier";
+    auto keys = ComponentKeys(kind);
+    vector<Value> values(keys.size(),Value(LogicalTypeId::DOUBLE));
+    values[0] = Value::DOUBLE(raw_equal);
+    Value score(LogicalTypeId::DOUBLE);
+    if (status == "ok") {
+        score = Value::DOUBLE(a.normalized == b.normalized);
+        values[1] = score;
+        if (kind == "identifier") values[2] = Hamming(impl->host,a.normalized,b.normalized);
+    }
+    return Value::STRUCT({{"score",score}, {"kind",kind.empty() ? Value(LogicalTypeId::VARCHAR) : Value(kind)},
+        {"status",Value(status)}, {"components",Value::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::DOUBLE,keys,values)},
+        {"evidence",Value::LIST(LogicalTypeId::VARCHAR,kind.empty() ? vector<Value>{Value("unresolved_column_type")} : vector<Value>{})},
+        {"truncated_a",Value::BOOLEAN(false)}, {"truncated_b",Value::BOOLEAN(false)}});
+}
+
+PreparedRecordScore RecordFormulaEvaluator::ScoreRecord(const vector<PreparedRecordField> &a,
+        const vector<PreparedRecordField> &b, const vector<RecordFieldPlan> &plan, bool truncate,
+        const RecordEmbeddingProvider &provider,
+        const std::function<Value(const PreparedRecordField &,const PreparedRecordField &)> &field_scorer) {
+    if (a.size() != b.size() || a.size() != plan.size())
+        throw InternalException("text_dedupe_clusters: inconsistent record field plan");
+    int64_t total = 0, filled = 0, usable = 0, invalid = 0, ambiguous = 0, unavailable = 0, too_long = 0;
+    int64_t reported_invalid = 0, conflicts = 0;
+    bool kind_invalid = false, kind_long = false, kind_conflict = false;
+    double numerator = 0, denominator = 0;
+    vector<Value> diagnostics;
+    auto contains = [](const Value &list, const string &word) {
+        if (list.IsNull()) return false;
+        for (auto &value : ListValue::GetChildren(list)) if (value == Value(word)) return true;
+        return false;
+    };
+    for (idx_t i = 0; i < plan.size(); ++i) {
+        auto value = field_scorer ? field_scorer(a[i],b[i]) : Score(a[i],b[i],truncate,provider);
+        vector<Value> parts;
+        if (value.IsNull()) {
+            const auto result_type = ResultType();
+            for (const auto &child : StructType::GetChildTypes(result_type)) parts.emplace_back(child.second);
+        } else parts = StructValue::GetChildren(value);
+        const auto status = value.IsNull() || parts[2].IsNull() ? "missing" : parts[2].GetValue<string>();
+        bool bad = a[i].input_status == "invalid" || a[i].input_status == "too_long" ||
+                   b[i].input_status == "invalid" || b[i].input_status == "too_long";
+        bool present = !a[i].is_null && !b[i].is_null && (bad || (!a[i].text.empty() && !b[i].text.empty()));
+        bool kc = plan[i].categorical && present && !bad && a[i].categorical_value != b[i].categorical_value;
+        if (plan[i].categorical) {
+            kind_invalid |= status == "invalid";
+            kind_long |= status == "too_long";
+            kind_conflict |= kc;
+        } else {
+            ++total;
+            const bool soft_invalid = !parts[1].IsNull() && status == "invalid" &&
+                                      (parts[1].GetValue<string>() == "phone" || parts[1].GetValue<string>() == "vat");
+            bool counts_filled = present && !contains(parts[4],"unresolved_column_type") && !soft_invalid;
+            filled += counts_filled;
+            usable += status == "ok";
+            invalid += counts_filled && status == "invalid";
+            ambiguous += counts_filled && status == "ambiguous";
+            unavailable += counts_filled && status == "unavailable";
+            too_long += counts_filled && status == "too_long";
+            reported_invalid += status == "invalid";
+            const auto weight = a[i].kind.empty() ? 0 : RecordWeight(a[i].kind);
+            // Deliberately serial in column ord order, including each rounding.
+            if (present && !parts[0].IsNull()) numerator += parts[0].GetValue<double>() * weight;
+            if (present && status == "ok") denominator += weight;
+            if (!parts[0].IsNull() && parts[0].GetValue<double>() == 0 && !parts[3].IsNull()) {
+                bool strict = false;
+                for (auto &entry : MapValue::GetChildren(parts[3])) {
+                    const auto &kv = StructValue::GetChildren(entry);
+                    auto key = kv[0].GetValue<string>();
+                    strict |= key == "normalized_equal" ||
+                        ((key == "strict_conflict" || key == "attribute_conflict") && !kv[1].IsNull() && kv[1].GetValue<double>() == 1);
+                }
+                conflicts += strict;
+            }
+        }
+        vector<Value> evidence;
+        if (kc) evidence.emplace_back("kind_conflict");
+        else {
+            if (!parts[4].IsNull()) evidence = ListValue::GetChildren(parts[4]);
+            if (plan[i].lost_zeros) evidence.emplace_back("numeric_storage_lost_leading_zeros");
+        }
+        diagnostics.push_back(Value::STRUCT({{"column_name",Value(plan[i].column)}, {"right_column",Value(plan[i].column)},
+            {"score",plan[i].categorical ? Value(LogicalTypeId::DOUBLE) : parts[0]}, {"status",Value(status)},
+            {"components",plan[i].categorical || parts[3].IsNull() ? Value::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::DOUBLE,{}, {}) : parts[3]},
+            {"evidence",Value::LIST(LogicalTypeId::VARCHAR,evidence)},
+            {"truncated_a",parts[5].IsNull() ? Value::BOOLEAN(false) : parts[5]},
+            {"truncated_b",parts[6].IsNull() ? Value::BOOLEAN(false) : parts[6]}}));
+    }
+    PreparedRecordScore result;
+    auto &orientation = result.orientation;
+    orientation.status = usable < 2 ? "insufficient" : kind_invalid ? "invalid" : kind_long ? "too_long" :
+        kind_conflict ? "ok" : invalid ? "invalid" : ambiguous ? "ambiguous" : unavailable ? "unavailable" :
+        too_long ? "too_long" : "ok";
+    orientation.strict_conflicts = conflicts;
+    orientation.kind_conflict = kind_conflict;
+    if (orientation.status == "ok") orientation.score = kind_conflict ? 0 : numerator / denominator;
+    result.values = {orientation.score ? Value::DOUBLE(*orientation.score) : Value(LogicalTypeId::DOUBLE),
+        Value(orientation.status),Value::DOUBLE(total ? double(usable) / total : 0),Value::BIGINT(usable),
+        Value::BIGINT(total),Value::BIGINT(total-filled),Value::BIGINT(reported_invalid),Value::BIGINT(ambiguous),
+        Value::BIGINT(unavailable),Value::BIGINT(too_long),Value::BIGINT(conflicts),Value::LIST(diagnostics)};
+    return result;
+}
+
 void RegisterMatchFunctions(ExtensionLoader &loader) {
  ScalarFunction inputStatus("__anofox_text_match_input_status", {LogicalTypeId::VARCHAR},
                             LogicalTypeId::VARCHAR, InputStatusFunction);

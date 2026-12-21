@@ -1,0 +1,173 @@
+{
+  "retrieval": "exact",
+  "samples": [
+    {
+      "phase": "strict",
+      "retrieval": "exact",
+      "latency_seconds": 0.04313005798030645,
+      "exit_code": 1
+    },
+    {
+      "phase": "strict",
+      "retrieval": "exact",
+      "latency_seconds": 0.016510201967321336,
+      "exit_code": 1
+    },
+    {
+      "phase": "strict",
+      "retrieval": "exact",
+      "latency_seconds": 0.012215114082209766,
+      "exit_code": 1
+    },
+    {
+      "phase": "strict",
+      "retrieval": "exact",
+      "latency_seconds": 0.011803923989646137,
+      "exit_code": 1
+    },
+    {
+      "phase": "strict",
+      "retrieval": "exact",
+      "latency_seconds": 0.012131716008298099,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "retrieval": "exact",
+      "latency_seconds": 0.022774549899622798,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "retrieval": "exact",
+      "latency_seconds": 0.02228387095965445,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "retrieval": "exact",
+      "latency_seconds": 0.022675112006254494,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "retrieval": "exact",
+      "latency_seconds": 0.022559402976185083,
+      "exit_code": 1
+    },
+    {
+      "phase": "scoring",
+      "retrieval": "exact",
+      "latency_seconds": 0.02438339905347675,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "retrieval": "exact",
+      "latency_seconds": 0.030774857965297997,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "retrieval": "exact",
+      "latency_seconds": 0.03141832794062793,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "retrieval": "exact",
+      "latency_seconds": 0.03004993498325348,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "retrieval": "exact",
+      "latency_seconds": 0.035552760935388505,
+      "exit_code": 1
+    },
+    {
+      "phase": "embedding",
+      "retrieval": "exact",
+      "latency_seconds": 0.03431383392307907,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "retrieval": "exact",
+      "latency_seconds": 0.02150318108033389,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "retrieval": "exact",
+      "latency_seconds": 0.02358576701954007,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "retrieval": "exact",
+      "latency_seconds": 0.020952607970684767,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "retrieval": "exact",
+      "latency_seconds": 0.021827526041306555,
+      "exit_code": 1
+    },
+    {
+      "phase": "spill",
+      "retrieval": "exact",
+      "latency_seconds": 0.021629010094329715,
+      "exit_code": 1
+    },
+    {
+      "phase": "retrieval",
+      "retrieval": "exact",
+      "latency_seconds": 0.03297738102264702,
+      "exit_code": 1
+    },
+    {
+      "phase": "retrieval",
+      "retrieval": "exact",
+      "latency_seconds": 0.032534232013858855,
+      "exit_code": 1
+    },
+    {
+      "phase": "retrieval",
+      "retrieval": "exact",
+      "latency_seconds": 0.030704464996233582,
+      "exit_code": 1
+    },
+    {
+      "phase": "retrieval",
+      "retrieval": "exact",
+      "latency_seconds": 0.03780534793622792,
+      "exit_code": 1
+    },
+    {
+      "phase": "retrieval",
+      "retrieval": "exact",
+      "latency_seconds": 0.034392051049508154,
+      "exit_code": 1
+    }
+  ],
+  "p99_seconds": {
+    "embedding": 0.035552760935388505,
+    "retrieval": 0.03780534793622792,
+    "scoring": 0.02438339905347675,
+    "spill": 0.02358576701954007,
+    "strict": 0.04313005798030645
+  },
+  "percentile_note": "With five samples per phase, nearest-rank p99 is the maximum.",
+  "metadata": {
+    "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 9 3950X 16-Core Processor",
+    "head": "520c905ddb71460e9d4a015ef7e0ef406cea9488",
+    "extension_sha256": "6df8c8f2d216b1c99033d79fdfe4bd8f3488335ee02425c2d8e6c0a1dad70514",
+    "model": "granite-embedding-278m-multilingual@a9cb5338491faf32b73dd17b714a31821c021bbf/granite-f32-v1",
+    "model_registry_sha256": "60c7df4e5d8ba1f398163281692fd64da2ece6efe2a94279ef8c7cf86f4b3358",
+    "spill_fixture": "128MB limit, a pre-existing pressure table has actual buffer-manager swap; cancellation at preparation under spill pressure.",
+    "concurrency_note": "Other verification and scale processes may run concurrently; this is a local cancellation measurement, not an isolated throughput benchmark."
+  }
+}

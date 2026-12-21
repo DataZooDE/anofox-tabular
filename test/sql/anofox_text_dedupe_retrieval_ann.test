@@ -1,0 +1,181 @@
+# title: ANN retrieval backends (duckir, vss, auto > 2048 rows)
+# description: env-gated tests for explicit duckir, explicit vss, and auto > 2048-row ANN retrieval
+require anofox_tabular
+
+require-env ANOFOX_TEXT_RETRIEVAL_EXTENSIONS_READY
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level = 'warn'
+
+# 2,100-row single block (> ANN_BLOCK_THRESHOLD = 2048) with 8 distinct fuzzy profiles
+# and unique identifier SKUs so all candidates come from embedding retrieval.
+statement ok
+CREATE TABLE ann_block AS
+SELECT i::BIGINT AS id,
+       (['blue industrial steel valve', 'red hydraulic copper pipe',
+         'green electric motor assembly', 'yellow plastic safety helmet',
+         'silver stainless flange bolt', 'black rubber sealing gasket',
+         'white ceramic insulator ring', 'orange heavy lifting crane'])[1 + (i % 8)] AS title,
+       (['Munich warehouse north', 'Berlin distribution hub',
+         'Hamburg port depot', 'Stuttgart factory bay'])[1 + (i % 4)] AS site,
+       NULL::VARCHAR AS sku
+FROM range(2100) t(i)
+
+# Explicit duckir retrieval on > 2048 rows
+statement ok
+CREATE TABLE duckir_pairs AS
+SELECT * FROM text_dedupe_clusters(
+    'ann_block', 'id', ['title', 'site', 'sku'],
+    kinds := MAP {'title':'free_text', 'site':'free_text', 'sku':'identifier'},
+    block_k := 5, threshold := 0.5, retrieval := 'duckir', output := 'pairs')
+
+query TTT
+SELECT count(*) > 0,
+       count(*) FILTER (WHERE a >= b) = 0,
+       count(*) FILTER (WHERE candidate_sources != ['embedding']) = 0
+FROM duckir_pairs
+----
+true	true	true
+
+query T
+SELECT count(*) FILTER (WHERE is_edge AND record_status = 'ok') > 0 FROM duckir_pairs
+----
+true
+
+statement ok
+CREATE TABLE duckir_sample_inputs AS
+SELECT p.a::VARCHAR || ':' || p.b::VARCHAR AS pair_id,
+       l.title AS lt, r.title AS rt,
+       l.site AS ls, r.site AS rs,
+       l.sku AS lsku, r.sku AS rsku
+FROM (SELECT a, b FROM duckir_pairs ORDER BY a, b LIMIT 25) p
+JOIN ann_block l ON p.a = l.id
+JOIN ann_block r ON p.b = r.id
+
+query T
+SELECT count(*) = 25
+FROM text_match_records('duckir_sample_inputs', 'pair_id', ['lt', 'ls', 'lsku'], ['rt', 'rs', 'rsku'],
+    kinds := MAP {'lt':'free_text', 'ls':'free_text', 'lsku':'identifier'}) m
+JOIN duckir_pairs p ON m.record_pair_id = p.a::VARCHAR || ':' || p.b::VARCHAR
+WHERE m.record_status = p.record_status
+  AND m.record_compared_columns = p.record_compared_columns
+  AND abs(m.record_score - p.record_score) <= 1e-5
+----
+true
+
+query IT
+SELECT count(*), max(cluster_size) > 1
+FROM text_dedupe_clusters(
+    'ann_block', 'id', ['title', 'site', 'sku'],
+    kinds := MAP {'title':'free_text', 'site':'free_text', 'sku':'identifier'},
+    block_k := 5, threshold := 0.5, retrieval := 'duckir', output := 'clusters')
+----
+2100	true
+
+# Explicit vss retrieval on > 2048 rows
+statement ok
+CREATE TABLE vss_pairs AS
+SELECT * FROM text_dedupe_clusters(
+    'ann_block', 'id', ['title', 'site', 'sku'],
+    kinds := MAP {'title':'free_text', 'site':'free_text', 'sku':'identifier'},
+    block_k := 5, threshold := 0.5, retrieval := 'vss', output := 'pairs')
+
+query TTT
+SELECT count(*) > 0,
+       count(*) FILTER (WHERE a >= b) = 0,
+       count(*) FILTER (WHERE candidate_sources != ['embedding']) = 0
+FROM vss_pairs
+----
+true	true	true
+
+query T
+SELECT count(*) FILTER (WHERE is_edge AND record_status = 'ok') > 0 FROM vss_pairs
+----
+true
+
+statement ok
+CREATE TABLE vss_sample_inputs AS
+SELECT p.a::VARCHAR || ':' || p.b::VARCHAR AS pair_id,
+       l.title AS lt, r.title AS rt,
+       l.site AS ls, r.site AS rs,
+       l.sku AS lsku, r.sku AS rsku
+FROM (SELECT a, b FROM vss_pairs ORDER BY a, b LIMIT 25) p
+JOIN ann_block l ON p.a = l.id
+JOIN ann_block r ON p.b = r.id
+
+query T
+SELECT count(*) = 25
+FROM text_match_records('vss_sample_inputs', 'pair_id', ['lt', 'ls', 'lsku'], ['rt', 'rs', 'rsku'],
+    kinds := MAP {'lt':'free_text', 'ls':'free_text', 'lsku':'identifier'}) m
+JOIN vss_pairs p ON m.record_pair_id = p.a::VARCHAR || ':' || p.b::VARCHAR
+WHERE m.record_status = p.record_status
+  AND m.record_compared_columns = p.record_compared_columns
+  AND abs(m.record_score - p.record_score) <= 1e-5
+----
+true
+
+query IT
+SELECT count(*), max(cluster_size) > 1
+FROM text_dedupe_clusters(
+    'ann_block', 'id', ['title', 'site', 'sku'],
+    kinds := MAP {'title':'free_text', 'site':'free_text', 'sku':'identifier'},
+    block_k := 5, threshold := 0.5, retrieval := 'vss', output := 'clusters')
+----
+2100	true
+
+# Auto retrieval on > 2048 rows routes through ANN and produces valid scored clusters
+statement ok
+CREATE TABLE auto_pairs AS
+SELECT * FROM text_dedupe_clusters(
+    'ann_block', 'id', ['title', 'site', 'sku'],
+    kinds := MAP {'title':'free_text', 'site':'free_text', 'sku':'identifier'},
+    block_k := 5, threshold := 0.5, retrieval := 'auto', output := 'pairs')
+
+query TTT
+SELECT count(*) > 0,
+       count(*) FILTER (WHERE a >= b) = 0,
+       count(*) FILTER (WHERE is_edge AND record_status = 'ok') > 0
+FROM auto_pairs
+----
+true	true	true
+
+query IT
+SELECT count(*), max(cluster_size) > 1
+FROM text_dedupe_clusters(
+    'ann_block', 'id', ['title', 'site', 'sku'],
+    kinds := MAP {'title':'free_text', 'site':'free_text', 'sku':'identifier'},
+    block_k := 5, threshold := 0.5, retrieval := 'auto', output := 'clusters')
+----
+2100	true
+
+# All-identical > 2048-row block: zero-variance vectors must not enter DUCKIR_VSS.
+# 'auto' falls back past duckir (vss/exact) and merges all 2100 rows;
+# explicit 'duckir' throws Invalid Input Error instead of crashing.
+statement ok
+CREATE TABLE ann_identical AS
+SELECT i::BIGINT AS id,
+       'same industrial blue valve' AS title,
+       'same industrial blue valve' AS site,
+       NULL::VARCHAR AS sku
+FROM range(2100) t(i)
+
+query II
+SELECT count(*), max(cluster_size)
+FROM text_dedupe_clusters(
+    'ann_identical', 'id', ['title', 'site', 'sku'],
+    kinds := MAP {'title':'free_text', 'site':'free_text', 'sku':'identifier'},
+    retrieval := 'auto')
+----
+2100	2100
+
+statement error
+SELECT count(*)
+FROM text_dedupe_clusters(
+    'ann_identical', 'id', ['title', 'site', 'sku'],
+    kinds := MAP {'title':'free_text', 'site':'free_text', 'sku':'identifier'},
+    retrieval := 'duckir')
+----
+all vectors are identical

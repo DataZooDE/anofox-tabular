@@ -23,6 +23,7 @@ struct ContractProducer {
 constexpr ContractProducer CONTRACT_PRODUCERS[] = {
     // check: check_name, status, value, lower_threshold, upper_threshold, identifier, message, run_ts
     {"anofox_tab_run_checks", "run_checks", "check"},
+    {"anofox_tab_run_checks_spec", "run_checks_spec", "check"},
     // matrix: column_a x column_b with pearson as the value (a pair list, mirrored by the reader)
     {"anofox_tab_profile_correlations", "profile_correlations", "matrix"},
     // events: ds, kind, label, severity, value, threshold, series (the time-aware checks' warn/fail rows)

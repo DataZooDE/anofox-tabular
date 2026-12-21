@@ -673,6 +673,7 @@ accepted as the default region; `phonenumber_example('001')` is `NULL`.
 
 ## See also
 
+- [Architecture: master data and parsing](../architecture/02-master-data-and-parsing.md)
 - [Configuration: phone settings](../reference/configuration.md#phone)
 - [PII detection](06-pii.md) finds phone numbers inside free text
 - [Conventions](00-conventions.md)

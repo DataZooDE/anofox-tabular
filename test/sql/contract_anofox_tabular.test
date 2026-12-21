@@ -41,11 +41,13 @@ anofox_tab_profile_correlations	matrix	1
 anofox_tab_rel_count_change_events	events	1
 anofox_tab_rolling_values_in_set_events	events	1
 anofox_tab_run_checks	check	1
+anofox_tab_run_checks_spec	check	1
 metric_anomaly_iqr_events	events	1
 profile_correlations	matrix	1
 rel_count_change_events	events	1
 rolling_values_in_set_events	events	1
 run_checks	check	1
+run_checks_spec	check	1
 
 # the contract version tag equals anofox_contract_version()
 query I
@@ -108,6 +110,40 @@ message	VARCHAR
 
 query TT
 SELECT column_name, column_type FROM (DESCRIBE SELECT * FROM anofox_tab_run_checks('contract_checks'))
+----
+run_ts	TIMESTAMP
+check_name	VARCHAR
+check_type	VARCHAR
+table_name	VARCHAR
+column_name	VARCHAR
+identifier	VARCHAR
+value	DOUBLE
+lower_threshold	DOUBLE
+upper_threshold	DOUBLE
+status	VARCHAR
+message	VARCHAR
+
+# ===--------------------------------------------------------------------===
+# check: run_checks_spec
+# ===--------------------------------------------------------------------===
+
+query TT
+SELECT column_name, column_type FROM (DESCRIBE SELECT * FROM run_checks_spec('[{"check_name":"orders_volume","check_type":"volume","table_name":"orders","lower_threshold":1}]'))
+----
+run_ts	TIMESTAMP
+check_name	VARCHAR
+check_type	VARCHAR
+table_name	VARCHAR
+column_name	VARCHAR
+identifier	VARCHAR
+value	DOUBLE
+lower_threshold	DOUBLE
+upper_threshold	DOUBLE
+status	VARCHAR
+message	VARCHAR
+
+query TT
+SELECT column_name, column_type FROM (DESCRIBE SELECT * FROM anofox_tab_run_checks_spec('[{"check_name":"orders_volume","check_type":"volume","table_name":"orders","lower_threshold":1}]'))
 ----
 run_ts	TIMESTAMP
 check_name	VARCHAR

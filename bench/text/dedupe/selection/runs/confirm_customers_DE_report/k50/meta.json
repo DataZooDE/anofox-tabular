@@ -1,0 +1,33 @@
+{
+ "unit": "confirm_customers_DE_report",
+ "partition": "confirm",
+ "cohort": "customers",
+ "language": "DE",
+ "report_only": true,
+ "block_k": 50,
+ "threshold": 0.0,
+ "rows": 130,
+ "pairs": 3344,
+ "edges": 23,
+ "clustered_rows": 39,
+ "wall_seconds": 13.264688275987282,
+ "phase_seconds": {
+  "scoring_seconds": 0.329709,
+  "preparation_seconds": 3.965398,
+  "retrieval_seconds": 0.009687,
+  "strict_seconds": 6.1e-05
+ },
+ "candidates": {
+  "total": 3344,
+  "embedding": 3344,
+  "strict": 18,
+  "abstained": 486,
+  "vetoed": 2835,
+  "accepted": 23
+ },
+ "extension_sha256": "b4fc2134298056e7281a8f0e15be6c8440fcb13c34ccf0680b1ffaa365992079",
+ "source_sha256": "863a6ed31b55668b30fc185e8e842dd24f16dc824c50a7e169b0f35c82eb55fe",
+ "pairs_sha256": "457e551d142f3e6d9de6f5583bf31020c6cb94a8412c856596eb49ac9f7859e9",
+ "clusters_sha256": "57c558550a446d5ccd584dc09626100e5de592515ba2dbbfb1de0ad2a92e92e6",
+ "sql": "SET threads=8; SET memory_limit='8GB'; SET temp_directory='<TEMP>';\nSET anofox_tab_text_auto_download=false; SET anofox_tab_trace_level='info';\nCREATE TABLE source AS SELECT * FROM read_csv('/home/jr/Projects/datazoo/anofox-tabular-text-g/test/data/text/dedupe_dev/confirm_customers.csv', header=true, all_varchar=true) WHERE report_only = 'true' AND language = 'DE';\nCREATE TABLE pairs_50 AS SELECT a,b,record_score,record_status,veto_reason,candidate_sources,is_edge,threshold\nFROM text_dedupe_clusters('source','row_id',['person', 'company', 'street', 'unit', 'postal_code', 'city', 'email', 'phone', 'vat', 'iban'],kinds := MAP {'person':'person_name', 'company':'company_name', 'street':'address', 'unit':'address', 'postal_code':'address', 'city':'address', 'email':'email', 'phone':'phone', 'vat':'vat', 'iban':'iban'},block_by := ['country'],block_k := 50,max_strict_group := 1000,threshold := 0.0, output := 'pairs');\nCREATE TABLE clusters_50 AS SELECT id,cluster_id,cluster_size,candidate_count,threshold FROM text_dedupe_clusters('source','row_id',['person', 'company', 'street', 'unit', 'postal_code', 'city', 'email', 'phone', 'vat', 'iban'],kinds := MAP {'person':'person_name', 'company':'company_name', 'street':'address', 'unit':'address', 'postal_code':'address', 'city':'address', 'email':'email', 'phone':'phone', 'vat':'vat', 'iban':'iban'},block_by := ['country'],block_k := 50,max_strict_group := 1000,threshold := 0.0, output := 'clusters');\nCOPY pairs_50 TO '/home/jr/Projects/datazoo/anofox-tabular-text-g/bench/text/dedupe/selection/runs/confirm_customers_DE_report/k50/pairs.csv' (HEADER, DELIMITER ',');\nCOPY clusters_50 TO '/home/jr/Projects/datazoo/anofox-tabular-text-g/bench/text/dedupe/selection/runs/confirm_customers_DE_report/k50/clusters.csv' (HEADER, DELIMITER ',');\nSELECT (SELECT count(*) FROM source) rows, (SELECT count(*) FROM pairs_50) pairs,\n       (SELECT count(*) FROM pairs_50 WHERE is_edge) edges, (SELECT count(*) FROM clusters_50 WHERE cluster_size > 1) clustered;\n"
+}
