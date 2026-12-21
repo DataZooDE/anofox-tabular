@@ -270,6 +270,12 @@ TEST_CASE("TABULAR PEG AST lowering for all verbs and expressions", "[tabular_pe
 		          .find("anofox_tab_phonenumber_is_valid(p, 'DE')") != string::npos);
 		CHECK(ParseToSql(*con.context, "SELECT TABULAR VALIDATE VAT v VIA syntax FROM t")
 		          .find("anofox_tab_vat_is_valid_syntax(v)") != string::npos);
+		CHECK(ParseToSql(*con.context, "SELECT TABULAR VALIDATE VAT v VIA prefix FROM t")
+		          .find("anofox_tab_vat_exists(v)") != string::npos);
+		auto vies_res = con.Query("SELECT TABULAR VALIDATE VAT 'DE123456789' VIA vies");
+		REQUIRE(vies_res->HasError());
+		CHECK(vies_res->GetError().find("strictly offline") != string::npos);
+		CHECK(vies_res->GetError().find("VIA prefix") != string::npos);
 		CHECK(ParseToSql(*con.context, "SELECT TABULAR VALIDATE IBAN i FROM t")
 		          .find("anofox_tab_pii_is_valid_iban(i)") != string::npos);
 		CHECK(ParseToSql(*con.context, "SELECT TABULAR VALIDATE SSN s FROM t")
@@ -492,4 +498,59 @@ TEST_CASE("TABULAR PEG end-to-end DataZoo cleansing execution", "[tabular_peg_di
 	auto spans_chunk = spans_res->Fetch();
 	REQUIRE(spans_chunk);
 	CHECK(spans_chunk->size() == 3);
+
+	// 14. TABULAR VALIDATE VAT VIA prefix executes offline
+	CHECK(GetScalarString(con.Query("SELECT (TABULAR VALIDATE VAT 'DE1' VIA prefix)::VARCHAR")) == "true");
+	CHECK(GetScalarString(con.Query("SELECT (TABULAR VALIDATE VAT 'DE' VIA prefix)::VARCHAR")) == "false");
+
+	// 15. TABULAR DEDUPE lowering, SQL audit, duplicate-option errors, and strict-only offline execution
+	auto d_basic = ParseToSql(*con.context, "TABULAR DEDUPE ON suppliers BY id (name, email)");
+	CHECK(d_basic.find("anofox_tab_text_dedupe_clusters('suppliers', 'id', list_value('name', 'email'))") !=
+	      string::npos);
+
+	auto d_full = ParseToSql(
+	    *con.context,
+	    "TABULAR DEDUPE ON suppliers BY id (code AS identifier, second AS identifier) "
+	    "BLOCK BY (blk) WITH (threshold = 1.0, output = 'pairs')");
+	CHECK(d_full.find("anofox_tab_text_dedupe_clusters('suppliers', 'id', list_value('code', 'second')") !=
+	      string::npos);
+	CHECK(d_full.find("kinds := \"map\"(list_value('code', 'second'), list_value('identifier', 'identifier'))") !=
+	      string::npos);
+	CHECK(d_full.find("block_by := list_value('blk')") != string::npos);
+	CHECK(d_full.find("threshold := 1.0") != string::npos);
+	CHECK(d_full.find("output := 'pairs'") != string::npos);
+
+	auto d_sql_res = con.Query("TABULAR DEDUPE SQL ON suppliers BY id (code AS identifier, second AS identifier)");
+	INFO(d_sql_res->GetError());
+	REQUIRE(!d_sql_res->HasError());
+	CHECK(d_sql_res->GetNames().size() == 1);
+	CHECK(d_sql_res->ColumnName(0).GetIdentifierName() == "sql");
+	auto d_sql_chunk = d_sql_res->Fetch();
+	REQUIRE(d_sql_chunk);
+	CHECK(d_sql_chunk->GetValue(0, 0).ToString().find("SELECT * FROM anofox_tab_text_dedupe_clusters(") !=
+	      string::npos);
+
+	auto dup_kinds = con.Query(
+	    "TABULAR DEDUPE SQL ON suppliers BY id (code AS identifier, second AS identifier) "
+	    "WITH (kinds = MAP {'code': 'identifier'})");
+	REQUIRE(dup_kinds->HasError());
+	CHECK(dup_kinds->GetError().find("kinds") != string::npos);
+
+	auto dup_block = con.Query(
+	    "TABULAR DEDUPE SQL ON suppliers BY id (code AS identifier, second AS identifier) "
+	    "BLOCK BY (blk) WITH (block_by = ['blk'])");
+	REQUIRE(dup_block->HasError());
+	CHECK(dup_block->GetError().find("block_by") != string::npos);
+
+	REQUIRE_NO_FAIL(con.Query("CREATE TEMP TABLE dedupe_src (id INT, code VARCHAR, second VARCHAR, blk VARCHAR)"));
+	REQUIRE_NO_FAIL(con.Query(
+	    "INSERT INTO dedupe_src VALUES (1, 'same', 'ok', 'A'), (2, 'same', 'ok', 'A'), (3, 'same', 'other', 'A'), "
+	    "(4, 'same', 'ok', 'B')"));
+	CHECK(GetScalarInt64(con.Query(
+	          "WITH c AS (TABULAR DEDUPE ON dedupe_src BY id (code AS identifier, second AS identifier) "
+	          "BLOCK BY (blk) WITH (threshold = 1.0)) "
+	          "SELECT count(*) FROM c WHERE cluster_id = 1 AND cluster_size = 2")) == 2);
+	CHECK(GetScalarInt64(con.Query(
+	          "SELECT count(*) FROM (TABULAR DEDUPE ON dedupe_src BY id (code AS identifier, second AS identifier) "
+	          "BLOCK BY (blk) WITH (threshold = 0.0, output = 'pairs')) WHERE is_edge = false AND veto_reason = 'strict_conflict'")) == 2);
 }

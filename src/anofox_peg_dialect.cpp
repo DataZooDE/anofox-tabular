@@ -1401,6 +1401,73 @@ arena_ptr<TransformProcess> TransformTabularMatchTypesProcess(PEGTransformer &tr
 	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularMatchTypesExpr);
 }
 
+// --- TABULAR DEDUPE ---------------------------------------------------------
+
+arena_ptr<TransformResultValue> TransformTabularDedupeExpr(PEGTransformer &transformer, ParseResult &pr) {
+	auto &lp = pr.Cast<ListParseResult>();
+	const bool is_sql = lp.Child<OptionalParseResult>(2).HasResult();
+	const string tbl = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, 4));
+	const string id_col = IdStr(transformer.Transform<Identifier>(lp, 6));
+
+	auto &inner = PEGTransformerFactory::ExtractResultFromParens(UnwrapToParens(lp.GetChild(7)));
+	auto col_prs = PEGTransformerFactory::ExtractParseResultsFromList(inner);
+	vector<string> cols;
+	vector<pair<string, string>> kinds;
+	for (auto &cpr : col_prs) {
+		auto &ep = UnwrapTabularNode(cpr.get()).Cast<ListParseResult>();
+		string col = IdStr(transformer.Transform<Identifier>(ep, 0));
+		cols.push_back(col);
+		if (ep.Child<OptionalParseResult>(1).HasResult()) {
+			auto &as_lp = UnwrapTabularNode(ep.Child<OptionalParseResult>(1).GetResult()).Cast<ListParseResult>();
+			kinds.emplace_back(col, IdStr(transformer.Transform<Identifier>(as_lp, 1)));
+		}
+	}
+
+	vector<string> block_cols;
+	if (lp.Child<OptionalParseResult>(8).HasResult()) {
+		auto &bb_lp = UnwrapTabularNode(lp.Child<OptionalParseResult>(8).GetResult()).Cast<ListParseResult>();
+		block_cols = TransformIdentList(transformer, bb_lp.GetChild(2));
+	}
+
+	auto opts = TransformOptWithOptions(transformer, lp.Child<OptionalParseResult>(9));
+	for (const auto &o : opts) {
+		const string key = ToLowerAscii(IdStr(o.GetName()));
+		if (key == "kinds" && !kinds.empty()) {
+			throw ParserException("TABULAR DEDUPE: cannot specify both inline AS <kind> and WITH (kinds = ...)");
+		}
+		if (key == "block_by" && !block_cols.empty()) {
+			throw ParserException("TABULAR DEDUPE: cannot specify both BLOCK BY (...) and WITH (block_by = ...)");
+		}
+	}
+
+	vector<FunctionArgument> args;
+	args.emplace_back(ConstantExpression::String(tbl));
+	args.emplace_back(ConstantExpression::String(id_col));
+	args.emplace_back(ParseStandardExpr(JoinQuotedList(cols)));
+	if (!kinds.empty()) {
+		string map_sql = "MAP {";
+		for (size_t i = 0; i < kinds.size(); i++) {
+			if (i > 0) {
+				map_sql += ", ";
+			}
+			map_sql += QuoteLiteral(kinds[i].first) + ": " + QuoteLiteral(kinds[i].second);
+		}
+		map_sql += "}";
+		args.push_back(NamedArg("kinds", ParseStandardExpr(map_sql)));
+	}
+	if (!block_cols.empty()) {
+		args.push_back(NamedArg("block_by", ParseStandardExpr(JoinQuotedList(block_cols))));
+	}
+	for (auto &o : opts) {
+		args.push_back(std::move(o));
+	}
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(
+	    MakeTableFunctionSelect("anofox_tab_text_dedupe_clusters", std::move(args), is_sql));
+}
+arena_ptr<TransformProcess> TransformTabularDedupeProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularDedupeExpr);
+}
+
 // --- TABULAR PROFILE --------------------------------------------------------
 
 arena_ptr<TransformResultValue> TransformTabularProfileExpr(PEGTransformer &transformer, ParseResult &pr) {
@@ -1767,10 +1834,14 @@ arena_ptr<TransformResultValue> TransformTabularValidateVatExpr(PEGTransformer &
 		const string stage = ToLowerAscii(IdStr(transformer.Transform<Identifier>(vp, 1)));
 		if (stage == "syntax") {
 			fn_name = "anofox_tab_vat_is_valid_syntax";
-		} else if (stage == "vies") {
+		} else if (stage == "prefix") {
 			fn_name = "anofox_tab_vat_exists";
+		} else if (stage == "vies") {
+			throw ParserException(
+			    "TABULAR VALIDATE VAT: VIA vies is not supported (VAT validation is strictly offline; "
+			    "use VIA prefix for prefix+digit check, VIA syntax, or VIA checksum)");
 		} else if (stage != "checksum") {
-			throw ParserException("TABULAR VALIDATE VAT: unsupported VIA stage '%s' (expected syntax, checksum, vies)",
+			throw ParserException("TABULAR VALIDATE VAT: unsupported VIA stage '%s' (expected prefix, syntax, checksum)",
 			                      stage);
 		}
 	}
@@ -2037,6 +2108,14 @@ void BuildTabularGrammarChanges(ParsedGrammar &g) {
 	          TransformTabularMatchTypesProcess);
 	g.PrependChoice("SelectAtom", "TabularMatchRecords");
 	g.PrependChoice("SelectAtom", "TabularMatchTypes");
+
+	// 5b. TABULAR DEDUPE
+	g.AddRule("TabularDedupeCol <- ColLabelOrString TabularAsClause?");
+	g.AddRule("TabularBlockByClause <- 'BLOCK' 'BY' TabularIdentList");
+	g.AddRule("TabularDedupeAtom <- 'TABULAR' 'DEDUPE' TabularSqlFlag? 'ON' QualifiedName 'BY' ColLabelOrString "
+	          "Parens(List(TabularDedupeCol)) TabularBlockByClause? TabularWithOptions?",
+	          TransformTabularDedupeProcess);
+	g.PrependChoice("SelectAtom", "TabularDedupeAtom");
 
 	// 6. TABULAR PROFILE
 	g.AddRule("TabularProfileSummary <- 'SUMMARY'");
