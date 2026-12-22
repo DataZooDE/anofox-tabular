@@ -6,6 +6,7 @@
 #include <vector>
 #include <string>
 #include <cmath>
+#include <functional>
 #include <variant>
 #include <optional>
 #include <unordered_set>
@@ -270,6 +271,13 @@ public:
     explicit OutlierTree(const OutlierTreeParams& params);
 
     /**
+     * Install a callback that FitPredict calls for every cluster and split search and
+     * regularly within a cluster; it stops the computation by throwing (the SQL function
+     * throws InterruptException when the query is interrupted).
+     */
+    void SetInterruptCheck(std::function<void()> interrupt_check) { interrupt_check_ = std::move(interrupt_check); }
+
+    /**
      * Fit model and detect outliers in single pass
      * @param data: Column data (mixed numeric/categorical)
      * @param column_info: Column metadata
@@ -294,9 +302,22 @@ private:
     OutlierTreeParams params_;
     size_t clusters_evaluated_ = 0;
     size_t max_depth_reached_ = 0;
+    std::function<void()> interrupt_check_;  // May throw
     // Maps (row_idx, target_column_idx) to the slot of the current best
     // finding in the outliers vector, so duplicates replace the worse entry.
     std::map<std::pair<size_t, size_t>, size_t> outlier_slots_;
+
+    /** Call the interrupt callback, if any */
+    void CheckInterrupt() const {
+        if (interrupt_check_) {
+            interrupt_check_();
+        }
+    }
+
+    /**
+     * Maximum number of outliers a cluster of n_samples may have (at least 1)
+     */
+    size_t MaxOutliers(size_t n_samples) const;
 
     /**
      * Build tree for predicting target_col using other columns

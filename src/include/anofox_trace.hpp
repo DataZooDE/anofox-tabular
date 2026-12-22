@@ -31,5 +31,19 @@ private:
 
 void AnofoxTrace(AnofoxLogLevel level, const std::string &message);
 
+//! Whether a message of this level is printed
+inline bool AnofoxTraceEnabled(AnofoxLogLevel level) {
+	return level != AnofoxLogLevel::Off && AnofoxTraceConfig::Get().ShouldLog(level);
+}
+
+//! AnofoxTrace for messages that are expensive to build or sit in a hot loop: `make_message` (a
+//! callable returning the text) runs only when the message is printed
+template <class Fn>
+inline void AnofoxTraceLazy(AnofoxLogLevel level, Fn &&make_message) {
+	if (AnofoxTraceEnabled(level)) {
+		AnofoxTrace(level, make_message());
+	}
+}
+
 } // namespace anofox
 } // namespace duckdb

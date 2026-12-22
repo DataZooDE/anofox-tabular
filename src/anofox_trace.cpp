@@ -1,5 +1,7 @@
 #include "anofox_trace.hpp"
 
+#include <cctype>
+#include <cstdlib>
 #include <iostream>
 #include <mutex>
 #include <string>
@@ -30,9 +32,42 @@ std::string LevelToString(AnofoxLogLevel level) {
 	}
 }
 
+// The level before any SET anofox_tab_trace_level: the environment variable ANOFOX_TRACE_LEVEL
+// (the same names as the setting), which also covers the lines printed during LOAD. An unset or
+// unknown value keeps the default.
+AnofoxLogLevel InitialLevel() {
+	const char *env = std::getenv("ANOFOX_TRACE_LEVEL");
+	if (!env) {
+		return AnofoxLogLevel::Info;
+	}
+	std::string value(env);
+	static constexpr const char *WHITESPACE = " \t\n\r\f\v";
+	const auto begin = value.find_first_not_of(WHITESPACE);
+	if (begin == std::string::npos) {
+		return AnofoxLogLevel::Info;
+	}
+	value = value.substr(begin, value.find_last_not_of(WHITESPACE) - begin + 1);
+	for (char &c : value) {
+		c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+	}
+	if (value == "warning") {
+		return AnofoxLogLevel::Warn;
+	}
+	if (value == "none") {
+		return AnofoxLogLevel::Off;
+	}
+	for (auto level : {AnofoxLogLevel::Trace, AnofoxLogLevel::Debug, AnofoxLogLevel::Info, AnofoxLogLevel::Warn,
+	                   AnofoxLogLevel::Error, AnofoxLogLevel::Critical, AnofoxLogLevel::Off}) {
+		if (value == LevelToString(level)) {
+			return level;
+		}
+	}
+	return AnofoxLogLevel::Info;
+}
+
 } // namespace
 
-AnofoxTraceConfig::AnofoxTraceConfig() : enabled(true), level(static_cast<int>(AnofoxLogLevel::Info)) {
+AnofoxTraceConfig::AnofoxTraceConfig() : enabled(true), level(static_cast<int>(InitialLevel())) {
 }
 
 AnofoxTraceConfig &AnofoxTraceConfig::Get() {

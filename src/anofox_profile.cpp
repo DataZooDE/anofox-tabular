@@ -73,6 +73,11 @@ static ColumnCategory ClassifyColumn(const string &data_type) {
 	if (upper_type.rfind("LIST(", 0) == 0) {
 		return ColumnCategory::LIST;
 	}
+	// An ENUM renders with its values, which would match the substring checks below:
+	// ENUM('internal', 'external') contains "INT", ENUM('date_a') contains "DATE"
+	if (upper_type.rfind("ENUM(", 0) == 0 || upper_type == "ENUM") {
+		return ColumnCategory::OTHER;
+	}
 
 	// INTERVAL before the numeric check, which would match its "INT"
 	if (upper_type == "INTERVAL") {
@@ -716,6 +721,9 @@ static void ProfileTableExecute(ClientContext &context, TableFunctionInput &data
 		                ", sample_size=" + std::to_string(bind_data.sample_size) +
 		                ", exact=" + (bind_data.exact ? "true" : "false") + ")");
 
+		// Checked at bind time too, but a prepared statement can be bound long before it runs
+		RejectTempTable(context, "profile_table", bind_data.table_name);
+		RejectUncommittedChanges(context, "profile_table");
 		auto con = OpenSiblingConnection(context);
 		SiblingInterruptForwarder forward_interrupt(context, con);
 
@@ -855,6 +863,117 @@ static unique_ptr<GlobalTableFunctionState> ProfileCorrelationsInit(ClientContex
 	return make_uniq<ProfileCorrelationsGlobalState>();
 }
 
+// Whether `expr`, a column, holds a finite number. NULL gives NULL, which a filter drops.
+static string IsFiniteSQL(const string &expr) {
+	return "isfinite(TRY_CAST(" + expr + " AS DOUBLE))";
+}
+
+// The rank of each value of `expr` with ties sharing the mean of their positions, as Spearman's
+// rho needs it: RANK() is the first position of a group of equal values, and the group spans as
+// many positions as it has rows. The peers are counted with a RANGE frame over the same ordering
+// as RANK(), not with PARTITION BY: a hash partitioned window emits its rows in a varying order,
+// and with it the floating-point sums of CORR would differ from run to run.
+// The ranks are over the column itself: exact for large integers, the same order as the DOUBLE
+// cast otherwise.
+static string MidRankSQL(const string &expr) {
+	return "(CAST(RANK() OVER (ORDER BY " + expr + ") AS DOUBLE) + (CAST(COUNT(*) OVER (ORDER BY " + expr +
+	       " RANGE BETWEEN CURRENT ROW AND CURRENT ROW) AS DOUBLE) - 1.0) / 2.0)";
+}
+
+// For each numeric column, whether every value is finite (no NULL, NaN or Inf), from one scan
+static vector<bool> FindCleanColumns(ClientContext &context, Connection &con, const string &table_name,
+                                     const vector<string> &numeric_cols) {
+	string sql = "SELECT ";
+	for (idx_t i = 0; i < numeric_cols.size(); i++) {
+		sql += (i > 0 ? ", " : "");
+		sql += "CAST(COUNT(*) - COUNT(CASE WHEN " + IsFiniteSQL(EscapeIdentifier(numeric_cols[i])) +
+		       " THEN 1 END) AS BIGINT)";
+	}
+	sql += " FROM query_table('" + EscapeStringLiteral(table_name) + "')";
+
+	auto res = con.Query(sql);
+	if (res->HasError()) {
+		ThrowIfInterrupted(context);
+		throw InvalidInputException("profile_correlations query failed: %s", res->GetError());
+	}
+	vector<bool> is_clean(numeric_cols.size(), false);
+	auto chunk = res->Fetch();
+	if (chunk && chunk->size() > 0) {
+		for (idx_t i = 0; i < numeric_cols.size(); i++) {
+			is_clean[i] = chunk->GetValue(i, 0).GetValue<int64_t>() == 0;
+		}
+	}
+	return is_clean;
+}
+
+// The query for all pairs (i, j), i < j, of `numeric_cols`, in that order. `numeric_vals` holds
+// the SQL of the columns' values as DOUBLE, evaluated against __anofox_src.
+// A pair of two clean columns uses every row, so the ranks of a clean column are the same in all
+// of its pairs: they are computed once, and one aggregation yields the coefficients of all clean
+// pairs. The other pairs are ranked among the rows where both values are finite.
+static string BuildCorrelationsSQL(const string &table_name, const vector<string> &numeric_cols,
+                                   const vector<string> &numeric_vals, const vector<bool> &is_clean) {
+	// Materialized: the reference values and every pair with a non-finite value read it again
+	string sql = "WITH __anofox_src AS MATERIALIZED (SELECT ";
+	for (idx_t i = 0; i < numeric_cols.size(); i++) {
+		sql += (i > 0 ? ", " : "") + EscapeIdentifier(numeric_cols[i]);
+	}
+	sql += " FROM query_table('" + EscapeStringLiteral(table_name) + "'))";
+
+	if (std::count(is_clean.begin(), is_clean.end(), true) >= 2) {
+		string ranked, aggregates;
+		for (idx_t i = 0; i < numeric_cols.size(); i++) {
+			if (!is_clean[i]) {
+				continue;
+			}
+			const auto a = std::to_string(i);
+			ranked += (ranked.empty() ? "" : ", ") + numeric_vals[i] + " AS __v_" + a + ", " +
+			          MidRankSQL(EscapeIdentifier(numeric_cols[i])) + " AS __r_" + a;
+			for (idx_t j = i + 1; j < numeric_cols.size(); j++) {
+				if (!is_clean[j]) {
+					continue;
+				}
+				const auto b = std::to_string(j);
+				aggregates += ", CORR(__v_" + a + ", __v_" + b + ") AS __p_" + a + "_" + b;
+				aggregates += ", CORR(__r_" + a + ", __r_" + b + ") AS __s_" + a + "_" + b;
+			}
+		}
+		sql += ", __anofox_clean_ranked AS (SELECT " + ranked + " FROM __anofox_src)";
+		sql += ", __anofox_clean_agg AS MATERIALIZED (SELECT CAST(COUNT(*) AS BIGINT) AS __n" + aggregates +
+		       " FROM __anofox_clean_ranked)";
+	}
+
+	bool first = true;
+	for (idx_t i = 0; i < numeric_cols.size(); i++) {
+		for (idx_t j = i + 1; j < numeric_cols.size(); j++) {
+			sql += first ? "\n" : "\nUNION ALL\n";
+			first = false;
+
+			const auto pair_names = "'" + EscapeStringLiteral(numeric_cols[i]) + "' AS column_a, '" +
+			                        EscapeStringLiteral(numeric_cols[j]) + "' AS column_b, ";
+			// The coefficients are clamped to [-1, 1]: floating-point rounding can yield
+			// 1.0000000000000002
+			if (is_clean[i] && is_clean[j]) {
+				const auto pair_suffix = std::to_string(i) + "_" + std::to_string(j);
+				sql += "SELECT " + pair_names + ClampUnitSQL("__p_" + pair_suffix) + " AS pearson, " +
+				       ClampUnitSQL("__s_" + pair_suffix) + " AS spearman, __n AS n FROM __anofox_clean_agg";
+				continue;
+			}
+
+			const auto ea = EscapeIdentifier(numeric_cols[i]);
+			const auto eb = EscapeIdentifier(numeric_cols[j]);
+			sql += "SELECT " + pair_names + ClampUnitSQL("__p") + " AS pearson, " + ClampUnitSQL("__s") +
+			       " AS spearman, __n AS n FROM ("
+			       "SELECT CORR(__v_a, __v_b) AS __p, CORR(__r_a, __r_b) AS __s, CAST(COUNT(*) AS BIGINT) AS __n"
+			       " FROM (SELECT " + numeric_vals[i] + " AS __v_a, " + numeric_vals[j] + " AS __v_b, " +
+			       MidRankSQL(ea) + " AS __r_a, " + MidRankSQL(eb) + " AS __r_b FROM __anofox_src"
+			       // finite pairs only: one NaN/Inf turns CORR into NaN
+			       " WHERE " + IsFiniteSQL(ea) + " AND " + IsFiniteSQL(eb) + ") _corr_sub) _corr_pair";
+		}
+	}
+	return sql;
+}
+
 static void ProfileCorrelationsExecute(ClientContext &context, TableFunctionInput &data_p,
                                         DataChunk &output) {
 	auto &bind_data = data_p.bind_data->Cast<ProfileCorrelationsBindData>();
@@ -866,6 +985,9 @@ static void ProfileCorrelationsExecute(ClientContext &context, TableFunctionInpu
 		AnofoxTrace(AnofoxLogLevel::Debug,
 		            "profile_correlations: scanning '" + bind_data.table_name + "'");
 
+		// Checked at bind time too, but a prepared statement can be bound long before it runs
+		RejectTempTable(context, "profile_correlations", bind_data.table_name);
+		RejectUncommittedChanges(context, "profile_correlations");
 		auto con = OpenSiblingConnection(context);
 		SiblingInterruptForwarder forward_interrupt(context, con);
 
@@ -894,51 +1016,17 @@ static void ProfileCorrelationsExecute(ClientContext &context, TableFunctionInpu
 			return;
 		}
 
-		// Build pairwise correlation SQL with a single src CTE
-		string tbl = EscapeStringLiteral(bind_data.table_name);
-		string sql = "WITH __anofox_src AS (SELECT * FROM query_table('" + tbl + "'))";
+		// One transaction for both queries: a commit in between could add a NULL or NaN to a column
+		// that was found clean. It ends with the connection if a query fails.
+		con.BeginTransaction();
+		const auto is_clean = FindCleanColumns(context, con, bind_data.table_name, numeric_cols);
+		AnofoxTrace(AnofoxLogLevel::Debug,
+		            "profile_correlations: " +
+		                std::to_string(std::count(is_clean.begin(), is_clean.end(), true)) + " of " +
+		                std::to_string(numeric_cols.size()) + " numeric columns have only finite values");
 
-		bool first = true;
-		for (size_t i = 0; i < numeric_cols.size(); i++) {
-			for (size_t j = i + 1; j < numeric_cols.size(); j++) {
-				string ea = EscapeIdentifier(numeric_cols[i]);
-				string eb = EscapeIdentifier(numeric_cols[j]);
-				string col_a_lit = "'" + EscapeStringLiteral(numeric_cols[i]) + "'";
-				string col_b_lit = "'" + EscapeStringLiteral(numeric_cols[j]) + "'";
-
-				if (!first) {
-					sql += "\nUNION ALL\n";
-				}
-				first = false;
-
-				// Pearson: CORR on raw values
-				// Spearman: CORR on rank-transformed values (subquery to separate window from agg)
-				// Both clamped to [-1, 1]: floating-point rounding can yield 1.0000000000000002
-				sql += "SELECT column_a, column_b, " + ClampUnitSQL("pearson") + " AS pearson, " +
-				       ClampUnitSQL("spearman") + " AS spearman, n FROM (SELECT"
-				       " " + col_a_lit + " AS column_a,"
-				       " " + col_b_lit + " AS column_b,"
-				       " CORR(a_val, b_val) AS pearson,"
-				       " CORR(a_rank, b_rank) AS spearman,"
-				       " CAST(COUNT(*) AS BIGINT) AS n"
-				       " FROM ("
-				       // ranks over the column itself: exact for large integers, the same
-				       // order as the DOUBLE cast otherwise
-				       "   SELECT"
-				       "     " + numeric_vals[i] + " AS a_val,"
-				       "     " + numeric_vals[j] + " AS b_val,"
-				       "     CAST(RANK() OVER (ORDER BY " + ea + ") AS DOUBLE)"
-				       "       AS a_rank,"
-				       "     CAST(RANK() OVER (ORDER BY " + eb + ") AS DOUBLE)"
-				       "       AS b_rank"
-				       "   FROM __anofox_src"
-				       // finite pairs only: one NaN/Inf turns CORR into NaN
-				       "   WHERE isfinite(TRY_CAST(" + ea + " AS DOUBLE)) AND isfinite(TRY_CAST(" + eb + " AS DOUBLE))"
-				       " ) _corr_sub) _corr_pair";
-			}
-		}
-
-		auto corr_res = con.Query(sql);
+		auto corr_res = con.Query(
+		    BuildCorrelationsSQL(bind_data.table_name, numeric_cols, numeric_vals, is_clean));
 		if (corr_res->HasError()) {
 			ThrowIfInterrupted(context);
 			throw InvalidInputException("profile_correlations query failed: %s",
@@ -958,6 +1046,7 @@ static void ProfileCorrelationsExecute(ClientContext &context, TableFunctionInpu
 				state.rows.push_back(std::move(row_vals));
 			}
 		}
+		con.Commit();
 
 		AnofoxTrace(AnofoxLogLevel::Info,
 		            "profile_correlations: computed " + std::to_string(state.rows.size()) +

@@ -131,6 +131,20 @@ struct IsoNode {
 };
 
 /**
+ * Node of the compiled scoring representation (IsolationForest::CompileCompactTrees):
+ * the few fields an axis-aligned numeric split needs, 24 bytes instead of a full IsoNode,
+ * all trees of the forest in one array.
+ */
+struct CompactIsoNode {
+    double split_or_path;   // Internal node: split threshold; leaf: path length
+    int32_t left_child;     // Index into the forest's node array (-1 if leaf)
+    int32_t right_child;    // Index into the forest's node array (-1 if leaf)
+    uint16_t feature_idx;   // Feature to split on
+    uint8_t is_leaf;
+    uint8_t pad_;
+};
+
+/**
  * Split candidate for SCiForest (information-gain guided splitting)
  * Holds a candidate split configuration and its computed gain score
  */
@@ -284,6 +298,11 @@ public:
     ) const;
 
     /**
+     * Get the nodes of this tree (children are indices into this vector, the root is first)
+     */
+    const std::vector<IsoNode>& GetNodes() const { return nodes_; }
+
+    /**
      * Get root node (for volume calculation)
      */
     const IsoNode& GetRootNode() const { return nodes_[root_idx_]; }
@@ -373,6 +392,31 @@ private:
     size_t ntry_;          // SCiForest: number of split candidates to evaluate (1=random IF)
     std::function<void()> interrupt_check_;  // Called per tree and per scored block; may throw
     double prob_pick_avg_gain_;  // SCiForest: probability of selecting best-gain split
+    std::vector<CompactIsoNode> compact_nodes_;  // All trees, compiled for depth scoring
+    std::vector<int32_t> compact_tree_roots_;    // Index of each tree's root in compact_nodes_
+    bool has_compact_trees_ = false;             // Whether the compiled trees match trees_
+
+    /**
+     * Compile the fitted trees into compact_nodes_ for iterative depth scoring. Only valid
+     * for trees with axis-aligned numeric splits; scores are bit-identical to the IsoNode
+     * traversal.
+     */
+    void CompileCompactTrees();
+
+    /** Drop the compiled trees (start of a refit) */
+    void ClearCompactTrees();
+
+    /**
+     * Sum of the path lengths of one point over all compiled trees
+     * @param value_of: Returns the value of a feature index for the point
+     */
+    template <class VALUE_OF>
+    double CompactPathLengthSum(const VALUE_OF& value_of) const;
+
+    /**
+     * Depth score 2^(-avg_path_length / c) from the summed path lengths of all trees
+     */
+    double DepthScore(double sum_path_length) const;
 
     /**
      * Compute average path length for unsuccessful search in BST
@@ -384,7 +428,8 @@ private:
 
     /**
      * Perform weighted random sampling without replacement
-     * @param weights: Sampling weights (higher = more likely to be selected)
+     * @param weights: Sampling weights (higher = more likely to be selected); negative or
+     *        non-finite weights throw std::invalid_argument
      * @param sample_size: Number of samples to select
      * @param rng: Random number generator
      * @return Vector of selected indices
@@ -458,7 +503,8 @@ public:
      * @param data: Column data (mixed numeric/categorical)
      * @param column_info: Column metadata
      * @param sample_weights: Optional sample weights (empty = uniform sampling)
-     * @throws std::invalid_argument on column count/type/length mismatches
+     * @throws std::invalid_argument on column count/type/length mismatches and on
+     *         negative or non-finite sample weights
      */
     void FitMixed(
         const std::vector<ColumnData>& data,

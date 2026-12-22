@@ -35,6 +35,196 @@ struct TreeBuildScratch {
 };
 
 // ============================================================================
+// Shared Helper Functions
+// ============================================================================
+
+/**
+ * Path length of a point that ends in a leaf: its depth plus the expected additional path
+ * length of a leaf with several samples
+ */
+static double LeafPathLength(size_t depth, size_t leaf_size) {
+    double path_length = static_cast<double>(depth);
+    if (leaf_size > 1) {
+        // c(n) = 2*H(n-1) - (2*(n-1)/n) where H is harmonic number
+        // Approximation: c(n) ≈ 2*(ln(n-1) + 0.5772) - 2*(n-1)/n
+        double n = static_cast<double>(leaf_size);
+        double c_n = 2.0 * (std::log(n - 1.0) + 0.5772156649) - (2.0 * (n - 1.0) / n);
+        path_length += c_n;
+    }
+    return path_length;
+}
+
+/**
+ * Random value between min_val and max_val. uniform_real_distribution is undefined when
+ * max_val - min_val overflows (-1e308 to 1e308), so such a range is interpolated instead.
+ */
+static double SampleBetween(double min_val, double max_val, std::mt19937& rng) {
+    if (std::isfinite(max_val - min_val)) {
+        std::uniform_real_distribution<double> dist(min_val, max_val);
+        return dist(rng);
+    }
+    std::uniform_real_distribution<double> unit_dist(0.0, 1.0);
+    const double u = unit_dist(rng);
+    return min_val * (1.0 - u) + max_val * u;
+}
+
+/**
+ * Reject a sampling weight that is negative or not finite
+ */
+static void ValidateSampleWeight(double weight) {
+    if (weight < 0.0) {
+        throw std::invalid_argument("sample_weights cannot contain negative values");
+    }
+    if (!std::isfinite(weight)) {
+        throw std::invalid_argument("sample_weights must contain finite non-negative values");
+    }
+}
+
+namespace {
+
+/**
+ * Weighted sampling without replacement. A Fenwick tree (binary indexed tree) over the
+ * positive weights is built once in O(N); a draw of S samples takes O(S log N) and restores
+ * the tree afterwards, so one sampler serves all trees of a forest.
+ */
+class WeightedSampler {
+public:
+    explicit WeightedSampler(const std::vector<double>& weights) {
+        double max_weight = 0.0;
+        for (size_t i = 0; i < weights.size(); i++) {
+            ValidateSampleWeight(weights[i]);
+            if (weights[i] > 0.0) {
+                pos_indices_.push_back(i);
+                pos_weights_.push_back(weights[i]);
+                total_weight_ += weights[i];
+                max_weight = std::max(max_weight, weights[i]);
+            }
+        }
+        if (!std::isfinite(total_weight_)) {
+            // The sum of huge weights overflows: only their ratios matter
+            total_weight_ = 0.0;
+            for (double& weight : pos_weights_) {
+                weight /= max_weight;
+                total_weight_ += weight;
+            }
+        }
+
+        const size_t m = pos_indices_.size();
+        base_bit_.assign(m + 1, 0.0);
+        for (size_t node = 1; node <= m; node++) {
+            base_bit_[node] += pos_weights_[node - 1];
+            const size_t parent = node + LowestBit(node);
+            if (parent <= m) {
+                base_bit_[parent] += base_bit_[node];
+            }
+        }
+        working_bit_ = base_bit_;
+        used_.assign(m, 0);
+        while (top_step_ * 2 <= m) {
+            top_step_ *= 2;
+        }
+    }
+
+    /**
+     * Draw up to sample_size indices with a positive weight, each at most once
+     */
+    std::vector<size_t> Draw(size_t sample_size, std::mt19937& rng, const std::function<void()>& interrupt_check) {
+        const size_t m = pos_indices_.size();
+        std::vector<size_t> selected;
+        if (m == 0 || sample_size == 0 || !std::isfinite(total_weight_) || total_weight_ <= 0.0) {
+            return selected;
+        }
+        const size_t n_draws = std::min(sample_size, m);
+        selected.reserve(n_draws);
+        drawn_.clear();
+
+        double remaining_weight = total_weight_;
+        std::uniform_real_distribution<double> dist(0.0, 1.0);
+        while (drawn_.size() < n_draws) {
+            if (interrupt_check) {
+                interrupt_check();
+            }
+            size_t pos = FindPosition(dist(rng) * remaining_weight);
+            // Rounding residue of removed weights can lead to an entry that is already drawn
+            if (used_[pos] && !FindNearestUnused(pos)) {
+                break;
+            }
+            used_[pos] = 1;
+            drawn_.push_back(pos);
+            selected.push_back(pos_indices_[pos]);
+
+            // Remove the weight of this entry
+            for (size_t node = pos + 1; node <= m; node += LowestBit(node)) {
+                working_bit_[node] -= pos_weights_[pos];
+            }
+            remaining_weight -= pos_weights_[pos];
+            if (remaining_weight <= 0.0) {
+                break;  // No more weight to sample from
+            }
+        }
+
+        // Copy the changed nodes back (adding the weights again would accumulate rounding errors)
+        for (size_t pos : drawn_) {
+            used_[pos] = 0;
+            for (size_t node = pos + 1; node <= m; node += LowestBit(node)) {
+                working_bit_[node] = base_bit_[node];
+            }
+        }
+        return selected;
+    }
+
+private:
+    static size_t LowestBit(size_t node) {
+        return node & (~node + 1);
+    }
+
+    /**
+     * Smallest position whose cumulative weight (including its own) is >= target
+     */
+    size_t FindPosition(double target) const {
+        const size_t m = pos_indices_.size();
+        size_t pos = 0;
+        for (size_t step = top_step_; step > 0; step /= 2) {
+            const size_t next = pos + step;
+            if (next <= m && working_bit_[next] < target) {
+                pos = next;
+                target -= working_bit_[next];
+            }
+        }
+        return std::min(pos, m - 1);
+    }
+
+    /**
+     * Move pos to the nearest entry that is not drawn yet; false when every entry is drawn
+     */
+    bool FindNearestUnused(size_t& pos) const {
+        const size_t m = used_.size();
+        for (size_t offset = 1; offset < m; offset++) {
+            if (pos >= offset && !used_[pos - offset]) {
+                pos -= offset;
+                return true;
+            }
+            if (pos + offset < m && !used_[pos + offset]) {
+                pos += offset;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    std::vector<size_t> pos_indices_;   // Rows with a positive weight
+    std::vector<double> pos_weights_;   // Their weights
+    double total_weight_ = 0.0;
+    std::vector<double> base_bit_;      // Fenwick tree (1-indexed) over pos_weights_
+    std::vector<double> working_bit_;   // base_bit_ without the entries drawn so far
+    std::vector<uint8_t> used_;         // Entries drawn so far
+    std::vector<size_t> drawn_;         // The same entries as positions, for the rollback
+    size_t top_step_ = 1;               // Largest power of two <= number of entries
+};
+
+} // namespace
+
+// ============================================================================
 // SCiForest Helper Functions
 // ============================================================================
 
@@ -131,8 +321,7 @@ static bool GenerateNumericSplitCandidate(
     }
 
     // Random split value
-    std::uniform_real_distribution<double> split_dist(min_val, max_val);
-    double split_value = split_dist(rng);
+    double split_value = SampleBetween(min_val, max_val, rng);
 
     // Partition samples (value buffers reused across candidates, issue #60)
     candidate.left_indices.clear();
@@ -363,8 +552,7 @@ static bool GenerateHyperplaneSplitCandidate(
     }
 
     // Random intercept
-    std::uniform_real_distribution<double> intercept_dist(min_proj, max_proj);
-    double intercept = intercept_dist(rng);
+    double intercept = SampleBetween(min_proj, max_proj, rng);
 
     // Partition samples (projection buffers reused, issue #60)
     candidate.left_indices.clear();
@@ -479,8 +667,7 @@ void IsolationTree::BuildTree(
     }
 
     // Random split value between min and max
-    std::uniform_real_distribution<double> split_dist(min_val, max_val);
-    double split_value = split_dist(rng);
+    double split_value = SampleBetween(min_val, max_val, rng);
 
     // Partition samples into left and right
     std::vector<size_t> left_indices, right_indices;
@@ -531,16 +718,7 @@ double IsolationTree::ComputePathLengthRecursive(
 
     // Terminal node: return current depth + adjustment for leaf size
     if (node.is_leaf) {
-        double path_length = static_cast<double>(current_depth);
-        // Adjustment for leaves with multiple samples (expected additional path length)
-        if (node.leaf_size > 1) {
-            // c(n) = 2*H(n-1) - (2*(n-1)/n) where H is harmonic number
-            // Approximation: c(n) ≈ 2*(ln(n-1) + 0.5772) - 2*(n-1)/n
-            double n = static_cast<double>(node.leaf_size);
-            double c_n = 2.0 * (std::log(n - 1.0) + 0.5772156649) - (2.0 * (n - 1.0) / n);
-            path_length += c_n;
-        }
-        return path_length;
+        return LeafPathLength(current_depth, node.leaf_size);
     }
 
     // Internal node: traverse based on feature value
@@ -753,16 +931,7 @@ double IsolationTree::ComputePathLengthMixedRecursive(
 
     // Terminal node: return current depth + adjustment for leaf size
     if (node.is_leaf) {
-        double path_length = static_cast<double>(current_depth);
-        // Adjustment for leaves with multiple samples (expected additional path length)
-        if (node.leaf_size > 1) {
-            // c(n) = 2*H(n-1) - (2*(n-1)/n) where H is harmonic number
-            // Approximation: c(n) ≈ 2*(ln(n-1) + 0.5772) - 2*(n-1)/n
-            double n = static_cast<double>(node.leaf_size);
-            double c_n = 2.0 * (std::log(n - 1.0) + 0.5772156649) - (2.0 * (n - 1.0) / n);
-            path_length += c_n;
-        }
-        return path_length;
+        return LeafPathLength(current_depth, node.leaf_size);
     }
 
     // Check if this is a hyperplane split (ndim > 1)
@@ -1007,6 +1176,82 @@ double IsolationForest::AveragePathLength(size_t n) {
     return 2.0 * h_approx - (2.0 * static_cast<double>(n - 1) / static_cast<double>(n));
 }
 
+void IsolationForest::ClearCompactTrees() {
+    compact_nodes_.clear();
+    compact_tree_roots_.clear();
+    has_compact_trees_ = false;
+}
+
+void IsolationForest::CompileCompactTrees() {
+    static_assert(sizeof(CompactIsoNode) == 24, "CompactIsoNode must stay compact");
+    ClearCompactTrees();
+
+    size_t total_nodes = 0;
+    for (const auto& tree : trees_) {
+        if (tree.GetNodeCount() == 0) {
+            return;
+        }
+        total_nodes += tree.GetNodeCount();
+    }
+    if (total_nodes > static_cast<size_t>(std::numeric_limits<int32_t>::max())) {
+        return;  // Not addressable with 32-bit children: score through the IsoNode trees
+    }
+
+    compact_nodes_.reserve(total_nodes);
+    compact_tree_roots_.reserve(trees_.size());
+    for (const auto& tree : trees_) {
+        const int32_t root = static_cast<int32_t>(compact_nodes_.size());
+        compact_tree_roots_.push_back(root);
+        for (const IsoNode& node : tree.GetNodes()) {
+            CompactIsoNode compact {};
+            compact.is_leaf = node.is_leaf ? 1 : 0;
+            if (node.is_leaf) {
+                compact.split_or_path = LeafPathLength(node.depth, node.leaf_size);
+                compact.left_child = -1;
+                compact.right_child = -1;
+            } else {
+                compact.split_or_path = node.split_value;
+                compact.left_child = root + node.left_child;
+                compact.right_child = root + node.right_child;
+                compact.feature_idx = node.feature_idx;
+            }
+            compact_nodes_.push_back(compact);
+        }
+    }
+    has_compact_trees_ = true;
+}
+
+template <class VALUE_OF>
+double IsolationForest::CompactPathLengthSum(const VALUE_OF& value_of) const {
+    double sum_path_length = 0.0;
+    for (int32_t root : compact_tree_roots_) {
+        const CompactIsoNode* node = &compact_nodes_[root];
+        while (!node->is_leaf) {
+            const double val = value_of(node->feature_idx);
+            // NaN goes left, as in IsolationTree::ComputePathLength
+            const bool goes_left = std::isnan(val) || val < node->split_or_path;
+            node = &compact_nodes_[goes_left ? node->left_child : node->right_child];
+        }
+        sum_path_length += node->split_or_path;
+    }
+    return sum_path_length;
+}
+
+double IsolationForest::DepthScore(double sum_path_length) const {
+    double avg_path_length = sum_path_length / static_cast<double>(trees_.size());
+
+    // Normalize by average path length for random BST
+    // Use actual_sample_size_ (the size actually used during training)
+    double c = AveragePathLength(actual_sample_size_);
+    if (c == 0.0) {
+        return 0.0;
+    }
+
+    // Anomaly score: 2^(-avg_path_length / c)
+    // Range: [0, 1], where 1 = anomaly, 0 = inlier
+    return std::pow(2.0, -avg_path_length / c);
+}
+
 void IsolationForest::Fit(const std::vector<std::vector<double>>& data) {
     if (data.empty()) {
         return;
@@ -1033,6 +1278,7 @@ void IsolationForest::Fit(const std::vector<std::vector<double>>& data) {
     // constructed forest with the same parameters.
     rng_.seed(static_cast<std::mt19937::result_type>(seed_));
     trees_.assign(n_trees_, IsolationTree());
+    ClearCompactTrees();
     is_mixed_type_ = false;
     column_info_.clear();
     sample_weights_.clear();
@@ -1062,6 +1308,7 @@ void IsolationForest::Fit(const std::vector<std::vector<double>>& data) {
         // Build tree
         trees_[t].BuildTree(data, sample_indices, 0, max_depth, rng_);
     }
+    CompileCompactTrees();
 }
 
 double IsolationForest::Score(const std::vector<double>& point) const {
@@ -1078,23 +1325,14 @@ double IsolationForest::Score(const std::vector<double>& point) const {
             "IsolationForest::Score: point width does not match the fitted feature count");
     }
 
-    // Compute average path length across all trees
+    if (has_compact_trees_) {
+        return DepthScore(CompactPathLengthSum([&point](size_t feature) { return point[feature]; }));
+    }
     double sum_path_length = 0.0;
     for (const auto& tree : trees_) {
         sum_path_length += tree.ComputePathLength(point);
     }
-    double avg_path_length = sum_path_length / static_cast<double>(trees_.size());
-
-    // Normalize by average path length for random BST
-    // Use actual_sample_size_ (the size actually used during training)
-    double c = AveragePathLength(actual_sample_size_);
-    if (c == 0.0) {
-        return 0.0;
-    }
-
-    // Anomaly score: 2^(-avg_path_length / c)
-    // Range: [0, 1], where 1 = anomaly, 0 = inlier
-    return std::pow(2.0, -avg_path_length / c);
+    return DepthScore(sum_path_length);
 }
 
 std::vector<double> IsolationForest::ScoreBatch(
@@ -1180,85 +1418,7 @@ std::vector<size_t> IsolationForest::WeightedSample(
     size_t sample_size,
     std::mt19937& rng
 ) {
-    // If weights empty or sample_size is 0, return empty
-    if (weights.empty() || sample_size == 0) {
-        return {};
-    }
-
-    // Compute cumulative weights for weighted sampling
-    std::vector<double> cumulative(weights.size());
-    cumulative[0] = weights[0];
-    for (size_t i = 1; i < weights.size(); i++) {
-        cumulative[i] = cumulative[i - 1] + weights[i];
-    }
-
-    double total_weight = cumulative.back();
-    if (total_weight <= 0.0) {
-        return {};  // No valid weights
-    }
-
-    // Sample without replacement using weighted random selection
-    std::vector<size_t> selected;
-    selected.reserve(sample_size);
-    std::vector<bool> used(weights.size(), false);
-
-    std::uniform_real_distribution<double> dist(0.0, 1.0);
-
-    while (selected.size() < sample_size) {
-        double target = dist(rng) * total_weight;
-
-        // Binary search for the target
-        size_t left = 0, right = cumulative.size();
-        while (left < right) {
-            size_t mid = left + (right - left) / 2;
-            if (cumulative[mid] < target) {
-                left = mid + 1;
-            } else {
-                right = mid;
-            }
-        }
-
-        // Handle edge cases
-        if (left >= cumulative.size()) {
-            left = cumulative.size() - 1;
-        }
-
-        // If already used, find nearest unused
-        if (used[left]) {
-            // Linear search for nearest unused (simple fallback)
-            bool found = false;
-            for (size_t offset = 1; offset < weights.size() && !found; offset++) {
-                if (left >= offset && !used[left - offset] && weights[left - offset] > 0) {
-                    left = left - offset;
-                    found = true;
-                } else if (left + offset < weights.size() && !used[left + offset] && weights[left + offset] > 0) {
-                    left = left + offset;
-                    found = true;
-                }
-            }
-            if (!found) {
-                break;  // No more valid samples available
-            }
-        }
-
-        if (weights[left] > 0 && !used[left]) {
-            selected.push_back(left);
-            used[left] = true;
-
-            // Update cumulative weights by removing this sample's weight
-            double removed_weight = weights[left];
-            for (size_t i = left; i < cumulative.size(); i++) {
-                cumulative[i] -= removed_weight;
-            }
-            total_weight -= removed_weight;
-
-            if (total_weight <= 0.0) {
-                break;  // No more weight to sample from
-            }
-        }
-    }
-
-    return selected;
+    return WeightedSampler(weights).Draw(sample_size, rng, nullptr);
 }
 
 void IsolationForest::FitMixed(
@@ -1299,6 +1459,7 @@ void IsolationForest::FitMixed(
     // constructed forest with the same parameters.
     rng_.seed(static_cast<std::mt19937::result_type>(seed_));
     trees_.assign(n_trees_, IsolationTree());
+    ClearCompactTrees();
     total_volume_ = 0.0;
 
     n_features_ = data.size();
@@ -1311,11 +1472,8 @@ void IsolationForest::FitMixed(
         if (sample_weights_.size() != n_rows) {
             throw std::invalid_argument("sample_weights size must match data size");
         }
-        // Check for negative weights
-        for (size_t i = 0; i < sample_weights_.size(); i++) {
-            if (sample_weights_[i] < 0.0) {
-                throw std::invalid_argument("sample_weights cannot contain negative values");
-            }
+        for (double weight : sample_weights_) {
+            ValidateSampleWeight(weight);
         }
     }
 
@@ -1348,6 +1506,9 @@ void IsolationForest::FitMixed(
     // Default: ceil(log2(sample_size)) + 1
     size_t max_depth = static_cast<size_t>(std::ceil(std::log2(actual_sample_size_))) + 1;
 
+    // The weighted sampler is built once and shared by all trees
+    WeightedSampler weighted_sampler(sample_weights_);
+
     // Build all trees
     for (size_t t = 0; t < n_trees_; t++) {
         if (interrupt_check_) {
@@ -1363,12 +1524,20 @@ void IsolationForest::FitMixed(
             sample_indices.resize(actual_sample_size_);
         } else {
             // Weighted sampling
-            sample_indices = WeightedSample(sample_weights_, actual_sample_size_, rng_);
+            sample_indices = weighted_sampler.Draw(actual_sample_size_, rng_, interrupt_check_);
         }
 
         // Build tree with mixed-type support (pass ndim, coef_type, ntry, prob_pick_avg_gain)
         trees_[t].BuildTreeMixed(data, column_info, sample_indices, 0, max_depth, rng_,
                                  ndim_, coef_type_, ntry_, prob_pick_avg_gain_);
+    }
+
+    // Depth scoring over axis-aligned numeric splits has a compact representation
+    const bool all_numeric = std::all_of(column_info_.begin(), column_info_.end(), [](const ColumnInfo& column) {
+        return column.type == FeatureType::NUMERIC;
+    });
+    if (scoring_metric_ == ScoringMetric::Depth && ndim_ == 1 && all_numeric) {
+        CompileCompactTrees();
     }
 }
 
@@ -1422,21 +1591,15 @@ double IsolationForest::ScoreMixed(
         return std::pow(2.0, -avg_adj_depth / c);
     } else {
         // Standard depth scoring (default)
+        if (has_compact_trees_) {
+            return DepthScore(
+                CompactPathLengthSum([&numeric_values](size_t feature) { return numeric_values[feature]; }));
+        }
         double sum_path_length = 0.0;
         for (const auto& tree : trees_) {
             sum_path_length += tree.ComputePathLengthMixed(numeric_values, category_indices, column_info_);
         }
-        double avg_path_length = sum_path_length / static_cast<double>(trees_.size());
-
-        // Normalize by average path length for random BST
-        double c = AveragePathLength(actual_sample_size_);
-        if (c == 0.0) {
-            return 0.0;
-        }
-
-        // Anomaly score: 2^(-avg_path_length / c)
-        // Range: [0, 1], where 1 = anomaly, 0 = inlier
-        return std::pow(2.0, -avg_path_length / c);
+        return DepthScore(sum_path_length);
     }
 }
 
@@ -1459,6 +1622,22 @@ std::vector<double> IsolationForest::ScoreBatchMixed(
 
     std::vector<double> scores;
     scores.reserve(n_rows);
+
+    // Compiled trees read the columns directly, without assembling the row first
+    const bool columns_match = is_mixed_type_ && n_features == n_features_ &&
+                               std::all_of(data.begin(), data.end(), [](const ColumnData& column) {
+                                   return column.type == FeatureType::NUMERIC;
+                               });
+    if (has_compact_trees_ && columns_match) {
+        for (size_t row = 0; row < n_rows; row++) {
+            if (interrupt_check_ && row % INTERRUPT_CHECK_ROWS == 0) {
+                interrupt_check_();
+            }
+            scores.push_back(DepthScore(
+                CompactPathLengthSum([&data, row](size_t feature) { return data[feature].numeric_values[row]; })));
+        }
+        return scores;
+    }
 
     // Prepare vectors for each row
     std::vector<double> numeric_values(n_features);

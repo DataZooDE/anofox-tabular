@@ -839,9 +839,7 @@ static unique_ptr<FunctionData> IsolationForestMultivariateBind(ClientContext &c
 	// Extended IF: coef_type parameter (optional, index 8)
 	anofox::CoefType coef_type = anofox::CoefType::Uniform;  // Default: uniform
 	if (input.inputs.size() > 8 && !input.inputs[8].IsNull()) {
-		string coef_type_str = input.inputs[8].ToString();
-		// Convert to lowercase for comparison
-		std::transform(coef_type_str.begin(), coef_type_str.end(), coef_type_str.begin(), ::tolower);
+		string coef_type_str = LowerOption(input.inputs[8].ToString());
 		if (coef_type_str == "normal") {
 			coef_type = anofox::CoefType::Normal;
 		} else if (coef_type_str != "uniform") {
@@ -852,8 +850,7 @@ static unique_ptr<FunctionData> IsolationForestMultivariateBind(ClientContext &c
 	// scoring_metric parameter (optional, index 9)
 	anofox::ScoringMetric scoring_metric = anofox::ScoringMetric::Depth;  // Default: depth
 	if (input.inputs.size() > 9 && !input.inputs[9].IsNull()) {
-		string metric_str = input.inputs[9].ToString();
-		std::transform(metric_str.begin(), metric_str.end(), metric_str.begin(), ::tolower);
+		string metric_str = LowerOption(input.inputs[9].ToString());
 		if (metric_str == "density") {
 			scoring_metric = anofox::ScoringMetric::Density;
 		} else if (metric_str == "adj_depth") {
@@ -942,6 +939,10 @@ static void IsolationForestExecute(ClientContext &context, TableFunctionInput &d
 	if (!state.executed) {
 		state.executed = true;
 
+		// Checked at bind time too, but a prepared statement can be bound long before it runs
+		const string function_name = bind_data.is_multivariate ? "isolation_forest_mv" : "isolation_forest";
+		RejectTempTable(context, function_name, bind_data.table_name);
+		RejectUncommittedChanges(context, function_name);
 		auto con = OpenSiblingConnection(context);
 
 		// Step 1: Detect column types from the source table
@@ -1076,6 +1077,20 @@ static void IsolationForestExecute(ClientContext &context, TableFunctionInput &d
 					}
 					if (!valid_row) continue;
 
+					// Checked before rows with a NaN or +-Inf feature are left out of the fit, so an
+					// invalid weight is an error in any scored or skipped row
+					double weight = 0.0;
+					if (bind_data.has_weight_column) {
+						auto idx = formats[weight_col_idx].sel->get_index(row);
+						weight = UnifiedVectorFormat::GetData<double>(formats[weight_col_idx])[idx];
+						if (weight < 0.0) {
+							throw InvalidInputException("sample_weights cannot contain negative values");
+						}
+						if (!std::isfinite(weight)) {
+							throw InvalidInputException("sample_weights must contain finite non-negative values");
+						}
+					}
+
 					auto kind = IsolationRowKind::FINITE;
 					for (idx_t col = 0; col < bind_data.column_names.size() && kind != IsolationRowKind::SKIPPED_NAN;
 					     ++col) {
@@ -1115,10 +1130,8 @@ static void IsolationForestExecute(ClientContext &context, TableFunctionInput &d
 						}
 					}
 
-					// Extract weight value if weight column is present (last column in result)
 					if (bind_data.has_weight_column) {
-						auto idx = formats[weight_col_idx].sel->get_index(row);
-						sample_weights.push_back(UnifiedVectorFormat::GetData<double>(formats[weight_col_idx])[idx]);
+						sample_weights.push_back(weight);
 					}
 				}
 			}
@@ -1484,6 +1497,10 @@ static void DBSCANExecute(ClientContext &context, TableFunctionInput &data_p, Da
 	if (!state.executed) {
 		state.executed = true;
 
+		// Checked at bind time too, but a prepared statement can be bound long before it runs
+		const string function_name = bind_data.is_multivariate ? "dbscan_mv" : "dbscan";
+		RejectTempTable(context, function_name, bind_data.table_name);
+		RejectUncommittedChanges(context, function_name);
 		auto con = OpenSiblingConnection(context);
 
 		// Materialize the selected columns as DOUBLE, skipping rows with NULLs
@@ -1513,7 +1530,7 @@ static void DBSCANExecute(ClientContext &context, TableFunctionInput &data_p, Da
 			throw InvalidInputException("Failed to query source table: %s", result->GetError());
 		}
 
-		std::vector<std::vector<double>> data;
+		std::vector<double> flat_data; // row-major: n_features values per point
 		std::vector<UnifiedVectorFormat> formats;
 		while (true) {
 			ThrowIfInterrupted(context);
@@ -1545,32 +1562,33 @@ static void DBSCANExecute(ClientContext &context, TableFunctionInput &data_p, Da
 				if (bind_data.id_column.Enabled()) {
 					state.id_values.push_back(chunk->data[n_features].GetValue(row));
 				}
-				std::vector<double> point(n_features);
 				for (idx_t col = 0; col < n_features; ++col) {
-					point[col] = UnifiedVectorFormat::GetData<double>(formats[col])[formats[col].sel->get_index(row)];
+					flat_data.push_back(
+					    UnifiedVectorFormat::GetData<double>(formats[col])[formats[col].sel->get_index(row)]);
 				}
-				if (!bind_data.is_multivariate) {
-					state.first_column_values.push_back(point[0]);
-				}
-				data.push_back(std::move(point));
 			}
 		}
 		if (result->HasError()) {
 			throw InvalidInputException("Failed to query source table: %s", result->GetError());
 		}
 
-		state.total_count = static_cast<int64_t>(data.size());
+		const size_t n_points = state.source_row_ids.size();
+		state.total_count = static_cast<int64_t>(n_points);
 
-		if (!data.empty()) {
+		if (n_points > 0) {
 			DBSCAN dbscan(bind_data.eps, static_cast<size_t>(bind_data.min_pts));
 			dbscan.SetInterruptCheck([&context]() { ThrowIfInterrupted(context); });
-			dbscan.Fit(data);
+			dbscan.FitFlat(flat_data, n_points, n_features);
 
 			state.points = dbscan.GetResults();
 			state.anomaly_scores = dbscan.ComputeAnomalyScores();
 			state.cluster_count = static_cast<int64_t>(dbscan.GetClusterCount());
 			state.noise_count = static_cast<int64_t>(dbscan.GetNoiseCount());
 			state.largest_cluster_size = static_cast<int64_t>(dbscan.GetLargestClusterSize());
+		}
+		if (!bind_data.is_multivariate) {
+			// One feature: the matrix is the "value" output column
+			state.first_column_values = std::move(flat_data);
 		}
 
 		AnofoxTrace(AnofoxLogLevel::Debug, "metric: dbscan table='" + bind_data.table_name +

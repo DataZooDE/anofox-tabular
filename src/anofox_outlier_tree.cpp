@@ -17,6 +17,7 @@
 #include <iomanip>
 #include <limits>
 #include <sstream>
+#include <unordered_map>
 #include "anofox_tabular_banner.hpp"
 
 namespace duckdb {
@@ -26,7 +27,19 @@ namespace anofox {
 // OutlierTree Implementation
 //===--------------------------------------------------------------------===//
 
+// Rows processed between two interrupt checks within one cluster
+static constexpr size_t INTERRUPT_CHECK_ROWS = 65536;
+
 OutlierTree::OutlierTree(const OutlierTreeParams& params) : params_(params) {}
+
+size_t OutlierTree::MaxOutliers(size_t n_samples) const {
+    // The conversion of a NaN or infinite product to size_t is undefined
+    if (!std::isfinite(params_.max_perc_outliers) || params_.max_perc_outliers <= 0.0) {
+        return 1;
+    }
+    const double fraction = std::min(params_.max_perc_outliers, 1.0);
+    return std::max<size_t>(1, static_cast<size_t>(std::ceil(static_cast<double>(n_samples) * fraction)));
+}
 
 std::vector<OutlierExplanation> OutlierTree::FitPredict(
     const std::vector<ColumnData>& data,
@@ -52,9 +65,10 @@ std::vector<OutlierExplanation> OutlierTree::FitPredict(
 
     // For each column as target, build a tree and find outliers
     for (size_t target_col = 0; target_col < data.size(); ++target_col) {
-        AnofoxTrace(AnofoxLogLevel::Debug,
-                   "OutlierTree: Processing target column: " + column_info[target_col].name +
-                   " (" + (column_info[target_col].type == FeatureType::NUMERIC ? "numeric" : "categorical") + ")");
+        AnofoxTraceLazy(AnofoxLogLevel::Debug, [&]() {
+            return "OutlierTree: Processing target column: " + column_info[target_col].name +
+                   " (" + (column_info[target_col].type == FeatureType::NUMERIC ? "numeric" : "categorical") + ")";
+        });
 
         std::vector<SplitCondition> no_conditions;
         BuildTreeForColumn(data, column_info, target_col, all_indices,
@@ -78,6 +92,8 @@ void OutlierTree::BuildTreeForColumn(
     size_t current_depth,
     std::vector<OutlierExplanation>& outliers
 ) {
+    CheckInterrupt();
+
     // Update max depth reached
     if (current_depth > max_depth_reached_) {
         max_depth_reached_ = current_depth;
@@ -205,34 +221,36 @@ void OutlierTree::FindOutliersInNumericCluster(
     // Compute cluster statistics
     NumericClusterStats stats = ComputeNumericStats(data[target_col], row_indices);
 
-    AnofoxTrace(AnofoxLogLevel::Debug,
-               "OutlierTree: Evaluating cluster for " + column_info[target_col].name +
+    AnofoxTraceLazy(AnofoxLogLevel::Debug, [&]() {
+        return "OutlierTree: Evaluating cluster for " + column_info[target_col].name +
                ", n=" + std::to_string(stats.n_samples) +
                ", median=" + std::to_string(stats.median) +
                ", mad_scaled=" + std::to_string(stats.mad_scaled) +
                ", spread=" + std::to_string(stats.spread) +
-               ", z_outlier=" + std::to_string(params_.z_outlier));
+               ", z_outlier=" + std::to_string(params_.z_outlier);
+    });
 
     if (stats.n_samples < 3) {
-        AnofoxTrace(AnofoxLogLevel::Debug,
-                   "OutlierTree: Skipping cluster for " + column_info[target_col].name + ": only " +
-                   std::to_string(stats.n_samples) + " finite value(s)");
+        AnofoxTraceLazy(AnofoxLogLevel::Debug, [&]() {
+            return "OutlierTree: Skipping cluster for " + column_info[target_col].name + ": only " +
+                   std::to_string(stats.n_samples) + " finite value(s)";
+        });
         return;
     }
     if (stats.mad_scaled < 1e-10) {
         // More than half of the values share one value: the MAD cannot scale the z-score
-        AnofoxTrace(AnofoxLogLevel::Debug,
-                   "OutlierTree: MAD is 0 for " + column_info[target_col].name + " (n=" +
+        AnofoxTraceLazy(AnofoxLogLevel::Debug, [&]() {
+            return "OutlierTree: MAD is 0 for " + column_info[target_col].name + " (n=" +
                    std::to_string(stats.n_samples) + "), " +
                    (stats.spread < 1e-10
                         ? std::string("every finite value equals the median ") + std::to_string(stats.median) +
                               ": only values off the median can be outliers"
-                        : "using the scaled mean absolute deviation " + std::to_string(stats.spread)));
+                        : "using the scaled mean absolute deviation " + std::to_string(stats.spread));
+        });
     }
 
     // Maximum number of outliers allowed in this cluster
-    size_t max_outliers = static_cast<size_t>(std::ceil(stats.n_samples * params_.max_perc_outliers));
-    if (max_outliers == 0) max_outliers = 1;
+    const size_t max_outliers = MaxOutliers(stats.n_samples);
 
     // Calculate confidence bounds
     double lower_bound = stats.GetLowerBound(params_.z_norm);
@@ -241,7 +259,11 @@ void OutlierTree::FindOutliersInNumericCluster(
     // Collect potential outliers
     std::vector<std::pair<size_t, double>> potential_outliers;  // (row_idx, z_score)
 
+    size_t rows_seen = 0;
     for (size_t idx : row_indices) {
+        if (++rows_seen % INTERRUPT_CHECK_ROWS == 0) {
+            CheckInterrupt();
+        }
         double value = data[target_col].numeric_values[idx];
         if (std::isnan(value)) {
             continue;  // NaN is neither high nor low
@@ -249,10 +271,11 @@ void OutlierTree::FindOutliersInNumericCluster(
         // Use robust z-score (based on median/MAD) for outlier detection
         double z = stats.GetRobustZScore(value);
 
-        AnofoxTrace(AnofoxLogLevel::Debug,
-                   "OutlierTree: Row " + std::to_string(idx) +
+        AnofoxTraceLazy(AnofoxLogLevel::Debug, [&]() {
+            return "OutlierTree: Row " + std::to_string(idx) +
                    " value=" + std::to_string(value) +
-                   " robust_z=" + std::to_string(z));
+                   " robust_z=" + std::to_string(z);
+        });
 
         if (std::abs(z) >= params_.z_outlier) {
             potential_outliers.push_back({idx, z});
@@ -271,21 +294,27 @@ void OutlierTree::FindOutliersInNumericCluster(
             double value = data[target_col].numeric_values[candidate.first];
             return value_counts[value] > max_outliers;
         };
-        for (const auto& [value, count] : value_counts) {
-            if (count > max_outliers) {
-                AnofoxTrace(AnofoxLogLevel::Debug,
-                           "OutlierTree: Not flagging " + std::to_string(value) + " in " +
-                           column_info[target_col].name + ": it occurs " + std::to_string(count) +
-                           " times, more than the " + std::to_string(max_outliers) + " outlier(s) allowed");
+        // No structured binding: a lambda cannot capture one in C++17
+        for (const auto& entry : value_counts) {
+            if (entry.second > max_outliers) {
+                AnofoxTraceLazy(AnofoxLogLevel::Debug, [&]() {
+                    return "OutlierTree: Not flagging " + std::to_string(entry.first) + " in " +
+                           column_info[target_col].name + ": it occurs " + std::to_string(entry.second) +
+                           " times, more than the " + std::to_string(max_outliers) + " outlier(s) allowed";
+                });
             }
         }
         potential_outliers.erase(std::remove_if(potential_outliers.begin(), potential_outliers.end(), repeated),
                                  potential_outliers.end());
     }
 
-    // Sort by absolute z-score (most extreme first)
-    std::sort(potential_outliers.begin(), potential_outliers.end(),
-              [](const auto& a, const auto& b) { return std::abs(a.second) > std::abs(b.second); });
+    // Sort by absolute z-score (most extreme first), ties by row: which of several equally
+    // extreme rows fall under max_outliers must not depend on the sort implementation
+    std::sort(potential_outliers.begin(), potential_outliers.end(), [](const auto& a, const auto& b) {
+        const double abs_a = std::abs(a.second);
+        const double abs_b = std::abs(b.second);
+        return abs_a != abs_b ? abs_a > abs_b : a.first < b.first;
+    });
 
     // Flag outliers up to max_outliers limit
     size_t outlier_count = 0;
@@ -340,8 +369,7 @@ void OutlierTree::FindOutliersInCategoricalCluster(
     }
 
     // Maximum number of outliers allowed
-    size_t max_outliers = static_cast<size_t>(std::ceil(stats.n_samples * params_.max_perc_outliers));
-    if (max_outliers == 0) max_outliers = 1;
+    const size_t max_outliers = MaxOutliers(stats.n_samples);
 
     // Find categories that are rare enough to be outliers
     // Using a simple threshold: proportion < (1 / z_outlier^2)
@@ -356,38 +384,109 @@ void OutlierTree::FindOutliersInCategoricalCluster(
         }
     }
 
-    // Sort by proportion (rarest first)
-    std::sort(rare_categories.begin(), rare_categories.end(),
-              [](const auto& a, const auto& b) { return a.second < b.second; });
+    if (rare_categories.empty()) {
+        return;
+    }
+
+    // Sort by proportion (rarest first), ties by category index (order of first appearance)
+    std::sort(rare_categories.begin(), rare_categories.end(), [](const auto& a, const auto& b) {
+        return a.second != b.second ? a.second < b.second : a.first < b.first;
+    });
+
+    // Group the rows of the rare categories in one pass, in row_indices order: the rows of
+    // rare_categories[r] are rare_rows[bucket_begin[r]] .. rare_rows[bucket_begin[r + 1] - 1]
+    static constexpr size_t NOT_RARE = std::numeric_limits<size_t>::max();
+    std::vector<size_t> bucket_of_category(stats.category_counts.size(), NOT_RARE);
+    std::vector<size_t> bucket_begin(rare_categories.size() + 1, 0);
+    for (size_t r = 0; r < rare_categories.size(); ++r) {
+        const auto cat = static_cast<size_t>(rare_categories[r].first);
+        bucket_of_category[cat] = r;
+        bucket_begin[r + 1] = bucket_begin[r] + stats.category_counts[cat];
+    }
+    std::vector<size_t> rare_rows(bucket_begin.back());
+    std::vector<size_t> next_slot(bucket_begin.begin(), bucket_begin.end() - 1);
+    size_t rows_seen = 0;
+    for (size_t idx : row_indices) {
+        if (++rows_seen % INTERRUPT_CHECK_ROWS == 0) {
+            CheckInterrupt();
+        }
+        const int cat = data[target_col].category_indices[idx];
+        if (cat < 0 || static_cast<size_t>(cat) >= bucket_of_category.size()) {
+            continue;
+        }
+        const size_t bucket = bucket_of_category[static_cast<size_t>(cat)];
+        if (bucket != NOT_RARE) {
+            rare_rows[next_slot[bucket]++] = idx;
+        }
+    }
 
     // Flag rows with rare categories as outliers
     size_t outlier_count = 0;
-    for (const auto& [cat_idx, prop] : rare_categories) {
-        for (size_t idx : row_indices) {
+    for (size_t r = 0; r < rare_categories.size(); ++r) {
+        if (outlier_count >= max_outliers) break;
+        const int cat_idx = rare_categories[r].first;
+        const double prop = rare_categories[r].second;
+
+        for (size_t slot = bucket_begin[r]; slot < bucket_begin[r + 1]; ++slot) {
             if (outlier_count >= max_outliers) break;
 
-            if (data[target_col].category_indices[idx] == cat_idx) {
-                double score = prop;  // Lower proportion = rarer = lower score
+            double score = prop;  // Lower proportion = rarer = lower score
 
-                OutlierExplanation outlier;
-                outlier.row_idx = idx;
-                outlier.target_column_idx = target_col;
-                outlier.target_column_name = column_info[target_col].name;
-                outlier.outlier_value = column_info[target_col].index_to_category[cat_idx];
-                outlier.cluster_size = stats.n_samples;
-                outlier.outlier_score = score;
-                outlier.conditions = conditions;
+            OutlierExplanation outlier;
+            outlier.row_idx = rare_rows[slot];
+            outlier.target_column_idx = target_col;
+            outlier.target_column_name = column_info[target_col].name;
+            outlier.outlier_value = column_info[target_col].index_to_category[cat_idx];
+            outlier.cluster_size = stats.n_samples;
+            outlier.outlier_score = score;
+            outlier.conditions = conditions;
 
-                // For categorical, use proportion-based "z-score" analog
-                outlier.z_score = 1.0 / std::sqrt(prop);
+            // For categorical, use proportion-based "z-score" analog
+            outlier.z_score = 1.0 / std::sqrt(prop);
 
-                GenerateExplanation(outlier, column_info);
-                if (AddOrReplaceOutlier(outliers, std::move(outlier))) {
-                    outlier_count++;
-                }
+            GenerateExplanation(outlier, column_info);
+            if (AddOrReplaceOutlier(outliers, std::move(outlier))) {
+                outlier_count++;
             }
         }
     }
+}
+
+// The midpoints between the values at positions floor(q * n) - 1 and floor(q * n) of the sorted
+// values, for q = 0.25, 0.5 and 0.75 (positions 0 are left out). The same numbers as after a full
+// sort, by selection in O(n).
+static std::vector<double> QuartileMidpoints(std::vector<double> values) {
+    std::vector<double> midpoints;
+    const size_t n = values.size();
+    if (n < 2) {
+        return midpoints;
+    }
+    const auto begin = values.begin();
+    const auto at = [&](size_t position) { return begin + static_cast<std::ptrdiff_t>(position); };
+    // Needs value `idx` in its sorted position and every smaller position from `from` on in front of it
+    const auto midpoint_below = [&](size_t from, size_t idx) {
+        return (*std::max_element(at(from), at(idx)) + values[idx]) / 2.0;
+    };
+
+    const size_t idx1 = static_cast<size_t>(0.25 * n);
+    const size_t idx2 = static_cast<size_t>(0.5 * n);
+    const size_t idx3 = static_cast<size_t>(0.75 * n);
+
+    // n >= 2: idx1 < idx2 <= idx3 < n and idx2 > 0
+    std::nth_element(begin, at(idx2), values.end());
+    const double middle = midpoint_below(0, idx2);
+    if (idx1 > 0) {
+        std::nth_element(begin, at(idx1), at(idx2));
+        midpoints.push_back(midpoint_below(0, idx1));
+    }
+    midpoints.push_back(middle);
+    if (idx3 > idx2) {
+        std::nth_element(at(idx2 + 1), at(idx3), values.end());
+        midpoints.push_back(midpoint_below(idx2, idx3));
+    } else {
+        midpoints.push_back(middle);
+    }
+    return midpoints;
 }
 
 std::optional<SplitCondition> OutlierTree::FindBestNumericSplit(
@@ -398,26 +497,28 @@ std::optional<SplitCondition> OutlierTree::FindBestNumericSplit(
     const std::vector<size_t>& row_indices,
     double current_target_metric
 ) {
+    CheckInterrupt();
     if (row_indices.size() < 2 * params_.min_size_numeric) {
         return std::nullopt;
     }
 
-    // Collect valid values and sort
-    std::vector<std::pair<double, size_t>> values;  // (value, original_index)
+    // Collect valid values and their rows
+    std::vector<double> values;
+    std::vector<size_t> valid_rows;
     values.reserve(row_indices.size());
+    valid_rows.reserve(row_indices.size());
 
     for (size_t idx : row_indices) {
         double val = data[predictor_col].numeric_values[idx];
         if (!std::isnan(val) && !std::isinf(val)) {
-            values.push_back({val, idx});
+            values.push_back(val);
+            valid_rows.push_back(idx);
         }
     }
 
     if (values.size() < 2 * params_.min_size_numeric) {
         return std::nullopt;
     }
-
-    std::sort(values.begin(), values.end());
 
     // Find best split point (try quantiles)
     double best_gain = 0.0;
@@ -426,14 +527,9 @@ std::optional<SplitCondition> OutlierTree::FindBestNumericSplit(
     size_t min_left = params_.min_size_numeric;
     size_t min_right = params_.min_size_numeric;
 
-    // Try several candidate split points
-    std::vector<double> candidates;
-    for (double q : {0.25, 0.5, 0.75}) {
-        size_t idx = static_cast<size_t>(q * values.size());
-        if (idx > 0 && idx < values.size()) {
-            candidates.push_back((values[idx - 1].first + values[idx].first) / 2.0);
-        }
-    }
+    // Try several candidate split points: the midpoints below the quartile positions of the
+    // sorted values
+    const std::vector<double> candidates = QuartileMidpoints(values);
 
     // Scratch buffers reused across candidate split points (issue #60)
     std::vector<size_t> left_idx, right_idx;
@@ -443,11 +539,11 @@ std::optional<SplitCondition> OutlierTree::FindBestNumericSplit(
     for (double split_val : candidates) {
         left_idx.clear();
         right_idx.clear();
-        for (const auto& [val, idx] : values) {
-            if (val <= split_val) {
-                left_idx.push_back(idx);
+        for (size_t i = 0; i < values.size(); ++i) {
+            if (values[i] <= split_val) {
+                left_idx.push_back(valid_rows[i]);
             } else {
-                right_idx.push_back(idx);
+                right_idx.push_back(valid_rows[i]);
             }
         }
 
@@ -493,6 +589,7 @@ std::optional<SplitCondition> OutlierTree::FindBestCategoricalSplit(
     const std::vector<size_t>& row_indices,
     double current_target_metric
 ) {
+    CheckInterrupt();
     if (row_indices.size() < 2 * params_.min_size_categ) {
         return std::nullopt;
     }
@@ -604,8 +701,12 @@ NumericClusterStats OutlierTree::ComputeNumericStats(
     // near the DOUBLE range (1e308) do not overflow the sums. A result that is itself out of
     // range stays inf and is reported as NULL.
     double scale = 0.0;
+    stats.min_val = values[0];
+    stats.max_val = values[0];
     for (double v : values) {
         scale = std::max(scale, std::abs(v));
+        stats.min_val = std::min(stats.min_val, v);
+        stats.max_val = std::max(stats.max_val, v);
     }
     if (scale == 0.0) {
         scale = 1.0;
@@ -624,23 +725,38 @@ NumericClusterStats OutlierTree::ComputeNumericStats(
     }
     stats.sd = stats.n_samples > 1 ? std::sqrt(scaled_sq_sum / (stats.n_samples - 1)) * scale : 0.0;
 
-    // Sort for quantiles
-    std::sort(values.begin(), values.end());
-    stats.min_val = values.front();
-    stats.max_val = values.back();
-    stats.median = values[values.size() / 2];
-    stats.q1 = values[values.size() / 4];
-    stats.q3 = values[3 * values.size() / 4];
+    // Quantiles: the values at positions n/4, n/2 and 3n/4 of the sorted order, by selection.
+    // `values` keeps the row order: the sums below must not depend on how nth_element permutes
+    // its input, which differs between standard libraries.
+    const size_t n = values.size();
+    const size_t q1_pos = n / 4;
+    const size_t median_pos = n / 2;
+    const size_t q3_pos = 3 * n / 4;
+    std::vector<double> scratch = values;
+    const auto at = [&scratch](size_t position) {
+        return scratch.begin() + static_cast<std::ptrdiff_t>(position);
+    };
+    std::nth_element(scratch.begin(), at(median_pos), scratch.end());
+    if (q1_pos < median_pos) {
+        std::nth_element(scratch.begin(), at(q1_pos), at(median_pos));
+    }
+    if (q3_pos > median_pos) {
+        std::nth_element(at(median_pos + 1), at(q3_pos), scratch.end());
+    }
+    stats.median = scratch[median_pos];
+    stats.q1 = scratch[q1_pos];
+    stats.q3 = scratch[q3_pos];
 
     // Compute MAD (Median Absolute Deviation) - robust measure of spread
     // MAD = median(|x_i - median|)
-    std::vector<double> abs_deviations;
-    abs_deviations.reserve(values.size());
-    for (double v : values) {
-        abs_deviations.push_back(std::abs(v - stats.median));
+    double abs_dev_sum = 0.0;
+    for (size_t i = 0; i < n; ++i) {
+        const double deviation = std::abs(values[i] - stats.median);
+        abs_dev_sum += deviation / scale;
+        scratch[i] = deviation;
     }
-    std::sort(abs_deviations.begin(), abs_deviations.end());
-    stats.mad = abs_deviations[abs_deviations.size() / 2];
+    std::nth_element(scratch.begin(), at(median_pos), scratch.end());
+    stats.mad = scratch[median_pos];
     // Scale factor 1.4826 makes MAD consistent with SD for normal distributions
     stats.mad_scaled = stats.mad * 1.4826;
 
@@ -648,10 +764,6 @@ NumericClusterStats OutlierTree::ComputeNumericStats(
     // order quantities that are mostly 1): the mean absolute deviation from the median, scaled
     // by sqrt(pi/2) to be consistent with the SD for normal distributions. It is 0 only when
     // every value equals the median; the SD is the last resort.
-    double abs_dev_sum = 0.0;
-    for (double deviation : abs_deviations) {
-        abs_dev_sum += deviation / scale;
-    }
     stats.mean_abs_dev_scaled = abs_dev_sum / stats.n_samples * scale * 1.2533141373155003;  // sqrt(pi / 2)
     if (stats.mad_scaled >= 1e-10) {
         stats.spread = stats.mad_scaled;
@@ -985,13 +1097,14 @@ static unique_ptr<FunctionData> OutlierTreeBind(ClientContext &context, TableFun
     if (min_size_categ_raw < 1) {
         throw BinderException("outlier_tree: min_size_categ must be >= 1");
     }
-    if (max_perc_outliers <= 0 || max_perc_outliers > 1) {
+    // NaN passes every range comparison, so the doubles must be finite explicitly
+    if (!std::isfinite(max_perc_outliers) || max_perc_outliers <= 0 || max_perc_outliers > 1) {
         throw BinderException("outlier_tree: max_perc_outliers must be between 0 and 1");
     }
-    if (z_outlier <= 0) {
+    if (!std::isfinite(z_outlier) || z_outlier <= 0) {
         throw BinderException("outlier_tree: z_outlier must be positive");
     }
-    if (z_norm <= 0) {
+    if (!std::isfinite(z_norm) || z_norm <= 0) {
         throw BinderException("outlier_tree: z_norm must be positive");
     }
 
@@ -1071,6 +1184,9 @@ static void OutlierTreeExecute(ClientContext &context, TableFunctionInput &data_
     if (!state.executed) {
         state.executed = true;
 
+        // Checked at bind time too, but a prepared statement can be bound long before it runs
+        RejectTempTable(context, "outlier_tree", bind_data.table_name);
+        RejectUncommittedChanges(context, "outlier_tree");
         auto con = OpenSiblingConnection(context);
 
         // Column types were resolved and checked at bind time
@@ -1160,6 +1276,7 @@ static void OutlierTreeExecute(ClientContext &context, TableFunctionInput &data_
         // Run OutlierTree algorithm
         if (state.total_rows > 0) {
             OutlierTree tree(bind_data.params);
+            tree.SetInterruptCheck([&context]() { ThrowIfInterrupted(context); });
             state.outliers = tree.FitPredict(data, column_info);
             state.clusters_evaluated = static_cast<int64_t>(tree.GetClustersEvaluated());
             state.max_depth_reached = static_cast<int64_t>(tree.GetMaxDepthReached());

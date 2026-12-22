@@ -8,6 +8,7 @@
 #include <unordered_set>
 #include <queue>
 #include <functional>
+#include <utility>
 
 namespace duckdb {
 namespace anofox {
@@ -53,62 +54,72 @@ private:
 	size_t n_features_;                       // Number of dimensions
 	std::vector<DBSCANPoint> results_;        // Clustering results
 	DistanceMetric metric_;                   // Distance metric to use
-	std::function<void()> interrupt_check_;   // Called before each region query; may throw
+	std::function<void()> interrupt_check_;   // Called throughout the search; may throw
 
-	// Univariate fast path: with one feature the finite values are sorted once, and a
-	// region query walks outward from the point's sorted position until the distance
-	// exceeds eps (the distance grows monotonically along the sorted order), instead of
-	// comparing against every point. NaN and +-Inf values are not sorted and have no
-	// neighbours, as in the all-pairs search (their distance to every point is Inf or
-	// NaN). The neighbour sets are identical to the all-pairs search; only their order
-	// differs, which DBSCAN's result does not depend on.
+	// Univariate fast path (FitSorted1D): with one feature the finite values are sorted once and
+	// the clusters are read off the sorted order. NaN and +-Inf values are not sorted and have
+	// no neighbours, as in the all-pairs search (their distance to every point is Inf or NaN).
 	static constexpr size_t NOT_SORTED = std::numeric_limits<size_t>::max();
 	bool use_sorted_1d_ = false;
-	std::vector<size_t> sorted_order_;        // finite point indices by ascending value
-	std::vector<size_t> sorted_pos_;          // position in sorted_order_, or NOT_SORTED
 
 	/**
-	 * Compute distance between two points
-	 * @param p1: First point
-	 * @param p2: Second point
-	 * @return Distance value
+	 * Input matrix and neighbour index of one multivariate fit: a uniform epsilon-grid for
+	 * low-dimensional data, a scan over the row-major matrix otherwise. Defined in the
+	 * implementation file.
 	 */
-	double ComputeDistance(
-		const std::vector<double>& p1,
-		const std::vector<double>& p2
-	) const;
+	struct NeighborIndex;
+
+	/** Prepare one result per point (unvisited, no cluster) */
+	void ResetResults(size_t n_points);
+
+	/**
+	 * Cluster one feature in O(N log N): a two-pointer sweep over the sorted values finds the
+	 * neighbour counts and core points, runs of core points at most eps apart are the
+	 * clusters. The result is identical to the general algorithm, including the cluster ids.
+	 * @param values: One value per point
+	 */
+	void FitSorted1D(const std::vector<double>& values);
+
+	/** Cluster the points of `index` with the general (region query) algorithm */
+	void FitGeneral(const NeighborIndex& index);
 
 	/**
 	 * Find all neighbors within epsilon radius
-	 * @param data: All data points
+	 * @param index: Input matrix and neighbour index
 	 * @param point_idx: Index of query point
 	 * @param neighbors: Output - indices of neighbor points; cleared first.
 	 *        Passed in so callers can reuse one scratch buffer across the
 	 *        many region queries of a fit (issue #60).
 	 */
 	void RegionQuery(
-		const std::vector<std::vector<double>>& data,
+		const NeighborIndex& index,
 		size_t point_idx,
 		std::vector<size_t>& neighbors
 	) const;
 
 	/**
 	 * Expand cluster from a core point
-	 * @param data: All data points
+	 * @param index: Input matrix and neighbour index
 	 * @param point_idx: Index of core point
 	 * @param neighbors: Initial neighbors
 	 * @param cluster_id: ID to assign to cluster
 	 * @param visited: Tracking visited points
+	 * @param in_queue: Points queued by any expansion of this fit; a point is queued at most
+	 *        once, which bounds the queue by the number of points
 	 * @param point_types: Tracking point types
 	 */
 	void ExpandCluster(
-		const std::vector<std::vector<double>>& data,
+		const NeighborIndex& index,
 		size_t point_idx,
-		std::vector<size_t>& neighbors,
+		const std::vector<size_t>& neighbors,
 		int32_t cluster_id,
 		std::vector<bool>& visited,
+		std::vector<uint8_t>& in_queue,
 		std::vector<PointType>& point_types
 	);
+
+	/** Set the density score of every point from its neighbour count */
+	void AssignDensityScores();
 
 	/**
 	 * Compute local density score for a point
@@ -136,8 +147,8 @@ public:
 		  metric_(metric) {}
 
 	/**
-	 * Install a callback that Fit calls before each region query (a pass over all
-	 * points); it stops the clustering by throwing (the SQL functions throw
+	 * Install a callback that Fit calls before each region query and regularly during
+	 * long scans; it stops the clustering by throwing (the SQL functions throw
 	 * InterruptException when the query is interrupted).
 	 */
 	void SetInterruptCheck(std::function<void()> interrupt_check) { interrupt_check_ = std::move(interrupt_check); }
@@ -148,6 +159,15 @@ public:
 	 * @param data: Data where data[row][col]
 	 */
 	void Fit(const std::vector<std::vector<double>>& data);
+
+	/**
+	 * Fit DBSCAN to a contiguous row-major matrix (one allocation instead of one per point)
+	 * @param flat_data: Values, the feature `col` of point `row` at [row * n_features + col]
+	 * @param n_points: Number of points
+	 * @param n_features: Number of features per point
+	 * @throws std::invalid_argument when flat_data does not hold n_points * n_features values
+	 */
+	void FitFlat(const std::vector<double>& flat_data, size_t n_points, size_t n_features);
 
 	/**
 	 * Get clustering results
