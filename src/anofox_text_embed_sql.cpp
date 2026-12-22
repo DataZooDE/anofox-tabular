@@ -12,6 +12,9 @@
 #include <tuple>
 #include <array>
 #include <algorithm>
+#include <limits>
+#include <string_view>
+#include <unordered_map>
 #include "anofox_trace.hpp"
 
 namespace duckdb {
@@ -222,30 +225,50 @@ void Execute(DataChunk &args, ExpressionState &state, duckdb::Vector &result) {
 		UnifiedVectorFormat input;
 		args.data[0].ToUnifiedFormat(args.size(), input);
 		const auto strings = UnifiedVectorFormat::GetData<string_t>(input);
+		// Only distinct texts of the chunk are copied and embedded. The views point into
+		// the input vector, whose string_t entries also hold the inlined strings.
+		constexpr auto NO_TEXT = std::numeric_limits<size_t>::max();
+		std::unordered_map<std::string_view, size_t> distinct;
+		std::vector<size_t> distinct_ids(args.size(), NO_TEXT);
 		std::vector<std::optional<std::string>> texts;
-		texts.reserve(args.size());
-		bool any = false;
 		for (idx_t row = 0; row < args.size(); ++row) {
 			const auto index = input.sel->get_index(row);
 			if (!input.validity.RowIsValid(index))
-				texts.emplace_back(std::nullopt);
-			else {
-				texts.emplace_back(strings[index].GetString());
-				any = true;
-			}
+				continue;
+			const auto &string = strings[index];
+			const auto entry = distinct.emplace(std::string_view(string.GetData(), string.GetSize()), texts.size());
+			if (entry.second)
+				texts.emplace_back(string.GetString());
+			distinct_ids[row] = entry.first->second;
 		}
-		std::vector<std::optional<Vector>> embeddings(texts.size());
-		if (any)
-			embeddings = Load(context, data)->Embed(texts, data.kind, true, data.truncate);
+		std::vector<std::optional<Vector>> embeddings;
+		if (!texts.empty()) {
+			// Truncation flags change the outcome of truncate=false, so ask for them only here.
+			std::vector<bool> truncated;
+			embeddings = Load(context, data)->Embed(texts, data.kind, true, data.truncate, true,
+			                                        data.truncate ? &truncated : nullptr);
+			size_t truncated_texts = 0, truncated_rows = 0;
+			for (const bool flag : truncated)
+				truncated_texts += flag;
+			if (truncated_texts)
+				for (const auto id : distinct_ids)
+					truncated_rows += id != NO_TEXT && truncated[id];
+			// The embedder counts distinct texts only; report the affected rows as well.
+			if (truncated_rows != truncated_texts)
+				AnofoxTrace(AnofoxLogLevel::Info, "text_embed: with duplicate texts, truncation affects " +
+				                                      std::to_string(truncated_rows) + " row(s) in chunk");
+		}
 		result.SetVectorType(VectorType::FLAT_VECTOR);
 		auto &child = ArrayVector::GetEntry(result);
 		child.SetVectorType(VectorType::FLAT_VECTOR);
 		auto output = duckdb_compat::FlatData<float>(child);
 		const auto dimension = GetModelSpec(data.model).dimension;
 		for (idx_t row = 0; row < args.size(); ++row) {
-			FlatVector::SetNull(result, row, !embeddings[row]);
-			if (embeddings[row])
-				std::copy(embeddings[row]->begin(), embeddings[row]->end(), output + row * dimension);
+			const auto id = distinct_ids[row];
+			const auto *embedding = id == NO_TEXT || !embeddings[id] ? nullptr : &*embeddings[id];
+			FlatVector::SetNull(result, row, !embedding);
+			if (embedding)
+				std::copy(embedding->begin(), embedding->end(), output + row * dimension);
 		}
 	} catch (const duckdb::Exception &) {
 		throw;

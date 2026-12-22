@@ -371,6 +371,13 @@ public:
                 }
             }
         }
+        if (size > ANN_BLOCK_THRESHOLD) {
+            AnofoxTrace(AnofoxLogLevel::Warn,
+                        "text_dedupe: retrieval='auto' fell back to exact O(N^2) kNN on a large block (block_size=" +
+                        std::to_string(size) + "). Split it with block_by" +
+                        (IS_DUCKDB_2_OR_LATER ? ", or install the duckir or vss extension for indexed retrieval."
+                                              : "; indexed retrieval (duckir, vss) needs DuckDB 2.0 or later."));
+        }
         RunExactCandidates(context, rows, first, size, dimension, k);
     }
     size_t Count() const { return count; }

@@ -77,7 +77,7 @@ struct ScoreState : GlobalTableFunctionState {
         ~BudgetReservation() { manager.FreeReservedMemory(bytes); }
     };
     struct WorkerState {
-        unique_ptr<text_match::RecordFormulaEvaluator> evaluator;
+        unique_ptr<text_match::RecordPairEvaluator> evaluator;
         unique_ptr<PreparedRows::Reader> reader;
         idx_t left_ordinal = NumericLimits<idx_t>::Maximum();
         unique_ptr<StoredRecord> left;
@@ -148,7 +148,7 @@ void InitScoringWorkers(ClientContext &context, const ScoreBind &bind, ScoreStat
     state.workers.reserve(state.active_workers);
     for (size_t w = 0; w < state.active_workers; ++w) {
         ScoreState::WorkerState worker;
-        worker.evaluator = make_uniq<text_match::RecordFormulaEvaluator>(context);
+        worker.evaluator = make_uniq<text_match::RecordPairEvaluator>(context);
         worker.evaluator->WarmUp();
         worker.reader = make_uniq<PreparedRows::Reader>(rows);
         state.workers.push_back(std::move(worker));
@@ -175,10 +175,11 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
     const auto &bind=data.bind_data->Cast<ScoreBind>();
     auto &state=data.global_state->Cast<ScoreState>();
     const auto started=std::chrono::steady_clock::now();
+    // IDs and values are filled in pairs mode only; clusters need just the PairScore.
     struct Scored {
         Value left_id,right_id;
         PairScore pair;
-        text_match::PreparedRecordScore forward,reverse;
+        vector<Value> values;
     };
     if (!state.preparation && input.size()) {
         state.preparation=GetPreparedExecution(execution.client,input.GetValue(1,0).GetValue<uint64_t>());
@@ -221,20 +222,20 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
                       worker.left_ordinal=jobs[j].first;
                   }
                   StoredRecord right=worker.reader->GetForScoring(jobs[j].second);
-                  auto provider=[&](const text_match::PreparedRecordField &field) {
+                  auto provider=[&](const text_match::PreparedRecordField &field) -> const text_match::RecordEmbedding & {
                       for (idx_t f=0;f<worker.left->fields.size();++f) {
                           if (&field==&worker.left->fields[f]) return worker.left->embeddings[f];
                           if (&field==&right.fields[f]) return right.embeddings[f];
                       }
                       throw InternalException("text_dedupe_clusters: field outside prepared pair");
                   };
-                  result.left_id=worker.left->id; result.right_id=right.id;
-                  result.pair=ScorePair(jobs[j].first,jobs[j].second,bind.threshold,[&](size_t x,size_t) {
-                      auto &orientation=x==jobs[j].first ? result.forward : result.reverse;
-                      orientation=worker.evaluator->ScoreRecord(x==jobs[j].first ? worker.left->fields : right.fields,
-                          x==jobs[j].first ? right.fields : worker.left->fields,bind.fields,bind.truncate,provider);
-                      return orientation.orientation;
-                  });
+                  auto evaluation=worker.evaluator->ScorePairRecords(worker.left->fields,right.fields,bind.fields,
+                      bind.truncate,provider,bind.pairs);
+                  result.pair=ScorePairFromOrientations(evaluation.forward,evaluation.reverse,bind.threshold);
+                  if (bind.pairs) {
+                      result.left_id=worker.left->id; result.right_id=right.id;
+                      result.values=std::move(evaluation.chosen_values);
+                  }
                   results.push_back(std::move(result));
               }
               return results;
@@ -260,8 +261,6 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
         if (!state.candidates) AnofoxTrace(AnofoxLogLevel::Info,"text_dedupe: phase=scoring");
         auto &result=scored[i-base];
         auto &pair=result.pair;
-        auto &forward=result.forward;
-        auto &reverse=result.reverse;
         ++state.candidates;
         state.embedding+=bool(sources_bits&1); state.strict+=bool(sources_bits&2);
         const bool abstained=pair.chosen.status!="ok";
@@ -270,12 +269,11 @@ OperatorResultType Score(ExecutionContext &execution,TableFunctionInput &data,Da
         for (auto row : {a,b}) state.components->Observe(row,abstained,vetoed,!pair.is_edge);
         if (pair.is_edge) state.components->Accept(a,b,*pair.chosen.score);
         if (!bind.pairs) continue;
-        auto &values=pair.score_orientation=="a_to_b" ? forward.values : reverse.values;
         state.append.Reset();
         idx_t col=0;
         auto put=[&](const Value &value) { state.append.SetValue(col++,0,value); };
         put(result.left_id); put(result.right_id);
-        for (const auto &value : values) put(value);
+        for (const auto &value : result.values) put(value);
         put(pair.veto_reason.empty() ? Value(LogicalTypeId::VARCHAR) : Value(pair.veto_reason));
         put(pair.veto_orientation.empty() ? Value(LogicalTypeId::VARCHAR) : Value(pair.veto_orientation));
         put(Value(pair.score_orientation));

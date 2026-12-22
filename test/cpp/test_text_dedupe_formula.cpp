@@ -19,7 +19,7 @@ static void EnsureExtensionLoaded(DuckDB &db, Connection &con, const string &nam
     }
 }
 
-TEST_CASE("dedupe prepared strict record formulas match SQL statuses and counts", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe prepared strict record formulas match SQL statuses and counts", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     EnsureExtensionLoaded(db, con, "dedupe_formula_test");
@@ -64,7 +64,7 @@ TEST_CASE("dedupe prepared strict record formulas match SQL statuses and counts"
     }
 }
 
-TEST_CASE("dedupe prepared fuzzy formulas use injected vectors without a model", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe prepared fuzzy formulas use injected vectors without a model", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     REQUIRE_FALSE(con.Query("BEGIN TRANSACTION")->HasError());
@@ -87,7 +87,7 @@ TEST_CASE("dedupe prepared fuzzy formulas use injected vectors without a model",
     CHECK(calls == 2);
 }
 
-TEST_CASE("dedupe retrieval skips guarded parts before joining original strings", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe retrieval skips guarded parts before joining original strings", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     RecordFormulaEvaluator evaluator(*con.context);
@@ -108,7 +108,7 @@ TEST_CASE("dedupe retrieval skips guarded parts before joining original strings"
     CHECK(PrepareRecordRetrieval({}).text.empty());
 }
 
-TEST_CASE("dedupe malformed phone guards retain identifier status counting", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe malformed phone guards retain identifier status counting", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     REQUIRE_FALSE(con.Query("BEGIN TRANSACTION")->HasError());
@@ -130,7 +130,7 @@ TEST_CASE("dedupe malformed phone guards retain identifier status counting", "[t
 #include "anofox_sql_utils.hpp"
 #include "anofox_function_alias.hpp"
 
-TEST_CASE("dedupe source plan validates binary IDs inside caller transaction", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe source plan validates binary IDs inside caller transaction", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     EnsureExtensionLoaded(db, con, "dedupe_plan_test");
@@ -161,7 +161,7 @@ TEST_CASE("dedupe source plan validates binary IDs inside caller transaction", "
 }
 
 #include "anofox_text_dedupe_execution.hpp"
-TEST_CASE("dedupe preparation operator executes TEMP input and expires handles", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe preparation operator executes TEMP input and expires handles", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     EnsureExtensionLoaded(db, con, "dedupe_prepare_test");
@@ -180,7 +180,7 @@ TEST_CASE("dedupe preparation operator executes TEMP input and expires handles",
     CHECK_THROWS(duckdb::anofox::dedupe::GetPreparedExecution(*con.context,handle));
 }
 
-TEST_CASE("dedupe retrieval operator consumes materialized preparation without downloading", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe retrieval operator consumes materialized preparation without downloading", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     EnsureExtensionLoaded(db, con, "dedupe_retrieval_test");
@@ -189,7 +189,7 @@ TEST_CASE("dedupe retrieval operator consumes materialized preparation without d
     CHECK(result->RowCount()==0);
 }
 
-TEST_CASE("dedupe guarded fields retain bounded equality evidence", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe guarded fields retain bounded equality evidence", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     RecordFormulaEvaluator evaluator(*con.context);
@@ -208,7 +208,7 @@ TEST_CASE("dedupe guarded fields retain bounded equality evidence", "[text-dedup
     }
 }
 
-TEST_CASE("dedupe preparation rejects nonmonotonic ordinals and blocks", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe preparation rejects nonmonotonic ordinals and blocks", "[text-dedupe]") {
     for (const string input : {
         "SELECT 7 id,0::UBIGINT block,1::UBIGINT ordinal,['x','y'] vals,['identifier','identifier'] kinds",
         "SELECT i id,(1-i)::UBIGINT block,i::UBIGINT ordinal,['x','y'] vals,['identifier','identifier'] kinds FROM range(2) t(i) ORDER BY i"}) {
@@ -221,7 +221,7 @@ TEST_CASE("dedupe preparation rejects nonmonotonic ordinals and blocks", "[text-
     }
 }
 
-TEST_CASE("dedupe production ScoreRecord aggregates 64 nonassociating fields serially", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe production ScoreRecord aggregates 64 nonassociating fields serially", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     RecordFormulaEvaluator evaluator(*con.context);
@@ -245,7 +245,7 @@ TEST_CASE("dedupe production ScoreRecord aggregates 64 nonassociating fields ser
     CHECK(ListValue::GetChildren(result.values[11]).size()==64);
 }
 
-TEST_CASE("dedupe full record parity covers statuses unequal fuzzy kinds auto and stub decide", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe full record parity covers statuses unequal fuzzy kinds auto and stub decide", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     EnsureExtensionLoaded(db, con, "dedupe_full_parity");
@@ -346,7 +346,7 @@ TEST_CASE("dedupe full record parity covers statuses unequal fuzzy kinds auto an
 
 #include "anofox_text_embed_load.hpp"
 #include <cstdlib>
-TEST_CASE("dedupe singleton embedding reports truncation from its tokenization", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe singleton embedding reports truncation from its tokenization", "[text-dedupe]") {
     if (!std::getenv("ANOFOX_TEXT_EMBED_MODELS_READY")) return;
     using namespace duckdb;
     using namespace duckdb::anofox;
@@ -366,7 +366,7 @@ TEST_CASE("dedupe singleton embedding reports truncation from its tokenization",
     CHECK_FALSE(result[1].has_value());
 }
 
-TEST_CASE("material attribute conflicts handle delimited specs, voltages, and elastomer aliases", "[text-dedupe]") {
+TEST_CASE("test/cpp/material attribute conflicts handle delimited specs, voltages, and elastomer aliases", "[text-dedupe]") {
     auto contains = [](const std::vector<std::string> &v, const std::string &needle) {
         return std::find(v.begin(), v.end(), needle) != v.end();
     };
@@ -401,7 +401,7 @@ TEST_CASE("material attribute conflicts handle delimited specs, voltages, and el
     CHECK(measured.find("epdm") != std::string::npos);
 }
 
-TEST_CASE("dedupe invalid vat passes through when two usable fields remain", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe invalid vat passes through when two usable fields remain", "[text-dedupe]") {
     DuckDB db(nullptr);
     Connection con(db);
     REQUIRE_FALSE(con.Query("BEGIN TRANSACTION")->HasError());
@@ -437,6 +437,198 @@ TEST_CASE("dedupe invalid vat passes through when two usable fields remain", "[t
     CHECK(corrupt_result.orientation.status == "invalid");
     CHECK_FALSE(corrupt_result.orientation.score.has_value());
     CHECK(corrupt_result.values[6] == Value::BIGINT(1));
+}
+
+#include "anofox_text_dedupe_kernel.hpp"
+#include <cstring>
+#include <map>
+TEST_CASE("test/cpp/dedupe pair evaluator is bit-identical to scoring both record orientations", "[text-dedupe]") {
+    DuckDB db(nullptr);
+    Connection con(db);
+    REQUIRE_FALSE(con.Query("BEGIN TRANSACTION")->HasError());
+    // Makes address evidence available without libpostal and its assets.
+    SetRecordFormulaProviders(*con.context, {}, true);
+    RecordFormulaEvaluator single(*con.context);
+    RecordPairEvaluator paired(*con.context);
+    paired.WarmUp();
+
+    const auto embed = [](const std::string &text) {
+        size_t sum = 0;
+        for (const char c : text) sum = sum * 31 + static_cast<unsigned char>(c);
+        return RecordEmbedding {{static_cast<float>(sum % 17) / 17.F, static_cast<float>(sum % 5) / 5.F, .1F},
+                                text.size() > 40};
+    };
+    const auto check_orientation = [](const Orientation &actual, const Orientation &expected) {
+        CHECK(actual.status == expected.status);
+        CHECK(actual.strict_conflicts == expected.strict_conflicts);
+        CHECK(actual.kind_conflict == expected.kind_conflict);
+        REQUIRE(actual.score.has_value() == expected.score.has_value());
+        if (expected.score) {
+            INFO(*actual.score); INFO(*expected.score);
+            CHECK(std::memcmp(&*actual.score, &*expected.score, sizeof(double)) == 0);
+        }
+    };
+    struct Scores { Orientation forward, reverse; };
+    const auto compare = [&](const vector<PreparedRecordField> &a, const vector<PreparedRecordField> &b,
+                             const vector<RecordFieldPlan> &plan, bool truncate) {
+        std::map<const PreparedRecordField *, RecordEmbedding> stored;
+        for (const auto *side : {&a, &b})
+            for (const auto &field : *side)
+                if (field.fuzzy && field.status == "ok") stored.emplace(&field, embed(field.embedding_text));
+        const RecordEmbeddingProvider by_value = [&](const PreparedRecordField &field) { return stored.at(&field); };
+        const RecordEmbeddingRefProvider by_reference =
+            [&](const PreparedRecordField &field) -> const RecordEmbedding & { return stored.at(&field); };
+
+        const auto forward = single.ScoreRecord(a, b, plan, truncate, by_value);
+        const auto reverse = single.ScoreRecord(b, a, plan, truncate, by_value);
+        for (const double threshold : {0., .5, 1.}) {
+            const auto expected = duckdb::anofox::dedupe::ScorePair(0, 1, threshold, [&](size_t left, size_t) {
+                return left == 0 ? forward.orientation : reverse.orientation;
+            });
+            const auto &expected_values = expected.score_orientation == "a_to_b" ? forward.values : reverse.values;
+            for (const bool diagnostics : {false, true}) {
+                INFO("truncate=" << truncate << " threshold=" << threshold << " diagnostics=" << diagnostics);
+                const auto actual = paired.ScorePairRecords(a, b, plan, truncate, by_reference, diagnostics);
+                check_orientation(actual.forward, forward.orientation);
+                check_orientation(actual.reverse, reverse.orientation);
+                const auto pair = duckdb::anofox::dedupe::ScorePairFromOrientations(actual.forward, actual.reverse, threshold);
+                check_orientation(pair.chosen, expected.chosen);
+                CHECK(pair.score_orientation == expected.score_orientation);
+                CHECK(pair.veto_reason == expected.veto_reason);
+                CHECK(pair.veto_orientation == expected.veto_orientation);
+                CHECK(pair.is_edge == expected.is_edge);
+                if (!diagnostics) {
+                    CHECK(actual.chosen_values.empty());
+                    continue;
+                }
+                REQUIRE(actual.chosen_values.size() == expected_values.size());
+                for (idx_t col = 0; col < expected_values.size(); ++col) {
+                    const auto &value = actual.chosen_values[col], &wanted = expected_values[col];
+                    INFO(col); INFO(value.ToString()); INFO(wanted.ToString());
+                    CHECK(value.type() == wanted.type());
+                    REQUIRE(value.IsNull() == wanted.IsNull());
+                    if (!wanted.IsNull()) CHECK(value == wanted);
+                }
+            }
+        }
+        return Scores {forward.orientation, reverse.orientation};
+    };
+
+    using Text = std::optional<std::string>;
+    struct Fixture { std::string kind; Text left, right; };
+    const Text null = std::nullopt, malformed = std::string("\xff", 1), oversize = std::string(65537, 'x');
+    const vector<Fixture> fixtures {
+        {"person_name", Text("Anna Meyer"), Text("Anne Meier")},
+        {"person_name", Text("Anna  MEYER"), Text("anna meyer")},
+        {"person_name", Text("Anna Anna Meyer"), Text("Meyer, Anna")},
+        {"person_name", Text("..."), Text("Anna Meyer")},
+        {"company_name", Text("Acme GmbH"), Text("Acme Trading Ltd")},
+        {"company_name", Text("M\xc3\xbcller&S\xc3\xb6hne GmbH & Co. KG"), Text("Mueller und Soehne Gesellschaft mbH")},
+        {"company_name", Text("International Business Machines"), Text("IBM")},
+        {"company_name", Text("GmbH"), Text("GmbH & Co. KG")},
+        {"address", Text("12 Main Street, Berlin"), Text("14 Main Street, Berlin")},
+        {"address", Text("12 Main Street, Berlin"), Text("12 main street,  Berlin")},
+        {"address", Text("Main Street"), Text("7 Harbour Road")},
+        {"material_text", Text("blue valve DN 20"), Text("red valve DN 25")},
+        {"material_text", Text("blue valve DN 20 epdm"), Text("valve DN20 ethylene-propylene blue")},
+        {"material_text", Text("pump AB-1200 steel"), Text("steel pump AB-1300 spare")},
+        {"material_text", Text("hex\tbolt  steel"), Text("steel hex bolt, zinc plated, box of 100 pieces")},
+        {"free_text", Text("blue wooden chair"), Text("green metal chair")},
+        {"free_text", Text("a text that is longer than the injected token limit"), Text("short text")},
+        {"identifier", Text("ID-7"), Text(" ID-7 ")},
+        {"identifier", Text("ID-7"), Text("ID-8")},
+        {"number", Text("10.0"), Text("+10")},
+        {"number", Text("10"), Text("11")},
+        {"number", Text("ten"), Text("10")},
+        {"email", Text("test@EXAMPLE.com"), Text("test@example.com")},
+        {"phone", Text("030 1234567"), Text("+49 30 1234567")},
+        {"phone", Text("not a phone"), Text("+49 30 1234567")},
+        {"vat", Text("ATU51959202"), Text("ATU51959202")},
+        {"vat", Text("DE123456789"), Text("ATU51959202")},
+        {"iban", Text("DE89 3704 0044 0532 0130 00"), Text("de89370400440532013000")},
+        {"date", Text("2024-01-01"), Text("2024-01-02")},
+        {"date", Text("2024-13-01"), Text("2024-01-02")},
+        {"money", Text("EUR 10.50"), Text("eur 10.5")},
+        {"kind", Text("FERT"), Text("FERT")},
+        {"kind", Text("FERT"), Text("HALB")},
+        {"kind", null, Text("HALB")},
+        {"kind", malformed, oversize},
+        {"", Text("x"), Text("y")},
+        {"", Text("  "), null},
+        {"", malformed, oversize},
+        // Guards apply left to right, so these report a different status per direction.
+        {"identifier", malformed, oversize},
+        {"phone", Text("not a phone"), oversize},
+        {"vat", malformed, Text("DE123456789")},
+        {"free_text", oversize, malformed},
+        {"material_text", malformed, Text("blue valve DN 20")},
+        {"company_name", oversize, null},
+        {"address", Text("  "), malformed},
+        {"person_name", Text("  "), Text("Anna Meyer")},
+        {"email", Text("  "), Text("invalid@")},
+        {"identifier", null, Text("x")},
+        {"identifier", null, null}
+    };
+
+    size_t asymmetric = 0;
+    vector<PreparedRecordField> all_left, all_right;
+    vector<RecordFieldPlan> all_plan;
+    const auto append = [&](const Fixture &fixture, vector<PreparedRecordField> &a, vector<PreparedRecordField> &b,
+                            vector<RecordFieldPlan> &plan) {
+        a.push_back(single.PrepareText(fixture.left, fixture.kind, "DE"));
+        b.push_back(single.PrepareText(fixture.right, fixture.kind, "DE"));
+        plan.push_back({"c" + std::to_string(plan.size()), fixture.kind == "kind", fixture.kind == "identifier"});
+    };
+    for (size_t i = 0; i < fixtures.size(); ++i) {
+        const auto &fixture = fixtures[i];
+        INFO("fixture=" << i << " kind=" << fixture.kind);
+        // Without the two anchors most records are 'insufficient'.
+        for (const bool anchored : {false, true}) {
+            vector<PreparedRecordField> a, b;
+            vector<RecordFieldPlan> plan;
+            if (anchored) {
+                append({"identifier", Text("X-1"), Text("X-1")}, a, b, plan);
+                append({"number", Text("1.50"), Text("1.5")}, a, b, plan);
+            }
+            append(fixture, a, b, plan);
+            for (const bool truncate : {true, false}) {
+                const auto scores = compare(a, b, plan, truncate);
+                compare(b, a, plan, truncate);
+                asymmetric += scores.forward.status != scores.reverse.status;
+                if (anchored && truncate && scores.forward.status == "ok" && !scores.forward.kind_conflict)
+                    append(fixture, all_left, all_right, all_plan);
+            }
+        }
+    }
+    CHECK(asymmetric > 0);
+
+    // One wide record: the weighted sums round once per field, in column order.
+    REQUIRE(all_plan.size() > 20);
+    const auto wide = compare(all_left, all_right, all_plan, true);
+    CHECK(wide.forward.status == "ok");
+    CHECK(wide.forward.strict_conflicts > 0);
+
+    // Address evidence that is not available abstains the same way in both forms.
+    SetRecordFormulaProviders(*con.context, {}, false);
+    {
+        vector<PreparedRecordField> a, b;
+        vector<RecordFieldPlan> plan;
+        append({"identifier", Text("X-1"), Text("X-1")}, a, b, plan);
+        append({"number", Text("1"), Text("1")}, a, b, plan);
+        append({"address", Text("12 Main Street, Berlin"), Text("14 Main Street, Berlin")}, a, b, plan);
+        CHECK(compare(a, b, plan, true).forward.status == "unavailable");
+    }
+    SetRecordFormulaProviders(*con.context, {}, std::nullopt);
+
+    // Both records of a pair are prepared with one kind per column.
+    const RecordEmbeddingRefProvider no_embedding = [](const PreparedRecordField &) -> const RecordEmbedding & {
+        throw std::runtime_error("unexpected embedding");
+    };
+    const vector<PreparedRecordField> identifier {single.PrepareText(Text("1"), "identifier", "DE")};
+    const vector<PreparedRecordField> number {single.PrepareText(Text("1"), "number", "DE")};
+    vector<RecordFieldPlan> one_column;
+    one_column.push_back({"c", false, false});
+    CHECK_THROWS_AS(paired.ScorePairRecords(identifier, number, one_column, true, no_embedding, false), InternalException);
 }
 
 #include <iostream>

@@ -5,12 +5,89 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <regex>
+#include <string_view>
+#include <vector>
 #include <algorithm>
 
 namespace duckdb {
 namespace anofox {
 namespace text_types {
+// Whole-value shape scanners. std::regex recurses once per character in the common
+// standard libraries, so an unbounded pattern overflows the stack on long cells:
+// every shape below is a linear, allocation-free scan with the same language.
+inline bool IsAsciiDigit(char c) {
+	return c >= '0' && c <= '9';
+}
+inline bool IsAsciiAlpha(char c) {
+	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+}
+inline bool IsAsciiHex(char c) {
+	return IsAsciiDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+}
+//! [+-]?[0-9]+(\.[0-9]+)?
+inline bool IsDecimalGrammar(std::string_view value) {
+	size_t pos = !value.empty() && (value[0] == '+' || value[0] == '-') ? 1 : 0;
+	auto digits = [&]() {
+		const auto begin = pos;
+		while (pos < value.size() && IsAsciiDigit(value[pos]))
+			++pos;
+		return pos > begin;
+	};
+	if (!digits())
+		return false;
+	if (pos == value.size())
+		return true;
+	if (value[pos] != '.')
+		return false;
+	++pos;
+	return digits() && pos == value.size();
+}
+//! [A-Za-z]{2}[0-9]{2}[A-Za-z0-9]{10,}
+inline bool IsIbanShape(std::string_view value) {
+	return value.size() >= 14 && IsAsciiAlpha(value[0]) && IsAsciiAlpha(value[1]) && IsAsciiDigit(value[2]) &&
+	       IsAsciiDigit(value[3]) &&
+	       std::all_of(value.begin() + 4, value.end(), [](char c) { return IsAsciiAlpha(c) || IsAsciiDigit(c); });
+}
+//! Fixed-length shape: 'd' is a decimal digit, 'x' a hex digit, anything else a literal.
+inline bool MatchesShape(std::string_view value, std::string_view shape) {
+	if (value.size() != shape.size())
+		return false;
+	for (size_t i = 0; i < shape.size(); ++i) {
+		if (shape[i] == 'd' ? !IsAsciiDigit(value[i]) : shape[i] == 'x' ? !IsAsciiHex(value[i]) : value[i] != shape[i])
+			return false;
+	}
+	return true;
+}
+inline bool IsIsoDateShape(std::string_view value) {
+	return MatchesShape(value, "dddd-dd-dd");
+}
+inline bool IsUuidShape(std::string_view value) {
+	return MatchesShape(value, "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx");
+}
+//! (\+|00|[Tt]el[.: ]|[Pp]hone[ :]).* where '.' excludes line breaks, as in ECMAScript.
+inline bool IsPhoneAttempt(std::string_view value) {
+	const auto labelled = [&](char upper, char lower, std::string_view rest, std::string_view separators) {
+		return value.size() > rest.size() + 1 && (value[0] == upper || value[0] == lower) &&
+		       value.substr(1, rest.size()) == rest &&
+		       separators.find(value[rest.size() + 1]) != std::string_view::npos;
+	};
+	const bool prefixed = (!value.empty() && value[0] == '+') || value.substr(0, 2) == "00" ||
+	                      labelled('T', 't', "el", ".: ") || labelled('P', 'p', "hone", " :");
+	return prefixed && value.find_first_of("\r\n") == std::string_view::npos;
+}
+//! 0[0-9 /()-]* with 7 to 15 digits: a national number written without its country code.
+inline bool IsNationalPhoneShape(std::string_view value) {
+	if (value.empty() || value[0] != '0')
+		return false;
+	size_t digits = 0;
+	for (const char c : value) {
+		if (IsAsciiDigit(c))
+			++digits;
+		else if (c != ' ' && c != '/' && c != '(' && c != ')' && c != '-')
+			return false;
+	}
+	return digits >= 7 && digits <= 15;
+}
 // Whole-value evidence used by scalar matching. Validation is supplied by the
 // caller so shared classification never replaces the existing validators.
 struct ScalarEvidence {
@@ -27,44 +104,40 @@ ScalarEvidence DetectScalar(const std::string &value, VALIDATE validate, VAT_COU
 	for (auto c : value)
 		if (c != ' ')
 			compact += c;
-	static const std::regex iban("[A-Za-z]{2}[0-9]{2}[A-Za-z0-9]{10,}");
-	if (std::regex_match(compact, iban) && !vatCountry(compact.substr(0, 2)))
+	const bool ibanShape = IsIbanShape(compact);
+	if (ibanShape && !vatCountry(compact.substr(0, 2)))
 		return candidate("iban");
 	// Registered-country VAT and IBAN can share prefixes: valid IBAN wins,
 	// then a full-length IBAN-shaped attempt, then VAT syntax/attempt.
 	if (validate("iban"))
 		return {"iban", true, true};
-	if (std::regex_match(compact, iban))
+	if (ibanShape)
 		return candidate("iban");
 	if (compact.size() > 2 && vatCountry(compact.substr(0, 2)) && compact[2] >= '0' && compact[2] <= '9')
 		return candidate("vat");
 	if (value.find('@') != std::string::npos)
 		return candidate("email");
-	static const std::regex date("[0-9]{4}-[0-9]{2}-[0-9]{2}");
-	if (std::regex_match(value, date))
+	if (IsIsoDateShape(value))
 		return candidate("date");
-	static const std::regex numeric("[+-]?[0-9]+(\\.[0-9]+)?");
 	if (value.size() > 4 && currency(value.substr(0, 3)) && value[3] == ' ')
 		return candidate("money");
     // Unsigned numeric text is authoritative before permissive phone parsing.
-    if (!value.empty() && value[0] >= '0' && value[0] <= '9' && std::regex_match(value, numeric)) {
+    if (!value.empty() && value[0] >= '0' && value[0] <= '9' && IsDecimalGrammar(value)) {
         if (value.size() > 1 && value[0] == '0' && value[1] != '.')
             return {"identifier", true, false};
         return candidate("number");
     }
 	if (validate("phone"))
 		return {"phone", true, true};
-	static const std::regex phoneAttempt(R"((\+|00|[Tt]el[.: ]|[Pp]hone[ :]).*)");
-	if (std::regex_match(value, phoneAttempt))
+	if (IsPhoneAttempt(value))
 		return candidate("phone");
-	if (std::regex_match(value, numeric)) {
+	if (IsDecimalGrammar(value)) {
 		auto start = value[0] == '+' || value[0] == '-' ? 1U : 0U;
 		if (value.size() > start + 1 && value[start] == '0' && value[start + 1] != '.')
 			return {"identifier", true, false};
 		return candidate("number");
 	}
-	static const std::regex uuid("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
-	if (std::regex_match(value, uuid))
+	if (IsUuidShape(value))
 		return {"identifier", true, false};
 	return {};
 }

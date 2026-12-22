@@ -57,6 +57,35 @@ std::vector<Pair> RunExactKernel(const std::vector<std::vector<float>> &vectors,
     return pairs;
 }
 
+// The unsorted emission order both kernel strategies promise: queries ascending,
+// best hit first, one pair per directed hit.
+std::vector<Pair> ReferenceStream(const std::vector<std::vector<float>> &vectors, size_t dimension, size_t k) {
+    std::vector<Pair> expected;
+    for (size_t q = 0; q < vectors.size(); ++q) {
+        if (vectors[q].empty()) continue;
+        std::vector<std::pair<double, size_t>> hits;
+        for (size_t p = 0; p < vectors.size(); ++p) {
+            if (p == q || vectors[p].empty()) continue;
+            hits.emplace_back(-CatalogueDotScore(vectors[q].data(), vectors[p].data(), dimension), p);
+        }
+        std::sort(hits.begin(), hits.end());
+        if (hits.size() > k) hits.resize(k);
+        for (const auto &hit : hits) expected.emplace_back(std::min(q, hit.second), std::max(q, hit.second));
+    }
+    return expected;
+}
+
+std::vector<Pair> ExactKernelStream(const std::vector<std::vector<float>> &vectors, size_t dimension, size_t k,
+                                    size_t workspace_bytes, size_t workers) {
+    std::vector<Pair> pairs;
+    ForEachExactCandidate(
+        vectors.size(), dimension, k, workspace_bytes,
+        [&](size_t i) { return vectors[i]; },
+        [&](Pair p) { pairs.push_back(p); },
+        [] {}, workers);
+    return pairs;
+}
+
 bool ExtensionAvailable(Connection &con, const std::string &name) {
     auto res = con.Query("SELECT installed, loaded FROM duckdb_extensions() WHERE extension_name = '" + name + "'");
     if (!res || res->HasError()) return false;
@@ -83,7 +112,7 @@ void PopulateNormalizedBlock(PreparedRows &rows, size_t count, size_t dimension 
 
 } // namespace
 
-TEST_CASE("dedupe exact flat-tile kernel matches CatalogueDotScore across dims, masks, ties, and tile sizes",
+TEST_CASE("test/cpp/dedupe exact flat-tile kernel matches CatalogueDotScore across dims, masks, ties, and tile sizes",
           "[text-dedupe]") {
     const auto layout = ComputeKnnWorkspaceLayout(768, 1000);
     CHECK(layout.vector_bytes == 768 * sizeof(float) + sizeof(uint8_t));
@@ -158,7 +187,73 @@ TEST_CASE("dedupe exact flat-tile kernel matches CatalogueDotScore across dims, 
     }
 }
 
-TEST_CASE("dedupe PreparedRows stores field embeddings in ManagedAppendArray without BLOB encoding",
+TEST_CASE("test/cpp/dedupe symmetric upper-triangle kNN emits the exact stream of the low-memory kernel",
+          "[text-dedupe]") {
+    constexpr size_t dim = 5;
+    constexpr size_t high_bytes = size_t(64) * 1024 * 1024;
+    const auto make_vectors = [&](size_t count) {
+        std::vector<std::vector<float>> vectors(count);
+        for (size_t r = 0; r < count; ++r) {
+            if (r % 7 == 3) continue; // no usable text: never a query, never a peer
+            vectors[r].assign(dim, 0.0F);
+            if (r % 3 == 0) {
+                vectors[r][(r / 3) % 2] = 1.0F; // long tie runs over all tiles
+            } else {
+                for (size_t d = 0; d < dim; ++d)
+                    vectors[r][d] = static_cast<float>(static_cast<int>((r * (d + 3) + d) % 29) - 14) * 0.0625F;
+            }
+            if (r == 5) vectors[r][0] = std::numeric_limits<float>::quiet_NaN();
+        }
+        return vectors;
+    };
+
+    // Odd and even sizes; from 300 rows on, a serial pass spans several 256-row tiles.
+    for (size_t count : {size_t(1), size_t(2), size_t(3), size_t(8), size_t(9), size_t(64), size_t(65), size_t(300),
+                         size_t(517)}) {
+        const auto vectors = make_vectors(count);
+        for (size_t k : {size_t(1), size_t(3), size_t(20), size_t(1000)}) {
+            const auto low_bytes = ComputeKnnWorkspaceLayout(dim, k).minimum_bytes;
+            const auto serial = ComputeSymmetricKnnLayout(count, dim, k, high_bytes, 1);
+            const auto parallel = ComputeSymmetricKnnLayout(count, dim, k, high_bytes, 4);
+            INFO("count=" << count << " k=" << k);
+            // The budgets really select the two strategies this test compares.
+            if (count > 1) {
+                REQUIRE(serial.tile_rows > 0);
+                REQUIRE(parallel.tile_rows > 0);
+            }
+            if (count > 256) CHECK(serial.tile_rows < count);
+            if (count >= 64) CHECK(parallel.workers == 4);
+            if (k <= 3 || count >= 64) {
+                REQUIRE(ComputeSymmetricKnnLayout(count, dim, k, low_bytes, 1).tile_rows == 0);
+            }
+
+            const auto expected = ReferenceStream(vectors, dim, k);
+            for (size_t bytes : {low_bytes, low_bytes * 4, high_bytes}) {
+                for (size_t workers : {size_t(1), size_t(4)}) {
+                    INFO("bytes=" << bytes << " workers=" << workers);
+                    CHECK(ExactKernelStream(vectors, dim, k, bytes, workers) == expected);
+                }
+            }
+            CHECK(RunExactKernel(vectors, dim, k, high_bytes, 4) == ReferenceTopK(vectors, dim, k));
+        }
+    }
+
+    // Only empty vectors: nothing to compare.
+    CHECK(ExactKernelStream(std::vector<std::vector<float>>(9), dim, 2, high_bytes, 4).empty());
+
+    // Errors of a worker reach the caller, whichever tile they happen in.
+    auto mismatch = make_vectors(300);
+    mismatch.back().assign(dim + 1, 1.0F);
+    CHECK_THROWS_AS(ExactKernelStream(mismatch, dim, 2, high_bytes, 1), std::invalid_argument);
+    CHECK_THROWS_AS(ExactKernelStream(mismatch, dim, 2, high_bytes, 4), std::invalid_argument);
+    const auto vectors = make_vectors(300);
+    CHECK_THROWS_AS(ForEachExactCandidate(
+                        vectors.size(), dim, 2, high_bytes, [&](size_t i) { return vectors[i]; }, [](Pair) {},
+                        [] { throw std::runtime_error("interrupted"); }, 4),
+                    std::runtime_error);
+}
+
+TEST_CASE("test/cpp/dedupe PreparedRows stores field embeddings in ManagedAppendArray without BLOB encoding",
           "[text-dedupe]") {
     const auto meta_type = FieldEmbeddingMetaType();
     REQUIRE(meta_type.id() == LogicalTypeId::STRUCT);
@@ -250,7 +345,7 @@ TEST_CASE("dedupe PreparedRows stores field embeddings in ManagedAppendArray wit
     }
 }
 
-TEST_CASE("dedupe RetrievalBackend routing, Exact determinism, ANN probe, and fallback", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe RetrievalBackend routing, Exact determinism, ANN probe, and fallback", "[text-dedupe]") {
     STATIC_REQUIRE(ANN_BLOCK_THRESHOLD == 2048);
 
     // 1. <= 2048 rows under Auto matches Exact, and Exact is deterministic across thread counts.

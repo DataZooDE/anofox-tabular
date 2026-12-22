@@ -1,0 +1,198 @@
+# name: test/sql/anofox_opus_review_text_ml.test
+# description: Long cells never overflow the stack in typed matching; strict dedupe outputs agree; model bases stay https/file only
+# group: [anofox_tabular]
+
+# Everything here is offline: no embedding model, no postal assets, no download.
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level='warn'
+
+# Whole-value patterns used to run through std::regex, which recurses per character
+# and crashed the process on long cells. Decimal grammar:
+query TTR
+SELECT r.kind, r.status, r.score
+FROM (SELECT text_match_score(repeat('1', 60000) || '2', '12', kind := 'number') AS r)
+----
+number	ok	0.0
+
+query TTR
+SELECT r.kind, r.status, r.score
+FROM (SELECT text_match_score(repeat('1', 60000), repeat('1', 60000), kind := 'number') AS r)
+----
+number	ok	1.0
+
+query TTR
+SELECT r.kind, r.status, r.score
+FROM (SELECT text_match_score('+' || repeat('1', 60000) || '.' || repeat('0', 5000), repeat('1', 60000), kind := 'number') AS r)
+----
+number	ok	1.0
+
+query TTI
+SELECT r.kind, r.status, r.score IS NULL
+FROM (SELECT text_match_score(repeat('1', 60000) || '.', repeat('1', 60000), kind := 'number') AS r)
+----
+number	invalid	1
+
+# The same grammar through automatic detection.
+query TTR
+SELECT r.kind, r.status, r.score
+FROM (SELECT text_match_score(repeat('1', 65000), repeat('1', 65000)) AS r)
+----
+number	ok	1.0
+
+# Phone: trailing blanks are trimmed, blanks inside reach the national-number shape.
+query TTR
+SELECT r.kind, r.status, r.score
+FROM (SELECT text_match_score('030 1234567' || repeat(' ', 60000), '+49 30 1234567', region := 'DE') AS r)
+----
+phone	ok	1.0
+
+query TTR
+SELECT r.kind, r.status, r.score
+FROM (SELECT text_match_score('030' || repeat(' ', 60000) || '1234567', '+49 30 1234567', region := 'DE') AS r)
+----
+phone	ok	1.0
+
+# A labelled phone attempt that is no phone number.
+query TTI
+SELECT r.kind, r.status, r.score IS NULL
+FROM (SELECT text_match_score('Tel: ' || repeat('x', 60000), '+49 30 1234567') AS r)
+----
+phone	invalid	1
+
+# IBAN shape
+query TTI
+SELECT r.kind, r.status, r.score IS NULL
+FROM (SELECT text_match_score('DE89' || repeat('1', 60000), 'DE89' || repeat('1', 60000)) AS r)
+----
+iban	invalid	1
+
+# Line breaks are ordinary content of an identifier.
+query TTR
+SELECT r.kind, r.status, r.score
+FROM (SELECT text_match_score('Tel: a' || chr(10) || 'b', 'Tel: a' || chr(10) || 'b', kind := 'identifier') AS r)
+----
+identifier	ok	1.0
+
+# Detection keeps the '.*' semantics of the former pattern: a value with a line break
+# is no phone attempt but free text, the same value on one line is a rejected attempt.
+statement ok
+CREATE TABLE opus_line_breaks AS
+SELECT 'Tel: a' || chr(10) || 'b' AS a, 'Tel: a' || chr(10) || 'b' AS b, 'Tel: a b' AS c, 'Tel: a b' AS d
+
+query TTT rowsort
+SELECT column_name, kind, type_method FROM text_match_types('opus_line_breaks', ['a', 'c'], ['b', 'd'])
+----
+a	free_text	validator
+c	NULL	none
+
+# Column inference samples whole cells.
+statement ok
+CREATE TABLE opus_long_cells AS SELECT repeat('1', 65000) AS a, repeat('1', 65000) AS b;
+
+query TT
+SELECT kind, type_method FROM text_match_types('opus_long_cells', ['a'], ['b']);
+----
+number	validator
+
+statement ok
+CREATE TABLE opus_long_iban AS SELECT 'XX00' || repeat('A', 64000) AS a, 'XX00' || repeat('A', 64000) AS b;
+
+query T
+SELECT kind FROM text_match_types('opus_long_iban', ['a'], ['b']);
+----
+NULL
+
+# Strict-only dedupe: 'clusters' scores without diagnostics, 'pairs' with them. Both
+# must accept the same edges with the same scores.
+statement ok
+CREATE TABLE opus_dedupe(id INTEGER, email VARCHAR, code VARCHAR, qty VARCHAR)
+
+statement ok
+INSERT INTO opus_dedupe VALUES
+    (1, 'anna@EXAMPLE.com', 'A-1', '10'),
+    (2, 'anna@example.com', 'A-1', '10.0'),
+    (3, 'anna@example.com', 'A-1', '11'),
+    (4, 'bob@example.com', 'B-2', '5'),
+    (5, 'bob@example.com', NULL, '5'),
+    (6, 'solo@example.com', 'C-3', 'seven')
+
+statement ok
+CREATE TABLE opus_pairs AS
+SELECT * FROM text_dedupe_clusters('opus_dedupe', 'id', ['email', 'code', 'qty'],
+    kinds := MAP {'email': 'email', 'code': 'identifier', 'qty': 'number'}, threshold := .6, output := 'pairs')
+
+statement ok
+CREATE TABLE opus_clusters AS
+SELECT * FROM text_dedupe_clusters('opus_dedupe', 'id', ['email', 'code', 'qty'],
+    kinds := MAP {'email': 'email', 'code': 'identifier', 'qty': 'number'}, threshold := .6, output := 'clusters')
+
+query IIRTIITTI
+SELECT a, b, round(record_score, 6), record_status, record_compared_columns, record_strict_conflicts, veto_reason, veto_orientation, is_edge
+FROM opus_pairs ORDER BY a, b
+----
+1	2	1.0	ok	3	0	NULL	NULL	1
+1	3	0.666667	ok	3	1	strict_conflict	both	0
+2	3	0.666667	ok	3	1	strict_conflict	both	0
+4	5	1.0	ok	2	0	NULL	NULL	1
+
+query IIIIRIII
+SELECT id, cluster_id, cluster_size, best_match_id, best_score, candidate_count, abstained_count, vetoed_count
+FROM opus_clusters ORDER BY id
+----
+1	1	2	2	1.0	2	0	1
+2	1	2	1	1.0	2	0	1
+3	3	1	NULL	NULL	2	0	2
+4	4	2	5	1.0	1	0	0
+5	4	2	4	1.0	1	0	0
+6	6	1	NULL	NULL	0	0	0
+
+# The same agreement derived from the pairs, exact scores included.
+query I
+SELECT count(*)
+FROM opus_clusters c
+LEFT JOIN (
+    SELECT id, count(*) AS candidates, max(record_score) FILTER (WHERE is_edge) AS best
+    FROM (SELECT a AS id, record_score, is_edge FROM opus_pairs
+          UNION ALL SELECT b, record_score, is_edge FROM opus_pairs) e
+    GROUP BY id
+) p ON p.id = c.id
+WHERE c.best_score IS DISTINCT FROM p.best OR c.candidate_count <> coalesce(p.candidates, 0)
+----
+0
+
+query I
+SELECT count(*)
+FROM opus_pairs p JOIN opus_clusters x ON x.id = p.a JOIN opus_clusters y ON y.id = p.b
+WHERE p.is_edge <> (x.cluster_id = y.cluster_id)
+----
+0
+
+# Model bases: only https:// and local file:// are accepted.
+statement error
+SET anofox_tab_text_model_base_url = 'http://example.test/mirror/';
+----
+https:// or file://
+
+statement error
+SET anofox_tab_text_model_base_url = 'ftp://example.test/mirror/';
+----
+https:// or file://
+
+statement error
+SET anofox_tab_text_model_base_url = 'file://example.test/mirror/';
+----
+https:// or file://
+
+# Without external access nothing is requested at all.
+statement ok
+SET enable_external_access = false;
+
+statement error
+SELECT * FROM text_download_model('distilbert-en');
+----
+enable_external_access

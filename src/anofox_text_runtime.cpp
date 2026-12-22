@@ -13,6 +13,7 @@
 
 #include <cctype>
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <condition_variable>
 #include <list>
@@ -143,11 +144,44 @@ void RequireTextExternalAccess(ClientContext &context, const std::string &operat
 }
 
 namespace {
-struct TransferState { FILE *file; uint64_t limit; uint64_t written = 0; bool oversized = false; };
+struct TransferState {
+    FILE *file;
+    uint64_t limit;
+    CURL *curl;
+    uint64_t written = 0;       // bytes in the file, over all attempts
+    uint64_t resume_offset = 0; // bytes this attempt asked the server to skip
+    bool resume_checked = false, discard = false, oversized = false;
+};
+// Drops everything received so far, so that the next byte written is byte 0.
+bool RestartTransfer(TransferState &state) {
+    if (fflush(state.file) != 0) return false;
+    rewind(state.file);
+#ifdef _WIN32
+    if (_chsize_s(_fileno(state.file), 0) != 0) return false;
+#else
+    if (ftruncate(fileno(state.file), 0) != 0) return false;
+#endif
+    state.written = state.resume_offset = 0;
+    return true;
+}
 size_t WriteModelData(void *data, size_t size, size_t count, void *opaque) {
     auto &state = *static_cast<TransferState *>(opaque);
     if (size && count > SIZE_MAX / size) return 0;
     const auto bytes = size * count;
+    if (state.resume_offset && !state.resume_checked) {
+        // Ignore 3xx redirect bodies before judging the final response; only 206 continues
+        // the file, while 200 means the server ignored Range and is resending byte 0.
+        long status = 0;
+        curl_easy_getinfo(state.curl, CURLINFO_RESPONSE_CODE, &status);
+        if (status >= 300 && status < 400) return bytes;
+        state.resume_checked = true;
+        if (status == 200) {
+            if (!RestartTransfer(state)) return 0;
+        } else if (status != 206) {
+            state.discard = true;
+        }
+    }
+    if (state.discard) return bytes;
     if (bytes > state.limit - state.written) { state.oversized = true; return 0; }
     const auto written = fwrite(data, 1, bytes, state.file);
     state.written += written;
@@ -155,6 +189,39 @@ size_t WriteModelData(void *data, size_t size, size_t count, void *opaque) {
 }
 int TransferProgress(void *, curl_off_t, curl_off_t, curl_off_t, curl_off_t) noexcept {
     return TextInterruptScope::IsInterrupted() ? 1 : 0;
+}
+// Failures another attempt can fix. TLS, size, write and callback errors and other
+// 4xx responses are final. The HTTP/2 codes are enumerators, not macros, and older
+// than the CURLOPT_PROTOCOLS_STR this file already requires.
+bool IsTransientFailure(CURL *curl, CURLcode result) {
+    switch (result) {
+    case CURLE_OPERATION_TIMEDOUT:
+    case CURLE_COULDNT_CONNECT:
+    case CURLE_COULDNT_RESOLVE_HOST:
+    case CURLE_COULDNT_RESOLVE_PROXY:
+    case CURLE_PARTIAL_FILE:
+    case CURLE_RECV_ERROR:
+    case CURLE_SEND_ERROR:
+    case CURLE_GOT_NOTHING:
+    case CURLE_HTTP2:
+    case CURLE_HTTP2_STREAM:
+        return true;
+    case CURLE_HTTP_RETURNED_ERROR: {
+        long status = 0;
+        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+        return status == 408 || status == 429 || (status >= 500 && status < 600);
+    }
+    default:
+        return false;
+    }
+}
+void InterruptibleSleep(std::chrono::milliseconds duration) {
+    const auto deadline = std::chrono::steady_clock::now() + duration;
+    while (std::chrono::steady_clock::now() < deadline) {
+        TextInterruptScope::Check();
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    TextInterruptScope::Check();
 }
 }
 
@@ -175,7 +242,7 @@ std::string DownloadToFileAtomic(const std::string &url, const std::string &dest
         curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
         const auto maxSize = artifact.size > uint64_t(INT64_MAX) / 6 * 5 ? uint64_t(INT64_MAX) :
                              artifact.size + artifact.size / 5;
-        TransferState transfer {file.get(), maxSize};
+        TransferState transfer {file.get(), maxSize, curl.get()};
         curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, WriteModelData);
         curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &transfer);
         if (curl_easy_setopt(curl.get(), CURLOPT_PROTOCOLS_STR, "https,file") != CURLE_OK ||
@@ -188,15 +255,43 @@ std::string DownloadToFileAtomic(const std::string &url, const std::string &dest
         curl_easy_setopt(curl.get(), CURLOPT_XFERINFOFUNCTION, TransferProgress);
         curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
         curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, 30L);
-        curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 600L);
+        // Abort a stalled transfer, not a slow one: model weights exceed 1 GB.
+        curl_easy_setopt(curl.get(), CURLOPT_LOW_SPEED_LIMIT, 1024L);
+        curl_easy_setopt(curl.get(), CURLOPT_LOW_SPEED_TIME, 60L);
         curl_easy_setopt(curl.get(), CURLOPT_FAILONERROR, 1L);
         curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYPEER, 1L);
         curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYHOST, 2L);
         ConfigureCurlCaBundle(curl.get(), "text");
-        const auto result = curl_easy_perform(curl.get());
-        TextInterruptScope::Check();
-        if (transfer.oversized || result == CURLE_FILESIZE_EXCEEDED) return artifact.name + ": exceeds maximum download size";
-        if (result != CURLE_OK) return artifact.name + ": " + curl_easy_strerror(result) + CurlCaErrorHint(result);
+        constexpr int MAX_ATTEMPTS = 3;
+        const bool remote = url.rfind("https://", 0) == 0;
+        for (int attempt = 0;; ++attempt) {
+            const auto result = curl_easy_perform(curl.get());
+            TextInterruptScope::Check();
+            if (transfer.oversized || result == CURLE_FILESIZE_EXCEEDED) return artifact.name + ": exceeds maximum download size";
+            if (result == CURLE_OK) break;
+            // libcurl reports a server that ignores the range of a resumed request this way.
+            const bool rangeRefused = result == CURLE_RANGE_ERROR && transfer.resume_offset > 0;
+            if (!remote || attempt + 1 >= MAX_ATTEMPTS || !(rangeRefused || IsTransientFailure(curl.get(), result))) {
+                return artifact.name + ": " + curl_easy_strerror(result) + CurlCaErrorHint(result);
+            }
+            if (rangeRefused) {
+                if (!RestartTransfer(transfer)) return "Cannot restart download of " + artifact.name;
+            } else if (fflush(file.get()) != 0) {
+                return "Cannot flush " + artifact.name;
+            }
+            // Nothing is left to request; the checksum below decides about the content.
+            if (transfer.written >= artifact.size) break;
+            transfer.resume_offset = transfer.written;
+            transfer.resume_checked = transfer.discard = false;
+            if (curl_easy_setopt(curl.get(), CURLOPT_RESUME_FROM_LARGE,
+                                 static_cast<curl_off_t>(transfer.resume_offset)) != CURLE_OK) {
+                return "Cannot resume download of " + artifact.name;
+            }
+            AnofoxTrace(AnofoxLogLevel::Warn, "text: download of " + artifact.name + " failed (" +
+                        curl_easy_strerror(result) + "), attempt " + std::to_string(attempt + 2) + " of " +
+                        std::to_string(MAX_ATTEMPTS) + " continues at byte " + std::to_string(transfer.resume_offset));
+            if (!rangeRefused) InterruptibleSleep(std::chrono::seconds(2 << attempt));
+        }
         if (fflush(file.get()) != 0 || ferror(file.get())) return "Cannot flush " + artifact.name;
 #ifdef _WIN32
         if (_commit(_fileno(file.get())) != 0) return "Cannot sync " + artifact.name;

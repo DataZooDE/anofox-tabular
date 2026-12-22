@@ -30,6 +30,7 @@
 #include <set>
 #include "anofox_text_match.hpp"
 #include "anofox_text_record_formula.hpp"
+#include "anofox_text_dedupe_kernel.hpp"
 #include "duckdb/main/client_context_state.hpp"
 
 #include "anofox_function_alias.hpp"
@@ -260,6 +261,42 @@ struct HostCall {
         executor.Execute(input, output);
         return output.data[0].GetValue(0);
     }
+    // Evaluates a binary VARCHAR function returning DOUBLE over `count` operand
+    // pairs, one vector at a time. pairAt(i) returns references to both operands.
+    template <class PAIR_AT>
+    std::vector<double> RunBatch(size_t count, PAIR_AT pairAt) {
+        std::vector<double> result;
+        result.reserve(count);
+        for (size_t begin = 0; begin < count; begin += STANDARD_VECTOR_SIZE) {
+            TextInterruptScope::Check();
+            const auto rows = std::min<idx_t>(STANDARD_VECTOR_SIZE, count - begin);
+            input.Reset();
+            output.Reset();
+            duckdb_compat::SetChildCardinality(input, rows);
+            auto &left = input.data[0];
+            auto &right = input.data[1];
+            left.SetVectorType(VectorType::FLAT_VECTOR);
+            right.SetVectorType(VectorType::FLAT_VECTOR);
+            auto leftData = duckdb_compat::FlatData<string_t>(left);
+            auto rightData = duckdb_compat::FlatData<string_t>(right);
+            for (idx_t i = 0; i < rows; ++i) {
+                const auto operands = pairAt(begin + i);
+                leftData[i] = StringVector::AddString(left, operands.first);
+                rightData[i] = StringVector::AddString(right, operands.second);
+            }
+            executor.Execute(input, output);
+            UnifiedVectorFormat format;
+            duckdb_compat::ToUnifiedFormat(output.data[0], rows, format);
+            const auto values = UnifiedVectorFormat::GetData<double>(format);
+            for (idx_t i = 0; i < rows; ++i) {
+                const auto index = format.sel->get_index(i);
+                if (!format.validity.RowIsValid(index))
+                    throw InternalException("text_match_score: host similarity returned NULL");
+                result.push_back(values[index]);
+            }
+        }
+        return result;
+    }
 };
 struct FormulaHost {
     ClientContext &context;
@@ -343,8 +380,7 @@ Value Hamming(FormulaHost &state, const std::string &a, const std::string &b) {
 	return Value::DOUBLE(HostInteger(state, "hamming", {Value(a), Value(b)}).GetValue<int64_t>());
 }
 bool Decimal(std::string &s) {
-	static const std::regex grammar(R"([+-]?[0-9]+(\.[0-9]+)?)");
-	if (!std::regex_match(s, grammar))
+	if (!text_types::IsDecimalGrammar(s))
 		return false;
 	bool negative = s[0] == '-';
 	if (s[0] == '-' || s[0] == '+')
@@ -384,8 +420,7 @@ bool Normalize(std::string &s, const std::string &kind, const std::string &regio
 			}
 			s = std::move(composed);
 		}
-		static const std::regex uuid("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
-		if (std::regex_match(s, uuid))
+		if (text_types::IsUuidShape(s))
 			s = StringUtil::Lower(s);
 		return true;
 	}
@@ -424,8 +459,7 @@ bool Normalize(std::string &s, const std::string &kind, const std::string &regio
 		return validator.Validate(s);
 	}
 	if (kind == "date") {
-		static const std::regex iso(R"([0-9]{4}-[0-9]{2}-[0-9]{2})");
-		if (!std::regex_match(s, iso))
+		if (!text_types::IsIsoDateShape(s))
 			return false;
 		date_t date;
 		idx_t pos = 0;
@@ -493,203 +527,310 @@ std::string ReferenceFold(const std::string &text) {
     return transform(transform(text, static_cast<utf8proc_option_t>(UTF8PROC_STABLE | UTF8PROC_COMPAT | UTF8PROC_COMPOSE)),
                      UTF8PROC_CASEFOLD);
 }
+// Case-folded text with every ASCII whitespace run collapsed to one space. The
+// six characters are single bytes, so the scan never splits a UTF-8 sequence.
+std::string Lexical(const std::string &text) {
+    auto folded = ReferenceFold(text);
+    size_t out = 0;
+    bool space = false;
+    for (const char c : folded) {
+        const bool blank = c == ' ' || (c >= '\t' && c <= '\r');
+        if (!blank) folded[out++] = c;
+        else if (!space) folded[out++] = ' ';
+        space = blank;
+    }
+    folded.resize(out);
+    return folded;
+}
+bool IsNameKind(const std::string &kind) {
+    return kind == "person_name" || kind == "company_name" || kind == "material_text";
+}
+// Punctuation-free name. Company names keep '&' as a token and get canonical legal forms.
+std::string NameText(const std::string &text, const std::string &kind) {
+    static const duckdb_re2::RE2 punctuation("[^\\p{L}\\p{N}_]+");
+    static const duckdb_re2::RE2 companyPunctuation("[^\\p{L}\\p{N}_&]+");
+    const bool company = kind == "company_name";
+    std::string clean;
+    if (company && text.find('&') != std::string::npos) {
+        for (const char c : text) {
+            if (c == '&') clean += " & ";
+            else clean += c;
+        }
+    } else {
+        clean = text;
+    }
+    duckdb_re2::RE2::GlobalReplace(&clean, company ? companyPunctuation : punctuation, " ");
+    StringUtil::Trim(clean);
+    if (!company) return clean;
+    const auto split = StringUtil::Split(clean, ' ');
+    const auto tokens = ExpandLegal(std::vector<std::string>(split.begin(), split.end()));
+    std::string out;
+    for (const auto &token : tokens) {
+        if (!out.empty()) out += ' ';
+        out += token;
+    }
+    return out;
+}
+// Moves legal-form tokens into `forms`, unless nothing distinctive would remain.
+void ExtractLegalForms(vector<string> &tokens, std::set<std::string> &forms) {
+    static const std::set<string> connective = {"und","mit","für","co","e","v","k","&"};
+    vector<string> core;
+    for (size_t i=0;i<tokens.size();++i) {
+        const auto &t=tokens[i];
+        bool phrase = ((t=="&" || t=="und") && i && LegalTokens().count(tokens[i-1]) && i+2<tokens.size() && tokens[i+1]=="co" && tokens[i+2]=="kg") || (t=="co" && i+1<tokens.size() && tokens[i+1]=="kg") ||
+            (t=="e" && i+1<tokens.size() && (tokens[i+1]=="v" || tokens[i+1]=="k")) ||
+            ((t=="v" || t=="k") && i && tokens[i-1]=="e") ||
+            (t=="mit" && i && tokens[i-1]=="gesellschaft" && i+2<tokens.size() && tokens[i+1]=="beschränkter" && tokens[i+2]=="haftung");
+        if ((LegalTokens().count(t) || t=="&") && (!connective.count(t) || phrase)) forms.insert(t);
+        else core.push_back(t);
+    }
+    if (!core.empty()) tokens=std::move(core);
+}
+bool IsAcronymOf(const vector<string> &a, const vector<string> &b) {
+    string allInitials;
+    for (const auto &t : b) {
+        utf8proc_int32_t point;
+        auto width=utf8proc_iterate(reinterpret_cast<const utf8proc_uint8_t *>(t.data()),t.size(),&point);
+        if (width>0) allInitials+=t.substr(0,width);
+    }
+    if (a.size()==1 && b.size()>1 && a[0]==allInitials) return true;
+    vector<string> x, y;
+    for (auto &t : a) if (!CompanyGenericTokens().count(t)) x.push_back(t);
+    for (auto &t : b) if (!CompanyGenericTokens().count(t)) y.push_back(t);
+    if (x.size() != 1 || y.size() <= 1) return false;
+    string initials;
+    for (auto &t : y) {
+        utf8proc_int32_t point;
+        auto width = utf8proc_iterate(reinterpret_cast<const utf8proc_uint8_t *>(t.data()), t.size(), &point);
+        if (width <= 0) return false;
+        initials += t.substr(0, width);
+    }
+    return x[0] == initials;
+}
+// One operand of a fuzzy comparison. `text` is what whole-string metrics compare;
+// tokens exist for name-like kinds only.
+struct FuzzySide {
+    std::string lexical, text;
+    Attributes attributes;
+    vector<string> tokens;
+    std::set<std::string> legal;
+    // Sorted distinct tokens, and the position of every token in that list.
+    std::vector<std::string> distinct;
+    std::vector<size_t> distinct_ids;
+
+    void Tokenize(const std::string &kind, bool truncate) {
+        text = NameText(text, kind);
+        tokens = StringUtil::Split(truncate ? ClassicWindow(text) : text, ' ');
+        if (kind == "company_name") ExtractLegalForms(tokens, legal);
+        distinct.assign(tokens.begin(), tokens.end());
+        std::sort(distinct.begin(), distinct.end());
+        distinct.erase(std::unique(distinct.begin(), distinct.end()), distinct.end());
+        distinct_ids.reserve(tokens.size());
+        for (const auto &token : tokens)
+            distinct_ids.push_back(static_cast<size_t>(
+                std::lower_bound(distinct.begin(), distinct.end(), token) - distinct.begin()));
+    }
+};
+// Everything about a fuzzy comparison that does not depend on its direction.
+struct FuzzyPair {
+    FuzzySide left, right;
+    double dot = 0;
+    std::vector<std::string> conflicts; // strict evidence that forces the score to zero
+    bool code_conflict = false;
+    size_t address_total = 0, address_joint = 0, address_equal = 0;
+};
+// Without diagnostics, work that cannot change the score is skipped.
+FuzzyPair PrepareFuzzyPair(const std::string &kind, const std::string &a, const std::string &b,
+                           const std::string &measureA, const std::string &measureB, const Attributes &addressA,
+                           const Attributes &addressB, bool truncate, double dot, bool diagnostics) {
+    FuzzyPair pair;
+    pair.dot = dot;
+    if (kind == "free_text" && !diagnostics) return pair;
+    auto &left = pair.left, &right = pair.right;
+    left.lexical = Lexical(a);
+    right.lexical = Lexical(b);
+    if ((kind == "person_name" || kind == "address") && left.lexical == right.lexical) pair.dot = 1.0;
+    const bool material = kind == "material_text";
+    if (material) {
+        left.attributes = MaterialAttributes(left.lexical);
+        right.attributes = MaterialAttributes(right.lexical);
+        pair.conflicts = MaterialConflicts(left.attributes, right.attributes);
+    } else if (kind == "address") {
+        std::set<std::string> attributes;
+        for (auto &entry : addressA) attributes.insert(entry.first);
+        for (auto &entry : addressB) attributes.insert(entry.first);
+        for (auto &key : attributes) {
+            if (key == "_street" || ((key == "unit" || key == "level") && !CorroboratedUnit(addressA, addressB)))
+                continue;
+            ++pair.address_total;
+            auto x = addressA.find(key), y = addressB.find(key);
+            if (x == addressA.end() || y == addressB.end() || x->second.size() != 1 || y->second.size() != 1)
+                continue;
+            ++pair.address_joint;
+            if (x->second == y->second) ++pair.address_equal;
+            else pair.conflicts.push_back("address_conflict:" + key);
+        }
+    }
+    if (!diagnostics && !pair.conflicts.empty()) return pair;
+    left.text = material ? measureA : left.lexical;
+    right.text = material ? measureB : right.lexical;
+    if (IsNameKind(kind)) {
+        left.Tokenize(kind, truncate);
+        right.Tokenize(kind, truncate);
+    }
+    if (material) pair.code_conflict = material_v3::CodeConflict(a, b);
+    return pair;
+}
+// Host Jaro-Winkler values of the forward direction, followed by those of the
+// reverse direction when `both`. A direction's block holds the whole strings when
+// `whole`, then all distinct token pairs, row-major by its first operand. Operand
+// order is passed through: only the host decides whether its metric is symmetric.
+struct FuzzySimilarities {
+    std::vector<double> values;
+    size_t block = 0;
+    bool whole = false;
+};
+FuzzySimilarities JaroWinkler(FormulaHost &state, const FuzzyPair &pair, bool whole, bool both) {
+    using Operands = std::pair<const std::string &, const std::string &>;
+    const size_t header = whole ? 1 : 0;
+    const size_t block = header + pair.left.distinct.size() * pair.right.distinct.size();
+    FuzzySimilarities result;
+    result.whole = whole;
+    result.block = block;
+    if (!block) return result;
+    auto &call = EnsureHostCall(state, "jaro_winkler_similarity", 2, LogicalTypeId::DOUBLE);
+    result.values = call.RunBatch(block * (both ? 2 : 1), [&](size_t i) {
+        const bool reverse = i >= block;
+        const auto &x = reverse ? pair.right : pair.left, &y = reverse ? pair.left : pair.right;
+        const size_t offset = reverse ? i - block : i;
+        if (offset < header) return Operands(x.text, y.text);
+        const size_t token = offset - header;
+        return Operands(x.distinct[token / y.distinct.size()], y.distinct[token % y.distinct.size()]);
+    });
+    return result;
+}
+// Score of one direction with the components it was computed from.
+struct FuzzyScores {
+    double score = 0, token_score = 0;
+    double core = 0, legal = 0, penalty = 0;
+    size_t unmatched = 0;
+    bool initialism = false;
+};
+FuzzyScores ScoreFuzzyDirection(const std::string &kind, const FuzzyPair &pair,
+                                const FuzzySimilarities &similarities, bool reverse) {
+    FuzzyScores result;
+    const auto &left = reverse ? pair.right : pair.left, &right = reverse ? pair.left : pair.right;
+    size_t next = reverse ? similarities.block : 0;
+    const double jaroWinkler = similarities.whole ? similarities.values[next++] : 0;
+    std::vector<double> leftBest(left.distinct.size(), 0), rightBest(right.distinct.size(), 0);
+    if (IsNameKind(kind)) {
+        // Each distinct token pair is resolved once; summation keeps the original
+        // token order, so duplicates preserve the exact naive Monge-Elkan result.
+        for (auto &leftValue : leftBest) {
+            for (auto &rightValue : rightBest) {
+                const auto similarity = similarities.values[next++];
+                leftValue = std::max(leftValue, similarity);
+                rightValue = std::max(rightValue, similarity);
+            }
+        }
+        double leftSum = 0, rightSum = 0;
+        for (const auto id : left.distinct_ids) leftSum += leftBest[id];
+        for (const auto id : right.distinct_ids) rightSum += rightBest[id];
+        result.token_score = left.tokens.empty() || right.tokens.empty()
+            ? 0 : (leftSum / left.tokens.size() + rightSum / right.tokens.size()) / 2;
+    }
+    result.score = FuzzyScore(kind, pair.dot, jaroWinkler, result.token_score);
+    if (kind == "company_name") {
+        const auto unmatched = [](const FuzzySide &side, const std::vector<double> &best) {
+            size_t count = 0;
+            for (size_t i = 0; i < side.tokens.size(); ++i)
+                count += !CompanyGenericTokens().count(side.tokens[i]) && best[side.distinct_ids[i]] < .9;
+            return count;
+        };
+        result.initialism = IsAcronymOf(left.tokens, right.tokens) || IsAcronymOf(right.tokens, left.tokens);
+        if (!result.initialism) result.unmatched = unmatched(left, leftBest) + unmatched(right, rightBest);
+        size_t intersection = 0;
+        for (auto &t : left.legal) intersection += right.legal.count(t);
+        const double legal = left.legal.empty() || right.legal.empty() ? .5 : double(intersection) / (left.legal.size()+right.legal.size()-intersection);
+        const double core = std::max(result.token_score, double(result.initialism));
+        const double penalty = std::min(.6, .1 * result.unmatched);
+        result.score = std::max(0., std::min(1., .10*std::max(0., std::min(1., pair.dot)) + .85*core + .05*legal - penalty));
+        result.legal = legal;
+        result.core = core;
+        result.penalty = penalty;
+    }
+    if (!pair.conflicts.empty()) result.score = 0;
+    if (kind == "material_text") result.score = std::max(0., result.score - (pair.code_conflict ? .1 : 0.));
+    return result;
+}
 Value FuzzyText(FormulaHost &state, const std::string &a, const std::string &b, bool truncate, bool rawEqual,
                 const std::string &kind, const Attributes &addressA, const Attributes &addressB,
                 bool unresolved, bool ta, bool tb, bool eligible, double dot,
                 const std::string &measureA, const std::string &measureB) {
     TextInterruptScope scope(&state.GetContext());
-    auto hostLength = [&](const std::string &text) { return HostUnits(state, text); };
-    auto status = eligible ? "ok" : "too_long";
+    const Value null(LogicalTypeId::DOUBLE);
 	vector<Value> evidence;
-	Value addressParts(LogicalTypeId::DOUBLE), addressCoverage(LogicalTypeId::DOUBLE);
-	Value companyCore(LogicalTypeId::DOUBLE), companyLegal(LogicalTypeId::DOUBLE), companyInitialism(LogicalTypeId::DOUBLE), companyUnmatched(LogicalTypeId::DOUBLE), companyPenalty(LogicalTypeId::DOUBLE);
-	Value codeConflict(LogicalTypeId::DOUBLE), codePenalty(LogicalTypeId::DOUBLE);
-	Value numeric(LogicalTypeId::DOUBLE), present(LogicalTypeId::DOUBLE), conflict(LogicalTypeId::DOUBLE);
-	Value me(LogicalTypeId::DOUBLE), jaro(LogicalTypeId::DOUBLE), lev(LogicalTypeId::DOUBLE),
-	    dam(LogicalTypeId::DOUBLE), ds(LogicalTypeId::DOUBLE);
-	Value score(LogicalTypeId::DOUBLE), cosine(LogicalTypeId::DOUBLE), jw(LogicalTypeId::DOUBLE),
-	    jaccard(LogicalTypeId::DOUBLE);
-	if (std::string(status) == "ok") {
-
-		auto lexical = [&](const std::string &input) {
-			auto lower = ReferenceFold(input);
-			duckdb_re2::RE2::GlobalReplace(&lower, duckdb_re2::RE2("[ \t\r\n\v\f]+"), " ");
-			return lower;
-		};
-		auto x = lexical(a), y = lexical(b);
-		if ((kind == "person_name" || kind == "address") && x == y) {
-			dot = 1.0;
+	Value addressParts = null, addressCoverage = null;
+	Value companyCore = null, companyLegal = null, companyInitialism = null, companyUnmatched = null, companyPenalty = null;
+	Value codeConflict = null, codePenalty = null;
+	Value numeric = null, present = null, conflict = null;
+	Value me = null, jaro = null, lev = null, dam = null, ds = null;
+	Value score = null, cosine = null, jw = null, jaccard = null;
+	if (eligible) {
+		const auto pair = PrepareFuzzyPair(kind, a, b, measureA, measureB, addressA, addressB, truncate, dot, true);
+		const auto &x = pair.left.text, &y = pair.right.text;
+		const bool whole = kind == "material_text" || (CodePointCount(x) <= 512 && CodePointCount(y) <= 512);
+		const auto similarities = JaroWinkler(state, pair, whole, false);
+		const auto scores = ScoreFuzzyDirection(kind, pair, similarities, false);
+		score = Value::DOUBLE(scores.score);
+		cosine = Value::DOUBLE(pair.dot);
+		if (whole)
+			jw = Value::DOUBLE(similarities.values[0]);
+		for (auto &reason : pair.conflicts)
+			evidence.emplace_back(reason);
+		if (IsNameKind(kind))
+			me = Value::DOUBLE(scores.token_score);
+		if (kind == "company_name") {
+			const auto &legalLeft = pair.left.legal, &legalRight = pair.right.legal;
+			companyCore = Value::DOUBLE(scores.core);
+			companyLegal = Value::DOUBLE(scores.legal);
+			companyInitialism = Value::DOUBLE(scores.initialism);
+			companyUnmatched = Value::DOUBLE(scores.unmatched);
+			companyPenalty = Value::DOUBLE(scores.penalty);
+			if (!legalLeft.empty() && !legalRight.empty() && legalLeft != legalRight)
+				evidence.emplace_back("legal_conflict");
+			if (scores.unmatched)
+				evidence.emplace_back("unmatched_distinctive_token");
 		}
-		cosine = Value::DOUBLE(dot);
-		score = Value::DOUBLE(FuzzyScore(kind, dot, 0, 0));
-		if (kind == "material_text") {
-			auto aa = MaterialAttributes(x), bb = MaterialAttributes(y);
-			for (auto &reason : MaterialConflicts(aa, bb))
-				evidence.emplace_back(reason);
-			conflict = Value::DOUBLE(!evidence.empty());
-			auto na = text_numbers::Tokens(x), nb = text_numbers::Tokens(y);
-			for (auto &attribute : aa)
-				for (auto &v : attribute.second)
-					na.insert(attribute.first + ":" + v);
-			for (auto &attribute : bb)
-				for (auto &v : attribute.second)
-					nb.insert(attribute.first + ":" + v);
-			numeric = Value::DOUBLE(text_numbers::Jaccard(na, nb));
-			present = Value::DOUBLE(!na.empty() || !nb.empty());
-			x = measureA;
-			y = measureB;
-		}
-		if ((kind == "person_name" || kind == "company_name" || kind == "material_text")) {
-			auto name = [&](const std::string &text) {
-				auto clean = text;
-                if (kind == "company_name") duckdb_re2::RE2::GlobalReplace(&clean, duckdb_re2::RE2("&"), " & ");
-				static const duckdb_re2::RE2 punctuation("[^\\p{L}\\p{N}_]+");
-				static const duckdb_re2::RE2 companyPunctuation("[^\\p{L}\\p{N}_&]+");
-				duckdb_re2::RE2::GlobalReplace(&clean, kind == "company_name" ? companyPunctuation : punctuation, " ");
-				StringUtil::Trim(clean);
-				return clean;
-			};
-			x = name(x);
-			y = name(y);
-			if (kind == "company_name") {
-				auto canonical = [](const std::string &text) {
-					auto split = StringUtil::Split(text, ' ');
-					auto tokens = ExpandLegal(std::vector<std::string>(split.begin(), split.end()));
-					std::string out;
-					for (auto &token : tokens) {
-						if (!out.empty())
-							out += ' ';
-						out += token;
-					}
-					return out;
-				};
-				x = canonical(x);
-				y = canonical(y);
-			}
-		}
-		if (kind == "material_text" || (CodePointCount(x) <= 512 && CodePointCount(y) <= 512))
-			jw = HostValue(state, "jaro_winkler_similarity", {Value(x), Value(y)}, LogicalTypeId::DOUBLE);
-		if ((kind == "person_name" || kind == "company_name" || kind == "material_text")) {
-			auto leftTokens = StringUtil::Split(truncate ? ClassicWindow(x) : x, ' ');
-			auto rightTokens = StringUtil::Split(truncate ? ClassicWindow(y) : y, ' ');
-            std::set<std::string> legalLeft, legalRight;
-            if (kind == "company_name") {
-                auto extract = [](vector<string> &tokens, std::set<std::string> &forms) {
-                    static const std::set<string> connective = {"und","mit","für","co","e","v","k","&"};
-                    vector<string> core;
-                    for (size_t i=0;i<tokens.size();++i) {
-                        const auto &t=tokens[i];
-                        bool phrase = ((t=="&" || t=="und") && i && LegalTokens().count(tokens[i-1]) && i+2<tokens.size() && tokens[i+1]=="co" && tokens[i+2]=="kg") || (t=="co" && i+1<tokens.size() && tokens[i+1]=="kg") ||
-                            (t=="e" && i+1<tokens.size() && (tokens[i+1]=="v" || tokens[i+1]=="k")) ||
-                            ((t=="v" || t=="k") && i && tokens[i-1]=="e") ||
-                            (t=="mit" && i && tokens[i-1]=="gesellschaft" && i+2<tokens.size() && tokens[i+1]=="beschränkter" && tokens[i+2]=="haftung");
-                        if ((LegalTokens().count(t) || t=="&") && (!connective.count(t) || phrase)) forms.insert(t);
-                        else core.push_back(t);
-                    }
-                    if (!core.empty()) tokens=std::move(core);
-                };
-                extract(leftTokens, legalLeft); extract(rightTokens, legalRight);
-            }
-            // Resolve each distinct token pair once, retaining original-order
-            // summation so duplicates preserve the exact naive ME result.
-            std::set<std::string> uniqueLeft(leftTokens.begin(), leftTokens.end());
-            std::set<std::string> uniqueRight(rightTokens.begin(), rightTokens.end());
-            std::map<std::string, double> leftBest, rightBest;
-            for (const auto &left : uniqueLeft) {
-                TextInterruptScope::Check();
-                for (const auto &right : uniqueRight) {
-                    auto similarity = HostValue(state, "jaro_winkler_similarity", {Value(left), Value(right)}, LogicalTypeId::DOUBLE).GetValue<double>();
-                    leftBest[left] = std::max(leftBest[left], similarity);
-                    rightBest[right] = std::max(rightBest[right], similarity);
-                }
-            }
-            double leftSum = 0, rightSum = 0;
-            for (const auto &token : leftTokens) leftSum += leftBest[token];
-            for (const auto &token : rightTokens) rightSum += rightBest[token];
-
-			double tokenScore =
-			    leftTokens.empty() || rightTokens.empty() ? 0 : (leftSum / leftTokens.size() + rightSum / rightTokens.size()) / 2;
-			me = Value::DOUBLE(tokenScore);
-			score = Value::DOUBLE(FuzzyScore(kind, dot, jw.IsNull() ? 0 : jw.GetValue<double>(), tokenScore));
-            if (kind == "company_name") {
-                auto acronym = [](const vector<string> &a, const vector<string> &b) {
-                    string allInitials;
-                    for (const auto &t : b) {
-                        utf8proc_int32_t point;
-                        auto width=utf8proc_iterate(reinterpret_cast<const utf8proc_uint8_t *>(t.data()),t.size(),&point);
-                        if (width>0) allInitials+=t.substr(0,width);
-                    }
-                    if (a.size()==1 && b.size()>1 && a[0]==allInitials) return true;
-                    vector<string> x, y;
-                    for (auto &t : a) if (!CompanyGenericTokens().count(t)) x.push_back(t);
-                    for (auto &t : b) if (!CompanyGenericTokens().count(t)) y.push_back(t);
-                    if (x.size() != 1 || y.size() <= 1) return false;
-                    string initials;
-                    for (auto &t : y) {
-                        utf8proc_int32_t point;
-                        auto width = utf8proc_iterate(reinterpret_cast<const utf8proc_uint8_t *>(t.data()), t.size(), &point);
-                        if (width <= 0) return false;
-                        initials += t.substr(0, width);
-                    }
-                    return x[0] == initials;
-                };
-                bool initialism = acronym(leftTokens, rightTokens) || acronym(rightTokens, leftTokens);
-                size_t unmatched = 0, intersection = 0;
-                for (auto &t : leftTokens) unmatched += !CompanyGenericTokens().count(t) && leftBest[t] < .9;
-                for (auto &t : rightTokens) unmatched += !CompanyGenericTokens().count(t) && rightBest[t] < .9;
-                if (initialism) unmatched = 0;
-                for (auto &t : legalLeft) intersection += legalRight.count(t);
-                double legal = legalLeft.empty() || legalRight.empty() ? .5 : double(intersection) / (legalLeft.size()+legalRight.size()-intersection);
-                double core = std::max(tokenScore, double(initialism));
-                double penalty = std::min(.6, .1 * unmatched);
-                companyCore = Value::DOUBLE(core); companyLegal = Value::DOUBLE(legal);
-                companyInitialism = Value::DOUBLE(initialism); companyUnmatched = Value::DOUBLE(unmatched);
-                companyPenalty = Value::DOUBLE(penalty);
-                score = Value::DOUBLE(std::max(0., std::min(1., .10*std::max(0., std::min(1., dot)) + .85*core + .05*legal - penalty)));
-                if (!legalLeft.empty() && !legalRight.empty() && legalLeft != legalRight) evidence.emplace_back("legal_conflict");
-                if (unmatched) evidence.emplace_back("unmatched_distinctive_token");
-            }
-			if (kind != "material_text") {
-				jaro = HostValue(state, "jaro_similarity", {Value(x), Value(y)}, LogicalTypeId::DOUBLE);
-				lev = Value::DOUBLE(HostInteger(state, "levenshtein", {Value(x), Value(y)}).GetValue<int64_t>());
-				dam =
-				    Value::DOUBLE(HostInteger(state, "damerau_levenshtein", {Value(x), Value(y)}).GetValue<int64_t>());
-				auto length = std::max(hostLength(x), hostLength(y));
-				ds = Value::DOUBLE(length ? 1 - dam.GetValue<double>() / length : 1);
-			}
+		if (kind == "person_name" || kind == "company_name") {
+			jaro = HostValue(state, "jaro_similarity", {Value(x), Value(y)}, LogicalTypeId::DOUBLE);
+			lev = Value::DOUBLE(HostInteger(state, "levenshtein", {Value(x), Value(y)}).GetValue<int64_t>());
+			dam = Value::DOUBLE(HostInteger(state, "damerau_levenshtein", {Value(x), Value(y)}).GetValue<int64_t>());
+			auto length = std::max(HostUnits(state, x), HostUnits(state, y));
+			ds = Value::DOUBLE(length ? 1 - dam.GetValue<double>() / length : 1);
 		}
 		if (kind == "address") {
-			size_t jointly = 0, equal = 0, total = 0;
-			std::set<std::string> attributes;
-			for (auto &entry : addressA)
-				attributes.insert(entry.first);
-			for (auto &entry : addressB)
-				attributes.insert(entry.first);
-			for (auto &key : attributes) {
-                if (key == "_street" || ((key == "unit" || key == "level") && !CorroboratedUnit(addressA, addressB)))
-                    continue;
-				++total;
-				auto left = addressA.find(key), right = addressB.find(key);
-				if (left == addressA.end() || right == addressB.end() || left->second.size() != 1 ||
-				    right->second.size() != 1)
-					continue;
-				++jointly;
-				if (left->second == right->second)
-					++equal;
-				else
-					evidence.emplace_back("address_conflict:" + key);
-			}
-			addressParts = jointly ? Value::DOUBLE(double(equal) / jointly) : Value(LogicalTypeId::DOUBLE);
-			addressCoverage = Value::DOUBLE(total ? double(jointly) / total : 0);
-			conflict = Value::DOUBLE(!evidence.empty());
+			if (pair.address_joint)
+				addressParts = Value::DOUBLE(double(pair.address_equal) / pair.address_joint);
+			addressCoverage = Value::DOUBLE(pair.address_total ? double(pair.address_joint) / pair.address_total : 0);
+			conflict = Value::DOUBLE(!pair.conflicts.empty());
 		}
-		if ((kind == "material_text" || kind == "address") && !evidence.empty())
-			score = Value::DOUBLE(0);
 		if (kind == "material_text") {
-            bool different = material_v3::CodeConflict(a,b);
-            codeConflict=Value::DOUBLE(different);codePenalty=Value::DOUBLE(different?.1:0.);
-            score=Value::DOUBLE(std::max(0.,score.GetValue<double>()-(different?.1:0.)));
-            if(different)evidence.emplace_back("material_code_conflict");
+			const auto numbers = [](const FuzzySide &side) {
+				auto tokens = text_numbers::Tokens(side.lexical);
+				for (auto &attribute : side.attributes)
+					for (auto &v : attribute.second)
+						tokens.insert(attribute.first + ":" + v);
+				return tokens;
+			};
+			const auto na = numbers(pair.left), nb = numbers(pair.right);
+			numeric = Value::DOUBLE(text_numbers::Jaccard(na, nb));
+			present = Value::DOUBLE(!na.empty() || !nb.empty());
+			conflict = Value::DOUBLE(!pair.conflicts.empty());
+			codeConflict = Value::DOUBLE(pair.code_conflict);
+			codePenalty = Value::DOUBLE(pair.code_conflict ? .1 : 0.);
+			if (pair.code_conflict)
+				evidence.emplace_back("material_code_conflict");
 			auto lowerRole = [&](const std::string &token) {
 				return HostValue(state, "lower", {Value(token)}, LogicalTypeId::VARCHAR).ToString();
 			};
@@ -743,7 +884,7 @@ Value FuzzyText(FormulaHost &state, const std::string &a, const std::string &b, 
 	}
 	return Value::STRUCT({{"score", score},
 	                      {"kind", kind == "auto" ? Value(LogicalTypeId::VARCHAR) : Value(kind)},
-	                      {"status", Value(status)},
+	                      {"status", Value(eligible ? "ok" : "too_long")},
 	                      {"components", Value::MAP(LogicalTypeId::VARCHAR, LogicalTypeId::DOUBLE, keys, values)},
 	                      {"evidence", Value::LIST(LogicalTypeId::VARCHAR, evidence)},
 	                      {"truncated_a", Value::BOOLEAN(ta)},
@@ -832,14 +973,9 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
 				    });
 			};
 			auto left = detect(x), right = detect(y);
-            auto nationalPhone = [](const std::string &v) {
-                static const std::regex shape("0[0-9 /()-]*");
-                auto digits = std::count_if(v.begin(), v.end(), [](char c) { return c >= '0' && c <= '9'; });
-                return digits >= 7 && digits <= 15 && std::regex_match(v, shape);
-            };
-            if (left.kind == "phone" && left.valid && nationalPhone(y))
+            if (left.kind == "phone" && left.valid && text_types::IsNationalPhoneShape(y))
                 right = {"phone", Normalize(y, "phone", data.region), true};
-            if (right.kind == "phone" && right.valid && nationalPhone(x))
+            if (right.kind == "phone" && right.valid && text_types::IsNationalPhoneShape(x))
                 left = {"phone", Normalize(x, "phone", data.region), true};
 
 			if (left.kind.empty())
@@ -1024,6 +1160,252 @@ void DetectForRecords(DataChunk &args,ExpressionState &state,Vector &result) {
  }
 }
 
+void WarmUpHost(FormulaHost &host) {
+    ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
+    EnsureHostCall(host, "length", 1, LogicalTypeId::BIGINT);
+    if (!HasDefaults(probe, 0)) EnsureHostCall(host, "strlen", 1, LogicalTypeId::BIGINT);
+    EnsureHostCall(host, "hamming", 2, LogicalTypeId::BIGINT);
+    EnsureHostCall(host, "jaro_winkler_similarity", 2, LogicalTypeId::DOUBLE);
+    EnsureHostCall(host, "jaro_similarity", 2, LogicalTypeId::DOUBLE);
+    EnsureHostCall(host, "levenshtein", 2, LogicalTypeId::BIGINT);
+    EnsureHostCall(host, "damerau_levenshtein", 2, LogicalTypeId::BIGINT);
+    EnsureHostCall(host, "lower", 1, LogicalTypeId::VARCHAR);
+    EnsureHostCall(host, "nfc_normalize", 1, LogicalTypeId::VARCHAR);
+}
+bool IsBadInput(const PreparedRecordField &field) {
+    return field.input_status == "invalid" || field.input_status == "too_long";
+}
+bool BothFilled(const PreparedRecordField &a, const PreparedRecordField &b) {
+    return !a.is_null && !b.is_null && !a.text.empty() && !b.text.empty();
+}
+// Status of two non-NULL fields. Input guards precede empty/validator checks, with
+// left-to-right precedence, so swapping the operands can change the result.
+std::string PairStatus(const PreparedRecordField &a, const PreparedRecordField &b) {
+    if (a.input_status != "ok") return a.input_status;
+    if (b.input_status != "ok") return b.input_status;
+    if (a.text.empty() || b.text.empty()) return "missing";
+    return a.status != "ok" ? a.status : b.status;
+}
+bool IsFuzzyEligible(const PreparedRecordField &a, const PreparedRecordField &b, bool truncate,
+                     const RecordEmbedding &left, const RecordEmbedding &right) {
+    constexpr size_t MAX_CLASSIC_WORK = 262144;
+    const auto &kind = a.kind;
+    const auto na = CodePointCount(a.text), nb = CodePointCount(b.text);
+    const bool budget = !nb || na <= MAX_CLASSIC_WORK / nb;
+    return (truncate || budget) && (truncate || (!left.truncated && !right.truncated)) &&
+        ((kind != "person_name" && kind != "company_name" && kind != "address") || (na <= 512 && nb <= 512));
+}
+double EmbeddingDot(const RecordEmbedding &left, const RecordEmbedding &right) {
+    if (left.vector.size() != right.vector.size() || left.vector.empty())
+        throw InternalException("text_dedupe_clusters: invalid embedding provider dimensions");
+    double dot = 0;
+    for (size_t i = 0; i < left.vector.size(); ++i) dot += double(left.vector[i]) * right.vector[i];
+    return std::max(-1.,std::min(1.,dot));
+}
+// PROVIDER returns a RecordEmbedding by value or by const reference. Both bind to
+// the references below, so a reference provider never copies a vector.
+template <class PROVIDER>
+Value ScoreField(FormulaHost &host, const PreparedRecordField &a, const PreparedRecordField &b, bool truncate,
+                 const PROVIDER &provider) {
+    const bool raw_equal = a.equality_digest.empty() && b.equality_digest.empty()
+        ? a.original == b.original
+        : !a.equality_digest.empty() && a.equality_digest == b.equality_digest;
+    const bool bad_input = IsBadInput(a) || IsBadInput(b);
+    if (a.kind.empty() && !bad_input) {
+        return Value::STRUCT({{"score",Value(LogicalTypeId::DOUBLE)}, {"kind",Value(LogicalTypeId::VARCHAR)},
+            {"status",Value(BothFilled(a,b) ? "ambiguous" : "missing")},
+            {"components",Value::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::DOUBLE,{}, {})},
+            {"evidence",Value::LIST(LogicalTypeId::VARCHAR,{Value("unresolved_column_type")})},
+            {"truncated_a",Value::BOOLEAN(false)}, {"truncated_b",Value::BOOLEAN(false)}});
+    }
+    if (a.is_null || b.is_null) return Value(ResultType());
+    auto kind = a.kind;
+    const auto status = PairStatus(a,b);
+    if (status == "unavailable" && kind == "address") return AddressUnavailable(raw_equal);
+    if (status == "ok" && a.fuzzy) {
+        const RecordEmbedding &left = provider(a);
+        const RecordEmbedding &right = provider(b);
+        const bool eligible = IsFuzzyEligible(a,b,truncate,left,right);
+        const double dot = eligible ? EmbeddingDot(left,right) : 0;
+        return FuzzyText(host,a.text,b.text,truncate,raw_equal,kind,a.address,b.address,
+                         false,left.truncated,right.truncated,eligible,dot,a.embedding_text,b.embedding_text);
+    }
+    // Malformed input has the records caller's identifier status-only schema.
+    if (bad_input || kind == "kind") kind = "identifier";
+    auto keys = ComponentKeys(kind);
+    vector<Value> values(keys.size(),Value(LogicalTypeId::DOUBLE));
+    values[0] = Value::DOUBLE(raw_equal);
+    Value score(LogicalTypeId::DOUBLE);
+    if (status == "ok") {
+        score = Value::DOUBLE(a.normalized == b.normalized);
+        values[1] = score;
+        if (kind == "identifier") values[2] = Hamming(host,a.normalized,b.normalized);
+    }
+    return Value::STRUCT({{"score",score}, {"kind",Value(kind)},
+        {"status",Value(status)}, {"components",Value::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::DOUBLE,keys,values)},
+        {"evidence",Value::LIST(LogicalTypeId::VARCHAR,vector<Value>{})},
+        {"truncated_a",Value::BOOLEAN(false)}, {"truncated_b",Value::BOOLEAN(false)}});
+}
+// What the record aggregate needs from one compared field, free of DuckDB Values.
+struct FieldOutcome {
+    std::string status = "missing";
+    std::optional<double> score;
+    bool unresolved = false, soft_invalid = false, strict_conflict = false;
+};
+// Direction-independent facts about one compared field.
+struct FieldPresence {
+    bool present, kind_conflict;
+    FieldPresence(const PreparedRecordField &a, const PreparedRecordField &b, bool categorical) {
+        const bool bad = IsBadInput(a) || IsBadInput(b);
+        present = !a.is_null && !b.is_null && (bad || (!a.text.empty() && !b.text.empty()));
+        kind_conflict = categorical && present && !bad && a.categorical_value != b.categorical_value;
+    }
+};
+// The one implementation of the record aggregate, fed serially in column ord order.
+struct RecordTally {
+    int64_t total = 0, filled = 0, usable = 0, invalid = 0, ambiguous = 0, unavailable = 0, too_long = 0;
+    int64_t reported_invalid = 0, conflicts = 0;
+    bool kind_invalid = false, kind_long = false, kind_conflict = false;
+    double numerator = 0, denominator = 0;
+
+    void Add(const FieldOutcome &field, const FieldPresence &presence, bool categorical, const std::string &kind) {
+        if (categorical) {
+            kind_invalid |= field.status == "invalid";
+            kind_long |= field.status == "too_long";
+            kind_conflict |= presence.kind_conflict;
+            return;
+        }
+        ++total;
+        const bool counts_filled = presence.present && !field.unresolved && !field.soft_invalid;
+        filled += counts_filled;
+        usable += field.status == "ok";
+        invalid += counts_filled && field.status == "invalid";
+        ambiguous += counts_filled && field.status == "ambiguous";
+        unavailable += counts_filled && field.status == "unavailable";
+        too_long += counts_filled && field.status == "too_long";
+        reported_invalid += field.status == "invalid";
+        const double weight = kind.empty() ? 0 : RecordWeight(kind);
+        // Deliberately serial in column ord order, including each rounding.
+        if (presence.present && field.score) numerator += *field.score * weight;
+        if (presence.present && field.status == "ok") denominator += weight;
+        conflicts += field.strict_conflict;
+    }
+    Orientation Finish() const {
+        Orientation result;
+        result.status = usable < 2 ? "insufficient" : kind_invalid ? "invalid" : kind_long ? "too_long" :
+            kind_conflict ? "ok" : invalid ? "invalid" : ambiguous ? "ambiguous" : unavailable ? "unavailable" :
+            too_long ? "too_long" : "ok";
+        result.strict_conflicts = conflicts;
+        result.kind_conflict = kind_conflict;
+        if (result.status == "ok") result.score = kind_conflict ? 0 : numerator / denominator;
+        return result;
+    }
+};
+// The aggregate's view of a scored field STRUCT, whose children are `parts`.
+FieldOutcome OutcomeOf(const vector<Value> &parts) {
+    FieldOutcome field;
+    if (!parts[0].IsNull()) field.score = parts[0].GetValue<double>();
+    if (!parts[2].IsNull()) field.status = parts[2].GetValue<string>();
+    if (!parts[1].IsNull() && field.status == "invalid") {
+        const auto kind = parts[1].GetValue<string>();
+        field.soft_invalid = kind == "phone" || kind == "vat";
+    }
+    if (!parts[4].IsNull())
+        for (auto &value : ListValue::GetChildren(parts[4]))
+            field.unresolved |= value == Value("unresolved_column_type");
+    if (field.score && *field.score == 0 && !parts[3].IsNull()) {
+        for (auto &entry : MapValue::GetChildren(parts[3])) {
+            const auto &kv = StructValue::GetChildren(entry);
+            const auto key = kv[0].GetValue<string>();
+            field.strict_conflict |= key == "normalized_equal" ||
+                ((key == "strict_conflict" || key == "attribute_conflict") && !kv[1].IsNull() && kv[1].GetValue<double>() == 1);
+        }
+    }
+    return field;
+}
+void CheckRecordPlan(const vector<PreparedRecordField> &a, const vector<PreparedRecordField> &b,
+                     const vector<RecordFieldPlan> &plan) {
+    if (a.size() != b.size() || a.size() != plan.size())
+        throw InternalException("text_dedupe_clusters: inconsistent record field plan");
+}
+template <class FIELD_SCORER>
+PreparedRecordScore ScoreRecordWith(const vector<PreparedRecordField> &a, const vector<PreparedRecordField> &b,
+                                    const vector<RecordFieldPlan> &plan, FIELD_SCORER score_field) {
+    CheckRecordPlan(a,b,plan);
+    RecordTally tally;
+    vector<Value> diagnostics;
+    for (idx_t i = 0; i < plan.size(); ++i) {
+        const Value value = score_field(a[i],b[i]);
+        vector<Value> parts;
+        if (value.IsNull()) {
+            const auto result_type = ResultType();
+            for (const auto &child : StructType::GetChildTypes(result_type)) parts.emplace_back(child.second);
+        } else parts = StructValue::GetChildren(value);
+        const auto field = OutcomeOf(parts);
+        const FieldPresence presence(a[i],b[i],plan[i].categorical);
+        tally.Add(field,presence,plan[i].categorical,a[i].kind);
+        vector<Value> evidence;
+        if (presence.kind_conflict) evidence.emplace_back("kind_conflict");
+        else {
+            if (!parts[4].IsNull()) evidence = ListValue::GetChildren(parts[4]);
+            if (plan[i].lost_zeros) evidence.emplace_back("numeric_storage_lost_leading_zeros");
+        }
+        diagnostics.push_back(Value::STRUCT({{"column_name",Value(plan[i].column)}, {"right_column",Value(plan[i].column)},
+            {"score",plan[i].categorical ? Value(LogicalTypeId::DOUBLE) : parts[0]}, {"status",Value(field.status)},
+            {"components",plan[i].categorical || parts[3].IsNull() ? Value::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::DOUBLE,{}, {}) : parts[3]},
+            {"evidence",Value::LIST(LogicalTypeId::VARCHAR,evidence)},
+            {"truncated_a",parts[5].IsNull() ? Value::BOOLEAN(false) : parts[5]},
+            {"truncated_b",parts[6].IsNull() ? Value::BOOLEAN(false) : parts[6]}}));
+    }
+    PreparedRecordScore result;
+    result.orientation = tally.Finish();
+    const auto &orientation = result.orientation;
+    result.values = {orientation.score ? Value::DOUBLE(*orientation.score) : Value(LogicalTypeId::DOUBLE),
+        Value(orientation.status),Value::DOUBLE(tally.total ? double(tally.usable) / tally.total : 0),
+        Value::BIGINT(tally.usable),Value::BIGINT(tally.total),Value::BIGINT(tally.total-tally.filled),
+        Value::BIGINT(tally.reported_invalid),Value::BIGINT(tally.ambiguous),Value::BIGINT(tally.unavailable),
+        Value::BIGINT(tally.too_long),Value::BIGINT(tally.conflicts),Value::LIST(diagnostics)};
+    return result;
+}
+// Outcome of a field that needs no score: the statuses ScoreField would report.
+FieldOutcome StatusOutcome(const PreparedRecordField &a, const PreparedRecordField &b) {
+    FieldOutcome field;
+    const bool bad_input = IsBadInput(a) || IsBadInput(b);
+    if (a.kind.empty() && !bad_input) {
+        field.unresolved = true;
+        if (BothFilled(a,b)) field.status = "ambiguous";
+    } else if (!a.is_null && !b.is_null) {
+        field.status = PairStatus(a,b);
+        field.soft_invalid = !bad_input && field.status == "invalid" && (a.kind == "phone" || a.kind == "vat");
+    }
+    return field;
+}
+// Scores a field with status "ok" for a->b and b->a, sharing all symmetric work.
+void ScoreBothDirections(FormulaHost &host, const PreparedRecordField &a, const PreparedRecordField &b, bool truncate,
+                         const RecordEmbeddingRefProvider &provider, FieldOutcome &forward, FieldOutcome &reverse) {
+    if (!a.fuzzy) {
+        const bool equal = a.normalized == b.normalized;
+        forward.score = reverse.score = equal ? 1. : 0.;
+        forward.strict_conflict = reverse.strict_conflict = !equal;
+        return;
+    }
+    const RecordEmbedding &left = provider(a);
+    const RecordEmbedding &right = provider(b);
+    if (!IsFuzzyEligible(a,b,truncate,left,right)) {
+        forward.status = reverse.status = "too_long";
+        return;
+    }
+    const auto pair = PrepareFuzzyPair(a.kind,a.text,b.text,a.embedding_text,b.embedding_text,a.address,b.address,
+                                       truncate,EmbeddingDot(left,right),false);
+    // Whole-string similarity enters the score of material text only; for the
+    // other kinds it is a diagnostic.
+    const bool whole = a.kind == "material_text" && pair.conflicts.empty();
+    const auto similarities = JaroWinkler(host,pair,whole,true);
+    forward.score = ScoreFuzzyDirection(a.kind,pair,similarities,false).score;
+    reverse.score = ScoreFuzzyDirection(a.kind,pair,similarities,true).score;
+    forward.strict_conflict = reverse.strict_conflict = !pair.conflicts.empty();
+}
+
 } // namespace
 void SetRecordFormulaProviders(ClientContext &context,
         std::function<RecordEmbedding(const std::string &)> embedding,std::optional<bool> address_available) {
@@ -1051,16 +1433,7 @@ struct RecordFormulaEvaluator::Impl {
 RecordFormulaEvaluator::RecordFormulaEvaluator(ClientContext &context) : impl(new Impl(context)) {}
 RecordFormulaEvaluator::~RecordFormulaEvaluator() = default;
 void RecordFormulaEvaluator::WarmUp() {
-    ScalarFunction probe("probe", {}, LogicalTypeId::BOOLEAN, nullptr);
-    EnsureHostCall(impl->host, "length", 1, LogicalTypeId::BIGINT);
-    if (!HasDefaults(probe, 0)) EnsureHostCall(impl->host, "strlen", 1, LogicalTypeId::BIGINT);
-    EnsureHostCall(impl->host, "hamming", 2, LogicalTypeId::BIGINT);
-    EnsureHostCall(impl->host, "jaro_winkler_similarity", 2, LogicalTypeId::DOUBLE);
-    EnsureHostCall(impl->host, "jaro_similarity", 2, LogicalTypeId::DOUBLE);
-    EnsureHostCall(impl->host, "levenshtein", 2, LogicalTypeId::BIGINT);
-    EnsureHostCall(impl->host, "damerau_levenshtein", 2, LogicalTypeId::BIGINT);
-    EnsureHostCall(impl->host, "lower", 1, LogicalTypeId::VARCHAR);
-    EnsureHostCall(impl->host, "nfc_normalize", 1, LogicalTypeId::VARCHAR);
+    WarmUpHost(impl->host);
 }
 PreparedRecordField RecordFormulaEvaluator::Prepare(const Value &value, const std::string &kind,
                                                     const std::string &region) {
@@ -1106,149 +1479,56 @@ PreparedRecordField RecordFormulaEvaluator::PrepareView(const std::optional<std:
 }
 Value RecordFormulaEvaluator::Score(const PreparedRecordField &a, const PreparedRecordField &b,
                                     bool truncate, const RecordEmbeddingProvider &provider) {
-    const bool raw_equal = a.equality_digest.empty() && b.equality_digest.empty()
-        ? a.original == b.original
-        : !a.equality_digest.empty() && a.equality_digest == b.equality_digest;
-    const bool bad_input = a.input_status == "invalid" || a.input_status == "too_long" ||
-                           b.input_status == "invalid" || b.input_status == "too_long";
-    if (a.kind.empty() && !bad_input) {
-        bool filled = !a.is_null && !b.is_null && !a.text.empty() && !b.text.empty();
-        return Value::STRUCT({{"score",Value(LogicalTypeId::DOUBLE)}, {"kind",Value(LogicalTypeId::VARCHAR)},
-            {"status",Value(filled ? "ambiguous" : "missing")},
-            {"components",Value::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::DOUBLE,{}, {})},
-            {"evidence",Value::LIST(LogicalTypeId::VARCHAR,{Value("unresolved_column_type")})},
-            {"truncated_a",Value::BOOLEAN(false)}, {"truncated_b",Value::BOOLEAN(false)}});
-    }
-    if (a.is_null || b.is_null) return Value(ResultType());
-    auto kind = a.kind;
-    // Input guards precede empty/validator checks, with left-to-right precedence.
-    std::string status = a.input_status != "ok" ? a.input_status : b.input_status;
-    if (status == "ok") {
-        if (a.text.empty() || b.text.empty()) status = "missing";
-        else if (a.status != "ok") status = a.status;
-        else if (b.status != "ok") status = b.status;
-    }
-    if (status == "unavailable" && kind == "address") return AddressUnavailable(raw_equal);
-    if (status == "ok" && a.fuzzy) {
-        auto left = provider(a), right = provider(b);
-        constexpr size_t MAX_CLASSIC_WORK = 262144;
-        const auto na = CodePointCount(a.text), nb = CodePointCount(b.text);
-        bool budget = !nb || na <= MAX_CLASSIC_WORK / nb;
-        bool eligible = (truncate || budget) && (truncate || (!left.truncated && !right.truncated)) &&
-            ((kind != "person_name" && kind != "company_name" && kind != "address") || (na <= 512 && nb <= 512));
-        double dot = 0;
-        if (eligible) {
-            if (left.vector.size() != right.vector.size() || left.vector.empty())
-                throw InternalException("text_dedupe_clusters: invalid embedding provider dimensions");
-            for (size_t i = 0; i < left.vector.size(); ++i) dot += double(left.vector[i]) * right.vector[i];
-            dot = std::max(-1.,std::min(1.,dot));
-        }
-        return FuzzyText(impl->host,a.text,b.text,truncate,raw_equal,kind,a.address,b.address,
-                         false,left.truncated,right.truncated,eligible,dot,a.embedding_text,b.embedding_text);
-    }
-    // Malformed input has the records caller's identifier status-only schema.
-    if (a.input_status == "invalid" || a.input_status == "too_long" ||
-        b.input_status == "invalid" || b.input_status == "too_long") kind = "identifier";
-    if (kind == "kind") kind = "identifier";
-    auto keys = ComponentKeys(kind);
-    vector<Value> values(keys.size(),Value(LogicalTypeId::DOUBLE));
-    values[0] = Value::DOUBLE(raw_equal);
-    Value score(LogicalTypeId::DOUBLE);
-    if (status == "ok") {
-        score = Value::DOUBLE(a.normalized == b.normalized);
-        values[1] = score;
-        if (kind == "identifier") values[2] = Hamming(impl->host,a.normalized,b.normalized);
-    }
-    return Value::STRUCT({{"score",score}, {"kind",kind.empty() ? Value(LogicalTypeId::VARCHAR) : Value(kind)},
-        {"status",Value(status)}, {"components",Value::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::DOUBLE,keys,values)},
-        {"evidence",Value::LIST(LogicalTypeId::VARCHAR,kind.empty() ? vector<Value>{Value("unresolved_column_type")} : vector<Value>{})},
-        {"truncated_a",Value::BOOLEAN(false)}, {"truncated_b",Value::BOOLEAN(false)}});
+    return ScoreField(impl->host,a,b,truncate,provider);
 }
 
 PreparedRecordScore RecordFormulaEvaluator::ScoreRecord(const vector<PreparedRecordField> &a,
         const vector<PreparedRecordField> &b, const vector<RecordFieldPlan> &plan, bool truncate,
         const RecordEmbeddingProvider &provider,
         const std::function<Value(const PreparedRecordField &,const PreparedRecordField &)> &field_scorer) {
-    if (a.size() != b.size() || a.size() != plan.size())
-        throw InternalException("text_dedupe_clusters: inconsistent record field plan");
-    int64_t total = 0, filled = 0, usable = 0, invalid = 0, ambiguous = 0, unavailable = 0, too_long = 0;
-    int64_t reported_invalid = 0, conflicts = 0;
-    bool kind_invalid = false, kind_long = false, kind_conflict = false;
-    double numerator = 0, denominator = 0;
-    vector<Value> diagnostics;
-    auto contains = [](const Value &list, const string &word) {
-        if (list.IsNull()) return false;
-        for (auto &value : ListValue::GetChildren(list)) if (value == Value(word)) return true;
-        return false;
-    };
+    return ScoreRecordWith(a,b,plan,[&](const PreparedRecordField &x,const PreparedRecordField &y) {
+        return field_scorer ? field_scorer(x,y) : ScoreField(impl->host,x,y,truncate,provider);
+    });
+}
+
+struct RecordPairEvaluator::Impl {
+    FormulaHost host;
+    explicit Impl(ClientContext &context) : host(context) {}
+};
+RecordPairEvaluator::RecordPairEvaluator(ClientContext &context) : impl(new Impl(context)) {}
+RecordPairEvaluator::~RecordPairEvaluator() = default;
+void RecordPairEvaluator::WarmUp() {
+    WarmUpHost(impl->host);
+}
+RecordPairEvaluation RecordPairEvaluator::ScorePairRecords(const vector<PreparedRecordField> &a,
+        const vector<PreparedRecordField> &b, const vector<RecordFieldPlan> &plan, bool truncate,
+        const RecordEmbeddingRefProvider &provider, bool build_diagnostics) {
+    CheckRecordPlan(a,b,plan);
+    TextInterruptScope scope(&impl->host.GetContext());
+    RecordTally forward, reverse;
     for (idx_t i = 0; i < plan.size(); ++i) {
-        auto value = field_scorer ? field_scorer(a[i],b[i]) : Score(a[i],b[i],truncate,provider);
-        vector<Value> parts;
-        if (value.IsNull()) {
-            const auto result_type = ResultType();
-            for (const auto &child : StructType::GetChildTypes(result_type)) parts.emplace_back(child.second);
-        } else parts = StructValue::GetChildren(value);
-        const auto status = value.IsNull() || parts[2].IsNull() ? "missing" : parts[2].GetValue<string>();
-        bool bad = a[i].input_status == "invalid" || a[i].input_status == "too_long" ||
-                   b[i].input_status == "invalid" || b[i].input_status == "too_long";
-        bool present = !a[i].is_null && !b[i].is_null && (bad || (!a[i].text.empty() && !b[i].text.empty()));
-        bool kc = plan[i].categorical && present && !bad && a[i].categorical_value != b[i].categorical_value;
-        if (plan[i].categorical) {
-            kind_invalid |= status == "invalid";
-            kind_long |= status == "too_long";
-            kind_conflict |= kc;
-        } else {
-            ++total;
-            const bool soft_invalid = !parts[1].IsNull() && status == "invalid" &&
-                                      (parts[1].GetValue<string>() == "phone" || parts[1].GetValue<string>() == "vat");
-            bool counts_filled = present && !contains(parts[4],"unresolved_column_type") && !soft_invalid;
-            filled += counts_filled;
-            usable += status == "ok";
-            invalid += counts_filled && status == "invalid";
-            ambiguous += counts_filled && status == "ambiguous";
-            unavailable += counts_filled && status == "unavailable";
-            too_long += counts_filled && status == "too_long";
-            reported_invalid += status == "invalid";
-            const auto weight = a[i].kind.empty() ? 0 : RecordWeight(a[i].kind);
-            // Deliberately serial in column ord order, including each rounding.
-            if (present && !parts[0].IsNull()) numerator += parts[0].GetValue<double>() * weight;
-            if (present && status == "ok") denominator += weight;
-            if (!parts[0].IsNull() && parts[0].GetValue<double>() == 0 && !parts[3].IsNull()) {
-                bool strict = false;
-                for (auto &entry : MapValue::GetChildren(parts[3])) {
-                    const auto &kv = StructValue::GetChildren(entry);
-                    auto key = kv[0].GetValue<string>();
-                    strict |= key == "normalized_equal" ||
-                        ((key == "strict_conflict" || key == "attribute_conflict") && !kv[1].IsNull() && kv[1].GetValue<double>() == 1);
-                }
-                conflicts += strict;
-            }
-        }
-        vector<Value> evidence;
-        if (kc) evidence.emplace_back("kind_conflict");
-        else {
-            if (!parts[4].IsNull()) evidence = ListValue::GetChildren(parts[4]);
-            if (plan[i].lost_zeros) evidence.emplace_back("numeric_storage_lost_leading_zeros");
-        }
-        diagnostics.push_back(Value::STRUCT({{"column_name",Value(plan[i].column)}, {"right_column",Value(plan[i].column)},
-            {"score",plan[i].categorical ? Value(LogicalTypeId::DOUBLE) : parts[0]}, {"status",Value(status)},
-            {"components",plan[i].categorical || parts[3].IsNull() ? Value::MAP(LogicalTypeId::VARCHAR,LogicalTypeId::DOUBLE,{}, {}) : parts[3]},
-            {"evidence",Value::LIST(LogicalTypeId::VARCHAR,evidence)},
-            {"truncated_a",parts[5].IsNull() ? Value::BOOLEAN(false) : parts[5]},
-            {"truncated_b",parts[6].IsNull() ? Value::BOOLEAN(false) : parts[6]}}));
+        const auto &x = a[i], &y = b[i];
+        if (x.kind != y.kind)
+            throw InternalException("text_dedupe_clusters: compared fields have different kinds");
+        const bool categorical = plan[i].categorical;
+        const FieldPresence presence(x,y,categorical);
+        auto forward_field = StatusOutcome(x,y), reverse_field = StatusOutcome(y,x);
+        // "ok" needs both operands to be ok, so the directions always agree on it.
+        if (!categorical && forward_field.status == "ok")
+            ScoreBothDirections(impl->host,x,y,truncate,provider,forward_field,reverse_field);
+        forward.Add(forward_field,presence,categorical,x.kind);
+        reverse.Add(reverse_field,presence,categorical,x.kind);
     }
-    PreparedRecordScore result;
-    auto &orientation = result.orientation;
-    orientation.status = usable < 2 ? "insufficient" : kind_invalid ? "invalid" : kind_long ? "too_long" :
-        kind_conflict ? "ok" : invalid ? "invalid" : ambiguous ? "ambiguous" : unavailable ? "unavailable" :
-        too_long ? "too_long" : "ok";
-    orientation.strict_conflicts = conflicts;
-    orientation.kind_conflict = kind_conflict;
-    if (orientation.status == "ok") orientation.score = kind_conflict ? 0 : numerator / denominator;
-    result.values = {orientation.score ? Value::DOUBLE(*orientation.score) : Value(LogicalTypeId::DOUBLE),
-        Value(orientation.status),Value::DOUBLE(total ? double(usable) / total : 0),Value::BIGINT(usable),
-        Value::BIGINT(total),Value::BIGINT(total-filled),Value::BIGINT(reported_invalid),Value::BIGINT(ambiguous),
-        Value::BIGINT(unavailable),Value::BIGINT(too_long),Value::BIGINT(conflicts),Value::LIST(diagnostics)};
+    RecordPairEvaluation result;
+    result.forward = forward.Finish();
+    result.reverse = reverse.Finish();
+    if (build_diagnostics) {
+        const bool swapped = dedupe::PrefersReverse(result.forward,result.reverse);
+        result.chosen_values = ScoreRecordWith(swapped ? b : a,swapped ? a : b,plan,
+            [&](const PreparedRecordField &x,const PreparedRecordField &y) {
+                return ScoreField(impl->host,x,y,truncate,provider);
+            }).values;
+    }
     return result;
 }
 

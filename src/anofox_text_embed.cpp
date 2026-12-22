@@ -7,7 +7,9 @@
 #include <fstream>
 #include <map>
 #include <mutex>
+#include <string_view>
 #include <tuple>
+#include <unordered_map>
 #include "duckdb/common/string_util.hpp"
 
 namespace duckdb {
@@ -272,18 +274,31 @@ Embedder::Embedder(const std::string &directory, const std::string &model, const
 }
 std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::optional<std::string>> &texts, Kind kind,
                                                    bool bucketed, bool truncate, bool coalesce, std::vector<bool> *truncation) {
+	// Equal texts share one tokenization and one forward pass. `tokens`, `first_rows`
+	// and `vectors` are per distinct text; the views point into the caller's `texts`.
+	constexpr auto NO_TEXT = std::numeric_limits<size_t>::max();
+	std::unordered_map<std::string_view, size_t> distinct;
+	std::vector<size_t> distinct_ids(texts.size(), NO_TEXT), first_rows;
+	std::vector<bool> distinct_truncated;
 	std::vector<std::optional<std::vector<int64_t>>> tokens;
 	size_t truncated_rows = 0;
-	if (truncation) truncation->clear();
-	for (const auto &text : texts) {
+	if (truncation) truncation->assign(texts.size(), false);
+	for (size_t i = 0; i < texts.size(); ++i) {
 		TextInterruptScope::Check();
-		bool truncated = false;
-		tokens.push_back(Tokenize(tokenizer_, text, kind, truncation ? true : truncate, spec_.vocabulary_rows, &truncated, spec_.uses_prefix));
-		if (truncation) {
-			truncation->push_back(truncated);
-			if (truncated && !truncate) tokens.back().reset();
+		if (!texts[i])
+			continue;
+		const auto entry = distinct.emplace(std::string_view(*texts[i]), tokens.size());
+		const auto id = entry.first->second;
+		if (entry.second) {
+			bool truncated = false;
+			tokens.push_back(Tokenize(tokenizer_, texts[i], kind, truncation ? true : truncate, spec_.vocabulary_rows, &truncated, spec_.uses_prefix));
+			if (truncation && truncated && !truncate) tokens.back().reset();
+			distinct_truncated.push_back(truncated);
+			first_rows.push_back(i);
 		}
-		truncated_rows += truncated;
+		distinct_ids[i] = id;
+		if (truncation) (*truncation)[i] = distinct_truncated[id];
+		truncated_rows += distinct_truncated[id];
 	}
 	if (truncated_rows)
 		AnofoxTrace(AnofoxLogLevel::Info, "text_embed: truncated " + std::to_string(truncated_rows) +
@@ -298,7 +313,7 @@ std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::option
 				b.source_rows[0] = i;
 				batches.push_back(std::move(b));
 			}
-	std::vector<std::optional<Vector>> out(texts.size());
+	std::vector<std::optional<Vector>> vectors(tokens.size());
 	for (const auto &b : batches) {
 		TextInterruptScope::Check();
 		std::vector<size_t> lengths(b.rows, 0);
@@ -310,7 +325,19 @@ std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::option
 		                       nullptr, coalesce);
 		auto pooled = spec_.cls_pooling ? ClsPool(hidden, b, spec_.dimension) : MeanPool(hidden, b, spec_.dimension);
 		for (size_t r = 0; r < b.rows; ++r)
-			out[b.source_rows[r]] = Normalize(pooled[r]);
+			vectors[b.source_rows[r]] = Normalize(pooled[r]);
+	}
+	std::vector<std::optional<Vector>> out(texts.size());
+	// Backwards, a text's first row comes last: every earlier use has been copied by
+	// then, so the vector itself can be moved.
+	for (size_t i = texts.size(); i-- > 0;) {
+		const auto id = distinct_ids[i];
+		if (id == NO_TEXT)
+			continue;
+		if (first_rows[id] == i)
+			out[i] = std::move(vectors[id]);
+		else
+			out[i] = vectors[id];
 	}
 	return out;
 }
