@@ -1,0 +1,17 @@
+check_name,check_type,identifier,value,lower_threshold,upper_threshold,status,message
+category_null_rate,null_rate,BEFORE,0.15,,0.02,fail,null_rate value 0.15 violates thresholds (0.15 > upper 0.02)
+category_null_rate,null_rate,AFTER,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+email_null_rate,null_rate,BEFORE,0.06,,0.02,fail,null_rate value 0.06 violates thresholds (0.06 > upper 0.02)
+email_null_rate,null_rate,AFTER,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+revenue_in_bounds,compliance,BEFORE,0.89,0.98,,fail,compliance value 0.89 violates thresholds (0.89 < lower 0.98)
+revenue_in_bounds,compliance,AFTER,1.0,0.98,,pass,compliance value 1.0 is within thresholds
+revenue_null_rate,null_rate,BEFORE,0.05,,0.02,fail,null_rate value 0.05 violates thresholds (0.05 > upper 0.02)
+revenue_null_rate,null_rate,AFTER,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+unique_account_id,duplicate_count,BEFORE,4.0,,0.0,fail,"duplicate_count value 4.0 violates thresholds (4.0 > upper 0.0); samples: '1005', '1022', '1088', '1140'"
+unique_account_id,duplicate_count,AFTER,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+valid_email_format,compliance,BEFORE,0.87,0.98,,fail,compliance value 0.87 violates thresholds (0.87 < lower 0.98)
+valid_email_format,compliance,AFTER,1.0,0.98,,pass,compliance value 1.0 is within thresholds
+valid_phone_format,compliance,BEFORE,0.9,0.95,,fail,compliance value 0.9 violates thresholds (0.9 < lower 0.95)
+valid_phone_format,compliance,AFTER,1.0,0.95,,pass,compliance value 1.0 is within thresholds
+zero_iban_leaks,compliance,BEFORE,0.91,1.0,,fail,compliance value 0.91 violates thresholds (0.91 < lower 1.0)
+zero_iban_leaks,compliance,AFTER,1.0,1.0,,pass,compliance value 1.0 is within thresholds

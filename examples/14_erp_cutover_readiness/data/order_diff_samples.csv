@@ -1,0 +1,31 @@
+order_id,country,product_group,defect_cause,migrated_batch_id,legacy_currency,target_currency,legacy_amount,target_amount,amount_delta,pct_delta,changed_columns
+ORD-50425,CH,valves,OutlierTree price x qty spike,MIG-01,CHF,CHF,1300.88,58539.66,57238.78,4400.0,"unit_price, net_amount"
+ORD-50272,AT,fasteners,OutlierTree price x qty spike,MIG-01,EUR,EUR,1139.81,51291.29,50151.48,4399.99,"quantity, unit_price, net_amount"
+ORD-50381,NL,valves,OutlierTree price x qty spike,MIG-01,EUR,EUR,1100.24,49510.66,48410.42,4399.99,"unit_price, net_amount"
+ORD-50336,DE,fasteners,OutlierTree price x qty spike,MIG-01,EUR,EUR,809.13,36410.69,35601.56,4399.98,"quantity, unit_price, net_amount"
+ORD-50080,DE,fasteners,OutlierTree price x qty spike,MIG-01,EUR,EUR,793.41,35703.36,34909.95,4399.99,"quantity, unit_price, net_amount"
+ORD-50144,FR,fasteners,OutlierTree price x qty spike,MIG-01,EUR,EUR,704.45,31700.16,30995.71,4399.99,"quantity, unit_price, net_amount"
+ORD-50208,CH,fasteners,OutlierTree price x qty spike,MIG-01,CHF,CHF,536.99,24164.35,23627.36,4399.96,"quantity, unit_price, net_amount"
+ORD-50110,DE,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3950.89,3911.38,-39.51,-1.0,net_amount
+ORD-50126,DE,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3879.86,3841.06,-38.8,-1.0,net_amount
+ORD-50142,AT,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3789.55,3751.65,-37.9,-1.0,net_amount
+ORD-50166,DE,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3784.78,3746.93,-37.85,-1.0,net_amount
+ORD-50190,DE,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3738.43,3701.05,-37.38,-1.0,net_amount
+ORD-50206,DE,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3707.44,3670.37,-37.07,-1.0,net_amount
+ORD-50262,AT,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3697.66,3660.68,-36.98,-1.0,net_amount
+ORD-50246,DE,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3695.92,3658.96,-36.96,-1.0,net_amount
+ORD-50222,AT,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3687.88,3651.0,-36.88,-1.0,net_amount
+ORD-50102,AT,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3635.02,3598.67,-36.35,-1.0,net_amount
+ORD-50150,DE,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3619.81,3583.61,-36.2,-1.0,net_amount
+ORD-50182,AT,pumps,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,3496.72,3461.75,-34.97,-1.0,net_amount
+ORD-50113,DE,valves,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2671.2,2644.49,-26.71,-1.0,net_amount
+ORD-50157,DE,valves,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2537.36,2511.99,-25.37,-1.0,net_amount
+ORD-50243,DE,sensors,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2392.67,2368.74,-23.93,-1.0,net_amount
+ORD-50213,DE,valves,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2345.54,2322.08,-23.46,-1.0,net_amount
+ORD-50103,DE,sensors,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2333.44,2310.11,-23.33,-1.0,net_amount
+ORD-50183,DE,sensors,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2243.24,2220.81,-22.43,-1.0,net_amount
+ORD-50203,DE,sensors,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2242.9,2220.47,-22.43,-1.0,net_amount
+ORD-50143,DE,sensors,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2241.87,2219.45,-22.42,-1.0,net_amount
+ORD-50229,AT,valves,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2241.19,2218.78,-22.41,-1.0,net_amount
+ORD-50257,DE,valves,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2188.09,2166.21,-21.88,-1.0,net_amount
+ORD-50153,DE,valves,1% EUR rounding drift (MIG-02),MIG-02,EUR,EUR,2154.09,2132.55,-21.54,-1.0,net_amount

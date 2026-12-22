@@ -1,0 +1,351 @@
+delivery_date,check_name,category,severity,check_type,value,lower_threshold,upper_threshold,status,message
+2026-09-11,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-11,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-11,Mean price 25-55 EUR,Distribution,blocking,agg,38.4767,25.0,55.0,pass,agg value 38.477 is within thresholds
+2026-09-11,Arrived by 06:00 SLA,Freshness,warning,freshness,2460.0,0.0,,pass,freshness value 2460.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-11,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-11,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-11,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-11,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-11,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-09-11,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-12,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-12,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-12,Mean price 25-55 EUR,Distribution,blocking,agg,38.5644,25.0,55.0,pass,agg value 38.564 is within thresholds
+2026-09-12,Arrived by 06:00 SLA,Freshness,warning,freshness,2520.0,0.0,,pass,freshness value 2520.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-12,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-12,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-12,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-12,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-12,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-09-12,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-13,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-13,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-13,Mean price 25-55 EUR,Distribution,blocking,agg,38.5738,25.0,55.0,pass,agg value 38.574 is within thresholds
+2026-09-13,Arrived by 06:00 SLA,Freshness,warning,freshness,2640.0,0.0,,pass,freshness value 2640.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-13,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-13,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-13,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-13,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-13,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-09-13,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-14,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-14,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-14,Mean price 25-55 EUR,Distribution,blocking,agg,38.6042,25.0,55.0,pass,agg value 38.604 is within thresholds
+2026-09-14,Arrived by 06:00 SLA,Freshness,warning,freshness,1980.0,0.0,,pass,freshness value 1980.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-14,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-14,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-14,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-14,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-14,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-09-14,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-15,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-15,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-15,Mean price 25-55 EUR,Distribution,blocking,agg,38.7143,25.0,55.0,pass,agg value 38.714 is within thresholds
+2026-09-15,Arrived by 06:00 SLA,Freshness,warning,freshness,2160.0,0.0,,pass,freshness value 2160.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-15,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-15,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-15,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-15,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-15,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-09-15,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-16,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-16,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-16,Mean price 25-55 EUR,Distribution,blocking,agg,38.7485,25.0,55.0,pass,agg value 38.749 is within thresholds
+2026-09-16,Arrived by 06:00 SLA,Freshness,warning,freshness,2340.0,0.0,,pass,freshness value 2340.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-16,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-16,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-16,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-16,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-16,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-09-16,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-17,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-17,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-17,Mean price 25-55 EUR,Distribution,blocking,agg,38.7621,25.0,55.0,pass,agg value 38.762 is within thresholds
+2026-09-17,Arrived by 06:00 SLA,Freshness,warning,freshness,2340.0,0.0,,pass,freshness value 2340.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-17,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-17,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-17,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-17,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-17,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-09-17,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-18,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-18,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-18,Mean price 25-55 EUR,Distribution,blocking,agg,38.9892,25.0,55.0,pass,agg value 38.989 is within thresholds
+2026-09-18,Arrived by 06:00 SLA,Freshness,warning,freshness,2760.0,0.0,,pass,freshness value 2760.0 seconds is within thresholds; filter matched 52/4287 rows
+2026-09-18,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 52/4287 rows
+2026-09-18,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-18,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-18,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-18,At least 100 SKUs delivered,Volume,blocking,volume,52.0,100.0,,fail,volume value 52.0 violates thresholds (52.0 < lower 100.0)
+2026-09-18,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-19,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-19,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-19,Mean price 25-55 EUR,Distribution,blocking,agg,38.8692,25.0,55.0,pass,agg value 38.869 is within thresholds
+2026-09-19,Arrived by 06:00 SLA,Freshness,warning,freshness,2040.0,0.0,,pass,freshness value 2040.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-19,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-19,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-19,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-19,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-19,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-09-19,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-20,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-20,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-20,Mean price 25-55 EUR,Distribution,blocking,agg,38.8303,25.0,55.0,pass,agg value 38.83 is within thresholds
+2026-09-20,Arrived by 06:00 SLA,Freshness,warning,freshness,2460.0,0.0,,pass,freshness value 2460.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-20,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-09-20,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-20,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-20,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-20,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-09-20,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-21,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-21,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-21,Mean price 25-55 EUR,Distribution,blocking,agg,39.0621,25.0,55.0,pass,agg value 39.062 is within thresholds
+2026-09-21,Arrived by 06:00 SLA,Freshness,warning,freshness,2400.0,0.0,,pass,freshness value 2400.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-21,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-21,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-21,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-21,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-21,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-09-21,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-22,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-22,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-22,Mean price 25-55 EUR,Distribution,blocking,agg,38.9893,25.0,55.0,pass,agg value 38.989 is within thresholds
+2026-09-22,Arrived by 06:00 SLA,Freshness,warning,freshness,2640.0,0.0,,pass,freshness value 2640.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-22,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-22,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-22,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-22,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-22,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-09-22,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-23,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-23,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-23,Mean price 25-55 EUR,Distribution,blocking,agg,39.2062,25.0,55.0,pass,agg value 39.206 is within thresholds
+2026-09-23,Arrived by 06:00 SLA,Freshness,warning,freshness,1560.0,0.0,,pass,freshness value 1560.0 seconds is within thresholds; filter matched 140/4287 rows
+2026-09-23,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 140/4287 rows
+2026-09-23,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-23,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-23,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-23,At least 100 SKUs delivered,Volume,blocking,volume,140.0,100.0,,pass,volume value 140.0 is within thresholds
+2026-09-23,SKU is unique,Volume,blocking,duplicate_count,14.0,,0.0,fail,"duplicate_count value 14.0 violates thresholds (14.0 > upper 0.0); samples: 'NW-0001', 'NW-0002', 'NW-0003', 'NW-0004', 'NW-0005'"
+2026-09-24,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-24,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-24,Mean price 25-55 EUR,Distribution,blocking,agg,39.1027,25.0,55.0,pass,agg value 39.103 is within thresholds
+2026-09-24,Arrived by 06:00 SLA,Freshness,warning,freshness,1500.0,0.0,,pass,freshness value 1500.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-24,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-24,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-24,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-24,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-24,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-09-24,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-25,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-25,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-25,Mean price 25-55 EUR,Distribution,blocking,agg,39.0467,25.0,55.0,pass,agg value 39.047 is within thresholds
+2026-09-25,Arrived by 06:00 SLA,Freshness,warning,freshness,1440.0,0.0,,pass,freshness value 1440.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-25,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-25,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-25,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-25,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-25,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-09-25,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-26,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-26,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-26,Mean price 25-55 EUR,Distribution,blocking,agg,39.0993,25.0,55.0,pass,agg value 39.099 is within thresholds
+2026-09-26,Arrived by 06:00 SLA,Freshness,warning,freshness,2640.0,0.0,,pass,freshness value 2640.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-26,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-26,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-26,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-26,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-26,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-09-26,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-27,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-27,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-27,Mean price 25-55 EUR,Distribution,blocking,agg,39.1529,25.0,55.0,pass,agg value 39.153 is within thresholds
+2026-09-27,Arrived by 06:00 SLA,Freshness,warning,freshness,1680.0,0.0,,pass,freshness value 1680.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-27,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-27,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-27,Currency is EUR,Validity,blocking,values_in_set,0.873,1.0,,fail,values_in_set value 0.873 violates thresholds (0.873 < lower 1.0); samples: 'USD'
+2026-09-27,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-27,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-09-27,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-28,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-28,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-28,Mean price 25-55 EUR,Distribution,blocking,agg,39.0702,25.0,55.0,pass,agg value 39.07 is within thresholds
+2026-09-28,Arrived by 06:00 SLA,Freshness,warning,freshness,1140.0,0.0,,pass,freshness value 1140.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-28,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-28,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-28,Currency is EUR,Validity,blocking,values_in_set,0.873,1.0,,fail,values_in_set value 0.873 violates thresholds (0.873 < lower 1.0); samples: 'USD'
+2026-09-28,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-28,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-09-28,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-29,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-29,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-29,Mean price 25-55 EUR,Distribution,blocking,agg,39.1583,25.0,55.0,pass,agg value 39.158 is within thresholds
+2026-09-29,Arrived by 06:00 SLA,Freshness,warning,freshness,1140.0,0.0,,pass,freshness value 1140.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-29,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-29,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-29,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-29,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-29,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-09-29,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-09-30,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-30,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-09-30,Mean price 25-55 EUR,Distribution,blocking,agg,39.2332,25.0,55.0,pass,agg value 39.233 is within thresholds
+2026-09-30,Arrived by 06:00 SLA,Freshness,warning,freshness,2640.0,0.0,,pass,freshness value 2640.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-30,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-09-30,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-09-30,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-09-30,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-09-30,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-09-30,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-01,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-01,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-01,Mean price 25-55 EUR,Distribution,blocking,agg,39.263,25.0,55.0,pass,agg value 39.263 is within thresholds
+2026-10-01,Arrived by 06:00 SLA,Freshness,warning,freshness,-5700.0,0.0,,warn,freshness value -5700.0 seconds violates thresholds (-5700.0 seconds < lower 0.0 seconds); filter matched 126/4287 rows
+2026-10-01,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-10-01,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-01,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-01,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-01,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-10-01,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-02,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-02,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-02,Mean price 25-55 EUR,Distribution,blocking,agg,39.3525,25.0,55.0,pass,agg value 39.352 is within thresholds
+2026-10-02,Arrived by 06:00 SLA,Freshness,warning,freshness,1980.0,0.0,,pass,freshness value 1980.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-10-02,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-10-02,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-02,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-02,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-02,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-10-02,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-03,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-03,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-03,Mean price 25-55 EUR,Distribution,blocking,agg,39.2966,25.0,55.0,pass,agg value 39.297 is within thresholds
+2026-10-03,Arrived by 06:00 SLA,Freshness,warning,freshness,1260.0,0.0,,pass,freshness value 1260.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-10-03,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 126/4287 rows
+2026-10-03,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-03,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-03,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-03,At least 100 SKUs delivered,Volume,blocking,volume,126.0,100.0,,pass,volume value 126.0 is within thresholds
+2026-10-03,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-04,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-04,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-04,Mean price 25-55 EUR,Distribution,blocking,agg,39.1785,25.0,55.0,pass,agg value 39.178 is within thresholds
+2026-10-04,Arrived by 06:00 SLA,Freshness,warning,freshness,1380.0,0.0,,pass,freshness value 1380.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-04,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-04,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-04,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-04,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-04,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-04,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-05,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-05,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-05,Mean price 25-55 EUR,Distribution,blocking,agg,148.0981,25.0,55.0,fail,agg value 148.098 violates thresholds (148.098 > upper 55.0)
+2026-10-05,Arrived by 06:00 SLA,Freshness,warning,freshness,2580.0,0.0,,pass,freshness value 2580.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-05,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-05,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-05,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-05,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-05,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-05,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-06,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-06,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-06,Mean price 25-55 EUR,Distribution,blocking,agg,148.1212,25.0,55.0,fail,agg value 148.121 violates thresholds (148.121 > upper 55.0)
+2026-10-06,Arrived by 06:00 SLA,Freshness,warning,freshness,1140.0,0.0,,pass,freshness value 1140.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-06,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-06,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-06,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-06,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-06,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-06,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-07,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-07,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-07,Mean price 25-55 EUR,Distribution,blocking,agg,39.3387,25.0,55.0,pass,agg value 39.339 is within thresholds
+2026-10-07,Arrived by 06:00 SLA,Freshness,warning,freshness,1560.0,0.0,,pass,freshness value 1560.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-07,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-07,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-07,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-07,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-07,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-07,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-08,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-08,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-08,Mean price 25-55 EUR,Distribution,blocking,agg,39.3887,25.0,55.0,pass,agg value 39.389 is within thresholds
+2026-10-08,Arrived by 06:00 SLA,Freshness,warning,freshness,2820.0,0.0,,pass,freshness value 2820.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-08,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-08,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-08,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-08,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-08,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-08,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-09,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-09,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-09,Mean price 25-55 EUR,Distribution,blocking,agg,39.4458,25.0,55.0,pass,agg value 39.446 is within thresholds
+2026-10-09,Arrived by 06:00 SLA,Freshness,warning,freshness,1740.0,0.0,,pass,freshness value 1740.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-09,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-09,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-09,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-09,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-09,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-09,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-10,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-10,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-10,Mean price 25-55 EUR,Distribution,blocking,agg,39.4458,25.0,55.0,pass,agg value 39.446 is within thresholds
+2026-10-10,Arrived by 06:00 SLA,Freshness,warning,freshness,2580.0,0.0,,pass,freshness value 2580.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-10,Prices <= 30h old,Freshness,blocking,freshness,115200.0,,108000.0,fail,freshness value 115200.0 seconds violates thresholds (115200.0 seconds > upper 108000.0 seconds); filter matched 123/4287 rows
+2026-10-10,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-10,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-10,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-10,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-10,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-11,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-11,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-11,Mean price 25-55 EUR,Distribution,blocking,agg,39.3337,25.0,55.0,pass,agg value 39.334 is within thresholds
+2026-10-11,Arrived by 06:00 SLA,Freshness,warning,freshness,1320.0,0.0,,pass,freshness value 1320.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-11,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-11,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-11,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-11,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-11,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-11,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-12,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-12,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-12,Mean price 25-55 EUR,Distribution,blocking,agg,39.3578,25.0,55.0,pass,agg value 39.358 is within thresholds
+2026-10-12,Arrived by 06:00 SLA,Freshness,warning,freshness,1380.0,0.0,,pass,freshness value 1380.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-12,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-12,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-12,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-12,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-12,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-12,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-13,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-13,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-13,Mean price 25-55 EUR,Distribution,blocking,agg,39.4575,25.0,55.0,pass,agg value 39.457 is within thresholds
+2026-10-13,Arrived by 06:00 SLA,Freshness,warning,freshness,1320.0,0.0,,pass,freshness value 1320.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-13,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-13,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-13,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-13,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-13,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-13,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-14,EAN missing <= 2%,Completeness,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-14,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-14,Mean price 25-55 EUR,Distribution,blocking,agg,39.5205,25.0,55.0,pass,agg value 39.52 is within thresholds
+2026-10-14,Arrived by 06:00 SLA,Freshness,warning,freshness,1860.0,0.0,,pass,freshness value 1860.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-14,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-14,stock_qty column present,Schema,blocking,null_rate,0.0,,0.02,pass,null_rate value 0.0 is within thresholds
+2026-10-14,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-14,EAN matches 13 digits,Validity,warning,regex_match,1.0,0.98,,pass,regex_match value 1.0 is within thresholds
+2026-10-14,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-14,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+2026-10-15,EAN missing <= 2%,Completeness,blocking,null_rate,0.0813,,0.02,fail,null_rate value 0.081 violates thresholds (0.081 > upper 0.02)
+2026-10-15,Unit price present,Completeness,blocking,null_rate,0.0,,0.005,pass,null_rate value 0.0 is within thresholds
+2026-10-15,Mean price 25-55 EUR,Distribution,blocking,agg,163.6623,25.0,55.0,fail,agg value 163.662 violates thresholds (163.662 > upper 55.0)
+2026-10-15,Arrived by 06:00 SLA,Freshness,warning,freshness,-10320.0,0.0,,warn,freshness value -10320.0 seconds violates thresholds (-10320.0 seconds < lower 0.0 seconds); filter matched 123/4287 rows
+2026-10-15,Prices <= 30h old,Freshness,blocking,freshness,28800.0,,108000.0,pass,freshness value 28800.0 seconds is within thresholds; filter matched 123/4287 rows
+2026-10-15,stock_qty column present,Schema,blocking,null_rate,1.0,,0.02,fail,null_rate value 1.0 violates thresholds (1.0 > upper 0.02)
+2026-10-15,Currency is EUR,Validity,blocking,values_in_set,1.0,1.0,,pass,values_in_set value 1.0 is within thresholds
+2026-10-15,EAN matches 13 digits,Validity,warning,regex_match,0.9823,0.98,,pass,regex_match value 0.982 is within thresholds
+2026-10-15,At least 100 SKUs delivered,Volume,blocking,volume,123.0,100.0,,pass,volume value 123.0 is within thresholds
+2026-10-15,SKU is unique,Volume,blocking,duplicate_count,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds

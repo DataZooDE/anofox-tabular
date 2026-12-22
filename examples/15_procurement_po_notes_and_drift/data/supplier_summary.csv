@@ -1,0 +1,7 @@
+supplier_id,supplier_name,country,vat_id,vat_valid,category_name,promised_days,po_lines,q1_mean_lt,q2_mean_lt,lt_drift_days,mean_lt,p90_lt,on_time_pct,total_spend_eur,total_overcharge_eur,flagged_lines,dbscan_noise_lines,outlier_tree_lines,spec_mismatch_lines,catalogue_match_pct,dominant_cause,recommended_action,action_confidence,viz_focus
+SUP-02,RheinGuss Metallbau GmbH,DE,DE129274202,true,Castings,14,30,13.0,18.9,5.9,16.1,21.4,53.3,103548.1,978.2,14,4,3,0,100.0,CAPACITY_SHORTAGE,QUALIFY_SECOND_SOURCE,0.84,lead_time_drift
+SUP-05,AlpenHydraulik AG,AT,ATU13585627,true,Hydraulics,10,30,9.5,9.7,0.2,9.6,10.5,100.0,47895.95,16185.55,7,6,2,0,100.0,PRICE_DISPUTE,DISPUTE_INVOICE,0.985,price_outlier
+SUP-04,SuedAlu Komponenten GmbH,DE,DE123456789,false,Housings,11,30,10.4,10.7,0.3,10.6,11.5,100.0,106498.35,1177.1,4,0,0,4,86.7,DATA_ENTRY_ERROR,AUTO_APPROVE,0.856,spec_mismatch
+SUP-03,Benelux Fasteners BV,NL,NL004495445B01,true,Fasteners,10,30,9.9,10.9,1.0,10.4,10.8,93.3,150085.0,750.0,3,0,3,0,100.0,FORCE_MAJEURE,RAISE_SAFETY_STOCK,0.673,lead_time_drift
+SUP-01,NordStahl Precision GmbH,DE,DE136695976,true,Fasteners,12,30,11.9,11.8,-0.1,11.8,12.7,100.0,186469.0,71334.0,2,2,2,0,100.0,DATA_ENTRY_ERROR,AUTO_APPROVE,0.902,price_outlier
+SUP-06,Atelier Mecanique Lyon SAS,FR,FR00999999999,false,Valves,15,30,14.6,15.2,0.6,14.9,15.8,93.3,59729.4,513.32,2,0,1,0,100.0,FORCE_MAJEURE,RAISE_SAFETY_STOCK,0.783,spec_mismatch

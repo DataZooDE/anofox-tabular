@@ -1,0 +1,5 @@
+ds,kind,label,severity,value,threshold,series
+2026-09-18,rel_count_change,Count 52 on 2026-09-18 deviates by -0.577 from baseline average 123.0,alarm,-0.5772,-0.3,nw_feed
+2026-10-05,metric_anomaly_iqr,"Metric 148.098 on 2026-10-05 is outside IQR bounds [38.63, 39.673] (mode: both)",alarm,148.0981,39.6734,nw_feed.unit_price
+2026-10-06,metric_anomaly_iqr,"Metric 148.121 on 2026-10-06 is outside IQR bounds [38.634, 39.722] (mode: both)",alarm,148.1212,39.7218,nw_feed.unit_price
+2026-10-15,metric_anomaly_iqr,"Metric 163.662 on 2026-10-15 is outside IQR bounds [38.976, 39.813] (mode: both)",alarm,163.6623,39.8133,nw_feed.unit_price

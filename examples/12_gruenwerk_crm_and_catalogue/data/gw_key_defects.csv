@@ -1,0 +1,12 @@
+record_id,source,name,defect_type,raw_value
+E-1010,erp,Sarah SCHMIDT,Invalid Email,broken-erp-email
+W-1046,webshop,Andreas Fischer,Invalid Email,"andreas.fischer1986@posteo,de"
+W-1077,webshop,Thomas Fsicher,Invalid Email,"thomas.fischer@gmx,de"
+W-1097,webshop,Frank Krüger,Invalid Email,"frank.krueger1995@posteo,de"
+E-1003,erp,Jörg MEYER,Invalid Phone,+49 000 123
+E-1013,erp,Laura SCHRÖDER,Invalid Phone,+49 000 123
+E-1026,erp,Monika MÜLLER,Invalid Phone,+49 000 123
+E-1006,erp,Lena KRÜGER,Invalid VAT Checksum,DE 000 123 456
+E-1016,erp,Jörg MÜLLER,Invalid VAT Checksum,DE 000 123 456
+E-1025,erp,Michael HOFFMANN,Invalid VAT Checksum,DE 000 123 456
+E-1033,erp,Matthias MEYRE,Invalid VAT Checksum,DE 000 123 456

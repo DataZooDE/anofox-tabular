@@ -1,0 +1,7 @@
+defect_type,affected_rows,defect_rate_pct,remediation_plan
+Missing Category,36,18.0,Impute via Granite 278M kNN
+Malformed or Null Email,26,13.0,Drop unrecoverable rows
+Revenue Null or Outlier,22,11.0,Drop negative & 40x outliers
+Malformed or Null Phone,20,10.0,Validate & normalize E.164
+Unmasked IBAN Leak,18,9.0,Scoped TABULAR MASK redact
+Duplicate Account ID,4,2.0,Deduplicate on col_a

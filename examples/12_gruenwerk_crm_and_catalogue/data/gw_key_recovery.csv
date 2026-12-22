@@ -1,0 +1,9 @@
+match_key,form,duplicates
+Email,as entered,18
+Email,normalized,45
+Name,as entered,58
+Name,normalized,106
+Phone,as entered,34
+Phone,normalized,93
+VAT ID,as entered,3
+VAT ID,normalized,10

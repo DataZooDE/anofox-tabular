@@ -1,0 +1,4 @@
+defect_cause,affected_rows,legacy_total,target_total,abs_exposure_eur,exact_diff_rows,hash_diff_rows
+OutlierTree price x qty spike,7,6384.91,287320.17,280935.26,149,121
+1% EUR rounding drift (MIG-02),97,166786.76,165118.86,1667.9,149,121
+Currency mix-up (CHF/EUR/EURO),17,30703.53,30703.53,0.0,149,121

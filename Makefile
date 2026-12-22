@@ -179,6 +179,15 @@ check-plugin:
 
 .PHONY: check-docs check-plugin
 
+# Runnable examples suite: runs Tier 1 offline SQL examples (examples/01..08.sql)
+# with telemetry disabled and an isolated temporary HOME. For Tier 2 local models,
+# Tier 3 cross-extension compute, or dashboard rendering, invoke
+# scripts/run_examples.sh directly with --with-models, --all, or --render.
+check-examples:
+	DATAZOO_DISABLE_TELEMETRY=1 scripts/run_examples.sh
+
+.PHONY: check-examples
+
 # Claude Code plugin eval suite (plugins/anofox-tabular/evals/): does Claude load the
 # right skill, and does the SQL it writes run against the eval fixture? Needs the
 # `claude` CLI with credentials and `make release`; costs tokens (about 2 USD per

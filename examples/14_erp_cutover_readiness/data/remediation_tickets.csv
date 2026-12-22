@@ -1,0 +1,7 @@
+ticket_id,defect_area,defect_summary,affected_rows,eur_exposure,owner_team,fix_eta_hours,decide_severity,action_tier
+CUT-01,OutlierTree price x qty spike,Decimal-shift ETL bug inflated unit_price x45 on orders flagged by OutlierTree,8,280935.26,ETL Finance,3,2.056,BLOCKER_FIX_BEFORE_CUTOVER
+CUT-03,Orphan customer FK,"6 legacy customers (CUST-1041..1046) missing from target CRM, breaking order FK integrity",29,49864.37,CRM Master Data,2,2.27,BLOCKER_FIX_BEFORE_CUTOVER
+CUT-02,Currency mix-up (CHF/EUR/EURO),Swiss CHF orders relabeled EUR without FX + 3 invalid EURO strings rejected by money(),17,30703.53,SAP FX / Treasury,4,1.911,BLOCKER_FIX_BEFORE_CUTOVER
+CUT-04,1% EUR rounding drift (MIG-02),Batch MIG-02 shaves 1.0% off net_amount across DE/AT EUR orders (silent under-billing),97,1667.9,ETL Finance,3,1.731,BLOCKER_FIX_BEFORE_CUTOVER
+CUT-05,Customer schema breaking drift,"account_manager dropped, credit_limit_eur renamed credit_cap_eur, payment_terms_days retyped INT->VARCHAR",5,0.0,Platform Schema,2,1.745,BLOCKER_FIX_BEFORE_CUTOVER
+CUT-06,IEEE-754 float dust (1e-6),28 MIG-01 orders differ by 1e-6 EUR; absorbed cleanly by float_tolerance := 0.001 & USING HASH,28,0.0,Data QA,0,1.068,MONITOR_NO_ACTION

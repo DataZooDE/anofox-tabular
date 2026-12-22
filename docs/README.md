@@ -27,7 +27,8 @@ explains the C++ architecture, algorithms, invariants, and trade-offs behind eac
 | **Data Platform / CI engineer** | [02 Data quality checks](guides/02-data-quality-checks.md) | [05 Diffing and migration](guides/05-diffing-and-migration.md) · [11 Integration contract](api/11-integration-contract.md) |
 | **Privacy &amp; GDPR lead** | [04 PII](guides/04-pii.md) | [Network and privacy](reference/network-and-privacy.md) · [Ch. 03 PII &amp; NER Engine](architecture/03-pii-and-ner-engine.md) |
 | **Master-data &amp; text cleansing engineer** | [07 Customer master data](guides/07-customer-master-data.md) | [08 Text cleansing workflows](guides/text-cleansing.md) · [12 Local text models](api/12-text.md) |
-| **Python / Pandas / Polars user** | [06 Python](guides/06-python.md) | [python/README.md](../python/README.md) · [examples/README.md](../examples/README.md) |
+| **Python / Pandas / Polars user** | [06 Python](guides/06-python.md) | [python/README.md](../python/README.md) · [examples/python/tabular_pipeline.py](../examples/python/tabular_pipeline.py) |
+| **Hands-on / end-to-end examples** | [Examples Suite](../examples/README.md) | Tier 1 offline SQL (`01`–`08`) · Tier 2 local models (`09`–`10`) · Tier 3 cross-extension (`11`–`16`) |
 | **Extension contributor / algorithm auditor** | [Architecture Hub](architecture/README.md) | [Ch. 01 Extension Architecture](architecture/01-extension-architecture.md) · [Building](dev/building.md) · [Testing](dev/testing.md) |
 
 ---
@@ -140,6 +141,7 @@ skill-selection eval suite (see [Testing](dev/testing.md)). Test local edits wit
 | [Updating DuckDB](dev/updating-duckdb.md) | Single-source DuckDB v1.5.6 and v2.0.1 maintenance, `duckdb-compat`, and local version checks |
 
 Elsewhere: [../README.md](../README.md) (project overview &amp; 60-second quick start) ·
+[../examples/README.md](../examples/README.md) (16 SQL examples + Python pipeline) ·
 [../TELEMETRY.md](../TELEMETRY.md) (telemetry envelope &amp; opt-out) ·
 [dev/architecture.md](dev/architecture.md) (contributor pointer to Track 2) ·
 [API_REFERENCE.md](API_REFERENCE.md) (legacy anchor map to `api/`).

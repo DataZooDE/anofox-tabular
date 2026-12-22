@@ -1,0 +1,8 @@
+run_ts,check_name,check_type,table_name,column_name,identifier,value,lower_threshold,upper_threshold,status,message
+2026-12-21 15:36:05.33262,CRM volume,volume,gw_records,,all_systems,227.0,200.0,,pass,volume value 227.0 is within thresholds
+2026-12-21 15:36:05.33262,Clean email dup,duplicate_count,gw_records,email_clean,all_systems,92.0,,0.0,warn,"duplicate_count value 92.0 violates thresholds (92.0 > upper 0.0); samples: 'NULL', 'andreas.richter1991@web.de', 'andreas.richter@gmail.com', 'info@bauer-garten-fra.de', 'info@bauer-pflanzen-ham.de'"
+2026-12-21 15:36:05.33262,E.164 phone dup,duplicate_count,gw_records,phone_e164,all_systems,113.0,,0.0,warn,"duplicate_count value 113.0 violates thresholds (113.0 > upper 0.0); samples: '+4915131780267', '+4915140937001', '+4915168524777', '+4915194347326', '+4916026637247'"
+2026-12-21 15:36:05.33262,Email nulls,null_rate,gw_records,email_clean,all_systems,0.2115,,0.15,warn,null_rate value 0.211 violates thresholds (0.211 > upper 0.15)
+2026-12-21 15:36:05.33262,Phone nulls,null_rate,gw_records,phone_e164,all_systems,0.0925,,0.15,pass,null_rate value 0.093 is within thresholds
+2026-12-21 15:36:05.33262,Raw email dup,duplicate_count,gw_records,email,all_systems,61.0,,0.0,warn,"duplicate_count value 61.0 violates thresholds (61.0 > upper 0.0); samples: 'NULL', 'andreas.richter@gmail.com', 'julia.koehler@web.de', 'julia.schneider@web.de', 'lena.jaeger@gmail.com'"
+2026-12-21 15:36:05.33262,Raw phone dup,duplicate_count,gw_records,phone,all_systems,51.0,,0.0,warn,"duplicate_count value 51.0 violates thresholds (51.0 > upper 0.0); samples: '(030) 3988 7505', '(030) 5575 5956', '(030) 7821 7488', '(0341) 2215 058', '(0341) 3466 377'"

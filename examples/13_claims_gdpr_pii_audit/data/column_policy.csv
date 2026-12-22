@@ -1,0 +1,14 @@
+column_name,semantic_type,semantic_method,pii_types_found,raw_matches,pattern_residual,ner_residual,art9_hits,gdpr_risk_class,recommended_policy,gdpr_basis,decide_sensitivity,action_priority
+fnol_notes,other,decide,"CREDIT_CARD, EMAIL, IBAN, LOCATION, NAME, ORGANIZATION, PHONE",292,220,2,23,HOLD_ARTICLE_9_HEALTH,drop_column,Art. 9(1) Special Category Health,1.035,1
+adjuster_memo,other,decide,"IBAN, LOCATION, NAME, ORGANIZATION, PHONE",153,119,0,14,REQUIRE_NER_REDACTION,redact,Art. 32 NER Free-Text Redaction,1.01,2
+claimant_email,email,validator,EMAIL,120,0,0,0,PATTERN_MASK_SUFFICIENT,hash,Art. 4(5) Joinable Pseudonymization,1.119,3
+claimant_phone,phone,validator,PHONE,115,0,0,0,PATTERN_MASK_SUFFICIENT,partial,Art. 5(1)(c) Data Minimization,1.027,3
+payout_iban,iban,validator,IBAN,104,0,0,0,PATTERN_MASK_SUFFICIENT,partial,Art. 5(1)(c) Data Minimization,1.041,3
+tax_id,phone,validator,DE_TAX_ID,34,0,0,0,PATTERN_MASK_SUFFICIENT,redact,Art. 5(1)(c) Data Minimization,1.049,3
+card_reference,material_number,decide,CREDIT_CARD,14,0,0,0,PATTERN_MASK_SUFFICIENT,partial,Art. 5(1)(c) Data Minimization,1.039,3
+claim_amount_eur,untyped,none,none,0,0,0,0,SAFE_FOR_BI_EXPORT,keep_clean,Non-personal Analytical Attribute,1.078,4
+claim_id,material_number,decide,none,0,0,0,0,SAFE_FOR_BI_EXPORT,keep_clean,Non-personal Analytical Attribute,1.088,4
+country,other,decide,none,0,0,0,0,SAFE_FOR_BI_EXPORT,keep_clean,Non-personal Analytical Attribute,1.037,4
+language,other,decide,none,0,0,0,0,SAFE_FOR_BI_EXPORT,keep_clean,Non-personal Analytical Attribute,1.07,4
+lob,street_address,decide,none,0,0,0,0,SAFE_FOR_BI_EXPORT,keep_clean,Non-personal Analytical Attribute,1.001,4
+reported_date,untyped,none,none,0,0,0,0,SAFE_FOR_BI_EXPORT,keep_clean,Non-personal Analytical Attribute,1.076,4

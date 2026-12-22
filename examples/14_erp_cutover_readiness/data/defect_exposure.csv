@@ -1,0 +1,13 @@
+defect_area,country,affected_rows,eur_exposure
+OutlierTree price x qty spike,CH,2,80866.14
+OutlierTree price x qty spike,DE,2,70511.51
+OutlierTree price x qty spike,AT,1,50151.48
+OutlierTree price x qty spike,NL,1,48410.42
+OutlierTree price x qty spike,FR,1,30995.71
+Orphan customer FK,DE,16,29171.08
+Currency mix-up (CHF/EUR/EURO),CH,16,26865.85
+Orphan customer FK,AT,9,13306.53
+Orphan customer FK,CH,4,7386.76
+Currency mix-up (CHF/EUR/EURO),DE,1,3837.68
+1% EUR rounding drift (MIG-02),DE,64,1075.59
+1% EUR rounding drift (MIG-02),AT,33,592.31

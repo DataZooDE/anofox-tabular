@@ -1,0 +1,11 @@
+column_a,column_b,pearson,spearman,n
+unit_price,net_amount,0.7035,0.7506,450
+quantity,unit_price,-0.4012,-0.8823,450
+quantity,net_amount,-0.1904,-0.4877,450
+unit_price,discount_pct,-0.0694,-0.0328,450
+quantity,discount_pct,0.0559,0.0747,450
+discount_pct,net_amount,-0.0553,0.0071,450
+unit_price,shipping_days,-0.0352,-0.0282,450
+quantity,shipping_days,-0.0289,0.0414,450
+net_amount,shipping_days,-0.0047,0.0219,450
+discount_pct,shipping_days,0.0,-0.0,450

@@ -1,0 +1,18 @@
+sku,category,ean,unit_price,currency,stock_level,failed_checks
+NW-0012,Garden,400002240706,45.6,EUR,60,ean_13_digit
+NW-0064,Toys,400002652494,19.38,EUR,2,ean_13_digit
+NW-0004,Garden,,37.35,EUR,6,"ean_present, ean_13_digit"
+NW-0015,Office,,15.35,EUR,0,"ean_present, ean_13_digit"
+NW-0029,Tools,,45.6,EUR,69,"ean_present, ean_13_digit"
+NW-0041,Kitchen,,34.78,EUR,65,"ean_present, ean_13_digit"
+NW-0056,Toys,,24.71,EUR,86,"ean_present, ean_13_digit"
+NW-0068,Garden,,49.48,EUR,52,"ean_present, ean_13_digit"
+NW-0082,Audio,,96.83,EUR,22,"ean_present, ean_13_digit"
+NW-0095,Office,,15.33,EUR,53,"ean_present, ean_13_digit"
+NW-0108,Garden,,58.91,EUR,0,"ean_present, ean_13_digit"
+NW-0119,Office,,20.69,EUR,100,"ean_present, ean_13_digit"
+NW-0009,Kitchen,4000022169491,2730.86,EUR,54,price_range
+NW-0027,Lighting,4000023594919,2932.07,EUR,13,price_range
+NW-0051,Lighting,4000025495474,3477.99,EUR,32,price_range
+NW-0078,Bathroom,4000027633607,3451.3,EUR,0,price_range
+NW-0104,Toys,4000029692541,2828.58,EUR,26,price_range

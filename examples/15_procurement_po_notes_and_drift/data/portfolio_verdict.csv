@@ -1,0 +1,2 @@
+total_suppliers,drifting_suppliers,max_lt_drift_days,top_drifting_supplier,total_overcharge_eur,top_overcharge_supplier,invalid_vat_suppliers,drift_event_count,flagged_po_count,catalogue_match_pct,recommended_action,action_confidence,viz_focus,focus_confidence
+6,1,5.9,RheinGuss Metallbau GmbH,90938.17,NordStahl Precision GmbH,2,66,32,97.8,QUALIFY_SECOND_SOURCE,1.0,lead_time_drift,1.0

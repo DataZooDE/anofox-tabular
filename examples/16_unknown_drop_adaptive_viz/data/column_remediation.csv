@@ -1,0 +1,10 @@
+raw_column,target_column,column_type,semantic_type,discovery_method,null_pct,distinct_count,pii_findings,max_abs_r,recommended_action
+col_a,lead_id,BIGINT,numeric_measure,none,0.0,196,none,0.0289,FILTER_AND_VALIDATE
+col_b,contact_email_masked,VARCHAR,email,validator,6.0,175,EMAIL:174,0.0,MASK_PII
+col_c,contact_phone_e164,VARCHAR,phone,validator,5.0,181,PHONE:180,0.0,FILTER_AND_VALIDATE
+col_d,masked_note,VARCHAR,deal_notes,decide,0.0,5,"EMAIL:18, IBAN:18, PHONE:11",0.0,MASK_PII
+col_e,product_desc,VARCHAR,product_description,decide,0.0,6,none,0.0,KEEP_AS_FEATURE
+col_f,product_category,VARCHAR,product_description,decide,15.0,7,none,0.0,IMPUTE_WITH_EMBEDDINGS
+col_g,annual_revenue_eur,DOUBLE,numeric_measure,none,5.0,190,none,1.0,FILTER_AND_VALIDATE
+col_h,(dropped: collinear),DOUBLE,numeric_measure,none,5.0,190,none,1.0,DROP_COLLINEAR_FEATURE
+col_i,unit_volume,INTEGER,numeric_measure,none,0.0,72,none,0.0289,KEEP_AS_FEATURE

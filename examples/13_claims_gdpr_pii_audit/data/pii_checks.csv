@@ -1,0 +1,8 @@
+check_name,check_type,table_name,value,lower_threshold,upper_threshold,status,message
+Pattern mask clean >= 95%,compliance,_gdpr_check_base,0.4083,0.95,,fail,compliance value 0.408 violates thresholds (0.408 < lower 0.95)
+Valid IBAN >= 99%,compliance,_gdpr_check_base,0.95,0.99,,fail,compliance value 0.95 violates thresholds (0.95 < lower 0.99)
+Zero Art. 9 health (100%),compliance,_gdpr_check_base,0.8083,1.0,,fail,compliance value 0.808 violates thresholds (0.808 < lower 1.0)
+Claims volume >= 100,volume,_gdpr_check_base,120.0,100.0,,pass,volume value 120.0 is within thresholds
+NER mask clean >= 90%,compliance,_gdpr_check_base,0.9833,0.9,,pass,compliance value 0.983 is within thresholds
+Unique claim_id,duplicate_count,_gdpr_check_base,0.0,,0.0,pass,duplicate_count value 0.0 is within thresholds
+Valid email >= 98%,compliance,_gdpr_check_base,1.0,0.98,,pass,compliance value 1.0 is within thresholds

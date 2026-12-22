@@ -1,0 +1,4 @@
+currency,iso_currency_valid,legacy_orders,target_orders,legacy_total,target_total,variance_amount,recon_status
+EUR,true,361,374,604801.31,822276.15,217474.84,Reconciliation mismatch
+CHF,true,89,73,152186.01,206186.3,54000.29,Reconciliation mismatch
+EURO,false,0,3,0.0,7792.23,7792.23,Invalid ISO currency code (rejected by money())

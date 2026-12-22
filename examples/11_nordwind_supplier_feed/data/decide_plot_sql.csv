@@ -1,0 +1,2 @@
+delivery_date,release_action,diagnosed_focus,chart_type,encodings,title,status,confidence,bind_ok,plot_sql
+2026-10-15,ESCALATE_SUPPLIER_EDI,schema_drift,BARCHART,"{XAXIS=column_name, BARCHART=missing_pct, YFORMAT=percent, TITLE=Bar chart of missing_pct by column_name}",Bar chart of missing_pct by column_name,ok,0.5079,true,"SELECT ""column_name""::XAXIS, ""missing_pct""::BARCHART, 'percent'::YFORMAT, 'Bar chart of missing_pct by column_name'::TITLE FROM (SELECT * FROM ""diag_schema_drift"")"
