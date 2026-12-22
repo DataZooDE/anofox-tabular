@@ -547,74 +547,22 @@ EXECUTE run_${fn}
 
 endloop
 
-# Bound before the transaction, run after an INSERT in it: the function would read the table
-# without the new row
+# Bound before the transaction, run after an INSERT in it: now runs in the caller's
+# transaction and sees the uncommitted row (101)
 statement ok
 BEGIN
 
 statement ok
 INSERT INTO readings VALUES (100, 1.0, 1.0)
 
-statement error
-EXECUTE run_profile_correlations
+foreach fn profile_correlations profile_table isolation_forest dbscan outlier_tree
+
+query I
+EXECUTE run_${fn}
 ----
-profile_correlations reads the last committed data, but this transaction has uncommitted changes
+101
 
-statement ok
-ROLLBACK
-
-statement ok
-BEGIN
-
-statement ok
-INSERT INTO readings VALUES (100, 1.0, 1.0)
-
-statement error
-EXECUTE run_profile_table
-----
-profile_table reads the last committed data, but this transaction has uncommitted changes
-
-statement ok
-ROLLBACK
-
-statement ok
-BEGIN
-
-statement ok
-INSERT INTO readings VALUES (100, 1.0, 1.0)
-
-statement error
-EXECUTE run_isolation_forest
-----
-isolation_forest reads the last committed data, but this transaction has uncommitted changes
-
-statement ok
-ROLLBACK
-
-statement ok
-BEGIN
-
-statement ok
-INSERT INTO readings VALUES (100, 1.0, 1.0)
-
-statement error
-EXECUTE run_dbscan
-----
-dbscan reads the last committed data, but this transaction has uncommitted changes
-
-statement ok
-ROLLBACK
-
-statement ok
-BEGIN
-
-statement ok
-INSERT INTO readings VALUES (100, 1.0, 1.0)
-
-statement error
-EXECUTE run_outlier_tree
-----
-outlier_tree reads the last committed data, but this transaction has uncommitted changes
+endloop
 
 statement ok
 ROLLBACK
@@ -655,34 +603,19 @@ EXECUTE run_${fn}
 
 endloop
 
-# A TEMP table that shadows the table after the statement was prepared
+# A TEMP table that shadows the table after the statement was prepared: runs against the
+# shadowing TEMP table (1 row) rather than silently reading the shadowed base table
 statement ok
 CREATE TEMP TABLE readings AS SELECT 1 AS id, 2.0 AS a, 3.0 AS b
 
-statement error
-EXECUTE run_profile_correlations
-----
-TEMP tables are not supported by profile_correlations
+foreach fn profile_correlations profile_table isolation_forest dbscan outlier_tree
 
-statement error
-EXECUTE run_profile_table
+query I
+EXECUTE run_${fn}
 ----
-TEMP tables are not supported by profile_table
+1
 
-statement error
-EXECUTE run_isolation_forest
-----
-TEMP tables are not supported by isolation_forest
-
-statement error
-EXECUTE run_dbscan
-----
-TEMP tables are not supported by dbscan
-
-statement error
-EXECUTE run_outlier_tree
-----
-TEMP tables are not supported by outlier_tree
+endloop
 
 statement ok
 DROP TABLE temp.readings

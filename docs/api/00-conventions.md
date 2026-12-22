@@ -99,31 +99,33 @@ A few parameters also accept the named form `name := value`:
 | [`text_embed`](12-text.md#text_embed) | `kind`, `model`, `truncate` (positional or named) |
 | [`text_extract`](12-text.md#text_extract) | `threshold`, `model` (positional or named) |
 | [`text_match_score`](12-text.md#typed-pair-matching) | `kind`, `region`, `truncate` (positional or named) |
-| [`text_match_records`](12-text.md#comparing-paired-records) | `kinds`, `region`, `truncate`, `sample_size`, `use_decide`, `decide_model`, `allow_remote` (only by name) |
-| [`text_match_types`](12-text.md#comparing-paired-records) | `kinds`, `region`, `sample_size`, `use_decide`, `decide_model`, `allow_remote` (only by name) |
-| [`text_dedupe_clusters`](12-text.md#typed-record-deduplication) | `kinds`, `region`, `truncate`, `sample_size`, `use_decide`, `decide_model`, `allow_remote`, `block_by`, `block_k`, `max_strict_group`, `threshold`, `retrieval`, `output` (only by name) |
+| [`text_match_records`](12-text.md#comparing-paired-records) | `kinds`, `region`, `truncate`, `sample_size`, `use_decide`, `decide_model` / `model`, `allow_remote` (only by name) |
+| [`text_match_types`](12-text.md#comparing-paired-records) | `kinds`, `region`, `sample_size`, `use_decide`, `decide_model` / `model`, `allow_remote` (only by name) |
+| [`text_dedupe_clusters`](12-text.md#typed-record-deduplication) | `kinds`, `region`, `truncate`, `sample_size`, `use_decide`, `decide_model` / `model`, `allow_remote`, `block_by`, `block_k`, `max_strict_group`, `threshold`, `retrieval`, `output` (only by name) |
 | [`text_map_to_catalogue`](12-text.md#text_map_to_catalogue) | `min_score`, `numbers`, `embed_model` (only by name) |
-| [`profile_semantic_types`](10-profiling.md#profile_semantic_types) | `columns`, `labels`, `sample_size`, `use_decide`, `allow_remote`, `model` (only by name) |
-| [`semantic_check`](07-data-quality.md#semantic_check) | `min_rate`, `threshold`, `model` (only by name) |
+| [`profile_semantic_types`](10-profiling.md#profile_semantic_types) | `columns`, `labels`, `sample_size`, `use_decide`, `allow_remote`, `model` / `decide_model` (only by name) |
+| [`semantic_check`](07-data-quality.md#semantic_check) | `min_rate`, `threshold`, `model`, `allow_remote` (only by name) |
+| [`run_checks`](07-data-quality.md#run_checks), [`run_checks_spec`](07-data-quality.md#run_checks_spec) | `include_metadata` (only by name) |
 | [`diff_joindiff`](09-diffing.md#diff_joindiff) | every parameter: `source_table`, `target_table`, `primary_key`, `primary_keys`, `compare_columns`, `include_all`, and `float_tolerance` (only by name) |
-| [`diff_hashdiff`](09-diffing.md#diff_hashdiff) | `source_table`, `target_table`, `primary_key`, `primary_keys`, and `float_precision` (only by name); `bisection_threshold` and `bisection_factor` are declared but raise a "not implemented" error |
+| [`diff_hashdiff`](09-diffing.md#diff_hashdiff) | `source_table`, `target_table`, `primary_key`, `primary_keys`, `compare_columns`, and `float_precision` (only by name); `bisection_threshold` and `bisection_factor` are declared but raise a "not implemented" error |
 | [`diff_schema`](09-diffing.md#diff_schema) | `source_table`, `target_table` |
 | [`rel_count_change`](07-data-quality.md#rel_count_change), [`metric_anomaly_iqr`](07-data-quality.md#metric_anomaly_iqr), [`rolling_values_in_set`](07-data-quality.md#rolling_values_in_set) and their `_events` companions | `start_date`, `end_date` (only by name) |
-| [`isolation_forest`](08-anomaly-detection.md#isolation_forest), [`isolation_forest_mv`](08-anomaly-detection.md#isolation_forest_mv), [`dbscan`](08-anomaly-detection.md#dbscan), [`dbscan_mv`](08-anomaly-detection.md#dbscan_mv), [`outlier_tree`](08-anomaly-detection.md#outlier_tree), [`pii_audit_table`](06-pii.md#pii_audit_table) | `id_column` (only by name) |
+| [`isolation_forest`](08-anomaly-detection.md#isolation_forest), [`isolation_forest_mv`](08-anomaly-detection.md#isolation_forest_mv), [`dbscan`](08-anomaly-detection.md#dbscan), [`dbscan_mv`](08-anomaly-detection.md#dbscan_mv), [`outlier_tree`](08-anomaly-detection.md#outlier_tree) and their `*_query` variants | algorithm options (`n_trees`, `sample_size`, `contamination`, `output_mode`, `seed`, `ndim`, `coef_type`, `scoring_metric`, `weight_column`, `ntry`, `prob_pick_avg_gain`, `eps`, `min_pts`, `metric`, `max_depth`, `max_perc_outliers`, `min_size_numeric`, `min_size_categ`, `z_norm`, `z_outlier`) and `id_column` |
+| [`pii_scan_table`](06-pii.md#pii_scan_table), [`pii_scan_query`](06-pii.md#pii_scan_query), [`pii_audit_table`](06-pii.md#pii_audit_table), [`pii_audit_query`](06-pii.md#pii_audit_query) | `columns`, `include_values`, plus `id_column` and `mask_strategy` on audit functions |
 
-On the diff functions a named value overrides the positional value of the same parameter. Any
-other named parameter is a binder error:
+On the diff and anomaly functions a named value overrides the positional value of the same
+parameter. Any unknown named parameter is a binder error:
 
 ```sql
 CREATE TABLE readings AS SELECT i AS id, i * 1.0 AS v FROM range(1, 30) t(i);
-SELECT status FROM isolation_forest('readings', 'v', n_trees := 10);
+SELECT status FROM isolation_forest('readings', 'v', unknown_param := 10);
 ```
 
 ```text
-Binder Error: Invalid named parameter "n_trees" for function isolation_forest
+Binder Error: Invalid named parameter "unknown_param" for function isolation_forest
 
-LINE 1: ... status FROM isolation_forest('readings', 'v', n_trees := 10);
-                                                                     ^^
+LINE 1: ... status FROM isolation_forest('readings', 'v', unknown_param := 10);
+                                                                           ^^
 ```
 
 Error output in these docs is shown as DuckDB 2.0 prints it. DuckDB v1.5.6 prints the same
@@ -169,8 +171,8 @@ Column lists come in two forms. Check the signature of each function:
 
 | Form | Example | Used by |
 |------|---------|---------|
-| comma-separated `VARCHAR` | `'amount, quantity'` | `isolation_forest_mv`, `dbscan_mv`, `outlier_tree`, `duplicate_count`, `match_rate`, `pii_scan_table`, `pii_audit_table` |
-| `VARCHAR[]` list | `['id', 'created_at']` | `schema_check`, `values_in_set`, `rolling_values_in_set`, `profile_table`, `profile_semantic_types`, `profile_correlations`, `diff_joindiff`, `duplicate_count` |
+| comma-separated `VARCHAR` or `VARCHAR[]` list | `'amount, quantity'` or `['amount', 'quantity']` | `isolation_forest_mv`, `dbscan_mv`, `outlier_tree`, `duplicate_count`, `match_rate`, `pii_scan_table`, `pii_audit_table` (and their `*_query` variants) |
+| `VARCHAR[]` list | `['id', 'created_at']` | `schema_check`, `values_in_set`, `rolling_values_in_set`, `profile_table`, `profile_semantic_types`, `profile_correlations`, `diff_joindiff`, `diff_hashdiff` |
 
 Column names match case-insensitively, like DuckDB identifiers: `'EMAIL'` finds a column
 `Email`. In `profile_table`, `profile_semantic_types`, `profile_correlations`, `pii_scan_table`, `pii_audit_table`,
@@ -203,52 +205,41 @@ LINE 1: SELECT * FROM null_rate(NULL, 'v', 0.1);
                       ^^^^^^^^^^^^^^^^^^^^^^^^^
 ```
 
-Some functions read the table through a second connection. That connection takes over the
-search path of your session (`SET schema`, `SET search_path`, `USE`) and its `TimeZone` and
-`Calendar` settings, so names resolve and dates are computed as in your own queries
-(`profile_table` shows `TIMESTAMP WITH TIME ZONE` values in UTC, see
-[Values shown as text](10-profiling.md#values-shown-as-text)). It cannot see TEMP
-tables of your session, so these functions reject a TEMP table when the query is bound, with
-`TEMP tables are not supported by <function>; use a regular table (CREATE TABLE ... AS SELECT * FROM <name>)`.
-`pii_scan_table` and `pii_audit_table` raise an `Invalid Input Error` instead:
-`pii_scan_table: '<name>' is a TEMP table, which is not supported: ... Copy it into a regular table first (CREATE TABLE ... AS SELECT * FROM <name>)`:
+All profiling, anomaly detection, PII, data quality, diffing, and text table functions execute
+inside the caller's own session and transaction via DuckDB's `bind_replace` / `TABLE` operator
+interfaces. They resolve names according to `SET schema`, `SET search_path`, and `USE`, work
+directly on `TEMP` tables and views, and see uncommitted inserts, updates, deletes, and newly
+created tables inside `BEGIN ... COMMIT` (and `ROLLBACK` reverts their view):
 
 | Functions | Accept |
 |-----------|--------|
-| `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree`, `pii_scan_table`, `pii_audit_table`, `profile_table`, `profile_summary`, `profile_correlations` | regular tables and views, not TEMP tables |
-| `profile_semantic_types` | tables, views and TEMP tables, including uncommitted rows in your transaction |
+| `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree`, `pii_scan_table`, `pii_audit_table`, `profile_table`, `profile_summary`, `profile_correlations`, `profile_semantic_types` | regular tables, views, and `TEMP` tables, including uncommitted rows in your transaction |
+| `isolation_forest_query`, `isolation_forest_mv_query`, `dbscan_query`, `dbscan_mv_query`, `outlier_tree_query`, `pii_scan_query`, `pii_audit_query` | arbitrary subqueries and CTEs passed as a `TABLE` argument `(SELECT ...)` |
 | `text_dedupe_clusters` / `anofox_tab_text_dedupe_clusters` | one source table/view in the caller transaction; unique non-NULL typed IDs; binary string comparisons |
-| `text_map_to_catalogue` | input and catalogue tables/views, including TEMP tables and uncommitted rows in your transaction |
-| `text_match_records`, `text_match_types` | tables, views and TEMP tables, including uncommitted rows in your transaction |
-| `run_checks` | a checks table (TEMP too, read in your transaction) or a regular checks view; the checked tables may be TEMP tables or views |
-| all other table functions | tables, views and TEMP tables |
-
-The second connection also reads only committed data. Inside an explicit transaction
-(`BEGIN ... COMMIT`) these ten functions would not see the rows the transaction inserted,
-updated or deleted, nor a table it created. So once the transaction has uncommitted changes they
-refuse when the query is bound, with `<function> reads the last committed data, but this
-transaction has uncommitted changes; call it after COMMIT, or outside a transaction`. On DuckDB
-2.0 this error, like any error, aborts the transaction: roll back, run the load again and call
-the function after `COMMIT`. A transaction that has only read data, or has written only TEMP
-tables, runs them on the committed data. Outside a transaction (autocommit) nothing changes:
+| `text_map_to_catalogue`, `text_match_records`, `text_match_types` | tables, views, and `TEMP` tables, including uncommitted rows in your transaction |
+| `run_checks` | a checks table (`TEMP` too, read in your transaction) or a regular committed checks view; the checked tables may be `TEMP` tables or views |
+| all other table functions | tables, views, and `TEMP` tables, including uncommitted rows |
 
 ```sql
 CREATE TABLE cold_store AS SELECT i AS reading_id, 3.5 + (i % 10) * 0.1 AS temperature_c FROM range(100) t(i);
 BEGIN;
 INSERT INTO cold_store VALUES (100, 19.8);
-SELECT * FROM isolation_forest('cold_store', 'temperature_c');
+SELECT total_count, outlier_count, status
+FROM isolation_forest('cold_store', 'temperature_c', contamination := 0.01, seed := 42);
 ROLLBACK;
 ```
 
 ```text
-Binder Error: isolation_forest reads the last committed data, but this transaction has uncommitted changes; call it after COMMIT, or outside a transaction
-
-LINE 1: SELECT * FROM isolation_forest('cold_store', 'temperature_c');
-                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+┌─────────────┬───────────────┬─────────┐
+│ total_count │ outlier_count │ status  │
+│    int64    │     int64     │ varchar │
+├─────────────┼───────────────┼─────────┤
+│         101 │             1 │ fail    │
+└─────────────┴───────────────┴─────────┘
 ```
 
-The other functions, such as `volume` or `null_rate`, read the table in your transaction and see
-the uncommitted rows.
+Only a checks *view* (or external file/attached non-DuckDB table) passed to `run_checks` still
+reads outside the open transaction and refuses while uncommitted changes exist.
 
 ## Types
 

@@ -65,7 +65,9 @@ def semantic_conn(ext_path):
 
 def profile(con, *, columns=None, labels=None, sample_size=100, name="profile_semantic_types", use_decide=True):
     params = [sample_size, use_decide]
-    args = ["sample_size := ?", "use_decide := ?", "model := 'stub'"]
+    args = ["sample_size := ?", "use_decide := ?"]
+    if use_decide:
+        args.append("model := 'stub'")
     if columns is not None:
         args.append("columns := ?")
         params.append(columns)
@@ -336,7 +338,14 @@ def test_phone_veto_excludes_numerator_and_denominator(tabular_conn, excluded):
 @pytest.mark.parametrize('use_decide', [False, True])
 def test_vetoed_columns_reach_decide_or_none(semantic_conn, values, pattern, use_decide):
     semantic_conn.execute('CREATE OR REPLACE TEMP TABLE vetoed AS SELECT unnest(?) AS v', [values])
-    row = semantic_conn.execute("SELECT semantic_type, method, share, sampled_count, evidence FROM profile_semantic_types('vetoed', labels := ['other'], model := 'stub', use_decide := ?)", [use_decide]).fetchone()
+    if use_decide:
+        row = semantic_conn.execute(
+            "SELECT semantic_type, method, share, sampled_count, evidence FROM profile_semantic_types('vetoed', labels := ['other'], model := 'stub', use_decide := true)"
+        ).fetchone()
+    else:
+        row = semantic_conn.execute(
+            "SELECT semantic_type, method, share, sampled_count, evidence FROM profile_semantic_types('vetoed', labels := ['other'], use_decide := false)"
+        ).fetchone()
     assert row[:4] == (('other', 'decide', 1.0, 2) if use_decide else (None, 'none', 0.0, 2))
     assert row[4]['patterns'] == [pattern]
     assert row[4]['validator_shares']['phone'] == 0.0

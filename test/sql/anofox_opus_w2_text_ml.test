@@ -231,3 +231,6 @@ statement error
 SELECT * FROM text_download_model('gliner2-multi-v1')
 ----
 enable_external_access is false
+
+statement ok
+SET anofox_tab_trace_level = 'warn'

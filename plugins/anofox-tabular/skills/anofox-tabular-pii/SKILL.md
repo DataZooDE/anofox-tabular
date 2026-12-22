@@ -40,11 +40,14 @@ models with `text_model_status()`; explicitly provision one with
    keyword), lower-case names, surnames the NER reads as ORG/LOC all stay in clear text. For a
    column known to hold one PII kind use `pii_mask_value(col, 'NAME', ...)` (masks the whole value,
    no detection). A re-scan of masked output cannot prove it clean.
-3. **`pii_audit_table` fails fast:** if a column cannot be read (e.g., a view cast error), it
-   raises an error instead of skipping the column.
-4. **Column lists are ONE comma-separated `VARCHAR`** (`'email, note'`), not a `VARCHAR[]`.
-   Names are case-insensitive; an unknown name is a Binder Error listing the available columns.
-   `id_column` of `pii_audit_table` is **named only** (`id_column := 'customer_id'`).
+3. **`pii_scan_table` and `pii_audit_table` run in the caller's transaction (`TEMP` tables and
+   uncommitted rows work directly)** in a single pass, and fail closed if a column or view cast
+   cannot be read. Use `pii_scan_query((SELECT ...))` / `pii_audit_query((SELECT ...))` to scan
+   or audit arbitrary subqueries directly (`pii_audit_query` also takes `mask_strategy :=`).
+4. **Column lists accept either comma-separated `VARCHAR`** (`'email, note'`, quote-aware for
+   names with commas) **or `VARCHAR[]`** (`['email', 'note']`). Names are case-insensitive; an
+   unknown name is a Binder Error listing the available columns. `id_column` of `pii_audit_table`
+   is **named only** (`id_column := 'customer_id'`).
 5. **PII recognition settings are process-wide and read once per statement.** NER model,
    mirror, cache size, download policy, required and device settings are caller-scoped. `anofox_pii_enabled_types` limits
    every PII function (incl. scans). Empty = all types except `POSTAL_CODE`; add it with
@@ -60,10 +63,11 @@ models with `text_model_status()`; explicitly provision one with
 8. **Checksums on by default.** `anofox_pii_require_checksum = true` drops mistyped IBANs/cards
    (they stay unmasked). For masking before an export set it `false` (matches at confidence 0.6)
    and keep `anofox_pii_min_confidence` ≤ 0.6. Validators (`pii_is_valid_*`) stay strict.
-9. **`hash` is a pseudonym, not anonymisation:** first 16 hex chars of unsalted SHA-256 of the
-   normalised value. Phones, SSNs, cards, DOBs, postal codes are enumerable. National phone
-   numbers hash via `anofox_tab_phonenumber_default_region` (default `US`) — set it before hashing
-   and keep it fixed while joining hashes.
+9. **`hash` is a pseudonym, not anonymisation:** first 16 hex chars of SHA-256 of the
+   normalised value by default (`anofox_pii_hash_key = ''`). Set `SET anofox_pii_hash_key = '<secret>';`
+   for keyed `HMAC-SHA-256` pseudonyms (redacted as `<redacted>` in `pii_config()` / `duckdb_settings()`).
+   National phone numbers hash via `anofox_tab_phonenumber_default_region` (default `US`) — set it
+   before hashing and keep it fixed while joining hashes.
 10. **Offsets are UTF-8 bytes** (`start_pos` 0-based, `end_pos` exclusive), not characters.
     On DuckDB 2.0 slice with `decode(array_slice(encode(text), start_pos + 1, end_pos))`
     (`octet_length(VARCHAR)` is absent; use `octet_length(encode(text))`).

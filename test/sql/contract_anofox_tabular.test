@@ -36,18 +36,48 @@ SELECT DISTINCT function_name, map_extract_value(tags, 'anofox.output'), map_ext
 FROM duckdb_functions()
 WHERE map_extract_value(tags, 'anofox.contract') IS NOT NULL OR map_extract_value(tags, 'anofox.output') IS NOT NULL
 ----
+anofox_tab_dbscan	scores	1
+anofox_tab_dbscan_mv	scores	1
+anofox_tab_diff_hashdiff	diff	1
+anofox_tab_diff_joindiff	diff	1
+anofox_tab_diff_schema	diff	1
+anofox_tab_isolation_forest	scores	1
+anofox_tab_isolation_forest_mv	scores	1
 anofox_tab_metric_anomaly_iqr_events	events	1
+anofox_tab_outlier_tree	scores	1
+anofox_tab_pii_audit_table	findings	1
+anofox_tab_pii_scan_table	findings	1
 anofox_tab_profile_correlations	matrix	1
+anofox_tab_profile_semantic_types	profile	1
+anofox_tab_profile_summary	profile	1
+anofox_tab_profile_table	profile	1
 anofox_tab_rel_count_change_events	events	1
 anofox_tab_rolling_values_in_set_events	events	1
 anofox_tab_run_checks	check	1
 anofox_tab_run_checks_spec	check	1
+anofox_tab_text_dedupe_clusters	clusters	1
+anofox_tab_text_map_to_catalogue	mapping	1
+dbscan	scores	1
+dbscan_mv	scores	1
+diff_hashdiff	diff	1
+diff_joindiff	diff	1
+diff_schema	diff	1
+isolation_forest	scores	1
+isolation_forest_mv	scores	1
 metric_anomaly_iqr_events	events	1
+outlier_tree	scores	1
+pii_audit_table	findings	1
+pii_scan_table	findings	1
 profile_correlations	matrix	1
+profile_semantic_types	profile	1
+profile_summary	profile	1
+profile_table	profile	1
 rel_count_change_events	events	1
 rolling_values_in_set_events	events	1
 run_checks	check	1
 run_checks_spec	check	1
+text_dedupe_clusters	clusters	1
+text_map_to_catalogue	mapping	1
 
 # the contract version tag equals anofox_contract_version()
 query I

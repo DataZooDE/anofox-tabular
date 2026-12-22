@@ -379,13 +379,13 @@ ORDER BY id;
 |---|---|---|
 | **Quality suites &amp; events** | `TABULAR CHECK [EVENTS] ON ...` | `run_checks`, `run_checks_spec`, `null_rate`, `volume`, `rel_count_change_events`, … |
 | **Row-level gating** | `TABULAR CHECK ... ON VIOLATION TAG\|DROP\|QUARANTINE` | `WHERE` / `CASE` with `COALESCE(..., FALSE)` |
-| **PII &amp; NER** | `TABULAR MASK`, `TABULAR SCAN PII`, `TABULAR AUDIT PII` | `pii_mask` (2- &amp; 3-arg), `pii_mask_value`, `pii_scan_table`, `pii_audit_table` |
+| **PII &amp; NER** | `TABULAR MASK`, `TABULAR SCAN PII`, `TABULAR AUDIT PII` | `pii_mask` (2- &amp; 3-arg), `pii_mask_value`, `pii_scan_table`, `pii_scan_query`, `pii_audit_table`, `pii_audit_query` |
 | **Span extraction** | `TABULAR EXTRACT` | `text_extract` |
 | **Catalogue mapping** | `TABULAR MAP ... TO CATALOGUE` | `text_map_to_catalogue` |
 | **Record matching** | `TABULAR MATCH [TYPES\|SCORE]` | `text_match_records`, `text_match_types`, `text_match_score` |
 | **Deduplication** | `TABULAR DEDUPE` | `text_dedupe_clusters` |
 | **Profiling** | `TABULAR PROFILE [SUMMARY\|CORRELATIONS\|SEMANTIC TYPES]` | `profile_table`, `profile_summary`, `profile_correlations`, `profile_semantic_types` |
-| **Anomaly detection** | `TABULAR ANOMALIES ... USING ...` | `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree` |
+| **Anomaly detection** | `TABULAR ANOMALIES ... USING ...` | `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree` (plus `*_query` subquery variants) |
 | **Table &amp; schema diff** | `TABULAR DIFF [TABLE\|SCHEMA]` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` |
 | **Master data** | `TABULAR VALIDATE`, `TABULAR PARSE` | `email_is_valid`, `phonenumber_format`, `vat_is_valid`, `postal_parse_address`, `pii_is_valid_iban`, … |
 | **Status** | `SHOW TABULAR MODELS`, `SHOW TABULAR STATUS` | `text_model_status`, `anofox_ner_status`, `anofox_contract_version` |

@@ -306,15 +306,17 @@ ORDER BY ds, kind;
 ## `run_checks` — table-driven suite
 
 ```text
-run_checks(checks_table VARCHAR)
+run_checks(checks_table VARCHAR [, include_metadata := BOOLEAN])
   -> TABLE(run_ts TIMESTAMP, check_name VARCHAR, check_type VARCHAR, table_name VARCHAR, column_name VARCHAR,
            identifier VARCHAR, value DOUBLE, lower_threshold DOUBLE, upper_threshold DOUBLE,
-           status VARCHAR, message VARCHAR)
+           status VARCHAR, message VARCHAR [, category VARCHAR, severity VARCHAR])
 ```
 
 One row per check (per partition with `identifier_column`), ordered by `check_name`, then
 `identifier` (NULL last). All rows of one call share `run_ts` (UTC). `checks_table` may be a
 table (TEMP ok), a regular view, a qualified name, or a file (`'checks.csv'`, Parquet, JSON).
+Pass `include_metadata := true` (default `false`) to append optional `category` and `severity`
+columns (`run_checks_spec` takes the same `include_metadata` flag).
 
 For `semantic_check`, use `lower_threshold` as the minimum rate (no default suite bound),
 not `params.min_rate`. `params.threshold` is the per-input probability cutoff. Both column
@@ -337,6 +339,8 @@ Required: `check_name`, `check_type`, `table_name`. Optional (missing = `NULL`,
 | `monitor_only` | `BOOLEAN` | `true` records `warn` instead of `fail` |
 | `identifier_column` | `VARCHAR` | one row per distinct value (NULLs form one partition) |
 | `filter_expr` | `VARCHAR` | SQL pre-filter; date tokens `${today}`, `${yesterday}`, `${today-N}`, `${yesterday-N}` (UTC) |
+| `category` | `VARCHAR` | optional check category (emitted when `include_metadata := true`) |
+| `severity` | `VARCHAR` | optional check severity (emitted when `include_metadata := true`) |
 
 ### Suite types (16) and their `value`
 

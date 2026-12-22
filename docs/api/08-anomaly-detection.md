@@ -9,14 +9,17 @@
 - Keep a key column next to every result with `id_column`
 
 All functions here are table functions that run unsupervised: they need no labels. Each has a
-`summary` mode that returns one pass/fail row, and a row-level mode that returns one row per
-input row (or per outlier).
+`'summary'` mode that returns one pass/fail row, and a row-level mode (`'scores'`, `'clusters'`,
+`'outliers'`, or the universal alias `'rows'`) that returns one row per input row (or per
+outlier). All options can be passed either positionally or by name (`n_trees := 100`,
+`eps := 0.5`, `output_mode := 'rows'`, `id_column := 'reading_id'`, etc.), and multivariate
+functions accept both comma-separated `VARCHAR` (`'temperature, humidity'`) and `VARCHAR[]`
+lists (`['temperature', 'humidity']`).
 
-These functions read the table through a second connection. Pass a regular table or a view,
-not a TEMP table: a TEMP table fails with
-`TEMP tables are not supported by isolation_forest; use a regular table (CREATE TABLE ... AS SELECT * FROM <name>)`.
-The second connection sees only committed data, so inside a transaction with uncommitted
-changes the functions refuse to run; call them after `COMMIT` (see
+All anomaly functions execute inside the caller's session and transaction via `bind_replace` and
+native `TABLE` operators: regular tables, views, `TEMP` tables, and uncommitted inserts/updates
+inside `BEGIN ... COMMIT` all work directly. Use the `*_query` companion functions to score
+arbitrary subqueries or CTEs without materializing a table (see
 [Conventions](00-conventions.md#table-and-column-arguments)).
 
 ## Functions
@@ -24,10 +27,15 @@ changes the functions refuse to run; call them after `COMMIT` (see
 | Function | Canonical name | Kind | Purpose |
 |----------|----------------|------|---------|
 | [`isolation_forest`](#isolation_forest) | `anofox_tab_isolation_forest` | table | Isolation Forest over one numeric column |
+| [`isolation_forest_query`](#subquery-variants-_query) | `anofox_tab_isolation_forest_query` | table (`TABLE`) | Isolation Forest over a subquery |
 | [`isolation_forest_mv`](#isolation_forest_mv) | `anofox_tab_isolation_forest_mv` | table | Isolation Forest over one or more columns, numeric or categorical |
+| [`isolation_forest_mv_query`](#subquery-variants-_query) | `anofox_tab_isolation_forest_mv_query` | table (`TABLE`) | Multivariate Isolation Forest over a subquery |
 | [`dbscan`](#dbscan) | `anofox_tab_dbscan` | table | DBSCAN density clustering over one numeric column |
-| [`dbscan_mv`](#dbscan_mv) | `anofox_tab_dbscan_mv` | table | DBSCAN over several numeric columns |
-| [`outlier_tree`](#outlier_tree) | `anofox_tab_outlier_tree` | table | Outliers within groups of similar rows, with an explanation |
+| [`dbscan_query`](#subquery-variants-_query) | `anofox_tab_dbscan_query` | table (`TABLE`) | 1D DBSCAN over a subquery |
+| [`dbscan_mv`](#dbscan_mv) | `anofox_tab_dbscan_mv` | table | DBSCAN over several numeric columns (`euclidean` or `manhattan` metric) |
+| [`dbscan_mv_query`](#subquery-variants-_query) | `anofox_tab_dbscan_mv_query` | table (`TABLE`) | Multivariate DBSCAN over a subquery |
+| [`outlier_tree`](#outlier_tree) | `anofox_tab_outlier_tree` | table | Outliers within groups of similar rows, with an explanation (2-arg defaults to `'summary'`) |
+| [`outlier_tree_query`](#subquery-variants-_query) | `anofox_tab_outlier_tree_query` | table (`TABLE`) | OutlierTree over a subquery |
 
 For single-column checks with a fixed rule (z-score, IQR) see [`zscore` and `iqr`](07-data-quality.md).
 
@@ -855,6 +863,36 @@ Binder Error: isolation_forest: id_column 'anomaly_score' collides with output c
 
 LINE 1: SELECT * FROM isolation_forest('scored', 'temperature', 100, 256, 0.1...
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+```
+
+## Subquery variants (`*_query`)
+
+Each anomaly detector has a single-overload `TABLE`-input companion that reads any subquery or
+CTE directly and takes all optional parameters by name:
+
+- `isolation_forest_query((SELECT ...), column_name VARCHAR [, n_trees := ..., sample_size := ..., contamination := ..., output_mode := ..., seed := ..., id_column := ...])` — canonical `anofox_tab_isolation_forest_query`
+- `isolation_forest_mv_query((SELECT ...), column_names VARCHAR | VARCHAR[] [, n_trees := ..., sample_size := ..., contamination := ..., output_mode := ..., seed := ..., ndim := ..., coef_type := ..., scoring_metric := ..., weight_column := ..., ntry := ..., prob_pick_avg_gain := ..., id_column := ...])` — canonical `anofox_tab_isolation_forest_mv_query`
+- `dbscan_query((SELECT ...), column_name VARCHAR [, eps := ..., min_pts := ..., output_mode := ..., id_column := ...])` — canonical `anofox_tab_dbscan_query`
+- `dbscan_mv_query((SELECT ...), column_names VARCHAR | VARCHAR[] [, eps := ..., min_pts := ..., metric := ..., output_mode := ..., id_column := ...])` — canonical `anofox_tab_dbscan_mv_query`
+- `outlier_tree_query((SELECT ...), column_names VARCHAR | VARCHAR[] [, output_mode := ..., max_depth := ..., max_perc_outliers := ..., min_size_numeric := ..., min_size_categ := ..., z_norm := ..., z_outlier := ..., id_column := ...])` — canonical `anofox_tab_outlier_tree_query`
+
+All five accept `output_mode := 'rows'` as a universal alias for the detector's row-level mode
+(`'scores'`, `'clusters'`, or `'outliers'`), and `outlier_tree(table, columns)` also accepts 2
+positional arguments (defaulting `output_mode` to `'summary'`).
+
+```sql
+SELECT reading_id, anomaly_score, is_anomaly
+FROM isolation_forest_query(
+    (SELECT reading_id, temperature FROM readings WHERE sensor = 'S02'),
+    'temperature',
+    contamination := 0.05,
+    output_mode := 'rows',
+    seed := 42,
+    id_column := 'reading_id'
+)
+WHERE is_anomaly
+ORDER BY anomaly_score DESC
+LIMIT 3;
 ```
 
 ## See also

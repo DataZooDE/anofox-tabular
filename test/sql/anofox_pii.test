@@ -928,11 +928,11 @@ DROP TABLE business_data;
 # PII Configuration Tests
 # ============================================================================
 
-# Test pii_config table function returns 5 configuration options
+# Test pii_config table function returns 6 configuration options
 query I
 SELECT COUNT(*) FROM pii_config();
 ----
-5
+6
 
 # Verify default min_confidence is 0.5
 query II

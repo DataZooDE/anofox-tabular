@@ -2949,24 +2949,33 @@ struct TabularDiffSourceData {
 	string query_sql;
 };
 
+static bool HasTransformProcess(const ParseResult &pr) {
+	auto rule = pr.GetRule();
+	return rule && rule->transform_process != nullptr;
+}
+
 static TabularDiffSourceData TransformDiffSource(PEGTransformer &transformer, ParseResult &pr) {
 	ParseResult *cur = &pr;
-	while (cur->Name() != "TabularDiffSubquerySource" && cur->Name() != "TabularDiffNamedSource") {
+	while (!HasTransformProcess(*cur)) {
+		if (cur->Name() == "TabularDiffSubquerySource" || cur->Name() == "Parens(SelectStatementInternal)") {
+			break;
+		}
 		if (cur->type == ParseResultType::CHOICE) {
 			cur = &cur->Cast<ChoiceParseResult>().GetResult();
 		} else if (cur->type == ParseResultType::LIST && cur->Cast<ListParseResult>().GetChildren().size() == 1) {
 			cur = &cur->Cast<ListParseResult>().GetChild(0);
 		} else {
-			throw InternalException("anofox_tabular PEG TabularDiffSource: unexpected node:\n%s", cur->ToString());
+			break;
 		}
 	}
 	TabularDiffSourceData source;
-	source.is_subquery = cur->Name() == "TabularDiffSubquerySource";
+	source.is_subquery = !HasTransformProcess(*cur) || cur->Name() == "TabularDiffSubquerySource" ||
+	                     cur->Name() == "Parens(SelectStatementInternal)";
 	if (source.is_subquery) {
 		source.name = SUBQUERY_NAME;
 		source.query_sql = TransformSubquerySource(transformer, *cur)->ToString();
 	} else {
-		auto name = transformer.Transform<QualifiedName>(cur->Cast<ListParseResult>(), 0);
+		auto name = transformer.Transform<QualifiedName>(*cur);
 		source.name = QualifiedNameToString(name);
 		source.query_sql = "SELECT * FROM " + QualifiedNameToSql(name);
 	}
@@ -3757,8 +3766,7 @@ void AppendTabularGrammar(GRAMMAR &g) {
 	g.AddRule("TabularCompareClause <- 'COMPARE' TabularIdentList");
 	g.AddRule("TabularUsingHash <- 'USING' 'HASH'");
 	g.AddRule("TabularDiffSubquerySource <- Parens(SelectStatementInternal)");
-	g.AddRule("TabularDiffNamedSource <- QualifiedName");
-	g.AddRule("TabularDiffSource <- TabularDiffSubquerySource / TabularDiffNamedSource");
+	g.AddRule("TabularDiffSource <- TabularDiffSubquerySource / QualifiedName");
 	// 'SQL' is also a valid table name, which an optional flag would swallow: one rule with and one
 	// without it, and the one with it is tried first (prepended last). DIFF sql VS b fails there and
 	// is read by the plain rule.

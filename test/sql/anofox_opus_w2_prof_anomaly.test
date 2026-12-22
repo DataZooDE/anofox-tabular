@@ -52,7 +52,7 @@ FROM profile_summary('prof_tmp');
 4	4	3	1	1	1
 
 query TIII
-SELECT column_name, total_count, null_count, distinct_count
+SELECT column_name, row_count, null_count, distinct_count
 FROM profile_table('prof_tmp')
 ORDER BY column_name;
 ----
@@ -89,7 +89,7 @@ SELECT row_count, total_nulls FROM profile_summary('prof_base');
 4	1
 
 query II
-SELECT total_count, null_count FROM profile_table('prof_base') WHERE column_name = 'v';
+SELECT row_count, null_count FROM profile_table('prof_base') WHERE column_name = 'v';
 ----
 4	1
 

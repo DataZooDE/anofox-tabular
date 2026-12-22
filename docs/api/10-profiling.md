@@ -8,16 +8,14 @@
 - Get a quick overview of a table: rows, column types, nulls, duplicate rows
 - Find correlated numeric columns
 
-`profile_table`, `profile_summary` and `profile_correlations` read the table through a second connection. It resolves the table name
-like your session does (`SET schema`, `USE`). `TIMESTAMP WITH TIME ZONE` values are shown in UTC
-whatever the session `TimeZone` (see [Values shown as text](#values-shown-as-text)). Pass a
-regular table or a view; a TEMP table is rejected with
-`TEMP tables are not supported by profile_table; use a regular table (CREATE TABLE ... AS SELECT * FROM <name>)`.
-They see only committed data, so inside a transaction with uncommitted changes they refuse to
-run; call them after `COMMIT`. An unknown table is `profile_table: table 'ordrs' does not exist`. See
+All four profiling functions (`profile_table`, `profile_summary`, `profile_correlations`, and
+`profile_semantic_types`) execute inside the caller's session and transaction via `bind_replace`.
+They resolve table names like your session (`SET schema`, `USE`), work directly on regular tables,
+views, `TEMP` tables, and uncommitted transaction writes inside `BEGIN ... COMMIT`, and perform
+zero table scans during `EXPLAIN`. `TIMESTAMP WITH TIME ZONE` values are shown in UTC whatever
+the session `TimeZone` (see [Values shown as text](#values-shown-as-text)). An unknown table is
+`profile_table: table 'ordrs' does not exist`. See
 [Conventions](00-conventions.md#table-and-column-arguments).
-
-`profile_semantic_types` reads input in your transaction and supports TEMP tables.
 
 ## Functions
 
@@ -265,10 +263,14 @@ you pass `use_decide := false` (validator-only mode); phone validation reads
 ```text
 profile_semantic_types(table_name VARCHAR,
     columns := NULL::VARCHAR[], labels := NULL::VARCHAR[], sample_size := 200,
-    use_decide := true, allow_remote := false, model := NULL::VARCHAR)
+    use_decide := true, allow_remote := false, model := NULL::VARCHAR,
+    decide_model := NULL::VARCHAR)
 ```
 
-All options are named and constant. `columns` defaults to all columns; names match
+All options are named and constant. `decide_model` is an alias for `model` (supplying both with
+different values raises a `BinderException`). Passing `model`, `decide_model`, or `allow_remote`
+when `use_decide := false` raises a `BinderException` rather than silently ignoring them.
+`columns` defaults to all columns; names match
 case-insensitively; an explicit `columns := []` is an error. `sample_size` must be positive.
 NULL options keep their defaults. Labels must be a nonempty list without NULL, blank
 (only spaces, tabs or line breaks), or duplicate entries. Duplicate comparison is exact

@@ -157,7 +157,7 @@ Passport [US_PASSPORT]
 [US_SSN]
 
 # ============================================================================
-# A TEMP table that shadows a regular table is rejected, not silently skipped
+# A TEMP table that shadows a regular table is scanned directly (never silently skipped)
 # ============================================================================
 
 statement ok
@@ -170,25 +170,25 @@ CREATE TABLE or_contacts AS SELECT * FROM (VALUES
 statement ok
 CREATE TEMP TABLE or_contacts AS SELECT 9 AS id, 'temp@corp.com' AS email, 'temp note' AS note;
 
-statement error
-SELECT * FROM pii_scan_table('or_contacts');
+query TTI
+SELECT column_name, pii_type, match_count FROM pii_scan_table('or_contacts') WHERE pii_type IS NOT NULL;
 ----
-pii_scan_table: 'or_contacts' is a TEMP table, which is not supported
+email	EMAIL	1
 
-statement error
-SELECT * FROM pii_scan_table('or_contacts', 'email');
+query TT
+SELECT column_name, sample_values[1] FROM pii_scan_table('or_contacts', 'email');
 ----
-pii_scan_table: 'or_contacts' is a TEMP table, which is not supported
+email	temp@corp.com
 
-statement error
-SELECT * FROM pii_audit_table('or_contacts');
+query ITT
+SELECT row_id, column_name, matched_text FROM pii_audit_table('or_contacts');
 ----
-pii_audit_table: 'or_contacts' is a TEMP table, which is not supported
+1	email	temp@corp.com
 
-statement error
-SELECT * FROM pii_audit_table('or_contacts', columns := 'email');
+query ITT
+SELECT row_id, column_name, matched_text FROM pii_audit_table('or_contacts', columns := 'email');
 ----
-pii_audit_table: 'or_contacts' is a TEMP table, which is not supported
+1	email	temp@corp.com
 
 statement ok
 DROP TABLE temp.or_contacts;
@@ -213,11 +213,11 @@ SELECT * FROM pii_audit_table('or_no_such_table');
 pii_audit_table: table 'or_no_such_table' does not exist
 
 # ============================================================================
-# A prepared statement checks its source again when it is executed
+# A prepared statement sees uncommitted changes and shadowing TEMP tables
 # ============================================================================
 
 statement ok
-PREPARE or_scan AS SELECT count(*) FROM pii_scan_table('or_contacts', 'email');
+PREPARE or_scan AS SELECT sum(match_count) FROM pii_scan_table('or_contacts', 'email');
 
 statement ok
 PREPARE or_audit AS SELECT count(*) FROM pii_audit_table('or_contacts');
@@ -225,7 +225,7 @@ PREPARE or_audit AS SELECT count(*) FROM pii_audit_table('or_contacts');
 query I
 EXECUTE or_scan;
 ----
-1
+2
 
 query I
 EXECUTE or_audit;
@@ -238,24 +238,15 @@ BEGIN;
 statement ok
 INSERT INTO or_contacts VALUES (4, 'late@corp.com', NULL);
 
-statement error
+query I
 EXECUTE or_scan;
 ----
-pii_scan_table reads the last committed data
+3
 
-statement ok
-ROLLBACK;
-
-statement ok
-BEGIN;
-
-statement ok
-INSERT INTO or_contacts VALUES (4, 'late@corp.com', NULL);
-
-statement error
+query I
 EXECUTE or_audit;
 ----
-pii_audit_table reads the last committed data
+4
 
 statement ok
 ROLLBACK;
@@ -263,15 +254,15 @@ ROLLBACK;
 statement ok
 CREATE TEMP TABLE or_contacts AS SELECT 9 AS id, 'temp@corp.com' AS email, 'temp note' AS note;
 
-statement error
+query I
 EXECUTE or_scan;
 ----
-pii_scan_table: 'or_contacts' is a TEMP table, which is not supported
+1
 
-statement error
+query I
 EXECUTE or_audit;
 ----
-pii_audit_table: 'or_contacts' is a TEMP table, which is not supported
+1
 
 statement ok
 DROP TABLE temp.or_contacts;
@@ -321,7 +312,7 @@ SELECT sum(match_count) FROM or_summary WHERE pii_type IS NOT NULL;
 3
 
 # ============================================================================
-# A column that cannot be read fails the audit (it was skipped as if clean)
+# A column that cannot be read fails closed (never skipped as if clean)
 # ============================================================================
 
 statement ok
@@ -331,18 +322,18 @@ SELECT (CASE WHEN i = 0 THEN '1' ELSE 'bad' END)::INT::VARCHAR AS amount FROM ra
 statement error
 SELECT * FROM pii_audit_table('or_bad_cast');
 ----
-pii_audit_table: cannot read column 'amount'
+Could not convert string 'bad' to INT32
 
 statement error
 SELECT * FROM pii_audit_table('or_bad_cast', 'amount');
 ----
-pii_audit_table: cannot read column 'amount'
+Could not convert string 'bad' to INT32
 
-# The scan keeps reporting it as a row
-query TT
-SELECT column_name, status LIKE 'error (%' FROM pii_scan_table('or_bad_cast');
+# Single-pass bind_replace also fails closed on pii_scan_table instead of returning partial rows
+statement error
+SELECT * FROM pii_scan_table('or_bad_cast');
 ----
-amount	true
+Could not convert string 'bad' to INT32
 
 # ============================================================================
 # include_values

@@ -75,7 +75,8 @@ def test_pattern_pii_scan_stops(raw_conn):
 
 
 def test_dbscan_mv_stops(raw_conn):
-    # 200k five-dimensional points: exercises the >4D flat-scan path, which runs for minutes unless interrupted
+    # 200k five-dimensional points with a wide radius: exercises parallel KD-tree neighbor
+    # discovery for many seconds unless interrupted
     raw_conn.execute(
         "CREATE TABLE store_sensors AS SELECT i AS reading_id, "
         "(i % 997) * 1.1 AS temperature_c, (i % 991) * 0.7 AS humidity_pct, "
@@ -85,7 +86,7 @@ def test_dbscan_mv_stops(raw_conn):
     _assert_stops_on_interrupt(
         raw_conn,
         "SELECT count(*) FROM dbscan_mv('store_sensors', "
-        "'temperature_c, humidity_pct, pressure_hpa, co2_ppm, lux', 0.5, 5, 'clusters')",
+        "'temperature_c, humidity_pct, pressure_hpa, co2_ppm, lux', 150.0, 5, 'clusters')",
     )
 
 

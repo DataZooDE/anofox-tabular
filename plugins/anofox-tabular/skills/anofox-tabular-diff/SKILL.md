@@ -273,6 +273,7 @@ diff_hashdiff(
     source_table VARCHAR,
     target_table VARCHAR,
     primary_key  VARCHAR | VARCHAR[]
+    [, compare_columns := VARCHAR[] ]
     [, float_precision := INTEGER ]
 ) -> TABLE(diff_type VARCHAR, <key columns>, <other target columns>, changed_columns VARCHAR[])
 ```
@@ -280,11 +281,13 @@ diff_hashdiff(
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `source_table`, `target_table`, `primary_key` / `primary_keys` | as `diff_joindiff` | required | Same meaning and named forms |
+| `compare_columns` | `VARCHAR[]`, by name only | all shared non-key columns | Columns to hash and compare |
 | `float_precision` | `INTEGER`, by name only | no rounding | Round `FLOAT`/`DOUBLE` compare columns to N decimals before comparing. `DECIMAL` and integers untouched. Negative is an error |
 | `bisection_threshold`, `bisection_factor` | `BIGINT` | — | Declared (positions 4 and 5, or by name), **not implemented**: always a binder error |
 
-Same output as `diff_joindiff` with its defaults (all shared non-key columns compared, no
-`unchanged` rows). Same unique-key, name-collision and type-change rules.
+Hashes rows and joins on `(keys, hash)` first, fetching payload columns only for differing
+keys (same output as `diff_joindiff` without `unchanged` rows). Same unique-key,
+name-collision and type-change rules.
 
 ```sql
 SELECT * FROM diff_hashdiff('customers_v1', 'customers_v2', 'id') ORDER BY id;
@@ -303,7 +306,7 @@ SELECT * FROM diff_hashdiff('customers_v1', 'customers_v2', 'id', bisection_thre
 ```
 
 ```text
-Binder Error: diff_hashdiff: the bisection_threshold/bisection_factor parameters are not implemented yet; remove them (diff_hashdiff currently computes the same full diff as diff_joindiff)
+Binder Error: diff_hashdiff: the bisection_threshold/bisection_factor parameters are not implemented yet; remove them (diff_hashdiff compares one hash per row and returns the same differences as diff_joindiff)
 ```
 
 ```sql

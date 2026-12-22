@@ -1206,11 +1206,16 @@ by `identifier` (compared as text, the `NULL` partition last), the same on every
 `run_checks` works in UTC; see [Time zone](#time-zone).
 
 ```text
-run_checks(checks_table VARCHAR)
+run_checks(checks_table VARCHAR [, include_metadata := BOOLEAN])
   -> TABLE(run_ts TIMESTAMP, check_name VARCHAR, check_type VARCHAR, table_name VARCHAR,
            column_name VARCHAR, identifier VARCHAR, value DOUBLE, lower_threshold DOUBLE,
-           upper_threshold DOUBLE, status VARCHAR, message VARCHAR)
+           upper_threshold DOUBLE, status VARCHAR, message VARCHAR
+           [, category VARCHAR, severity VARCHAR])
 ```
+
+Pass `include_metadata := true` (default `false`, preserving the 11-column contract schema) to
+append optional `category` and `severity` columns populated from the checks table (or `NULL`
+when omitted).
 
 ### The checks table
 
@@ -1246,6 +1251,8 @@ ignored. A checks table without a required column is an error that names it, for
 | `monitor_only` | `BOOLEAN` | no | `true` records `'warn'` instead of `'fail'` |
 | `identifier_column` | `VARCHAR` | no | One result row per distinct value of this column; the rows where it is NULL form one more partition, reported with a NULL `identifier` |
 | `filter_expr` | `VARCHAR` | no | SQL boolean pre-filter on the checked table |
+| `category` | `VARCHAR` | no | Optional check category (emitted when `include_metadata := true`) |
+| `severity` | `VARCHAR` | no | Optional check severity label (emitted when `include_metadata := true`) |
 
 ### Check types
 
@@ -1607,18 +1614,21 @@ uniform 11-column result schema as [`run_checks`](#run_checks). This is the lowe
 DuckDB 2.0's `TABULAR CHECK ON <table> (...)` dialect statement.
 
 ```text
-run_checks_spec(spec_json VARCHAR)
+run_checks_spec(spec_json VARCHAR [, include_metadata := BOOLEAN])
   -> TABLE(run_ts TIMESTAMP, check_name VARCHAR, check_type VARCHAR, table_name VARCHAR,
            column_name VARCHAR, identifier VARCHAR, value DOUBLE, lower_threshold DOUBLE,
-           upper_threshold DOUBLE, status VARCHAR, message VARCHAR)
+           upper_threshold DOUBLE, status VARCHAR, message VARCHAR
+           [, category VARCHAR, severity VARCHAR])
 ```
 
 Each element of the JSON array is an object with the same keys as the columns of a `run_checks`
 table (`check_name`, `check_type`, `table_name` required; `column_name`, `params`,
 `lower_threshold`, `upper_threshold`, `lower_exclusive`, `upper_exclusive`, `monitor_only`,
-`identifier_column`, `filter_expr` optional). Optional boolean fields `lower_exclusive` and
+`identifier_column`, `filter_expr`, `category`, `severity` optional). Optional boolean fields `lower_exclusive` and
 `upper_exclusive` default to `false` (inclusive `>=` / `<=`); set them to `true` for strict
-bounds (`>` / `<`, such as `VOLUME > 0` failing on 0 rows). `params` may be either a JSON object
+bounds (`>` / `<`, such as `VOLUME > 0` failing on 0 rows). Pass `include_metadata := true` to
+emit the `category` and `severity` columns (in DuckDB 2.0 `TABULAR CHECK`, metadata columns are
+enabled automatically when any rule specifies `category` or `severity`). `params` may be either a JSON object
 or a JSON-encoded string. Empty arrays, non-array JSON, and duplicate `check_name` values raise a
 binder error.
 

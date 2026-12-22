@@ -31,9 +31,11 @@ LOAD anofox_tabular;
 - **`profile_table` options are positional only.** No named parameters (`columns := ...` is a binder error). To set `exact`
   without changing other values, pass `NULL` for the skipped ones:
   `profile_table('t', NULL, NULL, true)`. `NULL` keeps the default.
-- **Table names are strings** (`'customers'`) and resolve with your session's search path
-  (`SET schema`, `SET search_path`, `USE`); `'staging.orders'` also works. In Python, load a
-  DataFrame into a table first (`CREATE TABLE t AS SELECT * FROM df`).
+- **Table names are strings** (`'customers'`) and resolve in the caller's session and transaction
+  (`SET schema`, `SET search_path`, `USE`, `TEMP` tables, views, and uncommitted rows all work
+  natively via `bind_replace`; `EXPLAIN` performs zero table scans). In `profile_semantic_types`,
+  `decide_model` is an alias for `model`, and supplying `model`/`decide_model`/`allow_remote`
+  with `use_decide := false` raises a `BinderException`.
 - **Errors are bind-time:** an unknown table is `profile_table: table 'x' does not exist`; an
   unknown column is `profile_table: column 'x' not found in table 't' (available columns: ...)`.
   Column names match case-insensitively. `sample_size <= 0` is `sample_size must be positive`.

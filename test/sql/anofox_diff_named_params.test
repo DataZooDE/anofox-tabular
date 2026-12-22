@@ -223,12 +223,14 @@ SELECT * FROM diff_hashdiff('np_src', 'np_tgt', 'id', bisection_factor := 5);
 ----
 bisection
 
-# diff_joindiff-only parameters do not exist on diff_hashdiff
-statement error
-SELECT * FROM diff_hashdiff('np_src', 'np_tgt', 'id', compare_columns := ['name']);
+# compare_columns is supported on diff_hashdiff (UX-19)
+query II rowsort
+SELECT diff_type, id FROM diff_hashdiff('np_src', 'np_tgt', 'id', compare_columns := ['name']);
 ----
-compare_columns
+added	4
+removed	3
 
+# diff_joindiff-only parameters still do not exist on diff_hashdiff
 statement error
 SELECT * FROM diff_hashdiff('np_src', 'np_tgt', 'id', include_all := true);
 ----

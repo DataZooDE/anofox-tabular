@@ -514,8 +514,9 @@ TABULAR ANOMALIES ON staff (level, salary) USING OUTLIER TREE BY staff_id;
 
 ## 8. Table & Schema Diffing (`TABULAR DIFF`)
 
-Supports `AGAINST`, `TO`, and `VS` as synonyms (matching `anofox-scenario`). `COMPARE (...)` is
-rejected when combined with `USING HASH`, and unknown `WITH (...)` keys raise a `ParserException`:
+Supports `AGAINST`, `TO`, and `VS` as synonyms (matching `anofox-scenario`), both named tables
+and parenthesized subqueries `(SELECT ...)` (which require `COMPARE (...)`), and `COMPARE (...)`
+with both default join diff and `USING HASH`. Unknown `WITH (...)` keys raise a `ParserException`:
 
 ```sql
 -- DuckDB 2.0+

@@ -29,41 +29,40 @@ LOAD anofox_tabular;
 
 ## Critical gotchas
 
-1. **Table and columns are string literals.** `isolation_forest('readings', 'temperature')`,
-   not `isolation_forest(readings, temperature)`.
-2. **Multi-column args are ONE comma-separated VARCHAR**, not a LIST:
-   `isolation_forest_mv('t', 'a, b')`, `dbscan_mv('t', 'a, b')`, `outlier_tree('t', 'a, b', 'summary')`.
-   `['a','b']` is a "No function matches" binder error. Names match case-insensitively; a
-   column listed twice (any spelling) is a binder error.
-3. **Parameters are positional.** The only named parameter is `id_column := '<col>'`;
-   `n_trees := 50` is `Invalid named parameter "n_trees"`. Use `NULL` to skip a positional
-   optional and keep its default (`isolation_forest('t','x', NULL, NULL, 0.01, 'scores', 42)`).
-4. **output_mode position differs:** 6th for `isolation_forest(_mv)` (after contamination),
-   5th for `dbscan(_mv)` (after min_pts), **3rd and required** for `outlier_tree`.
-   Row-level mode names differ: `'scores'` (IF), `'clusters'` (DBSCAN), `'outliers'` (OutlierTree).
-   A wrong mode is a binder error (`output_mode must be 'summary' or 'scores'`).
-5. **`outlier_tree` has exactly two forms:** 3 args, or all 9 args. 4–8 args → binder error.
-6. **The `TABULAR ANOMALIES` dialect needs activation** on DuckDB 2.0
-   (`SET active_grammar_extensions = ['tabular'];`) and does not exist on 1.5.6. There, column
-   names are identifiers, not strings: see "PEG SQL dialect" below.
-7. **Contamination always flags ~that share.** Isolation Forest flags the top `contamination`
+1. **Table names are string literals** (`isolation_forest('readings', 'temperature')`), and all
+   detectors work directly on regular tables, views, `TEMP` tables, and uncommitted transactions.
+   To score a subquery or CTE directly, use the `*_query` companions (`isolation_forest_query`,
+   `isolation_forest_mv_query`, `dbscan_query`, `dbscan_mv_query`, `outlier_tree_query`).
+2. **Multi-column args accept comma-separated `VARCHAR` OR `VARCHAR[]`:**
+   `isolation_forest_mv('t', 'a, b')` and `isolation_forest_mv('t', ['a', 'b'])` both work.
+   Names match case-insensitively; a column listed twice (any spelling) is a binder error.
+3. **Parameters can be positional OR named:** `n_trees := 50`, `contamination := 0.01`,
+   `eps := 0.5`, `min_pts := 5`, `metric := 'manhattan'`, `output_mode := 'rows'`, `seed := 42`,
+   `id_column := '<col>'`, etc. `NULL` in a positional slot keeps its default.
+4. **Universal row-level alias:** `output_mode := 'rows'` works across all five detectors
+   alongside their specific names (`'scores'` for IF, `'clusters'` for DBSCAN, `'outliers'` for
+   OutlierTree). `outlier_tree('t', 'a, b')` also accepts 2 positional args (defaults to `'summary'`).
+5. **The `TABULAR ANOMALIES` dialect needs activation** on DuckDB 2.0
+   (`SET active_grammar_extensions = ['tabular'];`) and does not exist on 1.5.6. It supports both
+   named tables and subqueries `ON (SELECT ...)`. See "PEG SQL dialect" below.
+6. **Contamination always flags ~that share.** Isolation Forest flags the top `contamination`
    share of scores (default `0.1` → ~20 of 200 rows) even on clean data. Its `'summary'` mode
    therefore almost always says `'fail'` — do not use it as a gate. Set `contamination` to the
    expected outlier rate, rank by `anomaly_score`, and gate with DBSCAN / OutlierTree instead.
-8. **Without `seed` the forest is random** — scores change per run. Pass a seed (7th arg).
+7. **Without `seed` the forest is random** — scores change per run. Pass a seed (`seed := 42`).
    Seeds reproduce per platform only (Linux/macOS/Windows differ on borderline rows).
-9. **`id_column` works only in the row-level mode** (`'scores'`/`'clusters'`/`'outliers'`);
+8. **`id_column` works only in the row-level mode** (`'scores'`/`'clusters'`/`'outliers'`/`'rows'`);
    in `'summary'` it is `id_column requires output_mode '...'`. It must not collide with an
    output column name (`value`, `anomaly_score`, `row_id`, ...) — alias it in a view first.
-10. **`row_id` is the 1-based scan position in the table/view**, counting skipped rows (NULL /
-    NaN), so output row_ids can have gaps. Prefer `id_column` for joins, especially with
-    `SET preserve_insertion_order = false`.
-11. **Type rules:** `isolation_forest`, `dbscan`, `dbscan_mv` need numeric columns (BOOLEAN = 0/1).
+9. **`row_id` is the 1-based scan position in the table/view**, counting skipped rows (NULL /
+   NaN), so output row_ids can have gaps. Prefer `id_column` for joins, especially with
+   `SET preserve_insertion_order = false`.
+10. **Type rules:** `isolation_forest`, `dbscan`, `dbscan_mv` need numeric columns (BOOLEAN = 0/1).
     `isolation_forest_mv` also takes VARCHAR (categorical). `outlier_tree` takes numeric,
     BOOLEAN, VARCHAR, ENUM. DATE/TIMESTAMP → binder error; pass `epoch(ts)` through a view.
-12. **DBSCAN distances are Euclidean on raw values** — scale columns before `dbscan_mv`.
-    `dbscan_mv` is O(n²): sample tables above ~50k rows. `dbscan` (one column) sorts the values and
-    is O(n log n) unless `eps` covers most rows; NaN/±Inf values have no neighbours (NOISE).
+11. **DBSCAN distances use raw column scales** (`metric := 'euclidean'` default or `'manhattan'`)
+    — scale columns before `dbscan_mv`. `dbscan` (1D) uses a two-pointer sorted scan; `dbscan_mv`
+    uses an epsilon grid (≤ 4D) or parallel flat KD-tree (> 4D). NaN/±Inf points are NOISE.
 
 ## Sample data (used below)
 

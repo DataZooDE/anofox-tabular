@@ -1219,9 +1219,11 @@ TEST_CASE("test/cpp/TABULAR PEG Wave 2 dialect ergonomics and hardening", "[tabu
 		REQUIRE_NO_FAIL(con.Query("CREATE TABLE people (\"last, first\" VARCHAR, x INT)"));
 		REQUIRE_NO_FAIL(con.Query("INSERT INTO people VALUES ('Roe, Jane', 2), ('Doe, John', 3)"));
 		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR SCAN PII ON people (\"last, first\")"),
-		                           "columns := '\"last, first\"'"));
+		                           "\"columns\" := '\"last, first\"'"));
 		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR AUDIT PII ON people (\"last, first\")"),
-		                           "columns := '\"last, first\"'"));
+		                           "\"columns\" := '\"last, first\"'"));
+		CHECK(GetScalarString(con.Query("SELECT column_name FROM (TABULAR SCAN PII ON people (\"last, first\"))")) ==
+		      "last, first");
 		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR CHECK ON people (UNIQUE(\"last, first\"))"),
 		                           "\"column_name\":[\"last, first\"]"));
 		CHECK(CheckStatus(con, "TABULAR CHECK ON people (UNIQUE(\"last, first\"))") == "pass");

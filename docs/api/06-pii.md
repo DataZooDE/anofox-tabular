@@ -39,7 +39,9 @@ and [Network and privacy](../reference/network-and-privacy.md)).
 | [`pii_is_valid_de_tax_id`](#validation-functions) | `anofox_tab_pii_is_valid_de_tax_id` | scalar | `BOOLEAN` |
 | [`pii_is_valid_crypto_address`](#validation-functions) | `anofox_tab_pii_is_valid_crypto_address` | scalar | `BOOLEAN` |
 | [`pii_scan_table`](#pii_scan_table) | `anofox_tab_pii_scan_table` | table | one row per column and PII type, plus one per column without a match |
+| [`pii_scan_query`](#pii_scan_query) | `anofox_tab_pii_scan_query` | table | same scan over a subquery `TABLE` argument |
 | [`pii_audit_table`](#pii_audit_table) | `anofox_tab_pii_audit_table` | table | one row per match |
+| [`pii_audit_query`](#pii_audit_query) | `anofox_tab_pii_audit_query` | table | same audit over a subquery `TABLE` argument |
 | [`pii_status`](#pii_status) | `anofox_tab_pii_status` | table | the registered recognizers |
 | [`pii_config`](#pii_config) | `anofox_tab_pii_config` | table | the current PII settings |
 | [`anofox_ner_status`](#anofox_ner_status) | `anofox_ner_status` (no alias) | table | the state of the NER model |
@@ -349,12 +351,16 @@ The default region changes the hash of a national number: `030 1234567` hashes a
 `+49301234567` with `DE` and falls back to `0301234567` with the default `US`. Set the region
 before hashing national numbers, and keep it fixed while hashed values are joined.
 
-The hash has no key or salt. That makes it a pseudonym, not anonymisation: anyone with the
-hash can test candidate values, and small value spaces can be enumerated and so reversed by
-brute force: phone numbers, SSNs, card numbers of a known issuer, dates of birth (about 46,000
-days since 1900), postal codes (about 8,200 German codes) and health insurance numbers
-(`DE_KVNR`: 26 letters and 8 digits, under 3 billion candidates). Treat hashed data as personal
-data; use `redact` when the values must not be recoverable.
+By default (`anofox_pii_hash_key = ''`) the hash uses unkeyed SHA-256. That makes it a
+pseudonym, not anonymisation: anyone with the hash can test candidate values, and small value
+spaces can be enumerated and so reversed by brute force: phone numbers, SSNs, card numbers of a
+known issuer, dates of birth (about 46,000 days since 1900), postal codes (about 8,200 German
+codes) and health insurance numbers (`DE_KVNR`: 26 letters and 8 digits, under 3 billion
+candidates). Set `SET anofox_pii_hash_key = '<secret>';` to switch `hash` masking to keyed
+`HMAC-SHA-256` (truncated to 16 hex characters) so offline dictionary attacks require the secret
+key; `pii_config()`, `current_setting('anofox_pii_hash_key')`, and `duckdb_settings()` redact
+a non-empty key to `<redacted>`. Treat hashed data as personal data; use `redact` when the
+values must not be recoverable.
 
 ## Match structure
 
@@ -808,17 +814,16 @@ SELECT pii_is_valid_nino('AB123456C')                                  AS nino,
 
 Canonical name: `anofox_tab_pii_scan_table`. Table function.
 
-Scans the text columns of a table and returns one row per column and PII type found, plus
-one row for every column without a match, so the result accounts for every column: an audit can
-show which columns were scanned and found clean, and which were not scanned at all. It accepts
-regular tables and views, not TEMP tables (see
-[Conventions](00-conventions.md#table-and-column-arguments)); a TEMP table is an error that says
-so and suggests copying it into a regular table. It reads the table through a second connection,
-which sees only committed data: inside a transaction with uncommitted changes it refuses to run,
-so call it after `COMMIT`.
+Scans the text columns of a table in a single pass and returns one row per column and PII type
+found, plus one row for every column without a match, so the result accounts for every column:
+an audit can show which columns were scanned and found clean, and which were not scanned at all.
+It runs in the caller's own session and transaction via `bind_replace`, so regular tables,
+views, `TEMP` tables, and uncommitted inserts/updates inside `BEGIN ... COMMIT` all work
+directly. If a view or column fails to read (e.g., a cast error), the scan fails closed with
+the underlying DuckDB error.
 
 ```text
-pii_scan_table(table_name VARCHAR [, columns VARCHAR] [, include_values := BOOLEAN]) -> TABLE(
+pii_scan_table(table_name VARCHAR [, columns VARCHAR | VARCHAR[]] [, include_values := BOOLEAN]) -> TABLE(
     column_name    VARCHAR,
     pii_type       VARCHAR,
     match_count    BIGINT,
@@ -833,8 +838,8 @@ pii_scan_table(table_name VARCHAR [, columns VARCHAR] [, include_values := BOOLE
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `table_name` | `VARCHAR` | required | The table to scan |
-| `columns` | `VARCHAR` | all columns that hold text: `VARCHAR` (`JSON` included) and nested types with a `VARCHAR` inside (`STRUCT`, `LIST`, `ARRAY`, `MAP`, `UNION`, in any combination), scanned as their `VARCHAR` rendering | Comma-separated column names, as the second argument or by name (`columns := 'email, note'`). Names match case-insensitively; an unknown name is an error. A named column of another type (`BIGINT`, `DATE`, `INTEGER[]`, ...) is cast to `VARCHAR` and scanned |
+| `table_name` | `VARCHAR` | required | The table, view, or `TEMP` table to scan |
+| `columns` | `VARCHAR` or `VARCHAR[]` | all columns that hold text: `VARCHAR` (`JSON` included) and nested types with a `VARCHAR` inside (`STRUCT`, `LIST`, `ARRAY`, `MAP`, `UNION`, in any combination), scanned as their `VARCHAR` rendering | Comma-separated column names (quote-aware for names containing commas) or a `VARCHAR[]` list, as the second argument or by name (`columns := 'email, note'` or `columns := ['email', 'note']`). Names match case-insensitively; an unknown name is an error. A named column of another type (`BIGINT`, `DATE`, `INTEGER[]`, ...) is cast to `VARCHAR` and scanned |
 | `include_values` | `BOOLEAN`, named only | `true` | When `false`, replaces matched strings in `sample_values` with their redacted type label (`[EMAIL]`, `[US_SSN]`, ...) so raw PII does not leave the query. `NULL` is a binder error |
 
 | Column | Type | Description |
@@ -943,19 +948,42 @@ RESET anofox_pii_enabled_types;
 
 ---
 
+## `pii_scan_query`
+
+Canonical name: `anofox_tab_pii_scan_query`. Table function (`TABLE` input).
+
+Single-pass PII scan directly over any subquery or CTE, returning the same 9-column schema as
+[`pii_scan_table`](#pii_scan_table).
+
+```text
+pii_scan_query((SELECT ...) [, columns := VARCHAR | VARCHAR[]] [, include_values := BOOLEAN]) -> TABLE(...)
+```
+
+```sql
+SET anofox_pii_enabled_types = 'EMAIL,PHONE';
+SELECT column_name, pii_type, match_count
+FROM pii_scan_query((SELECT email, note FROM customers WHERE customer_id <= 102),
+                    columns := ['email', 'note'])
+WHERE pii_type IS NOT NULL
+ORDER BY column_name;
+RESET anofox_pii_enabled_types;
+```
+
+---
+
 ## `pii_audit_table`
 
 Canonical name: `anofox_tab_pii_audit_table`. Table function.
 
-Returns one row per PII match, with the original and the masked value. Like `pii_scan_table` it
-accepts regular tables and views, not TEMP tables; a TEMP table is an error at bind and execution
-time (even when a regular table of the same name exists). Inside a transaction with uncommitted
-changes it refuses to run, as `pii_scan_table` does. If any audited column fails to read (for
-example, a view with a failing cast), `pii_audit_table` fails fast with an `Invalid Input Error`
-naming the column and underlying error rather than skipping it.
+Returns one row per PII match in a single streaming pass, with the original and the masked value.
+Like `pii_scan_table`, it executes in the caller's own session and transaction via `bind_replace`,
+supporting regular tables, views, `TEMP` tables, and uncommitted transaction writes directly.
+If any audited column fails to read (for example, a view with a failing cast), the query fails
+closed with the underlying DuckDB error rather than skipping the column.
 
 ```text
-pii_audit_table(table_name VARCHAR [, columns VARCHAR] [, id_column := VARCHAR] [, include_values := BOOLEAN]) -> TABLE(
+pii_audit_table(table_name VARCHAR [, columns VARCHAR | VARCHAR[]]
+                [, id_column := VARCHAR] [, include_values := BOOLEAN]) -> TABLE(
     row_id         BIGINT,
     [<id_column>,]
     column_name    VARCHAR,
@@ -971,8 +999,8 @@ pii_audit_table(table_name VARCHAR [, columns VARCHAR] [, id_column := VARCHAR] 
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `table_name` | `VARCHAR` | required | The table to audit |
-| `columns` | `VARCHAR` | all columns that hold text: `VARCHAR` (`JSON` included) and nested types with a `VARCHAR` inside (`STRUCT`, `LIST`, `ARRAY`, `MAP`, `UNION`, in any combination), scanned as their `VARCHAR` rendering | Comma-separated column names, as the second argument or by name (`columns := 'email, note'`). Names match case-insensitively; an unknown name is an error. A named column of another type (`BIGINT`, `DATE`, `INTEGER[]`, ...) is cast to `VARCHAR` and scanned |
+| `table_name` | `VARCHAR` | required | The table, view, or `TEMP` table to audit |
+| `columns` | `VARCHAR` or `VARCHAR[]` | all columns that hold text: `VARCHAR` (`JSON` included) and nested types with a `VARCHAR` inside (`STRUCT`, `LIST`, `ARRAY`, `MAP`, `UNION`, in any combination), scanned as their `VARCHAR` rendering | Comma-separated column names (quote-aware for names with commas) or a `VARCHAR[]` list, as the second argument or by name (`columns := 'email, note'` or `columns := ['email', 'note']`). Names match case-insensitively; an unknown name is an error. A named column of another type (`BIGINT`, `DATE`, `INTEGER[]`, ...) is cast to `VARCHAR` and scanned |
 | `id_column` | `VARCHAR`, named only | none | A column whose value is added after `row_id`, under its own name and type |
 | `include_values` | `BOOLEAN`, named only | `true` | When `false`, redacts detected PII in `original_value` and replaces `matched_text` with its `[TYPE]` label so matched raw PII is not emitted. `NULL` is a binder error |
 
@@ -1036,6 +1064,35 @@ ORDER BY customer_id, column_name;
 │         102 │ email       │ EMAIL       │ [EMAIL]            │
 │         103 │ note        │ IBAN        │ Wire to [IBAN]     │
 └─────────────┴─────────────┴─────────────┴────────────────────┘
+```
+
+---
+
+## `pii_audit_query`
+
+Canonical name: `anofox_tab_pii_audit_query`. Table function (`TABLE` input).
+
+Single-pass streaming PII audit directly over any subquery or CTE, returning the same columns as
+[`pii_audit_table`](#pii_audit_table) and accepting an optional `mask_strategy` override
+(`'redact'`, `'partial'`, `'asterisk'`, `'hash'`, `'none'`).
+
+```text
+pii_audit_query((SELECT ...)
+                [, columns := VARCHAR | VARCHAR[]]
+                [, id_column := VARCHAR]
+                [, include_values := BOOLEAN]
+                [, mask_strategy := VARCHAR]) -> TABLE(...)
+```
+
+```sql
+SET anofox_pii_enabled_types = 'EMAIL,PHONE';
+SELECT customer_id, column_name, pii_type, masked_value
+FROM pii_audit_query((SELECT customer_id, email, note FROM customers),
+                     columns := ['email', 'note'],
+                     id_column := 'customer_id',
+                     mask_strategy := 'partial')
+ORDER BY customer_id, column_name;
+RESET anofox_pii_enabled_types;
 ```
 
 ---
@@ -1117,8 +1174,11 @@ SELECT option_name, option_value FROM pii_config();
 │ anofox_pii_enabled_types         │              │
 │ anofox_pii_deep_validation       │ false        │
 │ anofox_pii_require_checksum      │ true         │
+│ anofox_pii_hash_key              │              │
 └──────────────────────────────────┴──────────────┘
 ```
+
+When `anofox_pii_hash_key` is set to a non-empty secret, `pii_config()` displays `<redacted>`.
 
 ---
 
@@ -1135,20 +1195,22 @@ anofox_ner_status() -> TABLE(
     model_path     VARCHAR,
     model_size_mb  DOUBLE,
     status_message VARCHAR,
-    backend VARCHAR,
-    max_batch_size UBIGINT
+    backend        VARCHAR,
+    max_batch_size UBIGINT,
+    ner_available  BOOLEAN
 )
 ```
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `onnx_available` | `BOOLEAN` | `true` when the build includes ggml NER (the name is kept for compatibility) |
+| `onnx_available` | `BOOLEAN` | Deprecated alias of `ner_available` (kept at column 0 for backward compatibility) |
 | `model_status` | `VARCHAR` | See the status table below |
 | `model_path` | `VARCHAR` | Path of the model file |
 | `model_size_mb` | `DOUBLE` | Size of the model file |
 | `status_message` | `VARCHAR` | A readable description of the state, including unsupported CPU reasons |
 | `backend` | `VARCHAR` | `ggml` |
 | `max_batch_size` | `UBIGINT` | Largest successfully executed native ggml batch in this process, in windows (0 before inference, at most 32). Cache hits do not increase it. |
+| `ner_available` | `BOOLEAN` | `true` when the build includes ggml NER (preferred over `onnx_available`) |
 
 | `model_status` | Meaning |
 |----------------|---------|
