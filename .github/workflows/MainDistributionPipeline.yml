@@ -5,8 +5,20 @@ name: Main Extension Distribution Pipeline
 on:
   push:
     branches: [main]
-    tags: ['**']
+    # Extension releases only: py-v* tags publish the Python package
+    # (publish_python.yml) and must not start the C++ build matrix.
+    tags: ['v*']
   pull_request:
+    # Pull requests that cannot change the binaries. Pushes to main have no
+    # filter, so every merge and release is built. README, docs, examples and
+    # plugin changes are tested by Next20Tests.yml.
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - '**/*.md'
+      - 'examples/**'
+      - 'plugins/**'
+      - '.claude-plugin/**'
   workflow_dispatch:
 
 permissions:
@@ -58,9 +70,10 @@ jobs:
       deploy_versioned: ${{ startsWith(github.ref, 'refs/tags/v') }}
 
   # DuckDB 2.0, the line community-extensions builds repo.ref against: same
-  # inputs as its build.yml (docs/dev/updating-duckdb.md). The SQL tests skip
-  # here - the prebuilt DuckDB's version string differs from the extension's -
-  # so Next20Tests.yml runs them on macOS against a DuckDB built from source.
+  # inputs as its build.yml (docs/dev/updating-duckdb.md). The SQL tests run here
+  # on all three platforms, against DuckDB's prebuilt static libraries.
+  # Next20Tests.yml additionally builds DuckDB 2.0 from source on macOS and runs
+  # the standalone C++ tests, `make check-docs` and `make check-examples`.
   duckdb-next-build:
     name: Build extension binaries (v2.0.1)
     uses: duckdb/extension-ci-tools/.github/workflows/_extension_distribution.yml@v2.0-cyanoptera

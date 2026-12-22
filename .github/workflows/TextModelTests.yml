@@ -2,8 +2,32 @@
 # are isolated from distribution, which must work without external model mirrors.
 name: Text model tests (shipped platforms)
 on:
+  # Same paths as pull_request below (keep both lists equal); the weekly schedule
+  # runs the full matrix whatever changed.
   push:
     branches: [main]
+    paths:
+      - 'src/anofox_text*'
+      - 'src/include/anofox_text*'
+      - 'src/anofox_profile*'
+      - 'src/include/anofox_profile*'
+      - 'vendor/anofox-ggml-adapter'
+      - 'duckdb'
+      - 'duckdb-compat'
+      - 'extension-ci-tools'
+      - 'test/sql/*text*.test'
+      - 'test/sql/*semantic_types*.test'
+      - 'test/data/text/**'
+      - 'test/data/semantic_types/**'
+      - 'tools/export_text/**'
+      - 'bench/text/**'
+      - 'scripts/duckdb-dev.sh'
+      - 'scripts/run_text_sql_test.py'
+      - 'CMakeLists.txt'
+      - 'extension_config.cmake'
+      - 'vcpkg.json'
+      - 'Makefile'
+      - '.github/workflows/TextModelTests.yml'
   pull_request:
     paths:
       - 'src/anofox_text*'

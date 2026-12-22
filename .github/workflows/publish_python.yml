@@ -5,6 +5,10 @@ on:
     tags:
       - "py-v*"
 
+# Only the publish job gets more: id-token for trusted publishing.
+permissions:
+  contents: read
+
 jobs:
   test-no-extension:
     name: Tests that don't need the extension binary
@@ -20,10 +24,12 @@ jobs:
           cd python
           uv sync --extra dev
 
-      - name: Run loader and utils tests
+      # ANOFOX_REQUIRE_EXT is deliberately unset: this workflow builds no C++
+      # extension. The tests that need it run in _extension_smoke_test.yml.
+      - name: Run the tests that need no extension
         run: |
           cd python
-          uv run pytest tests/test_loader.py tests/test_utils.py -v
+          uv run pytest tests/test_loader.py tests/test_utils.py tests/test_packaging.py tests/test_init_exports.py -v
 
   build:
     name: Build wheel
@@ -35,10 +41,34 @@ jobs:
 
       - uses: astral-sh/setup-uv@v4
 
+      - name: Check that the tag matches the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(uv run --no-project --python 3.11 python -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "$TAG" != "py-v$version" ]; then
+            echo "::error::tag $TAG does not match version $version of python/pyproject.toml (expected py-v$version)"
+            exit 1
+          fi
+
       - name: Build wheel and sdist
         run: |
           cd python
           uv build
+
+      # Outside the checkout and isolated, so only the wheel can provide `anofox`.
+      - name: Import the built wheel
+        run: |
+          wheel="$(ls "$GITHUB_WORKSPACE"/python/dist/*.whl)"
+          cd "$RUNNER_TEMP"
+          uv run --no-project --isolated --python 3.11 --with "$wheel" python - <<'PY'
+          import importlib.metadata
+          import anofox
+
+          assert "site-packages" in anofox.__file__, anofox.__file__
+          assert anofox.__version__ == importlib.metadata.version("anofox-tabular")
+          print("imported anofox", anofox.__version__, "from", anofox.__file__)
+          PY
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

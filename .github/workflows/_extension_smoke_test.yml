@@ -130,3 +130,29 @@ jobs:
           uv run --no-project --python 3.11 --with "duckdb==${DUCKDB_VERSION#v}" \
             --with phonenumbers==9.0.43 --with pytest \
             -- python -m pytest python/tests/test_phone_parity.py -v -p no:cacheprovider
+
+      # The Python wrappers against the shipped artifact, on both DuckDB lines.
+      # Only modules that need no network: no DNS/SMTP validation and no model
+      # (ANOFOX_TEST_OFFLINE stops the default NER model download; without the
+      # model, PII detection uses the pattern recognizers). None needs pytest-mock.
+      - name: Python wrapper smoke tests (Linux)
+        if: steps.gate.outputs.skip != 'true' && matrix.arch == 'linux_amd64'
+        shell: bash
+        env:
+          ANOFOX_EXT_PATH: ${{ github.workspace }}/extension_artifact/${{ inputs.extension_name }}.duckdb_extension
+          ANOFOX_REQUIRE_EXT: "1"
+          ANOFOX_TEST_OFFLINE: "1"
+          DATAZOO_DISABLE_TELEMETRY: "1"
+          DUCKDB_VERSION: ${{ inputs.duckdb_version }}
+        run: |
+          uv run --no-project --python 3.11 --with ./python --with "duckdb==${DUCKDB_VERSION#v}" \
+            --with pytest --with pandas --with polars --with pyarrow \
+            -- python -m pytest -v -p no:cacheprovider \
+            python/tests/test_connection.py \
+            python/tests/test_diff.py \
+            python/tests/test_money.py \
+            python/tests/test_profile.py \
+            python/tests/test_quality.py \
+            python/tests/test_settings_per_statement.py \
+            python/tests/test_sql_safety.py \
+            python/tests/test_vat.py
