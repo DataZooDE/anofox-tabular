@@ -1,0 +1,332 @@
+# name: test/sql/anofox_opus_review_peg_dq.test
+# description: Check suite fixes behind the TABULAR CHECK syntax, in standard SQL (every DuckDB
+#              line): params.k is a number and never SQL, a filtered rolling window ends at the
+#              latest filtered date, strict thresholds, semantic_check allow_remote, and quoted
+#              names in comma-separated column lists. The PEG syntax itself is covered by
+#              test/cpp/test_tabular_peg_dialect.cpp.
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_enabled = false
+
+# ===--------------------------------------------------------------------===
+# params.k of metric_anomaly_iqr: a finite number >= 0, never spliced as SQL text
+# ===--------------------------------------------------------------------===
+
+# Window q1 = 20, q3 = 40; the reference day (2026-01-06) is 0.000004 above q3
+statement ok
+CREATE TABLE daily_sales AS
+SELECT * FROM (VALUES
+    (DATE '2026-01-01', 10.0::DOUBLE),
+    (DATE '2026-01-02', 20.0::DOUBLE),
+    (DATE '2026-01-03', 30.0::DOUBLE),
+    (DATE '2026-01-04', 40.0::DOUBLE),
+    (DATE '2026-01-05', 50.0::DOUBLE),
+    (DATE '2026-01-06', 40.000004::DOUBLE)
+) t(sold_on, amount)
+
+query TT
+SELECT check_name, message
+FROM run_checks_spec('[
+    {"check_name": "a_subquery", "check_type": "metric_anomaly_iqr", "table_name": "daily_sales", "params": {"date_column": "sold_on", "metric_column": "amount", "k": "1.5 + (SELECT 1)"}},
+    {"check_name": "b_trailing", "check_type": "metric_anomaly_iqr", "table_name": "daily_sales", "params": {"date_column": "sold_on", "metric_column": "amount", "k": "1.5abc"}},
+    {"check_name": "c_negative", "check_type": "metric_anomaly_iqr", "table_name": "daily_sales", "params": {"date_column": "sold_on", "metric_column": "amount", "k": "-1"}},
+    {"check_name": "d_nan", "check_type": "metric_anomaly_iqr", "table_name": "daily_sales", "params": {"date_column": "sold_on", "metric_column": "amount", "k": "nan"}},
+    {"check_name": "e_inf", "check_type": "metric_anomaly_iqr", "table_name": "daily_sales", "params": {"date_column": "sold_on", "metric_column": "amount", "k": "inf"}}
+]')
+WHERE status = 'error'
+ORDER BY check_name
+----
+a_subquery	check 'a_subquery' (metric_anomaly_iqr) cannot run: params.k must be a finite number
+b_trailing	check 'b_trailing' (metric_anomaly_iqr) cannot run: params.k must be a finite number
+c_negative	check 'c_negative' (metric_anomaly_iqr) cannot run: params.k must not be negative (got -1.0)
+d_nan	check 'd_nan' (metric_anomaly_iqr) cannot run: params.k must be a finite number
+e_inf	check 'e_inf' (metric_anomaly_iqr) cannot run: params.k must be a finite number
+
+# A tiny k keeps its value (k = 0 fails here, 0.0000004 widens the range to 40.000008), as a
+# JSON number and as a string
+query TT
+SELECT check_name, status
+FROM run_checks_spec('[
+    {"check_name": "a_zero", "check_type": "metric_anomaly_iqr", "table_name": "daily_sales", "params": {"date_column": "sold_on", "metric_column": "amount", "k": 0}},
+    {"check_name": "b_tiny_number", "check_type": "metric_anomaly_iqr", "table_name": "daily_sales", "params": {"date_column": "sold_on", "metric_column": "amount", "k": 0.0000004}},
+    {"check_name": "c_tiny_string", "check_type": "metric_anomaly_iqr", "table_name": "daily_sales", "params": {"date_column": "sold_on", "metric_column": "amount", "k": "0.0000004"}},
+    {"check_name": "d_default", "check_type": "metric_anomaly_iqr", "table_name": "daily_sales", "params": {"date_column": "sold_on", "metric_column": "amount"}}
+]')
+ORDER BY check_name
+----
+a_zero	fail
+b_tiny_number	pass
+c_tiny_string	pass
+d_default	pass
+
+# ===--------------------------------------------------------------------===
+# rolling_values_in_set with a filter: the window ends at the latest date of the filtered rows
+# ===--------------------------------------------------------------------===
+
+# The newest row is from the US: a window ending there holds no EU row at all, and the check
+# used to pass without a value
+statement ok
+CREATE TABLE regional_orders AS
+SELECT * FROM (VALUES
+    ('EU', 'shipped', DATE '2026-01-01'),
+    ('EU', 'broken',  DATE '2026-01-02'),
+    ('US', 'shipped', DATE '2026-03-01')
+) t(region, status, ordered_on)
+
+query TTRT
+SELECT check_name, status, value, message
+FROM run_checks_spec('[
+    {"check_name": "eu_status", "check_type": "rolling_values_in_set", "table_name": "regional_orders", "column_name": "status", "lower_threshold": 1.0, "filter_expr": "region = ''EU''", "params": {"date_column": "ordered_on", "allowed_values": ["shipped"], "window_days": 7}}
+]')
+----
+eu_status	fail	0.5	rolling_values_in_set value 0.5 violates thresholds (0.5 < lower 1.0); filter matched 2/3 rows
+
+# An explicit reference_date still wins over the latest date
+query TR
+SELECT status, value
+FROM run_checks_spec('[
+    {"check_name": "eu_first_day", "check_type": "rolling_values_in_set", "table_name": "regional_orders", "column_name": "status", "lower_threshold": 1.0, "filter_expr": "region = ''EU''", "params": {"date_column": "ordered_on", "allowed_values": ["shipped"], "window_days": 7, "reference_date": "2026-01-01"}}
+]')
+----
+pass	1.0
+
+# ===--------------------------------------------------------------------===
+# lower_exclusive / upper_exclusive
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TABLE landing (id INTEGER)
+
+# volume > 0 fails on an empty table; without the flag (or with false) >= 0 passes as before
+query TTT
+SELECT check_name, status, message
+FROM run_checks_spec('[
+    {"check_name": "a_strict", "check_type": "volume", "table_name": "landing", "lower_threshold": 0, "lower_exclusive": true},
+    {"check_name": "b_false", "check_type": "volume", "table_name": "landing", "lower_threshold": 0, "lower_exclusive": false},
+    {"check_name": "c_null", "check_type": "volume", "table_name": "landing", "lower_threshold": 0, "lower_exclusive": null},
+    {"check_name": "d_omitted", "check_type": "volume", "table_name": "landing", "lower_threshold": 0}
+]')
+ORDER BY check_name
+----
+a_strict	fail	volume value 0.0 violates thresholds (0.0 <= lower 0.0)
+b_false	pass	volume value 0.0 is within thresholds
+c_null	pass	volume value 0.0 is within thresholds
+d_omitted	pass	volume value 0.0 is within thresholds
+
+statement ok
+INSERT INTO landing VALUES (1)
+
+query T
+SELECT status FROM run_checks_spec('[{"check_name": "strict", "check_type": "volume", "table_name": "landing", "lower_threshold": 0, "lower_exclusive": true}]')
+----
+pass
+
+statement ok
+CREATE TABLE contacts AS
+SELECT * FROM (VALUES (1, 'a@example.com'), (2, 'b@example.com'), (3, 'c@example.com'), (4, NULL)) t(id, email)
+
+query TTT
+SELECT check_name, status, message
+FROM run_checks_spec('[
+    {"check_name": "a_at_bound", "check_type": "null_rate", "table_name": "contacts", "column_name": "email", "upper_threshold": 0.25, "upper_exclusive": true},
+    {"check_name": "b_below", "check_type": "null_rate", "table_name": "contacts", "column_name": "email", "upper_threshold": 0.26, "upper_exclusive": true},
+    {"check_name": "c_inclusive", "check_type": "null_rate", "table_name": "contacts", "column_name": "email", "upper_threshold": 0.25}
+]')
+ORDER BY check_name
+----
+a_at_bound	fail	null_rate value 0.25 violates thresholds (0.25 >= upper 0.25)
+b_below	pass	null_rate value 0.25 is within thresholds
+c_inclusive	pass	null_rate value 0.25 is within thresholds
+
+# Exact aggregates: a DECIMAL sum of 30.30 and a BIGINT maximum of 2^53 + 1, which a DOUBLE
+# comparison could not tell from the bound 2^53
+statement ok
+CREATE TABLE ledger AS
+SELECT * FROM (VALUES
+    (1::BIGINT, 10.10::DECIMAL(10,2)),
+    (9007199254740993::BIGINT, 20.20::DECIMAL(10,2))
+) t(entry_id, amount)
+
+query TT
+SELECT check_name, status
+FROM run_checks_spec('[
+    {"check_name": "a_sum_gt_equal", "check_type": "agg", "table_name": "ledger", "column_name": "amount", "params": {"agg": "sum"}, "lower_threshold": 30.30, "lower_exclusive": true},
+    {"check_name": "b_sum_lt_equal", "check_type": "agg", "table_name": "ledger", "column_name": "amount", "params": {"agg": "sum"}, "upper_threshold": 30.30, "upper_exclusive": true},
+    {"check_name": "c_sum_gte_equal", "check_type": "agg", "table_name": "ledger", "column_name": "amount", "params": {"agg": "sum"}, "lower_threshold": 30.30},
+    {"check_name": "d_sum_gt_finer", "check_type": "agg", "table_name": "ledger", "column_name": "amount", "params": {"agg": "sum"}, "lower_threshold": 30.299, "lower_exclusive": true},
+    {"check_name": "e_sum_lt_finer", "check_type": "agg", "table_name": "ledger", "column_name": "amount", "params": {"agg": "sum"}, "upper_threshold": 30.301, "upper_exclusive": true},
+    {"check_name": "f_max_gt_2_53", "check_type": "agg", "table_name": "ledger", "column_name": "entry_id", "params": {"agg": "max"}, "lower_threshold": 9007199254740992, "lower_exclusive": true},
+    {"check_name": "g_min_gt_equal", "check_type": "agg", "table_name": "ledger", "column_name": "entry_id", "params": {"agg": "min"}, "lower_threshold": 1, "lower_exclusive": true}
+]')
+ORDER BY check_name
+----
+a_sum_gt_equal	fail
+b_sum_lt_equal	fail
+c_sum_gte_equal	pass
+d_sum_gt_finer	pass
+e_sum_lt_finer	pass
+f_max_gt_2_53	pass
+g_min_gt_equal	fail
+
+# No value is both > 5 and <= 5: an error row, the other checks still run
+query TTI
+SELECT check_name, status,
+       contains(message, 'no value can satisfy equal lower_threshold and upper_threshold')::INTEGER
+FROM run_checks_spec('[
+    {"check_name": "a_lower", "check_type": "volume", "table_name": "contacts", "lower_threshold": 5, "upper_threshold": 5, "lower_exclusive": true},
+    {"check_name": "b_upper", "check_type": "volume", "table_name": "contacts", "lower_threshold": 5, "upper_threshold": 5, "upper_exclusive": true},
+    {"check_name": "c_inclusive", "check_type": "volume", "table_name": "contacts", "lower_threshold": 4, "upper_threshold": 4}
+]')
+ORDER BY check_name
+----
+a_lower	error	1
+b_upper	error	1
+c_inclusive	pass	0
+
+statement error
+SELECT * FROM run_checks_spec('[{"check_name": "c", "check_type": "volume", "table_name": "contacts", "lower_threshold": 1, "lower_exclusive": "yes"}]')
+----
+run_checks_spec: field 'lower_exclusive' must be a boolean
+
+statement error
+SELECT * FROM run_checks_spec('[{"check_name": "c", "check_type": "volume", "table_name": "contacts", "upper_threshold": 1, "upper_exclusive": 1}]')
+----
+run_checks_spec: field 'upper_exclusive' must be a boolean
+
+# ===--------------------------------------------------------------------===
+# semantic_check allow_remote (the model guard itself needs anofox_decide and is covered with a
+# mock in test/cpp/test_tabular_peg_dialect.cpp)
+# ===--------------------------------------------------------------------===
+
+statement error
+SELECT * FROM semantic_check('contacts', 'email', 'Is this a work address?', allow_remote := false)
+----
+semantic_check needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide;
+
+statement error
+SELECT * FROM semantic_check('contacts', 'email', 'Is this a work address?', allow_remote := true)
+----
+semantic_check needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide;
+
+statement ok
+CREATE TABLE semantic_suite AS
+SELECT * FROM (VALUES
+    ('a_true',   'semantic_check', 'contacts', 'email', '{"question": "Work address?", "allow_remote": true}',  1.0::DOUBLE),
+    ('b_false',  'semantic_check', 'contacts', 'email', '{"question": "Work address?", "allow_remote": false}', 1.0::DOUBLE),
+    ('c_string', 'semantic_check', 'contacts', 'email', '{"question": "Work address?", "allow_remote": "yes"}', 1.0::DOUBLE),
+    ('d_number', 'semantic_check', 'contacts', 'email', '{"question": "Work address?", "allow_remote": 1}',     1.0::DOUBLE)
+) t(check_name, check_type, table_name, column_name, params, lower_threshold)
+
+query TTII
+SELECT check_name, status,
+       contains(message, 'semantic_check needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide;')::INTEGER,
+       contains(message, 'params.allow_remote must be true or false')::INTEGER
+FROM run_checks('semantic_suite')
+ORDER BY check_name
+----
+a_true	error	1	0
+b_false	error	1	0
+c_string	error	0	1
+d_number	error	0	1
+
+query TI
+SELECT status, contains(message, 'params.allow_remote must be true or false')::INTEGER
+FROM run_checks_spec('[{"check_name": "s", "check_type": "semantic_check", "table_name": "contacts", "column_name": "email", "params": {"question": "Work address?", "allow_remote": "true"}, "lower_threshold": 1.0}]')
+----
+error	1
+
+# Only semantic_check takes allow_remote
+query TI
+SELECT status, contains(message, 'unknown params key ''allow_remote''')::INTEGER
+FROM run_checks_spec('[{"check_name": "v", "check_type": "volume", "table_name": "contacts", "params": {"allow_remote": true}, "lower_threshold": 1}]')
+----
+error	1
+
+# ===--------------------------------------------------------------------===
+# Column lists: a double-quoted entry is one name, commas and "" included
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TABLE people (id INTEGER, "a,b" VARCHAR, "say ""hi""" VARCHAR)
+
+statement ok
+INSERT INTO people VALUES (1, 'x', 'p'), (2, 'x', 'q'), (3, 'y', 'r')
+
+statement ok
+CREATE TABLE people_codes ("a,b" VARCHAR)
+
+statement ok
+INSERT INTO people_codes VALUES ('x'), ('y')
+
+query TI
+SELECT status, total_count FROM duplicate_count('people', '"a,b"')
+----
+fail	3
+
+query T
+SELECT status FROM duplicate_count('people', ' id , "a,b" ')
+----
+pass
+
+query T
+SELECT status FROM duplicate_count('people', '"say ""hi""", "a,b"')
+----
+pass
+
+# Plain lists are unchanged: an empty entry is skipped, and without quotes the comma separates
+# two columns
+query T
+SELECT status FROM duplicate_count('contacts', 'id,, "email"')
+----
+pass
+
+statement error
+SELECT * FROM duplicate_count('people', 'a,b')
+----
+column 'a' not found
+
+query T
+SELECT status FROM match_rate('people', 'people_codes', '"a,b"', '"a,b"')
+----
+pass
+
+query TT
+SELECT check_name, status
+FROM run_checks_spec('[
+    {"check_name": "a_duplicates", "check_type": "duplicate_count", "table_name": "people", "column_name": "\"a,b\"", "upper_threshold": 0},
+    {"check_name": "b_unique_pair", "check_type": "duplicate_count", "table_name": "people", "column_name": "id, \"a,b\"", "upper_threshold": 0},
+    {"check_name": "c_keys_array", "check_type": "match_rate", "table_name": "people", "params": {"right_table": "people_codes", "left_keys": ["a,b"], "right_keys": ["a,b"]}, "lower_threshold": 1.0},
+    {"check_name": "d_keys_string", "check_type": "match_rate", "table_name": "people", "params": {"right_table": "people_codes", "left_keys": "\"a,b\"", "right_keys": "\"a,b\""}, "lower_threshold": 1.0}
+]')
+ORDER BY check_name
+----
+a_duplicates	fail
+b_unique_pair	pass
+c_keys_array	pass
+d_keys_string	pass
+
+# A quoted table name reaches the suite as one identifier
+statement ok
+CREATE TABLE "sales.2025" AS SELECT 1 AS id
+
+statement ok
+CREATE TABLE "raw ""leads""" AS SELECT 1 AS id
+
+query TT
+SELECT check_name, status
+FROM run_checks_spec('[
+    {"check_name": "a_dot", "check_type": "volume", "table_name": "\"sales.2025\"", "lower_threshold": 1},
+    {"check_name": "b_quote", "check_type": "volume", "table_name": "\"raw \"\"leads\"\"\"", "lower_threshold": 1},
+    {"check_name": "c_missing", "check_type": "volume", "table_name": "\"sales.2024\"", "lower_threshold": 1}
+]')
+ORDER BY check_name
+----
+a_dot	pass
+b_quote	pass
+c_missing	error

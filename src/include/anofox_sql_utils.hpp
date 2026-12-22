@@ -71,8 +71,12 @@ string RoundedNumberSQL(const string &double_expr);
 // Lowercase an option string such as output_mode ('SCORES' -> 'scores').
 string LowerOption(const string &value);
 
-// Parse a comma-separated column list, trimming whitespace and surrounding quotes.
+// Parse a comma-separated column list, trimming whitespace and surrounding quotes. An entry in
+// double quotes is an SQL identifier: it may contain commas, and "" inside it is one quote
+// ('"last, first", id' lists two columns).
 vector<string> ParseCommaSeparatedColumns(const string &columns_str);
+// `column_name` as an entry of such a list: quoted when it contains a comma or a double quote.
+string ColumnListEntry(const string &column_name);
 
 // A column of a table as resolved by ResolveColumns: the table's own spelling and its type.
 struct ResolvedColumn {

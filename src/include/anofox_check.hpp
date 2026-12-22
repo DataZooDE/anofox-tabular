@@ -27,10 +27,18 @@ string ValidateBooleanExpression(ClientContext &context, const string &expr, con
 void RequireDecideFunction(ClientContext &context, const string &function_name, const string &caller,
                            const string &hint = "");
 void RequireDecideProbability(ClientContext &context);
+// The question must not be blank, the probability threshold must be a rate (NULL: the default)
+void ValidateSemanticQuestion(const string &question, const Value &threshold);
+// The id of the decide model a semantic check runs on: `requested`, else the session setting
+// anofox_decide_model, else the default of decide_models(). Requires anofox_decide first. Without
+// allow_remote a model that is not known to run on this machine is rejected (fail closed).
+string ResolveSemanticProbabilityModel(ClientContext &context, const Value &requested, bool allow_remote,
+                                       const string &caller = "semantic_check");
 // One outcome per input: 1 compliant, 0 not (including refused answers), NULL input skipped.
 // Validates the question and probability threshold; identifiers and literals are quoted.
+// Without allow_remote the call is guarded by another look at decide_models() at run time.
 string BuildSemanticOutcomeSQL(const string &column_name, const string &question, const Value &threshold,
-                               const Value &model);
+                               const Value &model, bool allow_remote = false);
 // SQL VARCHAR expression naming the question (at most 120 characters, then "...").
 string SemanticQuestionLabelSQL(const string &question);
 
@@ -77,8 +85,10 @@ AggregateSQL BuildAggregateSQL(const string &agg_upper, const string &column_sql
 // SQL predicate: value_sql (the aggregate, in the exact type when agg.IsExact(), else DOUBLE)
 // is below the lower (is_lower) or above the upper bound `threshold`, a DOUBLE; FALSE for a
 // NULL threshold. An exact aggregate is compared with the decimal the threshold is written as
-// (918624.95, not the binary DOUBLE 918624.94999...).
-string BoundViolationSQL(const string &value_sql, const Value &threshold, const AggregateSQL &agg, bool is_lower);
+// (918624.95, not the binary DOUBLE 918624.94999...). With `exclusive` the bound itself violates
+// too (the value must be > lower, < upper).
+string BoundViolationSQL(const string &value_sql, const Value &threshold, const AggregateSQL &agg, bool is_lower,
+                         bool exclusive = false);
 // The threshold of an exact aggregate as message text (SQL VARCHAR expression): the decimal it
 // is written as, with at least the aggregate's scale (200 on a DECIMAL(10,2) column is 200.00)
 string ThresholdTextSQL(const Value &threshold, const AggregateSQL &agg);

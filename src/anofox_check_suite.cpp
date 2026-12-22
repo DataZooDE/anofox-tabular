@@ -26,6 +26,7 @@
 #include "yyjson.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <unordered_map>
 #include <unordered_set>
@@ -57,6 +58,7 @@ struct CheckSpec {
 	string question;
 	Value semantic_threshold;
 	Value semantic_model;
+	bool semantic_allow_remote = false;
 	string right_table;
 	string left_keys;
 	string right_keys;
@@ -74,6 +76,9 @@ struct CheckSpec {
 	// thresholds and behavior
 	Value lower_threshold;
 	Value upper_threshold;
+	// run_checks_spec only: the threshold itself is a violation too (value > lower, value < upper)
+	bool lower_exclusive = false;
+	bool upper_exclusive = false;
 	bool monitor_only = false;
 	string identifier_column;
 	string filter_expr;
@@ -98,7 +103,7 @@ static const vector<string> *ParamsKeysFor(const string &check_type) {
 	    {"values_in_set", {"allowed_values"}},
 	    {"agg", {"agg"}},
 	    {"compliance", {"expression"}},
-	    {"semantic_check", {"column", "question", "threshold", "model"}},
+	    {"semantic_check", {"column", "question", "threshold", "model", "allow_remote"}},
 	    {"freshness", {"reference_time"}},
 	    {"occurrence", {"mode"}},
 	    {"match_rate", {"right_table", "right_keys", "left_keys"}},
@@ -334,7 +339,8 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 			return std::to_string(yyjson_get_sint(val));
 		}
 		if (yyjson_is_real(val)) {
-			return std::to_string(yyjson_get_real(val));
+			// std::to_string keeps six decimals only (0.0000004 would be 0.000000)
+			return Value::DOUBLE(yyjson_get_real(val)).ToString();
 		}
 		throw BinderException("run_checks: check '" + spec.check_name + "': params." + key +
 		                      " must be a string or number");
@@ -367,6 +373,14 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 		if (model && !yyjson_is_null(model)) {
 			spec.semantic_model = Value(get_text("model"));
 		}
+		auto *allow_remote = yyjson_obj_get(root, "allow_remote");
+		if (allow_remote && !yyjson_is_null(allow_remote)) {
+			if (!yyjson_is_bool(allow_remote)) {
+				throw BinderException("run_checks: check '" + spec.check_name +
+				                      "': params.allow_remote must be true or false");
+			}
+			spec.semantic_allow_remote = yyjson_get_bool(allow_remote);
+		}
 		auto *threshold = yyjson_obj_get(root, "threshold");
 		if (threshold && !yyjson_is_null(threshold)) {
 			// Use DuckDB's cast instead of stod: reject trailing text and preserve DOUBLE precision.
@@ -393,7 +407,8 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 				throw BinderException("run_checks: check '" + spec.check_name + "': params." + key +
 				                      " must be a string or a JSON array of strings");
 			}
-			columns.push_back(yyjson_get_str(element));
+			// An array names whole columns: a comma inside a name stays part of it
+			columns.push_back(ColumnListEntry(yyjson_get_str(element)));
 		}
 		return StringUtil::Join(columns, ", ");
 	};
@@ -793,6 +808,17 @@ static vector<CheckSpec> ParseCheckSpecsJson(const string &spec_json) {
 		throw BinderException("run_checks_spec: field '%s' must be a number or null", key);
 	};
 
+	auto read_opt_bool = [](yyjson_val *obj, const char *key) -> bool {
+		yyjson_val *val = yyjson_obj_get(obj, key);
+		if (!val || yyjson_is_null(val)) {
+			return false;
+		}
+		if (!yyjson_is_bool(val)) {
+			throw BinderException("run_checks_spec: field '%s' must be a boolean", key);
+		}
+		return yyjson_get_bool(val);
+	};
+
 	auto read_params_json = [](yyjson_val *obj) -> string {
 		yyjson_val *val = yyjson_obj_get(obj, "params");
 		if (!val || yyjson_is_null(val)) {
@@ -830,13 +856,9 @@ static vector<CheckSpec> ParseCheckSpecsJson(const string &spec_json) {
 		spec.column_name = read_opt_str(item, "column_name");
 		spec.lower_threshold = read_opt_double(item, "lower_threshold");
 		spec.upper_threshold = read_opt_double(item, "upper_threshold");
-		yyjson_val *mon = yyjson_obj_get(item, "monitor_only");
-		if (mon && !yyjson_is_null(mon)) {
-			if (!yyjson_is_bool(mon)) {
-				throw BinderException("run_checks_spec: field 'monitor_only' must be a boolean");
-			}
-			spec.monitor_only = yyjson_get_bool(mon);
-		}
+		spec.lower_exclusive = read_opt_bool(item, "lower_exclusive");
+		spec.upper_exclusive = read_opt_bool(item, "upper_exclusive");
+		spec.monitor_only = read_opt_bool(item, "monitor_only");
 		spec.identifier_column = read_opt_str(item, "identifier_column");
 		spec.filter_expr = read_opt_str(item, "filter_expr");
 		const string params_str = read_params_json(item);
@@ -859,9 +881,9 @@ static vector<CheckSpec> ParseCheckSpecsJson(const string &spec_json) {
 
 // Check whether an (unqualified) target table or view exists in the calling connection's
 // catalogs — including the temp catalog, which a sibling connection cannot see.
-// Qualified names are left to the binder.
+// Qualified and quoted names are left to the binder.
 static bool TargetTableExists(ClientContext &context, const string &name) {
-	if (name.find('.') != string::npos) {
+	if (name.find_first_of(".\"") != string::npos) {
 		return true;
 	}
 	try {
@@ -1424,9 +1446,11 @@ static CheckBranch BuildCheckBranch(ClientContext &context, const CheckSpec &spe
 	} else if (spec.check_type == "semantic_check") {
 		RequireColumn(spec);
 		RequireParam(spec, spec.question, "question");
+		ValidateSemanticQuestion(spec.question, spec.semantic_threshold);
+		const string model =
+		    ResolveSemanticProbabilityModel(context, spec.semantic_model, spec.semantic_allow_remote, "semantic_check");
 		const string outcome = BuildSemanticOutcomeSQL(spec.column_name, spec.question, spec.semantic_threshold,
-		                                               spec.semantic_model);
-		RequireDecideProbability(context);
+		                                               Value(model), spec.semantic_allow_remote);
 		PostHogTelemetry::Instance().RecordFunctionCall("check_semantic_check");
 		AnofoxTrace(AnofoxLogLevel::Debug, "check_suite: semantic_check table='" + spec.table_name +
 		                                       "', column='" + spec.column_name + "'");
@@ -1605,15 +1629,17 @@ static CheckBranch BuildCheckBranch(ClientContext &context, const CheckSpec &spe
 		string window_val = std::to_string(ParseWindowDays(spec, 30));
 		string k_val = "1.5";
 		if (!spec.k.empty()) {
-			try {
-				double k = std::stod(spec.k);
-				if (!std::isfinite(k)) {
-					throw std::invalid_argument("not finite");
-				}
-				k_val = spec.k;
-			} catch (const std::exception &) {
+			// The SQL gets the parsed number, never the text of params.k
+			Value parsed_k;
+			if (!TryCastParam(spec.k, LogicalType(LogicalTypeId::DOUBLE), parsed_k) ||
+			    !std::isfinite(parsed_k.GetValue<double>())) {
 				throw BinderException("run_checks: check '" + spec.check_name + "': params.k must be a finite number");
 			}
+			if (parsed_k.GetValue<double>() < 0.0) {
+				throw BinderException("run_checks: check '" + spec.check_name + "': params.k must not be negative (got " +
+				                      parsed_k.ToString() + ")");
+			}
+			k_val = "(" + DoubleThresholdSQL(parsed_k) + ")";
 		}
 		auto date = SuiteDateSQL(context, spec, filter_sql);
 		const string &date_sql = date.date_sql;
@@ -1642,9 +1668,11 @@ static CheckBranch BuildCheckBranch(ClientContext &context, const CheckSpec &spe
 		string window_val = std::to_string(ParseWindowDays(spec, 7));
 		auto date = SuiteDateSQL(context, spec, filter_sql);
 		const string &date_sql = date.date_sql;
+		// The latest date of the rows the filter keeps: a newer date in a filtered-out row would
+		// move the window past them all
 		branch.inner_sql =
 		    "WITH __anofox_ref AS (SELECT COALESCE(" + ref_lit + ", MAX(" + date_sql + ")) AS ref_d FROM " +
-		    table_ref + "), "
+		    table_ref + (filter_sql.empty() ? "" : " WHERE (" + filter_sql + ")") + "), "
 		    "__anofox_win AS (SELECT CAST(" + col + " AS VARCHAR) AS v FROM " + table_ref + ", __anofox_ref WHERE " + col +
 		    " IS NOT NULL AND " + date_id + " IS NOT NULL AND " + date_sql + " > ref_d - " + window_val +
 		    " AND " + date_sql + " <= ref_d" +
@@ -1766,13 +1794,18 @@ static string BuildBranchSQL(const CheckSpec &spec, const CheckBranch &branch, c
 	string lower_expr = branch.computed_thresholds ? "__c.lower_threshold" : ThresholdLiteral(spec.lower_threshold);
 	string upper_expr = branch.computed_thresholds ? "__c.upper_threshold" : ThresholdLiteral(spec.upper_threshold);
 	string fail_status = spec.monitor_only ? "warn" : "fail";
-	string below_lower = "(" + lower_expr + " IS NOT NULL AND __c.value < " + lower_expr + ")";
-	string above_upper = "(" + upper_expr + " IS NOT NULL AND __c.value > " + upper_expr + ")";
+	// An exclusive bound (value > lower, value < upper) is violated by the bound itself too
+	const string below_op = spec.lower_exclusive ? " <= " : " < ";
+	const string above_op = spec.upper_exclusive ? " >= " : " > ";
+	string below_lower = "(" + lower_expr + " IS NOT NULL AND __c.value" + below_op + lower_expr + ")";
+	string above_upper = "(" + upper_expr + " IS NOT NULL AND __c.value" + above_op + upper_expr + ")";
 	// An exact aggregate is compared and printed in its exact type
 	const bool exact = branch.agg.IsExact();
 	if (exact) {
-		below_lower = BoundViolationSQL("__c.__exact", spec.lower_threshold, branch.agg, true);
-		above_upper = BoundViolationSQL("__c.__exact", spec.upper_threshold, branch.agg, false);
+		below_lower =
+		    BoundViolationSQL("__c.__exact", spec.lower_threshold, branch.agg, true, spec.lower_exclusive);
+		above_upper =
+		    BoundViolationSQL("__c.__exact", spec.upper_threshold, branch.agg, false, spec.upper_exclusive);
 	}
 	string fail_cond = below_lower + " OR " + above_upper;
 	// Neither threshold configured: the row only records the value
@@ -1814,10 +1847,10 @@ static string BuildBranchSQL(const CheckSpec &spec, const CheckBranch &branch, c
 	string message_sql = "(CASE WHEN __c.value IS NULL THEN " + null_message_sql + " "
 	                     "     WHEN isnan(__c.value) THEN " + nan_message + " "
 	                     "     WHEN " + below_lower + " THEN " + value_prefix + " || ' violates thresholds (' || " +
-	                     value_text + " || ' < lower ' || " + lower_text + " || ')'" +
+	                     value_text + " || '" + below_op + "lower ' || " + lower_text + " || ')'" +
 	                     samples_suffix + " "
 	                     "     WHEN " + above_upper + " THEN " + value_prefix + " || ' violates thresholds (' || " +
-	                     value_text + " || ' > upper ' || " + upper_text + " || ')'" +
+	                     value_text + " || '" + above_op + "upper ' || " + upper_text + " || ')'" +
 	                     samples_suffix + " "
 	                     "     ELSE " + within_message + " END)";
 	if (!branch.overflow_message_sql.empty()) {
@@ -1984,6 +2017,13 @@ static void ValidateCheckThresholds(CheckSpec &spec) {
 	spec.upper_threshold = NormalizeBoundThreshold(spec.upper_threshold, "run_checks", "upper_threshold", false);
 	ValidateThresholdOrder(spec.lower_threshold, spec.upper_threshold, "run_checks", "lower_threshold",
 	                       "upper_threshold");
+	if ((spec.lower_exclusive || spec.upper_exclusive) && !spec.lower_threshold.IsNull() &&
+	    !spec.upper_threshold.IsNull() &&
+	    spec.lower_threshold.GetValue<double>() == spec.upper_threshold.GetValue<double>()) {
+		throw BinderException("run_checks: no value can satisfy equal lower_threshold and upper_threshold (%s) with an "
+		                      "exclusive bound",
+		                      spec.lower_threshold.ToString());
+	}
 	if (!IsRateCheck(spec.check_type)) {
 		return;
 	}
@@ -2160,7 +2200,8 @@ void RegisterCheckSuiteFunctions(ExtensionLoader &loader) {
 		desc.description =
 		    "Runs every check defined in an inline JSON array of check objects (same fields as a run_checks table: "
 		    "check_name, check_type, table_name, column_name, params, lower_threshold, upper_threshold, monitor_only, "
-		    "identifier_column, filter_expr) and returns the same uniform result schema as run_checks.";
+		    "identifier_column, filter_expr) and returns the same uniform result schema as run_checks. The optional "
+		    "booleans lower_exclusive and upper_exclusive make a threshold strict (value > lower, value < upper).";
 		desc.parameter_names = {"spec_json"};
 		desc.parameter_types = {LogicalType(LogicalTypeId::VARCHAR)};
 		desc.examples = {

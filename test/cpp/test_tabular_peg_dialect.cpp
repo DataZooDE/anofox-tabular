@@ -1,4 +1,5 @@
 #include "catch.hpp"
+#include "anofox_function_alias.hpp"
 #include "anofox_peg_dialect.hpp"
 #include "anofox_tabular_extension.hpp"
 
@@ -7,7 +8,9 @@
 #include "duckdb/parser/parser.hpp"
 #include "duckdb_compat.hpp"
 
+#include <atomic>
 #include <string>
+#include <utility>
 
 using namespace duckdb;
 using namespace duckdb::anofox;
@@ -59,9 +62,49 @@ void SetupTabular(DuckDB &db, Connection &con) {
 	REQUIRE_NO_FAIL(con.Query("SET current_dialect = 'tabular'"));
 }
 
+void CheckError(Connection &con, const string &sql, const string &expected) {
+	auto res = con.Query(sql);
+	INFO(sql);
+	REQUIRE(res->HasError());
+	INFO(res->GetError());
+	CHECK(res->GetError().find(expected) != string::npos);
+}
+
+//! The status of the single check in a TABULAR CHECK statement
+string CheckStatus(Connection &con, const string &check_sql) {
+	INFO(check_sql);
+	return GetScalarString(con.Query("SELECT status FROM (" + check_sql + ")"));
+}
+
+std::atomic<int64_t> decide_calls {0};
+
+//! Stands in for anofox_decide: decide_probability answers 0.9, and decide_models() lists a local
+//! default model and a hosted one. The macro is committed and not TEMP: the model lookup runs on a
+//! sibling connection.
+void RegisterDecideMock(DuckDB &db, Connection &con) {
+	ExtensionLoader loader(*db.instance, "anofox_decide_mock");
+	const LogicalType varchar(LogicalTypeId::VARCHAR);
+	ScalarFunction probability("decide_probability", {varchar, varchar, varchar}, LogicalType(LogicalTypeId::DOUBLE),
+	                           [](DataChunk &args, ExpressionState &, Vector &result) {
+		                           for (idx_t row = 0; row < args.size(); row++) {
+			                           decide_calls++;
+			                           result.SetValue(row, Value::DOUBLE(0.9));
+		                           }
+	                           });
+	FunctionDescription desc;
+	desc.parameter_names = {"text", "question", "model"};
+	// Allow model := '...' as a named argument on DuckDB 2.0 (RegisterScalarFunction only sets display names).
+	duckdb_compat::NameArguments(probability, desc.parameter_names);
+	RegisterScalarFunction(loader, std::move(probability), {std::move(desc)});
+	REQUIRE_NO_FAIL(con.Query("CREATE OR REPLACE MACRO decide_models() AS TABLE "
+	                          "SELECT 'stub' AS model, 'stub' AS provider, 'local' AS \"mode\", true AS is_default "
+	                          "UNION ALL SELECT 'hosted', 'openai', 'remote', false"));
+	decide_calls = 0;
+}
+
 } // namespace
 
-TEST_CASE("TABULAR PEG dialect registration and activation", "[tabular_peg_dialect][anofox_tabular]") {
+TEST_CASE("test/TABULAR PEG dialect registration and activation", "[tabular_peg_dialect][anofox_tabular]") {
 	if (!HasTabularPegDialectSupport()) {
 		SUCCEED("PEG DialectExtension not present on this DuckDB line");
 		return;
@@ -77,7 +120,7 @@ TEST_CASE("TABULAR PEG dialect registration and activation", "[tabular_peg_diale
 	CHECK(GetScalarString(con.Query("SELECT current_setting('current_dialect')")) == "tabular");
 }
 
-TEST_CASE("TABULAR PEG contextual keyword safety", "[tabular_peg_dialect][anofox_tabular]") {
+TEST_CASE("test/TABULAR PEG contextual keyword safety", "[tabular_peg_dialect][anofox_tabular]") {
 	if (!HasTabularPegDialectSupport()) {
 		SUCCEED("PEG DialectExtension not present on this DuckDB line");
 		return;
@@ -104,7 +147,7 @@ TEST_CASE("TABULAR PEG contextual keyword safety", "[tabular_peg_dialect][anofox
 	CHECK(GetScalarString(con.Query("SELECT tabular FROM (VALUES ('ok')) t(tabular)")) == "ok");
 }
 
-TEST_CASE("TABULAR PEG AST lowering for all verbs and expressions", "[tabular_peg_dialect][anofox_tabular]") {
+TEST_CASE("test/TABULAR PEG AST lowering for all verbs and expressions", "[tabular_peg_dialect][anofox_tabular]") {
 	if (!HasTabularPegDialectSupport()) {
 		SUCCEED("PEG DialectExtension not present on this DuckDB line");
 		return;
@@ -165,7 +208,10 @@ TEST_CASE("TABULAR PEG AST lowering for all verbs and expressions", "[tabular_pe
 		auto quar = ParseToSql(*con.context,
 		                       "TABULAR CHECK ON raw_orders (amount > 0) ON VIOLATION QUARANTINE");
 		CHECK(quar.find("_failed_checks") != string::npos);
-		CHECK(quar.find("len(") != string::npos);
+		// The rules select the rows, not the generated _failed_checks column
+		REQUIRE(quar.rfind("WHERE") != string::npos);
+		CHECK(quar.find("NOT", quar.rfind("WHERE")) != string::npos);
+		CHECK(quar.find("len(") == string::npos);
 
 		// Dataset-only rules rejected under ON VIOLATION
 		auto bad = con.Query("TABULAR CHECK ON raw_orders (volume >= 100) ON VIOLATION DROP");
@@ -309,7 +355,7 @@ TEST_CASE("TABULAR PEG AST lowering for all verbs and expressions", "[tabular_pe
 	}
 }
 
-TEST_CASE("TABULAR PEG end-to-end DataZoo cleansing execution", "[tabular_peg_dialect][anofox_tabular]") {
+TEST_CASE("test/TABULAR PEG end-to-end DataZoo cleansing execution", "[tabular_peg_dialect][anofox_tabular]") {
 	if (!HasTabularPegDialectSupport()) {
 		SUCCEED("PEG DialectExtension not present on this DuckDB line");
 		return;
@@ -561,4 +607,345 @@ TEST_CASE("TABULAR PEG end-to-end DataZoo cleansing execution", "[tabular_peg_di
 	CHECK(GetScalarInt64(con.Query(
 	          "SELECT count(*) FROM (TABULAR DEDUPE ON dedupe_src BY id (code AS identifier, second AS identifier) "
 	          "BLOCK BY (blk) WITH (threshold = 0.0, output = 'pairs')) WHERE is_edge = false AND veto_reason = 'strict_conflict'")) == 2);
+}
+
+TEST_CASE("test/TABULAR PEG grammar extension registration and activation", "[tabular_peg_dialect][anofox_tabular]") {
+	if (!HasTabularGrammarExtensionSupport()) {
+		SUCCEED("PEG GrammarExtension not present on this DuckDB line");
+		return;
+	}
+	DuckDB db(nullptr);
+	db.LoadStaticExtension<AnofoxTabularExtension>();
+	Connection con(db);
+	REQUIRE_NO_FAIL(con.Query("SET anofox_tab_trace_level = 'warn'"));
+	const string is_active = "SELECT active::VARCHAR FROM duckdb_grammar_extensions() WHERE name = 'tabular'";
+
+	// Registered, but inactive until asked for
+	CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM duckdb_grammar_extensions() "
+	                               "WHERE name = 'tabular' AND length(description) > 0")) == 1);
+	CHECK(GetScalarString(con.Query(is_active)) == "false");
+	CHECK(con.Query("SHOW TABULAR MODELS")->HasError());
+
+	REQUIRE_NO_FAIL(con.Query("SET active_grammar_extensions = ['tabular']"));
+	CHECK(GetScalarString(con.Query(is_active)) == "true");
+	CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (SHOW TABULAR MODELS)")) >= 1);
+	CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (SHOW TABULAR STATUS)")) >= 3);
+	REQUIRE_NO_FAIL(con.Query("SHOW TABULAR MODELS"));
+	REQUIRE_NO_FAIL(con.Query("SHOW TABULAR STATUS"));
+
+	// Statements, expressions and standard SQL side by side
+	REQUIRE_NO_FAIL(con.Query("CREATE TABLE g (id INT, email VARCHAR)"));
+	REQUIRE_NO_FAIL(con.Query("INSERT INTO g VALUES (1, 'a@example.com'), (2, 'nope')"));
+	CHECK(CheckStatus(con, "TABULAR CHECK ON g (volume >= 2)") == "pass");
+	CHECK(GetScalarInt64(con.Query(
+	          "SELECT count(*) FROM (TABULAR CHECK ON g (TABULAR VALIDATE EMAIL email) ON VIOLATION DROP)")) == 1);
+	CHECK(GetScalarInt64(con.Query("SELECT EXTRACT(YEAR FROM DATE '2026-03-15')::BIGINT")) == 2026);
+
+	// The dialect takes precedence over active grammar extensions: no rule is added twice
+	REQUIRE_NO_FAIL(con.Query("SET current_dialect = 'tabular'"));
+	CHECK(CheckStatus(con, "TABULAR CHECK ON g (volume >= 2)") == "pass");
+	REQUIRE_NO_FAIL(con.Query("RESET current_dialect"));
+
+	REQUIRE_NO_FAIL(con.Query("RESET active_grammar_extensions"));
+	CHECK(con.Query("SHOW TABULAR MODELS")->HasError());
+
+	// The dialect alone, as before
+	REQUIRE_NO_FAIL(con.Query("SET current_dialect = 'tabular'"));
+	CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (SHOW TABULAR MODELS)")) >= 1);
+}
+
+TEST_CASE("test/TABULAR PEG quoted table and column names", "[tabular_peg_dialect][anofox_tabular]") {
+	if (!HasTabularPegDialectSupport()) {
+		SUCCEED("PEG DialectExtension not present on this DuckDB line");
+		return;
+	}
+	DuckDB db(nullptr);
+	Connection con(db);
+	SetupTabular(db, con);
+
+	for (const string table : {"\"raw leads\"", "\"sales.2025\"", "\"a\"\"b\"", "\"order\"", "\"t WHERE 1=0 --\"",
+	                           "main.\"raw.leads 2\""}) {
+		INFO(table);
+		REQUIRE_NO_FAIL(con.Query("CREATE TABLE " + table + " (id INT, email VARCHAR, amount DOUBLE)"));
+		REQUIRE_NO_FAIL(con.Query("INSERT INTO " + table +
+		                          " VALUES (1, 'a@example.com', 10.0), (2, 'b@example.com', -5.0), (3, NULL, 7.0)"));
+
+		// Verbs that splice the name into generated SQL
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR MASK ON " + table + " (email USING redact))")) ==
+		      3);
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR CHECK ON " + table +
+		                               " (amount > 0) ON VIOLATION DROP)")) == 2);
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR CHECK ON " + table +
+		                               " (amount > 0) ON VIOLATION QUARANTINE)")) == 1);
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR CHECK ON " + table +
+		                               " (amount > 0) ON VIOLATION TAG)")) == 3);
+
+		// Verbs that pass the name as a string argument
+		CHECK(CheckStatus(con, "TABULAR CHECK ON " + table + " (volume BETWEEN 3 AND 3)") == "pass");
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR PROFILE ON " + table + " (amount))")) == 1);
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR DIFF TABLE " + table + " AGAINST " + table +
+		                               " ON (id))")) == 0);
+		REQUIRE_NO_FAIL(con.Query("TABULAR SCAN PII ON " + table + " (email)"));
+		REQUIRE_NO_FAIL(con.Query("TABULAR ANOMALIES ON " + table + " (amount) USING DBSCAN BY id"));
+	}
+
+	// EXTRACT needs a model to run: inspect the generated SQL
+	for (const string table : {"\"raw leads\"", "\"sales.2025\"", "\"a\"\"b\"", "\"order\"", "\"t WHERE 1=0 --\""}) {
+		INFO(table);
+		CHECK(GetScalarString(con.Query("TABULAR EXTRACT SQL (quantity) FROM " + table + ".email"))
+		          .find("FROM " + table) != string::npos);
+	}
+
+	// A comma or a quote in a column name does not split a column list
+	REQUIRE_NO_FAIL(con.Query("CREATE TABLE odd_columns (\"last, first\" VARCHAR, \"a\"\"b\" DOUBLE, c DOUBLE)"));
+	REQUIRE_NO_FAIL(con.Query("INSERT INTO odd_columns SELECT 'n' || i, i, 2 * i FROM range(20) t(i)"));
+	CHECK(CheckStatus(con, "TABULAR CHECK ON odd_columns (unique(\"last, first\"))") == "pass");
+	CHECK(CheckStatus(con, "TABULAR CHECK ON odd_columns (unique(\"last, first\", \"a\"\"b\"))") == "pass");
+	CHECK(CheckStatus(con, "TABULAR CHECK ON odd_columns (match_rate(\"last, first\") IN odd_columns(\"last, first\") "
+	                       ">= 1.0)") == "pass");
+	CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR ANOMALIES ON odd_columns (\"a\"\"b\", c) "
+	                               "USING DBSCAN BY \"last, first\")")) == 20);
+}
+
+TEST_CASE("test/TABULAR PEG ON VIOLATION over sources with _failed_checks", "[tabular_peg_dialect][anofox_tabular]") {
+	if (!HasTabularPegDialectSupport()) {
+		SUCCEED("PEG DialectExtension not present on this DuckDB line");
+		return;
+	}
+	DuckDB db(nullptr);
+	Connection con(db);
+	SetupTabular(db, con);
+	REQUIRE_NO_FAIL(con.Query("CREATE TABLE leads (id INT, email VARCHAR, amount DOUBLE)"));
+	REQUIRE_NO_FAIL(
+	    con.Query("INSERT INTO leads VALUES (1, 'a@example.com', 10.0), (2, 'b@example.com', -5.0), (3, NULL, 7.0)"));
+
+	// TAG then QUARANTINE: row 2 failed the first step only, row 3 fails the second
+	const string chained = "(TABULAR CHECK ON (TABULAR CHECK ON leads (pos: amount > 0) ON VIOLATION TAG) "
+	                       "(has_email: email IS NOT NULL) ON VIOLATION QUARANTINE)";
+	CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM " + chained)) == 1);
+	CHECK(GetScalarInt64(con.Query("SELECT id::BIGINT FROM " + chained)) == 3);
+
+	// A stored _failed_checks column of an earlier run does not decide which rows are quarantined
+	REQUIRE_NO_FAIL(con.Query("CREATE TABLE stale AS SELECT 1 AS id, 10.0 AS amount, ['old'] AS _failed_checks "
+	                          "UNION ALL SELECT 2, -5.0, []::VARCHAR[]"));
+	auto res = con.Query("TABULAR CHECK ON stale (pos: amount > 0) ON VIOLATION QUARANTINE");
+	INFO(res->GetError());
+	REQUIRE(!res->HasError());
+	auto chunk = res->Fetch();
+	REQUIRE(chunk);
+	REQUIRE(chunk->size() == 1);
+	REQUIRE(chunk->ColumnCount() == 4);
+	CHECK(chunk->GetValue(0, 0).ToString() == "2");
+	auto failed_items = ListValue::GetChildren(chunk->GetValue(3, 0));
+	REQUIRE(failed_items.size() == 1);
+	CHECK(failed_items[0].ToString() == "pos");
+
+	// A threshold or WARN has no meaning for a single row
+	CheckError(con, "TABULAR CHECK ON leads (EXPECT(amount > 0) >= 0.9) ON VIOLATION DROP",
+	           "has a threshold bound or WARN");
+	CheckError(con, "TABULAR CHECK ON leads (pos: amount > 0 WARN) ON VIOLATION QUARANTINE",
+	           "has a threshold bound or WARN");
+}
+
+TEST_CASE("test/TABULAR PEG suite thresholds", "[tabular_peg_dialect][anofox_tabular]") {
+	if (!HasTabularPegDialectSupport()) {
+		SUCCEED("PEG DialectExtension not present on this DuckDB line");
+		return;
+	}
+	DuckDB db(nullptr);
+	Connection con(db);
+	SetupTabular(db, con);
+	REQUIRE_NO_FAIL(con.Query("CREATE TABLE sales (id INT, email VARCHAR, status VARCHAR, amount DECIMAL(10,2), "
+	                          "sold_on DATE)"));
+	REQUIRE_NO_FAIL(con.Query("INSERT INTO sales VALUES "
+	                          "(1, 'a@example.com', 'paid', 10.10, DATE '2026-01-01'), "
+	                          "(2, 'b@example.com', 'paid', 20.20, DATE '2026-01-02'), "
+	                          "(3, 'c@example.com', 'open', 0.00, DATE '2026-01-03'), "
+	                          "(4, NULL, 'paid', 0.00, DATE '2026-01-04')"));
+	REQUIRE_NO_FAIL(con.Query("CREATE TABLE empty_sales (id INT)"));
+
+	SECTION("row rules need a bound or WARN in suite mode") {
+		for (const string rule : {"amount > 0", "EXPECT(amount > 0)", "VALUES(status) IN ('paid')",
+		                          "REGEX(email) MATCHES '@'", "pos: amount > 0"}) {
+			CheckError(con, "TABULAR CHECK ON sales (" + rule + ")", "no threshold bound in suite mode");
+			CHECK(CheckStatus(con, "TABULAR CHECK ON sales (" + rule + " WARN)") != "error");
+		}
+		CheckError(con, "TABULAR CHECK ON sales (not_null(id))", "null_rate(id) <= 0");
+
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (EXPECT(amount > 0) >= 1.0)") == "fail");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (EXPECT(amount >= 0) >= 1.0)") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (VALUES(status) IN ('paid', 'open') >= 1.0)") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (REGEX(email) MATCHES '@' >= 1.0)") == "pass");
+
+		// Rules with a threshold of their own need no bound
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (schema HAS (id, amount))") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (schema HAS (id, missing))") == "fail");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (unique(id))") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (metric_anomaly_iqr(sold_on, amount))") != "error");
+	}
+
+	SECTION("strict bounds") {
+		CHECK(CheckStatus(con, "TABULAR CHECK ON empty_sales (VOLUME > 0)") == "fail");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON empty_sales (VOLUME >= 0)") == "pass");
+		REQUIRE_NO_FAIL(con.Query("INSERT INTO empty_sales VALUES (1)"));
+		CHECK(CheckStatus(con, "TABULAR CHECK ON empty_sales (VOLUME > 0)") == "pass");
+
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (NULL_RATE(email) < 0.25)") == "fail");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (NULL_RATE(email) <= 0.25)") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (NULL_RATE(email) < 0.26)") == "pass");
+
+		// The sum is exactly 30.30
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (AGG(SUM(amount)) > 30.30)") == "fail");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (AGG(SUM(amount)) >= 30.30)") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (AGG(SUM(amount)) > 30.29)") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (AGG(SUM(amount)) < 30.30)") == "fail");
+
+		auto strict = ParseToSql(*con.context, "TABULAR CHECK ON sales (volume > 0, null_rate(email) < 0.5)");
+		CHECK(strict.find("\"lower_exclusive\":true") != string::npos);
+		CHECK(strict.find("\"upper_exclusive\":true") != string::npos);
+		auto inclusive = ParseToSql(*con.context, "TABULAR CHECK ON sales (volume >= 0, null_rate(email) <= 0.5)");
+		CHECK(inclusive.find("_exclusive") == string::npos);
+
+		// The _events functions take inclusive bounds only
+		CheckError(con, "TABULAR CHECK EVENTS ON sales (rel_count_change(sold_on) > -0.5)", "inclusive bounds only");
+	}
+
+	SECTION("numeric bounds and boolean options") {
+		CHECK(GetScalarInt64(con.Query(
+		          "SELECT upper_threshold::BIGINT FROM (TABULAR CHECK ON sales (volume <= 1_000_000))")) == 1000000);
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (volume >= 1_000_000)") == "fail");
+		CHECK(con.Query("TABULAR CHECK ON sales (volume <= 1e400)")->HasError());
+
+		CheckError(con, "TABULAR CHECK ON sales (volume >= 1 (fail_on_empty := 'ture'))", "must be true or false");
+		CheckError(con, "TABULAR CHECK ON sales WITH (fail_on_empty := 'ture') (volume >= 1)", "must be true or false");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON sales (volume >= 1 (fail_on_empty := true))") == "pass");
+	}
+}
+
+TEST_CASE("test/TABULAR PEG option validation and row-level ANOMALIES", "[tabular_peg_dialect][anofox_tabular]") {
+	if (!HasTabularPegDialectSupport()) {
+		SUCCEED("PEG DialectExtension not present on this DuckDB line");
+		return;
+	}
+	DuckDB db(nullptr);
+	Connection con(db);
+	SetupTabular(db, con);
+	REQUIRE_NO_FAIL(con.Query("CREATE TABLE readings AS SELECT i::INT AS id, i::DOUBLE AS x, (i * 2)::DOUBLE AS y, "
+	                          "CASE WHEN i % 2 = 0 THEN 'a' ELSE 'b' END AS cat FROM range(1, 36) t(i)"));
+
+	SECTION("unknown WITH options are rejected") {
+		for (const string statement : {
+		         "TABULAR ANOMALIES ON readings (x) USING ISOLATION FOREST WITH (n_tres := 10)",
+		         "TABULAR ANOMALIES ON readings (x) USING ISOLATION FOREST WITH (ndim := 2)",
+		         "TABULAR ANOMALIES ON readings (x, y) USING ISOLATION FOREST WITH (eps := 2.0)",
+		         "TABULAR ANOMALIES ON readings (x) USING DBSCAN WITH (epsilon := 2.0)",
+		         "TABULAR ANOMALIES ON readings (x, cat) USING OUTLIER TREE WITH (depth := 3)",
+		         "TABULAR PROFILE ON readings WITH (exakt := true)",
+		         "TABULAR PROFILE SUMMARY ON readings WITH (sample_size := 10)",
+		         "TABULAR PROFILE CORRELATIONS ON readings (x, y) WITH (exact := true)",
+		         "TABULAR PROFILE SEMANTIC TYPES ON readings WITH (sample := 10)",
+		         "TABULAR DIFF readings AGAINST readings ON (id) WITH (tolerance := 0.1)",
+		         "TABULAR DIFF readings AGAINST readings ON (id) USING HASH WITH (float_tolerance := 0.1)",
+		     }) {
+			CheckError(con, statement, "unknown WITH option");
+		}
+		CheckError(con, "TABULAR DIFF readings AGAINST readings ON (id) COMPARE (x) USING HASH",
+		           "COMPARE (...) is not supported with USING HASH");
+		CheckError(con, "TABULAR PROFILE SUMMARY ON readings (x)", "takes no column list");
+	}
+
+	SECTION("BY id returns the rows without an output_mode") {
+		for (const string statement : {
+		         "TABULAR ANOMALIES ON readings (x) USING ISOLATION FOREST BY id",
+		         "TABULAR ANOMALIES ON readings (x, y) USING ISOLATION FOREST BY id",
+		         "TABULAR ANOMALIES ON readings (x) USING DBSCAN BY id",
+		         "TABULAR ANOMALIES ON readings (x, y) USING DBSCAN BY id",
+		         "TABULAR ANOMALIES ON readings (x) USING DBSCAN BY id WITH (eps := 2.0)",
+		     }) {
+			INFO(statement);
+			CHECK(GetScalarInt64(con.Query("SELECT count(DISTINCT id) FROM (" + statement + ")")) == 35);
+		}
+		// Only outliers are listed here, so the rows depend on the data
+		REQUIRE_NO_FAIL(con.Query("SELECT id FROM (TABULAR ANOMALIES ON readings (x, cat) USING OUTLIER TREE BY id)"));
+	}
+}
+
+TEST_CASE("test/semantic_check blocks hosted models unless allow_remote is set", "[semantic_check][anofox_tabular]") {
+	DuckDB db(nullptr);
+	db.LoadStaticExtension<AnofoxTabularExtension>();
+	Connection con(db);
+	REQUIRE_NO_FAIL(con.Query("SET anofox_tab_trace_level = 'warn'"));
+	RegisterDecideMock(db, con);
+	REQUIRE_NO_FAIL(con.Query("CREATE TABLE docs (body VARCHAR)"));
+	REQUIRE_NO_FAIL(con.Query("INSERT INTO docs VALUES ('Refund please'), ('Hello'), (NULL)"));
+
+	SECTION("direct semantic_check") {
+		CheckError(con, "SELECT * FROM semantic_check('docs', 'body', 'q', model := 'hosted')", "runs remotely");
+		CheckError(con, "SELECT * FROM semantic_check('docs', 'body', 'q', model := 'hosted', allow_remote := false)",
+		           "runs remotely");
+		CheckError(con, "SELECT * FROM semantic_check('docs', 'body', 'q', model := 'nope')",
+		           "is not in decide_models()");
+		CHECK(decide_calls.load() == 0);
+
+		CHECK(GetScalarString(con.Query(
+		          "SELECT status FROM semantic_check('docs', 'body', 'q', model := 'hosted', allow_remote := true)")) ==
+		      "pass");
+		CHECK(decide_calls.load() > 0);
+		// Local models need no flag, named or as the default
+		CHECK(GetScalarString(
+		          con.Query("SELECT status FROM semantic_check('docs', 'body', 'q', model := 'stub')")) == "pass");
+		CHECK(GetScalarString(con.Query("SELECT status FROM semantic_check('docs', 'body', 'q')")) == "pass");
+	}
+
+	SECTION("a hosted default model is blocked as well") {
+		REQUIRE_NO_FAIL(con.Query("CREATE OR REPLACE MACRO decide_models() AS TABLE "
+		                          "SELECT 'hosted' AS model, 'openai' AS provider, 'remote' AS \"mode\", "
+		                          "true AS is_default"));
+		CheckError(con, "SELECT * FROM semantic_check('docs', 'body', 'q')", "runs remotely");
+		CHECK(decide_calls.load() == 0);
+	}
+
+	SECTION("runtime guard blocks a model that becomes remote after bind") {
+		REQUIRE_NO_FAIL(con.Query("PREPARE sem_check AS SELECT status FROM semantic_check('docs', 'body', 'q', model := 'stub')"));
+		REQUIRE_NO_FAIL(con.Query("CREATE OR REPLACE MACRO decide_models() AS TABLE "
+		                          "SELECT 'stub' AS model, 'openai' AS provider, 'remote' AS \"mode\", "
+		                          "true AS is_default"));
+		CheckError(con, "EXECUTE sem_check", "missing or remote");
+		CHECK(decide_calls.load() == 0);
+	}
+
+	SECTION("run_checks") {
+		REQUIRE_NO_FAIL(con.Query(
+		    "CREATE TABLE semantic_suite AS SELECT * FROM (VALUES "
+		    "('a_local', 'semantic_check', 'docs', 'body', '{\"question\": \"q\", \"model\": \"stub\"}', 1.0::DOUBLE), "
+		    "('b_remote', 'semantic_check', 'docs', 'body', '{\"question\": \"q\", \"model\": \"hosted\"}', 1.0::DOUBLE), "
+		    "('c_allowed', 'semantic_check', 'docs', 'body', "
+		    "'{\"question\": \"q\", \"model\": \"hosted\", \"allow_remote\": true}', 1.0::DOUBLE)"
+		    ") t(check_name, check_type, table_name, column_name, params, lower_threshold)"));
+		CHECK(GetScalarString(con.Query("SELECT string_agg(check_name || '=' || status, ',' ORDER BY check_name) "
+		                                "FROM run_checks('semantic_suite')")) ==
+		      "a_local=pass,b_remote=error,c_allowed=pass");
+		CHECK(GetScalarString(con.Query("SELECT message FROM run_checks('semantic_suite') "
+		                                "WHERE check_name = 'b_remote'"))
+		          .find("runs remotely") != string::npos);
+	}
+
+	SECTION("TABULAR CHECK") {
+		if (!HasTabularPegDialectSupport()) {
+			SUCCEED("PEG DialectExtension not present on this DuckDB line");
+			return;
+		}
+		REQUIRE_NO_FAIL(con.Query("SET current_dialect = 'tabular'"));
+		CHECK(ParseToSql(*con.context, "TABULAR CHECK ON docs (semantic(body, 'q') >= 0.9 (allow_remote := true))")
+		          .find("\"allow_remote\":true") != string::npos);
+		CHECK(CheckStatus(con, "TABULAR CHECK ON docs (semantic(body, 'q') >= 0.9 (model := 'hosted'))") == "error");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON docs (semantic(body, 'q') >= 0.9 "
+		                       "(model := 'hosted', allow_remote := false))") == "error");
+		CHECK(decide_calls.load() == 0);
+		CHECK(CheckStatus(con, "TABULAR CHECK ON docs (semantic(body, 'q') >= 0.9 "
+		                       "(model := 'hosted', allow_remote := true))") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON docs (semantic(body, 'q') >= 0.9)") == "pass");
+		CheckError(con, "TABULAR CHECK ON docs (semantic(body, 'q') >= 0.9 (allow_remote := 'ja'))",
+		           "must be true or false");
+	}
 }

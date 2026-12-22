@@ -424,12 +424,14 @@ PlainDecimal ToPlainDecimal(double number) {
 
 } // anonymous namespace
 
-string BoundViolationSQL(const string &value_sql, const Value &threshold, const AggregateSQL &agg, bool is_lower) {
+string BoundViolationSQL(const string &value_sql, const Value &threshold, const AggregateSQL &agg, bool is_lower,
+                         bool exclusive) {
 	if (threshold.IsNull()) {
 		return "FALSE";
 	}
+	string op = is_lower ? (exclusive ? "<=" : "<") : (exclusive ? ">=" : ">");
 	if (!agg.IsExact()) {
-		return "(" + value_sql + (is_lower ? " < " : " > ") + DoubleThresholdSQL(threshold) + ")";
+		return "(" + value_sql + " " + op + " " + DoubleThresholdSQL(threshold) + ")";
 	}
 	auto decimal = ToPlainDecimal(threshold.GetValue<double>());
 	const idx_t integral_digits = decimal.integer_digits == "0" ? 0 : decimal.integer_digits.size();
@@ -438,12 +440,13 @@ string BoundViolationSQL(const string &value_sql, const Value &threshold, const 
 		// violated, an upper bound above them all never (mirrored for a negative bound)
 		return (is_lower != decimal.negative) ? "TRUE" : "FALSE";
 	}
-	string op = is_lower ? "<" : ">";
 	string fraction = decimal.fraction_digits;
 	if (fraction.size() > agg.exact_scale) {
 		// The value has exact_scale decimals: for such a value, v < 0.949 <=> v <= 0.94 and
-		// v > -0.005 <=> v >= -0.00, comparing with the threshold truncated to that scale
+		// v > -0.005 <=> v >= -0.00, comparing with the threshold truncated to that scale. The
+		// value never equals such a threshold, so an exclusive bound is the same condition
 		fraction = fraction.substr(0, agg.exact_scale);
+		op = is_lower ? "<" : ">";
 		if (is_lower && !decimal.negative) {
 			op = "<=";
 		} else if (!is_lower && decimal.negative) {
@@ -857,18 +860,77 @@ void RequireDecideProbability(ClientContext &context) {
 	RequireDecideFunction(context, "decide_probability", "semantic_check");
 }
 
-string BuildSemanticOutcomeSQL(const string &column_name, const string &question, const Value &threshold,
-                               const Value &model) {
+void ValidateSemanticQuestion(const string &question, const Value &threshold) {
 	if (question.find_first_not_of(" \t\n\r") == string::npos) {
 		throw BinderException("semantic_check: question must not be empty");
 	}
 	ValidateRate(threshold, "semantic_check", "threshold");
+}
+
+// The same rules as profile_semantic_types. Only catalog metadata is read, on a sibling
+// connection: decide's model registry is database-scoped and inspecting it loads no weights. The
+// caller's setting is resolved first, since a sibling has its own session settings.
+string ResolveSemanticProbabilityModel(ClientContext &context, const Value &requested, bool allow_remote,
+                                       const string &caller) {
+	RequireDecideProbability(context);
+	if (!requested.IsNull() && requested.ToString().empty()) {
+		throw BinderException(caller + ": model must not be empty; omit model to use the default");
+	}
+	Value model = requested;
+	if (model.IsNull()) {
+		duckdb_compat::TryGetContextSetting(context, "anofox_decide_model", model);
+	}
+	const string wanted = model.IsNull() ? string() : model.ToString();
+	auto con = OpenSiblingConnection(context);
+	auto catalog = con.Query("SELECT model, provider, mode, is_default FROM decide_models()");
+	if (catalog->HasError()) {
+		throw BinderException(caller + ": cannot inspect decide model catalog: " + catalog->GetError() +
+		                      "; update anofox_decide (requires decide_models() with provider/mode columns)");
+	}
+	while (auto chunk = catalog->Fetch()) {
+		for (idx_t row = 0; row < chunk->size(); ++row) {
+			const auto id = chunk->GetValue(0, row).ToString();
+			const auto default_val = chunk->GetValue(3, row);
+			const bool is_default = !default_val.IsNull() && default_val.GetValue<bool>();
+			if (wanted.empty() ? !is_default : id != wanted) {
+				continue;
+			}
+			const auto provider = chunk->GetValue(1, row).ToString();
+			const auto mode_val = chunk->GetValue(2, row);
+			// Fail closed for future/unknown providers as well as today's hosted providers
+			if (!allow_remote && (mode_val.IsNull() || mode_val.ToString() == "remote" ||
+			                      (provider != "local" && provider != "stub"))) {
+				throw BinderException(caller + ": model '" + id +
+				                      "' runs remotely; pass allow_remote := true to send column values to it");
+			}
+			AnofoxTrace(AnofoxLogLevel::Debug, caller + ": model='" + id + "', provider='" + provider + "'");
+			return id;
+		}
+	}
+	if (wanted.empty()) {
+		throw BinderException(caller + ": no decide model selected; pass model := '<name>' "
+		                      "or SET anofox_decide_model (see decide_models())");
+	}
+	throw BinderException(caller + ": model '" + wanted + "' is not in decide_models()");
+}
+
+string BuildSemanticOutcomeSQL(const string &column_name, const string &question, const Value &threshold,
+                               const Value &model, bool allow_remote) {
+	ValidateSemanticQuestion(question, threshold);
 	const string col = QuoteSqlIdentifier(column_name);
 	string call = "decide_probability(CAST(" + col + " AS VARCHAR), '" + EscapeSqlStringLiteral(question) + "'";
 	if (!model.IsNull()) {
 		call += ", model := '" + EscapeSqlStringLiteral(model.ToString()) + "'";
 	}
 	call += ")";
+	if (!allow_remote && !model.IsNull() && !model.ToString().empty()) {
+		// A model id can be redefined in decide after the bind: look at it again right before
+		// inference, as an explicit CASE dependency, so that no optimizer rule infers first
+		call = "CASE WHEN (SELECT CASE WHEN count(*) = 1 AND bool_and(coalesce(provider IN ('local', 'stub') "
+		       "AND mode <> 'remote', false)) THEN true ELSE error('semantic_check: decide model is missing or "
+		       "remote; explicitly pass allow_remote := true for hosted inference') END FROM decide_models() "
+		       "WHERE model = '" + EscapeSqlStringLiteral(model.ToString()) + "') THEN " + call + " ELSE NULL END";
+	}
 	// CASE is a guard even for a function with special NULL handling. A refused answer
 	// (NULL probability) is non-compliant, while NULL input is outside the denominator.
 	return "CASE WHEN " + col + " IS NOT NULL THEN CASE WHEN " + call + " >= " +
@@ -1333,7 +1395,7 @@ static unique_ptr<TableRef> CheckAggBindReplace(ClientContext &context, TableFun
 	string table_name = RequireNameArgument(input, 0, "agg_check", "table_name");
 	string column_name = RequireNameArgument(input, 1, "agg_check", "column_name");
 	string agg = RequireNonNullArgument(input, 2, "agg_check", "agg");
-	std::transform(agg.begin(), agg.end(), agg.begin(), ::tolower);
+	agg = LowerOption(agg);
 	// Whitelist: the aggregate keyword is spliced into SQL, so it must never come from raw user input
 	static const vector<string> ALLOWED_AGGS = {"avg", "min", "max", "sum", "median", "stddev"};
 	if (std::find(ALLOWED_AGGS.begin(), ALLOWED_AGGS.end(), agg) == ALLOWED_AGGS.end()) {
@@ -1393,8 +1455,7 @@ static unique_ptr<TableRef> CheckOccurrenceBindReplace(ClientContext &context, T
 
 	string table_name = RequireNameArgument(input, 0, "occurrence", "table_name");
 	string column_name = RequireNameArgument(input, 1, "occurrence", "column_name");
-	string mode = RequireNonNullArgument(input, 2, "occurrence", "mode");
-	std::transform(mode.begin(), mode.end(), mode.begin(), ::tolower);
+	string mode = LowerOption(RequireNonNullArgument(input, 2, "occurrence", "mode"));
 	if (mode != "max" && mode != "min") {
 		throw BinderException("occurrence: mode must be 'max' or 'min'");
 	}
@@ -1471,9 +1532,13 @@ static unique_ptr<TableRef> CheckSemanticBindReplace(ClientContext &context, Tab
 	};
 	const Value min_rate = param("min_rate");
 	ValidateRate(min_rate, "semantic_check", "min_rate");
-	const string outcome = BuildSemanticOutcomeSQL(column_name, question, param("threshold"), param("model"));
+	const Value threshold = param("threshold");
+	ValidateSemanticQuestion(question, threshold);
+	const Value remote = param("allow_remote");
+	const bool allow_remote = !remote.IsNull() && remote.GetValue<bool>();
 	RequireRelationColumns(context, "semantic_check", table_name, {column_name});
-	RequireDecideProbability(context);
+	const string model = ResolveSemanticProbabilityModel(context, param("model"), allow_remote);
+	const string outcome = BuildSemanticOutcomeSQL(column_name, question, threshold, Value(model), allow_remote);
 	AnofoxTrace(AnofoxLogLevel::Debug,
 	            "check: semantic_check table='" + table_name + "', column='" + column_name + "'");
 	return ParseSubquery(GenerateSemanticCheckSQL(BuildQueryTableRef(table_name), outcome, question, min_rate),
@@ -1563,8 +1628,7 @@ static string BuildMetricAnomalyIQRSQL(ClientContext &context, TableFunctionBind
 	ValidateNonNegative(k, "metric_anomaly_iqr", "k");
 	string mode = "both";
 	if (input.inputs.size() > 5 && !input.inputs[5].IsNull()) {
-		mode = input.inputs[5].ToString();
-		std::transform(mode.begin(), mode.end(), mode.begin(), ::tolower);
+		mode = LowerOption(input.inputs[5].ToString());
 	}
 	if (mode != "both" && mode != "upper" && mode != "lower") {
 		throw BinderException("metric_anomaly_iqr: mode must be 'both', 'upper' or 'lower'");
@@ -1801,11 +1865,13 @@ void RegisterCheckFunctions(ExtensionLoader &loader) {
 	duckdb_compat::AddNamedParameter(semantic_func, "min_rate", LogicalType(LogicalTypeId::DOUBLE));
 	duckdb_compat::AddNamedParameter(semantic_func, "threshold", LogicalType(LogicalTypeId::DOUBLE));
 	duckdb_compat::AddNamedParameter(semantic_func, "model", LogicalType(LogicalTypeId::VARCHAR));
+	duckdb_compat::AddNamedParameter(semantic_func, "allow_remote", LogicalType(LogicalTypeId::BOOLEAN));
 	{
 		FunctionDescription desc;
 		desc.description = "Checks the share of non-NULL column values whose decide_probability reaches threshold "
-		                   "(default 0.5) against min_rate (default 1.0). Requires anofox_decide. Hosted models "
-		                   "send values to their provider; local models keep values on this machine.";
+		                   "(default 0.5) against min_rate (default 1.0). Requires anofox_decide. Local models keep "
+		                   "values on this machine; a hosted model needs allow_remote := true, which sends the "
+		                   "values to its provider.";
 		desc.parameter_names = {"table_name", "column_name", "question"};
 		desc.examples = {"SELECT * FROM semantic_check('tickets', 'body', 'A refund is requested.', model := 'stub');"};
 		desc.categories = {"metric", "data-quality"};

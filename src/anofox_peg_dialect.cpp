@@ -1,5 +1,7 @@
 #include "anofox_peg_dialect.hpp"
 
+#include "anofox_sql_utils.hpp"
+#include "anofox_trace.hpp"
 #include "duckdb/common/exception.hpp"
 #include "duckdb/common/string_util.hpp"
 #include "duckdb/main/config.hpp"
@@ -19,6 +21,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 #include <memory>
 #include <string>
@@ -27,17 +30,14 @@
 #include <utility>
 #include <vector>
 
-#if defined(__has_include)
-#if __has_include("duckdb/parser/peg/dialect_extension.hpp")
-#define ANOFOX_HAS_PEG_DIALECT_HEADERS 1
+#if ANOFOX_HAS_PEG_DIALECT_HEADERS
 #include "duckdb/parser/peg/dialect_extension.hpp"
 #include "duckdb/parser/peg/parsed_grammar.hpp"
 #include "duckdb/parser/peg/transformer/peg_transformer.hpp"
-#else
-#define ANOFOX_HAS_PEG_DIALECT_HEADERS 0
 #endif
-#else
-#define ANOFOX_HAS_PEG_DIALECT_HEADERS 0
+#if ANOFOX_HAS_GRAMMAR_EXTENSION_HEADERS
+#include "duckdb/parser/grammar_change.hpp"
+#include "duckdb/parser/grammar_extension.hpp"
 #endif
 
 namespace duckdb {
@@ -53,6 +53,8 @@ struct TabularCheckEntryData {
 	bool has_upper = false;
 	double lower = 0.0;
 	double upper = 0.0;
+	bool lower_exclusive = false;
+	bool upper_exclusive = false;
 	bool monitor_only = false;
 	string pattern;
 	vector<string> allowed_values;
@@ -63,6 +65,8 @@ struct TabularCheckEntryData {
 	string question;
 	string semantic_threshold;
 	string semantic_model;
+	bool has_semantic_allow_remote = false;
+	bool semantic_allow_remote = false;
 	string right_table;
 	vector<string> left_keys;
 	vector<string> right_keys;
@@ -102,16 +106,46 @@ string QuoteIdent(const string &s) {
 	return "\"" + StringUtil::Replace(s, "\"", "\"\"") + "\"";
 }
 
+//! The non-empty parts of a qualified name: [catalog,] [schema,] name
+vector<string> QualifiedNameParts(const QualifiedName &qn) {
+	vector<string> parts;
+	for (const auto &part : {IdStr(qn.Catalog()), IdStr(qn.Schema()), IdStr(qn.Name())}) {
+		if (!part.empty()) {
+			parts.push_back(part);
+		}
+	}
+	return parts;
+}
+
+//! A qualified name as the table-name argument (a VARCHAR) of an anofox_tab_* function: a part is
+//! quoted only when the function could not read it otherwise ("raw leads", "sales.2025")
 string QualifiedNameToString(const QualifiedName &qn) {
-	string out;
-	if (!qn.Catalog().empty()) {
-		out += IdStr(qn.Catalog()) + ".";
+	auto parts = QualifiedNameParts(qn);
+	for (auto &part : parts) {
+		if (part.find_first_of(".\" \t\n\r\f\v") != string::npos) {
+			part = QuoteIdent(part);
+		}
 	}
-	if (!qn.Schema().empty()) {
-		out += IdStr(qn.Schema()) + ".";
+	return StringUtil::Join(parts, ".");
+}
+
+//! A qualified name as an SQL identifier, for a FROM clause of generated SQL
+string QualifiedNameToSql(const QualifiedName &qn) {
+	auto parts = QualifiedNameParts(qn);
+	for (auto &part : parts) {
+		part = QuoteIdent(part);
 	}
-	out += IdStr(qn.Name());
-	return out;
+	return StringUtil::Join(parts, ".");
+}
+
+//! Names as a comma-separated column list argument, read back by ParseCommaSeparatedColumns
+string JoinColumnList(const vector<string> &names, const string &separator) {
+	vector<string> entries;
+	entries.reserve(names.size());
+	for (const auto &name : names) {
+		entries.push_back(ColumnListEntry(name));
+	}
+	return StringUtil::Join(entries, separator);
 }
 
 string JoinQuotedList(const vector<string> &items) {
@@ -325,12 +359,49 @@ vector<string> TransformOptIdentList(PEGTransformer &transformer, OptionalParseR
 
 double ParseNumericBound(const ParsedExpression &expr, const char *ctx) {
 	const string s = expr.ToString();
-	char *end = nullptr;
-	double val = std::strtod(s.c_str(), &end);
-	if (!end || end == s.c_str()) {
+	// 1_000_000 is a number literal in SQL, but not as text that is cast to DOUBLE
+	const string number = StringUtil::Replace(s, "_", "");
+	Value out;
+	string error;
+	if (!duckdb_compat::TryCastValue(Value(number), LogicalType(LogicalTypeId::DOUBLE), out, &error) || out.IsNull()) {
 		throw ParserException("%s: expected numeric bound, got '%s'", ctx, s);
 	}
+	const double val = out.GetValue<double>();
+	if (!std::isfinite(val)) {
+		throw ParserException("%s: numeric bound '%s' is out of range", ctx, s);
+	}
 	return val;
+}
+
+//! A boolean option (fail_on_empty := true): a typo is an error, not false
+static bool ParseBooleanOption(const char *verb, const string &key, const string &val) {
+	Value out;
+	string error;
+	if (!duckdb_compat::TryCastValue(Value(val), LogicalType(LogicalTypeId::BOOLEAN), out, &error) || out.IsNull()) {
+		throw ParserException("%s: option '%s' must be true or false (got '%s')", verb, key, val);
+	}
+	return out.GetValue<bool>();
+}
+
+//! Reject WITH options the statement does not know, which would otherwise be ignored
+static void ValidateAllowedWithOptions(const char *verb, const vector<FunctionArgument> &opts,
+                                       const vector<string> &allowed) {
+	for (const auto &opt : opts) {
+		const string name = IdStr(opt.GetName());
+		if (std::find(allowed.begin(), allowed.end(), ToLowerAscii(name)) != allowed.end()) {
+			continue;
+		}
+		if (allowed.empty()) {
+			throw ParserException("%s: unknown WITH option '%s' (no WITH options are supported)", verb, name);
+		}
+		throw ParserException("%s: unknown WITH option '%s' (supported: %s)", verb, name,
+		                      StringUtil::Join(allowed, ", "));
+	}
+}
+
+static bool HasWithOption(const vector<FunctionArgument> &opts, const string &key) {
+	return std::any_of(opts.begin(), opts.end(),
+	                   [&](const FunctionArgument &opt) { return ToLowerAscii(IdStr(opt.GetName())) == key; });
 }
 
 static double ParseSignedBound(PEGTransformer &transformer, ParseResult &pr, const char *ctx) {
@@ -365,6 +436,8 @@ struct TabularBound {
 	bool has_upper = false;
 	double lower = 0.0;
 	double upper = 0.0;
+	bool lower_exclusive = false;
+	bool upper_exclusive = false;
 };
 
 TabularBound ParseCheckBound(PEGTransformer &transformer, OptionalParseResult &bound_opt) {
@@ -386,9 +459,11 @@ TabularBound ParseCheckBound(PEGTransformer &transformer, OptionalParseResult &b
 	if (head == ">=" || head == ">") {
 		b.has_lower = true;
 		b.lower = val;
+		b.lower_exclusive = (head == ">");
 	} else if (head == "<=" || head == "<") {
 		b.has_upper = true;
 		b.upper = val;
+		b.upper_exclusive = (head == "<");
 	} else {
 		b.has_lower = true;
 		b.has_upper = true;
@@ -411,6 +486,8 @@ static void ApplyBound(TabularCheckEntryData &e, const TabularBound &b) {
 	e.has_upper = b.has_upper;
 	e.lower = b.lower;
 	e.upper = b.upper;
+	e.lower_exclusive = b.lower_exclusive;
+	e.upper_exclusive = b.upper_exclusive;
 }
 
 // Per-rule C++ helpers invoked directly by BuildCheckEntryData without registering
@@ -442,14 +519,14 @@ TABULAR_RULE_TRANSFORM(TransformRuleDistinctCount, {
 TABULAR_RULE_TRANSFORM(TransformRuleUnique, {
 	auto &bp = pr.Cast<ListParseResult>();
 	e.check_type = "duplicate_count";
-	e.column_name = StringUtil::Join(TransformIdentList(transformer, bp.GetChild(1)), ", ");
+	e.column_name = JoinColumnList(TransformIdentList(transformer, bp.GetChild(1)), ", ");
 	e.has_upper = true;
 	e.upper = 0.0;
 })
 TABULAR_RULE_TRANSFORM(TransformRuleDupCount, {
 	auto &bp = pr.Cast<ListParseResult>();
 	e.check_type = "duplicate_count";
-	e.column_name = StringUtil::Join(TransformIdentList(transformer, bp.GetChild(1)), ", ");
+	e.column_name = JoinColumnList(TransformIdentList(transformer, bp.GetChild(1)), ", ");
 	ApplyBound(e, ParseCheckBound(transformer, bp.Child<OptionalParseResult>(2)));
 })
 TABULAR_RULE_TRANSFORM(TransformRuleValuesIn, {
@@ -602,10 +679,13 @@ static void ApplyRuleOptionsToEntry(TabularCheckEntryData &entry, const vector<F
 			entry.end_date = val;
 		} else if (key == "fill_missing_days") {
 			entry.has_fill_missing_days = true;
-			entry.fill_missing_days = StringUtil::CIEquals(val, "true");
+			entry.fill_missing_days = ParseBooleanOption("TABULAR CHECK", key, val);
 		} else if (key == "fail_on_empty") {
 			entry.has_fail_on_empty = true;
-			entry.fail_on_empty = StringUtil::CIEquals(val, "true");
+			entry.fail_on_empty = ParseBooleanOption("TABULAR CHECK", key, val);
+		} else if (key == "allow_remote") {
+			entry.has_semantic_allow_remote = true;
+			entry.semantic_allow_remote = ParseBooleanOption("TABULAR CHECK", key, val);
 		} else if (key == "allowed_values") {
 			auto &expr = arg.GetExpression();
 			if (expr.GetExpressionType() == ExpressionType::FUNCTION) {
@@ -665,7 +745,7 @@ static string SerializeCheckSpecsJson(const string &table_name, const vector<Tab
 			identifier_column = UnquoteIfLiteral(opt.GetExpression());
 		} else if (k == "fail_on_empty") {
 			has_suite_fail_on_empty = true;
-			suite_fail_on_empty = StringUtil::CIEquals(UnquoteIfLiteral(opt.GetExpression()), "true");
+			suite_fail_on_empty = ParseBooleanOption("TABULAR CHECK", k, UnquoteIfLiteral(opt.GetExpression()));
 		} else {
 			throw ParserException("TABULAR CHECK: unknown WITH option '%s' (supported: filter, by, fail_on_empty)",
 			                      IdStr(opt.GetName()));
@@ -706,8 +786,14 @@ static string SerializeCheckSpecsJson(const string &table_name, const vector<Tab
 		if (e.has_lower) {
 			yyjson_mut_obj_add_real(doc.get(), obj, "lower_threshold", e.lower);
 		}
+		if (e.has_lower && e.lower_exclusive) {
+			yyjson_mut_obj_add_bool(doc.get(), obj, "lower_exclusive", true);
+		}
 		if (e.has_upper) {
 			yyjson_mut_obj_add_real(doc.get(), obj, "upper_threshold", e.upper);
+		}
+		if (e.has_upper && e.upper_exclusive) {
+			yyjson_mut_obj_add_bool(doc.get(), obj, "upper_exclusive", true);
 		}
 		if (e.monitor_only) {
 			yyjson_mut_obj_add_bool(doc.get(), obj, "monitor_only", true);
@@ -757,6 +843,10 @@ static string SerializeCheckSpecsJson(const string &table_name, const vector<Tab
 		}
 		if (!e.semantic_model.empty()) {
 			add_str(params, "model", e.semantic_model);
+			mark_param();
+		}
+		if (e.has_semantic_allow_remote) {
+			yyjson_mut_obj_add_bool(doc.get(), params, "allow_remote", e.semantic_allow_remote);
 			mark_param();
 		}
 		if (!e.right_table.empty()) {
@@ -958,6 +1048,18 @@ unique_ptr<SelectStatement> BuildCheckSuiteStmt(const string &table_name, bool i
 			    "null_rate(%s) <= 0",
 			    e.column_name, e.column_name);
 		}
+		// Without a threshold the suite would only record the rate and always pass
+		if (e.is_row_rule && !e.has_lower && !e.has_upper && !e.monitor_only) {
+			string rule = AutoCheckName(e);
+			if (e.check_name.empty() && !e.expression.empty()) {
+				rule = e.expression;
+			}
+			throw ParserException(
+			    "TABULAR CHECK: rule '%s' has no threshold bound in suite mode; add a bound such as '>= 1.0' (a plain "
+			    "expression needs EXPECT(<expression>) >= 1.0), append WARN to monitor without failing, or add ON "
+			    "VIOLATION TAG | DROP | QUARANTINE",
+			    rule);
+		}
 	}
 	const string spec_json = SerializeCheckSpecsJson(table_name, entries, suite_opts);
 	vector<FunctionArgument> args;
@@ -980,6 +1082,12 @@ unique_ptr<SelectStatement> BuildCheckViolationStmt(const string &source_sql, bo
 			    "TABULAR CHECK ... ON VIOLATION only supports row-level rules; dataset rule '%s' cannot filter rows",
 			    e.check_type);
 		}
+		if (e.monitor_only || e.has_lower || e.has_upper) {
+			throw ParserException(
+			    "TABULAR CHECK ... ON VIOLATION: rule '%s' has a threshold bound or WARN, which apply to a whole table; "
+			    "remove them to test each row, or run the rule as a suite without ON VIOLATION",
+			    e.check_name.empty() ? e.check_type : e.check_name);
+		}
 		string pred = e.row_pred_sql.empty() ? e.expression : e.row_pred_sql;
 		if (pred.empty()) {
 			throw ParserException("TABULAR CHECK ... ON VIOLATION: rule '%s' cannot be evaluated per row",
@@ -1001,8 +1109,9 @@ unique_ptr<SelectStatement> BuildCheckViolationStmt(const string &source_sql, bo
 	} else if (mode_upper == "TAG") {
 		sql = "SELECT *, " + all_pass + " AS _check_passed, " + failed_list + " AS _failed_checks FROM " + source_sql;
 	} else if (mode_upper == "QUARANTINE") {
-		sql = "SELECT * FROM (SELECT *, " + failed_list + " AS _failed_checks FROM " + source_sql +
-		      ") AS __anofox_q WHERE len(_failed_checks) > 0";
+		// The rows are selected by the rules, not by _failed_checks: the source may already have a
+		// column of that name (the output of ON VIOLATION TAG)
+		sql = "SELECT *, " + failed_list + " AS _failed_checks FROM " + source_sql + " WHERE NOT " + all_pass;
 	} else {
 		throw ParserException("TABULAR CHECK ... ON VIOLATION: expected TAG, DROP, or QUARANTINE (got '%s')",
 		                      mode_upper);
@@ -1034,6 +1143,10 @@ arena_ptr<TransformResultValue> TransformTabularCheckEventsExpr(PEGTransformer &
 		throw ParserException("TABULAR CHECK EVENTS expects exactly one time-aware check rule");
 	}
 	const auto &e = entries[0];
+	if (e.lower_exclusive || e.upper_exclusive) {
+		throw ParserException("TABULAR CHECK EVENTS takes inclusive bounds only; use '%s' instead of '%s'",
+		                      e.lower_exclusive ? ">=" : "<=", e.lower_exclusive ? ">" : "<");
+	}
 	string fn_name;
 	vector<FunctionArgument> args;
 	args.emplace_back(ConstantExpression::String(tbl));
@@ -1097,7 +1210,7 @@ arena_ptr<TransformResultValue> TransformTabularCheckViolationTableExpr(PEGTrans
                                                                         ParseResult &parse_result) {
 	auto &lp = parse_result.Cast<ListParseResult>();
 	const bool is_sql = lp.Child<OptionalParseResult>(2).HasResult();
-	const string tbl = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, 4));
+	const string tbl = QualifiedNameToSql(transformer.Transform<QualifiedName>(lp, 4));
 	auto entries = TransformCheckEntries(transformer, lp.GetChild(5));
 	const string mode = StringUtil::Upper(IdStr(transformer.Transform<Identifier>(lp, 8)));
 	return transformer.MakeResult<unique_ptr<SelectStatement>>(BuildCheckViolationStmt(tbl, is_sql, entries, mode));
@@ -1168,7 +1281,7 @@ static unique_ptr<SelectStatement> BuildTabularMaskStmt(PEGTransformer &transfor
 
 arena_ptr<TransformResultValue> TransformTabularMaskTableExpr(PEGTransformer &transformer, ParseResult &pr) {
 	auto &lp = pr.Cast<ListParseResult>();
-	const string tbl = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, 4));
+	const string tbl = QualifiedNameToSql(transformer.Transform<QualifiedName>(lp, 4));
 	return transformer.MakeResult<unique_ptr<SelectStatement>>(BuildTabularMaskStmt(transformer, lp, tbl));
 }
 arena_ptr<TransformProcess> TransformTabularMaskTableProcess(PEGTransformer &transformer, ParseResult &pr) {
@@ -1271,11 +1384,12 @@ arena_ptr<TransformResultValue> TransformTabularExtractTableExpr(PEGTransformer 
 	if (qn.Schema().empty() && qn.Catalog().empty()) {
 		throw ParserException("TABULAR EXTRACT FROM requires <table>.<column> (got '%s')", IdStr(qn.Name()));
 	}
+	// The last part is the column: <table>.<column> arrives as schema.name
 	string src_tbl;
 	if (!qn.Catalog().empty()) {
-		src_tbl += IdStr(qn.Catalog()) + ".";
+		src_tbl += QuoteIdent(IdStr(qn.Catalog())) + ".";
 	}
-	src_tbl += IdStr(qn.Schema());
+	src_tbl += QuoteIdent(IdStr(qn.Schema()));
 	const string col = IdStr(qn.Name());
 	const bool as_spans = ParseExtractAsSpans(lp.Child<OptionalParseResult>(6));
 	auto opts = TransformOptWithOptions(transformer, lp.Child<OptionalParseResult>(7));
@@ -1492,10 +1606,15 @@ arena_ptr<TransformResultValue> TransformTabularProfileExpr(PEGTransformer &tran
 	args.emplace_back(ConstantExpression::String(tbl));
 
 	if (mode == "summary") {
+		if (!cols.empty()) {
+			throw ParserException("TABULAR PROFILE SUMMARY profiles the whole table and takes no column list");
+		}
+		ValidateAllowedWithOptions("TABULAR PROFILE SUMMARY", opts, {});
 		return transformer.MakeResult<unique_ptr<SelectStatement>>(
 		    MakeTableFunctionSelect("anofox_tab_profile_summary", std::move(args), is_sql));
 	}
 	if (mode == "correlations") {
+		ValidateAllowedWithOptions("TABULAR PROFILE CORRELATIONS", opts, {});
 		if (!cols.empty()) {
 			args.emplace_back(ParseStandardExpr(JoinQuotedList(cols)));
 		}
@@ -1503,6 +1622,12 @@ arena_ptr<TransformResultValue> TransformTabularProfileExpr(PEGTransformer &tran
 		    MakeTableFunctionSelect("anofox_tab_profile_correlations", std::move(args), is_sql));
 	}
 	if (mode == "semantic") {
+		ValidateAllowedWithOptions("TABULAR PROFILE SEMANTIC TYPES", opts,
+		                           {"columns", "labels", "sample_size", "use_decide", "allow_remote", "model"});
+		if (!cols.empty() && HasWithOption(opts, "columns")) {
+			throw ParserException(
+			    "TABULAR PROFILE SEMANTIC TYPES: cannot specify both an inline column list and WITH (columns = ...)");
+		}
 		if (!cols.empty()) {
 			args.push_back(NamedArg("columns", ParseStandardExpr(JoinQuotedList(cols))));
 		}
@@ -1575,18 +1700,43 @@ arena_ptr<TransformResultValue> TransformTabularAnomaliesExpr(PEGTransformer &tr
 		return it != opt_map.end() ? it->second : string(def);
 	};
 
+	const bool is_iso_forest = algo_head == "ISOLATION";
+	const bool is_dbscan = algo_head == "DBSCAN";
+	if (is_iso_forest) {
+		vector<string> allowed = {"n_trees", "sample_size", "contamination", "output_mode", "seed"};
+		if (multi) {
+			for (auto key : {"ndim", "coef_type", "scoring_metric", "weight_column", "ntry", "prob_pick_avg_gain"}) {
+				allowed.push_back(key);
+			}
+		}
+		ValidateAllowedWithOptions("TABULAR ANOMALIES USING ISOLATION FOREST", opts, allowed);
+	} else if (is_dbscan) {
+		ValidateAllowedWithOptions("TABULAR ANOMALIES USING DBSCAN", opts, {"eps", "min_pts", "output_mode"});
+	} else {
+		ValidateAllowedWithOptions("TABULAR ANOMALIES USING OUTLIER TREE", opts,
+		                           {"output_mode", "max_depth", "max_perc_outliers", "min_size_numeric",
+		                            "min_size_categ", "z_norm", "z_outlier"});
+	}
+	// BY <id> names the rows, so it selects the row-level output unless output_mode is given
+	const char *default_mode = "'summary'";
+	if (!id_col.empty()) {
+		default_mode = is_iso_forest ? "'scores'" : (is_dbscan ? "'clusters'" : "'outliers'");
+	}
+
 	vector<FunctionArgument> args;
 	args.emplace_back(ConstantExpression::String(tbl));
-	args.emplace_back(ConstantExpression::String(multi ? StringUtil::Join(cols, ",") : cols[0]));
+	// The multi-column functions and outlier_tree read a column list, the others one name
+	const bool takes_list = multi || (!is_iso_forest && !is_dbscan);
+	args.emplace_back(ConstantExpression::String(takes_list ? JoinColumnList(cols, ",") : cols[0]));
 	string fn_name;
 
-	if (algo_head == "ISOLATION") {
+	if (is_iso_forest) {
 		fn_name = multi ? "anofox_tab_isolation_forest_mv" : "anofox_tab_isolation_forest";
-		if (!opt_map.empty()) {
+		if (!opt_map.empty() || !id_col.empty()) {
 			args.emplace_back(ParseStandardExpr(get_opt("n_trees", "100")));
 			args.emplace_back(ParseStandardExpr(get_opt("sample_size", "256")));
 			args.emplace_back(ParseStandardExpr(get_opt("contamination", "0.1")));
-			args.emplace_back(ParseStandardExpr(get_opt("output_mode", "'summary'")));
+			args.emplace_back(ParseStandardExpr(get_opt("output_mode", default_mode)));
 			const bool has_mv_extra = multi && (opt_map.count("ndim") || opt_map.count("coef_type") ||
 			                                    opt_map.count("scoring_metric") || opt_map.count("weight_column") ||
 			                                    opt_map.count("ntry") || opt_map.count("prob_pick_avg_gain"));
@@ -1602,16 +1752,16 @@ arena_ptr<TransformResultValue> TransformTabularAnomaliesExpr(PEGTransformer &tr
 				args.emplace_back(ParseStandardExpr(get_opt("prob_pick_avg_gain", "0.0")));
 			}
 		}
-	} else if (algo_head == "DBSCAN") {
+	} else if (is_dbscan) {
 		fn_name = multi ? "anofox_tab_dbscan_mv" : "anofox_tab_dbscan";
-		if (!opt_map.empty()) {
+		if (!opt_map.empty() || !id_col.empty()) {
 			args.emplace_back(ParseStandardExpr(get_opt("eps", "0.5")));
 			args.emplace_back(ParseStandardExpr(get_opt("min_pts", "5")));
-			args.emplace_back(ParseStandardExpr(get_opt("output_mode", "'summary'")));
+			args.emplace_back(ParseStandardExpr(get_opt("output_mode", default_mode)));
 		}
 	} else {
 		fn_name = "anofox_tab_outlier_tree";
-		args.emplace_back(ParseStandardExpr(get_opt("output_mode", "'summary'")));
+		args.emplace_back(ParseStandardExpr(get_opt("output_mode", default_mode)));
 		if (opt_map.count("max_depth") || opt_map.count("max_perc_outliers") || opt_map.count("min_size_numeric") ||
 		    opt_map.count("min_size_categ") || opt_map.count("z_norm") || opt_map.count("z_outlier")) {
 			args.emplace_back(ParseStandardExpr(get_opt("max_depth", "4")));
@@ -1663,6 +1813,19 @@ arena_ptr<TransformResultValue> TransformTabularDiffTableExpr(PEGTransformer &tr
 	}
 	const bool use_hash = lp.Child<OptionalParseResult>(10).HasResult();
 	auto opts = TransformOptWithOptions(transformer, lp.Child<OptionalParseResult>(11));
+	if (use_hash) {
+		if (!cmp_cols.empty()) {
+			throw ParserException("TABULAR DIFF: COMPARE (...) is not supported with USING HASH, which always compares "
+			                      "whole rows; drop one of the two");
+		}
+		ValidateAllowedWithOptions("TABULAR DIFF USING HASH", opts,
+		                           {"float_precision", "bisection_threshold", "bisection_factor"});
+	} else {
+		ValidateAllowedWithOptions("TABULAR DIFF", opts, {"compare_columns", "include_all", "float_tolerance"});
+		if (!cmp_cols.empty() && HasWithOption(opts, "compare_columns")) {
+			throw ParserException("TABULAR DIFF: cannot specify both COMPARE (...) and WITH (compare_columns = ...)");
+		}
+	}
 
 	vector<FunctionArgument> args;
 	args.emplace_back(ConstantExpression::String(src));
@@ -1672,7 +1835,7 @@ arena_ptr<TransformResultValue> TransformTabularDiffTableExpr(PEGTransformer &tr
 	} else {
 		args.emplace_back(ParseStandardExpr(JoinQuotedList(keys)));
 	}
-	if (!use_hash && !cmp_cols.empty()) {
+	if (!cmp_cols.empty()) {
 		args.push_back(NamedArg("compare_columns", ParseStandardExpr(JoinQuotedList(cmp_cols))));
 	}
 	for (auto &o : opts) {
@@ -1953,7 +2116,7 @@ arena_ptr<TransformProcess> TransformTabularMatchScoreProcess(PEGTransformer &tr
 }
 
 //===--------------------------------------------------------------------===//
-// Dialect Extension Class & SFINAE Registration
+// Dialect & Grammar Extension Classes, SFINAE Registration
 //===--------------------------------------------------------------------===//
 
 class TabularDialectExtension final : public DialectExtension {
@@ -1979,9 +2142,46 @@ bool RegisterDialectImpl(DatabaseInstance &, long) {
 	return false;
 }
 
-} // anonymous namespace
+#if ANOFOX_HAS_GRAMMAR_EXTENSION_HEADERS
+class TabularGrammarExtension final : public GrammarExtension {
+public:
+	TabularGrammarExtension() : GrammarExtension("tabular", "Anofox Tabular SQL syntax") {
+	}
 
-void BuildTabularGrammarChanges(ParsedGrammar &g) {
+	vector<GrammarChange> GetChanges() const override {
+		return BuildTabularGrammarChangeList();
+	}
+};
+
+template <class EXT = GrammarExtension>
+auto RegisterGrammarImpl(DatabaseInstance &db, int)
+    -> decltype(EXT::Register(std::declval<DatabaseInstance &>(), std::declval<shared_ptr<EXT>>()), bool()) {
+	EXT::Register(db, make_shared_ptr<TabularGrammarExtension>());
+	return true;
+}
+
+template <class EXT = GrammarExtension>
+bool RegisterGrammarImpl(DatabaseInstance &, long) {
+	return false;
+}
+
+//! Collects the grammar as GrammarChange objects, with the ParsedGrammar calls AppendTabularGrammar uses
+struct GrammarChangeCollector {
+	vector<GrammarChange> changes;
+
+	void AddRule(const string &rule_definition, grammar_transform_process_function_t transform_process = nullptr) {
+		changes.push_back(GrammarChange::AddRule(rule_definition, std::move(transform_process)));
+	}
+	void PrependChoice(const string &rule_name, const string &choice) {
+		changes.push_back(GrammarChange::PrependChoice(rule_name, choice));
+	}
+};
+#endif
+
+//! The TABULAR grammar, the single source for the dialect (GRAMMAR = ParsedGrammar) and the grammar
+//! extension (GRAMMAR = GrammarChangeCollector). Every rule it adds is named Tabular*.
+template <class GRAMMAR>
+void AppendTabularGrammar(GRAMMAR &g) {
 	// Shared contextual helpers (ZERO ReservedKeyword additions)
 	g.AddRule("TabularSqlFlag <- 'SQL'");
 	g.AddRule("TabularWithOption <- ColLabelOrString ('=' / ':=') Expression", TransformTabularWithOptionProcess);
@@ -2149,10 +2349,10 @@ void BuildTabularGrammarChanges(ParsedGrammar &g) {
 	g.PrependChoice("SelectAtom", "TabularDiffSchema");
 
 	// 9. SHOW TABULAR MODELS / STATUS
-	g.AddRule("ShowTabularModels <- 'SHOW' 'TABULAR' 'MODELS'", TransformShowTabularModelsProcess);
-	g.AddRule("ShowTabularStatus <- 'SHOW' 'TABULAR' 'STATUS'", TransformShowTabularStatusProcess);
-	g.PrependChoice("DescribeStatement", "ShowTabularModels");
-	g.PrependChoice("DescribeStatement", "ShowTabularStatus");
+	g.AddRule("TabularShowModels <- 'SHOW' 'TABULAR' 'MODELS'", TransformShowTabularModelsProcess);
+	g.AddRule("TabularShowStatus <- 'SHOW' 'TABULAR' 'STATUS'", TransformShowTabularStatusProcess);
+	g.PrependChoice("DescribeStatement", "TabularShowModels");
+	g.PrependChoice("DescribeStatement", "TabularShowStatus");
 
 	// 10. Expression-level forms (SingleExpression — all TABULAR-prefixed)
 	g.AddRule("TabularDomIban <- 'IBAN'");
@@ -2204,20 +2404,49 @@ void BuildTabularGrammarChanges(ParsedGrammar &g) {
 	g.PrependChoice("SingleExpression", "TabularExtractExpr");
 }
 
+} // anonymous namespace
+
+void BuildTabularGrammarChanges(ParsedGrammar &g) {
+	AppendTabularGrammar(g);
+}
+
+#if ANOFOX_HAS_GRAMMAR_EXTENSION_HEADERS
+vector<GrammarChange> BuildTabularGrammarChangeList() {
+	GrammarChangeCollector collector;
+	AppendTabularGrammar(collector);
+	return std::move(collector.changes);
+}
+#endif
+
 #endif // ANOFOX_HAS_PEG_DIALECT_HEADERS
 
 void RegisterTabularPegDialect(DatabaseInstance &db) {
 #if ANOFOX_HAS_PEG_DIALECT_HEADERS
 	try {
-		(void)RegisterDialectImpl(db, 0);
+		if (!RegisterDialectImpl(db, 0)) {
+			AnofoxTrace(AnofoxLogLevel::Debug, "peg: this DuckDB build has no DialectExtension::Register");
+		}
 	} catch (InvalidInputException &ex) {
+		// The extension was loaded into this database before
 		if (string(ex.what()).find("already registered") == string::npos) {
 			throw;
 		}
+		AnofoxTrace(AnofoxLogLevel::Debug, "peg: the 'tabular' dialect is already registered");
 	}
-#else
-	(void)db;
 #endif
+#if ANOFOX_HAS_GRAMMAR_EXTENSION_HEADERS
+	try {
+		if (!RegisterGrammarImpl(db, 0)) {
+			AnofoxTrace(AnofoxLogLevel::Debug, "peg: this DuckDB build has no GrammarExtension::Register");
+		}
+	} catch (InvalidInputException &ex) {
+		if (string(ex.what()).find("already exists") == string::npos) {
+			throw;
+		}
+		AnofoxTrace(AnofoxLogLevel::Debug, "peg: the 'tabular' grammar extension is already registered");
+	}
+#endif
+	(void)db; // unused without the 2.0 headers
 }
 
 void RegisterTabularPegDialect(ExtensionLoader &loader) {
@@ -2225,11 +2454,11 @@ void RegisterTabularPegDialect(ExtensionLoader &loader) {
 }
 
 bool HasTabularPegDialectSupport() {
-#if ANOFOX_HAS_PEG_DIALECT_HEADERS
-	return true;
-#else
-	return false;
-#endif
+	return ANOFOX_HAS_PEG_DIALECT_HEADERS != 0;
+}
+
+bool HasTabularGrammarExtensionSupport() {
+	return ANOFOX_HAS_GRAMMAR_EXTENSION_HEADERS != 0;
 }
 
 } // namespace anofox
