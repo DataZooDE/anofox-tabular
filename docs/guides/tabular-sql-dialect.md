@@ -2,9 +2,12 @@
 
 > Declarative data-quality, PII, profiling, anomaly, diff, and text-cleansing statements that compile directly to `anofox-tabular`'s portable SQL functions.
 
-On DuckDB 2.0+, `anofox-tabular` registers a standalone contextual Packrat PEG SQL dialect named
-`'tabular'`. It is **off by default** until you opt in per session with
-`SET current_dialect = 'tabular';`.
+On DuckDB 2.0+, `anofox-tabular` registers a contextual Packrat PEG grammar extension and SQL
+dialect named `'tabular'`. It is **off by default** until you opt in per session with either:
+
+- `SET active_grammar_extensions = ['tabular'];` (composable — combines cleanly with other
+  DuckDB 2.0 grammar extensions such as `'scenario'`)
+- `SET current_dialect = 'tabular';` (legacy single-dialect activation, kept as an alias)
 
 ## Conceptual model: syntactic sugar with zero hidden semantics
 
@@ -29,8 +32,8 @@ compresses those patterns into declarative statements without introducing a seco
    SQL functions, DuckDB 1.5.6 users (and parameterized application code) have the exact same
    capabilities — including `run_checks_spec(spec_json)` and the 3-argument
    `pii_mask(text, strategy, types)` overload. Functions that stay standard SQL today
-   (`text_embed()`, `money()` / `money_*()`, and `text_dedupe_clusters()` until `TABULAR DEDUPE` is
-   added) compose directly inside the same CTEs and queries alongside `TABULAR` statements.
+   (`text_embed()`, `money()` / `money_*()`) compose directly inside the same CTEs and queries
+   alongside `TABULAR` statements (and `TABULAR DEDUPE` lowers to `text_dedupe_clusters()`).
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/peg-dialect-lowering-dark.svg"><source media="(prefers-color-scheme: light)" srcset="../assets/peg-dialect-lowering-light.svg"><img alt="DuckDB 2.0 Packrat PEG lowering for the tabular SQL dialect into Execute and SQL audit modes, with DuckDB 1.5.6 standard SQL portability" src="../assets/peg-dialect-lowering-light.svg" width="880"></picture>
 
@@ -131,14 +134,20 @@ Supported check rule clauses inside `TABULAR CHECK (...)`:
 - `SCHEMA HAS (<col1>, ...)`
 - `OCCURRENCE(<col>) <bound>`
 - `MATCH_RATE(<k1>, ...) IN <table>(<rk1>, ...) <bound>`
-- `SEMANTIC(<col>, '<question>') <bound>` (uses `anofox-decide`)
+- `SEMANTIC(<col>, '<question>') [(threshold := ..., model := '...', allow_remote := true|false)] <bound>` (uses `anofox-decide`; `allow_remote` defaults to `false`, blocking hosted models unless opted in)
 - `REL_COUNT_CHANGE(<date_col>) <bound>`
 - `METRIC_ANOMALY_IQR(<date_col>, <metric_col>) [<bound>]`
 - `ROLLING_VALUES(<date_col>, <col>) [<bound>]`
 - Arbitrary boolean SQL expression (row-level when paired with `ON VIOLATION`)
 
 Bounds accept `>=`, `<=`, `>`, `<`, `=`, or `BETWEEN <low> AND <high>` (including negative bounds
-such as `BETWEEN -0.3 AND 0.5`). Append `WARN` to mark a suite rule as `monitor_only`.
+such as `BETWEEN -0.3 AND 0.5` and underscore digit separators such as `1_000_000`). Strict `>`
+and `<` preserve strict inequality through `lower_exclusive` / `upper_exclusive` (for example,
+`VOLUME > 0` fails on an empty table and `NULL_RATE(x) < 0.05` fails at `0.05`). Append `WARN` to
+mark a suite rule as `monitor_only`. In suite mode (without `ON VIOLATION`), unbounded row-level
+rules (`amount > 0`, `EXPECT(...)`, `VALUES ... IN (...)`, `REGEX ... MATCHES ...`) require either
+an explicit bound (e.g. `>= 1.0`) or `WARN` — omitting both raises a `ParserException` so rules
+cannot silently pass. `WARN` and bounds are rejected under `ON VIOLATION`.
 
 ### Row-Level `ON VIOLATION TAG | DROP | QUARANTINE`
 
@@ -417,7 +426,10 @@ TABULAR PROFILE SEMANTIC TYPES ON raw_orders WITH (sample_size := 50, use_decide
 
 Supports `ISOLATION FOREST`, `DBSCAN`, and `OUTLIER TREE`. Single-column queries automatically
 route to univariate functions; multi-column lists route to `_mv` variants (`isolation_forest_mv`,
-`dbscan_mv`) or `outlier_tree`:
+`dbscan_mv`) or `outlier_tree`. When `BY <id_col>` is supplied without an explicit `output_mode`,
+the dialect automatically selects the algorithm's row-level mode (`'scores'` for Isolation Forest,
+`'clusters'` for DBSCAN, `'outliers'` for Outlier Tree). Unknown `WITH (...)` options are rejected
+with a `ParserException`:
 
 ```sql
 -- DuckDB 2.0+
@@ -428,7 +440,7 @@ FROM (
     TABULAR ANOMALIES ON raw_orders (amount)
     USING ISOLATION FOREST
     BY order_id
-    WITH (contamination := 0.25, output_mode := 'scores')
+    WITH (contamination := 0.25)
 )
 ORDER BY order_id;
 
@@ -449,7 +461,8 @@ TABULAR ANOMALIES ON staff (level, salary) USING OUTLIER TREE BY staff_id;
 
 ## 8. Table & Schema Diffing (`TABULAR DIFF`)
 
-Supports `AGAINST`, `TO`, and `VS` as synonyms (matching `anofox-scenario`):
+Supports `AGAINST`, `TO`, and `VS` as synonyms (matching `anofox-scenario`). `COMPARE (...)` is
+rejected when combined with `USING HASH`, and unknown `WITH (...)` keys raise a `ParserException`:
 
 ```sql
 -- DuckDB 2.0+

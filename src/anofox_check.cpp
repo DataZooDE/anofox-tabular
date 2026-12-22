@@ -920,7 +920,7 @@ string BuildSemanticOutcomeSQL(const string &column_name, const string &question
 	const string col = QuoteSqlIdentifier(column_name);
 	string call = "decide_probability(CAST(" + col + " AS VARCHAR), '" + EscapeSqlStringLiteral(question) + "'";
 	if (!model.IsNull()) {
-		call += ", model := '" + EscapeSqlStringLiteral(model.ToString()) + "'";
+		call += ", '" + EscapeSqlStringLiteral(model.ToString()) + "'";
 	}
 	call += ")";
 	if (!allow_remote && !model.IsNull() && !model.ToString().empty()) {

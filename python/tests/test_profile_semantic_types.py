@@ -416,7 +416,7 @@ def test_review_runtime_model_swap(instrumented, provider):
     con.execute("CREATE TEMP TABLE texts AS SELECT 'alpha' AS v")
     con.execute("PREPARE review_swap AS SELECT * FROM profile_semantic_types('texts', model := 'stub')")
     state['provider'] = provider  # No catalog invalidation, no outbound provider.
-    with pytest.raises(duckdb.Error, match="profile_semantic_types: model 'stub' runs remotely"):
+    with pytest.raises(duckdb.Error, match="profile_semantic_types: decide model is missing or remote"):
         con.execute('EXECUTE review_swap').fetchall()
     assert calls == [], 'The distribution function must not run before the guard'
     assert ('execute', provider) in observations

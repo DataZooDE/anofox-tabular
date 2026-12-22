@@ -48,7 +48,7 @@ that executes many checks from a checks table. Load with `LOAD anofox_tabular;` 
 - **Positional arguments only**, except: `reference_date :=` (or positional), `start_date :=` /
   `end_date :=` (named only, both or neither, not with a non-NULL `reference_date`), and
   `fill_missing_days :=` (named only, `rel_count_change`), and `semantic_check` options
-  `min_rate :=`, `threshold :=`, `model :=` (named only). Any other `name :=` is
+  `min_rate :=`, `threshold :=`, `model :=`, `allow_remote :=` (named only). Any other `name :=` is
   `Invalid named parameter`. Passing `reference_date` both ways is an error.
 - **Time-aware checks evaluate the latest date in the data by default** — a day that never
   arrived is never checked. Anchor a nightly check with `reference_date` (or
@@ -81,10 +81,10 @@ that executes many checks from a checks table. Load with `LOAD anofox_tabular;` 
   row counts as non-compliant (TRY semantics); in the direct function it raises.
 - **`semantic_check` needs `anofox_decide` installed and loaded** in the same connection.
   NULL input never reaches decide and is excluded from the rate. A NULL model answer counts
-  as non-compliant. Empty/all-NULL input passes trivially. Hosted decide models send the
-  non-NULL column values and question to their provider; local models do not. `stub` always
-  returns 0.5, with no inference network or model download. Omitted/NULL `model` uses decide's
-  default, which may be hosted. Runtime/model errors propagate.
+  as non-compliant. Empty/all-NULL input passes trivially. Hosted decide models are blocked by
+  default (`allow_remote := false`) at bind and execution time; pass `allow_remote := true`
+  (or `params.allow_remote = true` in suites) to send non-NULL values to a hosted model. `stub`
+  always returns 0.5, with no inference network or model download. Runtime/model errors propagate.
 
 ## Sample data (used by every example below)
 
@@ -123,7 +123,7 @@ All return `status VARCHAR` first and `message VARCHAR` last. Bounds marked † 
 | `duplicate_count` | `column_names VARCHAR \| VARCHAR[] [, max_duplicates BIGINT = 0]` | `duplicate_count BIGINT, total_count BIGINT, threshold BIGINT` |
 | `occurrence` | `column_name, mode VARCHAR, lower_threshold BIGINT†, upper_threshold BIGINT†` | `mode VARCHAR, occurrence BIGINT, extreme_value VARCHAR, distinct_values BIGINT, lower_threshold BIGINT, upper_threshold BIGINT` |
 | `compliance` | `expression VARCHAR [, min_rate DOUBLE = 1.0]` | `compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT, threshold DOUBLE` |
-| `semantic_check` | `column_name VARCHAR, question VARCHAR [, min_rate := DOUBLE = 1.0, threshold := DOUBLE = 0.5, model := VARCHAR = NULL]` | `compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT, threshold DOUBLE` |
+| `semantic_check` | `column_name VARCHAR, question VARCHAR [, min_rate := DOUBLE = 1.0, threshold := DOUBLE = 0.5, model := VARCHAR = NULL, allow_remote := BOOLEAN = false]` | `compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT, threshold DOUBLE` |
 | `freshness` | `timestamp_column, max_age INTERVAL [, reference_time TIMESTAMP\|TIMESTAMPTZ = now (UTC)]` | `metric_value TIMESTAMP, threshold TIMESTAMP, age_seconds BIGINT` |
 | `zscore` | `column_name, threshold DOUBLE` (> 0, e.g. 3.0) | `mean DOUBLE, stddev DOUBLE, outlier_count BIGINT, total_count BIGINT, outlier_rate DOUBLE, threshold DOUBLE` |
 | `iqr` | `column_name, iqr_multiplier DOUBLE` (e.g. 1.5) | `q1, q3, iqr, lower_bound, upper_bound DOUBLE, outlier_count BIGINT, total_count BIGINT, multiplier DOUBLE` |
@@ -350,7 +350,7 @@ Required: `check_name`, `check_type`, `table_name`. Optional (missing = `NULL`,
 | `agg` | the aggregate | `agg` (req.): avg/min/max/sum/median/stddev | yes |
 | `duplicate_count` | duplicates | — (key in `column_name`) | yes |
 | `compliance` | compliance rate | `expression` (req.) | yes |
-| `semantic_check` | compliance rate over non-NULL inputs | `question` (req.), `column` (alternative to `column_name`), `threshold` (0.5), `model` (decide default) | yes |
+| `semantic_check` | compliance rate over non-NULL inputs | `question` (req.), `column` (alternative to `column_name`), `threshold` (0.5), `model` (decide default), `allow_remote` (`false`) | yes |
 | `freshness` | age in **seconds** | `reference_time` (default now UTC; accepts tokens) | yes |
 | `occurrence` | extreme frequency | `mode`: `max` (default) / `min` | no |
 | `match_rate` | match rate | `right_table`, `right_keys` (req.), `left_keys` (default `column_name`) | no |
@@ -441,7 +441,8 @@ run_checks_spec(spec_json VARCHAR) -> TABLE(same 11 columns as run_checks)
 ```
 
 Canonical name: `anofox_tab_run_checks_spec`. Runs a JSON array of check objects (same fields as
-the `run_checks` checks table, with `params` as a JSON object or JSON string) without creating a
+the `run_checks` checks table, plus optional `lower_exclusive` / `upper_exclusive` booleans for
+strict `>` / `<` bounds, with `params` as a JSON object or JSON string) without creating a
 checks table first:
 
 ```sql
@@ -547,5 +548,5 @@ In production replace the fixed dates with tokens so the table needs no daily `U
   for a gate wrap it in `CASE WHEN count(*) > 0 THEN error(...) END`.
 - **Qualified/quoted names**: `'sales.orders'` (schema or attached DB); a table named with a dot is `'"orders.archive"'`.
 - **Inline JSON suites (`run_checks_spec`)**: see `### run_checks_spec` above for stateless CI checks without creating a checks table.
-- **DuckDB 2.0+ dialect (`SET current_dialect = 'tabular';`)**: suite form `TABULAR CHECK [SQL] ON <table> [WITH (...)] (<rules>)` lowers to `run_checks_spec` (`WITH (...)` applies to suites only); events form `TABULAR CHECK EVENTS [SQL] ON <table> (<rule>)` lowers to `*_events`; row-level form `TABULAR CHECK [SQL] ON (<table> | (<subquery>)) (<rules>) ON VIOLATION TAG | DROP | QUARANTINE` filters rows with fail-closed `COALESCE` on `NULL` predicates. See `docs/guides/tabular-sql-dialect.md`.
+- **DuckDB 2.0+ dialect (`SET active_grammar_extensions = ['tabular'];` or legacy `SET current_dialect = 'tabular';`)**: suite form `TABULAR CHECK [SQL] ON <table> [WITH (...)] (<rules>)` lowers to `run_checks_spec` (strict `>`/`<` emit `lower_exclusive`/`upper_exclusive`; unbounded row rules require a bound or `WARN`; `WITH (...)` applies to suites only); events form `TABULAR CHECK EVENTS [SQL] ON <table> (<rule>)` lowers to `*_events`; row-level form `TABULAR CHECK [SQL] ON (<table> | (<subquery>)) (<rules>) ON VIOLATION TAG | DROP | QUARANTINE` filters rows with fail-closed `COALESCE` on `NULL` predicates (rejects `WARN` and suite bounds). See `docs/guides/tabular-sql-dialect.md`.
 - **Internals**: See `docs/architecture/04-data-quality-and-contract.md` (check execution, suites, fail-closed filtering, integration contract) and `docs/architecture/07-duckdb-compat-and-peg-dialect.md` (`TABULAR CHECK` lowering).

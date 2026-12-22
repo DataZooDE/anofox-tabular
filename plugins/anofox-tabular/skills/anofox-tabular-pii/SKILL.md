@@ -40,10 +40,12 @@ models with `text_model_status()`; explicitly provision one with
    column known to hold one PII kind use `pii_mask_value(col, 'NAME', ...)` (masks the whole value,
    no detection). A re-scan of masked output cannot prove it clean.
 3. **`pii_scan_table` / `pii_audit_table` read through a second connection:** regular tables and
-   views only, never TEMP tables (`Invalid Input Error: pii_scan_table: 't' is a TEMP table, which
-   is not supported ...`); committed data only — inside `BEGIN` with uncommitted changes they fail
-   at bind (`Binder Error: pii_audit_table reads the last committed data, ...`). On DuckDB 2.0 that
-   error aborts the transaction. Call them after `COMMIT`.
+   views only, never TEMP tables (`Binder Error: pii_scan_table: 't' is a TEMP table, which
+   is not supported ...`), checked at both bind and execution time (even when shadowing a permanent
+   table or via `PREPARE`/`EXECUTE`); committed data only — inside `BEGIN` with uncommitted
+   changes they fail (`Binder Error` / `Invalid Input Error`). On DuckDB 2.0 that error aborts the
+   transaction. Call them after `COMMIT`. If a column fails to read during `pii_audit_table` (e.g.,
+   a view cast error), it fails fast with an error instead of skipping the column.
 4. **Column lists are ONE comma-separated `VARCHAR`** (`'email, note'`), not a `VARCHAR[]`.
    Names are case-insensitive; an unknown name is a Binder Error listing the available columns.
    `id_column` of `pii_audit_table` is **named only** (`id_column := 'customer_id'`).
@@ -72,12 +74,15 @@ models with `text_model_status()`; explicitly provision one with
 11. **NER/offline:** first NER-needing detection downloads the verified format-2 model to
     `~/.duckdb/extensions/anofox/ner/<model>/2/`. `SET anofox_tab_text_auto_download = false` → status
     `NOT_DOWNLOADED`, `NAME` falls back to a given-name dictionary (confidence 0.5),
-    ORG/LOC/MISC are not found, scan status gets the suffix ` (NER unavailable)`. Without the
-    model detection goes on silently unless `SET anofox_ner_required = true`. The ggml CPU
+    ORG/LOC/MISC are not found, scan status gets the suffix ` (NER unavailable)`, and a one-time
+    `warn` trace notes the fallback. Set `SET anofox_ner_required = true` to fail closed on any
+    missing model or runtime NER inference failure. The ggml CPU
     backend ships on Linux x64, macOS arm64 and Windows x64; unsupported CPUs report
     `NOT_AVAILABLE`. The portable benchmark instructions are in `bench/ner/README.md`.
-12. **Raw PII in results:** `sample_values` (scan), `original_value` / `matched_text` (audit) are
-    unmasked. Share only `masked_value` or aggregate counts.
+12. **Raw PII in results:** `sample_values` (scan) and `original_value` / `matched_text` (audit)
+    contain raw PII by default. Pass `include_values := false` on `pii_scan_table` /
+    `pii_audit_table` to redact matched text to `[TYPE]` labels (or share only `masked_value` /
+    aggregate counts).
 13. **Not detected:** GDPR Art. 9 special categories (health, religion, ...), Swiss AHV, Austrian
     SVNR, bare 9-digit numbers, dates without a birth keyword.
 
@@ -280,7 +285,7 @@ SELECT * FROM (VALUES
 ### `pii_scan_table` — which columns hold which PII
 
 ```text
-pii_scan_table(table_name VARCHAR [, columns VARCHAR]) -> TABLE(
+pii_scan_table(table_name VARCHAR [, columns VARCHAR] [, include_values := BOOLEAN = true]) -> TABLE(
     column_name VARCHAR, pii_type VARCHAR, match_count BIGINT, sample_values VARCHAR[],
     confidence DOUBLE, values_scanned BIGINT, status VARCHAR, checked_types VARCHAR[],
     ner_model VARCHAR)
@@ -290,6 +295,7 @@ pii_scan_table(table_name VARCHAR [, columns VARCHAR]) -> TABLE(
 |-------|---------|---------|
 | `table_name` | required | table or view (not TEMP) |
 | `columns` | all text columns (`VARCHAR`, `JSON`, nested types containing `VARCHAR`, scanned as their VARCHAR rendering) | comma-separated; positional or `columns := '...'`; a named non-text column is cast to VARCHAR and scanned |
+| `include_values` | `true` | named only; `false` redacts `sample_values` to `[TYPE]` labels (`NULL` is a Binder Error) |
 
 One row per (column, type found) plus one row per column without a match, in table column
 order, then by `pii_type`. `pii_type` `NULL` / `match_count` 0 on no-match rows.
@@ -320,15 +326,17 @@ RESET anofox_pii_enabled_types;
 ### `pii_audit_table` — one row per match
 
 ```text
-pii_audit_table(table_name VARCHAR [, columns VARCHAR] [, id_column := VARCHAR]) -> TABLE(
+pii_audit_table(table_name VARCHAR [, columns VARCHAR] [, id_column := VARCHAR] [, include_values := BOOLEAN = true]) -> TABLE(
     row_id BIGINT, [<id_column> <its type>,] column_name VARCHAR, pii_type VARCHAR,
     original_value VARCHAR, masked_value VARCHAR, start_pos BIGINT, end_pos BIGINT,
     confidence DOUBLE, matched_text VARCHAR)
 ```
 
 `row_id` is the 1-based row number. `masked_value` = whole cell masked with
-`anofox_pii_default_mask_strategy` (only detected PII). `original_value`, `matched_text` = raw PII.
-Positions are UTF-8 bytes within the cell (or its VARCHAR rendering for nested columns).
+`anofox_pii_default_mask_strategy` (only detected PII). `original_value`, `matched_text` = raw PII
+unless `include_values := false` (which redacts detected PII to `[TYPE]` labels; `NULL` is a
+Binder Error). Column read errors fail fast with `Invalid Input Error` instead of skipping the
+column. Positions are UTF-8 bytes within the cell (or its VARCHAR rendering for nested columns).
 
 ```sql
 SELECT customer_id, column_name, pii_type, masked_value
@@ -350,7 +358,7 @@ SELECT * FROM pii_audit_table('scratch_notes');
 ```
 
 ```text
-Invalid Input Error: pii_audit_table: 'scratch_notes' is a TEMP table, which is not supported: the table is read through a separate connection that cannot see TEMP tables. Copy it into a regular table first (CREATE TABLE ... AS SELECT * FROM scratch_notes)
+Binder Error: pii_audit_table: 'scratch_notes' is a TEMP table, which is not supported: the table is read through a separate connection that cannot see TEMP tables. Copy it into a regular table first (CREATE TABLE ... AS SELECT * FROM scratch_notes)
 ```
 
 ### `pii_status`, `pii_config`

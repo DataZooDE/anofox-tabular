@@ -97,16 +97,16 @@ Two or more personas reached these independently, which makes them the strongest
 - **Severity** is the highest among the merged findings.
 - **Status.** `W1 S1` to `W1 S6` is Wave 1 with its slice; `W2` is the Wave 2 backlog. A split entry names what stays in Wave 2.
 
-| Slice | Topic | Where |
-|-------|-------|-------|
-| S1 | `fix-peg-dq`: PEG dialect, data quality | parallel worktree |
-| S2 | `fix-anomaly-prof`: anomaly detection, profiling, tracing | parallel worktree |
-| S3 | `fix-text-ml`: text models, matching, dedupe | parallel worktree |
-| S4 | `fix-net-master`: email, postal, telemetry, phone, VAT, money | parallel worktree |
-| S5 | `fix-pii-ner-2`: PII and NER | parallel worktree |
-| S6 | `fix-ci-tests`: CI, build, Python test gating | **this branch** |
+| Slice | Topic | Status |
+|-------|-------|--------|
+| S1 | `fix-peg-dq`: PEG dialect, data quality | merged on `fix/opus-crew-review` |
+| S2 | `fix-anomaly-prof`: anomaly detection, profiling, tracing | merged on `fix/opus-crew-review` |
+| S3 | `fix-text-ml`: text models, matching, dedupe | merged on `fix/opus-crew-review` |
+| S4 | `fix-net-master`: email, postal, telemetry, phone, VAT, money | merged on `fix/opus-crew-review` |
+| S5 | `fix-pii-ner-2`: PII and NER | merged on `fix/opus-crew-review` |
+| S6 | `fix-ci-tests`: CI, build, Python test gating | merged on `fix/opus-crew-review` |
 
-Slice 6 is implemented on this branch. Slices 1 to 5 are implemented in parallel Wave 1 worktrees; the integrator merges and verifies all six together. The status column records the assigned scope, not a merged result.
+All six Wave 1 slices are merged and verified together on `fix/opus-crew-review`. The status column records the final Wave 1 vs. Wave 2 disposition of each finding.
 
 ### 3.1 P0 — Critical (19)
 
@@ -158,8 +158,8 @@ Slice 6 is implemented on this branch. Slices 1 to 5 are implemented in parallel
 | **`PERF-07`** | Embeddings | `src/anofox_text_embed_sql.cpp:225-239`; `src/anofox_text_embed.cpp:278-281`; `src/anofox_text_match.cpp:946-956` | Equal strings in a chunk are embedded again each time. | Deduplicate per batch in `Embedder::Embed` | W1 S3 · W2: cache across chunks |
 | **`PERF-08`** | PII | `src/anofox_pii.cpp:973-979,3252-3281,3426-3435` | 17 default `std::regex` recognizers scan every value, although most cannot match text without digits. | One shared byte-class scan (`TextScanHints`) as prefilter | W1 S5 · W2: move patterns to RE2 |
 | **`PERF-09`** | Text matching | `src/anofox_text_match.cpp:514-518,545` | `FuzzyText` compiles two to four RE2 patterns per call. | Compile once | W1 S3 |
-| **`PERF-10`** | Text matching | `src/anofox_text_match.cpp:255-262,283-292,598-605` | Jaro-Winkler runs a one-row DuckDB expression with boxed values per token pair. | Batched host call, flat arrays | W2 |
-| **`PERF-11`** | Dedupe | `src/include/anofox_text_dedupe_kernel.hpp:158-159`; `src/anofox_text_dedupe.cpp:223-237,272`; `src/anofox_text_match.cpp:1129,1185-1255` | Both directions build boxed diagnostics that `clusters` mode discards; 3 KB embeddings are copied per access. | Return embeddings by `const` reference; build diagnostics only for `pairs` | W1 S3 · W2: share symmetric metrics between directions |
+| **`PERF-10`** | Text matching | `src/anofox_text_match.cpp:255-262,283-292,598-605` | Jaro-Winkler runs a one-row DuckDB expression with boxed values per token pair. | Batched host call, flat arrays | W1 S3 |
+| **`PERF-11`** | Dedupe | `src/include/anofox_text_dedupe_kernel.hpp:158-159`; `src/anofox_text_dedupe.cpp:223-237,272`; `src/anofox_text_match.cpp:1129,1185-1255` | Both directions build boxed diagnostics that `clusters` mode discards; 3 KB embeddings are copied per access. | Return embeddings by `const` reference; build diagnostics only for `pairs`; share symmetric metrics across orientations | W1 S3 |
 | **`PERF-12`** | Email DNS | `src/anofox_email_dns.cpp:384-390,461-472,510-512`; `src/anofox_email.cpp:576-586,628-636` | Lookups are serial, and timeouts are not cached: 10,000 rows on one dead domain wait for hours. | Cache timeouts briefly; check interrupts | W1 S4 · W2: async c-ares per chunk, no duplicate lookups in flight |
 | **`PERF-13`** | Email SMTP | `src/anofox_email_smtp.cpp:775-946,1021-1034` | A new TCP and SMTP session per address; a dead MX host is retried for every row. | Interrupt checks now; reuse sessions per MX host | W1 S4 · W2: SMTP pooling per MX, dead-host cache |
 | **`PERF-14`** | Postal | `src/anofox_postal.cpp:192,228-250,252-280,576-597` | One process-wide lock covers parsing and writing the result vector. | Check `initialized` before locking; release the lock before writing | W1 S4 · W2: deduplicate per chunk; check libpostal thread safety |
@@ -183,24 +183,24 @@ Slice 6 is implemented on this branch. Slices 1 to 5 are implemented in parallel
 
 | Persona IDs | Area | Location | Finding | Fix | Status |
 |-------------|------|----------|---------|-----|--------|
-| **`CORR-07`** | VAT | `src/anofox_vat_checksum.cpp:127-147` | Spanish IDs starting with `K`, `L` or `M` are checked with the company rule instead of modulo 23. | Use the NIF letter; confirm with AEAT or VIES test values, since older rules differ | W1 S4 |
+| **`CORR-07`** | VAT | `src/anofox_vat_checksum.cpp:127-147` | Spanish IDs starting with `K`, `L` or `M` are checked with the company rule instead of modulo 23. | Use the NIF letter; confirm with AEAT or VIES test values, since older rules differ | W2 (deferred: AEAT Orden 1998 vs `python-stdnum` ambiguity) |
 | **`CORR-08`** | Profiling | `src/anofox_profile.cpp:83-102` | An `ENUM` whose labels contain `INT` or `DATE` is classified as numeric or temporal. | Classify by `LogicalTypeId` | W1 S2 |
 | **`CORR-09`** | Data quality | `src/anofox_check.cpp:1036,1045-1046,1064`; `src/anofox_check_suite.cpp:1620-1626` | `NaN` days in the baseline make the IQR bounds `NaN` and raise a false alarm. | Aggregate finite values only | W2 |
 | **`CORR-10`**, `P2-09` | Email SMTP | `src/anofox_email_smtp.cpp:730-776,852-860` | Every connect failure returns early, so further addresses are never tried (for example IPv4 after IPv6). | Continue with the next address unless the overall deadline has passed | W1 S4 |
-| **`CORR-11`** | Email SMTP | `src/anofox_email_smtp.cpp:1042-1048`; `src/anofox_email.cpp:65-78` | Only the last MX failure counts, so a temporary failure can become "invalid". | Prefer the temporary reason | W2 |
-| **`CORR-12`** | Email DNS | `src/anofox_email_dns.cpp:384-390,588-602` | After an MX timeout or `SERVFAIL`, the address record is used as mail host and cached. | Fall back only if the domain has no MX record | W2 |
+| **`CORR-11`** | Email SMTP | `src/anofox_email_smtp.cpp:1042-1048`; `src/anofox_email.cpp:65-78` | Only the last MX failure counts, so a temporary failure can become "invalid". | Prefer the temporary reason | W1 S4 |
+| **`CORR-12`** | Email DNS | `src/anofox_email_dns.cpp:384-390,588-602` | After an MX timeout or `SERVFAIL`, the address record is used as mail host and cached. | Fall back only if the domain has no MX record | W1 S4 |
 | **`CORR-13`**, `P2-01` | Email SMTP | `src/anofox_email_smtp.cpp:604` | `send()` on a reset connection raises `SIGPIPE` and can end the host process. | `MSG_NOSIGNAL`; `SO_NOSIGPIPE` on macOS | W1 S4 |
 | **`CORR-14`** | Money | `src/anofox_money.cpp:117-128,601-602` | Where `long double` has 64 bits (Windows, macOS ARM), multiplication loses digits above 2^53 thousandths; `money_in_range` does so everywhere. | Exact integer arithmetic | W2 |
 | **`CORR-15`** | Isolation Forest | `src/anofox_isolation_forest.cpp:533-543,1000-1008` | The path-length approximation is wrong for small leaves: 0.154 instead of 1.0 for two samples. | Exact values for small sizes | W2 |
-| **`CORR-16`** | Anomaly, data quality | `src/anofox_isolation_forest.cpp:203-218`; `src/anofox_outlier_tree.cpp:287-288,360-361`; `src/anofox_check.cpp:185-187,698` | Hash order, unbroken ties and samples without `ORDER BY` make results vary between runs or platforms. | Sort before shuffling; add tie-breakers and `ORDER BY` | W2 |
-| **`P2-02`** | PEG dialect | `src/anofox_peg_dialect.cpp:976-992` | `WARN` and `EXPECT` bounds are ignored with `ON VIOLATION`: rows are dropped anyway. | Reject the combination | W2 |
-| **`P2-03`** | PEG dialect | `src/anofox_peg_dialect.cpp:605,608,668` | Every boolean option value other than `true` means false, including `1` and typos. | Cast to `BOOLEAN`; throw on failure | W2 |
-| **`P2-05`**, `CORR-21` | Shared SQL helpers | `src/anofox_sql_utils.cpp:246-266`; `src/anofox_pii.cpp:4790-4798`; `src/anofox_check_suite.cpp:383-399,1525-1527`; `src/anofox_peg_dialect.cpp:445,452,1197,1214,1580` | Column lists are split at every comma, also inside quoted names. | Quote-aware splitting; keep JSON arrays as lists | W2 |
+| **`CORR-16`** | Anomaly, data quality | `src/anofox_isolation_forest.cpp:203-218`; `src/anofox_outlier_tree.cpp:287-288,360-361`; `src/anofox_check.cpp:185-187,698` | Hash order, unbroken ties and samples without `ORDER BY` make results vary between runs or platforms. | Sort before shuffling; add tie-breakers and `ORDER BY` | W1 S2 (OutlierTree ties) · W2 (IF shuffle, checks `ORDER BY`) |
+| **`P2-02`** | PEG dialect | `src/anofox_peg_dialect.cpp:976-992` | `WARN` and `EXPECT` bounds are ignored with `ON VIOLATION`: rows are dropped anyway. | Reject the combination | W1 S1 |
+| **`P2-03`** | PEG dialect | `src/anofox_peg_dialect.cpp:605,608,668` | Every boolean option value other than `true` means false, including `1` and typos. | Cast to `BOOLEAN`; throw on failure | W1 S1 |
+| **`P2-05`**, `CORR-21` | Shared SQL helpers | `src/anofox_sql_utils.cpp:246-266`; `src/anofox_pii.cpp:4790-4798`; `src/anofox_check_suite.cpp:383-399,1525-1527`; `src/anofox_peg_dialect.cpp:445,452,1197,1214,1580` | Column lists are split at every comma, also inside quoted names. | Quote-aware splitting; keep JSON arrays as lists | W1 S1 (`anofox_sql_utils` + PEG/check_suite) · W2 (remaining PII/check_suite call sites) |
 | **`P2-06`** | PEG dialect | `src/anofox_peg_dialect.cpp:465-471`; `src/anofox_check_suite.cpp:1354-1355` | `VALUES ... IN` compares text in suites but typed values per row, so `DOUBLE` columns fail in suites. | One typed predicate for both | W2 |
 | **`P2-07`** | PEG dialect | `src/anofox_peg_dialect.cpp:2013,2036-2041,2143` | Rule keywords win over columns of the same name: `volume > 5` checks the row count. | Document quoting; add a lookahead for tables named `sql` | W2 |
 | **`P2-11`** | PII | `src/anofox_pii.cpp:3636-3651` | `HASH` masking is unsalted and 64 bits long; phone and tax numbers can be recovered by brute force. | Optional HMAC key | W2 |
 | **`P2-12`** | Profiling | `src/anofox_profile.cpp:181-190` | `profile_summary` reports 0 NULLs when its query fails. | Raise the error | W2 |
-| **`P2-13`**, `PERF-12`†, `PERF-13`†, `CI P1-3`† | Email, postal | `src/anofox_email_smtp.cpp:202`; `src/anofox_postal.cpp:313-393` | Cancelling a query stops neither email checks nor postal downloads. The postal lock can be held for up to 76.5 minutes. | Interrupt checks in network loops, downloads and retry waits | W1 S4 (email) · W2: postal downloads and retry waits |
+| **`P2-13`**, `PERF-12`†, `PERF-13`†, `CI P1-3`† | Email, postal | `src/anofox_email_smtp.cpp:202`; `src/anofox_postal.cpp:313-393` | Cancelling a query stops neither email checks nor postal downloads. The postal lock can be held for up to 76.5 minutes. | Interrupt checks in network loops, downloads and retry waits | W1 S4 |
 | **`UX-18`** | API | `src/anofox_profile.cpp:1131-1133,1177,1219-1221`; `src/anofox_text_match_records.cpp:59-64`; `src/anofox_text_dedupe.cpp:410-411` | `use_decide` defaults and the model parameter name differ between functions. | Accept `model` and `decide_model`; reject unused options | W2 |
 | **`UX-19`** | Diff | `src/anofox_diff.cpp:641-683,774-784`; `python/src/anofox/diff.py:79-101` | `diff_hashdiff` declares bisection parameters only to reject them and lacks `compare_columns`. | Add `compare_columns`; document the reserved parameters | W2 |
 | **`UX-20`**, `P3-02` | PEG dialect | `src/anofox_peg_dialect.cpp:214-216,223-225,1053-1054,1078` | `EVENTS` bounds are cut to six decimals; invalid options raise `InternalException`. | Full precision; `ParserException` that names the option | W2 |
@@ -213,7 +213,7 @@ Slice 6 is implemented on this branch. Slices 1 to 5 are implemented in parallel
 | **`PERF-24`** | Catalogue | `src/anofox_text_catalogue_storage.inc:287-298,306-329` | A spilled catalogue is read again per batch, value by value. | Read vectors directly; prefetch | W2 |
 | **`PERF-25`** | Dedupe | `src/include/anofox_text_dedupe_rows.hpp:87-88,173-177,185-189` | Each fuzzy field stores a 3 KB vector, also for repeated values: about 12 GB at 1M rows with three fields. | Share vectors of equal texts; use the model's dimension | W2 |
 | **`PERF-26`** | Text scoring | `src/include/anofox_text_catalogue_score.hpp:20-24,27-31` | The dot product widens to `double` and is scalar without AVX. | Float prefilter with a proven error bound; exact kernel for survivors | W2 |
-| **`PERF-27`** | PII audit | `src/anofox_pii.cpp:3710,4980-4986,4989-5002` | Matching rows are detected twice, and the text is copied per match. | `DetectBatch` and `MaskWithMatches`; store each text once | W2 |
+| **`PERF-27`** | PII audit | `src/anofox_pii.cpp:3710,4980-4986,4989-5002` | Matching rows are detected twice, and the text is copied per match. | `DetectBatch` and `MaskFromMatches`; store each text once | W1 S5 |
 | **`PERF-28`** | PII | `src/anofox_pii.cpp:4228-4232,4260-4266` | `pii_detect_batch` boxes every value and batches only within one row. | Direct vector access; one batch per chunk | W2 |
 | **`PERF-29`** | PII | `src/anofox_pii.cpp:3316-3328` | `ValidateType` runs a pattern search whose result does not matter. | Remove it, after checking the recognizers that inherit the default `Validate` (always true) | W2 |
 | **`PERF-30`** | Isolation Forest | `src/anofox_isolation_forest.cpp:1054-1060,1358-1363` | Every tree shuffles all row indices to draw 256. | Floyd sampling; changes results for a given seed | W2 |
@@ -238,12 +238,12 @@ Slice 6 is implemented on this branch. Slices 1 to 5 are implemented in parallel
 | Persona IDs | Area | Location | Finding | Fix | Status |
 |-------------|------|----------|---------|-----|--------|
 | **`CORR-18`** | OutlierTree | `src/anofox_outlier_tree.cpp:234,343,988-996` | `NaN` passes the parameter checks; one case is undefined behavior. | Require finite values | W1 S2 |
-| **`CORR-19`** | Isolation Forest | `src/anofox_isolation_forest.cpp:134,366,482` | Split ranges above the largest `double` give infinite splits. | Interpolate from a unit sample | W2 |
-| **`CORR-20`** | Options | `src/anofox_check.cpp:1336,1397,1567`; `src/anofox_metric.cpp:844,856` | `::tolower` on signed `char` is undefined for non-ASCII input. | `StringUtil::Lower` | W2 |
+| **`CORR-19`** | Isolation Forest | `src/anofox_isolation_forest.cpp:134,366,482` | Split ranges above the largest `double` give infinite splits. | Interpolate from a unit sample | W1 S2 |
+| **`CORR-20`** | Options | `src/anofox_check.cpp:1336,1397,1567`; `src/anofox_metric.cpp:844,856` | `::tolower` on signed `char` is undefined for non-ASCII input. | `StringUtil::Lower` / `LowerOption` | W1 S1 (`anofox_check`), W1 S2 (`anofox_metric`) |
 | **`CORR-22`** | PII | `src/anofox_pii.cpp:1572-1583` | German tax IDs with a digit repeated four or more times are accepted. | Reject counts above three | W2 |
 | **`P3-01`** | PEG dialect | `src/anofox_peg_dialect.cpp:297-306` | `EXTRACT` option names are spliced unquoted. | Allow-list and quote | W2 |
 | **`P3-03`** | PEG dialect | `src/anofox_peg_dialect.cpp:684-686,769,777` | Values are cut at an embedded NUL byte in the JSON spec. | Length-based JSON functions | W2 |
-| **`P3-04`** | PEG dialect | `src/anofox_peg_dialect.cpp:2211-2217,2227-2233`; `src/include/anofox_peg_dialect.hpp:18` | Dialect support is reported even if registration failed; header and source probe different files. | Record the result; one feature macro | W2 |
+| **`P3-04`** | PEG dialect | `src/anofox_peg_dialect.cpp:2211-2217,2227-2233`; `src/include/anofox_peg_dialect.hpp:18` | Dialect support is reported even if registration failed; header and source probe different files. | Record the result; one feature macro | W1 S1 |
 | **`P3-05`** | PEG dialect | `src/anofox_peg_dialect.cpp:1001-1002` | `TAG` evaluates each predicate twice, so volatile ones can contradict themselves. | Evaluate once | W2 |
 | **`P3-06`** | Text runtime | `src/anofox_text_runtime.cpp:163,374-375,379` | The external-access check depends on a thread-local scope. All current callers set it. | Pass `ClientContext` explicitly | W2 |
 | **`P3-07`** | Text runtime | `src/anofox_text_runtime.cpp:493-497`; `src/anofox_text_embed_sql.cpp:207` | Weights are verified by path and then opened again, so a local process could swap the file. | Verify the mapped bytes | W2 |
@@ -269,11 +269,11 @@ Slice 6 is implemented on this branch. Slices 1 to 5 are implemented in parallel
 
 | Slice | Outcome | Canonical findings |
 |-------|---------|--------------------|
-| **S1** `fix-peg-dq` | Dialect and suite gates quote names, fail closed and compose with other grammars | `P0-01`, `P0-02`, `P0-05`, `P1-03`, `UX-01`, `UX-02`, `UX-03`, `UX-04`, `UX-10`, `UX-12`, `CORR-06`, `CI P0-1` (PEG) |
-| **S2** `fix-anomaly-prof` | Anomaly detection and profiling are bounded, interruptible and correct with ties and `NaN` | `PERF-01`, `PERF-02`, `PERF-15` to `PERF-20`, `CORR-03` (anomaly, profiling), `CORR-04`, `CORR-05`, `CORR-08`, `CORR-18`, `UX-16` (variable) |
-| **S3** `fix-text-ml` | Matching no longer crashes; embedding and dedupe skip repeated work; downloads resume | `CORR-01` (matching), `PERF-03`, `PERF-04`, `PERF-07`, `PERF-09`, `PERF-11`, `CI P0-1` (dedupe), `CI P1-9` |
-| **S4** `fix-net-master` | Network access follows DuckDB's settings and can be cancelled in email checks | `P0-03`, `P0-04`, `P1-06`, `P1-07`, `P2-13` (email), `P3-10`, `CORR-07`, `CORR-10`, `CORR-13`, `PERF-12` to `PERF-14`, `PERF-15` (phone, email), `UX-16` (money), `CI P1-2` |
-| **S5** `fix-pii-ner-2` | PII functions fail closed and batch NER | `CORR-01` (PII), `CORR-03` (PII), `P0-06`, `P1-01`, `UX-06`, `UX-08`, `UX-16` (PII), `UX-17`, `PERF-05`, `PERF-08` |
+| **S1** `fix-peg-dq` | Dialect and suite gates quote names, fail closed and compose with other grammars | `P0-01`, `P0-02`, `P0-05`, `P1-03`, `P2-02`, `P2-03`, `P2-05` (core), `P3-04`, `UX-01`, `UX-02`, `UX-03`, `UX-04`, `UX-10`, `UX-12`, `CORR-06`, `CORR-20` (`anofox_check`), `CI P0-1` (PEG) |
+| **S2** `fix-anomaly-prof` | Anomaly detection and profiling are bounded, interruptible and correct with ties and `NaN` | `PERF-01`, `PERF-02`, `PERF-15` to `PERF-20`, `CORR-03` (anomaly, profiling), `CORR-04`, `CORR-05`, `CORR-08`, `CORR-16` (OutlierTree), `CORR-18`, `CORR-19`, `CORR-20` (`anofox_metric`), `UX-16` (variable) |
+| **S3** `fix-text-ml` | Matching no longer crashes; embedding and dedupe skip repeated work; downloads resume | `CORR-01` (matching), `PERF-03`, `PERF-04`, `PERF-07`, `PERF-09`, `PERF-10`, `PERF-11`, `CI P0-1` (dedupe), `CI P1-9` |
+| **S4** `fix-net-master` | Network access follows DuckDB's settings and can be cancelled in email checks and postal downloads | `P0-03`, `P0-04`, `P1-06`, `P1-07`, `P2-13` (email + postal), `P3-10`, `CORR-10`, `CORR-11`, `CORR-12`, `CORR-13`, `PERF-12` to `PERF-14`, `PERF-15` (phone, email, postal), `UX-16` (money), `CI P1-2` (`CORR-07` deferred to W2) |
+| **S5** `fix-pii-ner-2` | PII functions fail closed and batch NER | `CORR-01` (PII), `CORR-03` (PII), `P0-06`, `P1-01`, `UX-06`, `UX-08`, `UX-16` (PII), `UX-17`, `PERF-05`, `PERF-08`, `PERF-27` |
 | **S6** `fix-ci-tests` | Existing tests run in CI; docs changes no longer start the C++ matrix | `CI P0-2`, `CI P1-1`, `CI P1-5`, `CI P1-6`, `CI P1-7`, `CI P2-6`, `CI P3-1` |
 
 **For the integrator**

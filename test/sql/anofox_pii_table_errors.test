@@ -67,12 +67,12 @@ SELECT * FROM pii_audit_table('crm_contacts_2023');
 statement error
 SELECT * FROM pii_scan_table('crm_contacts_2023');
 ----
-<!REGEX>:.*(exception_message|query_table|LINE 1).*
+<!REGEX>:.*(exception_message|query_table|SELECT CAST).*
 
 statement error
 SELECT * FROM pii_audit_table('crm_contacts_2023');
 ----
-<!REGEX>:.*(exception_message|query_table|LINE 1).*
+<!REGEX>:.*(exception_message|query_table|SELECT CAST).*
 
 # A column filter naming an unknown column keeps its binder message
 statement error

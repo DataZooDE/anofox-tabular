@@ -5249,7 +5249,15 @@ void PIIAuditTableFunction(ClientContext &context, TableFunctionInput &input, Da
             // One input chunk is audited per iteration; DuckDB does not check for an interrupt
             // until this callback returns
             ThrowIfInterrupted(context);
-            auto chunk = state.column_result->Fetch();
+            unique_ptr<DataChunk> chunk;
+            try {
+                chunk = state.column_result->Fetch();
+            } catch (const Exception &) {
+                if (state.column_result->HasError()) {
+                    ThrowPIIAuditColumnError(context, state);
+                }
+                throw;
+            }
             if (!chunk || chunk->size() == 0) {
                 if (state.column_result->HasError()) {
                     ThrowPIIAuditColumnError(context, state);
@@ -5610,7 +5618,15 @@ void PIIScanTableFunction(ClientContext &context, TableFunctionInput &input, Dat
                 // A whole column is scanned in this callback, so DuckDB never checks for an
                 // interrupt in between: check per input chunk (and per NER inference)
                 ThrowIfInterrupted(context);
-                auto chunk = result->Fetch();
+                unique_ptr<DataChunk> chunk;
+                try {
+                    chunk = result->Fetch();
+                } catch (const Exception &) {
+                    if (result->HasError()) {
+                        break;
+                    }
+                    throw;
+                }
                 if (!chunk || chunk->size() == 0) break;
 
                 UnifiedVectorFormat fmt;

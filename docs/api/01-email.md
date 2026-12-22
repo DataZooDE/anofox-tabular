@@ -9,7 +9,9 @@
 
 The default mode `regex` runs locally. The modes `dns` and `smtp` use the network: `dns`
 looks up the MX records of the domain, and `smtp` also connects to the mail host on port 25.
-See [Network and privacy](../reference/network-and-privacy.md).
+Both require `enable_external_access = true` and reject non-public IP addresses (loopback,
+RFC 1918 private, CGNAT, link-local/metadata, ULA) unless `anofox_tab_email_allow_private_ips`
+is set to `true`. See [Network and privacy](../reference/network-and-privacy.md).
 
 ## Functions
 
@@ -275,6 +277,8 @@ reason.
 | `dns` | `dns_error_<status>` | `NULL` | Any other c-ares status code, such as a server failure (SERVFAIL) |
 | `smtp` | `smtp_no_hosts` | `false` | No mail host to try |
 | `smtp` | `smtp_dns_reserved_domain` | `false` | The mail host is a reserved name such as `localhost` and is not contacted |
+| `smtp` | `smtp_private_address_blocked` | `false` | Every resolved IP address of the mail host is non-public (loopback, private, link-local, metadata, ULA) and `anofox_tab_email_allow_private_ips` is `false` |
+| `smtp` | `smtp_invalid_command` | `false` | The address or SMTP option contains control characters, whitespace, `<`/`>`, or exceeds RFC 5321 command limits |
 | `smtp` | `smtp_dns_domain_not_found`, `smtp_dns_no_records`, `smtp_dns_no_addresses` | `false` | The mail host name does not exist or has no address |
 | `smtp` | `smtp_dns_timeout`, `smtp_dns_incomplete`, `smtp_dns_init_failed`, `smtp_dns_poll_failed_<errno>`, other `smtp_dns_*` | `NULL` | The mail host name could not be resolved in time |
 | `smtp` | `smtp_socket_init_failed` | `NULL` | The socket subsystem is unavailable |
@@ -363,10 +367,11 @@ SELECT * FROM email_config();
 │ smtp_read_timeout_ms    │ 5000                                                                                                                                                                      │
 │ smtp_helo_domain        │ duckdb.local                                                                                                                                                              │
 │ smtp_mail_from          │ validator@duckdb.local                                                                                                                                                    │
+│ allow_private_ips       │ false                                                                                                                                                                     │
 │ trace_enabled           │ true                                                                                                                                                                      │
 │ trace_level             │ info                                                                                                                                                                      │
 └─────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  13 rows                                                                                                                                                                                   2 columns
+  14 rows                                                                                                                                                                                   2 columns
 ```
 
 The settings themselves are described in [Configuration](../reference/configuration.md#email).

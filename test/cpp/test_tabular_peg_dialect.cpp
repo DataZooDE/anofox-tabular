@@ -77,6 +77,7 @@ string CheckStatus(Connection &con, const string &check_sql) {
 }
 
 std::atomic<int64_t> decide_calls {0};
+std::atomic<bool> decide_stub_remote {false};
 
 //! Stands in for anofox_decide: decide_probability answers 0.9, and decide_models() lists a local
 //! default model and a hosted one. The macro is committed and not TEMP: the model lookup runs on a
@@ -96,8 +97,35 @@ void RegisterDecideMock(DuckDB &db, Connection &con) {
 	// Allow model := '...' as a named argument on DuckDB 2.0 (RegisterScalarFunction only sets display names).
 	duckdb_compat::NameArguments(probability, desc.parameter_names);
 	RegisterScalarFunction(loader, std::move(probability), {std::move(desc)});
+
+	ScalarFunction stub_provider(
+	    "decide_mock_stub_provider", {varchar}, varchar, [](DataChunk &args, ExpressionState &, Vector &result) {
+		    const bool remote = decide_stub_remote.load();
+		    for (idx_t row = 0; row < args.size(); row++) {
+			    const auto q = args.data[0].GetValue(row).ToString();
+			    const bool binding = q.rfind("SELECT model, provider, mode, is_default FROM decide_models()", 0) == 0;
+			    result.SetValue(row, Value(remote && !binding ? "openai" : "stub"));
+		    }
+	    });
+	duckdb_compat::SetStability(stub_provider, FunctionStability::VOLATILE);
+	RegisterScalarFunction(loader, std::move(stub_provider), {});
+
+	ScalarFunction stub_mode(
+	    "decide_mock_stub_mode", {varchar}, varchar, [](DataChunk &args, ExpressionState &, Vector &result) {
+		    const bool remote = decide_stub_remote.load();
+		    for (idx_t row = 0; row < args.size(); row++) {
+			    const auto q = args.data[0].GetValue(row).ToString();
+			    const bool binding = q.rfind("SELECT model, provider, mode, is_default FROM decide_models()", 0) == 0;
+			    result.SetValue(row, Value(remote && !binding ? "remote" : "local"));
+		    }
+	    });
+	duckdb_compat::SetStability(stub_mode, FunctionStability::VOLATILE);
+	RegisterScalarFunction(loader, std::move(stub_mode), {});
+
+	decide_stub_remote = false;
 	REQUIRE_NO_FAIL(con.Query("CREATE OR REPLACE MACRO decide_models() AS TABLE "
-	                          "SELECT 'stub' AS model, 'stub' AS provider, 'local' AS \"mode\", true AS is_default "
+	                          "SELECT 'stub' AS model, decide_mock_stub_provider(current_query()) AS provider, "
+	                          "decide_mock_stub_mode(current_query()) AS \"mode\", true AS is_default "
 	                          "UNION ALL SELECT 'hosted', 'openai', 'remote', false"));
 	decide_calls = 0;
 }
@@ -907,10 +935,10 @@ TEST_CASE("test/semantic_check blocks hosted models unless allow_remote is set",
 
 	SECTION("runtime guard blocks a model that becomes remote after bind") {
 		REQUIRE_NO_FAIL(con.Query("PREPARE sem_check AS SELECT status FROM semantic_check('docs', 'body', 'q', model := 'stub')"));
-		REQUIRE_NO_FAIL(con.Query("CREATE OR REPLACE MACRO decide_models() AS TABLE "
-		                          "SELECT 'stub' AS model, 'openai' AS provider, 'remote' AS \"mode\", "
-		                          "true AS is_default"));
+		// Flip the model state without modifying the catalog so EXECUTE runs the already-bound plan.
+		decide_stub_remote = true;
 		CheckError(con, "EXECUTE sem_check", "missing or remote");
+		decide_stub_remote = false;
 		CHECK(decide_calls.load() == 0);
 	}
 

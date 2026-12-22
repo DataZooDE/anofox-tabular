@@ -32,6 +32,7 @@ ORDER BY name;
 │                   name                   │ input_type │
 │                 varchar                  │  varchar   │
 ├──────────────────────────────────────────┼────────────┤
+│ anofox_tab_email_allow_private_ips       │ BOOLEAN    │
 │ anofox_tab_email_default_validation      │ VARCHAR    │
 │ anofox_tab_email_dns_timeout_ms          │ BIGINT     │
 │ anofox_tab_email_dns_tries               │ INTEGER    │
@@ -55,11 +56,12 @@ ORDER BY name;
 │ anofox_tab_trace_enabled                 │ BOOLEAN    │
 │ anofox_tab_trace_level                   │ VARCHAR    │
 └──────────────────────────────────────────┴────────────┘
-  22 rows                                     2 columns
+  23 rows                                     2 columns
 ```
 
 `semantic_check` adds no global settings. Its named options are `min_rate` (1.0),
-`threshold` (0.5) and `model` (NULL, decide's session default); NULL rate options select their
+`threshold` (0.5), `model` (NULL, decide's session default), and `allow_remote` (`false`,
+blocking hosted `anofox-decide` models unless opted in); NULL rate options select their
 defaults. Model setup and inference settings belong to the separately loaded anofox-decide
 extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 [network and privacy](network-and-privacy.md).
@@ -77,6 +79,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_tab_email_smtp_read_timeout_ms` | `BIGINT` | `5000` | [Email](#email) |
 | `anofox_tab_email_smtp_helo_domain` | `VARCHAR` | `duckdb.local` | [Email](#email) |
 | `anofox_tab_email_smtp_mail_from` | `VARCHAR` | `validator@duckdb.local` | [Email](#email) |
+| `anofox_tab_email_allow_private_ips` | `BOOLEAN` | `false` | [Email](#email) |
 | `anofox_tab_phonenumber_default_region` | `VARCHAR` | `US` | [Phone](#phone) |
 | `anofox_tab_postal_data_path` | `VARCHAR` | `~/.duckdb/extensions/libpostal` | [Postal](#postal) |
 | `anofox_tab_postal_auto_download` | `BOOLEAN` | `true` | [Postal](#postal) |
@@ -101,7 +104,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_ner_device` | `VARCHAR` | `AUTO` | [NER](#ner) |
 | `anofox_ner_cache_size` | `BIGINT` | `10000` (deprecated alias) | [Text models](#text-models) |
 | `anofox_ner_required` | `BOOLEAN` | `false` | [NER](#ner) |
-| `anofox_telemetry_enabled` | `BOOLEAN` | `true` (`false` when `DATAZOO_DISABLE_TELEMETRY` is lowercase `1`, `true`, or `yes`) | [Telemetry](#telemetry) |
+| `anofox_telemetry_enabled` | `BOOLEAN` | `true` (`false` when `DATAZOO_DISABLE_TELEMETRY` is `1`, `true`, `yes`, or `on`, case-insensitive, or when `enable_external_access = false`) | [Telemetry](#telemetry) |
 | `anofox_telemetry_key` | `VARCHAR` | the project's PostHog key | [Telemetry](#telemetry) |
 | `datazoo_banner` | `BOOLEAN` | `true` | [Banner](#banner) |
 
@@ -121,8 +124,9 @@ Used by [`email_is_valid` and `email_validate`](../api/01-email.md).
 | `anofox_tab_email_smtp_port` | Port of the MX host for the `smtp` stage (1 to 65535) |
 | `anofox_tab_email_smtp_connect_timeout_ms` | TCP connect timeout of the `smtp` stage, in milliseconds (1 to 5000) |
 | `anofox_tab_email_smtp_read_timeout_ms` | Read and write timeout of the `smtp` stage, in milliseconds (1 to 5000) |
-| `anofox_tab_email_smtp_helo_domain` | Domain sent with `EHLO` |
-| `anofox_tab_email_smtp_mail_from` | Address sent with `MAIL FROM` |
+| `anofox_tab_email_smtp_helo_domain` | Domain sent with `EHLO` (must contain no control characters or whitespace) |
+| `anofox_tab_email_smtp_mail_from` | Address sent with `MAIL FROM` (must contain no control characters, whitespace, `<`, or `>`) |
+| `anofox_tab_email_allow_private_ips` | `false` (default): block loopback, RFC 1918 private, CGNAT, link-local/metadata, ULA, and other non-public IPv4/IPv6 addresses as mail hosts in `dns` and `smtp` modes (SSRF protection). Set to `true` only to test against internal mail servers. `NULL` is rejected |
 
 `email_config()` lists the current email values:
 
@@ -158,15 +162,17 @@ SELECT key, value FROM email_config() WHERE key LIKE 'dns%';
 
 ## Tracing
 
-The extension logs through spdlog to stderr. Lines start with `[anofox] [<level>]`.
+The extension writes trace messages to stderr. Lines start with `[anofox] [<level>]`.
 
 | Setting | Effect |
 |---------|--------|
 | `anofox_tab_trace_enabled` | `false` turns all tracing output off |
 | `anofox_tab_trace_level` | Lowest level that is printed: `trace`, `debug`, `info`, `warn`, `error`, `critical` or `off` |
 
-Tracing is on at level `info` by default, so the CLI prints a few `[anofox] [info]` lines when the
-extension loads and when some functions run. To keep only warnings and errors:
+Tracing defaults to `info`. Set the environment variable `ANOFOX_TRACE_LEVEL` before starting
+DuckDB (same values as `anofox_tab_trace_level`, case-insensitive, e.g. `ANOFOX_TRACE_LEVEL=warn`
+or `ANOFOX_TRACE_LEVEL=off`) to control the initial level before `LOAD` runs. In a session, keep
+only warnings and errors with:
 
 ```sql
 SET anofox_tab_trace_level = 'warn';
@@ -424,17 +430,18 @@ registry entry; see the [runtime guard limitation](../api/10-profiling.md#profil
 
 ## Telemetry
 
-Pseudonymous usage telemetry is sent to PostHog EU (`https://eu.i.posthog.com`) and does not
-check `enable_external_access`.
+Pseudonymous usage telemetry is sent to PostHog EU (`https://eu.i.posthog.com`) and honors
+`enable_external_access`: when a database opens with `enable_external_access = false`, telemetry
+defaults to disabled and no load event is sent.
 
 | Setting | Effect |
 |---------|--------|
-| `anofox_telemetry_enabled` | `false` stops all later telemetry events. Its default is `true`, or `false` when the environment variable `DATAZOO_DISABLE_TELEMETRY` is set to exact lowercase `1`, `true`, or `yes` (other values such as `TRUE` or `on` silently leave telemetry enabled). |
+| `anofox_telemetry_enabled` | `false` stops all later telemetry events (sticky across databases in the same process until explicitly re-enabled). Its default is `true`, or `false` when `enable_external_access = false` or when the environment variable `DATAZOO_DISABLE_TELEMETRY` is set to `1`, `true`, `yes`, or `on` (case-insensitive, surrounding whitespace ignored). |
 | `anofox_telemetry_key` | PostHog project key the events are sent with |
 
 A `SET` runs after the extension has loaded, so it cannot stop the one `extension_loaded` event.
-Set `DATAZOO_DISABLE_TELEMETRY=1` (exact lowercase `1`, `true`, or `yes`) in the environment
-before `LOAD` to stop that one too. See
+Set `DATAZOO_DISABLE_TELEMETRY=1` (or `true`/`yes`/`on`, case-insensitive) in the environment or
+open DuckDB with `enable_external_access = false` before `LOAD` to stop that one too. See
 [Network and privacy](network-and-privacy.md#telemetry) and [TELEMETRY.md](../../TELEMETRY.md).
 
 ## Banner

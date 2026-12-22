@@ -818,7 +818,7 @@ which sees only committed data: inside a transaction with uncommitted changes it
 so call it after `COMMIT`.
 
 ```text
-pii_scan_table(table_name VARCHAR [, columns VARCHAR]) -> TABLE(
+pii_scan_table(table_name VARCHAR [, columns VARCHAR] [, include_values := BOOLEAN]) -> TABLE(
     column_name    VARCHAR,
     pii_type       VARCHAR,
     match_count    BIGINT,
@@ -835,6 +835,7 @@ pii_scan_table(table_name VARCHAR [, columns VARCHAR]) -> TABLE(
 |-----------|------|---------|-------------|
 | `table_name` | `VARCHAR` | required | The table to scan |
 | `columns` | `VARCHAR` | all columns that hold text: `VARCHAR` (`JSON` included) and nested types with a `VARCHAR` inside (`STRUCT`, `LIST`, `ARRAY`, `MAP`, `UNION`, in any combination), scanned as their `VARCHAR` rendering | Comma-separated column names, as the second argument or by name (`columns := 'email, note'`). Names match case-insensitively; an unknown name is an error. A named column of another type (`BIGINT`, `DATE`, `INTEGER[]`, ...) is cast to `VARCHAR` and scanned |
+| `include_values` | `BOOLEAN`, named only | `true` | When `false`, replaces matched strings in `sample_values` with their redacted type label (`[EMAIL]`, `[US_SSN]`, ...) so raw PII does not leave the query. `NULL` is a binder error |
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -864,8 +865,9 @@ values it cannot recognise, such as a two-letter first name or a name in lower c
 model the status says `(NER unavailable)`, so a scan run offline is not mistaken for a full one. Mask columns known
 to hold PII with [`pii_mask_value`](#pii_mask_value).
 
-`sample_values` holds matched values as they are, that is raw PII. Treat the scan result like
-the table itself, or mask it before you share it.
+`sample_values` holds matched values as they are, that is raw PII, unless you pass
+`include_values := false` (which redacts each sample to its `[TYPE]` label). Treat unredacted
+scan results like the table itself, or pass `include_values := false` before sharing them.
 
 The example tables of this page:
 
@@ -946,11 +948,14 @@ RESET anofox_pii_enabled_types;
 Canonical name: `anofox_tab_pii_audit_table`. Table function.
 
 Returns one row per PII match, with the original and the masked value. Like `pii_scan_table` it
-accepts regular tables and views, not TEMP tables; a TEMP table is an error that says so. Inside
-a transaction with uncommitted changes it refuses to run, as `pii_scan_table` does.
+accepts regular tables and views, not TEMP tables; a TEMP table is an error at bind and execution
+time (even when a regular table of the same name exists). Inside a transaction with uncommitted
+changes it refuses to run, as `pii_scan_table` does. If any audited column fails to read (for
+example, a view with a failing cast), `pii_audit_table` fails fast with an `Invalid Input Error`
+naming the column and underlying error rather than skipping it.
 
 ```text
-pii_audit_table(table_name VARCHAR [, columns VARCHAR] [, id_column := VARCHAR]) -> TABLE(
+pii_audit_table(table_name VARCHAR [, columns VARCHAR] [, id_column := VARCHAR] [, include_values := BOOLEAN]) -> TABLE(
     row_id         BIGINT,
     [<id_column>,]
     column_name    VARCHAR,
@@ -969,6 +974,7 @@ pii_audit_table(table_name VARCHAR [, columns VARCHAR] [, id_column := VARCHAR])
 | `table_name` | `VARCHAR` | required | The table to audit |
 | `columns` | `VARCHAR` | all columns that hold text: `VARCHAR` (`JSON` included) and nested types with a `VARCHAR` inside (`STRUCT`, `LIST`, `ARRAY`, `MAP`, `UNION`, in any combination), scanned as their `VARCHAR` rendering | Comma-separated column names, as the second argument or by name (`columns := 'email, note'`). Names match case-insensitively; an unknown name is an error. A named column of another type (`BIGINT`, `DATE`, `INTEGER[]`, ...) is cast to `VARCHAR` and scanned |
 | `id_column` | `VARCHAR`, named only | none | A column whose value is added after `row_id`, under its own name and type |
+| `include_values` | `BOOLEAN`, named only | `true` | When `false`, redacts detected PII in `original_value` and replaces `matched_text` with its `[TYPE]` label so matched raw PII is not emitted. `NULL` is a binder error |
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -982,8 +988,9 @@ pii_audit_table(table_name VARCHAR [, columns VARCHAR] [, id_column := VARCHAR])
 | `confidence` | `DOUBLE` | Match confidence |
 | `matched_text` | `VARCHAR` | The detected text, the part of `original_value` between `start_pos` and `end_pos` (raw PII) |
 
-`original_value` and `matched_text` are raw PII, so the audit result contains the PII it reports. Select only
-`masked_value` when the result leaves the trusted environment.
+`original_value` and `matched_text` are raw PII by default, so the audit result contains the PII
+it reports unless you pass `include_values := false` (or select only `masked_value` when the
+result leaves the trusted environment).
 
 > **Residual risk:** `masked_value` is not proof that a cell is clean. It is the whole cell with
 > only the *detected* PII masked: PII that detection misses stays in it, such as a compact phone
