@@ -6,12 +6,16 @@
 #include <ares.h>
 #include <chrono>
 #include <cerrno>
+#include <cstdint>
 #include <cstring>
+#include <functional>
+#include <initializer_list>
 #include <string>
 #include <limits>
 #include <mutex>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 #include "anofox_email_logging.hpp"
 #include "anofox_raii.hpp"
@@ -43,6 +47,8 @@ using Clock = std::chrono::steady_clock;
 
 constexpr uint32_t DEFAULT_TIMEOUT_MS = 1000;
 constexpr uint32_t DEFAULT_TRIES = 1;
+//! Longest single wait, so an interrupted query stops promptly
+constexpr uint32_t INTERRUPT_POLL_MS = 50;
 
 struct MxQueryState {
 	int *pending = nullptr;
@@ -175,12 +181,15 @@ void OnAddrInfo(void *arg, int status, int timeouts, struct ares_addrinfo *resul
 }
 
 bool RunEventLoop(ares_channel_t *channel, SocketTracker &tracker, int &pending, std::string &error_reason,
-                  uint32_t timeout_ms) {
+                  uint32_t timeout_ms, const std::function<bool()> &is_interrupted) {
 	if (timeout_ms == 0) {
 		timeout_ms = DnsOptions::MIN_TIMEOUT_MS;
 	}
 	auto deadline = Clock::now() + std::chrono::milliseconds(timeout_ms);
 	while (pending > 0) {
+		if (is_interrupted && is_interrupted()) {
+			throw InterruptException();
+		}
 		auto now = Clock::now();
 		if (now >= deadline) {
 			error_reason = "dns_timeout";
@@ -228,6 +237,9 @@ bool RunEventLoop(ares_channel_t *channel, SocketTracker &tracker, int &pending,
 		}
 		if (wait_ms == 0) {
 			wait_ms = DnsOptions::MIN_TIMEOUT_MS;
+		}
+		if (wait_ms > INTERRUPT_POLL_MS) {
+			wait_ms = INTERRUPT_POLL_MS;
 		}
 
 		int poll_result = 0;
@@ -317,9 +329,10 @@ bool EnsureLibraryInitializedInternal(std::string &error_reason) {
 }
 
 //! Thread-safe, process-wide cache of DNS results keyed by lower-cased domain.
-//! Entries expire after DNS_CACHE_TTL_SECONDS; the map is bounded to
-//! DNS_CACHE_MAX_ENTRIES (expired entries are purged first, then the entry
-//! closest to expiry is evicted).
+//! Definitive entries expire after DNS_CACHE_TTL_SECONDS, transient failures after
+//! DNS_TRANSIENT_CACHE_TTL_SECONDS; the map is bounded to DNS_CACHE_MAX_ENTRIES
+//! (expired entries are purged first, then the entry closest to expiry is
+//! evicted).
 class DnsResultCache {
 public:
 	static DnsResultCache &Get() {
@@ -327,7 +340,10 @@ public:
 		return cache;
 	}
 
-	bool Lookup(const std::string &key, DnsResult &result) {
+	//! `current_timeout_ms` is the time budget of the lookup that runs on a miss: a
+	//! transient failure cached with a smaller budget is a miss, so raising the
+	//! timeout takes effect at once.
+	bool Lookup(const std::string &key, DnsResult &result, uint32_t current_timeout_ms) {
 		std::lock_guard<std::mutex> guard(mutex);
 		auto it = entries.find(key);
 		if (it == entries.end()) {
@@ -337,23 +353,41 @@ public:
 			entries.erase(it);
 			return false;
 		}
+		if (it->second.is_transient && it->second.cached_timeout_ms < current_timeout_ms) {
+			return false;
+		}
 		result = it->second.result;
 		return true;
 	}
 
-	void Store(const std::string &key, const DnsResult &result) {
+	void Store(const std::string &key, const DnsResult &result, uint32_t ttl_seconds, bool is_transient,
+	           uint32_t timeout_ms) {
 		std::lock_guard<std::mutex> guard(mutex);
 		auto now = Clock::now();
-		if (entries.find(key) == entries.end() && entries.size() >= DNS_CACHE_MAX_ENTRIES) {
-			EvictLocked(now);
+		auto existing = entries.find(key);
+		if (existing == entries.end()) {
+			if (entries.size() >= DNS_CACHE_MAX_ENTRIES) {
+				EvictLocked(now);
+			}
+		} else if (is_transient && !existing->second.is_transient && now < existing->second.expires_at) {
+			// Another thread got a definitive answer meanwhile; a timeout does not replace it
+			return;
 		}
-		entries[key] = Entry {result, now + std::chrono::seconds(DNS_CACHE_TTL_SECONDS)};
+		Entry entry;
+		entry.result = result;
+		entry.expires_at = now + std::chrono::seconds(ttl_seconds);
+		entry.is_transient = is_transient;
+		entry.cached_timeout_ms = timeout_ms;
+		entries[key] = std::move(entry);
 	}
 
 private:
 	struct Entry {
 		DnsResult result;
 		Clock::time_point expires_at;
+		bool is_transient = false;
+		//! Time budget the lookup had when it failed (transient entries)
+		uint32_t cached_timeout_ms = 0;
 	};
 
 	void EvictLocked(Clock::time_point now) {
@@ -379,7 +413,95 @@ private:
 	std::unordered_map<std::string, Entry> entries;
 };
 
+bool IsIpLiteral(const std::string &host) {
+	in_addr ipv4;
+	in6_addr ipv6;
+	return inet_pton(AF_INET, host.c_str(), &ipv4) == 1 || inet_pton(AF_INET6, host.c_str(), &ipv6) == 1;
+}
+
+//! An IP address literal outside the public ranges; false for host names
+bool IsNonPublicIpLiteral(const std::string &host) {
+	in_addr ipv4;
+	if (inet_pton(AF_INET, host.c_str(), &ipv4) == 1) {
+		return !IsPublicIPv4(ntohl(ipv4.s_addr));
+	}
+	in6_addr ipv6;
+	if (inet_pton(AF_INET6, host.c_str(), &ipv6) == 1) {
+		uint8_t bytes[16];
+		std::memcpy(bytes, &ipv6, sizeof(bytes));
+		return !IsPublicIPv6(bytes);
+	}
+	return false;
+}
+
+//! Applies anofox_tab_email_allow_private_ips = false to a result. Runs after the
+//! cache, which keeps the unfiltered answer, so changing the option takes effect
+//! without waiting for entries to expire.
+void RemoveNonPublicHosts(DnsResult &result) {
+	if (!result.success || result.mx_hosts.empty()) {
+		return;
+	}
+	auto &hosts = result.mx_hosts;
+	hosts.erase(std::remove_if(hosts.begin(), hosts.end(), IsNonPublicIpLiteral), hosts.end());
+	if (hosts.empty()) {
+		result.success = false;
+		result.reason = "dns_private_address_blocked";
+		EmailTraceLazy(AnofoxLogLevel::Debug, [] { return "DNS result blocked: only non-public addresses"; });
+	}
+}
+
 } // namespace
+
+bool IsPublicIPv4(uint32_t ip_host_order) {
+	struct Range {
+		uint32_t network;
+		uint32_t prefix_length;
+	};
+	static constexpr Range NON_PUBLIC[] = {
+	    {0x00000000u, 8},  // 0.0.0.0/8 this network
+	    {0x0A000000u, 8},  // 10.0.0.0/8 private
+	    {0x64400000u, 10}, // 100.64.0.0/10 carrier-grade NAT
+	    {0x7F000000u, 8},  // 127.0.0.0/8 loopback
+	    {0xA9FE0000u, 16}, // 169.254.0.0/16 link-local, cloud metadata
+	    {0xAC100000u, 12}, // 172.16.0.0/12 private
+	    {0xC0000000u, 24}, // 192.0.0.0/24 IETF protocol assignments
+	    {0xC0000200u, 24}, // 192.0.2.0/24 documentation
+	    {0xC0A80000u, 16}, // 192.168.0.0/16 private
+	    {0xC6120000u, 15}, // 198.18.0.0/15 benchmarking
+	    {0xC6336400u, 24}, // 198.51.100.0/24 documentation
+	    {0xCB007100u, 24}, // 203.0.113.0/24 documentation
+	    {0xE0000000u, 4},  // 224.0.0.0/4 multicast
+	    {0xF0000000u, 4},  // 240.0.0.0/4 reserved, broadcast
+	};
+	for (const auto &range : NON_PUBLIC) {
+		const uint32_t mask = 0xFFFFFFFFu << (32 - range.prefix_length);
+		if ((ip_host_order & mask) == range.network) {
+			return false;
+		}
+	}
+	return true;
+}
+
+bool IsPublicIPv6(const uint8_t (&bytes)[16]) {
+	auto has_prefix = [&bytes](std::initializer_list<uint8_t> prefix) {
+		return std::equal(prefix.begin(), prefix.end(), bytes);
+	};
+	const uint32_t embedded_ipv4 = (static_cast<uint32_t>(bytes[12]) << 24) | (static_cast<uint32_t>(bytes[13]) << 16) |
+	                               (static_cast<uint32_t>(bytes[14]) << 8) | static_cast<uint32_t>(bytes[15]);
+	// ::ffff:0:0/96 (IPv4-mapped) and 64:ff9b::/96 (NAT64) reach the embedded address
+	if (has_prefix({0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFF}) ||
+	    has_prefix({0x00, 0x64, 0xFF, 0x9B, 0, 0, 0, 0, 0, 0, 0, 0})) {
+		return IsPublicIPv4(embedded_ipv4);
+	}
+	const bool non_public = has_prefix({0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}) || // ::/96, with :: and ::1
+	                        has_prefix({0x00, 0x64, 0xFF, 0x9B, 0x00, 0x01}) || // 64:ff9b:1::/48 local-use NAT64
+	                        has_prefix({0x01, 0, 0, 0, 0, 0, 0, 0}) ||          // 100::/64 discard
+	                        has_prefix({0x20, 0x01, 0x0D, 0xB8}) ||             // 2001:db8::/32 documentation
+	                        (bytes[0] & 0xFE) == 0xFC ||                        // fc00::/7 unique local
+	                        (bytes[0] == 0xFE && (bytes[1] & 0x80) == 0x80) ||  // fe80::/10 and fec0::/10
+	                        bytes[0] == 0xFF;                                   // ff00::/8 multicast
+	return !non_public;
+}
 
 bool IsCacheableDnsResult(const DnsResult &result) {
 	if (result.success) {
@@ -387,6 +509,12 @@ bool IsCacheableDnsResult(const DnsResult &result) {
 	}
 	return result.reason == "dns_domain_not_found" || result.reason == "dns_no_records" ||
 	       result.reason == "dns_null_mx";
+}
+
+bool IsShortTtlTransientDnsResult(const DnsResult &result) {
+	return !result.success && (result.reason == "dns_timeout" || result.reason == "dns_loop_failure" ||
+	                           result.reason == "dns_pending_incomplete" ||
+	                           result.reason == "dns_server_unreachable");
 }
 
 MxSelection SelectMxHosts(std::vector<MxRecord> records) {
@@ -443,11 +571,11 @@ bool IsReservedMailDomain(const std::string &domain) {
 	return false;
 }
 
-DnsResult DnsResolver::Resolve(const std::string &domain) {
+DnsResult DnsResolver::Resolve(const std::string &domain, const std::function<bool()> &is_interrupted) {
 	if (domain.empty()) {
 		DnsResult result;
 		result.reason = "dns_empty_domain";
-		EmailTrace(AnofoxLogLevel::Debug, "DNS early exit: empty domain");
+		EmailTraceLazy(AnofoxLogLevel::Debug, [] { return "DNS early exit: empty domain"; });
 		return result;
 	}
 	if (IsReservedMailDomain(domain)) {
@@ -455,28 +583,42 @@ DnsResult DnsResolver::Resolve(const std::string &domain) {
 		// so 'user@localhost' is not reported valid with loopback addresses.
 		DnsResult result;
 		result.reason = "dns_reserved_domain";
-		EmailTrace(AnofoxLogLevel::Debug, "DNS early exit: reserved domain=" + domain);
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "DNS early exit: reserved domain=" + domain; });
 		return result;
 	}
 	auto key = StringUtil::Lower(domain);
-	auto &cache = DnsResultCache::Get();
-	DnsResult cached;
-	if (cache.Lookup(key, cached)) {
-		EmailTrace(AnofoxLogLevel::Trace, "DNS cache hit domain=" + key);
-		return cached;
+	DnsResult result;
+	if (IsIpLiteral(key)) {
+		// An address (possible with a custom regex pattern) is its own mail host:
+		// there is no name to look up
+		result.success = true;
+		result.mx_hosts.push_back(key);
+	} else {
+		auto &cache = DnsResultCache::Get();
+		const uint32_t budget_ms = options.timeout_ms * options.tries;
+		if (cache.Lookup(key, result, budget_ms)) {
+			EmailTraceLazy(AnofoxLogLevel::Trace, [&] { return "DNS cache hit domain=" + key; });
+		} else {
+			result = ResolveUncached(key, is_interrupted);
+			if (IsCacheableDnsResult(result)) {
+				cache.Store(key, result, DNS_CACHE_TTL_SECONDS, false, budget_ms);
+			} else if (IsShortTtlTransientDnsResult(result)) {
+				cache.Store(key, result, DNS_TRANSIENT_CACHE_TTL_SECONDS, true, budget_ms);
+			}
+		}
 	}
-	auto result = ResolveUncached(key);
-	if (IsCacheableDnsResult(result)) {
-		cache.Store(key, result);
+	if (!options.allow_private_ips) {
+		RemoveNonPublicHosts(result);
 	}
 	return result;
 }
 
-DnsResult DnsResolver::ResolveUncached(const std::string &domain) {
+DnsResult DnsResolver::ResolveUncached(const std::string &domain, const std::function<bool()> &is_interrupted) {
 	DnsResult result;
-	EmailTrace(AnofoxLogLevel::Debug,
-	           "DNS Resolve begin domain=" + domain + " timeout_ms=" + std::to_string(options.timeout_ms) +
-	               " tries=" + std::to_string(options.tries));
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+		return "DNS Resolve begin domain=" + domain + " timeout_ms=" + std::to_string(options.timeout_ms) +
+		       " tries=" + std::to_string(options.tries);
+	});
 
 	std::string init_error;
 	if (!EnsureAresInitialized(init_error)) {
@@ -551,19 +693,19 @@ DnsResult DnsResolver::ResolveUncached(const std::string &domain) {
 	if (total_timeout < loop_timeout_ms) {
 		loop_timeout_ms = static_cast<uint32_t>(total_timeout);
 	}
-	bool loop_ok = RunEventLoop(channel.Get(), tracker, pending, loop_error, loop_timeout_ms);
+	bool loop_ok = RunEventLoop(channel.Get(), tracker, pending, loop_error, loop_timeout_ms, is_interrupted);
 	// Cancel outstanding queries now so the states above are settled before use.
 	channel.Reset();
 
 	if (!loop_ok) {
 		result.reason = loop_error.empty() ? "dns_loop_failure" : loop_error;
-		EmailTrace(AnofoxLogLevel::Debug, "DNS loop failure reason=" + result.reason);
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "DNS loop failure reason=" + result.reason; });
 		return result;
 	}
 
 	if (pending != 0) {
 		result.reason = "dns_pending_incomplete";
-		EmailTrace(AnofoxLogLevel::Debug, "DNS incomplete pending=" + std::to_string(pending));
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "DNS incomplete pending=" + std::to_string(pending); });
 		return result;
 	}
 
@@ -572,23 +714,27 @@ DnsResult DnsResolver::ResolveUncached(const std::string &domain) {
 		if (!selection.hosts.empty()) {
 			result.success = true;
 			result.mx_hosts = std::move(selection.hosts);
-			EmailTrace(AnofoxLogLevel::Debug,
-			           "DNS MX success records=" + std::to_string(result.mx_hosts.size()));
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "DNS MX success records=" + std::to_string(result.mx_hosts.size()); });
 			return result;
 		}
 		if (selection.null_mx) {
 			// RFC 7505 Null MX: the domain explicitly refuses mail; do not fall
 			// back to direct host resolution.
 			result.reason = "dns_null_mx";
-			EmailTrace(AnofoxLogLevel::Debug, "DNS Null MX (RFC 7505) for domain=" + domain);
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "DNS Null MX (RFC 7505) for domain=" + domain; });
 			return result;
 		}
 	}
 
-	// MX lookup failed, attempt to fall back to direct host resolution.
+	// Without MX records the domain's own addresses receive its mail (RFC 5321,
+	// section 5.1). That takes the answer "no MX records": when the MX lookup failed
+	// (timeout, SERVFAIL, ...) records may exist, and the failure is reported below.
+	const bool no_mx_records = mx_state.status == ARES_ENODATA ||
+	                           (mx_state.status == ARES_SUCCESS && mx_state.records.empty());
 	bool addrinfo_success = addrinfo_state.status == ARES_SUCCESS && !addrinfo_state.addresses.empty();
 
-	if (addrinfo_success) {
+	if (no_mx_records && addrinfo_success) {
 		result.success = true;
 		for (auto &address : addrinfo_state.addresses) {
 			result.mx_hosts.emplace_back(address);
@@ -596,8 +742,9 @@ DnsResult DnsResolver::ResolveUncached(const std::string &domain) {
 		if (result.mx_hosts.empty()) {
 			result.mx_hosts.emplace_back(domain);
 		}
-		EmailTrace(AnofoxLogLevel::Debug,
-		           "DNS addrinfo fallback success count=" + std::to_string(result.mx_hosts.size()));
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+			return "DNS addrinfo fallback success count=" + std::to_string(result.mx_hosts.size());
+		});
 		return result;
 	}
 
@@ -621,7 +768,7 @@ DnsResult DnsResolver::ResolveUncached(const std::string &domain) {
 			result.reason = "dns_no_records";
 		}
 	}
-	EmailTrace(AnofoxLogLevel::Debug, "DNS failure reason=" + result.reason);
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "DNS failure reason=" + result.reason; });
 	return result;
 }
 

@@ -24,18 +24,25 @@
 #include "anofox_duckdb_vectors.hpp"
 #include "duckdb_compat.hpp"
 
+#include <algorithm>
 #include <cerrno>
 #include <chrono>
+#include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <curl/curl.h>
-#include <fstream>
+#include <filesystem>
 #include <libpostal/libpostal.h>
 #include <memory>
 #include <mutex>
+#include <random>
 #include <spawn.h>
 #include <string>
 #include <sys/wait.h>
+#include <system_error>
 #include <thread>
+#include <unistd.h>
+#include <vector>
 
 extern char **environ;
 
@@ -47,10 +54,52 @@ namespace {
 constexpr const char *POSTAL_BASE_URL = "https://public-read-libpostal-data.s3.amazonaws.com/v1.1.0/";
 const std::vector<std::string> POSTAL_ASSETS = {"language_classifier.tar.gz", "libpostal_data.tar.gz",
                                                 "parser.tar.gz"};
+//! Written last into a downloaded data directory, before it is renamed into place
+constexpr const char *POSTAL_COMPLETE_MARKER = ".anofox_postal_v1.1.0.complete";
+//! Largest archive accepted; the real ones are well below
+constexpr uint64_t POSTAL_MAX_ARCHIVE_BYTES = 2ULL * 1024ULL * 1024ULL * 1024ULL;
 
-// Callback for libcurl to write data to file
-static size_t WriteDataToFile(void *ptr, size_t size, size_t nmemb, FILE *stream) {
-	return fwrite(ptr, size, nmemb, stream);
+//! Per-call tracing: `make_message` runs only when debug messages are logged
+template <class Fn>
+inline void PostalDebugTrace(Fn &&make_message) {
+	if (AnofoxTraceConfig::Get().ShouldLog(AnofoxLogLevel::Debug)) {
+		AnofoxTrace(AnofoxLogLevel::Debug, make_message());
+	}
+}
+
+static void ThrowIfQueryInterrupted(ClientContext &context) {
+	if (context.IsInterrupted()) {
+		throw InterruptException();
+	}
+}
+
+struct TransferState {
+	FILE *file;
+	uint64_t limit;
+	uint64_t written;
+	bool oversized;
+};
+
+// Callback for libcurl to write data to file. The limit is enforced here as well:
+// CURLOPT_MAXFILESIZE_LARGE only sees a size the server announces.
+static size_t WriteDataToFile(void *ptr, size_t size, size_t nmemb, void *opaque) {
+	auto &state = *static_cast<TransferState *>(opaque);
+	if (size != 0 && nmemb > SIZE_MAX / size) {
+		return 0;
+	}
+	const size_t bytes = size * nmemb;
+	if (bytes > state.limit - state.written) {
+		state.oversized = true;
+		return 0;
+	}
+	const size_t written = fwrite(ptr, 1, bytes, state.file);
+	state.written += written;
+	return written;
+}
+
+// Progress callback: a non-zero return value aborts the transfer
+static int AbortTransferWhenInterrupted(void *opaque, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
+	return static_cast<ClientContext *>(opaque)->IsInterrupted() ? 1 : 0;
 }
 
 // RAII deleters so FILE* / CURL* are released on every exit path.
@@ -131,14 +180,240 @@ static void ExtractTarball(const std::string &archive_path, const std::string &t
 	}
 }
 //! A data directory is complete when the language classifier and the address
-//! parser model are present (what postal_status() reports as data_present).
+//! parser model are present and not empty (what postal_status() reports as
+//! data_present). The marker file is not required: directories staged by hand or
+//! filled by an older version have none, and a download only becomes visible
+//! under this name once it is complete.
 static bool IsPostalDataComplete(FileSystem &fs, const std::string &dir) {
 	if (!fs.DirectoryExists(dir)) {
 		return false;
 	}
-	std::ifstream classifier_stream(fs.JoinPath(dir, POSTAL_CLASSIFIER_FILE));
-	std::ifstream parser_stream(fs.JoinPath(dir, POSTAL_PARSER_FILE));
-	return classifier_stream.good() && parser_stream.good();
+	for (const char *name : {POSTAL_CLASSIFIER_FILE, POSTAL_PARSER_FILE}) {
+		std::error_code ec;
+		const auto size = std::filesystem::file_size(fs.JoinPath(dir, name), ec);
+		if (ec || size == 0) {
+			return false;
+		}
+	}
+	return true;
+}
+
+//! Removes a directory tree on scope exit unless it was disarmed
+class DirectoryCleanup {
+public:
+	explicit DirectoryCleanup(std::string path_p) : path(std::move(path_p)) {
+	}
+	~DirectoryCleanup() {
+		if (armed) {
+			std::error_code ec;
+			std::filesystem::remove_all(path, ec);
+		}
+	}
+	DirectoryCleanup(const DirectoryCleanup &) = delete;
+	DirectoryCleanup &operator=(const DirectoryCleanup &) = delete;
+
+	void Disarm() {
+		armed = false;
+	}
+
+private:
+	std::string path;
+	bool armed = true;
+};
+
+//! The first entry of `dir` that is not part of the libpostal data set or a
+//! leftover of an interrupted download; empty when there is none. Publishing
+//! replaces the directory as a whole, so it must not hold anything else.
+static std::string FindForeignEntry(const std::string &dir) {
+	static const std::vector<std::string> KNOWN_ENTRIES = {
+	    "address_expansions", "address_parser", "language_classifier", "numex", "transliteration", "geodb",
+	    "data_version", "base_data_file_version", "parser_model_file_version",
+	    "language_classifier_model_file_version", POSTAL_COMPLETE_MARKER};
+	std::error_code ec;
+	for (std::filesystem::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+		const auto name = it->path().filename().string();
+		const bool known = std::find(KNOWN_ENTRIES.begin(), KNOWN_ENTRIES.end(), name) != KNOWN_ENTRIES.end() ||
+		                   std::find(POSTAL_ASSETS.begin(), POSTAL_ASSETS.end(), name) != POSTAL_ASSETS.end() ||
+		                   StringUtil::StartsWith(name, "last_updated");
+		if (!known) {
+			return name;
+		}
+	}
+	return "";
+}
+
+static void RequireReplaceableDirectory(const std::string &dir) {
+	const auto foreign = FindForeignEntry(dir);
+	if (!foreign.empty()) {
+		AnofoxTrace(AnofoxLogLevel::Error, "Postal data directory '" + dir + "' holds other files: " + foreign);
+		throw IOException("Cannot download the libpostal data into '" + dir + "': the directory holds other files ('" +
+		                  foreign + "'). SET anofox_tab_postal_data_path to a new or empty directory");
+	}
+}
+
+//! Restricts the transfer to HTTPS, including redirects, and bounds it. False
+//! when libcurl does not accept a restriction; the download must not start then.
+static bool ConfigureSecureTransfer(CURL *curl) {
+	// The options are enum values, so their presence follows from the version (7.85.0)
+#if LIBCURL_VERSION_NUM >= 0x075500
+	const bool https_only = curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "https") == CURLE_OK &&
+	                        curl_easy_setopt(curl, CURLOPT_REDIR_PROTOCOLS_STR, "https") == CURLE_OK;
+#else
+	const bool https_only =
+	    curl_easy_setopt(curl, CURLOPT_PROTOCOLS, static_cast<long>(CURLPROTO_HTTPS)) == CURLE_OK &&
+	    curl_easy_setopt(curl, CURLOPT_REDIR_PROTOCOLS, static_cast<long>(CURLPROTO_HTTPS)) == CURLE_OK;
+#endif
+	return https_only && curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L) == CURLE_OK &&
+	       curl_easy_setopt(curl, CURLOPT_MAXFILESIZE_LARGE, static_cast<curl_off_t>(POSTAL_MAX_ARCHIVE_BYTES)) ==
+	           CURLE_OK &&
+	       curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L) == CURLE_OK && // Verify SSL certificates
+	       curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L) == CURLE_OK;   // Verify hostname matches cert
+}
+
+//! Waits before a retry; Ctrl-C ends the wait
+static void InterruptibleSleep(ClientContext &context, std::chrono::milliseconds duration) {
+	const auto deadline = std::chrono::steady_clock::now() + duration;
+	while (std::chrono::steady_clock::now() < deadline) {
+		ThrowIfQueryInterrupted(context);
+		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+	}
+	ThrowIfQueryInterrupted(context);
+}
+
+//! Downloads one archive to `destination`, retrying failed transfers
+static void DownloadPostalAsset(ClientContext &context, const std::string &asset, const std::string &destination) {
+	const auto url = std::string(POSTAL_BASE_URL) + asset;
+	const int max_retries = 5;
+	std::string last_error;
+
+	for (int attempt = 1; attempt <= max_retries; attempt++) {
+		ThrowIfQueryInterrupted(context);
+		if (attempt > 1) {
+			AnofoxTrace(AnofoxLogLevel::Info,
+			            "Postal retrying download attempt " + std::to_string(attempt) + "/" + std::to_string(max_retries));
+		} else {
+			AnofoxTrace(AnofoxLogLevel::Info, "Postal downloading " + asset + " from " + url);
+		}
+
+		// Open file for writing (RAII-managed)
+		std::unique_ptr<FILE, FileCloser> file(fopen(destination.c_str(), "wb"));
+		if (!file) {
+			AnofoxTrace(AnofoxLogLevel::Error, "Postal failed to open file for writing: " + destination);
+			throw IOException("Failed to open file for writing: " + destination);
+		}
+
+		// Initialize curl handle (RAII-managed)
+		std::unique_ptr<CURL, CurlEasyCleanup> curl(curl_easy_init());
+		if (!curl) {
+			AnofoxTrace(AnofoxLogLevel::Error, "Postal failed to initialize curl");
+			throw IOException("Failed to initialize libcurl");
+		}
+
+		TransferState transfer {file.get(), POSTAL_MAX_ARCHIVE_BYTES, 0, false};
+		if (!ConfigureSecureTransfer(curl.get())) {
+			AnofoxTrace(AnofoxLogLevel::Error, "Postal could not restrict the download to HTTPS");
+			throw IOException("Cannot configure a secure download of '" + asset + "'");
+		}
+		curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
+		curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, WriteDataToFile);
+		curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &transfer);
+		curl_easy_setopt(curl.get(), CURLOPT_NOPROGRESS, 0L); // Enables the progress callback
+		curl_easy_setopt(curl.get(), CURLOPT_XFERINFOFUNCTION, AbortTransferWhenInterrupted);
+		curl_easy_setopt(curl.get(), CURLOPT_XFERINFODATA, &context);
+		curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);    // Follow redirects
+		curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, 15L);   // 15s connection timeout
+		curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 600L);         // 10 minute total timeout
+		curl_easy_setopt(curl.get(), CURLOPT_LOW_SPEED_LIMIT, 10240L); // A transfer below 10 KiB/s ...
+		curl_easy_setopt(curl.get(), CURLOPT_LOW_SPEED_TIME, 60L);     // ... for 60s has stalled
+		curl_easy_setopt(curl.get(), CURLOPT_FAILONERROR, 1L);       // Fail on HTTP error codes
+		curl_easy_setopt(curl.get(), CURLOPT_NOSIGNAL, 1L);          // No signals in a host process
+		ConfigureCurlCaBundle(curl.get(), "postal"); // A CA bundle that exists on this system
+
+		// Perform the download
+		const CURLcode res = curl_easy_perform(curl.get());
+		long http_code = 0;
+		curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &http_code);
+		curl.reset();
+		ThrowIfQueryInterrupted(context);
+
+		if (transfer.oversized || res == CURLE_FILESIZE_EXCEEDED) {
+			AnofoxTrace(AnofoxLogLevel::Error, "Postal download of " + asset + " exceeds the size limit");
+			throw IOException("Download of '" + asset + "' from " + url + " exceeds the maximum size of " +
+			                  std::to_string(POSTAL_MAX_ARCHIVE_BYTES) + " bytes");
+		}
+		if (res == CURLE_OK) {
+			if (fflush(file.get()) == 0 && ferror(file.get()) == 0 && fsync(fileno(file.get())) == 0) {
+				AnofoxTrace(AnofoxLogLevel::Info, "Postal download complete for " + asset);
+				return;
+			}
+			last_error = "cannot write '" + destination + "': " + std::strerror(errno);
+		} else {
+			last_error = std::string(curl_easy_strerror(res)) + " (HTTP " + std::to_string(http_code) + ")" +
+			             CurlCaErrorHint(res);
+		}
+		file.reset();
+		AnofoxTrace(AnofoxLogLevel::Warn,
+		            "Postal download attempt " + std::to_string(attempt) + " failed: " + last_error);
+
+		// Remove partially downloaded file
+		std::error_code ec;
+		std::filesystem::remove(destination, ec);
+
+		if (attempt < max_retries) {
+			// Exponential backoff: wait 2s, 4s, 8s, 16s between retry attempts
+			const int wait_time = 1 << attempt; // 2^attempt
+			AnofoxTrace(AnofoxLogLevel::Info, "Waiting " + std::to_string(wait_time) + "s before retry");
+			InterruptibleSleep(context, std::chrono::seconds(wait_time));
+		}
+	}
+
+	AnofoxTrace(AnofoxLogLevel::Error, "Postal download failed after " + std::to_string(max_retries) + " attempts");
+	throw IOException("Failed to download '" + asset + "' from " + url + " after " + std::to_string(max_retries) +
+	                  " attempts: " + last_error);
+}
+
+static void WriteCompletionMarker(const std::string &path) {
+	std::unique_ptr<FILE, FileCloser> file(fopen(path.c_str(), "wb"));
+	if (!file || fputs("v1.1.0\n", file.get()) < 0 || fflush(file.get()) != 0 || fsync(fileno(file.get())) != 0) {
+		throw IOException("Failed to write '" + path + "': " + std::strerror(errno));
+	}
+}
+
+//! Renames the complete `staging_dir` to `target_dir`. Another process may do the
+//! same at the same time; its complete copy is as good as ours. An empty or
+//! incomplete target is moved aside first.
+static void PublishPostalData(FileSystem &fs, const std::string &staging_dir, DirectoryCleanup &staging_cleanup,
+                              const std::string &target_dir, const std::string &unique_suffix) {
+	std::error_code ec;
+	std::filesystem::rename(staging_dir, target_dir, ec);
+	if (!ec) {
+		staging_cleanup.Disarm();
+		return;
+	}
+	if (IsPostalDataComplete(fs, target_dir)) {
+		PostalDebugTrace([] { return "Postal data was published by another process"; });
+		return;
+	}
+
+	RequireReplaceableDirectory(target_dir);
+	const auto backup_dir = target_dir + ".incomplete." + unique_suffix;
+	std::error_code backup_ec;
+	std::filesystem::rename(target_dir, backup_dir, backup_ec);
+	std::filesystem::rename(staging_dir, target_dir, ec);
+	if (!ec) {
+		staging_cleanup.Disarm();
+	} else if (!IsPostalDataComplete(fs, target_dir)) {
+		const auto message = ec.message();
+		if (!backup_ec) {
+			std::filesystem::rename(backup_dir, target_dir, ec);
+		}
+		AnofoxTrace(AnofoxLogLevel::Error, "Postal failed to publish the data to " + target_dir + ": " + message);
+		throw IOException("Failed to move the downloaded libpostal data to '" + target_dir + "': " + message +
+		                  ". The directory is replaced as a whole, so it cannot be a mount point");
+	}
+	if (!backup_ec) {
+		std::filesystem::remove_all(backup_dir, ec);
+	}
 }
 } // namespace
 
@@ -168,31 +443,32 @@ void PostalManager::TeardownInitializedStages() {
 		libpostal_teardown();
 		core_ready = false;
 	}
-	initialized = false;
+	initialized.store(false, std::memory_order_release);
 }
 
 void PostalManager::EnsureInitialized(ClientContext &context) {
-	if (!initialized.load()) {
-		AnofoxTrace(AnofoxLogLevel::Debug, "Postal EnsureInitialized triggered");
+	if (!initialized.load(std::memory_order_acquire)) {
+		PostalDebugTrace([] { return "Postal EnsureInitialized triggered"; });
 		std::lock_guard<std::mutex> lock(init_lock);
-		if (!initialized.load()) {
+		if (!initialized.load(std::memory_order_acquire)) {
 			Initialize(context);
 		}
 	}
-	if (!initialized.load()) {
+	if (!initialized.load(std::memory_order_acquire)) {
 		AnofoxTrace(AnofoxLogLevel::Error, "Postal initialization failed");
 		throw IOException("Failed to initialize libpostal. Use anofox_tab_postal_load_data() to download assets.");
 	}
-	AnofoxTrace(AnofoxLogLevel::Debug, "Postal already initialized");
+	PostalDebugTrace([] { return "Postal already initialized"; });
 }
 
 bool PostalManager::TryParseAvailable(ClientContext &context, const std::string &input,
                                       std::map<std::string, std::vector<std::string>> &parts) {
-    {
+    // Once initialized, matching threads do not contend for init_lock per row
+    if (!initialized.load(std::memory_order_acquire)) {
         std::lock_guard<std::mutex> lock(init_lock);
-        if (!initialized.load()) {
+        if (!initialized.load(std::memory_order_acquire)) {
             if (!GetStatusInternal(context).data_present) {
-                AnofoxTrace(AnofoxLogLevel::Debug, "postal: matching abstains; local data unavailable");
+                PostalDebugTrace([] { return "postal: matching abstains; local data unavailable"; });
                 return false;
             }
             Initialize(context, false);
@@ -227,8 +503,6 @@ std::string PostalManager::GetDataDirectory() const {
 
 void PostalManager::ParseAddress(const std::string &input,
                                  const std::function<void(char **labels, char **values, size_t count)> &visit) {
-	std::lock_guard<std::mutex> lock(postal_lock);
-	libpostal_address_parser_options_t options = libpostal_get_address_parser_default_options();
 	// RAII (issue #60): the response is destroyed even if building the result
 	// strings throws.
 	struct ParserResponseDestroy {
@@ -236,8 +510,13 @@ void PostalManager::ParseAddress(const std::string &input,
 			libpostal_address_parser_response_destroy(response);
 		}
 	};
-	UniqueHandle<libpostal_address_parser_response_t *, ParserResponseDestroy, nullptr> parsed(
-	    libpostal_parse_address(const_cast<char *>(input.c_str()), options));
+	UniqueHandle<libpostal_address_parser_response_t *, ParserResponseDestroy, nullptr> parsed;
+	{
+		// Only the parse uses shared libpostal state; the response is ours
+		std::lock_guard<std::mutex> lock(postal_lock);
+		libpostal_address_parser_options_t options = libpostal_get_address_parser_default_options();
+		parsed.Reset(libpostal_parse_address(const_cast<char *>(input.c_str()), options));
+	}
 	if (!parsed) {
 		AnofoxTrace(AnofoxLogLevel::Warn, "Postal parse failed");
 		throw IOException("libpostal_parse_address failed");
@@ -251,8 +530,6 @@ void PostalManager::ParseAddress(const std::string &input,
 
 void PostalManager::ExpandAddress(const std::string &input,
                                   const std::function<void(char **expansions, size_t count)> &visit) {
-	std::lock_guard<std::mutex> lock(postal_lock);
-	libpostal_normalize_options_t options = libpostal_get_default_options();
 	// RAII (issue #60): the expansion array destroy call needs the element
 	// count, so a small dedicated guard owns both.
 	struct ExpansionArrayGuard {
@@ -268,7 +545,12 @@ void PostalManager::ExpandAddress(const std::string &input,
 		ExpansionArrayGuard &operator=(const ExpansionArrayGuard &) = delete;
 	};
 	ExpansionArrayGuard guard;
-	guard.expansions = libpostal_expand_address(const_cast<char *>(input.c_str()), options, &guard.count);
+	{
+		// Only the expansion uses shared libpostal state; the array is ours
+		std::lock_guard<std::mutex> lock(postal_lock);
+		libpostal_normalize_options_t options = libpostal_get_default_options();
+		guard.expansions = libpostal_expand_address(const_cast<char *>(input.c_str()), options, &guard.count);
+	}
 	if (!guard.expansions) {
 		AnofoxTrace(AnofoxLogLevel::Warn, "Postal expand failed");
 		throw IOException("libpostal_expand_address failed");
@@ -313,104 +595,74 @@ void PostalManager::LoadDataInternal(ClientContext &context) {
 	if (GetStatusInternal(context).data_present) {
 		return;
 	}
-	auto &fs = FileSystem::GetFileSystem(context);
-	auto data_dir = ResolveDataDirectory(context);
-	if (!fs.DirectoryExists(data_dir)) {
-		fs.CreateDirectoriesRecursive(data_dir);
+	// Fails closed: a setting that cannot be read counts as "no external access"
+	Value external_access;
+	if (!duckdb_compat::TryGetContextSetting(context, "enable_external_access", external_access) ||
+	    external_access.IsNull() || !BooleanValue::Get(external_access)) {
+		AnofoxTrace(AnofoxLogLevel::Warn, "Postal data download refused: enable_external_access is false");
+		throw PermissionException(
+		    "postal data download: enable_external_access is false (pre-stage libpostal data and SET "
+		    "anofox_tab_postal_data_path, or SET anofox_tab_postal_auto_download = false)");
 	}
+	ThrowIfQueryInterrupted(context);
+
+	auto &fs = FileSystem::GetFileSystem(context);
+	auto target_dir = ResolveDataDirectory(context);
+	while (target_dir.size() > 1 && target_dir.back() == '/') {
+		target_dir.pop_back();
+	}
+	std::error_code ec;
+	if (std::filesystem::is_symlink(target_dir, ec)) {
+		// Replace the directory a link points to, not the link
+		const auto linked_dir = std::filesystem::canonical(target_dir, ec);
+		if (!ec) {
+			target_dir = linked_dir.string();
+		}
+	}
+	RequireReplaceableDirectory(target_dir);
+
+	const auto parent_dir = std::filesystem::path(target_dir).parent_path().string();
+	if (!parent_dir.empty() && !fs.DirectoryExists(parent_dir)) {
+		fs.CreateDirectoriesRecursive(parent_dir);
+	}
+
+	// Everything is downloaded and extracted next to the data directory (same file
+	// system, so the final rename is atomic) under a name no other process uses.
+	const auto unique_suffix = std::to_string(getpid()) + "." + std::to_string(std::random_device {}()) + "." +
+	                           std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+	const auto staging_dir = target_dir + ".staging." + unique_suffix;
+	if (!std::filesystem::create_directory(staging_dir, ec)) {
+		AnofoxTrace(AnofoxLogLevel::Error, "Postal failed to create " + staging_dir + ": " + ec.message());
+		throw IOException("Failed to create the download directory '" + staging_dir + "': " + ec.message() +
+		                  ". The directory that holds anofox_tab_postal_data_path must be writable");
+	}
+	DirectoryCleanup staging_cleanup(staging_dir);
 
 	// Initialize libcurl global state once per process (RAII, process lifetime)
 	EnsureCurlGlobalInit();
 
 	for (const auto &asset : POSTAL_ASSETS) {
-		auto url = std::string(POSTAL_BASE_URL) + asset;
-		auto destination = fs.JoinPath(data_dir, asset);
-
-		// Robust libcurl-based download with retry logic
-		const int max_retries = 5;
-		bool download_success = false;
-		std::string last_error;
-
-		for (int attempt = 1; attempt <= max_retries && !download_success; attempt++) {
-			if (attempt > 1) {
-				AnofoxTrace(AnofoxLogLevel::Info,
-					"Postal retrying download attempt " + std::to_string(attempt) + "/" + std::to_string(max_retries));
-			} else {
-				AnofoxTrace(AnofoxLogLevel::Info, "Postal downloading " + asset + " from " + url);
-			}
-
-			// Open file for writing (RAII-managed)
-			std::unique_ptr<FILE, FileCloser> file(fopen(destination.c_str(), "wb"));
-			if (!file) {
-				AnofoxTrace(AnofoxLogLevel::Error, "Postal failed to open file for writing: " + destination);
-				throw IOException("Failed to open file for writing: " + destination);
-			}
-
-			// Initialize curl handle (RAII-managed)
-			std::unique_ptr<CURL, CurlEasyCleanup> curl(curl_easy_init());
-			if (!curl) {
-				AnofoxTrace(AnofoxLogLevel::Error, "Postal failed to initialize curl");
-				throw IOException("Failed to initialize libcurl");
-			}
-
-			// Configure curl options
-			curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
-			curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, WriteDataToFile);
-			curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, file.get());
-			curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);  // Follow redirects
-			curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, 10L);  // 10s connection timeout
-			curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 300L);  // 5 minute total timeout
-			curl_easy_setopt(curl.get(), CURLOPT_FAILONERROR, 1L);  // Fail on HTTP error codes
-			curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYPEER, 1L);  // Verify SSL certificates
-			curl_easy_setopt(curl.get(), CURLOPT_SSL_VERIFYHOST, 2L);  // Verify hostname matches cert
-			ConfigureCurlCaBundle(curl.get(), "postal");  // A CA bundle that exists on this system
-
-			// Perform the download
-			CURLcode res = curl_easy_perform(curl.get());
-			long http_code = 0;
-			curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &http_code);
-
-			// Release handles before inspecting the result so the file is flushed
-			curl.reset();
-			file.reset();
-
-			if (res == CURLE_OK) {
-				download_success = true;
-				AnofoxTrace(AnofoxLogLevel::Info, "Postal download complete for " + asset);
-			} else {
-				last_error = std::string(curl_easy_strerror(res)) + " (HTTP " + std::to_string(http_code) + ")" +
-				             CurlCaErrorHint(res);
-				AnofoxTrace(AnofoxLogLevel::Warn,
-					"Postal download attempt " + std::to_string(attempt) + " failed: " + last_error);
-
-				// Remove partially downloaded file
-				fs.RemoveFile(destination);
-
-				if (attempt < max_retries) {
-					// Exponential backoff: wait 2s, 4s, 8s, 16s between retry attempts
-					int wait_time = 1 << attempt;  // 2^attempt
-					AnofoxTrace(AnofoxLogLevel::Info, "Waiting " + std::to_string(wait_time) + "s before retry");
-					std::this_thread::sleep_for(std::chrono::seconds(wait_time));
-				}
-			}
-		}
-
-		if (!download_success) {
-			AnofoxTrace(AnofoxLogLevel::Error, "Postal download failed after " + std::to_string(max_retries) + " attempts");
-			throw IOException("Failed to download '" + asset + "' from " + url + " after " + std::to_string(max_retries) +
-			                  " attempts: " + last_error);
-		}
+		const auto archive = fs.JoinPath(staging_dir, "." + asset + "." + unique_suffix + ".tmp");
+		DownloadPostalAsset(context, asset, archive);
 
 		// Extract the tarball without involving a shell
 		AnofoxTrace(AnofoxLogLevel::Debug, "Postal extracting " + asset);
 		try {
-			ExtractTarball(destination, data_dir);
+			ExtractTarball(archive, staging_dir);
 		} catch (const std::exception &) {
-			AnofoxTrace(AnofoxLogLevel::Error, "Postal extract failed for " + destination);
+			AnofoxTrace(AnofoxLogLevel::Error, "Postal extract failed for " + archive);
 			throw;
 		}
-		fs.RemoveFile(destination);
+		std::filesystem::remove(archive, ec);
+		ThrowIfQueryInterrupted(context);
 	}
+
+	if (!IsPostalDataComplete(fs, staging_dir)) {
+		AnofoxTrace(AnofoxLogLevel::Error, "Postal archives did not contain the expected data files");
+		throw IOException("The downloaded libpostal archives do not contain the language classifier and parser data");
+	}
+	WriteCompletionMarker(fs.JoinPath(staging_dir, POSTAL_COMPLETE_MARKER));
+	PublishPostalData(fs, staging_dir, staging_cleanup, target_dir, unique_suffix);
 
 	AnofoxTrace(AnofoxLogLevel::Info, "Postal data download complete");
 }
@@ -491,7 +743,7 @@ void PostalManager::Initialize(ClientContext &context, bool allow_download) {
 		TeardownInitializedStages();
 		throw;
 	}
-	initialized = true;
+	initialized.store(true, std::memory_order_release);
 	AnofoxTrace(AnofoxLogLevel::Info, "Postal initialization complete");
 }
 
@@ -664,7 +916,8 @@ ScalarFunction CreateParseFunction(const string &name) {
 	                                             {"country", LogicalTypeId::VARCHAR}}),
 	                        PostalParseAddressFunction);
 	duckdb_compat::SetNullHandling(function, FunctionNullHandling::SPECIAL_HANDLING);
-	duckdb_compat::SetStability(function, FunctionStability::CONSISTENT);
+	// Not CONSISTENT: the first call needs a client context to find or download the data
+	duckdb_compat::SetStability(function, FunctionStability::CONSISTENT_WITHIN_QUERY);
 	return function;
 }
 
@@ -672,7 +925,7 @@ ScalarFunction CreateExpandFunction(const string &name) {
 	ScalarFunction function(duckdb_compat::FunctionName(name), {LogicalTypeId::VARCHAR}, LogicalType::LIST(LogicalTypeId::VARCHAR),
 	                        PostalExpandAddressFunction);
 	duckdb_compat::SetNullHandling(function, FunctionNullHandling::SPECIAL_HANDLING);
-	duckdb_compat::SetStability(function, FunctionStability::CONSISTENT);
+	duckdb_compat::SetStability(function, FunctionStability::CONSISTENT_WITHIN_QUERY);
 	return function;
 }
 

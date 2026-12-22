@@ -1,13 +1,18 @@
 #include "anofox_email_smtp.hpp"
 
+#include "anofox_email.hpp"
 #include "anofox_email_dns.hpp"
+
+#include "duckdb/common/exception.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <cctype>
 #include <climits>
+#include <cstdint>
 #include <cstring>
 #include <cstdio>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -32,6 +37,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <netdb.h>
+#include <netinet/in.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <sys/time.h>
@@ -46,6 +52,11 @@ namespace {
 
 using std::chrono::milliseconds;
 using Clock = std::chrono::steady_clock;
+//! Polled between waits; true cancels the check with an InterruptException
+using InterruptCheck = std::function<bool()>;
+
+//! Longest single wait, so an interrupted query stops promptly
+constexpr int INTERRUPT_POLL_MS = 50;
 
 #ifdef _WIN32
 using socket_handle = SOCKET;
@@ -67,8 +78,15 @@ int PollSockets(struct pollfd *fds, size_t count, int timeout_ms) {
 #endif
 }
 
-void DebugTrace(const std::string &message) {
-    EmailTrace(AnofoxLogLevel::Debug, std::string("[SMTP] ") + message);
+template <class Fn>
+void DebugTrace(Fn &&make_message) {
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return std::string("[SMTP] ") + make_message(); });
+}
+
+void ThrowIfInterrupted(const InterruptCheck &is_interrupted) {
+	if (is_interrupted && is_interrupted()) {
+		throw InterruptException();
+	}
 }
 
 bool EnsureSocketSubsystem(SmtpResult &result) {
@@ -156,6 +174,20 @@ bool SetNonBlocking(socket_handle sock, bool enable) {
 #endif
 }
 
+//! Writing to a connection the peer closed must fail with an error, not raise a
+//! SIGPIPE that ends the host process. macOS sets this per socket; Linux per
+//! send() call (MSG_NOSIGNAL, see SendBuffer); Windows has no SIGPIPE.
+void DisableSigPipe(socket_handle sock) {
+#ifdef SO_NOSIGPIPE
+	int enabled = 1;
+	if (setsockopt(sock, SOL_SOCKET, SO_NOSIGPIPE, &enabled, sizeof(enabled)) != 0) {
+		DebugTrace([] { return "SO_NOSIGPIPE failed: " + SocketErrorMessage(LastSocketError()); });
+	}
+#else
+	(void)sock;
+#endif
+}
+
 milliseconds ToDuration(uint32_t value_ms, uint32_t max_ms) {
 	uint32_t clamped = value_ms;
 	if (clamped < SmtpOptions::MIN_TIMEOUT_MS) {
@@ -171,16 +203,20 @@ milliseconds ToDuration(uint32_t value_ms, uint32_t max_ms) {
 //! by the absolute overall deadline so a single host cannot exceed the total
 //! SMTP budget (issue #47).
 WaitStatus WaitForSocket(socket_handle sock, bool want_read, bool want_write, milliseconds timeout,
-                         Clock::time_point overall_deadline, SmtpResult *result, const char *context) {
+                         Clock::time_point overall_deadline, SmtpResult *result, const char *context,
+                         const InterruptCheck &is_interrupted) {
 	auto start = Clock::now();
 	auto wait_deadline = start + ClampToDeadline(timeout, start, overall_deadline);
 	if (context) {
-		DebugTrace(std::string(context) + " wait start (" + std::to_string(timeout.count()) + "ms)");
+		DebugTrace([&] {
+			return std::string(context) + " wait start (" + std::to_string(timeout.count()) + "ms)";
+		});
 		if (result) {
 			result->transcript.push_back({std::string("wait:start:") + context});
 		}
 	}
 	while (true) {
+		ThrowIfInterrupted(is_interrupted);
 		auto now = Clock::now();
 		auto remaining = (now < wait_deadline)
 		                    ? std::chrono::duration_cast<std::chrono::microseconds>(wait_deadline - now)
@@ -199,10 +235,13 @@ WaitStatus WaitForSocket(socket_handle sock, bool want_read, bool want_write, mi
 			pfd.events |= POLLOUT;
 		}
 
-		int ret = PollSockets(&pfd, 1, remaining_ms);
+		int ret = PollSockets(&pfd, 1, std::min(remaining_ms, INTERRUPT_POLL_MS));
 		if (ret == 0) {
+			if (Clock::now() < wait_deadline) {
+				continue;
+			}
 			if (context) {
-				DebugTrace(std::string(context) + " wait timeout");
+				DebugTrace([&] { return std::string(context) + " wait timeout"; });
 				if (result) {
 					result->transcript.push_back({std::string("wait:timeout:") + context});
 				}
@@ -221,7 +260,7 @@ WaitStatus WaitForSocket(socket_handle sock, bool want_read, bool want_write, mi
 			}
 #endif
 			if (context) {
-				DebugTrace(std::string(context) + " wait error " + SocketErrorMessage(err));
+				DebugTrace([&] { return std::string(context) + " wait error " + SocketErrorMessage(err); });
 				if (result) {
 					result->transcript.push_back({std::string("wait:error:") + context + ":" + SocketErrorMessage(err)});
 				}
@@ -230,12 +269,12 @@ WaitStatus WaitForSocket(socket_handle sock, bool want_read, bool want_write, mi
 		}
 		if (pfd.revents & (POLLERR | POLLNVAL)) {
 			if (context) {
-				DebugTrace(std::string(context) + " wait exception");
+				DebugTrace([&] { return std::string(context) + " wait exception"; });
 			}
 			return WaitStatus::Error;
 		}
 		if (context) {
-			DebugTrace(std::string(context) + " wait success");
+			DebugTrace([&] { return std::string(context) + " wait success"; });
 			if (result) {
 				result->transcript.push_back({std::string("wait:success:") + context});
 			}
@@ -260,6 +299,49 @@ struct ResolvedEndpoint {
 	std::string description;
 };
 
+//! Whether a socket address is globally routable. The check runs on the exact
+//! address that is dialled, so a host name that resolves differently a second
+//! time (DNS rebinding) cannot get around it. Unknown families are not public.
+bool IsPublicAddress(const sockaddr *addr, socklen_t length) {
+	if (!addr) {
+		return false;
+	}
+	const auto available = static_cast<size_t>(length);
+	if (addr->sa_family == AF_INET && available >= sizeof(sockaddr_in)) {
+		sockaddr_in addr4;
+		std::memcpy(&addr4, addr, sizeof(addr4));
+		return IsPublicIPv4(ntohl(addr4.sin_addr.s_addr));
+	}
+	if (addr->sa_family == AF_INET6 && available >= sizeof(sockaddr_in6)) {
+		sockaddr_in6 addr6;
+		std::memcpy(&addr6, addr, sizeof(addr6));
+		uint8_t bytes[16];
+		std::memcpy(bytes, &addr6.sin6_addr, sizeof(bytes));
+		return IsPublicIPv6(bytes);
+	}
+	return false;
+}
+
+//! Applies anofox_tab_email_allow_private_ips = false: an address chosen by
+//! whoever controls the DNS of the mail domain must not reach internal services.
+void RemoveNonPublicEndpoints(std::vector<ResolvedEndpoint> &endpoints, SmtpResult &attempt) {
+	auto blocked = [&](const ResolvedEndpoint &endpoint) {
+		if (IsPublicAddress(reinterpret_cast<const sockaddr *>(&endpoint.address), endpoint.length)) {
+			return false;
+		}
+		attempt.transcript.push_back({"Blocked non-public address: " + endpoint.description});
+		DebugTrace([&] { return "blocked non-public address " + endpoint.description; });
+		return true;
+	};
+	std::vector<ResolvedEndpoint> allowed;
+	for (auto &endpoint : endpoints) {
+		if (!blocked(endpoint)) {
+			allowed.push_back(std::move(endpoint));
+		}
+	}
+	endpoints = std::move(allowed);
+}
+
 bool EndsWith(const std::string &value, const std::string &suffix) {
 	if (value.size() < suffix.size()) {
 		return false;
@@ -280,6 +362,10 @@ bool IsLoopbackHost(const std::string &lower) {
 bool HasReservedSuffix(const std::string &lower) {
 	return lower == "example" || lower == "invalid" || lower == "test" || lower == "local" || EndsWith(lower, ".example") ||
 	       EndsWith(lower, ".invalid") || EndsWith(lower, ".test") || EndsWith(lower, ".local");
+}
+
+bool HasControlChar(const std::string &value) {
+	return std::any_of(value.begin(), value.end(), [](unsigned char c) { return c < 0x20 || c == 0x7f; });
 }
 
 struct ResolverSocketState {
@@ -344,13 +430,14 @@ void OnAddressResolved(void *arg, int status, int timeouts, struct ares_addrinfo
 }
 
 bool RunResolverLoop(ares_channel_t *channel, ResolverSocketTracker &tracker, int &pending, std::string &error_reason,
-                     std::chrono::milliseconds timeout) {
+                     std::chrono::milliseconds timeout, const InterruptCheck &is_interrupted) {
 	auto min_timeout = std::chrono::milliseconds(SmtpOptions::MIN_TIMEOUT_MS);
 	if (timeout <= std::chrono::milliseconds::zero()) {
 		timeout = min_timeout;
 	}
 	auto deadline = Clock::now() + timeout;
 	while (pending > 0) {
+		ThrowIfInterrupted(is_interrupted);
 		auto now = Clock::now();
 		if (now >= deadline) {
 			error_reason = "smtp_dns_timeout";
@@ -398,6 +485,9 @@ bool RunResolverLoop(ares_channel_t *channel, ResolverSocketTracker &tracker, in
 		}
 		if (wait_ms == 0) {
 			wait_ms = static_cast<uint32_t>(min_timeout.count());
+		}
+		if (wait_ms > static_cast<uint32_t>(INTERRUPT_POLL_MS)) {
+			wait_ms = static_cast<uint32_t>(INTERRUPT_POLL_MS);
 		}
 
 		int poll_result = 0;
@@ -499,14 +589,16 @@ void AddLoopbackEndpoints(uint16_t port, std::vector<ResolvedEndpoint> &endpoint
 }
 
 bool ResolveHostEndpoints(const std::string &host, uint16_t port, std::chrono::milliseconds timeout,
-                          std::vector<ResolvedEndpoint> &endpoints, SmtpResult &result) {
-    EmailTrace(AnofoxLogLevel::Debug, "ResolveHostEndpoints host=" + host + " port=" +
-                                         std::to_string(port) + " timeout_ms=" +
-                                         std::to_string(timeout.count()));
+                          std::vector<ResolvedEndpoint> &endpoints, SmtpResult &result,
+                          const InterruptCheck &is_interrupted) {
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+		return "ResolveHostEndpoints host=" + host + " port=" + std::to_string(port) +
+		       " timeout_ms=" + std::to_string(timeout.count());
+	});
 	std::string init_error;
 	if (!EnsureAresInitialized(init_error)) {
 		result.reason = init_error.empty() ? "smtp_dns_init_failed" : init_error;
-        EmailTrace(AnofoxLogLevel::Warn, "ResolveHostEndpoints init failed reason=" + result.reason);
+		EmailTrace(AnofoxLogLevel::Warn, "ResolveHostEndpoints init failed reason=" + result.reason);
 		return false;
 	}
 
@@ -535,7 +627,7 @@ bool ResolveHostEndpoints(const std::string &host, uint16_t port, std::chrono::m
 	                                ARES_OPT_TIMEOUTMS | ARES_OPT_TRIES | ARES_OPT_SOCK_STATE_CB);
 	if (init_rc != ARES_SUCCESS) {
 		result.reason = "smtp_" + DnsStatusToReason(init_rc);
-        EmailTrace(AnofoxLogLevel::Warn, "ResolveHostEndpoints init options failed reason=" + result.reason);
+		EmailTrace(AnofoxLogLevel::Warn, "ResolveHostEndpoints init options failed reason=" + result.reason);
 		return false;
 	}
 	AresChannelGuard channel(raw_channel);
@@ -550,20 +642,22 @@ bool ResolveHostEndpoints(const std::string &host, uint16_t port, std::chrono::m
 	ares_getaddrinfo(channel.Get(), host.c_str(), service.c_str(), &hints, OnAddressResolved, &state);
 
 	std::string loop_error;
-	bool loop_ok = RunResolverLoop(channel.Get(), tracker, pending, loop_error, timeout);
+	bool loop_ok = RunResolverLoop(channel.Get(), tracker, pending, loop_error, timeout, is_interrupted);
 	// Cancel outstanding queries before `state`/`tracker` leave scope; the
 	// guard would otherwise destroy the channel only at function exit.
 	channel.Reset();
 
 	if (!loop_ok) {
 		result.reason = loop_error.empty() ? "smtp_dns_timeout" : loop_error;
-        EmailTrace(AnofoxLogLevel::Debug, "ResolveHostEndpoints loop failed reason=" + result.reason);
+		EmailTraceLazy(AnofoxLogLevel::Debug,
+		               [&] { return "ResolveHostEndpoints loop failed reason=" + result.reason; });
 		return false;
 	}
 
 	if (pending != 0) {
 		result.reason = "smtp_dns_incomplete";
-        EmailTrace(AnofoxLogLevel::Debug, "ResolveHostEndpoints incomplete pending=" + std::to_string(pending));
+		EmailTraceLazy(AnofoxLogLevel::Debug,
+		               [&] { return "ResolveHostEndpoints incomplete pending=" + std::to_string(pending); });
 		return false;
 	}
 
@@ -573,21 +667,26 @@ bool ResolveHostEndpoints(const std::string &host, uint16_t port, std::chrono::m
 		} else {
 			result.reason = "smtp_dns_no_addresses";
 		}
-        EmailTrace(AnofoxLogLevel::Debug, "ResolveHostEndpoints failure reason=" + result.reason);
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "ResolveHostEndpoints failure reason=" + result.reason; });
 		return false;
 	}
 
 	endpoints = std::move(state.endpoints);
-    EmailTrace(AnofoxLogLevel::Debug,
-               "ResolveHostEndpoints success count=" + std::to_string(endpoints.size()));
+	EmailTraceLazy(AnofoxLogLevel::Debug,
+	               [&] { return "ResolveHostEndpoints success count=" + std::to_string(endpoints.size()); });
 	return true;
 }
 
 bool SendBuffer(socket_handle sock, const std::string &data, milliseconds timeout, Clock::time_point deadline,
-                SmtpResult &result) {
+                SmtpResult &result, const InterruptCheck &is_interrupted) {
+#ifdef MSG_NOSIGNAL
+	constexpr int SEND_FLAGS = MSG_NOSIGNAL;
+#else
+	constexpr int SEND_FLAGS = 0;
+#endif
 	size_t sent = 0;
 	while (sent < data.size()) {
-		auto status = WaitForSocket(sock, false, true, timeout, deadline, &result, "send");
+		auto status = WaitForSocket(sock, false, true, timeout, deadline, &result, "send", is_interrupted);
 		if (status == WaitStatus::Timeout) {
 			result.reason = Clock::now() >= deadline ? "smtp_overall_timeout" : "smtp_write_timeout";
 			return false;
@@ -599,9 +698,9 @@ bool SendBuffer(socket_handle sock, const std::string &data, milliseconds timeou
 		auto remaining = data.size() - sent;
 #ifdef _WIN32
 		int chunk = static_cast<int>(remaining > INT_MAX ? INT_MAX : remaining);
-		int rc = send(sock, data.data() + sent, chunk, 0);
+		int rc = send(sock, data.data() + sent, chunk, SEND_FLAGS);
 #else
-		ssize_t rc = send(sock, data.data() + sent, remaining, 0);
+		ssize_t rc = send(sock, data.data() + sent, remaining, SEND_FLAGS);
 #endif
 		if (rc < 0) {
 			int err = LastSocketError();
@@ -622,19 +721,23 @@ bool SendBuffer(socket_handle sock, const std::string &data, milliseconds timeou
 	return true;
 }
 
+//! Sends one command line (`command` without its CRLF). A control character
+//! would end the line early and start a second command, so it is refused before
+//! anything is recorded or sent.
 bool SendCommand(socket_handle sock, const std::string &command, milliseconds timeout, Clock::time_point deadline,
-                 SmtpResult &result) {
-	result.transcript.push_back({"C: " + command});
-	std::string wire = command;
-	if (wire.size() < 2 || wire.substr(wire.size() - 2) != "\r\n") {
-		wire += "\r\n";
+                 SmtpResult &result, const InterruptCheck &is_interrupted) {
+	if (HasControlChar(command)) {
+		result.reason = "smtp_invalid_command";
+		return false;
 	}
-	return SendBuffer(sock, wire, timeout, deadline, result);
+	result.transcript.push_back({"C: " + command});
+	return SendBuffer(sock, command + "\r\n", timeout, deadline, result, is_interrupted);
 }
 
 bool ReadLine(socket_handle sock, std::string &buffer, std::string &line, milliseconds timeout,
               Clock::time_point deadline, SmtpResponseBudget &budget, SmtpResult &result,
-              const std::string &timeout_reason, const std::string &error_reason) {
+              const std::string &timeout_reason, const std::string &error_reason,
+              const InterruptCheck &is_interrupted) {
 	char temp[512];
 	while (true) {
 		auto pos = buffer.find("\r\n");
@@ -654,7 +757,7 @@ bool ReadLine(socket_handle sock, std::string &buffer, std::string &line, millis
 			result.transcript.push_back({"Response line exceeds maximum length"});
 			return false;
 		}
-		auto status = WaitForSocket(sock, true, false, timeout, deadline, &result, "read");
+		auto status = WaitForSocket(sock, true, false, timeout, deadline, &result, "read", is_interrupted);
 		if (status == WaitStatus::Timeout) {
 			result.reason = Clock::now() >= deadline ? "smtp_overall_timeout" : timeout_reason;
 			return false;
@@ -697,10 +800,11 @@ int ParseSmtpCode(const std::string &response) {
 
 bool ReadResponse(socket_handle sock, std::string &buffer, milliseconds timeout, Clock::time_point deadline,
                   SmtpResult &result, int &code, const std::string &timeout_reason,
-                  const std::string &error_reason) {
+                  const std::string &error_reason, const InterruptCheck &is_interrupted) {
 	SmtpResponseBudget budget;
 	std::string line;
-	if (!ReadLine(sock, buffer, line, timeout, deadline, budget, result, timeout_reason, error_reason)) {
+	if (!ReadLine(sock, buffer, line, timeout, deadline, budget, result, timeout_reason, error_reason,
+	              is_interrupted)) {
 		return false;
 	}
 	code = ParseSmtpCode(line);
@@ -709,7 +813,8 @@ bool ReadResponse(socket_handle sock, std::string &buffer, milliseconds timeout,
 		return false;
 	}
 	while (line.size() > 3 && line[3] == '-') {
-		if (!ReadLine(sock, buffer, line, timeout, deadline, budget, result, timeout_reason, error_reason)) {
+		if (!ReadLine(sock, buffer, line, timeout, deadline, budget, result, timeout_reason, error_reason,
+		              is_interrupted)) {
 			return false;
 		}
 		int line_code = ParseSmtpCode(line);
@@ -722,7 +827,8 @@ bool ReadResponse(socket_handle sock, std::string &buffer, milliseconds timeout,
 }
 
 bool ConnectSocket(socket_handle sock, const sockaddr *addr, socklen_t length, milliseconds timeout,
-                   Clock::time_point deadline, std::string &endpoint, SmtpResult &result) {
+                   Clock::time_point deadline, std::string &endpoint, SmtpResult &result,
+                   const InterruptCheck &is_interrupted) {
 	int rc = connect(sock, addr, length);
 	if (rc == 0) {
 		endpoint = EndpointToString(addr, length);
@@ -740,7 +846,7 @@ bool ConnectSocket(socket_handle sock, const sockaddr *addr, socklen_t length, m
 		result.transcript.push_back({"Connect error: " + SocketErrorMessage(err)});
 		return false;
 	}
-	auto status = WaitForSocket(sock, false, true, timeout, deadline, &result, "connect");
+	auto status = WaitForSocket(sock, false, true, timeout, deadline, &result, "connect", is_interrupted);
 	if (status == WaitStatus::Timeout) {
 		result.reason = Clock::now() >= deadline ? "smtp_overall_timeout" : "smtp_connect_timeout";
 		return false;
@@ -773,13 +879,28 @@ bool ConnectSocket(socket_handle sock, const sockaddr *addr, socklen_t length, m
 }
 
 SmtpResult AttemptHost(const std::string &email, const std::string &host, const SmtpOptions &options,
-                       Clock::time_point deadline) {
+                       Clock::time_point deadline, const InterruptCheck &is_interrupted) {
 	SmtpResult attempt;
+	// Everything that ends up in a command line is checked before a socket is opened
+	if (!IsSafeSmtpValue(options.helo_domain, SMTP_MAX_DOMAIN_LENGTH) ||
+	    !IsSafeSmtpValue(options.mail_from, SMTP_MAX_ADDRESS_LENGTH) ||
+	    !IsSafeSmtpValue(email, SMTP_MAX_ADDRESS_LENGTH)) {
+		attempt.reason = "smtp_invalid_command";
+		DebugTrace([] { return "refused: a command argument has forbidden characters or is too long"; });
+		return attempt;
+	}
+	if (!IsSafeSmtpValue(host, SMTP_MAX_DOMAIN_LENGTH)) {
+		// Comes from the DNS answer, so it says nothing about the address
+		attempt.reason = "smtp_invalid_host";
+		attempt.transcript.push_back({"Skip host with an invalid name"});
+		DebugTrace([] { return "refused: invalid mail host name"; });
+		return attempt;
+	}
 	attempt.transcript.push_back({"Attempt host: " + host});
-    EmailTrace(AnofoxLogLevel::Debug,
-               "SMTP attempt host=" + host + " port=" + std::to_string(options.port));
+	EmailTraceLazy(AnofoxLogLevel::Debug,
+	               [&] { return "SMTP attempt host=" + host + " port=" + std::to_string(options.port); });
 	if (!EnsureSocketSubsystem(attempt)) {
-        EmailTrace(AnofoxLogLevel::Error, "SMTP socket subsystem unavailable reason=" + attempt.reason);
+		EmailTrace(AnofoxLogLevel::Error, "SMTP socket subsystem unavailable reason=" + attempt.reason);
 		return attempt;
 	}
 
@@ -794,26 +915,30 @@ SmtpResult AttemptHost(const std::string &email, const std::string &host, const 
 	} else {
 		auto lower_host = ToLowerCopy(host);
 		if (IsLoopbackHost(lower_host)) {
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP host recognized as loopback: " + host);
+			if (!options.allow_private_ips) {
+				attempt.reason = "smtp_private_address_blocked";
+				attempt.transcript.push_back({"Blocked loopback host: " + host});
+				EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP blocked loopback host=" + host; });
+				return attempt;
+			}
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP host recognized as loopback: " + host; });
 			AddLoopbackEndpoints(options.port, endpoints);
 		} else if (HasReservedSuffix(lower_host)) {
 			attempt.reason = "smtp_dns_reserved_domain";
 			attempt.transcript.push_back({"Skip reserved domain: " + host});
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP reserved domain skipped host=" + host);
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP reserved domain skipped host=" + host; });
 			return attempt;
 		} else {
-            EmailTrace(AnofoxLogLevel::Debug, "SMTP resolving host via DNS: " + host);
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP resolving host via DNS: " + host; });
 			auto resolve_timeout = ClampToDeadline(connect_timeout, Clock::now(), deadline);
 			if (resolve_timeout <= milliseconds::zero()) {
 				attempt.reason = "smtp_overall_timeout";
 				attempt.transcript.push_back({"Overall SMTP timeout reached before resolving host: " + host});
 				return attempt;
 			}
-			if (!ResolveHostEndpoints(host, options.port, resolve_timeout, endpoints, attempt)) {
-                EmailTrace(AnofoxLogLevel::Debug,
-                           "SMTP DNS resolution failed reason=" + attempt.reason);
+			if (!ResolveHostEndpoints(host, options.port, resolve_timeout, endpoints, attempt, is_interrupted)) {
+				EmailTraceLazy(AnofoxLogLevel::Debug,
+				               [&] { return "SMTP DNS resolution failed reason=" + attempt.reason; });
 				return attempt;
 			}
 		}
@@ -821,26 +946,37 @@ SmtpResult AttemptHost(const std::string &email, const std::string &host, const 
 
 	if (endpoints.empty()) {
 		attempt.reason = "smtp_dns_no_addresses";
-        EmailTrace(AnofoxLogLevel::Debug, "SMTP no endpoints resolved host=" + host);
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP no endpoints resolved host=" + host; });
 		return attempt;
 	}
+	if (!options.allow_private_ips) {
+		RemoveNonPublicEndpoints(endpoints, attempt);
+		if (endpoints.empty()) {
+			attempt.reason = "smtp_private_address_blocked";
+			return attempt;
+		}
+	}
 
-    EmailTrace(AnofoxLogLevel::Debug,
-               "SMTP attempting " + std::to_string(endpoints.size()) + " endpoints for host=" + host);
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+		return "SMTP attempting " + std::to_string(endpoints.size()) + " endpoints for host=" + host;
+	});
+	// Why the most recent endpoint could not be connected; the next one is tried
+	std::string last_connect_reason;
 	for (auto &endpoint : endpoints) {
 		// RAII socket ownership (issue #60): the guard closes the descriptor on
 		// every continue/return below, so no manual close calls are needed.
 		SocketGuard sock(socket(endpoint.address.ss_family, SOCK_STREAM, 0));
 		if (!sock.IsValid()) {
 			attempt.transcript.push_back({"Socket creation failed: " + SocketErrorMessage(LastSocketError())});
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP socket creation failed endpoint=" + endpoint.description);
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "SMTP socket creation failed endpoint=" + endpoint.description; });
 			continue;
 		}
+		DisableSigPipe(sock.Get());
 		if (!SetNonBlocking(sock.Get(), true)) {
 			attempt.transcript.push_back({"Failed to set non-blocking mode: " + SocketErrorMessage(LastSocketError())});
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP failed to set non-blocking endpoint=" + endpoint.description);
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "SMTP failed to set non-blocking endpoint=" + endpoint.description; });
 			continue;
 		}
 
@@ -850,108 +986,126 @@ SmtpResult AttemptHost(const std::string &email, const std::string &host, const 
 
 		std::string endpoint_str;
 		if (!ConnectSocket(sock.Get(), reinterpret_cast<const sockaddr *>(&endpoint.address), endpoint.length,
-		                   connect_timeout, deadline, endpoint_str, attempt)) {
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP connect failed endpoint=" + endpoint.description + " reason=" + attempt.reason);
-			if (!attempt.reason.empty()) {
+		                   connect_timeout, deadline, endpoint_str, attempt, is_interrupted)) {
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+				return "SMTP connect failed endpoint=" + endpoint.description + " reason=" + attempt.reason;
+			});
+			if (attempt.reason == "smtp_overall_timeout" || Clock::now() >= deadline) {
 				return attempt;
+			}
+			if (!attempt.reason.empty()) {
+				last_connect_reason = attempt.reason;
+				attempt.reason.clear();
 			}
 			continue;
 		}
 
 		attempt.transcript.push_back({"Connected to " + endpoint_str});
-        EmailTrace(AnofoxLogLevel::Debug, "SMTP connected to " + endpoint_str);
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP connected to " + endpoint_str; });
 		read_buffer.clear();
 
 		int code = 0;
 		if (!ReadResponse(sock.Get(), read_buffer, io_timeout, deadline, attempt, code, "smtp_greeting_timeout",
-		                  "smtp_greeting_error")) {
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP greeting read failed reason=" + attempt.reason);
+		                  "smtp_greeting_error", is_interrupted)) {
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "SMTP greeting read failed reason=" + attempt.reason; });
 			return attempt;
 		}
 		if (code / 100 != 2) {
 			attempt.reason = "smtp_invalid_greeting";
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP greeting invalid code=" + std::to_string(code));
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP greeting invalid code=" + std::to_string(code); });
 			return attempt;
 		}
 
-		if (!SendCommand(sock.Get(), "EHLO " + options.helo_domain, io_timeout, deadline, attempt)) {
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP EHLO send failed reason=" + attempt.reason);
+		if (!SendCommand(sock.Get(), "EHLO " + options.helo_domain, io_timeout, deadline, attempt, is_interrupted)) {
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP EHLO send failed reason=" + attempt.reason; });
 			return attempt;
 		}
 		if (!ReadResponse(sock.Get(), read_buffer, io_timeout, deadline, attempt, code, "smtp_read_timeout",
-		                  "smtp_read_error")) {
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP EHLO response failed reason=" + attempt.reason);
+		                  "smtp_read_error", is_interrupted)) {
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "SMTP EHLO response failed reason=" + attempt.reason; });
 			return attempt;
 		}
 		if (code / 100 != 2) {
 			attempt.reason = "smtp_helo_rejected";
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP EHLO rejected code=" + std::to_string(code));
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP EHLO rejected code=" + std::to_string(code); });
 			return attempt;
 		}
 
-		if (!SendCommand(sock.Get(), "MAIL FROM:<" + options.mail_from + ">", io_timeout, deadline, attempt)) {
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP MAIL FROM send failed reason=" + attempt.reason);
+		if (!SendCommand(sock.Get(), "MAIL FROM:<" + options.mail_from + ">", io_timeout, deadline, attempt,
+		                 is_interrupted)) {
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "SMTP MAIL FROM send failed reason=" + attempt.reason; });
 			return attempt;
 		}
 		if (!ReadResponse(sock.Get(), read_buffer, io_timeout, deadline, attempt, code, "smtp_read_timeout",
-		                  "smtp_read_error")) {
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP MAIL FROM response failed reason=" + attempt.reason);
+		                  "smtp_read_error", is_interrupted)) {
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "SMTP MAIL FROM response failed reason=" + attempt.reason; });
 			return attempt;
 		}
 		if (code / 100 != 2) {
 			attempt.reason = "smtp_mail_from_rejected";
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP MAIL FROM rejected code=" + std::to_string(code));
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "SMTP MAIL FROM rejected code=" + std::to_string(code); });
 			return attempt;
 		}
 
-		if (!SendCommand(sock.Get(), "RCPT TO:<" + email + ">", io_timeout, deadline, attempt)) {
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP RCPT TO send failed reason=" + attempt.reason);
+		if (!SendCommand(sock.Get(), "RCPT TO:<" + email + ">", io_timeout, deadline, attempt, is_interrupted)) {
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "SMTP RCPT TO send failed reason=" + attempt.reason; });
 			return attempt;
 		}
 		if (!ReadResponse(sock.Get(), read_buffer, io_timeout, deadline, attempt, code, "smtp_read_timeout",
-		                  "smtp_read_error")) {
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP RCPT TO response failed reason=" + attempt.reason);
+		                  "smtp_read_error", is_interrupted)) {
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [&] { return "SMTP RCPT TO response failed reason=" + attempt.reason; });
 			return attempt;
 		}
 		if (code / 100 == 4) {
 			// 4xx is a temporary refusal (greylisting, rate limit, mailbox busy):
 			// it says nothing definite about the mailbox
 			attempt.reason = "smtp_recipient_deferred";
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP RCPT TO deferred code=" + std::to_string(code));
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP RCPT TO deferred code=" + std::to_string(code); });
 			return attempt;
 		}
 		if (code / 100 != 2) {
 			attempt.reason = "smtp_recipient_rejected";
-            EmailTrace(AnofoxLogLevel::Debug,
-                       "SMTP RCPT TO rejected code=" + std::to_string(code));
+			EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP RCPT TO rejected code=" + std::to_string(code); });
 			return attempt;
 		}
 
 		attempt.success = true;
 		attempt.reason.clear();
-		SendCommand(sock.Get(), "QUIT", io_timeout, deadline, attempt);
-        EmailTrace(AnofoxLogLevel::Debug, "SMTP verification success host=" + host);
+		SendCommand(sock.Get(), "QUIT", io_timeout, deadline, attempt, is_interrupted);
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "SMTP verification success host=" + host; });
 		return attempt;
 	}
 
-    EmailTrace(AnofoxLogLevel::Debug,
-               "SMTP exhausted endpoints host=" + host + " last_reason=" + attempt.reason);
+	if (attempt.reason.empty()) {
+		attempt.reason = last_connect_reason.empty() ? "smtp_connect_error" : last_connect_reason;
+	}
+	EmailTraceLazy(AnofoxLogLevel::Debug,
+	               [&] { return "SMTP exhausted endpoints host=" + host + " last_reason=" + attempt.reason; });
 	return attempt;
 }
 
+//! No connection to the host could be opened, whatever address is asked about
+bool IsHostUnreachable(const std::string &reason) {
+	return reason == "smtp_connect_timeout" || reason == "smtp_connect_error" ||
+	       reason == "smtp_private_address_blocked";
+}
+
 } // namespace
+
+bool IsSafeSmtpValue(const std::string &value, size_t max_length) {
+	if (value.empty() || value.size() > max_length) {
+		return false;
+	}
+	return std::none_of(value.begin(), value.end(),
+	                    [](unsigned char c) { return c <= 0x20 || c == 0x7f || c == '<' || c == '>'; });
+}
 
 bool SmtpResponseBudget::AcceptLine(size_t line_bytes) {
 	if (line_bytes > SmtpLimits::MAX_LINE_BYTES) {
@@ -1006,7 +1160,8 @@ SmtpClient::SmtpClient(const SmtpOptions &options_p) : options(options_p) {
 	}
 }
 
-SmtpResult SmtpClient::Verify(const std::string &email, const std::vector<std::string> &mx_hosts) {
+SmtpResult SmtpClient::Verify(const std::string &email, const std::vector<std::string> &mx_hosts,
+                              const std::function<bool()> &is_interrupted) {
 	SmtpResult aggregated;
 	if (mx_hosts.empty()) {
 		aggregated.success = false;
@@ -1018,6 +1173,10 @@ SmtpResult SmtpClient::Verify(const std::string &email, const std::vector<std::s
 	                                 SmtpOptions::MAX_TOTAL_TIMEOUT_MS);
 	auto overall_deadline = Clock::now() + overall_budget;
 	std::string last_reason = "smtp_verification_failed";
+	// The first failure that leaves the outcome open. It wins over a definite
+	// failure of another host: a stale backup MX whose name no longer exists must
+	// not turn the timeout of the primary into "invalid address".
+	std::string first_transient_reason;
 	for (const auto &host : mx_hosts) {
 		if (Clock::now() >= overall_deadline) {
 			aggregated.success = false;
@@ -1025,7 +1184,7 @@ SmtpResult SmtpClient::Verify(const std::string &email, const std::vector<std::s
 			aggregated.transcript.push_back({"Overall SMTP timeout reached before trying host: " + host});
 			return aggregated;
 		}
-		SmtpResult attempt = AttemptHost(email, host, options, overall_deadline);
+		SmtpResult attempt = AttemptHost(email, host, options, overall_deadline, is_interrupted);
 		aggregated.transcript.insert(aggregated.transcript.end(), attempt.transcript.begin(), attempt.transcript.end());
 		if (attempt.success) {
 			aggregated.success = true;
@@ -1039,12 +1198,19 @@ SmtpResult SmtpClient::Verify(const std::string &email, const std::vector<std::s
 			aggregated.reason = attempt.reason;
 			return aggregated;
 		}
+		if (IsHostUnreachable(attempt.reason)) {
+			aggregated.unreachable_hosts.emplace_back(host, attempt.reason);
+		}
 		if (!attempt.reason.empty()) {
 			last_reason = attempt.reason;
+			if (first_transient_reason.empty() &&
+			    ClassifyEmailFailure(attempt.reason) == EmailFailureKind::UNKNOWN) {
+				first_transient_reason = attempt.reason;
+			}
 		}
 	}
 	aggregated.success = false;
-	aggregated.reason = last_reason;
+	aggregated.reason = first_transient_reason.empty() ? last_reason : first_transient_reason;
 	return aggregated;
 }
 

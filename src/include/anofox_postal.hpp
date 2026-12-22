@@ -60,7 +60,10 @@ private:
 
 	//! Performs libpostal setup. Caller must hold init_lock.
 	void Initialize(ClientContext &context, bool allow_download = true);
-	//! Downloads and extracts the data bundle. Caller must hold init_lock.
+	//! Downloads and extracts the data bundle into a staging directory next to the
+	//! data directory, then renames it into place, so an interrupted download never
+	//! leaves partial data behind. Refused under enable_external_access = false.
+	//! Caller must hold init_lock.
 	void LoadDataInternal(ClientContext &context);
 	//! Expands the configured directory; at the default, falls back to a
 	//! complete cwd-relative copy of older versions. Caller must hold init_lock.
@@ -74,8 +77,10 @@ private:
 	//! Guards data_directory and all libpostal setup/download state.
 	//! Mutable so const accessors can lock it.
 	mutable std::mutex init_lock;
-	//! Serializes all shared libpostal state, including response destruction.
-	//! Lock order: init_lock then postal_lock; callbacks must not reenter the manager.
+	//! Serializes the libpostal calls that use its shared state: setup, teardown,
+	//! parse and expand. A result belongs to the calling thread, so reading it (the
+	//! `visit` callbacks) and destroying it happen without the lock.
+	//! Lock order: init_lock then postal_lock.
 	std::mutex postal_lock;
 	std::string data_directory;
 	std::atomic<bool> auto_download {true};

@@ -7,6 +7,7 @@
 #include "anofox_text_fold.hpp"
 #include "telemetry.hpp"
 
+#include "duckdb/common/exception.hpp"
 #include "duckdb/common/string_util.hpp"
 #include "duckdb/common/types/value.hpp"
 #include "duckdb/common/types/vector.hpp"
@@ -18,11 +19,15 @@
 #include "duckdb_compat.hpp"
 
 #include <algorithm>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <limits>
 #include <mutex>
+#include <unordered_map>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 #include "anofox_tabular_banner.hpp"
 
 #include "re2/re2.h"
@@ -40,6 +45,7 @@ constexpr const char *EMAIL_REASON_REGEX_FAIL = "invalid_format";
 constexpr const char *EMAIL_REASON_TOO_LONG = "invalid_length";
 constexpr const char *EMAIL_REASON_DNS_FAIL = "dns_resolution_failed";
 constexpr const char *EMAIL_REASON_SMTP_FAIL = "smtp_verification_failed";
+constexpr const char *EMAIL_REASON_SMTP_INVALID_COMMAND = "smtp_invalid_command";
 constexpr const char *DEFAULT_VALIDATION = "regex";
 //! Default pattern: an RFC 5322 dot-atom local part (no leading, trailing or
 //! consecutive dots; quoted local parts are not accepted) and a domain of
@@ -160,6 +166,27 @@ bool LastLabelIsNumeric(std::string_view email) {
 	return !label.empty() && std::all_of(label.begin(), label.end(), [](char c) { return c >= '0' && c <= '9'; });
 }
 
+//! Trims `value` and rejects it unless it can stand inside an SMTP command: a
+//! line break would let the setting smuggle further commands into the session.
+std::string CleanSmtpSetting(const std::string &setting, const std::string &value, size_t max_length) {
+	auto cleaned = value;
+	StringUtil::Trim(cleaned);
+	if (cleaned.empty()) {
+		throw InvalidInputException(setting + " cannot be empty");
+	}
+	if (cleaned.size() > max_length) {
+		throw InvalidInputException(setting + " must not be longer than " + std::to_string(max_length) + " characters");
+	}
+	// Checked on the untrimmed value too: a trailing line break is refused, not dropped
+	const bool has_control_char =
+	    std::any_of(value.begin(), value.end(), [](unsigned char c) { return c < 0x20 || c == 0x7f; });
+	if (has_control_char || !email::IsSafeSmtpValue(cleaned, max_length)) {
+		EmailTrace(AnofoxLogLevel::Warn, "Rejecting " + setting + ": forbidden characters");
+		throw InvalidInputException(setting + " must not contain control characters, whitespace, '<' or '>'");
+	}
+	return cleaned;
+}
+
 //! The email settings one statement validates with: default mode, compiled
 //! pattern, DNS and SMTP options taken together (see StatementSettings)
 struct EmailSettingsSnapshot {
@@ -273,23 +300,23 @@ public:
 	}
 
 	void SetSmtpHeloDomain(const std::string &value) {
-		auto cleaned = value;
-		StringUtil::Trim(cleaned);
-		if (cleaned.empty()) {
-			throw InvalidInputException("anofox_tab_email_smtp_helo_domain cannot be empty");
-		}
+		auto cleaned = CleanSmtpSetting("anofox_tab_email_smtp_helo_domain", value, email::SMTP_MAX_DOMAIN_LENGTH);
 		std::lock_guard<std::mutex> lock(config_mutex);
 		smtp_options.helo_domain = cleaned;
 	}
 
 	void SetSmtpMailFrom(const std::string &value) {
-		auto cleaned = value;
-		StringUtil::Trim(cleaned);
-		if (cleaned.empty()) {
-			throw InvalidInputException("anofox_tab_email_smtp_mail_from cannot be empty");
-		}
+		auto cleaned = CleanSmtpSetting("anofox_tab_email_smtp_mail_from", value, email::SMTP_MAX_ADDRESS_LENGTH);
 		std::lock_guard<std::mutex> lock(config_mutex);
 		smtp_options.mail_from = cleaned;
+	}
+
+	//! One switch for both stages: the DNS stage does not report non-public
+	//! addresses as mail hosts and the SMTP stage does not dial them
+	void SetAllowPrivateIps(bool allow) {
+		std::lock_guard<std::mutex> lock(config_mutex);
+		dns_options.allow_private_ips = allow;
+		smtp_options.allow_private_ips = allow;
 	}
 
 	email::SmtpOptions GetSmtpOptions() {
@@ -316,6 +343,7 @@ public:
 		entries.emplace_back("smtp_read_timeout_ms", std::to_string(smtp_options.read_timeout_ms));
 		entries.emplace_back("smtp_helo_domain", smtp_options.helo_domain);
 		entries.emplace_back("smtp_mail_from", smtp_options.mail_from);
+		entries.emplace_back("allow_private_ips", smtp_options.allow_private_ips ? "true" : "false");
 		auto &trace = AnofoxTraceConfig::Get();
 		entries.emplace_back("trace_enabled", trace.GetEnabled() ? "true" : "false");
 		entries.emplace_back("trace_level", trace.GetLevelString());
@@ -374,34 +402,136 @@ std::string_view TrimEmailWhitespace(std::string_view email) {
 	return TrimUnicodeSpaces(email);
 }
 
+//! Fails closed: anything but a readable enable_external_access = true refuses the
+//! network stages, also when there is no client context to ask.
+void RequireEmailExternalAccess(optional_ptr<ClientContext> context, const std::string &operation) {
+	Value enabled;
+	if (!context || !duckdb_compat::TryGetContextSetting(*context, "enable_external_access", enabled) ||
+	    enabled.IsNull() || !BooleanValue::Get(enabled)) {
+		EmailTrace(AnofoxLogLevel::Warn, operation + " refused: enable_external_access is false");
+		throw PermissionException(operation +
+		                          ": enable_external_access is false (use mode 'regex' for offline validation)");
+	}
+}
+
+//! What the rows of one chunk share besides the settings
+class EmailChunkState {
+public:
+	EmailChunkState(optional_ptr<ClientContext> context_p, std::string function_name_p)
+	    : context(context_p), function_name(std::move(function_name_p)) {
+		if (context) {
+			ClientContext &client = *context;
+			is_interrupted = [&client]() { return client.IsInterrupted(); };
+		}
+	}
+
+	//! Refuses a network mode under enable_external_access = false; the setting is
+	//! read once per chunk. The regex mode never needs it.
+	void RequireAccessForMode(const std::string &mode) {
+		if (external_access_checked || mode == EMAIL_STAGE_REGEX) {
+			return;
+		}
+		RequireEmailExternalAccess(context, function_name + " mode '" + mode + "'");
+		external_access_checked = true;
+	}
+
+	void ThrowIfInterrupted() const {
+		if (is_interrupted && is_interrupted()) {
+			throw InterruptException();
+		}
+	}
+
+	//! Polled by the DNS and SMTP waits; empty without a client context
+	std::function<bool()> is_interrupted;
+	//! Mail hosts no connection could be opened to in this chunk, with the reason,
+	//! so a column of addresses at one dead host waits for its timeout once
+	std::unordered_map<std::string, std::string> dead_smtp_hosts;
+
+private:
+	optional_ptr<ClientContext> context;
+	std::string function_name;
+	bool external_access_checked = false;
+};
+
+//! Runs the SMTP stage against `mx_hosts`, leaving out hosts this chunk already
+//! found dead.
+EmailValidationResult ValidateSmtp(const std::string &email, const std::vector<std::string> &mx_hosts,
+                                   const email::SmtpOptions &options, EmailChunkState &chunk) {
+	EmailValidationResult smtp_stage;
+	smtp_stage.stage = EMAIL_STAGE_SMTP;
+	smtp_stage.mx_hosts = mx_hosts;
+
+	std::vector<std::string> candidates;
+	std::string dead_host_reason;
+	for (const auto &host : mx_hosts) {
+		auto dead = chunk.dead_smtp_hosts.find(host);
+		if (dead == chunk.dead_smtp_hosts.end()) {
+			candidates.push_back(host);
+			continue;
+		}
+		if (dead_host_reason.empty()) {
+			dead_host_reason = dead->second;
+		}
+		smtp_stage.smtp_transcript.emplace_back("Skip unreachable host: " + host + " (" + dead->second + ")");
+	}
+	if (candidates.empty()) {
+		EmailTraceLazy(AnofoxLogLevel::Debug, [] { return "SMTP skipped: every mail host is known to be unreachable"; });
+		smtp_stage.reason = dead_host_reason;
+		return smtp_stage;
+	}
+
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+		return "Starting SMTP verification with " + std::to_string(candidates.size()) + " host candidates";
+	});
+	email::SmtpClient smtp_client(options);
+	auto smtp_result = smtp_client.Verify(email, candidates, chunk.is_interrupted);
+	for (auto &unreachable : smtp_result.unreachable_hosts) {
+		chunk.dead_smtp_hosts.insert(std::move(unreachable));
+	}
+	for (auto &entry : smtp_result.transcript) {
+		smtp_stage.smtp_transcript.emplace_back(std::move(entry.message));
+	}
+
+	smtp_stage.valid = smtp_result.success;
+	if (!smtp_result.success) {
+		smtp_stage.reason = smtp_result.reason.empty() ? EMAIL_REASON_SMTP_FAIL : smtp_result.reason;
+		if (!dead_host_reason.empty() && smtp_stage.reason != "smtp_recipient_rejected") {
+			// A skipped host might have accepted the address, as if it had been dialled
+			// again: the outcome stays open whatever a backup host failed with
+			smtp_stage.reason = dead_host_reason;
+		}
+	}
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+		return smtp_stage.valid ? std::string("SMTP verification succeeded")
+		                        : "SMTP verification failed reason=" + smtp_stage.reason;
+	});
+	return smtp_stage;
+}
+
 //! Validates one email address. `normalized_mode` must already be normalized via
 //! NormalizeValidationMode and `settings` are the statement's email settings;
 //! both are hoisted out of the per-chunk row loops so the hot regex path does no
 //! per-row setup.
 EmailValidationResult ValidateEmailAddress(std::string_view raw_email, const std::string &normalized_mode,
-                                           const EmailSettingsSnapshot &settings) {
+                                           const EmailSettingsSnapshot &settings, EmailChunkState &chunk) {
 	const auto &regex = *settings.regex;
 	// Every stage (regex, DNS, SMTP) sees the address without surrounding whitespace
 	const auto email = TrimEmailWhitespace(raw_email);
-	// Trace message construction is guarded so disabled tracing costs nothing per row.
-	if (AnofoxTraceConfig::Get().ShouldLog(AnofoxLogLevel::Debug)) {
-		EmailTrace(AnofoxLogLevel::Debug,
-		           "ValidateEmailAddress start email=" + std::string(email) + " mode=" + normalized_mode);
-	}
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+		return "ValidateEmailAddress start email=" + std::string(email) + " mode=" + normalized_mode;
+	});
 	auto regex_result = ValidateRegex(email, regex);
 	if (!regex_result.valid || normalized_mode == EMAIL_STAGE_REGEX) {
-		if (AnofoxTraceConfig::Get().ShouldLog(AnofoxLogLevel::Debug)) {
-			EmailTrace(AnofoxLogLevel::Debug,
-			           std::string("Regex stage result valid=") + (regex_result.valid ? "true" : "false") +
-			               " reason=" +
-			               (regex_result.reason.empty() ? std::string("<none>") : regex_result.reason));
-		}
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+			return std::string("Regex stage result valid=") + (regex_result.valid ? "true" : "false") +
+			       " reason=" + (regex_result.reason.empty() ? std::string("<none>") : regex_result.reason);
+		});
 		return regex_result;
 	}
 
 	auto domain = std::string(ExtractDomain(email));
 	if (domain.empty()) {
-		EmailTrace(AnofoxLogLevel::Debug, "No domain extracted from email");
+		EmailTraceLazy(AnofoxLogLevel::Debug, [] { return "No domain extracted from email"; });
 		EmailValidationResult result;
 		result.stage = EMAIL_STAGE_DNS;
 		result.reason = EMAIL_REASON_DNS_FAIL;
@@ -409,19 +539,33 @@ EmailValidationResult ValidateEmailAddress(std::string_view raw_email, const std
 		return result;
 	}
 
-	EmailTrace(AnofoxLogLevel::Debug, "Performing DNS lookup for domain=" + domain);
+	if (normalized_mode == EMAIL_STAGE_SMTP &&
+	    !email::IsSafeSmtpValue(std::string(email), email::SMTP_MAX_ADDRESS_LENGTH)) {
+		// Possible with a custom regex pattern only. Such an address could carry
+		// further SMTP commands, so it goes no further, not even to the DNS lookup.
+		EmailTraceLazy(AnofoxLogLevel::Debug,
+		               [] { return "SMTP refused: the address has characters an SMTP command cannot carry"; });
+		EmailValidationResult result;
+		result.stage = EMAIL_STAGE_SMTP;
+		result.reason = EMAIL_REASON_SMTP_INVALID_COMMAND;
+		result.valid = false;
+		return result;
+	}
+
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "Performing DNS lookup for domain=" + domain; });
 	email::DnsResolver resolver(settings.dns_options);
-	auto dns_lookup = resolver.Resolve(domain);
+	auto dns_lookup = resolver.Resolve(domain, chunk.is_interrupted);
 
 	EmailValidationResult dns_stage;
 	dns_stage.stage = EMAIL_STAGE_DNS;
 	dns_stage.mx_hosts = dns_lookup.mx_hosts;
 	dns_stage.smtp_transcript.clear();
 
-	EmailTrace(AnofoxLogLevel::Debug,
-	           std::string("DNS result success=") + (dns_lookup.success ? "true" : "false") + " reason=" +
-	               (dns_lookup.reason.empty() ? std::string("<none>") : dns_lookup.reason) + " hosts=" +
-	               std::to_string(dns_lookup.mx_hosts.size()));
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+		return std::string("DNS result success=") + (dns_lookup.success ? "true" : "false") + " reason=" +
+		       (dns_lookup.reason.empty() ? std::string("<none>") : dns_lookup.reason) +
+		       " hosts=" + std::to_string(dns_lookup.mx_hosts.size());
+	});
 
 	if (!dns_lookup.success) {
 		// DNS resolution failed: the address cannot be deliverable, so both DNS
@@ -429,42 +573,17 @@ EmailValidationResult ValidateEmailAddress(std::string_view raw_email, const std
 		// loopback addresses (issue #47).
 		dns_stage.valid = false;
 		dns_stage.reason = dns_lookup.reason.empty() ? EMAIL_REASON_DNS_FAIL : dns_lookup.reason;
-		EmailTrace(AnofoxLogLevel::Debug,
-		           "DNS failure, validation fails without SMTP fallback reason=" + dns_stage.reason);
+		EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+			return "DNS failure, validation fails without SMTP fallback reason=" + dns_stage.reason;
+		});
 		return dns_stage;
 	}
 
 	dns_stage.valid = true;
-	auto &smtp_hosts = dns_lookup.mx_hosts;
-
-	if (normalized_mode == EMAIL_STAGE_DNS || smtp_hosts.empty()) {
+	if (normalized_mode == EMAIL_STAGE_DNS || dns_lookup.mx_hosts.empty()) {
 		return dns_stage;
 	}
-
-	EmailTrace(AnofoxLogLevel::Debug,
-	           "Starting SMTP verification with " + std::to_string(smtp_hosts.size()) + " host candidates");
-	email::SmtpClient smtp_client(settings.smtp_options);
-	auto smtp_result = smtp_client.Verify(std::string(email), smtp_hosts);
-
-	EmailValidationResult smtp_stage;
-	smtp_stage.stage = EMAIL_STAGE_SMTP;
-	smtp_stage.mx_hosts = smtp_hosts;
-	for (auto &entry : smtp_result.transcript) {
-		smtp_stage.smtp_transcript.emplace_back(entry.message);
-	}
-
-	if (!smtp_result.success) {
-	    EmailTrace(AnofoxLogLevel::Debug,
-	               std::string("SMTP verification failed reason=") +
-	                   (smtp_result.reason.empty() ? std::string("<none>") : smtp_result.reason));
-		smtp_stage.valid = false;
-		smtp_stage.reason = smtp_result.reason.empty() ? EMAIL_REASON_SMTP_FAIL : smtp_result.reason;
-		return smtp_stage;
-	}
-
-    EmailTrace(AnofoxLogLevel::Debug, "SMTP verification succeeded");
-	smtp_stage.valid = true;
-	return smtp_stage;
+	return ValidateSmtp(std::string(email), dns_lookup.mx_hosts, settings.smtp_options, chunk);
 }
 
 //! The email settings of the statement running in `context`
@@ -567,13 +686,19 @@ void EmailValidateFunction(DataChunk &args, ExpressionState &state, Vector &resu
 	auto email_values = UnifiedVectorFormat::GetData<string_t>(email_data);
 	// One configuration for the whole statement: a SET from another connection
 	// takes effect with the next statement, never between two chunks
-	const auto settings = StatementEmailSettings(StatementContext(state));
+	auto context = StatementContext(state);
+	const auto settings = StatementEmailSettings(context);
 	auto mode_arg = ValidationModeArgument::Prepare(args, 1, settings.default_validation);
 	if (!settings.regex) {
 		throw InternalException("Email regex pattern is not initialized");
 	}
+	EmailChunkState chunk(context, "email_validate");
+	if (!mode_arg.per_row) {
+		chunk.RequireAccessForMode(mode_arg.constant_mode);
+	}
 
 	for (idx_t row = 0; row < args.size(); row++) {
+		chunk.ThrowIfInterrupted();
 		auto email_idx = email_data.sel->get_index(row);
 		if (!email_data.validity.RowIsValid(email_idx)) {
 			FlatVector::SetNull(result, row, true);
@@ -582,8 +707,10 @@ void EmailValidateFunction(DataChunk &args, ExpressionState &state, Vector &resu
 		FlatVector::SetNull(result, row, false);
 
 		auto &email = email_values[email_idx];
+		const auto mode = mode_arg.Get(row);
+		chunk.RequireAccessForMode(mode);
 		auto validation =
-		    ValidateEmailAddress(std::string_view(email.GetData(), email.GetSize()), mode_arg.Get(row), settings);
+		    ValidateEmailAddress(std::string_view(email.GetData(), email.GetSize()), mode, settings, chunk);
 
 		// valid is NULL when the check could not reach an answer; reason says why
 		FlatVector::SetNull(valid_vec, row, IsUnknownOutcome(validation));
@@ -619,21 +746,29 @@ void EmailIsValidFunction(DataChunk &args, ExpressionState &state, Vector &resul
 	auto email_values = UnifiedVectorFormat::GetData<string_t>(email_data);
 	// One configuration for the whole statement: a SET from another connection
 	// takes effect with the next statement, never between two chunks
-	const auto settings = StatementEmailSettings(StatementContext(state));
+	auto context = StatementContext(state);
+	const auto settings = StatementEmailSettings(context);
 	auto mode_arg = ValidationModeArgument::Prepare(args, 1, settings.default_validation);
 	if (!settings.regex) {
 		throw InternalException("Email regex pattern is not initialized");
 	}
+	EmailChunkState chunk(context, "email_is_valid");
+	if (!mode_arg.per_row) {
+		chunk.RequireAccessForMode(mode_arg.constant_mode);
+	}
 
 	for (idx_t row = 0; row < args.size(); row++) {
+		chunk.ThrowIfInterrupted();
 		auto email_idx = email_data.sel->get_index(row);
 		if (!email_data.validity.RowIsValid(email_idx)) {
 			FlatVector::SetNull(result, row, true);
 			continue;
 		}
 		auto &email = email_values[email_idx];
+		const auto mode = mode_arg.Get(row);
+		chunk.RequireAccessForMode(mode);
 		auto validation =
-		    ValidateEmailAddress(std::string_view(email.GetData(), email.GetSize()), mode_arg.Get(row), settings);
+		    ValidateEmailAddress(std::string_view(email.GetData(), email.GetSize()), mode, settings, chunk);
 		// NULL when the check could not reach an answer (timeout, unreachable server)
 		FlatVector::SetNull(result, row, IsUnknownOutcome(validation));
 		bool_data[row] = validation.valid;
@@ -787,6 +922,13 @@ void SetSmtpMailFromOption(ClientContext &, SetScope, Value &parameter) {
 	parameter = Value(EmailConfig::Get().GetSmtpOptions().mail_from);
 }
 
+void SetAllowPrivateIpsOption(ClientContext &, SetScope, Value &parameter) {
+	if (parameter.IsNull()) {
+		throw InvalidInputException("anofox_tab_email_allow_private_ips cannot be NULL");
+	}
+	EmailConfig::Get().SetAllowPrivateIps(BooleanValue::Get(parameter));
+}
+
 void SetTraceEnabledOption(ClientContext &, SetScope, Value &parameter) {
 	if (parameter.IsNull()) {
 		throw InvalidInputException("anofox_tab_trace_enabled cannot be NULL");
@@ -874,6 +1016,10 @@ void RegisterEmailOptions(ExtensionLoader &loader) {
 	config.AddExtensionOption("anofox_tab_email_smtp_mail_from",
 	                          "MAIL FROM address presented during SMTP verification",
 	                          LogicalTypeId::VARCHAR, Value(smtp_options.mail_from), SetSmtpMailFromOption);
+	config.AddExtensionOption("anofox_tab_email_allow_private_ips",
+	                          "Let the dns and smtp modes use mail hosts at loopback, private and other non-public "
+	                          "addresses",
+	                          LogicalTypeId::BOOLEAN, Value::BOOLEAN(false), SetAllowPrivateIpsOption);
 	config.AddExtensionOption("anofox_tab_trace_enabled",
 	                          "Enable anofox tracing output",
 	                          LogicalTypeId::BOOLEAN, Value::BOOLEAN(AnofoxTraceConfig::Get().GetEnabled()),
@@ -895,18 +1041,21 @@ unique_ptr<FunctionData> EmailIsValidBind(ClientContext &) {
 	return nullptr;
 }
 
+// The email functions are CONSISTENT_WITHIN_QUERY: their result depends on
+// settings (default mode, pattern, enable_external_access) and on the network, so
+// a call is never folded across a SET or evaluated without a client context.
 void RegisterEmailFunctions(ExtensionLoader &loader) {
 	// Register email_validate with two overloads
 	ScalarFunctionSet validate_set("anofox_tab_email_validate");
 	ScalarFunction validate_fun("anofox_tab_email_validate", {LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR}, GetEmailValidateReturnType(), EmailValidateFunction);
 	duckdb_compat::SetNullHandling(validate_fun, FunctionNullHandling::SPECIAL_HANDLING);
-	duckdb_compat::SetStability(validate_fun, FunctionStability::CONSISTENT);
+	duckdb_compat::SetStability(validate_fun, FunctionStability::CONSISTENT_WITHIN_QUERY);
 	validate_fun.SetBindCallback(&ScalarContextBind<EmailValidateBind>::Bind);
 	validate_set.AddFunction(validate_fun);
 
 	ScalarFunction validate_single("anofox_tab_email_validate", {LogicalTypeId::VARCHAR}, GetEmailValidateReturnType(), EmailValidateFunction);
 	duckdb_compat::SetNullHandling(validate_single, FunctionNullHandling::SPECIAL_HANDLING);
-	duckdb_compat::SetStability(validate_single, FunctionStability::CONSISTENT);
+	duckdb_compat::SetStability(validate_single, FunctionStability::CONSISTENT_WITHIN_QUERY);
 	validate_single.SetBindCallback(&ScalarContextBind<EmailValidateBind>::Bind);
 	validate_set.AddFunction(validate_single);
 
@@ -923,13 +1072,13 @@ void RegisterEmailFunctions(ExtensionLoader &loader) {
 	ScalarFunctionSet is_valid_set("anofox_tab_email_is_valid");
 	ScalarFunction is_valid_fun("anofox_tab_email_is_valid", {LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR}, LogicalTypeId::BOOLEAN, EmailIsValidFunction);
 	duckdb_compat::SetNullHandling(is_valid_fun, FunctionNullHandling::SPECIAL_HANDLING);
-	duckdb_compat::SetStability(is_valid_fun, FunctionStability::CONSISTENT);
+	duckdb_compat::SetStability(is_valid_fun, FunctionStability::CONSISTENT_WITHIN_QUERY);
 	is_valid_fun.SetBindCallback(&ScalarContextBind<EmailIsValidBind>::Bind);
 	is_valid_set.AddFunction(is_valid_fun);
 
 	ScalarFunction is_valid_single("anofox_tab_email_is_valid", {LogicalTypeId::VARCHAR}, LogicalTypeId::BOOLEAN, EmailIsValidFunction);
 	duckdb_compat::SetNullHandling(is_valid_single, FunctionNullHandling::SPECIAL_HANDLING);
-	duckdb_compat::SetStability(is_valid_single, FunctionStability::CONSISTENT);
+	duckdb_compat::SetStability(is_valid_single, FunctionStability::CONSISTENT_WITHIN_QUERY);
 	is_valid_single.SetBindCallback(&ScalarContextBind<EmailIsValidBind>::Bind);
 	is_valid_set.AddFunction(is_valid_single);
 
