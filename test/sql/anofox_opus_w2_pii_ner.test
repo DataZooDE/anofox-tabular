@@ -1,0 +1,909 @@
+# name: test/sql/anofox_opus_w2_pii_ner.test
+# description: PII and NER fixes of the second review wave: scan and audit inside the caller's
+#              query (TEMP tables, uncommitted changes), pii_scan_query / pii_audit_query, column
+#              lists, linear-time patterns, pii_detect_batch, pii_is_valid_*, keyed hash,
+#              German tax ids, ner_available. Needs no NER model: only pattern types are enabled.
+# group: [sql]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+SET anofox_pii_enabled_types = 'EMAIL,PHONE,CREDIT_CARD,US_SSN,IBAN';
+
+# ============================================================================
+# UX-07 / PERF-06: several columns in one pass
+# ============================================================================
+
+statement ok
+CREATE TABLE w2_people (id INTEGER, email VARCHAR, note VARCHAR, "last, first" VARCHAR);
+
+statement ok
+INSERT INTO w2_people VALUES
+  (1, 'anna@corp.com', 'ssn 123-45-6789',       'Weber, Anna'),
+  (2, NULL,            'card 4111111111111111', 'Meier, Max'),
+  (3, 'max@web.de',    'nothing here',          'Kurz, Eva (eva@web.de)');
+
+query TTIIT
+SELECT column_name, pii_type, match_count, values_scanned, status FROM pii_scan_table('w2_people');
+----
+id	NULL	0	0	skipped (INTEGER)
+email	EMAIL	2	2	scanned
+note	CREDIT_CARD	1	3	scanned
+note	US_SSN	1	3	scanned
+last, first	EMAIL	1	3	scanned
+
+query ITTTT
+SELECT row_id, column_name, pii_type, matched_text, masked_value
+FROM pii_audit_table('w2_people') ORDER BY column_name, row_id;
+----
+1	email	EMAIL	anna@corp.com	[EMAIL]
+3	email	EMAIL	max@web.de	[EMAIL]
+3	last, first	EMAIL	eva@web.de	Kurz, Eva ([EMAIL])
+1	note	US_SSN	123-45-6789	ssn [US_SSN]
+2	note	CREDIT_CARD	4111111111111111	card [CREDIT_CARD]
+
+# The id column is passed through, whether it is audited itself or not
+query IITT
+SELECT row_id, id, column_name, matched_text
+FROM pii_audit_table('w2_people', 'note', id_column := 'ID') ORDER BY row_id;
+----
+1	1	note	123-45-6789
+2	2	note	4111111111111111
+
+query ITT
+SELECT row_id, note, matched_text
+FROM pii_audit_table('w2_people', 'note', id_column := 'note') ORDER BY row_id;
+----
+1	ssn 123-45-6789	123-45-6789
+2	card 4111111111111111	4111111111111111
+
+query TTT
+SELECT original_value, matched_text, masked_value
+FROM pii_audit_table('w2_people', ['note'], id_column := 'id', include_values := false, mask_strategy := 'partial')
+WHERE pii_type = 'US_SSN';
+----
+ssn [US_SSN]	[US_SSN]	ssn ***-**-6789
+
+# mask_strategy := NULL means anofox_pii_default_mask_strategy
+query T
+SELECT masked_value FROM pii_audit_table('w2_people', 'note', mask_strategy := NULL) WHERE pii_type = 'US_SSN';
+----
+ssn [US_SSN]
+
+query T
+SELECT array_to_string(sample_values, ' ; ') FROM pii_scan_table('w2_people', 'email', include_values := false);
+----
+[EMAIL] ; [EMAIL]
+
+# --- More rows than a vector: order and cap of the samples, all audit rows of a chunk ---
+
+statement ok
+CREATE TABLE w2_many AS
+SELECT i AS id, 'user' || i || '@corp.com, ssn 123-45-6789' AS txt FROM range(1, 3001) t(i);
+
+query TII
+SELECT pii_type, match_count, values_scanned FROM pii_scan_table('w2_many', 'txt');
+----
+EMAIL	3000	3000
+US_SSN	3000	3000
+
+query I
+SELECT sample_values = ['user1@corp.com', 'user2@corp.com', 'user3@corp.com', 'user4@corp.com', 'user5@corp.com']
+FROM pii_scan_table('w2_many') WHERE pii_type = 'EMAIL';
+----
+true
+
+query IIII
+SELECT count(*), count(DISTINCT row_id), min(row_id), max(row_id) FROM pii_audit_table('w2_many');
+----
+6000	3000	1	3000
+
+query I
+SELECT count(*) FROM pii_audit_table('w2_many', id_column := 'id')
+WHERE row_id <> id OR (pii_type = 'EMAIL' AND matched_text <> 'user' || id || '@corp.com');
+----
+0
+
+# --- Nothing to scan still gives a row per column ---
+
+statement ok
+CREATE TABLE w2_empty (id INTEGER, txt VARCHAR);
+
+query TTIIT
+SELECT column_name, pii_type, match_count, values_scanned, status FROM pii_scan_table('w2_empty');
+----
+id	NULL	0	0	skipped (INTEGER)
+txt	NULL	0	0	no_match
+
+query I
+SELECT count(*) FROM pii_audit_table('w2_empty');
+----
+0
+
+statement ok
+CREATE VIEW w2_nothing AS SELECT * FROM w2_people WHERE false;
+
+query TTIIT
+SELECT column_name, pii_type, match_count, values_scanned, status FROM pii_scan_table('w2_nothing');
+----
+id	NULL	0	0	skipped (INTEGER)
+email	NULL	0	0	no_match
+note	NULL	0	0	no_match
+last, first	NULL	0	0	no_match
+
+query TT
+SELECT column_name, status FROM pii_scan_table('w2_nothing', 'note');
+----
+note	no_match
+
+query I
+SELECT count(*) FROM pii_audit_table('w2_nothing');
+----
+0
+
+statement ok
+CREATE TABLE w2_numbers AS SELECT i AS a, i::DOUBLE AS b FROM range(10) t(i);
+
+query TTT
+SELECT column_name, status, checked_types FROM pii_scan_table('w2_numbers');
+----
+a	skipped (BIGINT)	[]
+b	skipped (DOUBLE)	[]
+
+query I
+SELECT count(*) FROM pii_audit_table('w2_numbers', id_column := 'a');
+----
+0
+
+# --- Views that run in several pipelines ---
+
+statement ok
+CREATE VIEW w2_union AS
+SELECT email FROM w2_people UNION ALL SELECT note FROM w2_people UNION ALL SELECT 'last@corp.com';
+
+query TTII
+SELECT column_name, pii_type, match_count, values_scanned FROM pii_scan_table('w2_union');
+----
+email	CREDIT_CARD	1	6
+email	EMAIL	3	6
+email	US_SSN	1	6
+
+query II
+SELECT count(*), count(DISTINCT row_id) FROM pii_audit_table('w2_union');
+----
+5	5
+
+# --- Nested columns are read as text ---
+
+statement ok
+CREATE TABLE w2_nested AS
+SELECT {'mail': 'a@b.com', 'n': 1} AS s, ['c@d.com', 'none'] AS l, MAP {'k': 'e@f.com'} AS m, [1, 2] AS numbers;
+
+query TTT
+SELECT column_name, sample_values, status FROM pii_scan_table('w2_nested');
+----
+s	[a@b.com]	scanned
+l	[c@d.com]	scanned
+m	[e@f.com]	scanned
+numbers	[]	skipped (INTEGER[])
+
+query TT
+SELECT column_name, matched_text FROM pii_audit_table('w2_nested') ORDER BY column_name;
+----
+l	c@d.com
+m	e@f.com
+s	a@b.com
+
+# --- TEMP tables, also one that shadows a regular table ---
+
+statement ok
+CREATE TEMP TABLE w2_temp AS SELECT 'temp@corp.com' AS mail;
+
+query TT
+SELECT column_name, sample_values FROM pii_scan_table('w2_temp');
+----
+mail	[temp@corp.com]
+
+query T
+SELECT matched_text FROM pii_audit_table('temp.w2_temp');
+----
+temp@corp.com
+
+statement ok
+CREATE TEMP TABLE w2_people AS SELECT 9 AS id, 'shadow@corp.com' AS email;
+
+query TT
+SELECT column_name, sample_values FROM pii_scan_table('w2_people') WHERE pii_type IS NOT NULL;
+----
+email	[shadow@corp.com]
+
+query IT
+SELECT id, matched_text FROM pii_audit_table('w2_people', id_column := 'id');
+----
+9	shadow@corp.com
+
+statement ok
+DROP TABLE temp.w2_people;
+
+query I
+SELECT count(*) FROM pii_audit_table('w2_people');
+----
+5
+
+# --- Uncommitted changes of the transaction, also in prepared statements ---
+
+statement ok
+PREPARE w2_scan AS SELECT match_count FROM pii_scan_table('w2_people', 'email');
+
+statement ok
+PREPARE w2_audit AS SELECT count(*) FROM pii_audit_table('w2_people', 'email');
+
+query I
+EXECUTE w2_scan;
+----
+2
+
+statement ok
+BEGIN;
+
+statement ok
+INSERT INTO w2_people VALUES (4, 'late@corp.com', NULL, NULL);
+
+statement ok
+UPDATE w2_people SET email = 'new@corp.com' WHERE id = 1;
+
+query T
+SELECT list_sort(sample_values) FROM pii_scan_table('w2_people', 'email');
+----
+[late@corp.com, max@web.de, new@corp.com]
+
+query I
+EXECUTE w2_scan;
+----
+3
+
+query I
+EXECUTE w2_audit;
+----
+3
+
+statement ok
+ROLLBACK;
+
+query I
+EXECUTE w2_scan;
+----
+2
+
+query I
+EXECUTE w2_audit;
+----
+2
+
+statement ok
+DEALLOCATE w2_scan;
+
+statement ok
+DEALLOCATE w2_audit;
+
+# --- Errors name the function the user called ---
+
+statement error
+SELECT * FROM pii_scan_table('w2_no_such_table');
+----
+pii_scan_table: table 'w2_no_such_table' does not exist
+
+statement error
+SELECT * FROM pii_audit_table('w2_no_such_table', ['a']);
+----
+pii_audit_table: table 'w2_no_such_table' does not exist
+
+statement error
+SELECT * FROM pii_scan_table('w2_people', ['emial']);
+----
+pii_scan_table: column 'emial' not found in table 'w2_people'
+
+statement error
+SELECT * FROM pii_audit_table('w2_people', columns := 'emial');
+----
+pii_audit_table: column 'emial' not found in table 'w2_people'
+
+statement error
+SELECT * FROM pii_audit_table('w2_people', id_column := 'nope');
+----
+pii_audit_table: id_column 'nope' not found in table 'w2_people'
+
+statement error
+SELECT * FROM pii_audit_table('w2_people', id_column := '');
+----
+pii_audit_table: id_column must be a non-empty column name
+
+statement error
+SELECT * FROM pii_audit_table('w2_people', mask_strategy := 'bogus');
+----
+Invalid mask strategy: bogus
+
+statement ok
+CREATE TABLE w2_collision AS SELECT 1 AS confidence, 'a@b.com' AS mail;
+
+statement error
+SELECT * FROM pii_audit_table('w2_collision', id_column := 'confidence');
+----
+pii_audit_table: id_column 'confidence' collides with output column 'confidence'
+
+# ============================================================================
+# pii_scan_query / pii_audit_query: the result of a query
+# ============================================================================
+
+query TTIT
+SELECT column_name, pii_type, match_count, status FROM pii_scan_query((SELECT id, email FROM w2_people));
+----
+id	NULL	0	skipped (INTEGER)
+email	EMAIL	2	scanned
+
+query TI
+SELECT pii_type, values_scanned FROM anofox_tab_pii_scan_query((SELECT * FROM w2_people WHERE id > 1), columns := 'email');
+----
+EMAIL	1
+
+query TT
+WITH recent AS (SELECT id, note FROM w2_people WHERE id < 3)
+SELECT pii_type, array_to_string(sample_values, ' ; ')
+FROM pii_scan_query((SELECT * FROM recent), columns := ['note'], include_values := false);
+----
+CREDIT_CARD	[CREDIT_CARD]
+US_SSN	[US_SSN]
+
+query TT
+SELECT column_name, column_type FROM (DESCRIBE SELECT * FROM pii_scan_query((SELECT email FROM w2_people)));
+----
+column_name	VARCHAR
+pii_type	VARCHAR
+match_count	BIGINT
+sample_values	VARCHAR[]
+confidence	DOUBLE
+values_scanned	BIGINT
+status	VARCHAR
+checked_types	VARCHAR[]
+ner_model	VARCHAR
+
+# row_id counts the rows of the query, not of the table
+query IIT
+SELECT row_id, id, matched_text
+FROM pii_audit_query((SELECT * FROM w2_people WHERE id >= 2), id_column := 'id', columns := ['email', 'note']) ORDER BY row_id;
+----
+1	2	4111111111111111
+2	3	max@web.de
+
+query TTT
+SELECT original_value, matched_text, masked_value
+FROM anofox_tab_pii_audit_query((SELECT note FROM w2_people WHERE id = 1), mask_strategy := 'partial', include_values := false);
+----
+ssn [US_SSN]	[US_SSN]	ssn ***-**-6789
+
+query TT
+SELECT column_name, column_type FROM (DESCRIBE SELECT * FROM pii_audit_query((SELECT id, email FROM w2_people), id_column := 'id'));
+----
+row_id	BIGINT
+id	INTEGER
+column_name	VARCHAR
+pii_type	VARCHAR
+original_value	VARCHAR
+masked_value	VARCHAR
+start_pos	BIGINT
+end_pos	BIGINT
+confidence	DOUBLE
+matched_text	VARCHAR
+
+# A named column of another type is read as text
+query TT
+SELECT column_name, sample_values
+FROM pii_scan_query((SELECT 4111111111111111 AS card FROM w2_people WHERE id = 1), columns := 'card');
+----
+card	[4111111111111111]
+
+# A UNION ALL runs in several parts: an error that names the way out, never a partial summary
+statement error
+SELECT * FROM pii_scan_query((SELECT email FROM w2_people UNION ALL SELECT note FROM w2_people));
+----
+AS MATERIALIZED
+
+query TI
+SELECT pii_type, match_count
+FROM pii_scan_query((WITH s AS MATERIALIZED (SELECT email FROM w2_people UNION ALL SELECT note FROM w2_people) SELECT * FROM s));
+----
+CREDIT_CARD	1
+EMAIL	2
+US_SSN	1
+
+statement error
+SELECT * FROM pii_scan_query((SELECT email FROM w2_people), columns := 'phone');
+----
+pii_scan_query: column 'phone' not found in table '<query>'
+
+statement error
+SELECT * FROM pii_scan_query((SELECT email FROM w2_people), include_values := NULL);
+----
+pii_scan_query: include_values must not be NULL
+
+statement error
+SELECT * FROM pii_audit_query((SELECT email FROM w2_people), include_values := NULL);
+----
+pii_audit_query: include_values must not be NULL
+
+statement error
+SELECT * FROM pii_audit_query((SELECT email FROM w2_people), id_column := 'id');
+----
+pii_audit_query: id_column 'id' not found in table '<query>'
+
+statement error
+SELECT * FROM pii_audit_query((SELECT email FROM w2_people), id_column := '');
+----
+pii_audit_query: id_column must be a non-empty column name
+
+statement error
+SELECT * FROM pii_audit_query((SELECT * FROM w2_collision), id_column := 'confidence');
+----
+pii_audit_query: id_column 'confidence' collides with output column 'confidence'
+
+statement error
+SELECT * FROM pii_audit_query((SELECT email FROM w2_people), mask_strategy := 'bogus');
+----
+Invalid mask strategy: bogus
+
+query TT
+SELECT function_name, parameters[1] FROM duckdb_functions()
+WHERE function_name IN ('anofox_tab_pii_scan_query', 'anofox_tab_pii_audit_query') ORDER BY function_name;
+----
+anofox_tab_pii_audit_query	query
+anofox_tab_pii_scan_query	query
+
+# ============================================================================
+# UX-13: column lists as VARCHAR[], and names with a comma
+# ============================================================================
+
+query T
+SELECT column_name FROM pii_scan_table('w2_people', ['last, first', 'email']);
+----
+email
+last, first
+
+query T
+SELECT column_name FROM pii_scan_table('w2_people', '"last, first", email');
+----
+email
+last, first
+
+query T
+SELECT column_name FROM pii_scan_table('w2_people', columns := ['last, first', 'email']);
+----
+email
+last, first
+
+query T
+SELECT column_name FROM pii_scan_query((SELECT * FROM w2_people), columns := '"last, first", email');
+----
+email
+last, first
+
+query TT
+SELECT column_name, matched_text FROM pii_audit_table('w2_people', ['last, first']);
+----
+last, first	eva@web.de
+
+query TT
+SELECT column_name, matched_text FROM pii_audit_table('w2_people', columns := '"last, first"');
+----
+last, first	eva@web.de
+
+query TT
+SELECT column_name, matched_text FROM pii_audit_query((SELECT * FROM w2_people), columns := ['last, first']);
+----
+last, first	eva@web.de
+
+# An empty list, empty string or NULL (positional or named) means every text column
+query IIIII
+SELECT (SELECT count(*) FROM pii_scan_table('w2_people', columns := [])),
+       (SELECT count(*) FROM pii_scan_table('w2_people', '')),
+       (SELECT count(*) FROM pii_scan_table('w2_people', NULL)),
+       (SELECT count(*) FROM pii_audit_table('w2_people', NULL)),
+       (SELECT count(*) FROM pii_scan_query((SELECT * FROM w2_people), columns := NULL));
+----
+5	5	5	5	5
+
+statement error
+SELECT * FROM pii_scan_table('w2_people', columns := ['email', NULL]);
+----
+pii_scan_table: columns must not contain NULL
+
+statement error
+SELECT * FROM pii_audit_table('w2_people', columns := 42);
+----
+pii_audit_table: columns must be a VARCHAR
+
+statement error
+SELECT * FROM pii_scan_query((SELECT * FROM w2_people), columns := [1, 2]);
+----
+pii_scan_query: columns must be a VARCHAR
+
+# ============================================================================
+# PERF-08: the pattern recognizers on RE2
+# ============================================================================
+
+statement ok
+SET anofox_pii_enabled_types = 'EMAIL,PHONE,CREDIT_CARD,US_SSN,IP_ADDRESS,IBAN,DE_TAX_ID,URL,US_PASSPORT,CRYPTO_ADDRESS,UK_NINO,MAC_ADDRESS,API_KEY,DATE_OF_BIRTH,DE_SVNR,DE_KVNR,DE_ID_CARD';
+
+statement ok
+CREATE MACRO w2_found(t) AS array_to_string(list_transform(pii_detect(t), lambda m: m.type || ':' || m.text), ' ; ');
+
+query IT
+SELECT id, w2_found(txt) FROM (VALUES
+  (1,  'Mail an jörg.müller@example.de bitte'),
+  (2,  'Card 4111 1111 1111 1111 on file'),
+  (3,  'ssn 123-45-6789 or 123 45 6789'),
+  (4,  'ssn 000-45-6789, 666-45-6789, 123-00-6789, 123-45-0000, 123-45 6789'),
+  (5,  'IBAN DE89370400440532013000.'),
+  (6,  'IBAN DE89 3704 0044 0532 0130 00.'),
+  (7,  'IBAN DE89-3704-0044-0532-0130-00.'),
+  (8,  'IBAN DE89 37040044 0532013000.'),
+  (9,  'Steuer-ID 86095742719'),
+  (10, 'host 192.168.1.42 up'),
+  (11, 'host 2001:db8::8a2e:370:7334 up'),
+  (12, 'see https://example.com/a?b=c now'),
+  (13, 'MAC 00:1A:2B:3C:4D:5E'),
+  (14, 'MAC 00-1A-2B-3C-4D-5E'),
+  (15, 'MAC 001A.2B3C.4D5E'),
+  (16, 'MAC 001A2B3C4D5E'),
+  (17, 'NINO AB 12 34 56 C'),
+  (18, 'Passport A12345678'),
+  (19, 'Key AKIAIOSFODNN7EXAMPLE'),
+  (20, 'Wallet 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'),
+  (21, 'Geburtsdatum: 12. März 1985'),
+  (22, 'SV-Nr.: 65120385M034'),
+  (23, 'KVNR: A123456780'),
+  (24, 'Personalausweis-Nr. T220001293')
+) t(id, txt) ORDER BY id;
+----
+1	EMAIL:jörg.müller@example.de
+2	CREDIT_CARD:4111 1111 1111 1111
+3	US_SSN:123-45-6789 ; US_SSN:123 45 6789
+4	(empty)
+5	IBAN:DE89370400440532013000
+6	IBAN:DE89 3704 0044 0532 0130 00
+7	IBAN:DE89-3704-0044-0532-0130-00
+8	IBAN:DE89 37040044 0532013000
+9	DE_TAX_ID:86095742719
+10	IP_ADDRESS:192.168.1.42
+11	IP_ADDRESS:2001:db8::8a2e:370:7334
+12	URL:https://example.com/a?b=c
+13	MAC_ADDRESS:00:1A:2B:3C:4D:5E
+14	MAC_ADDRESS:00-1A-2B-3C-4D-5E
+15	MAC_ADDRESS:001A.2B3C.4D5E
+16	MAC_ADDRESS:001A2B3C4D5E
+17	UK_NINO:AB 12 34 56 C
+18	US_PASSPORT:A12345678
+19	API_KEY:AKIAIOSFODNN7EXAMPLE
+20	CRYPTO_ADDRESS:1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
+21	DATE_OF_BIRTH:12. März 1985
+22	DE_SVNR:65120385M034
+23	DE_KVNR:A123456780
+24	DE_ID_CARD:T220001293
+
+# Other identifiers in the shape of a MAC address: a UUID, a Dutch VAT number, digits only, four groups
+query II
+SELECT id, pii_mask(txt, 'redact', ['MAC_ADDRESS']) = txt FROM (VALUES
+  (1, 'id 9531985d-5d9d-49f8-9818-e811892f902b'),
+  (2, 'VAT NL 004495445B01'),
+  (3, 'order 491711234567'),
+  (4, 'hash aabb.ccdd.eeff.0011'),
+  (5, 'card 4111.1111.1111')
+) t(id, txt) ORDER BY id;
+----
+1	true
+2	true
+3	true
+4	true
+5	true
+
+# Phone numbers: international, national, NANP, after a keyword; one separator between two numbers
+query IT
+SELECT id, pii_mask(txt, 'redact', ['PHONE']) FROM (VALUES
+  (1, 'call +49 171 1234567 now'),
+  (2, 'call 0171 1234567 now'),
+  (3, 'call (555) 123-4567 now'),
+  (4, 'Tel. 01701234567'),
+  (5, '+49 30 1234567,+49 171 1234567'),
+  (6, 'order 1234567890')
+) t(id, txt) ORDER BY id;
+----
+1	call [PHONE] now
+2	call [PHONE] now
+3	call [PHONE] now
+4	Tel. [PHONE]
+5	[PHONE],[PHONE]
+6	order 1234567890
+
+# Postal codes, with an address or keyword; Dutch codes never end in SA, SD or SS
+statement ok
+SET anofox_pii_enabled_types = 'POSTAL_CODE';
+
+query IT
+SELECT id, w2_found(txt) FROM (VALUES
+  (1, 'Musterstraße 12, 80331 München'),
+  (2, 'Hauptstr. 5, 1010 Wien'),
+  (3, 'Bahnhofstrasse 1, CH-8001 Zürich'),
+  (4, 'Keizersgracht 123, 1015 CJ Amsterdam'),
+  (5, '10 Downing Street, London SW1A 2AA'),
+  (6, 'Postcode 1234 AB'),
+  (7, 'Postcode 1234 SA'),
+  (8, 'Postcode 1234 SD'),
+  (9, 'Postcode 1234 SS'),
+  (10, 'Auftrag 12345 Stück')
+) t(id, txt) ORDER BY id;
+----
+1	POSTAL_CODE:80331
+2	POSTAL_CODE:1010
+3	POSTAL_CODE:8001
+4	POSTAL_CODE:1015 CJ
+5	POSTAL_CODE:SW1A 2AA
+6	POSTAL_CODE:1234 AB
+7	POSTAL_CODE:1234
+8	POSTAL_CODE:1234
+9	POSTAL_CODE:1234
+10	(empty)
+
+# --- Long inputs: no stack overflow and no quadratic time ---
+
+statement ok
+SET anofox_pii_enabled_types = 'EMAIL,PHONE,CREDIT_CARD,US_SSN,IP_ADDRESS,IBAN,DE_TAX_ID,URL,US_PASSPORT,CRYPTO_ADDRESS,UK_NINO,MAC_ADDRESS,DATE_OF_BIRTH,DE_SVNR,DE_KVNR,DE_ID_CARD,POSTAL_CODE';
+
+query I
+SELECT pii_count('geb.' || repeat(' ', 70000) || 'x');
+----
+0
+
+query I
+SELECT pii_count('Personalausweis' || repeat(' ', 70000) || 'Hauptstr. 5' || repeat(' ', 70000) || 'x');
+----
+0
+
+query I
+SELECT pii_mask(repeat('0123456789abcdef', 5000), 'redact', ['MAC_ADDRESS', 'IP_ADDRESS', 'IBAN']) = repeat('0123456789abcdef', 5000);
+----
+true
+
+query I
+SELECT pii_mask('https://example.com/' || repeat('a', 70000), 'redact', ['URL']);
+----
+[URL]
+
+query I
+SELECT pii_mask(repeat('1', 70000), 'redact', ['PHONE', 'CREDIT_CARD', 'US_SSN', 'DE_TAX_ID', 'MAC_ADDRESS']) = repeat('1', 70000);
+----
+true
+
+# A match behind the long run is still found
+query III
+SELECT len(d), d[1].start_pos, d[1].text
+FROM (SELECT pii_detect(repeat('ab ', 25000) || 'a@b.com') AS d);
+----
+1	75000	a@b.com
+
+# ============================================================================
+# PERF-28: pii_detect_batch
+# ============================================================================
+
+statement ok
+SET anofox_pii_enabled_types = 'EMAIL,PHONE,CREDIT_CARD,US_SSN,IBAN';
+
+statement ok
+CREATE TABLE w2_lists (id INTEGER, texts VARCHAR[]);
+
+statement ok
+INSERT INTO w2_lists VALUES
+  (1, ['a@b.com', NULL, 'no pii']),
+  (2, NULL),
+  (3, []),
+  (4, ['a@b.com and c@d.com, ssn 123-45-6789', 'e@f.com']),
+  (5, [NULL]);
+
+query IT
+SELECT id, list_transform(pii_detect_batch(texts), lambda m: len(m)) FROM w2_lists ORDER BY id;
+----
+1	[1, NULL, 0]
+2	NULL
+3	[]
+4	[3, 1]
+5	[NULL]
+
+query T
+SELECT array_to_string(list_transform(pii_detect_batch(texts)[1], lambda m: m.type || ':' || m.text), ' ; ')
+FROM w2_lists WHERE id = 4;
+----
+EMAIL:a@b.com ; EMAIL:c@d.com ; US_SSN:123-45-6789
+
+# Same matches as pii_detect, for lists in many rows and in constant lists
+query I
+SELECT count(*) FROM (SELECT txt, pii_detect_batch([txt, NULL, txt]) AS b FROM w2_many)
+WHERE b[1] IS DISTINCT FROM pii_detect(txt) OR b[2] IS NOT NULL OR b[3] IS DISTINCT FROM pii_detect(txt);
+----
+0
+
+query II
+SELECT count(*), count(DISTINCT b) FROM (SELECT pii_detect_batch(['a@b.com', NULL, 'none']) AS b FROM range(5));
+----
+5	1
+
+query I
+SELECT count(pii_detect_batch(NULL)) FROM range(5);
+----
+0
+
+# ============================================================================
+# PERF-29: pii_is_valid_* judge the bare value
+# ============================================================================
+
+query IIIIII
+SELECT pii_is_valid_ssn('123-45-6789'), pii_is_valid_iban('DE89 3704 0044 0532 0130 00'),
+       pii_is_valid_credit_card('4111 1111 1111 1111'), pii_is_valid_nino('AB123456C'),
+       pii_is_valid_de_tax_id('86095742719'), pii_is_valid_crypto_address('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa');
+----
+true	true	true	true	true	true
+
+query IIIIII
+SELECT pii_is_valid_ssn('000-45-6789'), pii_is_valid_iban('DE89 3704 0044 0532 0130 01'),
+       pii_is_valid_credit_card('4111 1111 1111 1112'), pii_is_valid_nino('BG123456C'),
+       pii_is_valid_de_tax_id('86095742718'), pii_is_valid_crypto_address('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb');
+----
+false	false	false	false	false	false
+
+# ============================================================================
+# CORR-22: German tax ids
+# ============================================================================
+
+# No digit appears more than three times
+query I
+SELECT count(*) FROM range(10) r(i) WHERE pii_is_valid_de_tax_id('1122222222' || i);
+----
+0
+
+# None starts with 0
+query I
+SELECT pii_is_valid_de_tax_id('01234567890');
+----
+false
+
+# ============================================================================
+# P2-11: keyed hash
+# ============================================================================
+
+query II
+SELECT pii_mask('DE89 3704 0044 0532 0130 00', 'hash') = left(sha256('DE89370400440532013000'), 16),
+       (SELECT option_value = '' FROM pii_config() WHERE option_name = 'anofox_pii_hash_key');
+----
+true	true
+
+statement ok
+CREATE TABLE w2_hashes AS SELECT 'none' AS key_name, pii_mask('DE89370400440532013000', 'hash') AS h;
+
+statement ok
+SET anofox_pii_hash_key = 'k';
+
+# HMAC-SHA-256 by its definition, for the key 'k' (0x6B): 0x6B ^ 0x36 = ']', 0x6B ^ 0x5C = '7'
+query I
+SELECT pii_mask('DE89370400440532013000', 'hash')
+       = left(sha256(encode('7' || repeat('\', 63)) || unhex(sha256(']' || repeat('6', 63) || 'DE89370400440532013000'))), 16);
+----
+true
+
+# Equal values in another format still join; the value is 16 hex characters
+query II
+SELECT pii_mask('DE89370400440532013000', 'hash') = pii_mask('DE89 3704 0044 0532 0130 00', 'hash'),
+       regexp_full_match(pii_mask('DE89370400440532013000', 'hash'), '[0-9a-f]{16}');
+----
+true	true
+
+# Every function that hashes uses the key
+query III
+SELECT pii_mask_value('a@b.com', 'EMAIL', 'hash') = pii_mask('a@b.com', 'hash'),
+       pii_mask_column('a@b.com', 'EMAIL', 'hash') = pii_mask('a@b.com', 'hash'),
+       (SELECT masked_value FROM pii_audit_query((SELECT 'a@b.com' AS m FROM range(1)), mask_strategy := 'hash')) = pii_mask('a@b.com', 'hash');
+----
+true	true	true
+
+statement ok
+INSERT INTO w2_hashes SELECT 'k', pii_mask('DE89370400440532013000', 'hash');
+
+statement ok
+SET anofox_pii_hash_key = 'w2-other-secret';
+
+statement ok
+INSERT INTO w2_hashes SELECT 'other', pii_mask('DE89370400440532013000', 'hash');
+
+query II
+SELECT count(*), count(DISTINCT h) FROM w2_hashes;
+----
+3	3
+
+# The key itself is never shown
+query TTT
+SELECT (SELECT option_value FROM pii_config() WHERE option_name = 'anofox_pii_hash_key'),
+       current_setting('anofox_pii_hash_key'),
+       (SELECT value FROM duckdb_settings() WHERE name = 'anofox_pii_hash_key');
+----
+<redacted>	<redacted>	<redacted>
+
+statement error
+SET anofox_pii_hash_key = NULL;
+----
+anofox_pii_hash_key cannot be NULL
+
+statement ok
+RESET anofox_pii_hash_key;
+
+query II
+SELECT pii_mask('DE89370400440532013000', 'hash') = left(sha256('DE89370400440532013000'), 16),
+       current_setting('anofox_pii_hash_key') = '';
+----
+true	true
+
+# ============================================================================
+# UX-26: ner_available
+# ============================================================================
+
+query IT
+SELECT ner_available = onnx_available, typeof(ner_available) FROM anofox_ner_status();
+----
+true	BOOLEAN
+
+# ============================================================================
+# Cleanup
+# ============================================================================
+
+statement ok
+DROP MACRO w2_found;
+
+statement ok
+DROP TABLE w2_hashes;
+
+statement ok
+DROP TABLE w2_lists;
+
+statement ok
+DROP TABLE w2_collision;
+
+statement ok
+DROP TABLE temp.w2_temp;
+
+statement ok
+DROP TABLE w2_nested;
+
+statement ok
+DROP VIEW w2_union;
+
+statement ok
+DROP VIEW w2_nothing;
+
+statement ok
+DROP TABLE w2_numbers;
+
+statement ok
+DROP TABLE w2_empty;
+
+statement ok
+DROP TABLE w2_many;
+
+statement ok
+DROP TABLE w2_people;
+
+statement ok
+RESET anofox_pii_enabled_types;
+
+statement ok
+RESET anofox_tab_trace_level;

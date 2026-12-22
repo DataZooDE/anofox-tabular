@@ -11,6 +11,7 @@
 
 #include "duckdb/common/types/date.hpp"
 #include "duckdb/common/types/timestamp.hpp"
+#include "re2/re2.h"
 
 #include <algorithm>
 #include <array>
@@ -117,19 +118,19 @@ std::string MaskAlnum(const std::string &text, size_t keep, size_t keep_from = s
  * comma or sentence end separates keyword and value). Keywords must stand as
  * whole words: "Gebühr" does not contain the keyword "geb".
  */
-bool KeywordPrecedes(const std::string &text, size_t pos, const std::regex &keyword, size_t max_words,
+bool KeywordPrecedes(const std::string &text, size_t pos, const duckdb_re2::RE2 &keyword, size_t max_words,
                      size_t max_gap, std::string_view forbidden) {
     const size_t window_start = pos > KEYWORD_WINDOW ? pos - KEYWORD_WINDOW : 0;
-    auto begin = text.begin() + static_cast<std::ptrdiff_t>(window_start);
-    auto end = text.begin() + static_cast<std::ptrdiff_t>(pos);
+    const auto window = std::string_view(text).substr(window_start, pos - window_start);
 
     size_t keyword_end = std::string::npos;
-    for (std::sregex_iterator it(begin, end, keyword), stop; it != stop; ++it) {
-        const size_t start = window_start + static_cast<size_t>(it->position());
-        const size_t finish = start + static_cast<size_t>(it->length());
-        if (finish == start) {
+    std::string_view found;
+    for (size_t offset = 0; FindNextPIIMatch(keyword, window, offset, &found);) {
+        if (found.empty()) {
             continue;
         }
+        const size_t start = static_cast<size_t>(found.data() - text.data());
+        const size_t finish = start + found.size();
         if (start > 0 && IsWordChar(text[start - 1])) {
             continue;  // keyword inside a longer word ("ungeboren")
         }
@@ -158,12 +159,9 @@ bool KeywordPrecedes(const std::string &text, size_t pos, const std::regex &keyw
     return words <= max_words;
 }
 
-std::regex CaseSensitive(const char *pattern) {
-    return std::regex(pattern, std::regex_constants::ECMAScript);
-}
-
-std::regex CaseInsensitive(const char *pattern) {
-    return std::regex(pattern, std::regex_constants::ECMAScript | std::regex_constants::icase);
+// Byte position of a match (a view into `text`) in `text`
+size_t PositionIn(const std::string &text, std::string_view match) {
+    return static_cast<size_t>(match.data() - text.data());
 }
 
 // ----------------------------------------------------------------------------
@@ -378,16 +376,19 @@ std::vector<PIIMatch> CreditCardRecognizer::FindChecksumFailures(const std::stri
 
 std::vector<PIIMatch> IBANRecognizer::FindChecksumFailures(const std::string &text) const {
     std::vector<PIIMatch> matches;
-    for (std::sregex_iterator it(text.begin(), text.end(), pattern_), stop; it != stop; ++it) {
-        std::string candidate = it->str();
-        const std::string separator = (*it)[1].str();
-        const auto start = static_cast<size_t>(it->position());
+    std::string_view found;
+    for (size_t offset = 0; FindNextPIIMatch(*pattern_, text, offset, &found);) {
+        std::string candidate(found);
+        // The separator between the groups, '\0' for a compact IBAN (see FindMatches)
+        const char separator =
+            candidate.size() > 4 && (candidate[4] == ' ' || candidate[4] == '-') ? candidate[4] : '\0';
+        const auto start = PositionIn(text, found);
 
         // Skip what FindMatches reports (it trims trailing groups until the
         // checksum holds)
         bool valid = IsValidIban(candidate);
-        for (std::string trimmed = candidate; !valid && !separator.empty();) {
-            auto cut = trimmed.rfind(separator[0]);
+        for (std::string trimmed = candidate; !valid && separator != '\0';) {
+            auto cut = trimmed.rfind(separator);
             if (cut == std::string::npos || cut < 4) {
                 break;
             }
@@ -404,8 +405,8 @@ std::vector<PIIMatch> IBANRecognizer::FindChecksumFailures(const std::string &te
         if (expected == 0) {
             continue;
         }
-        while (CompactLength(candidate) > expected && !separator.empty()) {
-            auto cut = candidate.rfind(separator[0]);
+        while (CompactLength(candidate) > expected && separator != '\0') {
+            auto cut = candidate.rfind(separator);
             if (cut == std::string::npos || cut < 4) {
                 break;
             }
@@ -426,7 +427,7 @@ std::vector<PIIMatch> IBANRecognizer::FindChecksumFailures(const std::string &te
 
 DateOfBirthRecognizer::DateOfBirthRecognizer()
     : RegexRecognizer(PIIType::DATE_OF_BIRTH, "Date of Birth", DATE_PATTERN),
-      keyword_(CaseInsensitive(BIRTH_KEYWORD_PATTERN)) {
+      keyword_(CompilePIIPattern("Date of Birth keyword", BIRTH_KEYWORD_PATTERN, false)) {
 }
 
 DateOfBirthRecognizer::~DateOfBirthRecognizer() {
@@ -434,16 +435,20 @@ DateOfBirthRecognizer::~DateOfBirthRecognizer() {
 
 std::vector<PIIMatch> DateOfBirthRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
-    for (std::sregex_iterator it(text.begin(), text.end(), pattern_), stop; it != stop; ++it) {
-        const auto start = static_cast<size_t>(it->position());
-        const std::string candidate = it->str();
+    std::string_view found;
+    for (size_t offset = 0; FindNextPIIMatch(*pattern_, text, offset, &found);) {
+        const auto start = PositionIn(text, found);
+        const std::string candidate(found);
         // Up to three filler words ("geboren am", "Geburtsdatum der versicherten
         // Person:"), no comma or sentence end in between
-        if (!KeywordPrecedes(text, start, keyword_, 3, 40, ".,;!?\n\r")) {
+        if (!KeywordPrecedes(text, start, *keyword_, 3, 40, ".,;!?\n\r")) {
             continue;
         }
         if (!Validate(candidate)) {
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: birth date candidate is no plausible date: " + candidate);
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: birth date candidate is no plausible date (offset=" + std::to_string(start) +
+                       ", len=" + std::to_string(candidate.size()) + ")";
+            });
             continue;
         }
         matches.emplace_back(type_, candidate, start, start + candidate.size(), 1.0);
@@ -589,7 +594,7 @@ const char *KVNR_KEYWORD_PATTERN =
 
 DEKVNRRecognizer::DEKVNRRecognizer()
     : RegexRecognizer(PIIType::DE_KVNR, "German Health Insurance Number", R"(\b[A-Z][0-9]{9}\b)"),
-      keyword_(CaseInsensitive(KVNR_KEYWORD_PATTERN)) {
+      keyword_(CompilePIIPattern("German Health Insurance Number keyword", KVNR_KEYWORD_PATTERN, false)) {
 }
 
 DEKVNRRecognizer::~DEKVNRRecognizer() {
@@ -601,14 +606,17 @@ std::vector<PIIMatch> DEKVNRRecognizer::FindMatches(const std::string &text) con
     // the check digit and a keyword before it ("Krankenversichertennummer
     // A123456780", "KVNR: A123456780", "eGK-Nr. A123456780")
     std::vector<PIIMatch> matches;
-    for (std::sregex_iterator it(text.begin(), text.end(), pattern_), stop; it != stop; ++it) {
-        const auto start = static_cast<size_t>(it->position());
-        const std::string candidate = it->str();
-        if (!KeywordPrecedes(text, start, keyword_, 3, 40, ",;!?\n\r")) {
+    std::string_view found;
+    for (size_t offset = 0; FindNextPIIMatch(*pattern_, text, offset, &found);) {
+        const auto start = PositionIn(text, found);
+        const std::string candidate(found);
+        if (!KeywordPrecedes(text, start, *keyword_, 3, 40, ",;!?\n\r")) {
             continue;
         }
         if (!Validate(candidate)) {
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: KVNR candidate fails its check digit: " + candidate);
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: KVNR candidate fails its check digit (offset=" + std::to_string(start) + ")";
+            });
             continue;
         }
         matches.emplace_back(type_, candidate, start, start + candidate.size(), 1.0);
@@ -667,12 +675,12 @@ const char *ID_KEYWORD_PATTERN =
 } // namespace
 
 DEIDCardRecognizer::DEIDCardRecognizer()
-    : RegexRecognizer(PIIType::DE_ID_CARD, "German ID Card / Passport", R"(\b[A-Z0-9]{9,10}\b)"),
-      keyword_(CaseInsensitive(ID_KEYWORD_PATTERN)) {
     // Document numbers use the upper-case alphabet without vowels and the
     // look-alikes B, D, Q, S: a letter first, then 8 letters or digits, and an
-    // optional check digit
-    pattern_ = CaseSensitive(R"(\b[CFGHJKLMNPRTVWXYZ][CFGHJKLMNPRTVWXYZ0-9]{8}[0-9]?\b)");
+    // optional check digit (case-sensitive)
+    : RegexRecognizer(PIIType::DE_ID_CARD, "German ID Card / Passport",
+                      R"(\b[CFGHJKLMNPRTVWXYZ][CFGHJKLMNPRTVWXYZ0-9]{8}[0-9]?\b)", true),
+      keyword_(CompilePIIPattern("German ID Card keyword", ID_KEYWORD_PATTERN, false)) {
 }
 
 DEIDCardRecognizer::~DEIDCardRecognizer() {
@@ -680,15 +688,16 @@ DEIDCardRecognizer::~DEIDCardRecognizer() {
 
 std::vector<PIIMatch> DEIDCardRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
-    for (std::sregex_iterator it(text.begin(), text.end(), pattern_), stop; it != stop; ++it) {
-        const auto start = static_cast<size_t>(it->position());
-        const std::string candidate = it->str();
+    std::string_view found;
+    for (size_t offset = 0; FindNextPIIMatch(*pattern_, text, offset, &found);) {
+        const auto start = PositionIn(text, found);
+        const std::string candidate(found);
         if (!Validate(candidate)) {
             continue;
         }
         // Without its check digit the number needs a keyword before it
         // ("Ausweis-Nr.: T22000129", "Passport no. C01X00T47")
-        if (candidate.size() == 9 && !KeywordPrecedes(text, start, keyword_, 3, 30, ",;!?\n\r")) {
+        if (candidate.size() == 9 && !KeywordPrecedes(text, start, *keyword_, 3, 30, ",;!?\n\r")) {
             continue;
         }
         matches.emplace_back(type_, candidate, start, start + candidate.size(), 1.0);
@@ -722,20 +731,37 @@ std::string DEIDCardRecognizer::GetPartialMask(const std::string &text) const {
 // POSTAL_CODE (opt-in)
 // ============================================================================
 
+namespace {
+
+// A street with house number right before the code on the same line:
+// "Musterstraße 12, ", "Hauptstr. 5a, ", "10 Downing Street, ". The ß is a
+// UTF-8 character of the pattern, not an escaped byte pair: RE2 reads \xC3 as
+// the character U+00C3.
+const char *STREET_PATTERN =
+    R"((?:stra(?:)" "\xC3\x9F" R"(|ss)e|str\.|weg|gasse|platz|allee|ring|damm|ufer|chaussee|steig|pfad|markt|gracht|)"
+    R"(straat|laan|street|road|lane|avenue)\s{0,8}\d{1,6}\s{0,8}[a-z]?\s{0,8},?\s{0,8}$|)"
+    R"(\b\d{1,6}[a-z]?\s{1,8}[A-Za-z]{1,40}\s{1,8}(?:street|road|lane|avenue)\s{0,8},?\s{0,8}$)";
+
+// NL codes never end in SA, SD or SS
+bool IsUnissuedDutchCode(std::string_view code) {
+    const auto letters = code.substr(code.size() - 2);
+    return letters == "SA" || letters == "SD" || letters == "SS";
+}
+
+} // namespace
+
 PostalCodeRecognizer::PostalCodeRecognizer()
     : RegexRecognizer(PIIType::POSTAL_CODE, "Postal Code", R"(\b\d{4,5}\b)"),
       // DE (5 digits), AT/CH (4 digits), with an optional country prefix
-      dach_(CaseSensitive(R"(\b(?:(D|A|CH)-)?(\d{4,5})\b)")),
-      // NL: 1234 AB (SA, SD, SS are not issued)
-      nl_(CaseSensitive(R"(\b([1-9]\d{3} ?(?!SA|SD|SS)[A-Z]{2})\b)")),
+      dach_(CompilePIIPattern("Postal Code (DE/AT/CH)", R"(\b(?:(D|A|CH)-)?(\d{4,5})\b)", true)),
+      // NL: 1234 AB (see IsUnissuedDutchCode)
+      nl_(CompilePIIPattern("Postal Code (NL)", R"(\b[1-9]\d{3} ?[A-Z]{2}\b)", true)),
       // UK: outward code, space, inward code (SW1A 2AA, M1 1AE, EC1A 1BB)
-      uk_(CaseSensitive(R"(\b([A-Z]{1,2}\d[A-Z\d]? \d[ABD-HJLNP-UW-Z]{2})\b)")),
-      keyword_(CaseInsensitive(R"(postleitzahl|plz|postcode|post\s{1,8}code|postal\s{1,8}code|zip(?:\s{0,8}code)?)")),
-      // A street with house number right before the code on the same line:
-      // "Musterstraße 12, ", "Hauptstr. 5a, ", "10 Downing Street, ".
-      // Every quantifier is bounded: adjacent unbounded \s* backtrack
-      // polynomially (and recurse deeply in libstdc++) on long runs of spaces.
-      street_(CaseInsensitive(R"((?:stra(?:\xC3\x9F|ss)e|str\.|weg|gasse|platz|allee|ring|damm|ufer|chaussee|steig|pfad|markt|gracht|straat|laan|street|road|lane|avenue)\s{0,8}\d{1,6}\s{0,8}[a-z]?\s{0,8},?\s{0,8}$|\b\d{1,6}[a-z]?\s{1,8}[A-Za-z]{1,40}\s{1,8}(?:street|road|lane|avenue)\s{0,8},?\s{0,8}$)")) {
+      uk_(CompilePIIPattern("Postal Code (UK)", R"(\b[A-Z]{1,2}\d[A-Z\d]? \d[ABD-HJLNP-UW-Z]{2}\b)", true)),
+      keyword_(CompilePIIPattern(
+          "Postal Code keyword",
+          R"(postleitzahl|plz|postcode|post\s{1,8}code|postal\s{1,8}code|zip(?:\s{0,8}code)?)", false)),
+      street_(CompilePIIPattern("Postal Code street", STREET_PATTERN, false)) {
 }
 
 PostalCodeRecognizer::~PostalCodeRecognizer() {
@@ -750,41 +776,47 @@ std::vector<PIIMatch> PostalCodeRecognizer::FindMatches(const std::string &text)
         if (pos - line_start > 120) {
             line_start = pos - 120;
         }
-        return std::regex_search(text.begin() + static_cast<std::ptrdiff_t>(line_start),
-                                 text.begin() + static_cast<std::ptrdiff_t>(pos), street_);
+        // The slice ends at the code, so the pattern's $ stands right before it
+        const duckdb_re2::StringPiece line(text.data() + line_start, pos - line_start);
+        return street_->Match(line, 0, line.size(), duckdb_re2::RE2::UNANCHORED, nullptr, 0);
     };
-    auto keyword_before = [&](size_t pos) { return KeywordPrecedes(text, pos, keyword_, 1, 20, ",;!?\n\r"); };
+    auto keyword_before = [&](size_t pos) { return KeywordPrecedes(text, pos, *keyword_, 1, 20, ",;!?\n\r"); };
 
-    // DE / AT / CH
-    for (std::sregex_iterator it(text.begin(), text.end(), dach_), stop; it != stop; ++it) {
-        const auto &m = *it;
-        const auto start = static_cast<size_t>(m.position(2));
-        const std::string code = m[2].str();
+    // DE / AT / CH: groups[1] is the country prefix, groups[2] the code
+    std::array<std::string_view, 3> groups;
+    for (size_t offset = 0; FindNextPIIMatch(*dach_, text, offset, groups.data(), groups.size());) {
+        const bool has_prefix = groups[1].data() != nullptr;
+        const auto match_start = PositionIn(text, groups[0]);
+        const auto start = PositionIn(text, groups[2]);
+        const std::string code(groups[2]);
         const auto end = start + code.size();
         const bool five = code.size() == 5;
         if ((five && code.compare(0, 2, "00") == 0) || (!five && code[0] == '0')) {
             continue;
         }
         if (start > 0 && (text[start - 1] == '.' || text[start - 1] == '/' ||
-                          (text[start - 1] == '-' && !m[1].matched))) {
+                          (text[start - 1] == '-' && !has_prefix))) {
             continue;  // part of a date or a reference ("15.08.2024", "AZ-2024")
         }
-        bool found = false;
-        if (keyword_before(static_cast<size_t>(m.position(0)))) {
-            found = true;
+        bool in_address = false;
+        if (keyword_before(match_start)) {
+            in_address = true;
         } else if (FollowedByTown(text, end)) {
-            found = m[1].matched || street_before(static_cast<size_t>(m.position(0))) ||
-                    (five && StartsAddressPart(text, start));
+            in_address = has_prefix || street_before(match_start) || (five && StartsAddressPart(text, start));
         }
-        if (found) {
+        if (in_address) {
             matches.emplace_back(type_, code, start, end, 1.0);
         }
     }
 
     // NL
-    for (std::sregex_iterator it(text.begin(), text.end(), nl_), stop; it != stop; ++it) {
-        const auto start = static_cast<size_t>(it->position(1));
-        const std::string code = (*it)[1].str();
+    std::string_view found;
+    for (size_t offset = 0; FindNextPIIMatch(*nl_, text, offset, &found);) {
+        if (IsUnissuedDutchCode(found)) {
+            continue;
+        }
+        const auto start = PositionIn(text, found);
+        const std::string code(found);
         const auto end = start + code.size();
         if (keyword_before(start) ||
             (FollowedByTown(text, end) && (StartsAddressPart(text, start) || street_before(start)))) {
@@ -793,9 +825,9 @@ std::vector<PIIMatch> PostalCodeRecognizer::FindMatches(const std::string &text)
     }
 
     // UK: the code ends an address line ("..., London SW1A 2AA")
-    for (std::sregex_iterator it(text.begin(), text.end(), uk_), stop; it != stop; ++it) {
-        const auto start = static_cast<size_t>(it->position(1));
-        const std::string code = (*it)[1].str();
+    for (size_t offset = 0; FindNextPIIMatch(*uk_, text, offset, &found);) {
+        const auto start = PositionIn(text, found);
+        const std::string code(found);
         const auto end = start + code.size();
         if (keyword_before(start) || (EndsAddressPart(text, end) &&
                                       (StartsAddressPart(text, start) || PrecededByTown(text, start)))) {

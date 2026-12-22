@@ -7,10 +7,13 @@
 #include <vector>
 #include <memory>
 #include <mutex>
-#include <regex>
 #include <functional>
 #include <unordered_map>
 #include <optional>
+
+namespace duckdb_re2 {
+class RE2;
+}
 
 namespace duckdb {
 namespace anofox {
@@ -167,6 +170,16 @@ public:
     virtual bool Validate(const std::string &text) const = 0;
 
     /**
+     * Whether Validate() alone decides that a whole value is of this type:
+     * true for types with a checksum or a complete format check. For the
+     * others Validate() accepts any text (or checks only part of the format),
+     * so a value counts only when FindMatches() covers all of it.
+     */
+    virtual bool HasStandaloneValidator() const {
+        return false;
+    }
+
+    /**
      * Apply partial masking specific to this PII type
      * @param text: The text to partially mask
      * @return Partially masked text (e.g., ***-**-1234 for SSN)
@@ -184,11 +197,36 @@ public:
 };
 
 /**
- * Base class for regex-based recognizers
+ * Compile a recognizer pattern; throws InvalidInputException when RE2 rejects
+ * it.
+ * @param name: Recognizer name for the error message
+ * @param latin1_bytes: Match single bytes instead of UTF-8 characters, for a
+ *        pattern written in terms of UTF-8 lead and continuation bytes
+ */
+std::unique_ptr<duckdb_re2::RE2> CompilePIIPattern(const std::string &name, const std::string &pattern,
+                                                   bool case_sensitive, bool latin1_bytes = false);
+
+/**
+ * Find the leftmost match that starts at or after byte `offset` of `text` and
+ * move `offset` behind it, so a loop over the calls visits the matches in text
+ * order. The pattern always sees the whole text: \b and ^ look at the bytes
+ * before `offset`, which a search in a substring would hide.
+ * @param groups: Receives the match (groups[0]) and its capture groups as
+ *        views into `text`; a group that took no part has data() == nullptr
+ * @param group_count: Size of `groups`, 1 to 4
+ */
+bool FindNextPIIMatch(const duckdb_re2::RE2 &pattern, std::string_view text, size_t &offset,
+                      std::string_view *groups, size_t group_count = 1);
+
+/**
+ * Base class for regex-based recognizers. The patterns run on RE2: linear in
+ * the length of the text and without recursion, where std::regex backtracked
+ * and could overflow the stack on long values.
  */
 class RegexRecognizer : public PIIRecognizer {
 public:
-    RegexRecognizer(PIIType type, const std::string &name, const std::string &pattern);
+    RegexRecognizer(PIIType type, const std::string &name, const std::string &pattern, bool case_sensitive = false,
+                    bool latin1_bytes = false);
     ~RegexRecognizer() override;
 
     PIIType GetType() const override;
@@ -200,7 +238,7 @@ public:
 protected:
     PIIType type_;
     std::string name_;
-    std::regex pattern_;
+    std::unique_ptr<duckdb_re2::RE2> pattern_;
 };
 
 /**
@@ -210,6 +248,9 @@ class CreditCardRecognizer : public RegexRecognizer {
 public:
     CreditCardRecognizer();
     ~CreditCardRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! ScanCardChains drops chains of fewer than 13 digits
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.digit_count >= 13;
@@ -235,6 +276,9 @@ class USSSNRecognizer : public RegexRecognizer {
 public:
     USSSNRecognizer();
     ~USSSNRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! 9 digits and two separators: 123-45-6789
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.digit_count >= 9 && hints.len >= 11;
@@ -250,6 +294,9 @@ class IBANRecognizer : public RegexRecognizer {
 public:
     IBANRecognizer();
     ~IBANRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! Two check digits (the BBAN may be letters only) and the shortest registered length (NO, 15)
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.digit_count >= 2 && hints.len >= 15;
@@ -276,6 +323,9 @@ class DETaxIDRecognizer : public RegexRecognizer {
 public:
     DETaxIDRecognizer();
     ~DETaxIDRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! 11 digits
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.digit_count >= 11;
@@ -354,6 +404,9 @@ class UKNINORecognizer : public RegexRecognizer {
 public:
     UKNINORecognizer();
     ~UKNINORecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! Three letters and 6 digits
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.digit_count >= 6 && hints.len >= 9;
@@ -383,6 +436,9 @@ class PhoneRecognizer : public RegexRecognizer {
 public:
     PhoneRecognizer();
     ~PhoneRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! Validate() rejects numbers of fewer than 7 digits
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.digit_count >= 7;
@@ -404,6 +460,9 @@ class APIKeyRecognizer : public RegexRecognizer {
 public:
     APIKeyRecognizer();
     ~APIKeyRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! 32 characters, or an AWS key: "AKIA" in capitals (Validate) and 16 more. No digit is required.
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.len >= 32 || (hints.len >= 20 && hints.has_upper);
@@ -423,6 +482,9 @@ class CryptoAddressRecognizer : public RegexRecognizer {
 public:
     CryptoAddressRecognizer();
     ~CryptoAddressRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! Every form starts with a digit or has one in its prefix (1.../3..., bc1..., 0x...)
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.has_digit && hints.len >= 26;
@@ -446,6 +508,9 @@ class DateOfBirthRecognizer : public RegexRecognizer {
 public:
     DateOfBirthRecognizer();
     ~DateOfBirthRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! The shortest date is 5.5.80, behind a keyword of at least three letters
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.digit_count >= 4 && hints.len >= 9;
@@ -455,7 +520,7 @@ public:
     std::string GetPartialMask(const std::string &text) const override;
 
 private:
-    std::regex keyword_;
+    std::unique_ptr<duckdb_re2::RE2> keyword_;
 };
 
 /**
@@ -466,6 +531,9 @@ class DESVNRRecognizer : public RegexRecognizer {
 public:
     DESVNRRecognizer();
     ~DESVNRRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! 11 digits and a letter
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.digit_count >= 11 && hints.len >= 12;
@@ -483,6 +551,9 @@ class DEKVNRRecognizer : public RegexRecognizer {
 public:
     DEKVNRRecognizer();
     ~DEKVNRRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! A letter in capitals (Validate) and 9 digits
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.digit_count >= 9 && hints.has_upper;
@@ -492,7 +563,7 @@ public:
     std::string GetPartialMask(const std::string &text) const override;
 
 private:
-    std::regex keyword_;
+    std::unique_ptr<duckdb_re2::RE2> keyword_;
 };
 
 /**
@@ -503,6 +574,9 @@ class DEIDCardRecognizer : public RegexRecognizer {
 public:
     DEIDCardRecognizer();
     ~DEIDCardRecognizer() override;
+    bool HasStandaloneValidator() const override {
+        return true;
+    }
     //! Case-sensitive pattern: a capital first, at least one digit (Validate), 9 characters
     bool CanMatch(const TextScanHints &hints) const override {
         return hints.has_upper && hints.has_digit && hints.len >= 9;
@@ -512,7 +586,7 @@ public:
     std::string GetPartialMask(const std::string &text) const override;
 
 private:
-    std::regex keyword_;
+    std::unique_ptr<duckdb_re2::RE2> keyword_;
 };
 
 /**
@@ -530,11 +604,11 @@ public:
     std::string GetPartialMask(const std::string &text) const override;
 
 private:
-    std::regex dach_;
-    std::regex nl_;
-    std::regex uk_;
-    std::regex keyword_;
-    std::regex street_;
+    std::unique_ptr<duckdb_re2::RE2> dach_;
+    std::unique_ptr<duckdb_re2::RE2> nl_;
+    std::unique_ptr<duckdb_re2::RE2> uk_;
+    std::unique_ptr<duckdb_re2::RE2> keyword_;
+    std::unique_ptr<duckdb_re2::RE2> street_;
 };
 
 /**
@@ -637,6 +711,7 @@ struct PIIConfigSnapshot {
     bool require_checksum = true;  // false: report checksum failures (IBAN, card) at lower confidence
     bool ner_required = false;     // anofox_ner_required: error instead of dictionary fallback without NER
     std::string phone_default_region;  // anofox_tab_phonenumber_default_region (PHONE hash, deep validation)
+    std::string hash_key;  // anofox_pii_hash_key, a secret: never log or return it. Empty = unkeyed SHA-256
 
     bool IsTypeEnabled(PIIType type) const;
 };
@@ -701,12 +776,15 @@ public:
      * @param texts: Vector of input texts to scan
      * @param types: Optional filter for specific PII types (empty = use config)
      * @param config: Configuration snapshot taken by the caller
+     * @param max_threads: Upper bound of the threads that match the patterns
+     *        of a large batch; the result does not depend on it
      * @return Vector of match vectors (one per input text)
      */
     std::vector<std::vector<PIIMatch>> DetectBatch(
         const std::vector<std::string> &texts,
         const std::vector<PIIType> &types,
-        const PIIConfigSnapshot &config
+        const PIIConfigSnapshot &config,
+        size_t max_threads = 1
     ) const;
 
     /**
@@ -907,6 +985,11 @@ public:
     // Checksum gate for IBAN and credit card matches
     void SetRequireChecksum(bool enabled);
 
+    // Secret key of the HASH strategy: with a key it is HMAC-SHA-256, without
+    // one (empty) unkeyed SHA-256. The key must not reach logs or results.
+    void SetHashKey(const std::string &key);
+    std::string GetHashKey() const;
+
     // Configuration limits
     static constexpr double MIN_CONFIDENCE = 0.0;
     static constexpr double MAX_CONFIDENCE = 1.0;
@@ -925,6 +1008,7 @@ private:
     std::vector<PIIType> enabled_types_;  // Empty = all types
     bool deep_validation_ = false;        // Use email/phone validators
     bool require_checksum_ = true;        // Drop IBAN/card matches failing the checksum
+    std::string hash_key_;                // Secret of the HASH strategy (empty = unkeyed)
 };
 
 /**
