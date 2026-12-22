@@ -5,7 +5,7 @@
 --
 -- Run from examples/11_nordwind_supplier_feed/ after compute.sql:
 --   DATAZOO_DISABLE_TELEMETRY=1 DATAZOO_NO_BANNER=1 \
---     /home/jr/Projects/datazoo/anofox-decide/build/release/duckdb -unsigned -bail < decide_plot.sql
+--     "$DECIDE_DUCKDB" -unsigned -bail < decide_plot.sql
 
 SET current_dialect = 'decide';
 SET anofox_decide_model = 'laya-multilingual';

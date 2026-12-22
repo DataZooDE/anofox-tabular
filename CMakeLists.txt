@@ -21,7 +21,6 @@ find_package(PkgConfig)
 
 # Lightweight deps via vcpkg
 include(CMakeFindDependencyMacro)
-find_package(spdlog CONFIG REQUIRED)
 find_package(c-ares CONFIG REQUIRED)
 find_package(CURL CONFIG REQUIRED)
 
@@ -293,7 +292,6 @@ target_include_directories(${LOADABLE_EXTENSION_NAME} PRIVATE ${CMAKE_CURRENT_SO
 # Link dependencies
 target_link_libraries(${EXTENSION_NAME}
     c-ares::cares
-    spdlog::spdlog_header_only
     CURL::libcurl
     ${LIBPOSTAL_LDFLAGS}
     OpenSSL::SSL
@@ -317,20 +315,9 @@ endif()
 target_include_directories(${EXTENSION_NAME} PRIVATE
     ${LIBPOSTAL_INCLUDE_DIRS}
 )
-# spdlog configuration is handled by the header-only target
-# No need to manually define SPDLOG_* flags; spdlog_header_only sets them correctly
-get_target_property(SPDLOG_INTERFACE_INCLUDES spdlog::spdlog_header_only INTERFACE_INCLUDE_DIRECTORIES)
-if(SPDLOG_INTERFACE_INCLUDES)
-    list(GET SPDLOG_INTERFACE_INCLUDES 0 SPDLOG_PRIMARY_INCLUDE)
-    if(SPDLOG_PRIMARY_INCLUDE)
-        target_include_directories(${EXTENSION_NAME} BEFORE PRIVATE "${SPDLOG_PRIMARY_INCLUDE}/spdlog/fmt/bundled")
-        target_include_directories(${LOADABLE_EXTENSION_NAME} BEFORE PRIVATE "${SPDLOG_PRIMARY_INCLUDE}/spdlog/fmt/bundled")
-        target_include_directories(anofox_trace_obj PRIVATE "${SPDLOG_PRIMARY_INCLUDE}" "${SPDLOG_PRIMARY_INCLUDE}/spdlog/fmt/bundled" ${CMAKE_CURRENT_SOURCE_DIR}/src/include)
-    endif()
-endif()
+
 target_link_libraries(${LOADABLE_EXTENSION_NAME}
     c-ares::cares
-    spdlog::spdlog_header_only
     CURL::libcurl
     ${LIBPOSTAL_LDFLAGS}
     OpenSSL::SSL
@@ -412,6 +399,12 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_ner_fp32_parity.cpp
         test/cpp/test_ner_batch_coalescing.cpp
         test/cpp/test_tabular_peg_dialect.cpp
+        test/cpp/test_ner_lru_cache.cpp
+        test/cpp/test_ner_input_bounding.cpp
+        test/cpp/test_anofox_raii.cpp
+        test/cpp/test_text_match_rules.cpp
+        test/cpp/test_text_type_detection.cpp
+        test/cpp/test_telemetry_sink.cpp
     )
     target_compile_definitions(anofox_tabular_unittest_tests PRIVATE ANOFOX_TEXT_EXTRACT_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/test/data/text_extract")
     target_compile_features(anofox_tabular_unittest_tests PRIVATE cxx_std_17)
@@ -422,6 +415,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
     target_include_directories(anofox_tabular_unittest_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/vendor/anofox-ggml-adapter/include)
     target_include_directories(anofox_tabular_unittest_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/posthog-telemetry/include
         ${CMAKE_SOURCE_DIR}/third_party/catch
         ${CMAKE_SOURCE_DIR}/third_party/yyjson/include
     )
@@ -444,44 +438,9 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
     cmake_language(DEFER DIRECTORY ${CMAKE_SOURCE_DIR} CALL anofox_tabular_register_cpp_tests)
 endif()
 
-# --- C++ unit tests (standalone Catch2 binary) ---
-
-# Standalone Catch2 unit test binary for extension-internal data structures
-# (e.g. the NER LRU cache). Uses the Catch2 header bundled with DuckDB.
-# Run: ./build/<config>/extension/anofox_tabular/anofox_tabular_cpp_tests
-#
-# Not built on Windows/MSVC: these tests pull in DuckDB types through the
-# anofox headers (e.g. LogicalType/Value via the NER LRU cache), and MSVC
-# eagerly emits "default constructor closures" that reference DuckDB's
-# out-of-line symbols, so the standalone executable fails to link (LNK2019).
-# GCC/clang never reference those symbols here, so it links on Linux/macOS.
-# On Linux and macOS it runs with `make test` (and test_debug / test_reldebug),
-# hence in the distribution matrix, with `make test_cpp` on its own, and as a
-# step of Next20Tests.yml; a missing binary fails there. The tests' logic is
-# platform-independent, so skipping Windows loses little coverage.
-set(DUCKDB_CATCH_DIR "${CMAKE_CURRENT_SOURCE_DIR}/duckdb/third_party/catch")
-if(NOT EXISTS "${DUCKDB_CATCH_DIR}/catch.hpp")
-    # Built from within the DuckDB build tree (extension template): the top-level
-    # CMake project is DuckDB itself
-    set(DUCKDB_CATCH_DIR "${CMAKE_SOURCE_DIR}/third_party/catch")
-endif()
-if(NOT WIN32 AND EXISTS "${DUCKDB_CATCH_DIR}/catch.hpp")
-    add_executable(anofox_tabular_cpp_tests
-        test/cpp/test_ner_lru_cache.cpp
-        test/cpp/test_ner_input_bounding.cpp
-        test/cpp/test_anofox_raii.cpp
-    )
-    target_include_directories(anofox_tabular_cpp_tests PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/include
-        ${DUCKDB_CATCH_DIR}
-    )
-    find_package(Threads REQUIRED)
-    target_link_libraries(anofox_tabular_cpp_tests PRIVATE Threads::Threads)
-elseif(WIN32)
-    message(STATUS "Skipping standalone anofox_tabular_cpp_tests on Windows (MSVC link limitation)")
-else()
-    message(STATUS "Catch2 header not found - skipping anofox_tabular_cpp_tests")
-endif()
+# The former standalone binary anofox_tabular_cpp_tests (NER LRU cache, NER input
+# bounding, RAII handles) is part of anofox_tabular_unittest_tests above, so those
+# tests run with `unittest "test/*"` on Linux, macOS and Windows.
 
 # --- Installation ---
 

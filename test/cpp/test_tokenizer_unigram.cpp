@@ -1,5 +1,6 @@
 #include "catch.hpp"
 #include "anofox_tokenizer_unigram.hpp"
+#include "test_fixture_env.hpp"
 #include "yyjson.hpp"
 #include <chrono>
 #include <cstdlib>
@@ -61,9 +62,10 @@ TEST_CASE("test/cpp/anofox_tokenizer_unigram_goldens", "[tokenizer][unigram]") {
         const auto dir = FixtureRoot();
         const auto path = dir + "/" + fixture.asset;
         std::ifstream goldens(dir + "/" + fixture.golden);
-        if (!std::filesystem::exists(path) || !goldens) {
-            WARN("SKIP Unigram model " << fixture.asset
-                                       << ": missing assets; run uv run tools/tokenizer_goldens/gen_unigram.py --corpus PATH");
+        const auto label = std::string("Unigram model ") + fixture.asset;
+        if (!anofox_test::RequireFixtureAvailable(
+                std::filesystem::exists(path) && goldens.good(), "ANOFOX_UNIGRAM_FIXTURES", label.c_str(),
+                "run uv run tools/tokenizer_goldens/gen_unigram.py --corpus PATH")) {
             continue;
         }
         INFO("model " << fixture.asset);

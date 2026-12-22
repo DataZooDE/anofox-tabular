@@ -3,8 +3,9 @@ name: anofox-tabular-anomaly
 description: >
   Unsupervised anomaly detection in the anofox_tabular DuckDB extension: Isolation Forest
   (`isolation_forest`, `isolation_forest_mv`), DBSCAN noise points (`dbscan`, `dbscan_mv`) and
-  explained group outliers (`outlier_tree`) — signatures, output modes, `id_column`, row_id
-  numbering, contamination semantics and pass/fail gating. Use when a user wants to find,
+  explained group outliers (`outlier_tree`), also as DuckDB 2.0 `TABULAR ANOMALIES` statements —
+  signatures, output modes, `id_column`, row_id numbering, contamination semantics and pass/fail
+  gating. Use when a user wants to find,
   score, explain or join back unusual rows of a table, or stop a pipeline when outlier rows
   appear. Row-level detectors only: for a daily count or metric against its own history use
   anofox-tabular-data-quality (`rel_count_change`, `metric_anomaly_iqr`).
@@ -42,12 +43,9 @@ LOAD anofox_tabular;
    Row-level mode names differ: `'scores'` (IF), `'clusters'` (DBSCAN), `'outliers'` (OutlierTree).
    A wrong mode is a binder error (`output_mode must be 'summary' or 'scores'`).
 5. **`outlier_tree` has exactly two forms:** 3 args, or all 9 args. 4–8 args → binder error.
-6. **Second connection:** all five read the table through a separate connection.
-   - TEMP tables are rejected: `TEMP tables are not supported by isolation_forest; use a regular table (CREATE TABLE ... AS SELECT * FROM <name>)`.
-     Regular tables and views work.
-   - Only committed data is visible. Inside `BEGIN` with uncommitted writes they refuse:
-     `... reads the last committed data, but this transaction has uncommitted changes`.
-     On DuckDB 2.0 that error aborts the transaction — roll back, reload, call after `COMMIT`.
+6. **The `TABULAR ANOMALIES` dialect needs activation** on DuckDB 2.0
+   (`SET active_grammar_extensions = ['tabular'];`) and does not exist on 1.5.6. There, column
+   names are identifiers, not strings: see "PEG SQL dialect" below.
 7. **Contamination always flags ~that share.** Isolation Forest flags the top `contamination`
    share of scores (default `0.1` → ~20 of 200 rows) even on clean data. Its `'summary'` mode
    therefore almost always says `'fail'` — do not use it as a gate. Set `contamination` to the
@@ -384,31 +382,6 @@ SELECT * FROM isolation_forest('scored', 'temperature', 100, 256, 0.1, 'scores',
 Binder Error: isolation_forest: id_column 'anomaly_score' collides with output column 'anomaly_score'; rename or alias it first
 ```
 
-## Second-connection limits
-
-```sql
-CREATE TEMP TABLE readings_tmp AS SELECT * FROM readings;
-SELECT * FROM isolation_forest('readings_tmp', 'temperature');
-```
-
-```text
-Binder Error: TEMP tables are not supported by isolation_forest; use a regular table (CREATE TABLE ... AS SELECT * FROM readings_tmp)
-```
-
-```sql
-CREATE TABLE tx_demo AS SELECT i AS id, (i % 10)::DOUBLE AS x FROM range(100) t(i);
-BEGIN;
-INSERT INTO tx_demo VALUES (1000, 500.0);
-SELECT * FROM dbscan('tx_demo', 'x');
-```
-
-```text
-Binder Error: dbscan reads the last committed data, but this transaction has uncommitted changes; call it after COMMIT, or outside a transaction
-```
-
-Fix: materialise TEMP data with `CREATE TABLE ... AS`, and run the detector after `COMMIT`
-(a transaction that has only read data, or written only TEMP tables, is fine).
-
 ## Canonical workflow
 
 Score, explain, store and gate a table in one script:
@@ -480,8 +453,60 @@ SELECT status, outlier_count FROM outlier_tree('orders_num', 'amount, day_epoch'
 SELECT status FROM anofox_tab_dbscan('orders', 'amount', 60, 5);
 ```
 
-## DuckDB 2.0+ dialect
+## PEG SQL dialect (`TABULAR ANOMALIES`, DuckDB 2.0+)
 
-With `SET current_dialect = 'tabular';` you can write `TABULAR ANOMALIES [SQL] ON <table> (<col1>[, ...]) USING ISOLATION FOREST | DBSCAN | OUTLIER TREE [BY <id_col>] [WITH (...)]`. Single-column queries route to univariate functions; multi-column lists route to `_mv` variants or `outlier_tree`. See `docs/guides/tabular-sql-dialect.md`.
+```text
+TABULAR ANOMALIES [SQL] ON <table> (<col>, ...)
+    USING ISOLATION FOREST | DBSCAN | OUTLIER TREE
+    [BY <id_col>] [WITH (<option> := <value>, ...)]
+```
 
-For algorithm internals (iForest/EIF/SCiForest, DBSCAN, OutlierTree, `id_column` alignment, and secondary-connection scans), see `docs/architecture/05-anomaly-detection-and-diffing.md`.
+One column lowers to `isolation_forest` / `dbscan`, several to the `_mv` functions; `OUTLIER TREE`
+always lowers to `outlier_tree`. `SQL` after `ANOMALIES` returns the lowered query in one `sql`
+column and runs nothing.
+
+```sql
+-- DuckDB 2.0+
+SET active_grammar_extensions = ['tabular'];
+
+SELECT reading_id, value, point_type
+FROM (
+    TABULAR ANOMALIES ON readings (temperature)
+    USING DBSCAN BY reading_id WITH (eps := 1.0, min_pts := 5)
+)
+WHERE is_anomaly
+ORDER BY reading_id;
+-- 50 / 95.0 / NOISE, 120 / -30.0 / NOISE
+
+SELECT status, outlier_count
+FROM (TABULAR ANOMALIES ON staff (level, salary) USING OUTLIER TREE);
+
+TABULAR ANOMALIES SQL ON readings (temperature, humidity)
+USING ISOLATION FOREST BY reading_id WITH (contamination := 0.02, seed := 42);
+```
+
+| Algorithm | `WITH` options |
+|---|---|
+| `ISOLATION FOREST` | `n_trees`, `sample_size`, `contamination`, `output_mode`, `seed`; several columns also `ndim`, `coef_type`, `scoring_metric`, `weight_column`, `ntry`, `prob_pick_avg_gain` |
+| `DBSCAN` | `eps`, `min_pts`, `output_mode` |
+| `OUTLIER TREE` | `output_mode`, `max_depth`, `max_perc_outliers`, `min_size_numeric`, `min_size_categ`, `z_norm`, `z_outlier` |
+
+Pitfalls:
+
+- **Activate first:** `SET active_grammar_extensions = ['tabular'];` (a list, combines with other
+  grammar extensions). The legacy `SET current_dialect = 'tabular';` holds one dialect and
+  overrides the list.
+- **`BY <id_col>` selects the row-level output** (`'scores'` / `'clusters'` / `'outliers'`).
+  Without `BY` you get the one-row `'summary'`. Do not combine `BY` with
+  `output_mode := 'summary'`. `WITH (output_mode := 'rows')` is the universal name of the row-level
+  mode and works for every algorithm.
+- **TEMP tables and uncommitted rows are visible** in your transaction, so you can run anomaly
+  detection on staging tables before `COMMIT`.
+- **Unknown `WITH` keys are parser errors** that list the supported ones. Options are named here,
+  unlike in the functions, and an omitted one keeps its default.
+- Defaults are those of the functions: set `contamination` and `seed` for Isolation Forest, and
+  `eps` in raw units for DBSCAN.
+
+See `docs/guides/tabular-sql-dialect.md`.
+
+For algorithm internals (iForest/EIF/SCiForest, DBSCAN, OutlierTree and `id_column` alignment), see `docs/architecture/05-anomaly-detection-and-diffing.md`.

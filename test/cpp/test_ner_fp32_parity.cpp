@@ -1,10 +1,10 @@
 #include "catch.hpp"
 #include "anofox_ner.hpp"
 #include "anofox_ner_ggml.hpp"
+#include "test_fixture_env.hpp"
 #include "yyjson.hpp"
 
 #include <algorithm>
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -27,15 +27,15 @@ std::string JsonString(yyjson_val *value) {
 } // namespace
 
 TEST_CASE("test/cpp/anofox_ner_fp32_public_span_cases", "[ner][goldens]") {
-    const auto assets = std::getenv("ANOFOX_TEST_NER_MODEL_DIR");
+    const auto assets =
+        anofox_test::RequireFixtureEnv("ANOFOX_TEST_NER_MODEL_DIR", "NER fp32 parity of the seven public-span cases");
     if (!assets) {
-        WARN("Set ANOFOX_TEST_NER_MODEL_DIR to verify the seven public-span cases against fp32");
         return;
     }
     const auto root = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path();
     size_t checked = 0;
     for (const std::string model : {"distilbert-en", "distilbert-multi", "bert-multi"}) {
-        const auto directory = std::filesystem::path(assets) / model;
+        const auto directory = std::filesystem::path(*assets) / model;
         std::ifstream configFile(directory / "config.json");
         REQUIRE(configFile.good());
         std::ostringstream configText;

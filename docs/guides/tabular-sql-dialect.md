@@ -3,11 +3,14 @@
 > Declarative data-quality, PII, profiling, anomaly, diff, and text-cleansing statements that compile directly to `anofox-tabular`'s portable SQL functions.
 
 On DuckDB 2.0+, `anofox-tabular` registers a contextual Packrat PEG grammar extension and SQL
-dialect named `'tabular'`. It is **off by default** until you opt in per session with either:
+dialect named `'tabular'`. It is **off by default** until you opt in per session:
 
-- `SET active_grammar_extensions = ['tabular'];` (composable — combines cleanly with other
-  DuckDB 2.0 grammar extensions such as `'scenario'`)
-- `SET current_dialect = 'tabular';` (legacy single-dialect activation, kept as an alias)
+- **Recommended:** `SET active_grammar_extensions = ['tabular'];`. The setting is a list, so the
+  dialect combines with other DuckDB 2.0 grammar extensions
+  (`['tabular', 'scenario']`). Every example in this guide uses it.
+- **Legacy:** `SET current_dialect = 'tabular';`. This setting holds one dialect only and takes
+  precedence over `active_grammar_extensions`; `RESET current_dialect;` before you switch to the
+  list.
 
 ## Conceptual model: syntactic sugar with zero hidden semantics
 
@@ -30,10 +33,10 @@ compresses those patterns into declarative statements without introducing a seco
    or run the lowered SQL offline (and without triggering GLiNER2/Granite model loads).
 4. **Unified surface across DuckDB 1.5.6 and 2.0+.** Because every dialect form lowers to portable
    SQL functions, DuckDB 1.5.6 users (and parameterized application code) have the exact same
-   capabilities — including `run_checks_spec(spec_json)` and the 3-argument
-   `pii_mask(text, strategy, types)` overload. Functions that stay standard SQL today
-   (`text_embed()`, `money()` / `money_*()`) compose directly inside the same CTEs and queries
-   alongside `TABULAR` statements (and `TABULAR DEDUPE` lowers to `text_dedupe_clusters()`).
+   capabilities — including `run_checks_spec(spec_json)`, the 3-argument
+   `pii_mask(text, strategy, types)` overload and `text_dedupe_clusters()`, the function behind
+   `TABULAR DEDUPE`. Functions without a dialect form (`text_embed()`, `money()` / `money_*()`)
+   compose directly inside the same CTEs and queries alongside `TABULAR` statements.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/peg-dialect-lowering-dark.svg"><source media="(prefers-color-scheme: light)" srcset="../assets/peg-dialect-lowering-light.svg"><img alt="DuckDB 2.0 Packrat PEG lowering for the tabular SQL dialect into Execute and SQL audit modes, with DuckDB 1.5.6 standard SQL portability" src="../assets/peg-dialect-lowering-light.svg" width="880"></picture>
 
@@ -49,7 +52,7 @@ compresses those patterns into declarative statements without introducing a seco
 ```sql
 -- DuckDB 2.0+
 LOAD anofox_tabular;
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 CREATE TABLE raw_orders AS
 SELECT * FROM (VALUES
@@ -68,11 +71,12 @@ SELECT * FROM (VALUES
 ) t(id, name);
 ```
 
-Verify the dialect is registered:
+Verify that the grammar extension is registered and active:
 
 ```sql
 -- DuckDB 2.0+
-SELECT dialect_name FROM duckdb_dialects() WHERE dialect_name = 'tabular';
+SET active_grammar_extensions = ['tabular'];
+SELECT name, active FROM duckdb_grammar_extensions() WHERE name = 'tabular';
 ```
 
 ---
@@ -100,7 +104,7 @@ gate reporting vs. row-level data routing — plus time-aware event streams:
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 SELECT check_name, check_type, value, status
 FROM (
@@ -115,8 +119,57 @@ FROM (
 ORDER BY check_name, identifier;
 ```
 
+#### Name rules with inline labels (`label: rule`)
+
+Put a label and a colon in front of any rule. The label becomes `check_name` in the suite result
+(and the entry of `_failed_checks` under `ON VIOLATION`), so reports, dashboards and alerts read it
+directly and need no `CASE` relabeling afterwards:
+
+```text
+<label>: <rule> [<bound>] [(<rule options>)] [WARN]
+```
+
+- A label is a plain identifier (`has_rows`) or a double-quoted identifier when it holds spaces or
+  punctuation (`"Amount is positive"`).
+- Without a label the name is generated from the check type and column (`null_rate_amount`,
+  `compliance`), or is `rule_<n>` under `ON VIOLATION`.
+- Keep labels stable and unique within a suite: stored check history joins on `check_name`, and a
+  repeated name gets a `_2` suffix.
+
+```sql
+-- DuckDB 2.0+
+SET active_grammar_extensions = ['tabular'];
+
+SELECT check_name, check_type, value, status
+FROM (
+    TABULAR CHECK ON raw_orders (
+        has_rows:              volume > 0,
+        "Order id is unique":  unique(order_id),
+        "Status is known":     values(status) IN ('paid', 'open') >= 1.0,
+        "Amount is positive":  EXPECT(amount > 0) >= 1.0,
+        "Amount is present":   null_rate(amount) <= 0.1 WARN
+    )
+)
+ORDER BY check_name;
+```
+
+```text
+┌────────────────────┬─────────────────┬────────┬─────────┐
+│     check_name     │   check_type    │ value  │ status  │
+│      varchar       │     varchar     │ double │ varchar │
+├────────────────────┼─────────────────┼────────┼─────────┤
+│ Amount is positive │ compliance      │    0.5 │ fail    │
+│ Amount is present  │ null_rate       │   0.25 │ warn    │
+│ Order id is unique │ duplicate_count │    0.0 │ pass    │
+│ Status is known    │ values_in_set   │    1.0 │ pass    │
+│ has_rows           │ volume          │    4.0 │ pass    │
+└────────────────────┴─────────────────┴────────┴─────────┘
+```
+
 On DuckDB 1.5.6, call `run_checks_spec(spec_json)` directly with a JSON array of check objects
 (or create a checks table and call `run_checks('checks_table')`).
+
+#### Rule clauses and bounds
 
 Supported check rule clauses inside `TABULAR CHECK (...)`:
 
@@ -153,7 +206,7 @@ cannot silently pass. `WARN` and bounds are rejected under `ON VIOLATION`.
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 -- Tag every row (NULL amount fails pos_amt)
 SELECT order_id, _check_passed, _failed_checks
@@ -181,7 +234,7 @@ ORDER BY order_id;
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 -- Quarantine only failing rows from a subquery
 SELECT order_id, _failed_checks
@@ -235,7 +288,7 @@ TABULAR CHECK EVENTS ON orders (
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 SELECT order_id, customer_email, note
 FROM (
@@ -291,7 +344,7 @@ Use `TABULAR EXTRACT SQL` to inspect the lowered query offline without loading m
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 TABULAR EXTRACT SQL (quantity, unit) FROM raw_orders.note;
 ```
 
@@ -322,7 +375,7 @@ Compares paired columns via `text_match_records` and `text_match_types`. Strict 
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 CREATE TEMP TABLE email_pairs AS
 SELECT * FROM (VALUES
@@ -350,7 +403,7 @@ Inline `TABULAR MATCH SCORE`:
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 SELECT (TABULAR MATCH SCORE 'a@example.com' AGAINST 'a@EXAMPLE.COM' AS email).score AS domain_case_score,
        (TABULAR MATCH SCORE 'a@example.com' AGAINST 'A@EXAMPLE.COM' AS email).score AS local_case_score;
@@ -361,7 +414,7 @@ For single-table candidate generation and clustering, use `TABULAR DEDUPE` (or c
 
 ```sql
 -- DuckDB 2.0+ (strict-only offline example — zero model downloads)
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 CREATE TEMP TABLE dedupe_suppliers (id INT, code VARCHAR, second VARCHAR, country VARCHAR);
 INSERT INTO dedupe_suppliers VALUES
@@ -402,7 +455,7 @@ Covers `profile_table`, `profile_summary`, `profile_correlations`, and `profile_
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 SELECT column_name, column_type, null_count
 FROM (TABULAR PROFILE ON raw_orders (amount, status) WITH (exact := true))
@@ -433,7 +486,7 @@ with a `ParserException`:
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 SELECT order_id, anomaly_score, is_anomaly
 FROM (
@@ -466,7 +519,7 @@ rejected when combined with `USING HASH`, and unknown `WITH (...)` keys raise a 
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 SELECT count(*) AS diff_rows
 FROM (TABULAR DIFF TABLE raw_orders AGAINST raw_orders ON (order_id));
@@ -487,7 +540,7 @@ All inline forms are `TABULAR`-prefixed and work inside `SELECT`, `WHERE`, `CASE
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 SELECT order_id,
        TABULAR VALIDATE EMAIL customer_email          AS email_ok,
@@ -523,7 +576,7 @@ Supported `TABULAR PARSE` domains:
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 SELECT model, task, status, backend FROM (SHOW TABULAR MODELS) ORDER BY model;
 SELECT component, status FROM (SHOW TABULAR STATUS) ORDER BY component;
@@ -538,7 +591,7 @@ DuckDB SQL without executing the query (useful for auditing, CI gates, and debug
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 TABULAR CHECK SQL ON raw_orders (volume >= 1);
 ```
@@ -555,7 +608,7 @@ TABULAR CHECK SQL ON raw_orders (volume >= 1);
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 TABULAR MASK SQL ON raw_orders (customer_email (EMAIL) USING partial);
 ```
@@ -572,7 +625,7 @@ TABULAR MASK SQL ON raw_orders (customer_email (EMAIL) USING partial);
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 TABULAR PROFILE SQL ON raw_orders (amount);
 TABULAR ANOMALIES SQL ON raw_orders (amount) USING ISOLATION FOREST;
@@ -592,7 +645,7 @@ query:
 
 ```sql
 -- DuckDB 2.0+
-SET current_dialect = 'tabular';
+SET active_grammar_extensions = ['tabular'];
 
 WITH valid_orders AS (
     TABULAR CHECK ON raw_orders (
@@ -630,7 +683,8 @@ ORDER BY order_id;
 
 Every capability in `anofox-tabular` is callable through standard SQL on both DuckDB 1.5.6 and
 2.0+. The `'tabular'` dialect adds declarative syntax on DuckDB 2.0+ for the statement-heavy
-workflows while leaving scalar constructors and clustering on standard SQL for now:
+workflows, including single-table clustering with `TABULAR DEDUPE`. Only the scalar constructors
+(`text_embed`, `money`) stay on standard SQL:
 
 | Capability | `'tabular'` Dialect (DuckDB 2.0+) | Portable Standard SQL (1.5.6+ & 2.0) |
 |---|---|---|

@@ -33,6 +33,11 @@ on:
         required: false
         type: boolean
         default: false
+      # nightly/<duckdb_version>/<arch>/: builds of main, for testing only
+      deploy_nightly:
+        required: false
+        type: boolean
+        default: false
       artifact_postfix:
         required: false
         type: string
@@ -53,7 +58,7 @@ jobs:
     name: Generate matrix
     timeout-minutes: 15
     runs-on: ubuntu-latest
-    if: ${{ inputs.deploy_latest || inputs.deploy_versioned }}
+    if: ${{ inputs.deploy_latest || inputs.deploy_versioned || inputs.deploy_nightly }}
     outputs:
       deploy_matrix: ${{ steps.parse-matrices.outputs.deploy_matrix }}
     steps:
@@ -91,6 +96,8 @@ jobs:
     needs: generate_matrix
     if: ${{ needs.generate_matrix.outputs.deploy_matrix != '{}' && needs.generate_matrix.outputs.deploy_matrix != '' }}
     strategy:
+      # one failed upload must not cancel the uploads of the other platforms
+      fail-fast: false
       matrix: ${{fromJson(needs.generate_matrix.outputs.deploy_matrix)}}
 
     steps:
@@ -100,7 +107,7 @@ jobs:
           submodules: 'true'
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           role-to-assume: arn:aws:iam::331993160594:role/ErplGithubOicdRole
           role-session-name: ErplGithubOicdSession
@@ -122,6 +129,7 @@ jobs:
         env:
           BUCKET_NAME: ${{ vars.DEPLOY_S3_BUCKET }}
           DUCKDB_DEPLOY_SCRIPT_MODE: for_real
+          DUCKDB_DEPLOY_NIGHTLY: ${{ inputs.deploy_nightly }}
         run: |
           pwd
           python3 -m pip install pip awscli

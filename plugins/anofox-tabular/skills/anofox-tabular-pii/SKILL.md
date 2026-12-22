@@ -4,7 +4,8 @@ description: >
   PII detection, validation and masking for the anofox_tabular DuckDB extension: `pii_detect`,
   `pii_contains`, `pii_count`, `pii_mask`, `pii_mask_column`, `pii_mask_value`,
   `pii_redact_column`, the `pii_is_valid_iban`-style validators, `pii_scan_table`,
-  `pii_audit_table`, `pii_status`, `pii_config` and the NER model (`anofox_ner_status`).
+  `pii_audit_table`, `pii_status`, `pii_config`, the NER model (`anofox_ner_status`) and the
+  DuckDB 2.0 `TABULAR MASK` / `SCAN PII` / `AUDIT PII` statements.
   Use when a user wants to find, audit, hash, redact or partially mask personal data
   (emails, phones, IBANs, cards, SSNs, German IDs, names) in DuckDB columns or tables.
 version: 2026.12.21
@@ -39,13 +40,8 @@ models with `text_model_status()`; explicitly provision one with
    keyword), lower-case names, surnames the NER reads as ORG/LOC all stay in clear text. For a
    column known to hold one PII kind use `pii_mask_value(col, 'NAME', ...)` (masks the whole value,
    no detection). A re-scan of masked output cannot prove it clean.
-3. **`pii_scan_table` / `pii_audit_table` read through a second connection:** regular tables and
-   views only, never TEMP tables (`Binder Error: pii_scan_table: 't' is a TEMP table, which
-   is not supported ...`), checked at both bind and execution time (even when shadowing a permanent
-   table or via `PREPARE`/`EXECUTE`); committed data only — inside `BEGIN` with uncommitted
-   changes they fail (`Binder Error` / `Invalid Input Error`). On DuckDB 2.0 that error aborts the
-   transaction. Call them after `COMMIT`. If a column fails to read during `pii_audit_table` (e.g.,
-   a view cast error), it fails fast with an error instead of skipping the column.
+3. **`pii_audit_table` fails fast:** if a column cannot be read (e.g., a view cast error), it
+   raises an error instead of skipping the column.
 4. **Column lists are ONE comma-separated `VARCHAR`** (`'email, note'`), not a `VARCHAR[]`.
    Names are case-insensitive; an unknown name is a Binder Error listing the available columns.
    `id_column` of `pii_audit_table` is **named only** (`id_column := 'customer_id'`).
@@ -271,7 +267,7 @@ SELECT pii_is_valid_credit_card('4111111111111111') AS card_ok,   -- true
 
 ## Table functions
 
-Sample table used below (regular table, committed):
+Sample table used below:
 
 ```sql
 CREATE TABLE customers AS
@@ -293,7 +289,7 @@ pii_scan_table(table_name VARCHAR [, columns VARCHAR] [, include_values := BOOLE
 
 | Param | Default | Meaning |
 |-------|---------|---------|
-| `table_name` | required | table or view (not TEMP) |
+| `table_name` | required | table or view |
 | `columns` | all text columns (`VARCHAR`, `JSON`, nested types containing `VARCHAR`, scanned as their VARCHAR rendering) | comma-separated; positional or `columns := '...'`; a named non-text column is cast to VARCHAR and scanned |
 | `include_values` | `true` | named only; `false` redacts `sample_values` to `[TYPE]` labels (`NULL` is a Binder Error) |
 
@@ -348,17 +344,6 @@ ORDER BY customer_id, column_name;
 101 │ note │ PHONE  │ Call me on [PHONE]
 101 │ ssn  │ US_SSN │ [US_SSN]
 103 │ note │ IBAN   │ Wire to [IBAN]
-```
-
-TEMP tables are rejected:
-
-```sql
-CREATE TEMP TABLE scratch_notes AS SELECT 'mail a@b.com' AS note;
-SELECT * FROM pii_audit_table('scratch_notes');
-```
-
-```text
-Binder Error: pii_audit_table: 'scratch_notes' is a TEMP table, which is not supported: the table is read through a separate connection that cannot see TEMP tables. Copy it into a regular table first (CREATE TABLE ... AS SELECT * FROM scratch_notes)
 ```
 
 ### `pii_status`, `pii_config`
@@ -434,8 +419,8 @@ the same model. Downloads fail closed if curl cannot enforce the security limits
   to pattern types so no inference runs.
 - **Large tables:** `pii_scan_table` reads every row of every column (no sampling), and
   `pii_audit_table` is a second full pass; with NER, 1M distinct texts take hours. Scan a sample
-  *view* first (`CREATE VIEW crm_sample AS SELECT * FROM crm USING SAMPLE 10000;` — a view, not a
-  TEMP table, which the scans reject), then audit only the columns the scan flagged.
+  first (`CREATE VIEW crm_sample AS SELECT * FROM crm USING SAMPLE 10000;`), then audit only the
+  columns the scan flagged.
 - Dictionary fallback (`NAME` without model): capitalised known given name plus up to two
   following capitalised words (`Sabine Weiß`), confidence 0.5; a surname alone is not found.
 
@@ -490,7 +475,7 @@ Invalid Input Error: anofox_ner_required is true but the NER model is not availa
 ## Canonical workflow — scan, audit, mask for export
 
 ```sql
--- 1. data in a regular, committed table
+-- 1. the data
 CREATE TABLE crm_contacts AS
 SELECT * FROM (VALUES
     (1, 'Li',    'li@example.com',    '01511234567', '4111 1111 1111 1111', 'Refund to DE89 3704 0044 0532 0130 00'),
@@ -544,7 +529,7 @@ SELECT customer_id, pii_count(note) AS findings FROM customers WHERE pii_contain
 SELECT TRY(pii_mask_column(v, t, s)) AS masked
 FROM (VALUES ('SSN 123-45-6789', 'ssn', 'partial'), ('a@b.com', 'EMAIL', 'hash'), ('x', 'EMAIL', 'blur')) p(v, t, s);
 
--- Mask in place (scalar functions work on any table, TEMP included)
+-- Mask in place
 UPDATE customers SET note = pii_mask(note, 'redact');
 
 -- Add postal codes to the default types
@@ -560,8 +545,65 @@ SELECT pii_mask_value('4111-1111-1111-1111', 'CREDIT_CARD', 'hash')
 SELECT pii_mask('Mail a@b.de, call +49 171 1234567', 'redact', ['EMAIL']) AS masked;
 ```
 
-## DuckDB 2.0+ dialect
+## PEG SQL dialect (`TABULAR MASK` / `SCAN PII` / `AUDIT PII`, DuckDB 2.0+)
 
-With `SET current_dialect = 'tabular';` you can write `TABULAR MASK [SQL] ON <table> (<col> USING <strategy>, <col> (<TYPE1>, <TYPE2>) USING <strategy>, <col> AS <TYPE> USING <strategy>)`, `TABULAR SCAN PII [SQL] ON <table> [(<cols>)]`, `TABULAR AUDIT PII [SQL] ON <table> [(<cols>)] [BY <id_col>]`, and inline `TABULAR MASK ...`. See `docs/guides/tabular-sql-dialect.md`.
+```text
+TABULAR SCAN PII  [SQL] ON <table> [(<col>, ...)]                   -- lowers to pii_scan_table
+TABULAR AUDIT PII [SQL] ON <table> [(<col>, ...)] [BY <id_col>]     -- lowers to pii_audit_table
+TABULAR MASK      [SQL] ON <table> | (<subquery>) (
+    <col> USING <strategy>,                    -- pii_mask: all enabled types, NER included
+    <col> (<TYPE>, ...) USING <strategy>,      -- pii_mask: only these types
+    <col> AS <TYPE> USING <strategy>           -- pii_mask_value: whole value, no detection
+)                                              -- all columns come back, the listed ones masked
+```
+
+`SQL` after the verb returns the lowered query in one `sql` column and runs nothing.
+`TABULAR MASK <expr> ... USING <strategy>` also works inline in a `SELECT` list.
+
+```sql
+-- DuckDB 2.0+
+SET active_grammar_extensions = ['tabular'];
+SET anofox_pii_enabled_types = 'EMAIL,PHONE,US_SSN,CREDIT_CARD,IBAN';   -- pattern types, no NER model
+
+SELECT column_name, pii_type, match_count
+FROM (TABULAR SCAN PII ON customers)
+WHERE pii_type IS NOT NULL;
+
+SELECT customer_id, pii_type, masked_value
+FROM (TABULAR AUDIT PII ON customers (note) BY customer_id);
+
+SELECT customer_id, email, ssn, note
+FROM (
+    TABULAR MASK ON (SELECT customer_id, email, ssn, note FROM customers) (
+        email AS EMAIL USING partial,
+        ssn AS US_SSN USING hash,
+        note (PHONE, IBAN) USING redact
+    )
+)
+ORDER BY customer_id;
+
+TABULAR MASK SQL ON customers (note (PHONE) USING redact);
+RESET anofox_pii_enabled_types;
+```
+
+Pitfalls:
+
+- **Activate first:** `SET active_grammar_extensions = ['tabular'];` (a list, combines with other
+  grammar extensions). The legacy `SET current_dialect = 'tabular';` holds one dialect and
+  overrides the list.
+- **Governance logs must not hold raw PII.** Store scan and audit results with
+  `include_values := false`: `pii_scan_table('customers', include_values := false)`,
+  `pii_audit_table('customers', id_column := 'customer_id', include_values := false)`. The
+  `SCAN PII` / `AUDIT PII` statements have no `WITH` clause for it: use the functions, or select
+  only columns without raw values (`masked_value`, counts).
+- **Compliance masking must fail closed:** `SET anofox_ner_required = true;` before an unscoped
+  `<col> USING <strategy>`. Otherwise a missing NER model leaves organisations, locations and most
+  names unmasked.
+- **Known-PII columns:** use `<col> AS <TYPE> USING ...`. The other two forms mask only what
+  detection finds.
+- Column names, types and strategies are identifiers here (`email AS EMAIL USING partial`), not
+  strings as in the functions.
+
+See `docs/guides/tabular-sql-dialect.md`.
 
 For recognizer anti-false-positive gates, UTF-8 byte-offset normalization, and the `ggml` NER executor pool, see `docs/architecture/03-pii-and-ner-engine.md`.

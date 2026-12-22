@@ -55,7 +55,7 @@ The extension is implemented entirely in C++17 with dependencies managed through
 
 - **Makefile**: Entry point that wraps `extension-ci-tools/makefiles/duckdb_extension.Makefile`
 - **CMakeLists.txt**: Defines targets `anofox_tabular_extension` (static) and `anofox_tabular_loadable_extension` (dynamic)
-- **vcpkg**: Dependencies (openssl, c-ares, spdlog, curl) are declared in `vcpkg.json`; libpostal is built separately
+- **vcpkg**: Dependencies (openssl, c-ares, curl) are declared in `vcpkg.json`; libpostal is built separately
 
 ```bash
 GEN=ninja make release                   # Build the extension (requires vcpkg)
@@ -129,11 +129,12 @@ Each feature module has three layers:
 ### Tracing
 Add tracing messages to your implementation. The goal of the tracing messages should be, that we easier understand errors and logical problems. 
 
-`src/anofox_trace.*` provides centralized logging via spdlog:
+`src/anofox_trace.*` provides centralized logging without a logging library: it writes one complete
+line per message to stderr under a mutex.
 - Global on/off: `SET anofox_tab_trace_enabled` (default `true`)
-- Level control: `SET anofox_tab_trace_level = 'trace'|'debug'|'info'|'warn'|'error'|'critical'|'off'` (default `info`)
-- All logs prefixed with subsystem: `[anofox] email: …`, etc.
-- Compile-time configuration: spdlog is header-only with custom fmt bundling
+- Level control: `SET anofox_tab_trace_level = 'trace'|'debug'|'info'|'warn'|'error'|'critical'|'off'` (default `warn`);
+  the environment variable `ANOFOX_TRACE_LEVEL` sets the level before `LOAD`
+- All lines carry the level and the subsystem: `[anofox] [warn] email: …`, etc.
 
 ## Testing
 
@@ -141,7 +142,7 @@ Add tracing messages to your implementation. The goal of the tracing messages sh
 It is possible to run individual SQL commands from the shell and directly observe their result via. Example:
 
 ```bash
-$ scripts/duckdb-dev.sh -c "LOAD anofox_tabular; SET anofox_tab_trace_level = 'warn'; SELECT DISTINCT function_name, function_type FROM duckdb_functions() WHERE function_name LIKE 'anofox_tab_email%' OR function_name LIKE 'anofox_tab_phonenumber_p%' ORDER BY function_name"
+$ scripts/duckdb-dev.sh -c "LOAD anofox_tabular; SELECT DISTINCT function_name, function_type FROM duckdb_functions() WHERE function_name LIKE 'anofox_tab_email%' OR function_name LIKE 'anofox_tab_phonenumber_p%' ORDER BY function_name"
 ┌──────────────────────────────┬───────────────┐
 │        function_name         │ function_type │
 │           varchar            │    varchar    │
@@ -153,9 +154,9 @@ $ scripts/duckdb-dev.sh -c "LOAD anofox_tabular; SET anofox_tab_trace_level = 'w
 └──────────────────────────────┴───────────────┘
 ```
 
-`SET anofox_tab_trace_level = 'warn'` hides the `[anofox] [info]` trace lines of later
-statements; the lines printed during `LOAD` still appear (on stderr). Prefix the command with `DATAZOO_DISABLE_TELEMETRY=1` to
-send no telemetry while testing.
+To see what the extension does, `SET anofox_tab_trace_level = 'info'` (or `'debug'`), or prefix the
+command with `ANOFOX_TRACE_LEVEL=info` to include the lines printed during `LOAD` (on stderr).
+Prefix it with `DATAZOO_DISABLE_TELEMETRY=1` to send no telemetry while testing.
 
 ### SQL Test Format
 All tests are SQLLogicTests (`.test` files) located in `test/sql/`.
@@ -165,8 +166,7 @@ If you need examples, look at the extensive test suite of duckdb itself in `./du
 
 Test files are named after their module (`anofox_email_basic.test`, `anofox_phonenumber.test`,
 `anofox_check*.test`, `anofox_pii*.test`, `pragma.test` for options, …); list `test/sql/` for
-the current set. The postal tests `anofox_postal.test.disabled` and `anofox_postal.test_disabled`
-are disabled; `anofox_postal_null.test` runs only with `POSTAL_AVAILABLE`.
+the current set. The postal tests run only with `POSTAL_AVAILABLE`.
 
 Each test file starts with `require anofox_tabular` and includes `LOAD anofox_tabular`.
 
@@ -195,7 +195,6 @@ export VCPKG_TOOLCHAIN_PATH="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
 
 Declared in `vcpkg.json`:
 - **c-ares** – DNS resolution (async, used by email DNS module)
-- **spdlog** – Logging (header-only)
 - **openssl** – Hashing (PII hash masking)
 - **curl** – Downloads (postal data, NER model)
 NER inference is built from the `vendor/anofox-ggml-adapter` submodule (including its
@@ -223,7 +222,7 @@ and how to check v1.5.6 locally.
 | `extension_config.cmake` | Extension registration (loads anofox_tabular, json) |
 | `vcpkg.json` | Vcpkg dependency pins |
 | `src/anofox_tabular_extension.cpp` | Extension entry and module registration |
-| `src/anofox_trace.cpp` | Centralized spdlog initialization and management |
+| `src/anofox_trace.cpp` | Centralized trace logger (levels, stderr output) |
 | `test/sql/*.test` | SQLLogicTest format test suite |
 | `plugins/anofox-tabular/` | Claude Code plugin: `plugin.json` and the skills |
 | `scripts/check_doc_snippets.py` | Runs the SQL of README, docs and skills (`make check-docs`) |
@@ -355,7 +354,7 @@ You are a senior C++ developer with expertise in modern C++ (C++17/20), STL, and
 - Use exceptions for error handling (e.g., `std::runtime_error`, `std::invalid_argument`).
 - Use RAII for resource management to avoid memory leaks.
 - Validate inputs at function boundaries.
-- Log errors using a logging library (e.g., spdlog, Boost.Log).
+- Log errors through the project's trace logger (`AnofoxTrace` in `src/anofox_trace.cpp`).
 
 ### Performance Optimization
 - Avoid unnecessary heap allocations; prefer stack-based objects where possible.

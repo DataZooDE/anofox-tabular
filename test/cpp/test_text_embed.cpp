@@ -51,27 +51,26 @@ TEST_CASE("test/cpp/text_embed_contract", "[text-embed]") {
 	CHECK_THROWS(MeanPool(hidden, b));
 }
 
+#include "test_fixture_env.hpp"
 #include "text_embed_runner.hpp"
 #include <cstdlib>
 TEST_CASE("test/cpp/text_embed_ggml_parity", "[text-embed][text-embed-parity]") {
-	auto assets = std::getenv("ANOFOX_TEXT_EMBED_FIXTURES");
+	const auto assets = anofox_test::RequireFixtureEnv("ANOFOX_TEXT_EMBED_FIXTURES", "E5 ggml parity");
 	if (!assets) {
-		WARN("SKIP E5 ggml parity: set ANOFOX_TEXT_EMBED_FIXTURES to staged artifacts");
 		return;
 	}
 	embed_test::Document goldens(std::string(ANOFOX_TEXT_EMBED_TEST_DATA) + "/e5.json");
 	REQUIRE(goldens.root()["records"].size() == 18);
-	CHECK(embed_test::Run(assets, std::string(ANOFOX_TEXT_EMBED_TEST_DATA) + "/e5.json", "f32", "") >= .999);
-	CHECK(embed_test::Run(assets, std::string(ANOFOX_TEXT_EMBED_TEST_DATA) + "/e5.json", "q8", "") >= .995);
+	CHECK(embed_test::Run(*assets, std::string(ANOFOX_TEXT_EMBED_TEST_DATA) + "/e5.json", "f32", "") >= .999);
+	CHECK(embed_test::Run(*assets, std::string(ANOFOX_TEXT_EMBED_TEST_DATA) + "/e5.json", "q8", "") >= .995);
 }
 TEST_CASE("test/cpp/text_embed_batch_invariance", "[text-embed][text-embed-parity]") {
-	auto assets = std::getenv("ANOFOX_TEXT_EMBED_FIXTURES");
+	const auto assets = anofox_test::RequireFixtureEnv("ANOFOX_TEXT_EMBED_FIXTURES", "E5 batch invariance");
 	if (!assets) {
-		WARN("SKIP E5 batch invariance: set ANOFOX_TEXT_EMBED_FIXTURES");
 		return;
 	}
 	for (const auto &mode : {"f32", "q8"}) {
-		embed_test::Runner runner(assets, mode);
+		embed_test::Runner runner(*assets, mode);
 		const std::string text = "Müller Präzisionsguss GmbH";
 		auto alone = runner.Embed({text}, Kind::Passage)[0];
 		CHECK(alone.has_value());
@@ -180,15 +179,14 @@ TEST_CASE("test/cpp/text_embed_granite_cls", "[text-embed]") {
 	CHECK_THROWS(ClsPool(hidden, batch, spec.dimension));
 }
 TEST_CASE("test/cpp/text_embed_native_dynamic_parity", "[text-embed][text-embed-parity]") {
-	auto assets = std::getenv("ANOFOX_TEXT_EMBED_FIXTURES");
+	const auto assets = anofox_test::RequireFixtureEnv("ANOFOX_TEXT_EMBED_FIXTURES", "E5 dynamic batch parity");
 	if (!assets) {
-		WARN("SKIP E5 dynamic batch parity: set ANOFOX_TEXT_EMBED_FIXTURES");
 		return;
 	}
 	embed_test::Document goldens(std::string(ANOFOX_TEXT_EMBED_TEST_DATA) + "/e5.json");
 	auto records = goldens.root()["records"];
 	for (const auto &mode : {"f32", "q8"}) {
-		embed_test::Runner runner(assets, mode);
+		embed_test::Runner runner(*assets, mode);
 		std::vector<std::optional<std::string>> texts;
 		for (size_t r : {size_t(0), size_t(4), size_t(8)})
 			texts.push_back(records[r]["text"].str());
@@ -209,7 +207,7 @@ TEST_CASE("test/cpp/text_embed_native_dynamic_parity", "[text-embed][text-embed-
 			++i;
 		}
 		auto baseline = runner.Embed({texts[0]}, Kind::Passage)[0];
-		embed_test::Runner single_thread(assets, mode, 1);
+		embed_test::Runner single_thread(*assets, mode, 1);
 		CHECK(single_thread.Embed({texts[0]}, Kind::Passage)[0] == baseline);
 	}
 }
@@ -238,9 +236,8 @@ TEST_CASE("test/cpp/text_embed_buckets", "[text-embed][embed-phase2]") {
 
 #include "duckdb.hpp"
 TEST_CASE("test/cpp/text_embed_shared_pool_invariance", "[text-embed][embed-phase2]") {
-	auto root = std::getenv("ANOFOX_TEXT_EMBED_FIXTURES");
+	const auto root = anofox_test::RequireFixtureEnv("ANOFOX_TEXT_EMBED_FIXTURES", "E5 shared-pool invariance");
 	if (!root) {
-		WARN("SKIP E5 shared-pool invariance: set ANOFOX_TEXT_EMBED_FIXTURES");
 		return;
 	}
 	auto name = std::getenv("ANOFOX_TEXT_EMBED_MODEL");
@@ -261,7 +258,7 @@ TEST_CASE("test/cpp/text_embed_shared_pool_invariance", "[text-embed][embed-phas
 	for (int threads : {1, 4, 8}) {
 		REQUIRE(!c.Query("SET threads=" + std::to_string(threads))->HasError());
 		duckdb::anofox::TextInterruptScope scope(c.context.get());
-		Embedder embed(root, model, weight_mode ? weight_mode : "f32");
+		Embedder embed(*root, model, weight_mode ? weight_mode : "f32");
 		auto single = embed.Embed(texts, Kind::Query, false);
 		auto batched = embed.Embed(texts, Kind::Query, true);
         if (exact_batch_baseline.empty()) exact_batch_baseline=batched;

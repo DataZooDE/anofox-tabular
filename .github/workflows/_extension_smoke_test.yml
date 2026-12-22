@@ -6,6 +6,10 @@
 # backend without downloading models. This is what a user
 # does when installing the extension.
 #
+# On Linux it also runs the offline Python wrapper tests and, on DuckDB 1.5.x, the
+# portable example and the SQL of the docs. Next20Tests.yml runs the docs and the
+# examples on DuckDB 2.0.
+#
 # Why it exists: source-build tests alone cannot prove that the shipped artifact
 # loads in a stock client. An artifact can build green and fail to instantiate.
 #
@@ -49,7 +53,7 @@ jobs:
             runner: macos-latest
           - arch: windows_amd64
             runner: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     runs-on: ${{ matrix.runner }}
     steps:
       # Skip at step level, not job level: a job-level `if:` is evaluated before
@@ -131,11 +135,18 @@ jobs:
             --with phonenumbers==9.0.43 --with pytest \
             -- python -m pytest python/tests/test_phone_parity.py -v -p no:cacheprovider
 
-      # The Python wrappers against the shipped artifact, on both DuckDB lines.
-      # Only modules that need no network: no DNS/SMTP validation and no model
-      # (ANOFOX_TEST_OFFLINE stops the default NER model download; without the
-      # model, PII detection uses the pattern recognizers). None needs pytest-mock.
-      - name: Python wrapper smoke tests (Linux)
+      # The Python wrappers against the shipped artifact, on both DuckDB lines: 2.0.1
+      # on Python 3.11, 1.5.6 on 3.10, the pairs of python/pyproject.toml.
+      # Every module that passes offline. ANOFOX_TEST_OFFLINE stops the default NER model
+      # download; without the model, PII detection uses the pattern recognizers, and the
+      # tests that need a model skip themselves. Left out:
+      # - test_semantic_check, test_profile_semantic_types: INSTALL anofox_decide from
+      #   the community repository
+      # - test_text_embed_review: needs the shell of a local build and cached models
+      # - test_text_transport_review: a local TLS server with tight transfer deadlines,
+      #   too sensitive to the load of a shared runner
+      # - test_unknown_dns_outcome_is_none: a DNS lookup
+      - name: Python wrapper tests (Linux)
         if: steps.gate.outputs.skip != 'true' && matrix.arch == 'linux_amd64'
         shell: bash
         env:
@@ -144,15 +155,43 @@ jobs:
           ANOFOX_TEST_OFFLINE: "1"
           DATAZOO_DISABLE_TELEMETRY: "1"
           DUCKDB_VERSION: ${{ inputs.duckdb_version }}
+          PYTHON_VERSION: ${{ startsWith(inputs.duckdb_version, 'v1.5.') && '3.10' || '3.11' }}
         run: |
-          uv run --no-project --python 3.11 --with ./python --with "duckdb==${DUCKDB_VERSION#v}" \
-            --with pytest --with pandas --with polars --with pyarrow \
-            -- python -m pytest -v -p no:cacheprovider \
-            python/tests/test_connection.py \
-            python/tests/test_diff.py \
-            python/tests/test_money.py \
-            python/tests/test_profile.py \
-            python/tests/test_quality.py \
-            python/tests/test_settings_per_statement.py \
-            python/tests/test_sql_safety.py \
-            python/tests/test_vat.py
+          uv run --no-project --python "$PYTHON_VERSION" --with ./python --with "duckdb==${DUCKDB_VERSION#v}" \
+            --with pytest --with pytest-mock --with phonenumbers==9.0.43 \
+            --with pandas --with polars --with pyarrow \
+            -- python -m pytest python/tests -v -rs -p no:cacheprovider \
+            --ignore=python/tests/test_semantic_check.py \
+            --ignore=python/tests/test_profile_semantic_types.py \
+            --ignore=python/tests/test_text_embed_review.py \
+            --ignore=python/tests/test_text_transport_review.py \
+            -k "not test_unknown_dns_outcome_is_none"
+
+      # The documented SQL on the 1.5 line, with the stock CLI: the portable example, and
+      # every docs, README and skill block that does not need the DuckDB 2.0 grammar.
+      - name: Portable example and documentation SQL (DuckDB 1.5, Linux)
+        if: steps.gate.outputs.skip != 'true' && matrix.arch == 'linux_amd64' && startsWith(inputs.duckdb_version, 'v1.5.')
+        shell: bash
+        env:
+          EXT_PATH: ${{ github.workspace }}/extension_artifact/${{ inputs.extension_name }}.duckdb_extension
+          DUCKDB_VERSION: ${{ inputs.duckdb_version }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          CLI_DIR="$RUNNER_TEMP/duckdb-cli"
+          mkdir -p "$CLI_DIR"
+          # the helper reports the download on stdout: only the path may end up in CLI_BIN
+          CLI_BIN="$(python3 -c '
+          import contextlib, sys
+          sys.path.insert(0, "scripts")
+          from smoke_test import _download_duckdb_cli
+          with contextlib.redirect_stdout(sys.stderr):
+              binary = _download_duckdb_cli(*sys.argv[1:4])
+          print(binary)
+          ' "$DUCKDB_VERSION" "$ARCH" "$CLI_DIR")"
+          DUCKDB="$CLI_BIN" ANOFOX_EXT_PATH="$EXT_PATH" DATAZOO_DISABLE_TELEMETRY=1 \
+            scripts/run_examples.sh examples/08_portable_duckdb_1_5_surface.sql
+          ANOFOX_DUCKDB_BIN="$CLI_BIN" ANOFOX_EXT_PATH="$EXT_PATH" DATAZOO_DISABLE_TELEMETRY=1 \
+            python3 scripts/check_doc_snippets.py --self-test
+          ANOFOX_DUCKDB_BIN="$CLI_BIN" ANOFOX_EXT_PATH="$EXT_PATH" DATAZOO_DISABLE_TELEMETRY=1 \
+            python3 scripts/check_doc_snippets.py

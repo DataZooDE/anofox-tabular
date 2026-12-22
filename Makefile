@@ -86,48 +86,67 @@ POSTAL_TEST_ENV_FOR = $(if $(call POSTAL_AVAILABLE_FOR,$(1)),POSTAL_AVAILABLE=1,
 POSTAL_AVAILABLE = $(call POSTAL_AVAILABLE_FOR,release)
 POSTAL_TEST_ENV = $(call POSTAL_TEST_ENV_FOR,release)
 
-# Standalone Catch2 binary (target anofox_tabular_cpp_tests in CMakeLists.txt) of one build
-# configuration. CMake does not build it on Windows (MSVC LNK2019); everywhere else a
-# missing binary is an error, so these tests cannot silently stop running.
-define RUN_CPP_TESTS
-	@case "$${OS:-}:$$(uname -s 2>/dev/null)" in \
-	Windows_NT:*|*:MINGW*|*:MSYS*|*:CYGWIN*) \
-		echo "anofox_tabular_cpp_tests is not built on Windows, skipping" ;; \
-	*) \
-		bin="./build/$(1)/extension/anofox_tabular/anofox_tabular_cpp_tests"; \
-		if [ ! -x "$$bin" ]; then \
-			echo "ERROR: $$bin is missing or not executable; run 'make $(1)' first" >&2; \
-			exit 1; \
-		fi; \
-		echo "DATAZOO_DISABLE_TELEMETRY=1 $$bin"; \
-		DATAZOO_DISABLE_TELEMETRY=1 "$$bin" ;; \
-	esac
-endef
-
-# Only the standalone C++ tests; CPP_TEST_CONFIG=debug or reldebug selects another build.
+# Only the C++ tests; CPP_TEST_CONFIG=debug or reldebug selects another build. The former
+# standalone binary anofox_tabular_cpp_tests was merged into unittest, so the full suites
+# below (unittest "test/*") cover them on every platform, Windows included.
 CPP_TEST_CONFIG ?= release
 .PHONY: test_cpp
 test_cpp:
-	$(call RUN_CPP_TESTS,$(CPP_TEST_CONFIG))
+	DATAZOO_DISABLE_TELEMETRY=1 ./build/$(CPP_TEST_CONFIG)/test/unittest "test/cpp/*"
 
 # Override test targets to disable telemetry during test runs
 # This prevents local tests and CI/CD from polluting PostHog telemetry data
 # Tests that need a process in which libpostal was not initialised yet run on their own.
 POSTAL_FRESH_TESTS := test/sql/anofox_postal_data_path.test test/sql/anofox_postal_auto_download.test
 
+# unittest exits with 0 when it skips tests, so test_release_internal also reads its output
+# (kept in build/release/unittest.log and unittest_postal_fresh.log) and fails on:
+#   - "require anofox_tabular" among the skip reasons: the extension did not load (e.g. a
+#     version mismatch), so every SQL test was skipped;
+#   - no Catch2 summary, or fewer than MIN_RELEASE_TEST_CASES test cases that ran (a full run
+#     has several hundred): test sources or the "test/*" filter got lost. In "All tests passed
+#     (64 skipped tests, 25421 assertions in 324 test cases)", Catch2 already subtracts skipped
+#     tests (passed - skipped), so 324 is the executed count directly; in the table summary
+#     "test cases: TOTAL | PASSED passed | ...", PASSED is the executed count;
+#   - "require-env POSTAL_AVAILABLE" in a build with libpostal (CMake wrote the marker): the
+#     postal tests were skipped although this build ships the module.
+MIN_RELEASE_TEST_CASES := 200
+
 test_release_internal:
-	$(call RUN_CPP_TESTS,release)
-	DATAZOO_DISABLE_TELEMETRY=1 $(call POSTAL_TEST_ENV_FOR,release) ./build/release/test/unittest "test/*"
-	@for t in $(POSTAL_FRESH_TESTS); do \
-		DATAZOO_DISABLE_TELEMETRY=1 $(call POSTAL_TEST_ENV_FOR,release) ANOFOX_TEST_POSTAL_FRESH_PROCESS=1 ./build/release/test/unittest "$$t" || exit 1; \
-	done
+	@bash -euo pipefail -c '\
+		log=build/release/unittest.log; \
+		fresh_log=build/release/unittest_postal_fresh.log; \
+		fail() { echo "ERROR: $$*" >&2; exit 1; }; \
+		run_unittest() { \
+			echo "$(call POSTAL_TEST_ENV_FOR,release) ./build/release/test/unittest \"$$1\""; \
+			./build/release/test/unittest "$$1" 2>&1; \
+		}; \
+		check_skips() { \
+			if grep -q "require anofox_tabular" "$$1"; then \
+				fail "$$1: the extension did not load into unittest, its tests were skipped"; \
+			fi; \
+			if [ -f build/release/anofox_postal_enabled.marker ] && grep -q "require-env POSTAL_AVAILABLE" "$$1"; then \
+				fail "$$1: this build has libpostal, but its postal tests were skipped"; \
+			fi; \
+		}; \
+		export DATAZOO_DISABLE_TELEMETRY=1 $(call POSTAL_TEST_ENV_FOR,release); \
+		run_unittest "test/*" | tee "$$log"; \
+		check_skips "$$log"; \
+		executed="$$(tr "\r" "\n" < "$$log" | sed -nE \
+			-e "s/.*All tests passed \(.* in ([0-9]+) test cases?\).*/\1/p" \
+			-e "s/.*test cases: *[0-9]+ *\| *([0-9]+) passed.*/\1/p" | tail -n 1)"; \
+		if [ -z "$$executed" ]; then fail "$$log has no Catch2 summary"; fi; \
+		if [ "$$executed" -lt $(MIN_RELEASE_TEST_CASES) ]; then \
+			fail "unittest executed $$executed test cases, expected at least $(MIN_RELEASE_TEST_CASES)"; \
+		fi; \
+		export ANOFOX_TEST_POSTAL_FRESH_PROCESS=1; \
+		for t in $(POSTAL_FRESH_TESTS); do run_unittest "$$t"; done | tee "$$fresh_log"; \
+		check_skips "$$fresh_log"'
 
 test_debug_internal:
-	$(call RUN_CPP_TESTS,debug)
 	DATAZOO_DISABLE_TELEMETRY=1 $(call POSTAL_TEST_ENV_FOR,debug) ./build/debug/test/unittest "test/*"
 
 test_reldebug_internal:
-	$(call RUN_CPP_TESTS,reldebug)
 	DATAZOO_DISABLE_TELEMETRY=1 $(call POSTAL_TEST_ENV_FOR,reldebug) ./build/reldebug/test/unittest "test/*"
 
 # extension-ci-tools v1.5-variegata runs test_release through test_release_internal,

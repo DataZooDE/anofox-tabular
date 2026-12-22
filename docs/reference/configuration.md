@@ -84,7 +84,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_tab_postal_data_path` | `VARCHAR` | `~/.duckdb/extensions/libpostal` | [Postal](#postal) |
 | `anofox_tab_postal_auto_download` | `BOOLEAN` | `true` | [Postal](#postal) |
 | `anofox_tab_trace_enabled` | `BOOLEAN` | `true` | [Tracing](#tracing) |
-| `anofox_tab_trace_level` | `VARCHAR` | `info` | [Tracing](#tracing) |
+| `anofox_tab_trace_level` | `VARCHAR` | `warn` | [Tracing](#tracing) |
 | `anofox_pii_enabled_types` | `VARCHAR` | empty (all types except `POSTAL_CODE`) | [PII](#pii) |
 | `anofox_pii_min_confidence` | `DOUBLE` | `0.5` | [PII](#pii) |
 | `anofox_pii_default_mask_strategy` | `VARCHAR` | `redact` | [PII](#pii) |
@@ -162,20 +162,23 @@ SELECT key, value FROM email_config() WHERE key LIKE 'dns%';
 
 ## Tracing
 
-The extension writes trace messages to stderr. Lines start with `[anofox] [<level>]`.
+The extension writes trace messages directly to stderr, without a logging library. A mutex guards
+each write of one complete line, so lines of parallel threads do not mix. Lines start with
+`[anofox] [<level>]`.
 
 | Setting | Effect |
 |---------|--------|
 | `anofox_tab_trace_enabled` | `false` turns all tracing output off |
 | `anofox_tab_trace_level` | Lowest level that is printed: `trace`, `debug`, `info`, `warn`, `error`, `critical` or `off` |
 
-Tracing defaults to `info`. Set the environment variable `ANOFOX_TRACE_LEVEL` before starting
-DuckDB (same values as `anofox_tab_trace_level`, case-insensitive, e.g. `ANOFOX_TRACE_LEVEL=warn`
-or `ANOFOX_TRACE_LEVEL=off`) to control the initial level before `LOAD` runs. In a session, keep
-only warnings and errors with:
+Tracing defaults to `warn`: only warnings and errors are printed. Set the environment variable
+`ANOFOX_TRACE_LEVEL` before starting DuckDB (same values as `anofox_tab_trace_level`,
+case-insensitive, e.g. `ANOFOX_TRACE_LEVEL=info` or `ANOFOX_TRACE_LEVEL=off`) to control the
+initial level before `LOAD` runs; an unknown value keeps the default. In a session, show more
+detail with:
 
 ```sql
-SET anofox_tab_trace_level = 'warn';
+SET anofox_tab_trace_level = 'info';
 SELECT current_setting('anofox_tab_trace_level') AS level;
 ```
 
@@ -184,7 +187,7 @@ SELECT current_setting('anofox_tab_trace_level') AS level;
 │  level  │
 │ varchar │
 ├─────────┤
-│ warn    │
+│ info    │
 └─────────┘
 ```
 
@@ -436,8 +439,21 @@ defaults to disabled and no load event is sent.
 
 | Setting | Effect |
 |---------|--------|
-| `anofox_telemetry_enabled` | `false` stops all later telemetry events (sticky across databases in the same process until explicitly re-enabled). Its default is `true`, or `false` when `enable_external_access = false` or when the environment variable `DATAZOO_DISABLE_TELEMETRY` is set to `1`, `true`, `yes`, or `on` (case-insensitive, surrounding whitespace ignored). |
+| `anofox_telemetry_enabled` | `false` stops all later telemetry events of the process. The default is `true`, or `false` after any of the opt-outs below, so `current_setting('anofox_telemetry_enabled')` shows the effective state. `NULL` is rejected. |
 | `anofox_telemetry_key` | PostHog project key the events are sent with |
+
+**An opt-out applies to the whole process and is sticky.** All databases of a process share one
+telemetry client. Once one of them opts out, telemetry also stays off for every database that
+loads the extension later in that process. Each of these is an opt-out:
+
+- `SET anofox_telemetry_enabled = false`, or the same value in the configuration the database is
+  opened with
+- opening the database with `enable_external_access = false`
+- the environment variable `DATAZOO_DISABLE_TELEMETRY` set to `1`, `true`, `yes` or `on`
+  (case-insensitive, surrounding whitespace ignored)
+
+Only `SET anofox_telemetry_enabled = true` clears a sticky opt-out. While
+`DATAZOO_DISABLE_TELEMETRY` is set, the extension still sends no load event for a new database.
 
 A `SET` runs after the extension has loaded, so it cannot stop the one `extension_loaded` event.
 Set `DATAZOO_DISABLE_TELEMETRY=1` (or `true`/`yes`/`on`, case-insensitive) in the environment or

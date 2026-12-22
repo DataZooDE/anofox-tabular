@@ -9,7 +9,13 @@
 # with the upstream script so .github/workflows/_extension_deploy.yml can call
 # either one.
 #
-# Note: use the DUCKDB_DEPLOY_SCRIPT_MODE variable to disable dryrun mode
+# Note: use the DUCKDB_DEPLOY_SCRIPT_MODE variable to disable dryrun mode. In
+# "for_real" mode missing AWS credentials are an error, and every upload is
+# downloaded again and compared with its checksum.
+#
+# DUCKDB_DEPLOY_NIGHTLY=true additionally uploads to
+# nightly/<duckdb_version>/<architecture>/. It is an environment variable so that
+# the arguments stay those of the upstream script.
 
 # Usage: ./extension-upload.sh <name> <extension_version> <duckdb_version> <architecture> <s3_bucket> <copy_to_latest> <copy_to_versioned> [<path_to_ext>]
 # <name>                : Name of the extension
@@ -83,18 +89,62 @@ cleanup() {
 
 set -e
 
-# Abort if AWS key is not set
-if [ -z "$AWS_ACCESS_KEY_ID" ]; then
-    echo "No AWS key found, skipping.."
-    cleanup
-    exit 0
-fi
-
 # Set dry run unless guard var is set
 DRY_RUN_PARAM="--dryrun"
 if [ "$DUCKDB_DEPLOY_SCRIPT_MODE" == "for_real" ]; then
   DRY_RUN_PARAM=""
 fi
+
+# Without an AWS key a dry run has nothing to do, but a real deployment must not
+# report success without having uploaded anything
+if [ -z "$AWS_ACCESS_KEY_ID" ]; then
+  if [ -z "$DRY_RUN_PARAM" ]; then
+    echo "ERROR: DUCKDB_DEPLOY_SCRIPT_MODE=for_real, but AWS_ACCESS_KEY_ID is not set: nothing was uploaded" >&2
+    cleanup
+    exit 1
+  fi
+  echo "No AWS key found, skipping.."
+  cleanup
+  exit 0
+fi
+
+architecture="$4"
+
+# verify_upload <s3_directory>: download the archive and its sidecar again and
+# compare both with the local digest
+verify_upload() {
+  local verify_dir remote_digest sidecar_digest
+  verify_dir="$(mktemp -d)"
+  if ! aws s3 cp "$1/$archive_name" "$verify_dir/archive" ||
+     ! aws s3 cp "$1/$archive_name.sha256" "$verify_dir/sidecar"; then
+    echo "ERROR: cannot download $1/$archive_name and its .sha256 to verify the upload" >&2
+    rm -rf "$verify_dir"
+    cleanup
+    exit 1
+  fi
+  remote_digest="$(sha256sum "$verify_dir/archive" | cut -d' ' -f1)"
+  sidecar_digest="$(cut -d' ' -f1 "$verify_dir/sidecar")"
+  rm -rf "$verify_dir"
+  if [ "$remote_digest" != "$digest" ] || [ "$sidecar_digest" != "$digest" ]; then
+    echo "ERROR: checksum mismatch at $1/$archive_name: local $digest, uploaded $remote_digest, sidecar $sidecar_digest" >&2
+    cleanup
+    exit 1
+  fi
+  echo "Verified $1/$archive_name"
+}
+
+# upload_to <s3_directory>: upload the archive and its sidecar, then verify them
+upload_to() {
+  if [[ $architecture == wasm* ]]; then
+    aws s3 cp "$ext.compressed" "$1/$archive_name" $DRY_RUN_PARAM --acl public-read --content-encoding br --content-type="application/wasm"
+  else
+    aws s3 cp "$ext.compressed" "$1/$archive_name" $DRY_RUN_PARAM --acl public-read
+  fi
+  aws s3 cp "$sidecar" "$1/$archive_name.sha256" $DRY_RUN_PARAM --acl public-read --content-type="text/plain"
+  if [ -z "$DRY_RUN_PARAM" ]; then
+    verify_upload "$1"
+  fi
+}
 
 # upload versioned version
 if [[ $7 = 'true' ]]; then
@@ -103,23 +153,17 @@ if [[ $7 = 'true' ]]; then
     cleanup
     exit 1
   fi
-
-  if [[ $4 == wasm* ]]; then
-    aws s3 cp $ext.compressed s3://$5/$1/$2/$3/$4/$archive_name $DRY_RUN_PARAM --acl public-read --content-encoding br --content-type="application/wasm"
-  else
-    aws s3 cp $ext.compressed s3://$5/$1/$2/$3/$4/$archive_name $DRY_RUN_PARAM --acl public-read
-  fi
-  aws s3 cp $sidecar s3://$5/$1/$2/$3/$4/$archive_name.sha256 $DRY_RUN_PARAM --acl public-read --content-type="text/plain"
+  upload_to "s3://$5/$1/$2/$3/$4"
 fi
 
 # upload to latest version
 if [[ $6 = 'true' ]]; then
-  if [[ $4 == wasm* ]]; then
-    aws s3 cp $ext.compressed s3://$5/$3/$4/$archive_name $DRY_RUN_PARAM --acl public-read --content-encoding br --content-type="application/wasm"
-  else
-    aws s3 cp $ext.compressed s3://$5/$3/$4/$archive_name $DRY_RUN_PARAM --acl public-read
-  fi
-  aws s3 cp $sidecar s3://$5/$3/$4/$archive_name.sha256 $DRY_RUN_PARAM --acl public-read --content-type="text/plain"
+  upload_to "s3://$5/$3/$4"
+fi
+
+# upload to the nightly path (builds of main): never touches the paths above
+if [[ $DUCKDB_DEPLOY_NIGHTLY = 'true' ]]; then
+  upload_to "s3://$5/nightly/$3/$4"
 fi
 
 # clean up

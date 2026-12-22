@@ -16,6 +16,10 @@
 # The python-unit job runs the Python tests that need no extension binary, and
 # checks that ANOFOX_REQUIRE_EXT=1 turns a missing binary into a failure: a
 # silent skip there would let the extension-backed jobs pass without testing.
+#
+# The cpp-test-names job checks that every C++ test linked into unittest has a
+# name starting with `test/` (scripts/check_cpp_test_names.py): the suites run
+# `unittest "test/*"`, which silently leaves out any other name.
 name: Static audits
 
 on:
@@ -62,6 +66,22 @@ jobs:
 
       - name: Snippet checker self-test
         run: python3 scripts/check_doc_snippets.py --self-test
+
+  cpp-test-names:
+    name: C++ test names match the unittest filter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Name checker self-test
+        run: python3 scripts/check_cpp_test_names.py --self-test
+
+      - name: Every C++ test name starts with test/
+        run: python3 scripts/check_cpp_test_names.py
 
   python-unit:
     name: Python package tests without the extension

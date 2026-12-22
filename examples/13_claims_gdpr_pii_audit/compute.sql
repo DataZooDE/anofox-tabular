@@ -321,37 +321,24 @@ FROM claims_fnol r
 JOIN _text_pii_counts c USING (claim_id)
 JOIN _claim_decide d USING (claim_id);
 
+-- Each "label": rule names its check; the label becomes check_name in the result.
 CREATE OR REPLACE TABLE _pii_checks AS
 SELECT check_name, check_type, table_name, round(value, 4) AS value,
        lower_threshold, upper_threshold, status, message
 FROM (
     TABULAR CHECK ON _gdpr_check_base (
-        volume >= 100,
-        unique(claim_id),
-        expect(email_ok) >= 0.98,
-        expect(iban_ok) >= 0.99,
-        expect(notes_clean_after_pattern) >= 0.95,
-        expect(notes_clean_after_ner) >= 0.90,
-        expect(art9_health_clear) >= 1.00
+        "Claims volume >= 100":      volume >= 100,
+        "Unique claim_id":           unique(claim_id),
+        "Valid email >= 98%":        expect(email_ok) >= 0.98,
+        "Valid IBAN >= 99%":         expect(iban_ok) >= 0.99,
+        "Pattern mask clean >= 95%": expect(notes_clean_after_pattern) >= 0.95,
+        "NER mask clean >= 90%":     expect(notes_clean_after_ner) >= 0.90,
+        "Zero Art. 9 health (100%)": expect(art9_health_clear) >= 1.00
     )
-);
-
-CREATE OR REPLACE TABLE _pii_checks_named AS
-SELECT CASE check_name
-           WHEN 'volume'                   THEN 'Claims volume >= 100'
-           WHEN 'duplicate_count_claim_id' THEN 'Unique claim_id'
-           WHEN 'compliance'               THEN 'Valid email >= 98%'
-           WHEN 'compliance_2'             THEN 'Valid IBAN >= 99%'
-           WHEN 'compliance_3'             THEN 'Pattern mask clean >= 95%'
-           WHEN 'compliance_4'             THEN 'NER mask clean >= 90%'
-           WHEN 'compliance_5'             THEN 'Zero Art. 9 health (100%)'
-           ELSE check_name
-       END AS check_name,
-       check_type, table_name, value, lower_threshold, upper_threshold, status, message
-FROM _pii_checks
+)
 ORDER BY status, check_name;
 
-COPY _pii_checks_named TO 'data/pii_checks.csv' (HEADER, DELIMITER ',');
+COPY _pii_checks TO 'data/pii_checks.csv' (HEADER, DELIMITER ',');
 
 COPY (
     SELECT anofox_plot_checks(
@@ -362,7 +349,7 @@ COPY (
     )
     FROM (
         SELECT check_name, status, value, lower_threshold, upper_threshold, message
-        FROM _pii_checks_named
+        FROM _pii_checks
         WHERE check_type = 'compliance'
     ) t
 ) TO 'charts/pii_checks.svg' (FORMAT CSV, HEADER false, QUOTE '', ESCAPE '');
@@ -464,8 +451,8 @@ WITH stats AS (
            sum(ner_residual_pii)::BIGINT AS ner_residual_after_full,
            (SELECT sum(match_count) FILTER (WHERE pii_type NOT IN ('NAME', 'ORGANIZATION', 'LOCATION', 'NONE')) FROM _pii_scan_raw)::BIGINT AS structured_pii_total,
            (SELECT sum(match_count) FILTER (WHERE pii_type IN ('NAME', 'ORGANIZATION', 'LOCATION')) FROM _pii_scan_raw)::BIGINT AS ner_pii_total,
-           (SELECT count(*) FILTER (WHERE status = 'fail') FROM _pii_checks_named)::BIGINT AS failing_checks,
-           (SELECT count(*) FROM _pii_checks_named)::BIGINT AS total_checks
+           (SELECT count(*) FILTER (WHERE status = 'fail') FROM _pii_checks)::BIGINT AS failing_checks,
+           (SELECT count(*) FROM _pii_checks)::BIGINT AS total_checks
     FROM _claim_decide
 ),
 state_txt AS (

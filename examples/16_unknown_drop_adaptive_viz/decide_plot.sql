@@ -12,7 +12,7 @@
 --
 -- Run from examples/16_unknown_drop_adaptive_viz/ with an anofox-decide shell supporting DECIDE PLOT:
 --   DATAZOO_DISABLE_TELEMETRY=1 DATAZOO_NO_BANNER=1 \
---     /home/jr/Projects/datazoo/anofox-decide/build/release/duckdb -unsigned -bail -c ".read decide_plot.sql"
+--     "$DECIDE_DUCKDB" -unsigned -bail -c ".read decide_plot.sql"
 
 SET current_dialect = 'decide';
 SET anofox_decide_model = 'laya-multilingual';

@@ -4,8 +4,8 @@
 # setup in which community-extensions' osx_arm64 build caught macOS-only
 # failures in a sibling extension. The distribution jobs also run the SQL suite
 # on 2.0, but link DuckDB's prebuilt static libraries. In order:
-#   - the SQL suite and the C++ tests linked into DuckDB's unittest binary;
-#   - the standalone C++ unit tests (anofox_tabular_cpp_tests);
+#   - the SQL suite and all C++ tests, linked into DuckDB's unittest binary, with
+#     the guards of the Makefile (extension loaded, minimum test count);
 #   - `make check-docs`: every ```sql fence of README.md, docs/ and the Claude
 #     Code skills (scripts/check_doc_snippets.py);
 #   - `make check-examples`: the Tier 1 offline SQL examples, examples/01..08.
@@ -85,23 +85,9 @@ jobs:
         run: make release
 
       - name: Test
-        # explicit bash = -eo pipefail: unittest's exit code survives the tee
-        shell: bash
-        env:
-          DATAZOO_DISABLE_TELEMETRY: 1
-        run: |
-          ./build/release/test/unittest "test/*" | tee unittest.log
-          # a version mismatch skips every test silently: fail on that
-          if grep -q "require anofox_tabular" unittest.log; then
-            echo "::error::the extension did not load into unittest, tests were skipped"
-            exit 1
-          fi
-
-      - name: Standalone C++ unit tests
-        # always built on macOS: a missing binary fails the step
-        env:
-          DATAZOO_DISABLE_TELEMETRY: 1
-        run: ./build/release/extension/anofox_tabular/anofox_tabular_cpp_tests
+        # unittest "test/*"; fails when the extension did not load (a version
+        # mismatch skips every test silently) or fewer than 200 test cases ran
+        run: make test_release_internal
 
       - name: Docs and skills snippets
         # every ```sql fence of README.md, docs/ and the Claude Code skills runs

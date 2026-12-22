@@ -56,19 +56,24 @@ jobs:
           cd python
           uv build
 
-      # Outside the checkout and isolated, so only the wheel can provide `anofox`.
-      - name: Import the built wheel
+      # Outside the checkout and isolated, so only the wheel can provide `anofox`; on the
+      # oldest supported Python (requires-python) and on 3.11.
+      - name: Import the built wheel (Python 3.10 and 3.11)
         run: |
           wheel="$(ls "$GITHUB_WORKSPACE"/python/dist/*.whl)"
           cd "$RUNNER_TEMP"
-          uv run --no-project --isolated --python 3.11 --with "$wheel" python - <<'PY'
+          for python in 3.10 3.11; do
+            uv run --no-project --isolated --python "$python" --with "$wheel" python - "$python" <<'PY'
           import importlib.metadata
+          import sys
           import anofox
 
+          assert "%d.%d" % sys.version_info[:2] == sys.argv[1], sys.version
           assert "site-packages" in anofox.__file__, anofox.__file__
           assert anofox.__version__ == importlib.metadata.version("anofox-tabular")
-          print("imported anofox", anofox.__version__, "from", anofox.__file__)
+          print("imported anofox", anofox.__version__, "on Python", sys.argv[1], "from", anofox.__file__)
           PY
+          done
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -93,6 +98,6 @@ jobs:
           path: dist/
 
       - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist/

@@ -345,9 +345,11 @@ TEST_CASE("test/cpp/dedupe full record parity covers statuses unequal fuzzy kind
 }
 
 #include "anofox_text_embed_load.hpp"
-#include <cstdlib>
+#include "test_fixture_env.hpp"
 TEST_CASE("test/cpp/dedupe singleton embedding reports truncation from its tokenization", "[text-dedupe]") {
-    if (!std::getenv("ANOFOX_TEXT_EMBED_MODELS_READY")) return;
+    if (!anofox_test::RequireFixtureEnv("ANOFOX_TEXT_EMBED_MODELS_READY", "dedupe singleton embedding truncation")) {
+        return;
+    }
     using namespace duckdb;
     using namespace duckdb::anofox;
     DuckDB db(nullptr);

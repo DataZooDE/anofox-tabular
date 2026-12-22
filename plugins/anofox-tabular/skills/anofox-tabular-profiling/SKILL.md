@@ -4,8 +4,9 @@ description: >
   Table profiling with the anofox_tabular DuckDB extension: per-column statistics with
   `profile_table` (nulls, distinct counts, numeric stats, top values, lengths, detected
   patterns, NaN/Inf counts), a one-row overview with `profile_summary` and pairwise
-  Pearson/Spearman correlations with `profile_correlations`, and semantic types with `profile_semantic_types`. Use when a user asks to profile,
-  explore or summarise a table, find null-heavy, constant, unique or correlated columns, or
+  Pearson/Spearman correlations with `profile_correlations`, and semantic types with
+  `profile_semantic_types`; also the DuckDB 2.0 `TABULAR PROFILE` statements. Use when a user
+  asks to profile, explore or summarise a table, find null-heavy, constant, unique or correlated columns, or
   derive data-quality checks (thresholds, allowed values) from what the data looks like.
 version: 2026.12.21
 user-invocable: false
@@ -30,15 +31,9 @@ LOAD anofox_tabular;
 - **`profile_table` options are positional only.** No named parameters (`columns := ...` is a binder error). To set `exact`
   without changing other values, pass `NULL` for the skipped ones:
   `profile_table('t', NULL, NULL, true)`. `NULL` keeps the default.
-- **Second connection.** `profile_table`, `profile_summary` and `profile_correlations` read the table through a second connection:
-  - TEMP tables are rejected: `TEMP tables are not supported by profile_table; use a regular table (CREATE TABLE ... AS SELECT * FROM <name>)`.
-    Regular tables and views work. Copy a TEMP table with `CREATE TABLE x AS SELECT * FROM tmp`.
-  - Committed data only: inside `BEGIN ... COMMIT` with uncommitted writes they refuse at bind
-    time (`... reads the last committed data, but this transaction has uncommitted changes ...`).
-    On DuckDB 2.0 that error aborts the transaction. Call after `COMMIT`.
-  - The search path is inherited (`SET schema`, `SET search_path`, `USE`), so unqualified
-    names resolve as in your session; `'staging.orders'` also works.
-  - Python: a DataFrame registered as a view is not visible; create a real table first.
+- **Table names are strings** (`'customers'`) and resolve with your session's search path
+  (`SET schema`, `SET search_path`, `USE`); `'staging.orders'` also works. In Python, load a
+  DataFrame into a table first (`CREATE TABLE t AS SELECT * FROM df`).
 - **Errors are bind-time:** an unknown table is `profile_table: table 'x' does not exist`; an
   unknown column is `profile_table: column 'x' not found in table 't' (available columns: ...)`.
   Column names match case-insensitively. `sample_size <= 0` is `sample_size must be positive`.
@@ -89,7 +84,7 @@ profile_table(table_name VARCHAR
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `table_name` | `VARCHAR` | required | Table or view (not TEMP) |
+| `table_name` | `VARCHAR` | required | Table or view |
 | `columns` | `VARCHAR[]` | all columns | Subset to profile; output stays in table order; unknown name = error |
 | `sample_size` | `BIGINT` | `1000000` | Profile a reservoir sample of this many rows when the table is larger; must be > 0 |
 | `exact` | `BOOLEAN` | `false` | `true` scans every row regardless of `sample_size` |
@@ -193,7 +188,7 @@ SET TimeZone = 'UTC';
 profile_summary(table_name VARCHAR) -> TABLE(12 columns, one row)
 ```
 
-Only `table_name` (table or view, not TEMP). Always scans the whole table (no sampling);
+Only `table_name` (table or view). Always scans the whole table (no sampling);
 `duplicate_row_count` groups by every column, the most expensive part on wide or large tables.
 
 | Column | Type | Notes |
@@ -221,7 +216,7 @@ profile_correlations(table_name VARCHAR [, columns VARCHAR[]])
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `table_name` | `VARCHAR` | required | Table or view (not TEMP) |
+| `table_name` | `VARCHAR` | required | Table or view |
 | `columns` | `VARCHAR[]` | all numeric columns | Subset; non-numeric names are skipped silently; unknown name = error |
 
 - Methods: Pearson and Spearman (rank), both always computed. No other methods, no p-values.
@@ -253,23 +248,12 @@ WHERE abs(pearson) >= 0.9 OR abs(spearman) >= 0.9;
 ## Error cases
 
 ```sql
-CREATE TEMP TABLE staging_tmp AS SELECT 1 AS a;
-SELECT * FROM profile_summary('staging_tmp');
-```
-
-```text
-Binder Error: TEMP tables are not supported by profile_summary; use a regular table (CREATE TABLE ... AS SELECT * FROM staging_tmp)
-```
-
-```sql
 SELECT * FROM profile_table('customers', ['email_address']);
 ```
 
 ```text
 Binder Error: profile_table: column 'email_address' not found in table 'customers' (available columns: customer_id, email, plan, monthly_fee, seats, signed_up_at)
 ```
-
-The uncommitted-transaction error is shown at the end of this file.
 
 ## Settings
 
@@ -297,7 +281,6 @@ check types, `params` and thresholds: skill `anofox-tabular-data-quality`).
 SELECT row_count, total_null_rate, duplicate_row_count FROM profile_summary('customers');
 
 -- 2. Profile once, exactly (no sampling), and keep the result: every check below reads it.
---    A TEMP table is fine here: it is never passed to a second-connection function.
 CREATE TEMP TABLE customer_profile AS
 SELECT * FROM profile_table('customers', NULL, NULL, true);
 
@@ -356,25 +339,11 @@ CREATE TABLE profile_history AS
 SELECT current_date AS profiled_on, * FROM profile_table('customers');
 ```
 
-Profiling a TEMP table or a query result: materialise it as a regular table (or a view over
-regular tables) first.
+Profiling a query result: put it in a view (or a table).
 
 ```sql
 CREATE VIEW pro_customers AS SELECT * FROM customers WHERE plan = 'pro';
 SELECT column_name, null_rate, round(mean, 2) AS mean FROM profile_table('pro_customers');
-```
-
-## Error: profiling inside a transaction with uncommitted changes
-
-```sql
-BEGIN;
-INSERT INTO customers VALUES (101, 'c101@example.com', 'pro', 20.0, 1, TIMESTAMPTZ '2026-02-01 00:00:00+00');
-SELECT * FROM profile_summary('customers');
-ROLLBACK;
-```
-
-```text
-Binder Error: profile_summary reads the last committed data, but this transaction has uncommitted changes; call it after COMMIT, or outside a transaction
 ```
 
 ## `profile_semantic_types` — semantic type and evidence per column
@@ -452,8 +421,50 @@ Without decide loaded:
 profile_semantic_types needs the anofox_decide extension: INSTALL anofox_decide FROM community; LOAD anofox_decide; Or pass use_decide := false to use tabular's validators only.
 ```
 
-## DuckDB 2.0+ dialect
+## PEG SQL dialect (`TABULAR PROFILE`, DuckDB 2.0+)
 
-With `SET current_dialect = 'tabular';` you can write `TABULAR PROFILE [SUMMARY | CORRELATIONS | SEMANTIC TYPES] [SQL] ON <table> [(<cols>)] [WITH (...)]`. See `docs/guides/tabular-sql-dialect.md`.
+```text
+TABULAR PROFILE                [SQL] ON <table> [(<col>, ...)] [WITH (sample_size := n, exact := true)]
+TABULAR PROFILE SUMMARY        [SQL] ON <table>
+TABULAR PROFILE CORRELATIONS   [SQL] ON <table> [(<col>, ...)]
+TABULAR PROFILE SEMANTIC TYPES [SQL] ON <table> [(<col>, ...)] [WITH (<option> := <value>, ...)]
+```
+
+The four forms lower to `profile_table`, `profile_summary`, `profile_correlations` and
+`profile_semantic_types`. `SQL` comes after the mode; it returns the lowered query in one `sql`
+column and runs nothing.
+
+```sql
+-- DuckDB 2.0+
+SET active_grammar_extensions = ['tabular'];
+
+SELECT column_name, null_rate, distinct_count
+FROM (TABULAR PROFILE ON customers (email, plan) WITH (exact := true));
+
+SELECT row_count, duplicate_row_count FROM (TABULAR PROFILE SUMMARY ON customers);
+
+SELECT column_a, column_b, pearson FROM (TABULAR PROFILE CORRELATIONS ON customers (monthly_fee, seats));
+
+SELECT column_name, semantic_type
+FROM (TABULAR PROFILE SEMANTIC TYPES ON customers (email) WITH (use_decide := false));
+
+TABULAR PROFILE SQL ON customers (plan);
+```
+
+Pitfalls:
+
+- **Activate first:** `SET active_grammar_extensions = ['tabular'];` (a list, combines with other
+  grammar extensions). The legacy `SET current_dialect = 'tabular';` holds one dialect and
+  overrides the list.
+- **`SUMMARY` takes no column list and no `WITH`; `CORRELATIONS` takes no `WITH`.** Both are
+  parser errors, like any unknown option.
+- **`SEMANTIC TYPES` options** are `columns`, `labels`, `sample_size`, `use_decide`,
+  `allow_remote`, `model`. Give the columns inline or as `columns := [...]`, not both. A hosted
+  model needs `allow_remote := true`; without `anofox_decide` pass `use_decide := false`.
+- `exact := true` works by name here; in `profile_table` it is the fourth positional argument.
+- **TEMP tables and uncommitted rows are visible**: all four forms read in your transaction, so you
+  can profile a staging table before `COMMIT`.
+
+See `docs/guides/tabular-sql-dialect.md`.
 
 For exact wide-decimal statistics, fixed-seed reservoir sampling, and semantic-type short-circuiting internals, see `docs/architecture/05-anomaly-detection-and-diffing.md` (and `docs/architecture/07-duckdb-compat-and-peg-dialect.md` for `TABULAR PROFILE` lowering).

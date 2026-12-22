@@ -532,7 +532,7 @@ to MPL 2.0 five years after first publication. Bundled licenses:
 [libpostal](https://github.com/openvenues/libpostal),
 [anofox-ggml-adapter](https://github.com/DataZooDE/anofox-ggml-adapter) / ggml and Hugging Face
 models (IBM Granite, Multilingual E5, GLiNER2, Davlan NER-HRL),
-[c-ares](https://github.com/c-ares/c-ares), [spdlog](https://github.com/gabime/spdlog),
+[c-ares](https://github.com/c-ares/c-ares),
 [curl](https://curl.se/), [OpenSSL](https://www.openssl.org/),
 [isotree](https://github.com/david-cortes/isotree), and Google's
 [libphonenumber](https://github.com/google/libphonenumber).

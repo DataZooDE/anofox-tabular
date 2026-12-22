@@ -12,7 +12,9 @@
 //    the hand-written WordPiece tokenizer (UTF-8 sequences stay intact inside
 //    words; Unicode punctuation, spaces and CJK ideographs split words)
 //
-// Built into anofox_tabular_cpp_tests; no inference runtime required.
+// Compiled into DuckDB's unittest binary (anofox_tabular_unittest_tests in
+// CMakeLists.txt) and run by ./build/release/test/unittest "test/*"; no
+// inference runtime required.
 //===----------------------------------------------------------------------===//
 
 #include "catch.hpp"
@@ -40,7 +42,7 @@ constexpr int64_t SEP_ID = 102;
 
 } // namespace
 
-TEST_CASE("PlanNERWindows keeps inputs that fit into one window", "[ner][windows]") {
+TEST_CASE("test/cpp/PlanNERWindows keeps inputs that fit into one window", "[ner][windows]") {
     auto windows = PlanNERWindows(100, 254, NER_WINDOW_OVERLAP);
     REQUIRE(windows.size() == 1);
     REQUIRE(windows[0].begin == 0);
@@ -53,7 +55,7 @@ TEST_CASE("PlanNERWindows keeps inputs that fit into one window", "[ner][windows
     REQUIRE(PlanNERWindows(5000, 0, NER_WINDOW_OVERLAP).size() == 1);
 }
 
-TEST_CASE("PlanNERWindows covers long inputs with overlapping windows", "[ner][windows]") {
+TEST_CASE("test/cpp/PlanNERWindows covers long inputs with overlapping windows", "[ner][windows]") {
     for (size_t content : {255, 866, 1200, 5000}) {
         auto windows = PlanNERWindows(content, 254, NER_WINDOW_OVERLAP);
         REQUIRE(windows.size() >= 2);
@@ -82,7 +84,7 @@ TEST_CASE("PlanNERWindows covers long inputs with overlapping windows", "[ner][w
     }
 }
 
-TEST_CASE("SliceTokenizedWindow keeps special tokens and original offsets", "[ner][windows]") {
+TEST_CASE("test/cpp/SliceTokenizedWindow keeps special tokens and original offsets", "[ner][windows]") {
     // [CLS] t0 .. t29 [SEP] with offsets into a 7-byte-per-token UTF-8 text
     TokenizedInput full;
     full.ids.push_back(101);
@@ -108,7 +110,7 @@ TEST_CASE("SliceTokenizedWindow keeps special tokens and original offsets", "[ne
     REQUIRE(slice.offsets.back().first == slice.offsets.back().second);
 }
 
-TEST_CASE("CombineWindowEntities removes duplicates from overlapping windows", "[ner][windows]") {
+TEST_CASE("test/cpp/CombineWindowEntities removes duplicates from overlapping windows", "[ner][windows]") {
     const std::string text = "Hello Jennifer Wilson from Acme Corp in Berlin";
     // The same name seen by two windows, once cut short at a window edge
     std::vector<NEREntity> entities = {
@@ -138,7 +140,7 @@ TEST_CASE("CombineWindowEntities removes duplicates from overlapping windows", "
     REQUIRE(united[0].end_pos == 21);
 }
 
-TEST_CASE("HasNaturalLanguageWord tells text from technical values", "[ner][skip]") {
+TEST_CASE("test/cpp/HasNaturalLanguageWord tells text from technical values", "[ner][skip]") {
     // Natural language and names
     REQUIRE(HasNaturalLanguageWord("Anna Schmidt"));
     REQUIRE(HasNaturalLanguageWord("Li"));
@@ -156,13 +158,13 @@ TEST_CASE("HasNaturalLanguageWord tells text from technical values", "[ner][skip
     REQUIRE_FALSE(HasNaturalLanguageWord("Zm9vYmFy0x9"));
 }
 
-TEST_CASE("ValidateLogitsShape accepts matching shapes", "[ner][bounding]") {
+TEST_CASE("test/cpp/ValidateLogitsShape accepts matching shapes", "[ner][bounding]") {
     REQUIRE_NOTHROW(ValidateLogitsShape({1, 16, 9}, 16, 9));
     // Rank-2 outputs with the same element count are also acceptable
     REQUIRE_NOTHROW(ValidateLogitsShape({16, 9}, 16, 9));
 }
 
-TEST_CASE("ValidateLogitsShape rejects mismatched shapes", "[ner][bounding]") {
+TEST_CASE("test/cpp/ValidateLogitsShape rejects mismatched shapes", "[ner][bounding]") {
     // Wrong sequence length
     REQUIRE_THROWS_AS(ValidateLogitsShape({1, 8, 9}, 16, 9), std::runtime_error);
     // Wrong label count
@@ -183,13 +185,13 @@ TEST_CASE("ValidateLogitsShape rejects mismatched shapes", "[ner][bounding]") {
     }
 }
 
-TEST_CASE("BasicWordSplit splits ASCII words and punctuation", "[ner][tokenizer]") {
+TEST_CASE("test/cpp/BasicWordSplit splits ASCII words and punctuation", "[ner][tokenizer]") {
     auto words = BasicWordSplit("John Smith, CEO of ACME Inc.");
     std::vector<std::string> expected = {"John", "Smith", ",", "CEO", "of", "ACME", "Inc", "."};
     REQUIRE(words == expected);
 }
 
-TEST_CASE("BasicWordSplit keeps UTF-8 multibyte sequences intact", "[ner][tokenizer][utf8]") {
+TEST_CASE("test/cpp/BasicWordSplit keeps UTF-8 multibyte sequences intact", "[ner][tokenizer][utf8]") {
     auto words = BasicWordSplit("Herr Müller wohnt in Köln");
     std::vector<std::string> expected = {"Herr", "M\xC3\xBCller", "wohnt", "in", "K\xC3\xB6ln"};
     REQUIRE(words == expected);
@@ -200,7 +202,7 @@ TEST_CASE("BasicWordSplit keeps UTF-8 multibyte sequences intact", "[ner][tokeni
     REQUIRE(broken == expected_broken);
 }
 
-TEST_CASE("BasicWordSplit splits on Unicode punctuation and spaces like the BERT pre-tokenizer",
+TEST_CASE("test/cpp/BasicWordSplit splits on Unicode punctuation and spaces like the BERT pre-tokenizer",
           "[ner][tokenizer][utf8]") {
     // German quotes and the en dash are punctuation: the name is a word of its
     // own, as the multilingual models were trained on
@@ -227,7 +229,7 @@ TEST_CASE("BasicWordSplit splits on Unicode punctuation and spaces like the BERT
     REQUIRE(euro.size() == 1);
 }
 
-TEST_CASE("Only PER, ORG, LOC and MISC are reported NER entity types", "[ner][labels]") {
+TEST_CASE("test/cpp/Only PER, ORG, LOC and MISC are reported NER entity types", "[ner][labels]") {
     using duckdb::anofox::IsReportedNEREntityType;
     REQUIRE(IsReportedNEREntityType("PER"));
     REQUIRE(IsReportedNEREntityType("ORG"));

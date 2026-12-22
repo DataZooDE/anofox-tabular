@@ -17,31 +17,19 @@ SET anofox_decide_model = 'laya-multilingual';
 .read data.sql
 
 -- ── 1. Nightly Data Contract Suite (TABULAR CHECK + per-day Freshness) ───────
+-- Each "label": rule names its check; the label becomes check_name in the result.
 CREATE OR REPLACE TABLE nw_suite_core AS
 SELECT identifier::DATE AS delivery_date,
-       CASE check_name
-           WHEN 'volume'                 THEN 'At least 100 SKUs delivered'
-           WHEN 'duplicate_count_sku'    THEN 'SKU is unique'
-           WHEN 'null_rate_ean'          THEN 'EAN missing <= 2%'
-           WHEN 'null_rate_unit_price'   THEN 'Unit price present'
-           WHEN 'null_rate_stock_qty'    THEN 'stock_qty column present'
-           WHEN 'regex_match_ean'        THEN 'EAN matches 13 digits'
-           WHEN 'values_in_set_currency' THEN 'Currency is EUR'
-           WHEN 'agg_unit_price'         THEN 'Mean price 25-55 EUR'
-           ELSE check_name
-       END AS check_name,
-       CASE check_name
-           WHEN 'null_rate_stock_qty'    THEN 'Schema'
-           WHEN 'volume'                 THEN 'Volume'
-           WHEN 'duplicate_count_sku'    THEN 'Volume'
-           WHEN 'null_rate_ean'          THEN 'Completeness'
-           WHEN 'null_rate_unit_price'   THEN 'Completeness'
-           WHEN 'regex_match_ean'        THEN 'Validity'
-           WHEN 'values_in_set_currency' THEN 'Validity'
-           WHEN 'agg_unit_price'         THEN 'Distribution'
+       check_name,
+       CASE
+           WHEN column_name = 'stock_qty'                      THEN 'Schema'
+           WHEN check_type IN ('volume', 'duplicate_count')    THEN 'Volume'
+           WHEN check_type = 'null_rate'                       THEN 'Completeness'
+           WHEN check_type IN ('regex_match', 'values_in_set') THEN 'Validity'
+           WHEN check_type = 'agg'                             THEN 'Distribution'
            ELSE 'Other'
        END AS category,
-       CASE WHEN check_name = 'regex_match_ean' THEN 'warning' ELSE 'blocking' END AS severity,
+       CASE WHEN check_type = 'regex_match' THEN 'warning' ELSE 'blocking' END AS severity,
        check_type,
        round(value, 4) AS value,
        lower_threshold,
@@ -50,14 +38,14 @@ SELECT identifier::DATE AS delivery_date,
        message
 FROM (
     TABULAR CHECK ON nw_feed WITH (by := 'delivery_date') (
-        volume >= 100,
-        duplicate_count(sku) <= 0,
-        null_rate(ean) <= 0.02,
-        null_rate(unit_price) <= 0.005,
-        null_rate(stock_qty) <= 0.02,
-        regex(ean) MATCHES '^[0-9]{13}$' >= 0.98 WARN,
-        values(currency) IN ('EUR') >= 1.0,
-        agg(avg(unit_price)) BETWEEN 25.0 AND 55.0
+        "At least 100 SKUs delivered": volume >= 100,
+        "SKU is unique":               duplicate_count(sku) <= 0,
+        "EAN missing <= 2%":           null_rate(ean) <= 0.02,
+        "Unit price present":          null_rate(unit_price) <= 0.005,
+        "stock_qty column present":    null_rate(stock_qty) <= 0.02,
+        "EAN matches 13 digits":       regex(ean) MATCHES '^[0-9]{13}$' >= 0.98 WARN,
+        "Currency is EUR":             values(currency) IN ('EUR') >= 1.0,
+        "Mean price 25-55 EUR":        agg(avg(unit_price)) BETWEEN 25.0 AND 55.0
     )
 );
 
@@ -99,28 +87,17 @@ FROM run_checks('nw_freshness_spec');
 
 -- Today's standalone contract check suite (for direct contract SVG via anofox_plot_checks)
 CREATE OR REPLACE TABLE nw_today_checks AS
-SELECT run_ts,
-       CASE check_name
-           WHEN 'volume'                 THEN 'SKU volume'
-           WHEN 'duplicate_count_sku'    THEN 'SKU unique'
-           WHEN 'null_rate_ean'          THEN 'EAN missing'
-           WHEN 'regex_match_ean'        THEN 'EAN 13-digit'
-           WHEN 'values_in_set_currency' THEN 'Currency EUR'
-           WHEN 'agg_unit_price'         THEN 'Mean price'
-           WHEN 'schema_check'           THEN 'Schema OK'
-           ELSE check_name
-       END AS check_name,
-       check_type, table_name, column_name,
+SELECT run_ts, check_name, check_type, table_name, column_name,
        '2026-10-15' AS identifier, value, lower_threshold, upper_threshold, status, message
 FROM (
     TABULAR CHECK ON nw_today (
-        volume >= 100,
-        duplicate_count(sku) <= 0,
-        null_rate(ean) <= 0.02,
-        regex(ean) MATCHES '^[0-9]{13}$' >= 0.98 WARN,
-        values(currency) IN ('EUR') >= 1.0,
-        agg(avg(unit_price)) BETWEEN 25.0 AND 55.0,
-        schema HAS (delivery_date, received_at, sku, ean, product_name, category, unit_price, currency, stock_qty, price_valid_from)
+        "SKU volume":   volume >= 100,
+        "SKU unique":   duplicate_count(sku) <= 0,
+        "EAN missing":  null_rate(ean) <= 0.02,
+        "EAN 13-digit": regex(ean) MATCHES '^[0-9]{13}$' >= 0.98 WARN,
+        "Currency EUR": values(currency) IN ('EUR') >= 1.0,
+        "Mean price":   agg(avg(unit_price)) BETWEEN 25.0 AND 55.0,
+        "Schema OK":    schema HAS (delivery_date, received_at, sku, ean, product_name, category, unit_price, currency, stock_qty, price_valid_from)
     )
 );
 
@@ -161,7 +138,7 @@ SELECT column_name,
        coalesce(target_type, '—') AS today_type,
        drift
 FROM (TABULAR DIFF SCHEMA nw_yesterday TO nw_today)
-ORDER BY CASE drift WHEN 'removed' THEN 1 WHEN 'added' THEN 2 WHEN 'type_changed' THEN 3 ELSE 4 END, column_name;
+ORDER BY CASE drift WHEN 'removed' THEN 1 WHEN 'added' THEN 2 WHEN 'retyped' THEN 3 ELSE 4 END, column_name;
 
 CREATE OR REPLACE TABLE nw_profile AS
 SELECT 'today' AS delivery, column_name, column_type,
@@ -403,7 +380,7 @@ COPY (SELECT * FROM nw_events ORDER BY ds, kind)
                        TO 'data/nw_events.csv'        (HEADER, DELIMITER ',');
 COPY (SELECT * FROM nw_fill ORDER BY delivery_date, column_name)
                        TO 'data/nw_fill.csv'          (HEADER, DELIMITER ',');
-COPY (SELECT * FROM nw_schema_diff ORDER BY CASE drift WHEN 'removed' THEN 1 WHEN 'added' THEN 2 WHEN 'type_changed' THEN 3 ELSE 4 END, column_name)
+COPY (SELECT * FROM nw_schema_diff ORDER BY CASE drift WHEN 'removed' THEN 1 WHEN 'added' THEN 2 WHEN 'retyped' THEN 3 ELSE 4 END, column_name)
                        TO 'data/nw_schema_diff.csv'   (HEADER, DELIMITER ',');
 COPY (SELECT * FROM nw_profile ORDER BY column_name, delivery)
                        TO 'data/nw_profile.csv'       (HEADER, DELIMITER ',');

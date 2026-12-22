@@ -1,13 +1,12 @@
 //===----------------------------------------------------------------------===//
 // Catch2 unit tests for the NER LRUCache (issue #50).
 //
-// Built as a standalone test binary (anofox_tabular_cpp_tests) using the
-// Catch2 header bundled with DuckDB (duckdb/third_party/catch/catch.hpp).
+// Compiled into DuckDB's unittest binary (anofox_tabular_unittest_tests in
+// CMakeLists.txt); runs with the suite: ./build/release/test/unittest "test/*"
 //
-// Run: ./build/release/extension/anofox_tabular/anofox_tabular_cpp_tests
+// Run alone: ./build/release/test/unittest "[lru]"
 //===----------------------------------------------------------------------===//
 
-#define CATCH_CONFIG_MAIN
 #include "catch.hpp"
 
 #include "anofox_ner.hpp"
@@ -19,7 +18,7 @@
 
 using duckdb::anofox::LRUCache;
 
-TEST_CASE("LRUCache basic put/get and eviction order", "[ner][lru]") {
+TEST_CASE("test/cpp/LRUCache basic put/get and eviction order", "[ner][lru]") {
     LRUCache<std::string, int> cache(2);
 
     REQUIRE(cache.Size() == 0);
@@ -46,7 +45,7 @@ TEST_CASE("LRUCache basic put/get and eviction order", "[ner][lru]") {
     REQUIRE(cache.Get("a").value() == 10);
 }
 
-TEST_CASE("LRUCache clear empties the cache", "[ner][lru]") {
+TEST_CASE("test/cpp/LRUCache clear empties the cache", "[ner][lru]") {
     LRUCache<std::string, int> cache(4);
     cache.Put("a", 1);
     cache.Put("b", 2);
@@ -58,7 +57,7 @@ TEST_CASE("LRUCache clear empties the cache", "[ner][lru]") {
     REQUIRE(!cache.Get("b").has_value());
 }
 
-TEST_CASE("LRUCache Put with zero capacity is a safe no-op", "[ner][lru]") {
+TEST_CASE("test/cpp/LRUCache Put with zero capacity is a safe no-op", "[ner][lru]") {
     // Regression test for issue #50: with capacity 0, Put() used to evaluate
     // cache_.size() >= capacity_ as true and call lru_list_.back() on an
     // empty list (undefined behavior, observed as a crash).
@@ -70,7 +69,7 @@ TEST_CASE("LRUCache Put with zero capacity is a safe no-op", "[ner][lru]") {
     REQUIRE(!cache.Get("a").has_value());
 }
 
-TEST_CASE("LRUCache SetCapacity(0) then Put is a safe no-op", "[ner][lru]") {
+TEST_CASE("test/cpp/LRUCache SetCapacity(0) then Put is a safe no-op", "[ner][lru]") {
     // Mirrors SET anofox_ner_cache_size = 0 happening while a query is using
     // the cache: subsequent Put() calls must not touch an empty LRU list.
     LRUCache<std::string, int> cache(4);
@@ -91,7 +90,7 @@ TEST_CASE("LRUCache SetCapacity(0) then Put is a safe no-op", "[ner][lru]") {
     REQUIRE(cache.Get("d").value() == 4);
 }
 
-TEST_CASE("LRUCache concurrent Get/Put/SetCapacity stress", "[ner][lru][threads]") {
+TEST_CASE("test/cpp/LRUCache concurrent Get/Put/SetCapacity stress", "[ner][lru][threads]") {
     // Issue #50: Capacity() read capacity_ without the mutex while
     // SetCapacity() wrote it, and call sites checked Capacity() > 0 outside
     // the lock before Put(). Toggling the capacity to 0 while workers insert

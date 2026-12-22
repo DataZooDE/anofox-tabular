@@ -6,7 +6,7 @@ description: >
   `duplicate_count`, `occurrence`, `match_rate`, `compliance`, `semantic_check`, `freshness`, `zscore`, `iqr`),
   the time-aware checks (`rel_count_change`, `metric_anomaly_iqr`, `rolling_values_in_set`) with
   their `_events` companions, the table-driven suite runner `run_checks`, the inline JSON suite
-  runner `run_checks_spec`, and the integration
+  runner `run_checks_spec`, the DuckDB 2.0 `TABULAR CHECK` SQL dialect, and the integration
   contract (`anofox_contract_version`, output tags). Use when asserting row counts, NULL rates,
   value sets, keys, foreign keys, freshness or daily volumes in SQL, building a checks table,
   storing check history, or failing a nightly pipeline on bad data.
@@ -459,6 +459,92 @@ emit `error` rows just like `run_checks`. `run_checks_spec` emits the same 11-co
 `run_checks` and carries the same `anofox.output = 'check'` / `anofox.contract = '1'` tags in
 `duckdb_functions().tags`.
 
+## PEG SQL dialect (`TABULAR CHECK`, DuckDB 2.0+)
+
+Declarative form of the same checks; it lowers to `run_checks_spec` and the `_events` functions.
+On DuckDB 1.5.6 use the functions. Activate it once per session:
+
+- `SET active_grammar_extensions = ['tabular'];` — preferred: a list, combines with other grammar
+  extensions (`['tabular', 'scenario']`).
+- `SET current_dialect = 'tabular';` — legacy: holds one dialect only and overrides
+  `active_grammar_extensions`.
+
+```text
+TABULAR CHECK [SQL] ON <table> [WITH (filter := '<sql>', by := '<col>', fail_on_empty := true)] (
+    [<label>:] <rule> [<bound>] [(<rule options>)] [WARN], ...
+)                                                                    -- suite: run_checks columns
+TABULAR CHECK [SQL] ON <table> | (<subquery>) (
+    [<label>:] <row rule>, ...
+) ON VIOLATION TAG | DROP | QUARANTINE                               -- routes rows
+TABULAR CHECK EVENTS [SQL] ON <table> (<one time-aware rule>)        -- _events columns
+```
+
+| Rules | Bound in suite mode |
+|---|---|
+| `VOLUME`, `NULL_RATE(c)`, `DISTINCT_COUNT(c)`, `DUPLICATE_COUNT(c, ...)`, `AGG(sum(c))`, `FRESHNESS(c)` (seconds), `OCCURRENCE(c)`, `MATCH_RATE(k) IN t(rk)`, `SEMANTIC(c, '<question>')` | give one, else the rule only monitors and always passes |
+| `UNIQUE(c, ...)`, `SCHEMA HAS (c, ...)` | built in |
+| row rules `VALUES(c) IN (...)`, `REGEX(c) MATCHES '...'`, `EXPECT(<expr>)` | **required** (or `WARN`) |
+| `REL_COUNT_CHANGE(d)`, `METRIC_ANOMALY_IQR(d, m)`, `ROLLING_VALUES(d, c)` | see "Time-aware checks" |
+
+Bounds: `>=`, `<=`, `>`, `<`, `=`, `BETWEEN a AND b`. A label is an identifier or a double-quoted
+name and becomes `check_name`; always give one instead of relabeling results with `CASE`.
+
+```sql
+-- DuckDB 2.0+
+SET active_grammar_extensions = ['tabular'];
+
+SELECT check_name, round(value, 4) AS value, status
+FROM (
+    TABULAR CHECK ON orders (
+        has_rows:              volume > 0,
+        "Order id is unique":  unique(order_id),
+        "Status is known":     values(status) IN ('completed', 'pending', 'failed') >= 1.0,
+        "Amount is positive":  EXPECT(amount > 0) >= 1.0,
+        "Email is present":    null_rate(email) <= 0.05 WARN
+    )
+)
+ORDER BY check_name;
+-- Amount is positive 1.0 pass | Email is present 0.0993 warn | Order id is unique 0.0 pass
+-- Status is known 0.9966 fail | has_rows 292.0 pass
+
+-- row routing: TAG adds _check_passed and _failed_checks, DROP keeps passing rows,
+-- QUARANTINE returns failing rows with _failed_checks
+SELECT order_id, _failed_checks
+FROM (
+    TABULAR CHECK ON (SELECT order_id, status, email FROM orders) (
+        known_status: values(status) IN ('completed', 'pending', 'failed'),
+        has_email:    not_null(email)
+    ) ON VIOLATION QUARANTINE
+)
+ORDER BY order_id
+LIMIT 3;
+
+-- one row per failing day
+SELECT ds, severity, value
+FROM (
+    TABULAR CHECK EVENTS ON orders (
+        rel_count_change(order_date) (start_date := '2026-01-20', end_date := '2026-01-30')
+    )
+);
+
+-- audit mode: SQL returns the lowered query in one `sql` column and runs nothing
+TABULAR CHECK SQL ON orders (has_rows: volume > 0);
+```
+
+Pitfalls:
+
+- **An unbounded row rule is a parser error in suite mode.** Write `EXPECT(amount > 0) >= 1.0`, not
+  a bare `amount > 0`; or append `WARN`, or use `ON VIOLATION`. `not_null(c)` works only with
+  `ON VIOLATION`; in a suite write `null_rate(c) <= 0`.
+- **`<` and `>` are strict:** `volume > 0` fails on an empty table, `null_rate(c) < 0.05` fails at
+  exactly 0.05. `TABULAR CHECK EVENTS` takes inclusive bounds only.
+- **`ON VIOLATION` tests single rows:** bounds and `WARN` cannot be combined with it, and dataset
+  rules (`volume`, `null_rate`, ...) are rejected. A predicate that is `NULL` counts as violated.
+- **`SEMANTIC(...)` needs `anofox_decide`**, and a hosted model needs the rule option
+  `allow_remote := true`: `SEMANTIC(note, 'Is this polite?') >= 0.9 (allow_remote := true)`.
+- **Rule options come after the bound** and before `WARN`. Unknown options are parser errors.
+- Wrap a statement in parentheses to query it: `SELECT ... FROM (TABULAR CHECK ON ...)`.
+
 ## Result history and pipeline gate
 
 Run the suite once into a TEMP table, append it to the history, and gate on that run (a second
@@ -548,5 +634,5 @@ In production replace the fixed dates with tokens so the table needs no daily `U
   for a gate wrap it in `CASE WHEN count(*) > 0 THEN error(...) END`.
 - **Qualified/quoted names**: `'sales.orders'` (schema or attached DB); a table named with a dot is `'"orders.archive"'`.
 - **Inline JSON suites (`run_checks_spec`)**: see `### run_checks_spec` above for stateless CI checks without creating a checks table.
-- **DuckDB 2.0+ dialect (`SET active_grammar_extensions = ['tabular'];` or legacy `SET current_dialect = 'tabular';`)**: suite form `TABULAR CHECK [SQL] ON <table> [WITH (...)] (<rules>)` lowers to `run_checks_spec` (strict `>`/`<` emit `lower_exclusive`/`upper_exclusive`; unbounded row rules require a bound or `WARN`; `WITH (...)` applies to suites only); events form `TABULAR CHECK EVENTS [SQL] ON <table> (<rule>)` lowers to `*_events`; row-level form `TABULAR CHECK [SQL] ON (<table> | (<subquery>)) (<rules>) ON VIOLATION TAG | DROP | QUARANTINE` filters rows with fail-closed `COALESCE` on `NULL` predicates (rejects `WARN` and suite bounds). See `docs/guides/tabular-sql-dialect.md`.
+- **DuckDB 2.0+ dialect**: see `## PEG SQL dialect` above; the full grammar is in `docs/guides/tabular-sql-dialect.md`.
 - **Internals**: See `docs/architecture/04-data-quality-and-contract.md` (check execution, suites, fail-closed filtering, integration contract) and `docs/architecture/07-duckdb-compat-and-peg-dialect.md` (`TABULAR CHECK` lowering).
