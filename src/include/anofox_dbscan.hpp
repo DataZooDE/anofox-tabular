@@ -61,11 +61,13 @@ private:
 	// no neighbours, as in the all-pairs search (their distance to every point is Inf or NaN).
 	static constexpr size_t NOT_SORTED = std::numeric_limits<size_t>::max();
 	bool use_sorted_1d_ = false;
+	bool use_kd_tree_ = false;                // Whether the last fit searched a KD-tree
+	size_t max_threads_ = 0;                  // Threads of the neighbour search (0 = hardware threads)
 
 	/**
 	 * Input matrix and neighbour index of one multivariate fit: a uniform epsilon-grid for
-	 * low-dimensional data, a scan over the row-major matrix otherwise. Defined in the
-	 * implementation file.
+	 * low-dimensional data, a KD-tree when the grid does not apply, and a scan over the
+	 * row-major matrix for small or ragged input. Defined in the implementation file.
 	 */
 	struct NeighborIndex;
 
@@ -84,9 +86,18 @@ private:
 	void FitGeneral(const NeighborIndex& index);
 
 	/**
+	 * FitGeneral on several threads: the neighbour counts and core points of all points are found
+	 * in parallel, then the clusters are expanded sequentially in input order. The result is
+	 * identical to the sequential algorithm. Memory stays O(N): only core points with few
+	 * neighbours keep their neighbour list, the others are searched again when expanded.
+	 */
+	void FitGeneralParallel(const NeighborIndex& index, size_t n_threads);
+
+	/**
 	 * Find all neighbors within epsilon radius
 	 * @param index: Input matrix and neighbour index
 	 * @param point_idx: Index of query point
+	 * @param interrupt_check: Called before and regularly during the search (may be empty)
 	 * @param neighbors: Output - indices of neighbor points; cleared first.
 	 *        Passed in so callers can reuse one scratch buffer across the
 	 *        many region queries of a fit (issue #60).
@@ -94,6 +105,7 @@ private:
 	void RegionQuery(
 		const NeighborIndex& index,
 		size_t point_idx,
+		const std::function<void()>& interrupt_check,
 		std::vector<size_t>& neighbors
 	) const;
 
@@ -152,6 +164,12 @@ public:
 	 * InterruptException when the query is interrupted).
 	 */
 	void SetInterruptCheck(std::function<void()> interrupt_check) { interrupt_check_ = std::move(interrupt_check); }
+
+	/**
+	 * Limit the threads of the multivariate neighbour search. The result does not depend on it.
+	 * @param max_threads: 0 (default) for the number of hardware threads; at most 16 are used
+	 */
+	void SetMaxThreads(size_t max_threads) { max_threads_ = max_threads; }
 
 	/**
 	 * Fit DBSCAN to data
@@ -215,6 +233,12 @@ public:
 	 * comparing every pair of points
 	 */
 	bool UsesSortedSearch() const { return use_sorted_1d_; }
+
+	/**
+	 * True when the last Fit searched the neighbours in a KD-tree (multivariate data the
+	 * epsilon-grid does not cover)
+	 */
+	bool UsesKDTree() const { return use_kd_tree_; }
 };
 
 } // namespace anofox

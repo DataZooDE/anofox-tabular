@@ -1,7 +1,10 @@
 #include "anofox_isolation_forest.hpp"
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cmath>
 #include <limits>
+#include <memory>
 #include <numeric>
 #include <stdexcept>
 
@@ -43,15 +46,45 @@ struct TreeBuildScratch {
  * length of a leaf with several samples
  */
 static double LeafPathLength(size_t depth, size_t leaf_size) {
-    double path_length = static_cast<double>(depth);
-    if (leaf_size > 1) {
-        // c(n) = 2*H(n-1) - (2*(n-1)/n) where H is harmonic number
-        // Approximation: c(n) ≈ 2*(ln(n-1) + 0.5772) - 2*(n-1)/n
-        double n = static_cast<double>(leaf_size);
-        double c_n = 2.0 * (std::log(n - 1.0) + 0.5772156649) - (2.0 * (n - 1.0) / n);
-        path_length += c_n;
+    return static_cast<double>(depth) + IsolationForest::AveragePathLength(leaf_size);
+}
+
+/**
+ * Maximum tree depth for a sample: ceil(log2(sample_size)) + 1
+ */
+static size_t MaxTreeDepth(size_t sample_size) {
+    if (sample_size <= 1) {
+        return 1;
     }
-    return path_length;
+    return static_cast<size_t>(std::ceil(std::log2(sample_size))) + 1;
+}
+
+/**
+ * Uniform sample of sample_size of the indices 0 .. n - 1 without replacement, in ascending
+ * order. Floyd's algorithm: O(sample_size) memory and draws, whatever the size of n.
+ */
+static std::vector<size_t> UniformSample(size_t n, size_t sample_size, std::mt19937& rng) {
+    std::vector<size_t> result;
+    if (sample_size >= n) {
+        result.resize(n);
+        std::iota(result.begin(), result.end(), 0);
+        return result;
+    }
+    result.reserve(sample_size);
+    std::unordered_set<size_t> selected;
+    selected.reserve(sample_size * 2);
+    for (size_t j = n - sample_size; j < n; j++) {
+        const size_t candidate = std::uniform_int_distribution<size_t>(0, j)(rng);
+        if (selected.insert(candidate).second) {
+            result.push_back(candidate);
+        } else {
+            // Drawn before: take j instead, which no earlier step could draw
+            selected.insert(j);
+            result.push_back(j);
+        }
+    }
+    std::sort(result.begin(), result.end());
+    return result;
 }
 
 /**
@@ -402,8 +435,10 @@ static bool GenerateCategoricalSplitCandidate(
         return false;
     }
 
-    // Randomly partition categories
+    // Randomly partition categories. The iteration order of an unordered_set differs between
+    // standard libraries, so the categories are sorted before the shuffle.
     std::vector<int> category_list(present_categories.begin(), present_categories.end());
+    std::sort(category_list.begin(), category_list.end());
     std::shuffle(category_list.begin(), category_list.end(), rng);
 
     std::uniform_int_distribution<size_t> k_dist(1, category_list.size() - 1);
@@ -619,6 +654,32 @@ void IsolationTree::BuildTree(
     size_t max_depth,
     std::mt19937& rng
 ) {
+    BuildNumericNode([&data](size_t row, size_t feature) { return data[row][feature]; }, data[0].size(),
+                     sample_indices, current_depth, max_depth, rng);
+}
+
+void IsolationTree::BuildTreeFlat(
+    const std::vector<double>& flat_data,
+    size_t n_features,
+    const std::vector<size_t>& sample_indices,
+    size_t current_depth,
+    size_t max_depth,
+    std::mt19937& rng
+) {
+    BuildNumericNode(
+        [&flat_data, n_features](size_t row, size_t feature) { return flat_data[row * n_features + feature]; },
+        n_features, sample_indices, current_depth, max_depth, rng);
+}
+
+template <class VALUE_AT>
+void IsolationTree::BuildNumericNode(
+    const VALUE_AT& value_at,
+    size_t n_features,
+    const std::vector<size_t>& sample_indices,
+    size_t current_depth,
+    size_t max_depth,
+    std::mt19937& rng
+) {
     // Root call of a (re)build: drop any state from a previous build
     if (current_depth == 0) {
         nodes_.clear();
@@ -626,7 +687,6 @@ void IsolationTree::BuildTree(
     }
 
     size_t n_samples = sample_indices.size();
-    size_t n_features = data[0].size();
 
     // Terminal conditions: leaf node
     if (n_samples <= 1 || current_depth >= max_depth) {
@@ -648,7 +708,7 @@ void IsolationTree::BuildTree(
     double max_val = std::numeric_limits<double>::lowest();
 
     for (size_t idx : sample_indices) {
-        double val = data[idx][split_feature];
+        double val = value_at(idx, split_feature);
         if (!std::isnan(val)) {
             min_val = std::min(min_val, val);
             max_val = std::max(max_val, val);
@@ -672,7 +732,7 @@ void IsolationTree::BuildTree(
     // Partition samples into left and right
     std::vector<size_t> left_indices, right_indices;
     for (size_t idx : sample_indices) {
-        double val = data[idx][split_feature];
+        double val = value_at(idx, split_feature);
         if (std::isnan(val)) {
             // Treat NaN as going left (arbitrary choice)
             left_indices.push_back(idx);
@@ -695,11 +755,11 @@ void IsolationTree::BuildTree(
 
     // Recursively build left subtree
     nodes_[node_idx].left_child = static_cast<int32_t>(nodes_.size());
-    BuildTree(data, left_indices, current_depth + 1, max_depth, rng);
+    BuildNumericNode(value_at, n_features, left_indices, current_depth + 1, max_depth, rng);
 
     // Recursively build right subtree
     nodes_[node_idx].right_child = static_cast<int32_t>(nodes_.size());
-    BuildTree(data, right_indices, current_depth + 1, max_depth, rng);
+    BuildNumericNode(value_at, n_features, right_indices, current_depth + 1, max_depth, rng);
 }
 
 double IsolationTree::ComputePathLength(const std::vector<double>& point) const {
@@ -1099,14 +1159,8 @@ double IsolationTree::ComputeAdjDepthMixedRecursive(
 
     // Terminal node
     if (node.is_leaf) {
-        double path_length = accumulated_depth;
         // Adjustment for leaves with multiple samples
-        if (node.leaf_size > 1) {
-            double n = static_cast<double>(node.leaf_size);
-            double c_n = 2.0 * (std::log(n - 1.0) + 0.5772156649) - (2.0 * (n - 1.0) / n);
-            path_length += c_n;
-        }
-        return path_length;
+        return accumulated_depth + IsolationForest::AveragePathLength(node.leaf_size);
     }
 
     // For adjusted depth, each split contributes between 0 and 2 based on density
@@ -1168,12 +1222,23 @@ double IsolationTree::ComputeAdjDepthMixedRecursive(
 
 double IsolationForest::AveragePathLength(size_t n) {
     if (n <= 1) return 0.0;
+    if (n == 2) return 1.0;
 
-    // Formula: 2 * H(n-1) - (2 * (n-1) / n)
-    // Where H(n) is the harmonic number, approximated as ln(n) + γ (Euler-Mascheroni constant)
-    // This approximation is accurate and O(1) instead of O(n)
-    double h_approx = std::log(static_cast<double>(n - 1)) + 0.5772156649;
-    return 2.0 * h_approx - (2.0 * static_cast<double>(n - 1) / static_cast<double>(n));
+    // Formula: 2 * H(n-1) - (2 * (n-1) / n) with the harmonic number H(k) = 1 + 1/2 + ... + 1/k.
+    // The approximation H(k) = ln(k) + gamma is too small by about 1/(2k). That matters for the
+    // small leaves most points end in (0.15 instead of c(2) = 1), so those take H from a table.
+    static constexpr size_t MAX_EXACT_SIZE = 64;
+    static const std::array<double, MAX_EXACT_SIZE> HARMONIC = []() {
+        std::array<double, MAX_EXACT_SIZE> table {};
+        for (size_t k = 1; k < MAX_EXACT_SIZE; k++) {
+            table[k] = table[k - 1] + 1.0 / static_cast<double>(k);
+        }
+        return table;
+    }();
+    const double harmonic = n <= MAX_EXACT_SIZE
+        ? HARMONIC[n - 1]
+        : std::log(static_cast<double>(n - 1)) + 0.5772156649015328606;
+    return 2.0 * harmonic - (2.0 * static_cast<double>(n - 1) / static_cast<double>(n));
 }
 
 void IsolationForest::ClearCompactTrees() {
@@ -1252,28 +1317,30 @@ double IsolationForest::DepthScore(double sum_path_length) const {
     return std::pow(2.0, -avg_path_length / c);
 }
 
-void IsolationForest::Fit(const std::vector<std::vector<double>>& data) {
-    if (data.empty()) {
-        return;
-    }
-
-    // Validate input shape at the public API boundary
-    const size_t n_features = data[0].size();
+/**
+ * Validate the feature count of numeric data
+ */
+static void ValidateFeatureCount(size_t n_features, const std::string& function_name) {
     if (n_features == 0) {
-        throw std::invalid_argument(
-            "IsolationForest::Fit: rows must contain at least one feature");
+        throw std::invalid_argument(function_name + ": rows must contain at least one feature");
     }
     if (n_features > std::numeric_limits<uint16_t>::max()) {
-        throw std::invalid_argument(
-            "IsolationForest::Fit: too many features (maximum 65535)");
+        throw std::invalid_argument(function_name + ": too many features (maximum 65535)");
     }
-    for (const auto& row : data) {
-        if (row.size() != n_features) {
-            throw std::invalid_argument(
-                "IsolationForest::Fit: all rows must have the same number of features");
-        }
-    }
+}
 
+/**
+ * Validate that a row-major matrix holds n_points rows of n_features (>= 1) values
+ */
+static void ValidateFlatShape(size_t n_values, size_t n_points, size_t n_features, const std::string& function_name) {
+    // Not n_points * n_features, which could wrap around
+    if (n_values % n_features != 0 || n_values / n_features != n_points) {
+        throw std::invalid_argument(function_name + ": flat_data must hold n_points * n_features values");
+    }
+}
+
+template <class BUILD_TREE>
+void IsolationForest::FitNumeric(size_t n_rows, size_t n_features, const BUILD_TREE& build_tree) {
     // Reset all model state so a refit behaves exactly like a freshly
     // constructed forest with the same parameters.
     rng_.seed(static_cast<std::mt19937::result_type>(seed_));
@@ -1287,28 +1354,96 @@ void IsolationForest::Fit(const std::vector<std::vector<double>>& data) {
     n_features_ = n_features;
 
     // Ensure sample_size doesn't exceed data size
-    actual_sample_size_ = std::min(sample_size_, data.size());
+    actual_sample_size_ = std::min(sample_size_, n_rows);
+    const size_t max_depth = MaxTreeDepth(actual_sample_size_);
 
-    // Compute max depth for trees
-    // Default: ceil(log2(sample_size)) + 1
-    size_t max_depth = static_cast<size_t>(std::ceil(std::log2(actual_sample_size_))) + 1;
-
-    for (size_t t = 0; t < n_trees_; t++) {
+    for (auto& tree : trees_) {
         if (interrupt_check_) {
             interrupt_check_();
         }
-        // Create random subsample of indices
-        std::vector<size_t> sample_indices(data.size());
-        std::iota(sample_indices.begin(), sample_indices.end(), 0);
-
-        // Shuffle and take first sample_size
-        std::shuffle(sample_indices.begin(), sample_indices.end(), rng_);
-        sample_indices.resize(actual_sample_size_);
-
-        // Build tree
-        trees_[t].BuildTree(data, sample_indices, 0, max_depth, rng_);
+        build_tree(tree, UniformSample(n_rows, actual_sample_size_, rng_), max_depth);
     }
     CompileCompactTrees();
+}
+
+void IsolationForest::Fit(const std::vector<std::vector<double>>& data) {
+    if (data.empty()) {
+        return;
+    }
+
+    // Validate input shape at the public API boundary
+    const size_t n_features = data[0].size();
+    ValidateFeatureCount(n_features, "IsolationForest::Fit");
+    for (const auto& row : data) {
+        if (row.size() != n_features) {
+            throw std::invalid_argument(
+                "IsolationForest::Fit: all rows must have the same number of features");
+        }
+    }
+
+    FitNumeric(data.size(), n_features,
+               [&](IsolationTree& tree, const std::vector<size_t>& sample_indices, size_t max_depth) {
+                   tree.BuildTree(data, sample_indices, 0, max_depth, rng_);
+               });
+}
+
+void IsolationForest::FitFlat(const std::vector<double>& flat_data, size_t n_points, size_t n_features) {
+    ValidateFeatureCount(n_features, "IsolationForest::FitFlat");
+    ValidateFlatShape(flat_data.size(), n_points, n_features, "IsolationForest::FitFlat");
+    if (n_points == 0) {
+        return;
+    }
+
+    FitNumeric(n_points, n_features,
+               [&](IsolationTree& tree, const std::vector<size_t>& sample_indices, size_t max_depth) {
+                   tree.BuildTreeFlat(flat_data, n_features, sample_indices, 0, max_depth, rng_);
+               });
+}
+
+void IsolationForest::ValidateNumericPoint(size_t n_values) const {
+    if (is_mixed_type_) {
+        throw std::invalid_argument(
+            "IsolationForest::Score: forest was fitted on mixed-type data; use ScoreMixed");
+    }
+    if (n_values != n_features_) {
+        throw std::invalid_argument(
+            "IsolationForest::Score: point width does not match the fitted feature count");
+    }
+}
+
+template <class MAKE_SCORER>
+std::vector<double> IsolationForest::ScoreRows(size_t n_rows, const MAKE_SCORER& make_scorer) const {
+    // Below this size starting threads costs more than it saves
+    static constexpr size_t MIN_PARALLEL_ROWS = 8192;
+    static constexpr size_t CHUNK_ROWS = 4096;
+
+    std::vector<double> scores(n_rows);
+    const auto score_range = [&](const auto& scorer, size_t begin, size_t end, const std::function<void()>& check) {
+        for (size_t row = begin; row < end; row++) {
+            if (check && row % INTERRUPT_CHECK_ROWS == 0) {
+                check();
+            }
+            scores[row] = scorer(row);
+        }
+    };
+
+    size_t n_threads = 1;
+    if (n_rows >= MIN_PARALLEL_ROWS) {
+        n_threads = std::min(ResolveThreadCount(max_threads_), (n_rows + CHUNK_ROWS - 1) / CHUNK_ROWS);
+    }
+    if (n_threads <= 1) {
+        score_range(make_scorer(), 0, n_rows, interrupt_check_);
+        return scores;
+    }
+
+    std::atomic<size_t> next_row{0};
+    RunWorkers(n_threads, interrupt_check_, [&](size_t, const std::function<void()>& check) {
+        const auto scorer = make_scorer();
+        for (size_t begin = next_row.fetch_add(CHUNK_ROWS); begin < n_rows; begin = next_row.fetch_add(CHUNK_ROWS)) {
+            score_range(scorer, begin, std::min(n_rows, begin + CHUNK_ROWS), check);
+        }
+    });
+    return scores;
 }
 
 double IsolationForest::Score(const std::vector<double>& point) const {
@@ -1316,14 +1451,7 @@ double IsolationForest::Score(const std::vector<double>& point) const {
         return 0.0;
     }
 
-    if (is_mixed_type_) {
-        throw std::invalid_argument(
-            "IsolationForest::Score: forest was fitted on mixed-type data; use ScoreMixed");
-    }
-    if (point.size() != n_features_) {
-        throw std::invalid_argument(
-            "IsolationForest::Score: point width does not match the fitted feature count");
-    }
+    ValidateNumericPoint(point.size());
 
     if (has_compact_trees_) {
         return DepthScore(CompactPathLengthSum([&point](size_t feature) { return point[feature]; }));
@@ -1338,17 +1466,38 @@ double IsolationForest::Score(const std::vector<double>& point) const {
 std::vector<double> IsolationForest::ScoreBatch(
     const std::vector<std::vector<double>>& data
 ) const {
-    std::vector<double> scores;
-    scores.reserve(data.size());
+    return ScoreRows(data.size(), [&]() { return [&](size_t row) { return Score(data[row]); }; });
+}
 
-    for (const auto& point : data) {
-        if (interrupt_check_ && scores.size() % INTERRUPT_CHECK_ROWS == 0) {
-            interrupt_check_();
-        }
-        scores.push_back(Score(point));
+std::vector<double> IsolationForest::ScoreBatchFlat(
+    const std::vector<double>& flat_data,
+    size_t n_points,
+    size_t n_features
+) const {
+    ValidateFeatureCount(n_features, "IsolationForest::ScoreBatchFlat");
+    ValidateFlatShape(flat_data.size(), n_points, n_features, "IsolationForest::ScoreBatchFlat");
+    if (n_points == 0 || trees_.empty()) {
+        return std::vector<double>(n_points, 0.0);
     }
+    ValidateNumericPoint(n_features);
 
-    return scores;
+    if (has_compact_trees_) {
+        return ScoreRows(n_points, [&]() {
+            return [&](size_t row) {
+                const double* point = flat_data.data() + row * n_features;
+                return DepthScore(CompactPathLengthSum([point](size_t feature) { return point[feature]; }));
+            };
+        });
+    }
+    // Forest too large for the compact trees: traverse the trees with one point buffer per thread
+    return ScoreRows(n_points, [&]() {
+        auto point = std::make_shared<std::vector<double>>(n_features);
+        return [&, point](size_t row) {
+            const auto begin = flat_data.begin() + static_cast<std::ptrdiff_t>(row * n_features);
+            point->assign(begin, begin + static_cast<std::ptrdiff_t>(n_features));
+            return Score(*point);
+        };
+    });
 }
 
 // Relative tolerance under which two anomaly scores count as tied. Identical
@@ -1502,9 +1651,7 @@ void IsolationForest::FitMixed(
     // Ensure sample_size doesn't exceed data size
     actual_sample_size_ = std::min(sample_size_, n_rows);
 
-    // Compute max depth for trees
-    // Default: ceil(log2(sample_size)) + 1
-    size_t max_depth = static_cast<size_t>(std::ceil(std::log2(actual_sample_size_))) + 1;
+    const size_t max_depth = MaxTreeDepth(actual_sample_size_);
 
     // The weighted sampler is built once and shared by all trees
     WeightedSampler weighted_sampler(sample_weights_);
@@ -1517,11 +1664,8 @@ void IsolationForest::FitMixed(
         std::vector<size_t> sample_indices;
 
         if (sample_weights_.empty()) {
-            // Uniform sampling (original behavior)
-            sample_indices.resize(n_rows);
-            std::iota(sample_indices.begin(), sample_indices.end(), 0);
-            std::shuffle(sample_indices.begin(), sample_indices.end(), rng_);
-            sample_indices.resize(actual_sample_size_);
+            // Uniform sampling
+            sample_indices = UniformSample(n_rows, actual_sample_size_, rng_);
         } else {
             // Weighted sampling
             sample_indices = weighted_sampler.Draw(actual_sample_size_, rng_, interrupt_check_);
@@ -1620,48 +1764,42 @@ std::vector<double> IsolationForest::ScoreBatchMixed(
         }
     }
 
-    std::vector<double> scores;
-    scores.reserve(n_rows);
-
     // Compiled trees read the columns directly, without assembling the row first
     const bool columns_match = is_mixed_type_ && n_features == n_features_ &&
                                std::all_of(data.begin(), data.end(), [](const ColumnData& column) {
                                    return column.type == FeatureType::NUMERIC;
                                });
     if (has_compact_trees_ && columns_match) {
-        for (size_t row = 0; row < n_rows; row++) {
-            if (interrupt_check_ && row % INTERRUPT_CHECK_ROWS == 0) {
-                interrupt_check_();
-            }
-            scores.push_back(DepthScore(
-                CompactPathLengthSum([&data, row](size_t feature) { return data[feature].numeric_values[row]; })));
-        }
-        return scores;
+        return ScoreRows(n_rows, [&]() {
+            return [&](size_t row) {
+                return DepthScore(
+                    CompactPathLengthSum([&data, row](size_t feature) { return data[feature].numeric_values[row]; }));
+            };
+        });
     }
 
-    // Prepare vectors for each row
-    std::vector<double> numeric_values(n_features);
-    std::vector<int> category_indices(n_features);
-
-    for (size_t row = 0; row < n_rows; row++) {
-        if (interrupt_check_ && row % INTERRUPT_CHECK_ROWS == 0) {
-            interrupt_check_();
-        }
-        // Extract values for this row
-        for (size_t col = 0; col < n_features; col++) {
-            if (data[col].type == FeatureType::NUMERIC) {
-                numeric_values[col] = data[col].numeric_values[row];
-                category_indices[col] = -1;  // Not used for numeric
-            } else {
-                numeric_values[col] = std::numeric_limits<double>::quiet_NaN();  // Not used for categorical
-                category_indices[col] = data[col].category_indices[row];
+    // The buffers one thread assembles its rows in
+    struct RowBuffers {
+        std::vector<double> numeric_values;
+        std::vector<int> category_indices;
+    };
+    return ScoreRows(n_rows, [&]() {
+        auto buffers = std::make_shared<RowBuffers>();
+        buffers->numeric_values.resize(n_features);
+        buffers->category_indices.resize(n_features);
+        return [&, buffers](size_t row) {
+            for (size_t col = 0; col < n_features; col++) {
+                if (data[col].type == FeatureType::NUMERIC) {
+                    buffers->numeric_values[col] = data[col].numeric_values[row];
+                    buffers->category_indices[col] = -1;  // Not used for numeric
+                } else {
+                    buffers->numeric_values[col] = std::numeric_limits<double>::quiet_NaN();  // Not used for categorical
+                    buffers->category_indices[col] = data[col].category_indices[row];
+                }
             }
-        }
-
-        scores.push_back(ScoreMixed(numeric_values, category_indices));
-    }
-
-    return scores;
+            return ScoreMixed(buffers->numeric_values, buffers->category_indices);
+        };
+    });
 }
 
 } // namespace anofox

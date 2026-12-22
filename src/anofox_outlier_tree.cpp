@@ -1,21 +1,25 @@
 #include "include/anofox_outlier_tree.hpp"
 #include "include/anofox_function_alias.hpp"
 #include "include/anofox_id_column.hpp"
+#include "include/anofox_metric.hpp"
 #include "anofox_sql_utils.hpp"
 #include "telemetry.hpp"
 #include "anofox_trace.hpp"
 #include "duckdb/common/types/vector.hpp"
+#include "duckdb/execution/execution_context.hpp"
 #include "duckdb/function/table_function.hpp"
-#include "duckdb/main/connection.hpp"
 #include "duckdb/main/client_context.hpp"
 #include "duckdb/common/exception.hpp"
 #include "duckdb/common/string_util.hpp"
 #include "duckdb_compat.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <iomanip>
+#include <iterator>
 #include <limits>
+#include <mutex>
 #include <sstream>
 #include <unordered_map>
 #include "anofox_tabular_banner.hpp"
@@ -29,6 +33,8 @@ namespace anofox {
 
 // Rows processed between two interrupt checks within one cluster
 static constexpr size_t INTERRUPT_CHECK_ROWS = 65536;
+// Smallest input whose target columns are processed on several threads
+static constexpr size_t MIN_PARALLEL_ROWS = 256;
 
 OutlierTree::OutlierTree(const OutlierTreeParams& params) : params_(params) {}
 
@@ -48,7 +54,6 @@ std::vector<OutlierExplanation> OutlierTree::FitPredict(
     std::vector<OutlierExplanation> outliers;
     clusters_evaluated_ = 0;
     max_depth_reached_ = 0;
-    outlier_slots_.clear();
 
     if (data.empty() || column_info.empty()) {
         return outliers;
@@ -63,16 +68,55 @@ std::vector<OutlierExplanation> OutlierTree::FitPredict(
     std::vector<size_t> all_indices(n_rows);
     std::iota(all_indices.begin(), all_indices.end(), 0);
 
-    // For each column as target, build a tree and find outliers
-    for (size_t target_col = 0; target_col < data.size(); ++target_col) {
+    // The root node of every target column searches the same splits over all rows. The search
+    // skips columns with fewer rows than two minimum clusters, and a single column has no
+    // predictors.
+    RootSplitCache root_splits(data.size());
+    if (data.size() >= 2 && params_.max_depth > 0 && n_rows >= 2 * params_.min_size_numeric) {
+        for (size_t col = 0; col < data.size(); ++col) {
+            if (interrupt_check_) {
+                interrupt_check_();
+            }
+            if (column_info[col].type == FeatureType::NUMERIC) {
+                root_splits[col] = ComputeSplitInput(data[col], all_indices);
+            }
+        }
+    }
+
+    // For each column as target, build a tree and find outliers. The trees are independent:
+    // each one writes to its own context only.
+    std::vector<TargetContext> contexts(data.size());
+    const auto process_target = [&](size_t target_col, const std::function<void()>& interrupt_check) {
         AnofoxTraceLazy(AnofoxLogLevel::Debug, [&]() {
             return "OutlierTree: Processing target column: " + column_info[target_col].name +
                    " (" + (column_info[target_col].type == FeatureType::NUMERIC ? "numeric" : "categorical") + ")";
         });
 
-        std::vector<SplitCondition> no_conditions;
-        BuildTreeForColumn(data, column_info, target_col, all_indices,
-                          no_conditions, 0, outliers);
+        auto& ctx = contexts[target_col];
+        ctx.interrupt_check = interrupt_check;
+        BuildTreeForColumn(data, column_info, target_col, all_indices, {}, 0, &root_splits, ctx);
+    };
+
+    const size_t n_threads =
+        n_rows >= MIN_PARALLEL_ROWS ? std::min(ResolveThreadCount(max_threads_), data.size()) : 1;
+    if (n_threads > 1) {
+        std::atomic<size_t> next_target{0};
+        RunWorkers(n_threads, interrupt_check_, [&](size_t, const std::function<void()>& check) {
+            for (size_t target_col = next_target++; target_col < data.size(); target_col = next_target++) {
+                process_target(target_col, check);
+            }
+        });
+    } else {
+        for (size_t target_col = 0; target_col < data.size(); ++target_col) {
+            process_target(target_col, interrupt_check_);
+        }
+    }
+
+    // Merge in column order, whatever order the threads finished in
+    for (auto& ctx : contexts) {
+        clusters_evaluated_ += ctx.clusters_evaluated;
+        max_depth_reached_ = std::max(max_depth_reached_, ctx.max_depth_reached);
+        std::move(ctx.outliers.begin(), ctx.outliers.end(), std::back_inserter(outliers));
     }
 
     AnofoxTrace(AnofoxLogLevel::Info,
@@ -90,13 +134,14 @@ void OutlierTree::BuildTreeForColumn(
     const std::vector<size_t>& row_indices,
     const std::vector<SplitCondition>& current_conditions,
     size_t current_depth,
-    std::vector<OutlierExplanation>& outliers
-) {
-    CheckInterrupt();
+    const RootSplitCache* root_splits,
+    TargetContext& ctx
+) const {
+    ctx.CheckInterrupt();
 
     // Update max depth reached
-    if (current_depth > max_depth_reached_) {
-        max_depth_reached_ = current_depth;
+    if (current_depth > ctx.max_depth_reached) {
+        ctx.max_depth_reached = current_depth;
     }
 
     // Check minimum size requirements
@@ -109,13 +154,13 @@ void OutlierTree::BuildTreeForColumn(
     }
 
     // Check for outliers in current cluster
-    clusters_evaluated_++;
+    ctx.clusters_evaluated++;
     if (column_info[target_col].type == FeatureType::NUMERIC) {
         FindOutliersInNumericCluster(data, column_info, target_col,
-                                     row_indices, current_conditions, outliers);
+                                     row_indices, current_conditions, ctx);
     } else {
         FindOutliersInCategoricalCluster(data, column_info, target_col,
-                                         row_indices, current_conditions, outliers);
+                                         row_indices, current_conditions, ctx);
     }
 
     // Check depth limit
@@ -148,10 +193,10 @@ void OutlierTree::BuildTreeForColumn(
         std::optional<SplitCondition> split;
         if (column_info[pred_col].type == FeatureType::NUMERIC) {
             split = FindBestNumericSplit(data, column_info, pred_col, target_col, row_indices,
-                                         current_target_metric);
+                                         current_target_metric, root_splits, ctx);
         } else {
             split = FindBestCategoricalSplit(data, column_info, pred_col, target_col, row_indices,
-                                             current_target_metric);
+                                             current_target_metric, ctx);
         }
 
         if (split) {
@@ -198,11 +243,11 @@ void OutlierTree::BuildTreeForColumn(
     // Recurse on both branches
     if (best_left_indices.size() >= min_size) {
         BuildTreeForColumn(data, column_info, target_col, best_left_indices,
-                          left_conditions, current_depth + 1, outliers);
+                          left_conditions, current_depth + 1, nullptr, ctx);
     }
     if (best_right_indices.size() >= min_size) {
         BuildTreeForColumn(data, column_info, target_col, best_right_indices,
-                          right_conditions, current_depth + 1, outliers);
+                          right_conditions, current_depth + 1, nullptr, ctx);
     }
 }
 
@@ -212,8 +257,8 @@ void OutlierTree::FindOutliersInNumericCluster(
     size_t target_col,
     const std::vector<size_t>& row_indices,
     const std::vector<SplitCondition>& conditions,
-    std::vector<OutlierExplanation>& outliers
-) {
+    TargetContext& ctx
+) const {
     if (row_indices.size() < params_.min_size_numeric) {
         return;
     }
@@ -262,7 +307,7 @@ void OutlierTree::FindOutliersInNumericCluster(
     size_t rows_seen = 0;
     for (size_t idx : row_indices) {
         if (++rows_seen % INTERRUPT_CHECK_ROWS == 0) {
-            CheckInterrupt();
+            ctx.CheckInterrupt();
         }
         double value = data[target_col].numeric_values[idx];
         if (std::isnan(value)) {
@@ -342,7 +387,7 @@ void OutlierTree::FindOutliersInNumericCluster(
         outlier.outlier_score = score;
 
         GenerateExplanation(outlier, column_info);
-        if (AddOrReplaceOutlier(outliers, std::move(outlier))) {
+        if (AddOrReplaceOutlier(ctx, std::move(outlier))) {
             outlier_count++;
         }
     }
@@ -354,8 +399,8 @@ void OutlierTree::FindOutliersInCategoricalCluster(
     size_t target_col,
     const std::vector<size_t>& row_indices,
     const std::vector<SplitCondition>& conditions,
-    std::vector<OutlierExplanation>& outliers
-) {
+    TargetContext& ctx
+) const {
     if (row_indices.size() < params_.min_size_categ) {
         return;
     }
@@ -408,7 +453,7 @@ void OutlierTree::FindOutliersInCategoricalCluster(
     size_t rows_seen = 0;
     for (size_t idx : row_indices) {
         if (++rows_seen % INTERRUPT_CHECK_ROWS == 0) {
-            CheckInterrupt();
+            ctx.CheckInterrupt();
         }
         const int cat = data[target_col].category_indices[idx];
         if (cat < 0 || static_cast<size_t>(cat) >= bucket_of_category.size()) {
@@ -445,7 +490,7 @@ void OutlierTree::FindOutliersInCategoricalCluster(
             outlier.z_score = 1.0 / std::sqrt(prop);
 
             GenerateExplanation(outlier, column_info);
-            if (AddOrReplaceOutlier(outliers, std::move(outlier))) {
+            if (AddOrReplaceOutlier(ctx, std::move(outlier))) {
                 outlier_count++;
             }
         }
@@ -489,32 +534,52 @@ static std::vector<double> QuartileMidpoints(std::vector<double> values) {
     return midpoints;
 }
 
+OutlierTree::NumericSplitInput OutlierTree::ComputeSplitInput(
+    const ColumnData& data,
+    const std::vector<size_t>& row_indices
+) const {
+    NumericSplitInput input;
+    input.values.reserve(row_indices.size());
+    input.valid_rows.reserve(row_indices.size());
+
+    for (size_t idx : row_indices) {
+        double val = data.numeric_values[idx];
+        if (!std::isnan(val) && !std::isinf(val)) {
+            input.values.push_back(val);
+            input.valid_rows.push_back(idx);
+        }
+    }
+
+    // Several candidate split points: the midpoints below the quartile positions of the
+    // sorted values
+    if (input.values.size() >= 2 * params_.min_size_numeric) {
+        input.candidates = QuartileMidpoints(input.values);
+    }
+    return input;
+}
+
 std::optional<SplitCondition> OutlierTree::FindBestNumericSplit(
     const std::vector<ColumnData>& data,
     const std::vector<ColumnInfo>& column_info,
     size_t predictor_col,
     size_t target_col,
     const std::vector<size_t>& row_indices,
-    double current_target_metric
-) {
-    CheckInterrupt();
+    double current_target_metric,
+    const RootSplitCache* root_splits,
+    TargetContext& ctx
+) const {
+    ctx.CheckInterrupt();
     if (row_indices.size() < 2 * params_.min_size_numeric) {
         return std::nullopt;
     }
 
-    // Collect valid values and their rows
-    std::vector<double> values;
-    std::vector<size_t> valid_rows;
-    values.reserve(row_indices.size());
-    valid_rows.reserve(row_indices.size());
-
-    for (size_t idx : row_indices) {
-        double val = data[predictor_col].numeric_values[idx];
-        if (!std::isnan(val) && !std::isinf(val)) {
-            values.push_back(val);
-            valid_rows.push_back(idx);
-        }
+    NumericSplitInput node_input;
+    if (!root_splits) {
+        node_input = ComputeSplitInput(data[predictor_col], row_indices);
     }
+    const NumericSplitInput& input = root_splits ? (*root_splits)[predictor_col] : node_input;
+    const std::vector<double>& values = input.values;
+    const std::vector<size_t>& valid_rows = input.valid_rows;
 
     if (values.size() < 2 * params_.min_size_numeric) {
         return std::nullopt;
@@ -527,16 +592,12 @@ std::optional<SplitCondition> OutlierTree::FindBestNumericSplit(
     size_t min_left = params_.min_size_numeric;
     size_t min_right = params_.min_size_numeric;
 
-    // Try several candidate split points: the midpoints below the quartile positions of the
-    // sorted values
-    const std::vector<double> candidates = QuartileMidpoints(values);
-
     // Scratch buffers reused across candidate split points (issue #60)
     std::vector<size_t> left_idx, right_idx;
     left_idx.reserve(values.size());
     right_idx.reserve(values.size());
 
-    for (double split_val : candidates) {
+    for (double split_val : input.candidates) {
         left_idx.clear();
         right_idx.clear();
         for (size_t i = 0; i < values.size(); ++i) {
@@ -587,9 +648,10 @@ std::optional<SplitCondition> OutlierTree::FindBestCategoricalSplit(
     size_t predictor_col,
     size_t target_col,
     const std::vector<size_t>& row_indices,
-    double current_target_metric
-) {
-    CheckInterrupt();
+    double current_target_metric,
+    TargetContext& ctx
+) const {
+    ctx.CheckInterrupt();
     if (row_indices.size() < 2 * params_.min_size_categ) {
         return std::nullopt;
     }
@@ -678,7 +740,7 @@ std::optional<SplitCondition> OutlierTree::FindBestCategoricalSplit(
 NumericClusterStats OutlierTree::ComputeNumericStats(
     const ColumnData& data,
     const std::vector<size_t>& row_indices
-) {
+) const {
     NumericClusterStats stats;
 
     std::vector<double> values;
@@ -780,7 +842,7 @@ CategoricalClusterStats OutlierTree::ComputeCategoricalStats(
     const ColumnData& data,
     const ColumnInfo& column_info,
     const std::vector<size_t>& row_indices
-) {
+) const {
     CategoricalClusterStats stats;
     stats.n_categories = column_info.GetCategoryCount();
     stats.category_counts.resize(stats.n_categories, 0);
@@ -799,7 +861,7 @@ CategoricalClusterStats OutlierTree::ComputeCategoricalStats(
 void OutlierTree::GenerateExplanation(
     OutlierExplanation& outlier,
     const std::vector<ColumnInfo>& column_info
-) {
+) const {
     std::ostringstream oss;
 
     // Start with the outlier value
@@ -846,7 +908,7 @@ double OutlierTree::ComputeVarianceGain(
     const std::vector<size_t>& right_indices,
     const ColumnData& data,
     double current_variance
-) {
+) const {
     if (left_indices.empty() || right_indices.empty()) {
         return 0.0;
     }
@@ -866,7 +928,7 @@ double OutlierTree::ComputeInfoGain(
     const ColumnData& data,
     const ColumnInfo& column_info,
     double current_entropy
-) {
+) const {
     if (left_indices.empty() || right_indices.empty()) {
         return 0.0;
     }
@@ -930,7 +992,7 @@ void OutlierTree::PartitionRows(
     const std::vector<size_t>& row_indices,
     std::vector<size_t>& left_indices,
     std::vector<size_t>& right_indices
-) {
+) const {
     left_indices.clear();
     right_indices.clear();
     left_indices.reserve(row_indices.size());
@@ -964,14 +1026,11 @@ void OutlierTree::PartitionRows(
     }
 }
 
-bool OutlierTree::AddOrReplaceOutlier(
-    std::vector<OutlierExplanation>& outliers,
-    OutlierExplanation&& outlier
-) {
-    auto key = std::make_pair(outlier.row_idx, outlier.target_column_idx);
-    auto it = outlier_slots_.find(key);
-    if (it == outlier_slots_.end()) {
-        outlier_slots_.emplace(key, outliers.size());
+bool OutlierTree::AddOrReplaceOutlier(TargetContext& ctx, OutlierExplanation&& outlier) const {
+    auto& outliers = ctx.outliers;
+    auto it = ctx.outlier_slots.find(outlier.row_idx);
+    if (it == ctx.outlier_slots.end()) {
+        ctx.outlier_slots.emplace(outlier.row_idx, outliers.size());
         outliers.push_back(std::move(outlier));
         return true;
     }
@@ -987,132 +1046,117 @@ bool OutlierTree::AddOrReplaceOutlier(
 // DuckDB Table Function Implementation
 //===--------------------------------------------------------------------===//
 
-// Bind data for outlier_tree table function
-struct OutlierTreeBindData : public TableFunctionData {
-    std::string table_name;
-    std::vector<std::string> column_names;
-    std::vector<FeatureType> column_types;  // resolved at bind: VARCHAR/ENUM categorical, else numeric
+using anomaly::OptionOr;
+
+// The options of an outlier_tree call, validated
+struct OutlierTreeOptions {
     std::string output_mode;  // "summary" or "outliers"
     OutlierTreeParams params;
-    IdColumn id_column;       // optional pass-through identifier ('outliers' mode)
-
-    OutlierTreeBindData(std::string tbl, std::vector<std::string> cols,
-                        std::string mode, OutlierTreeParams p)
-        : table_name(std::move(tbl)), column_names(std::move(cols)),
-          output_mode(std::move(mode)), params(p) {}
 };
 
-// Global state for outlier_tree execution
+// Bind data for outlier_tree_query (immutable after bind)
+struct OutlierTreeBindData : public TableFunctionData {
+    vector<idx_t> feature_columns;     // Input columns to analyze
+    std::vector<std::string> column_names;
+    std::vector<bool> is_categorical;  // VARCHAR/ENUM categorical, else numeric
+    OutlierTreeOptions options;
+    IdColumn id_column;                // optional pass-through identifier ('outliers' mode)
+    idx_t id_col_idx = DConstants::INVALID_INDEX;
+};
+
+// Global state for outlier_tree execution: the collected input, then the findings
 struct OutlierTreeGlobalState : public GlobalTableFunctionState {
-    bool executed = false;
+    std::mutex lock;  // Pipelines of one input (UNION ALL) can overlap
+    bool computed = false;
     idx_t current_row = 0;
 
-    // Results
-    std::vector<OutlierExplanation> outliers;
+    // Collected input
+    unique_ptr<anomaly::FeatureReader> reader;
+    SelectionVector kept_rows;
+    int64_t source_row = 0;
+    std::vector<ColumnInfo> column_info;
+    std::vector<ColumnData> data;
     // Maps a compacted (NULL-filtered) row index back to its 1-based
     // position in the source table, so reported row ids match the source.
     std::vector<int64_t> source_row_ids;
-    // id_column values, indexed like source_row_ids (empty without id_column)
-    std::vector<Value> id_values;
+    // id_column values, indexed like source_row_ids (nullptr without id_column)
+    unique_ptr<IdColumnBuffer> ids;
+
+    // Results
+    std::vector<OutlierExplanation> outliers;
+    std::vector<Value> outlier_ids;  // id_column value per outlier (empty without id_column)
     int64_t total_rows = 0;
-    int64_t columns_analyzed = 0;
     int64_t clusters_evaluated = 0;
     int64_t max_depth_reached = 0;
 };
 
 // Initialize global state
-static unique_ptr<GlobalTableFunctionState> OutlierTreeInit(ClientContext &, TableFunctionInitInput &) {
-    return make_uniq<OutlierTreeGlobalState>();
+static unique_ptr<GlobalTableFunctionState> OutlierTreeInit(ClientContext &context, TableFunctionInitInput &input) {
+    auto &bind_data = input.bind_data->Cast<OutlierTreeBindData>();
+    auto state = make_uniq<OutlierTreeGlobalState>();
+    state->reader = make_uniq<anomaly::FeatureReader>(context, bind_data.feature_columns, bind_data.is_categorical);
+    state->kept_rows.Initialize(STANDARD_VECTOR_SIZE);
+    const size_t n_cols = bind_data.column_names.size();
+    state->column_info.resize(n_cols);
+    state->data.resize(n_cols);
+    for (size_t i = 0; i < n_cols; ++i) {
+        const auto type = bind_data.is_categorical[i] ? FeatureType::CATEGORICAL : FeatureType::NUMERIC;
+        state->column_info[i].type = type;
+        state->column_info[i].name = bind_data.column_names[i];
+        state->data[i].type = type;
+    }
+    if (bind_data.id_column.Enabled()) {
+        state->ids = make_uniq<IdColumnBuffer>(context, bind_data.id_column.type);
+    }
+    return state;
 }
 
-// Bind function
-static unique_ptr<FunctionData> OutlierTreeBind(ClientContext &context, TableFunctionBindInput &input,
-                                                 vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
-    PostHogTelemetry::Instance().RecordFunctionCall("outlier_tree");
+// Options of outlier_tree and outlier_tree_query, positional (from index 2 on) or named, with
+// their defaults for an absent or NULL value. Integral values are read as signed so that
+// negative inputs can be rejected before any cast to size_t.
+static OutlierTreeOptions ParseOutlierTreeOptions(const TableFunctionBindInput &input,
+                                                  const std::string &function_name) {
+    const auto output_mode = OptionOr<string>(input, 2, "output_mode", "summary");
+    const auto max_depth = OptionOr<int64_t>(input, 3, "max_depth", 4);
+    const auto max_perc_outliers = OptionOr<double>(input, 4, "max_perc_outliers", 0.01);
+    const auto min_size_numeric = OptionOr<int64_t>(input, 5, "min_size_numeric", 25);
+    const auto min_size_categ = OptionOr<int64_t>(input, 6, "min_size_categ", 75);
+    const auto z_norm = OptionOr<double>(input, 7, "z_norm", 2.67);
+    const auto z_outlier = OptionOr<double>(input, 8, "z_outlier", 8.0);
 
-    if (input.inputs.size() < 2) {
-        throw BinderException("outlier_tree requires at least 2 arguments: table_name, columns");
-    }
+    OutlierTreeOptions options;
+    options.output_mode = NormalizeAnomalyOutputMode(output_mode, "outliers", function_name);
 
-    std::string table_name = RequireNonNullArgument(input, 0, "outlier_tree", "table_name");
-    RejectTempTable(context, "outlier_tree", table_name);
-    RejectUncommittedChanges(context, "outlier_tree");
-    std::string columns_str = RequireNonNullArgument(input, 1, "outlier_tree", "columns");
-
-    // Parse column names (trimmed, surrounding quotes removed), as the other anomaly functions do
-    std::vector<std::string> column_names = ParseCommaSeparatedColumns(columns_str);
-    if (column_names.empty()) {
-        throw BinderException("outlier_tree: columns must contain at least one column");
-    }
-
-    // Resolve the feature columns now (case-insensitive, the table's spelling from here on) and
-    // check their types: numeric columns (BOOLEAN as 0/1) are read as DOUBLE, VARCHAR and ENUM
-    // as categories. Anything else (DATE, TIMESTAMP, LIST, ...) failed late with a cast error.
-    std::vector<FeatureType> column_types;
-    {
-        std::vector<std::string> resolved_names;
-        for (auto &column : ResolveColumns(context, "outlier_tree", table_name,
-                                                    vector<string>(column_names.begin(), column_names.end()))) {
-            auto type_id = column.type.id();
-            if (type_id == LogicalTypeId::VARCHAR || type_id == LogicalTypeId::ENUM) {
-                column_types.push_back(FeatureType::CATEGORICAL);
-            } else if (column.type.IsNumeric() || type_id == LogicalTypeId::BOOLEAN) {
-                column_types.push_back(FeatureType::NUMERIC);
-            } else {
-                throw BinderException("outlier_tree: column '%s' must be numeric or categorical (VARCHAR), got %s",
-                                      column.name, column.type.ToString());
-            }
-            resolved_names.push_back(std::move(column.name));
-        }
-        RejectDuplicateColumns("outlier_tree", resolved_names);
-        column_names = std::move(resolved_names);
-    }
-
-    // Parse optional parameters (read integral values as signed so that
-    // negative inputs can be rejected before any cast to size_t)
-    // An absent or NULL parameter takes its default (GetValue on NULL would be an INTERNAL error)
-    auto optional = [&](idx_t index, Value default_value) {
-        return input.inputs.size() > index && !input.inputs[index].IsNull() ? input.inputs[index] : default_value;
-    };
-    std::string output_mode = LowerOption(optional(2, Value("summary")).ToString());
-    int64_t max_depth_raw = optional(3, Value::BIGINT(4)).GetValue<int64_t>();
-    double max_perc_outliers = optional(4, Value::DOUBLE(0.01)).GetValue<double>();
-    int64_t min_size_numeric_raw = optional(5, Value::BIGINT(25)).GetValue<int64_t>();
-    int64_t min_size_categ_raw = optional(6, Value::BIGINT(75)).GetValue<int64_t>();
-    double z_norm = optional(7, Value::DOUBLE(2.67)).GetValue<double>();
-    double z_outlier = optional(8, Value::DOUBLE(8.0)).GetValue<double>();
-
-    if (output_mode != "summary" && output_mode != "outliers") {
-        throw BinderException("outlier_tree: output_mode must be 'summary' or 'outliers'");
-    }
-
-    // Validate parameters while still signed
     static constexpr int64_t MAX_TREE_DEPTH = 1024;
-    if (max_depth_raw < 1 || max_depth_raw > MAX_TREE_DEPTH) {
-        throw BinderException("outlier_tree: max_depth must be >= 1 and <= %s", std::to_string(MAX_TREE_DEPTH));
+    if (max_depth < 1 || max_depth > MAX_TREE_DEPTH) {
+        throw BinderException("%s: max_depth must be >= 1 and <= %s", function_name, std::to_string(MAX_TREE_DEPTH));
     }
-    if (min_size_numeric_raw < 1) {
-        throw BinderException("outlier_tree: min_size_numeric must be >= 1");
+    if (min_size_numeric < 1) {
+        throw BinderException("%s: min_size_numeric must be >= 1", function_name);
     }
-    if (min_size_categ_raw < 1) {
-        throw BinderException("outlier_tree: min_size_categ must be >= 1");
+    if (min_size_categ < 1) {
+        throw BinderException("%s: min_size_categ must be >= 1", function_name);
     }
     // NaN passes every range comparison, so the doubles must be finite explicitly
     if (!std::isfinite(max_perc_outliers) || max_perc_outliers <= 0 || max_perc_outliers > 1) {
-        throw BinderException("outlier_tree: max_perc_outliers must be between 0 and 1");
+        throw BinderException("%s: max_perc_outliers must be between 0 and 1", function_name);
     }
     if (!std::isfinite(z_outlier) || z_outlier <= 0) {
-        throw BinderException("outlier_tree: z_outlier must be positive");
+        throw BinderException("%s: z_outlier must be positive", function_name);
     }
     if (!std::isfinite(z_norm) || z_norm <= 0) {
-        throw BinderException("outlier_tree: z_norm must be positive");
+        throw BinderException("%s: z_norm must be positive", function_name);
     }
 
-    OutlierTreeParams params(static_cast<size_t>(max_depth_raw), max_perc_outliers,
-                             static_cast<size_t>(min_size_numeric_raw),
-                             static_cast<size_t>(min_size_categ_raw), z_norm, z_outlier);
+    options.params = OutlierTreeParams(static_cast<size_t>(max_depth), max_perc_outliers,
+                                       static_cast<size_t>(min_size_numeric),
+                                       static_cast<size_t>(min_size_categ), z_norm, z_outlier);
+    return options;
+}
 
-    // Define output schema based on mode
+// Output schema, without the id column
+static void DefineOutlierTreeSchema(const std::string &output_mode, vector<LogicalType> &return_types,
+                                    duckdb_compat::BindNames &names) {
     if (output_mode == "outliers") {
         names.emplace_back("row_id");
         return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
@@ -1165,128 +1209,162 @@ static unique_ptr<FunctionData> OutlierTreeBind(ClientContext &context, TableFun
         names.emplace_back("message");
         return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
     }
-
-    auto id_column = BindIdColumn(context, input, "outlier_tree", table_name, output_mode == "outliers", "outliers");
-    InsertIdColumn(id_column, "outlier_tree", return_types, names);
-
-    auto bind_data = make_uniq<OutlierTreeBindData>(table_name, column_names, output_mode, params);
-    bind_data->id_column = std::move(id_column);
-    bind_data->column_types = std::move(column_types);
-    return std::move(bind_data);
 }
 
-// Execute function
-static void OutlierTreeExecute(ClientContext &context, TableFunctionInput &data_p, DataChunk &output) {
+// outlier_tree: validate the call against the table, then run outlier_tree_query on it
+static unique_ptr<TableRef> OutlierTreeBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+    const string function_name = "outlier_tree";
+    const string table_name = RequireNonNullArgument(input, 0, function_name, "table_name");
+    const auto requested = anomaly::ParseColumnNamesArgument(input, 1, function_name, "columns");
+    const auto options = ParseOutlierTreeOptions(input, function_name);
+
+    const auto schema = anomaly::InputSchema::FromTable(context, function_name, table_name);
+    vector<string> features;
+    for (auto column : anomaly::ResolveFeatureColumns(function_name, table_name, schema, requested, true)) {
+        features.push_back(schema.names[column]);
+    }
+    vector<string> input_columns = features;
+    auto &params = options.params;
+    vector<std::pair<string, string>> sql_options = {
+        {"output_mode", anomaly::VarcharSQL(options.output_mode)},
+        {"max_depth", anomaly::BigintSQL(static_cast<int64_t>(params.max_depth))},
+        {"max_perc_outliers", anomaly::DoubleSQL(params.max_perc_outliers)},
+        {"min_size_numeric", anomaly::BigintSQL(static_cast<int64_t>(params.min_size_numeric))},
+        {"min_size_categ", anomaly::BigintSQL(static_cast<int64_t>(params.min_size_categ))},
+        {"z_norm", anomaly::DoubleSQL(params.z_norm)},
+        {"z_outlier", anomaly::DoubleSQL(params.z_outlier)}};
+
+    const auto id_column =
+        BindIdColumn(context, input, function_name, table_name, options.output_mode == "outliers", "outliers");
+    if (id_column.Enabled()) {
+        // Reports a name that collides with an output column under this function's name
+        vector<LogicalType> return_types;
+        duckdb_compat::BindNames names;
+        DefineOutlierTreeSchema(options.output_mode, return_types, names);
+        InsertIdColumn(id_column, function_name, return_types, names);
+        input_columns.push_back(id_column.name);
+        sql_options.emplace_back("id_column", anomaly::VarcharSQL(id_column.name));
+    }
+    return anomaly::CallQueryFunction(context, function_name, table_name, input_columns,
+                                      anomaly::VarcharListSQL(features), sql_options);
+}
+
+// Bind function of outlier_tree_query. outlier_tree calls it too, so each call is recorded once.
+static unique_ptr<FunctionData> OutlierTreeQueryBind(ClientContext &, TableFunctionBindInput &input,
+                                                     vector<LogicalType> &return_types,
+                                                     duckdb_compat::BindNames &names) {
+    PostHogTelemetry::Instance().RecordFunctionCall("outlier_tree");
+    const string function_name = "outlier_tree_query";
+    const auto requested = anomaly::ParseColumnNamesArgument(input, 1, function_name, "column_names");
+    auto bind_data = make_uniq<OutlierTreeBindData>();
+    bind_data->options = ParseOutlierTreeOptions(input, function_name);
+
+    // Numeric columns (BOOLEAN as 0/1) are read as DOUBLE, VARCHAR and ENUM as categories
+    const auto schema = anomaly::InputSchema::FromQuery(input);
+    bind_data->feature_columns =
+        anomaly::ResolveFeatureColumns(function_name, "input_table", schema, requested, true);
+    for (auto column : bind_data->feature_columns) {
+        bind_data->column_names.push_back(schema.names[column]);
+        bind_data->is_categorical.push_back(anomaly::IsCategoricalType(schema.types[column]));
+    }
+
+    const auto &output_mode = bind_data->options.output_mode;
+    DefineOutlierTreeSchema(output_mode, return_types, names);
+    bind_data->id_column = BindIdColumnFromSchema(input, function_name, schema.names, schema.types,
+                                                  output_mode == "outliers", "outliers", bind_data->id_col_idx);
+    InsertIdColumn(bind_data->id_column, function_name, return_types, names);
+    return bind_data;
+}
+
+// Collect one input chunk. Rows containing NULL in any selected column are skipped, but their
+// source positions are preserved for row id reporting.
+static OperatorResultType OutlierTreeCollect(ExecutionContext &exec, TableFunctionInput &data_p, DataChunk &input,
+                                             DataChunk &output) {
     auto &bind_data = data_p.bind_data->Cast<OutlierTreeBindData>();
     auto &state = data_p.global_state->Cast<OutlierTreeGlobalState>();
+    ThrowIfInterrupted(exec.client);
+    std::lock_guard<std::mutex> guard(state.lock);
+    anomaly::RejectRowsAfterFit("outlier_tree_query", state.computed, input);
 
-    // Execute algorithm only once
-    if (!state.executed) {
-        state.executed = true;
-
-        // Checked at bind time too, but a prepared statement can be bound long before it runs
-        RejectTempTable(context, "outlier_tree", bind_data.table_name);
-        RejectUncommittedChanges(context, "outlier_tree");
-        auto con = OpenSiblingConnection(context);
-
-        // Column types were resolved and checked at bind time
-        const idx_t n_cols = bind_data.column_names.size();
-        std::vector<ColumnInfo> column_info(n_cols);
-        std::vector<ColumnData> data(n_cols);
-        for (size_t i = 0; i < n_cols; ++i) {
-            column_info[i].type = bind_data.column_types[i];
-            data[i].type = bind_data.column_types[i];
-            column_info[i].name = bind_data.column_names[i];
+    const idx_t n_cols = bind_data.feature_columns.size();
+    const bool keep_rows = bind_data.options.output_mode == "outliers";
+    auto &reader = *state.reader;
+    reader.Load(input);
+    idx_t n_kept = 0;
+    for (idx_t row = 0; row < input.size(); ++row) {
+        state.source_row++;
+        if (reader.HasNull(row)) {
+            continue;
         }
-
-        // Build the data query: categorical columns as VARCHAR, numeric
-        // columns as DOUBLE, so chunks can be read through typed accessors
-        std::string column_list;
-        for (size_t i = 0; i < n_cols; ++i) {
-            if (i > 0) column_list += ", ";
-            column_list += "CAST(" + QuoteSqlIdentifier(bind_data.column_names[i]) +
-                           (column_info[i].type == FeatureType::CATEGORICAL ? " AS VARCHAR)" : " AS DOUBLE)");
+        state.kept_rows.set_index(n_kept++, row);
+        if (keep_rows) {
+            state.source_row_ids.push_back(state.source_row);
         }
-        // The id column (if any) is read in the same query, after the
-        // features, so each id stays with its own row
-        column_list += bind_data.id_column.SelectSuffix();
-        std::string query = "SELECT " + column_list + " FROM " + BuildQueryTableRef(bind_data.table_name);
-
-        // Stream the input instead of materializing the full result; the
-        // algorithm itself requires the complete dataset for tree fitting,
-        // so this is the only full copy that is kept.
-        auto result = StreamQuery(con, query);
-        if (result->HasError()) {
-            throw InvalidInputException("Failed to query source table: %s", result->GetError());
-        }
-
-        // Read data; rows containing NULL in any selected column are skipped,
-        // but their source positions are preserved for row id reporting.
-        int64_t source_row = 0;
-        std::vector<UnifiedVectorFormat> formats(n_cols);
-        while (true) {
-            ThrowIfInterrupted(context);
-            auto chunk = result->Fetch();
-            if (!chunk || chunk->size() == 0) break;
-
-            for (idx_t col = 0; col < n_cols; ++col) {
-                chunk->data[col].ToUnifiedFormat(chunk->size(), formats[col]);
-            }
-
-            for (idx_t row = 0; row < chunk->size(); ++row) {
-                source_row++;
-
-                // Check for NULLs
-                bool valid_row = true;
-                for (idx_t col = 0; col < n_cols; ++col) {
-                    if (!formats[col].validity.RowIsValid(formats[col].sel->get_index(row))) {
-                        valid_row = false;
-                        break;
-                    }
-                }
-                if (!valid_row) continue;
-
-                state.source_row_ids.push_back(source_row);
-                if (bind_data.id_column.Enabled()) {
-                    state.id_values.push_back(chunk->data[n_cols].GetValue(row));
-                }
-
-                // Add values to data structures
-                for (idx_t col = 0; col < n_cols; ++col) {
-                    auto idx = formats[col].sel->get_index(row);
-                    if (column_info[col].type == FeatureType::CATEGORICAL) {
-                        std::string cat_val = UnifiedVectorFormat::GetData<string_t>(formats[col])[idx].GetString();
-                        int cat_idx = column_info[col].AddCategory(cat_val);
-                        data[col].category_indices.push_back(cat_idx);
-                    } else {
-                        data[col].numeric_values.push_back(UnifiedVectorFormat::GetData<double>(formats[col])[idx]);
-                    }
-                }
+        for (idx_t col = 0; col < n_cols; ++col) {
+            if (bind_data.is_categorical[col]) {
+                state.data[col].category_indices.push_back(state.column_info[col].AddCategory(reader.Text(col, row)));
+            } else {
+                state.data[col].numeric_values.push_back(reader.Number(col, row));
             }
         }
-        if (result->HasError()) {
-            throw InvalidInputException("Failed to query source table: %s", result->GetError());
-        }
+    }
+    // total_rows counts the analyzed rows, i.e. rows that are non-NULL in every selected column
+    state.total_rows += static_cast<int64_t>(n_kept);
+    if (state.ids) {
+        // The id is never a filter: NULL ids are passed through
+        state.ids->Append(input.data[bind_data.id_col_idx], state.kept_rows, n_kept);
+    }
 
-        // total_rows counts the analyzed rows, i.e. rows that are non-NULL in
-        // every selected column (NULL-containing rows are excluded above)
-        state.total_rows = data.empty() ? 0 : static_cast<int64_t>(data[0].size());
-        state.columns_analyzed = static_cast<int64_t>(data.size());
+    duckdb_compat::SetChildCardinality(output, 0);
+    return OperatorResultType::NEED_MORE_INPUT;
+}
 
-        // Run OutlierTree algorithm
-        if (state.total_rows > 0) {
-            OutlierTree tree(bind_data.params);
-            tree.SetInterruptCheck([&context]() { ThrowIfInterrupted(context); });
-            state.outliers = tree.FitPredict(data, column_info);
-            state.clusters_evaluated = static_cast<int64_t>(tree.GetClustersEvaluated());
-            state.max_depth_reached = static_cast<int64_t>(tree.GetMaxDepthReached());
+// Run the OutlierTree algorithm on the collected rows
+static void ComputeOutlierTree(ClientContext &context, const OutlierTreeBindData &bind_data,
+                               OutlierTreeGlobalState &state) {
+    if (state.total_rows > 0) {
+        OutlierTree tree(bind_data.options.params);
+        tree.SetInterruptCheck([&context]() { ThrowIfInterrupted(context); });
+        tree.SetMaxThreads(anomaly::ModelThreads(context));
+        state.outliers = tree.FitPredict(state.data, state.column_info);
+        state.clusters_evaluated = static_cast<int64_t>(tree.GetClustersEvaluated());
+        state.max_depth_reached = static_cast<int64_t>(tree.GetMaxDepthReached());
+    }
+    if (state.ids) {
+        // Outliers are sparse: keep their ids only
+        std::vector<size_t> rows;
+        rows.reserve(state.outliers.size());
+        for (auto &outlier : state.outliers) {
+            rows.push_back(outlier.row_idx);
         }
+        state.outlier_ids = state.ids->Fetch(rows);
+        state.ids.reset();
+    }
+    // The input is not needed to emit the result
+    std::vector<ColumnData>().swap(state.data);
+
+    AnofoxTrace(AnofoxLogLevel::Debug, "outlier_tree: rows=" + std::to_string(state.total_rows) +
+                                           " clusters=" + std::to_string(state.clusters_evaluated) +
+                                           " outliers=" + std::to_string(state.outliers.size()));
+}
+
+static OperatorFinalizeResultType OutlierTreeFinalize(ExecutionContext &exec, TableFunctionInput &data_p,
+                                                      DataChunk &output) {
+    auto &bind_data = data_p.bind_data->Cast<OutlierTreeBindData>();
+    auto &state = data_p.global_state->Cast<OutlierTreeGlobalState>();
+    std::lock_guard<std::mutex> guard(state.lock);
+    if (!state.computed) {
+        state.computed = true;
+        ComputeOutlierTree(exec.client, bind_data, state);
     }
 
     // Output results, streamed chunk-wise from the computed explanations
-    if (bind_data.output_mode == "outliers") {
-        idx_t count = MinValue<idx_t>(state.outliers.size() - state.current_row, STANDARD_VECTOR_SIZE);
+    if (bind_data.options.output_mode == "outliers") {
+        const idx_t count = MinValue<idx_t>(state.outliers.size() - state.current_row, STANDARD_VECTOR_SIZE);
         duckdb_compat::SetChildCardinality(output, count);
+        if (count == 0) {
+            return OperatorFinalizeResultType::FINISHED;
+        }
 
         // With id_column the id sits at index 1 and shifts the rest by one
         const idx_t id_col = bind_data.id_column.Enabled() ? 1 : 0;
@@ -1319,8 +1397,7 @@ static void OutlierTreeExecute(ClientContext &context, TableFunctionInput &data_
             // NULL-compacted working dataset
             row_ids[i] = state.source_row_ids[outlier.row_idx];
             if (id_col) {
-                // Same compacted index as source_row_ids: the id of this row
-                output.data[id_col].SetValue(i, state.id_values[outlier.row_idx]);
+                output.data[id_col].SetValue(i, state.outlier_ids[state.current_row + i]);
             }
             column_names[i] = StringVector::AddString(column_name_vec, outlier.target_column_name);
             outlier_values[i] = StringVector::AddString(outlier_value_vec, outlier.GetOutlierValueString());
@@ -1358,28 +1435,30 @@ static void OutlierTreeExecute(ClientContext &context, TableFunctionInput &data_
             outlier_scores[i] = outlier.outlier_score;
         }
         state.current_row += count;
-    } else {
-        // Summary mode - single row
-        if (state.current_row == 0) {
-            std::string status = state.outliers.empty() ? "pass" : "fail";
-            std::string message = state.outliers.empty()
-                ? "No outliers detected"
-                : std::to_string(state.outliers.size()) + " outlier(s) detected";
-
-            output.SetValue(0, 0, Value(status));
-            output.SetValue(1, 0, Value::BIGINT(state.total_rows));
-            output.SetValue(2, 0, Value::BIGINT(static_cast<int64_t>(state.outliers.size())));
-            output.SetValue(3, 0, Value::INTEGER(static_cast<int32_t>(state.columns_analyzed)));
-            output.SetValue(4, 0, Value::BIGINT(state.clusters_evaluated));
-            output.SetValue(5, 0, Value::INTEGER(static_cast<int32_t>(state.max_depth_reached)));
-            output.SetValue(6, 0, Value(message));
-
-            duckdb_compat::SetChildCardinality(output, 1);
-            state.current_row = 1;
-        } else {
-            duckdb_compat::SetChildCardinality(output, 0);
-        }
+        return state.current_row < state.outliers.size() ? OperatorFinalizeResultType::HAVE_MORE_OUTPUT
+                                                         : OperatorFinalizeResultType::FINISHED;
     }
+
+    // Summary mode - single row, also for an empty input
+    if (state.current_row > 0) {
+        duckdb_compat::SetChildCardinality(output, 0);
+        return OperatorFinalizeResultType::FINISHED;
+    }
+    state.current_row = 1;
+    std::string status = state.outliers.empty() ? "pass" : "fail";
+    std::string message = state.outliers.empty()
+        ? "No outliers detected"
+        : std::to_string(state.outliers.size()) + " outlier(s) detected";
+
+    output.data[0].SetValue(0, Value(status));
+    output.data[1].SetValue(0, Value::BIGINT(state.total_rows));
+    output.data[2].SetValue(0, Value::BIGINT(static_cast<int64_t>(state.outliers.size())));
+    output.data[3].SetValue(0, Value::INTEGER(static_cast<int32_t>(bind_data.column_names.size())));
+    output.data[4].SetValue(0, Value::BIGINT(state.clusters_evaluated));
+    output.data[5].SetValue(0, Value::INTEGER(static_cast<int32_t>(state.max_depth_reached)));
+    output.data[6].SetValue(0, Value(message));
+    duckdb_compat::SetChildCardinality(output, 1);
+    return OperatorFinalizeResultType::FINISHED;
 }
 
 //===--------------------------------------------------------------------===//
@@ -1387,42 +1466,39 @@ static void OutlierTreeExecute(ClientContext &context, TableFunctionInput &data_
 //===--------------------------------------------------------------------===//
 
 void RegisterOutlierTreeFunctions(ExtensionLoader &loader) {
-    // Create function set for multiple overloads
-    TableFunctionSet outlier_tree_set("anofox_tab_outlier_tree");
+    using anomaly::Parameter;
+    const LogicalType varchar(LogicalTypeId::VARCHAR);
+    const LogicalType bigint(LogicalTypeId::BIGINT);
+    const LogicalType dbl(LogicalTypeId::DOUBLE);
+    // The columns are a comma-separated VARCHAR or a LIST(VARCHAR)
+    const LogicalType any(LogicalTypeId::ANY);
 
-    // 3-parameter version (table, columns, mode)
-    TableFunction outlier_tree_3("anofox_tab_outlier_tree",
-        {LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR)},
-        DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, OutlierTreeExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, OutlierTreeBind), OutlierTreeInit);
-    AddIdColumnParameter(outlier_tree_3);
-    outlier_tree_set.AddFunction(outlier_tree_3);
+    // Everything after the columns is optional; defaults are applied at bind time
+    const vector<Parameter> options = {{"output_mode", varchar},       {"max_depth", bigint},
+                                       {"max_perc_outliers", dbl},     {"min_size_numeric", bigint},
+                                       {"min_size_categ", bigint},     {"z_norm", dbl},
+                                       {"z_outlier", dbl}};
+    vector<Parameter> parameters = {{"table_name", varchar}, {"columns", any}};
+    parameters.insert(parameters.end(), options.begin(), options.end());
 
-    // 9-parameter version (all parameters)
-    TableFunction outlier_tree_9("anofox_tab_outlier_tree",
-        {LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR),
-         LogicalType(LogicalTypeId::INTEGER), LogicalType(LogicalTypeId::DOUBLE), LogicalType(LogicalTypeId::INTEGER),
-         LogicalType(LogicalTypeId::INTEGER), LogicalType(LogicalTypeId::DOUBLE), LogicalType(LogicalTypeId::DOUBLE)},
-        DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, OutlierTreeExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, OutlierTreeBind), OutlierTreeInit);
-    AddIdColumnParameter(outlier_tree_9);
-    outlier_tree_set.AddFunction(outlier_tree_9);
+    FunctionDescription description;
+    description.description = "Identifies statistical outliers in a table using the OutlierTree algorithm, returning an explanation of which conditions make each row an outlier.";
+    description.examples = {"SELECT * FROM outlier_tree('transactions', 'amount,balance', 'summary');"};
+    description.categories = {"metric", "anomaly-detection"};
+    anomaly::RegisterTableNameFunction(loader, "outlier_tree", parameters, 2, {},
+                                       DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, OutlierTreeBindReplace),
+                                       std::move(description));
 
-    FunctionDescription ot_desc;
-    ot_desc.description = "Identifies statistical outliers in a table using the OutlierTree algorithm, returning an explanation of which conditions make each row an outlier.";
-    // Covers the LONGEST overload. A shorter overload takes a prefix of this list and
-    // renders correctly; naming only the first three left the 9-argument form as
-    // (table_name, columns, mode, col3, col4, col5, col6, col7, col8) -- documented at
-    // the front, placeholders at the back. Names and defaults are from the bind at
-    // OutlierTreeBind (inputs[3..8]) and docs/API_REFERENCE.md.
-    ot_desc.parameter_names = {"table_name",        "columns",          "output_mode",
-                               "max_depth",         "max_perc_outliers", "min_size_numeric",
-                               "min_size_categ",    "z_norm",            "z_outlier"};
-    ot_desc.examples = {"SELECT * FROM outlier_tree('transactions', 'amount,balance', 'summary');"};
-    ot_desc.categories = {"metric", "anomaly-detection"};
-    // The alias carries the SAME description, which is what #51 settled and what
-    // anofox_function_alias.hpp does for every alias in this extension. Without it an
-    // agent handed the short name gets nothing back, and the arguments render as
-    // col0, col1, ...
-    RegisterTableFunctionSetWithAlias(loader, std::move(outlier_tree_set), "outlier_tree", {std::move(ot_desc)});
+    FunctionDescription query_description;
+    query_description.description = "Identifies statistical outliers in a query result using the OutlierTree algorithm, returning an explanation of which conditions make each row an outlier.";
+    query_description.examples = {"SELECT * FROM outlier_tree_query((SELECT * FROM transactions), ['amount', 'balance'], output_mode := 'outliers');"};
+    query_description.categories = {"metric", "anomaly-detection"};
+    anomaly::RegisterQueryFunction(loader, "outlier_tree", {"column_names", any}, options,
+                                   DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, OutlierTreeQueryBind),
+                                   DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, OutlierTreeInit),
+                                   DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, OutlierTreeCollect),
+                                   DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, OutlierTreeFinalize),
+                                   std::move(query_description));
 }
 
 } // namespace anofox

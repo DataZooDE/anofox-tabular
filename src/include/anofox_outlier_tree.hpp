@@ -278,6 +278,13 @@ public:
     void SetInterruptCheck(std::function<void()> interrupt_check) { interrupt_check_ = std::move(interrupt_check); }
 
     /**
+     * Limit the threads FitPredict uses (one target column per thread at a time). The result
+     * does not depend on it.
+     * @param max_threads: 0 (default) for the number of hardware threads; at most 16 are used
+     */
+    void SetMaxThreads(size_t max_threads) { max_threads_ = max_threads; }
+
+    /**
      * Fit model and detect outliers in single pass
      * @param data: Column data (mixed numeric/categorical)
      * @param column_info: Column metadata
@@ -303,16 +310,47 @@ private:
     size_t clusters_evaluated_ = 0;
     size_t max_depth_reached_ = 0;
     std::function<void()> interrupt_check_;  // May throw
-    // Maps (row_idx, target_column_idx) to the slot of the current best
-    // finding in the outliers vector, so duplicates replace the worse entry.
-    std::map<std::pair<size_t, size_t>, size_t> outlier_slots_;
+    size_t max_threads_ = 0;                 // 0 = hardware threads
 
-    /** Call the interrupt callback, if any */
-    void CheckInterrupt() const {
-        if (interrupt_check_) {
-            interrupt_check_();
+    /**
+     * State of the tree of one target column. The trees are independent of each other, so
+     * each one can be built on its own thread.
+     */
+    struct TargetContext {
+        std::vector<OutlierExplanation> outliers;
+        size_t clusters_evaluated = 0;
+        size_t max_depth_reached = 0;
+        // Maps row_idx to the slot of the current best finding in `outliers`, so
+        // duplicates replace the worse entry.
+        std::map<size_t, size_t> outlier_slots;
+        // Interrupt check of the thread that builds the tree (may be empty, may throw)
+        std::function<void()> interrupt_check;
+
+        /** Call the interrupt callback, if any */
+        void CheckInterrupt() const {
+            if (interrupt_check) {
+                interrupt_check();
+            }
         }
-    }
+    };
+
+    /**
+     * What a split search needs to know about one numeric predictor over one set of rows
+     */
+    struct NumericSplitInput {
+        std::vector<double> values;      // Finite values, in row order
+        std::vector<size_t> valid_rows;  // Their rows
+        std::vector<double> candidates;  // Split points to try
+    };
+
+    /**
+     * The split input of every numeric column over all rows, indexed by column. The root
+     * node of every target column searches the same rows, so it is computed only once.
+     */
+    using RootSplitCache = std::vector<NumericSplitInput>;
+
+    /** Collect the finite values of a numeric column and its candidate split points */
+    NumericSplitInput ComputeSplitInput(const ColumnData& data, const std::vector<size_t>& row_indices) const;
 
     /**
      * Maximum number of outliers a cluster of n_samples may have (at least 1)
@@ -327,7 +365,9 @@ private:
      * @param row_indices: Indices of rows in current subset
      * @param current_conditions: Split conditions leading to current cluster
      * @param current_depth: Current tree depth
-     * @param outliers: Output vector for detected outliers
+     * @param root_splits: Split inputs over row_indices when these are all rows (the root
+     *        node), else nullptr
+     * @param ctx: State of the target column; receives the detected outliers
      */
     void BuildTreeForColumn(
         const std::vector<ColumnData>& data,
@@ -336,8 +376,9 @@ private:
         const std::vector<size_t>& row_indices,
         const std::vector<SplitCondition>& current_conditions,
         size_t current_depth,
-        std::vector<OutlierExplanation>& outliers
-    );
+        const RootSplitCache* root_splits,
+        TargetContext& ctx
+    ) const;
 
     /**
      * Find outliers in a numeric cluster
@@ -346,7 +387,7 @@ private:
      * @param target_col: Index of target column
      * @param row_indices: Indices of rows in cluster
      * @param conditions: Split conditions defining this cluster
-     * @param outliers: Output vector for detected outliers
+     * @param ctx: State of the target column; receives the detected outliers
      */
     void FindOutliersInNumericCluster(
         const std::vector<ColumnData>& data,
@@ -354,8 +395,8 @@ private:
         size_t target_col,
         const std::vector<size_t>& row_indices,
         const std::vector<SplitCondition>& conditions,
-        std::vector<OutlierExplanation>& outliers
-    );
+        TargetContext& ctx
+    ) const;
 
     /**
      * Find outliers in a categorical cluster
@@ -364,7 +405,7 @@ private:
      * @param target_col: Index of target column
      * @param row_indices: Indices of rows in cluster
      * @param conditions: Split conditions defining this cluster
-     * @param outliers: Output vector for detected outliers
+     * @param ctx: State of the target column; receives the detected outliers
      */
     void FindOutliersInCategoricalCluster(
         const std::vector<ColumnData>& data,
@@ -372,8 +413,8 @@ private:
         size_t target_col,
         const std::vector<size_t>& row_indices,
         const std::vector<SplitCondition>& conditions,
-        std::vector<OutlierExplanation>& outliers
-    );
+        TargetContext& ctx
+    ) const;
 
     /**
      * Find best split for a numeric predictor column
@@ -385,6 +426,8 @@ private:
      * @param current_target_metric: Cached parent statistic of the target
      *        column over row_indices (variance for numeric targets, entropy
      *        for categorical targets)
+     * @param root_splits: Split inputs over row_indices at the root node, else nullptr
+     * @param ctx: State of the target column
      * @return Best split condition, or nullopt if no good split found
      */
     std::optional<SplitCondition> FindBestNumericSplit(
@@ -393,8 +436,10 @@ private:
         size_t predictor_col,
         size_t target_col,
         const std::vector<size_t>& row_indices,
-        double current_target_metric
-    );
+        double current_target_metric,
+        const RootSplitCache* root_splits,
+        TargetContext& ctx
+    ) const;
 
     /**
      * Find best split for a categorical predictor column
@@ -406,6 +451,7 @@ private:
      * @param current_target_metric: Cached parent statistic of the target
      *        column over row_indices (variance for numeric targets, entropy
      *        for categorical targets)
+     * @param ctx: State of the target column
      * @return Best split condition, or nullopt if no good split found
      */
     std::optional<SplitCondition> FindBestCategoricalSplit(
@@ -414,8 +460,9 @@ private:
         size_t predictor_col,
         size_t target_col,
         const std::vector<size_t>& row_indices,
-        double current_target_metric
-    );
+        double current_target_metric,
+        TargetContext& ctx
+    ) const;
 
     /**
      * Compute statistics for a numeric cluster
@@ -426,7 +473,7 @@ private:
     NumericClusterStats ComputeNumericStats(
         const ColumnData& data,
         const std::vector<size_t>& row_indices
-    );
+    ) const;
 
     /**
      * Compute statistics for a categorical cluster
@@ -439,7 +486,7 @@ private:
         const ColumnData& data,
         const ColumnInfo& column_info,
         const std::vector<size_t>& row_indices
-    );
+    ) const;
 
     /**
      * Generate human-readable explanation for an outlier
@@ -449,7 +496,7 @@ private:
     void GenerateExplanation(
         OutlierExplanation& outlier,
         const std::vector<ColumnInfo>& column_info
-    );
+    ) const;
 
     /**
      * Compute variance reduction gain for a numeric split
@@ -464,7 +511,7 @@ private:
         const std::vector<size_t>& right_indices,
         const ColumnData& data,
         double current_variance
-    );
+    ) const;
 
     /**
      * Compute information gain for a categorical split
@@ -481,7 +528,7 @@ private:
         const ColumnData& data,
         const ColumnInfo& column_info,
         double current_entropy
-    );
+    ) const;
 
     /**
      * Compute entropy of a categorical distribution
@@ -513,19 +560,16 @@ private:
         const std::vector<size_t>& row_indices,
         std::vector<size_t>& left_indices,
         std::vector<size_t>& right_indices
-    );
+    ) const;
 
     /**
-     * Insert an outlier, replacing any existing finding for the same
-     * (row, column) pair when the new score is more extreme (lower).
-     * @param outliers: Existing outliers
+     * Insert an outlier, replacing any existing finding for the same row
+     * of the target column when the new score is more extreme (lower).
+     * @param ctx: State of the target column with the existing outliers
      * @param outlier: New outlier candidate
      * @return true if the outlier was inserted or replaced an existing one
      */
-    bool AddOrReplaceOutlier(
-        std::vector<OutlierExplanation>& outliers,
-        OutlierExplanation&& outlier
-    );
+    bool AddOrReplaceOutlier(TargetContext& ctx, OutlierExplanation&& outlier) const;
 };
 
 /**

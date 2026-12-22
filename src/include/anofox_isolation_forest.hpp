@@ -4,8 +4,14 @@
 #include <cmath>
 #include <random>
 #include <algorithm>
+#include <atomic>
+#include <exception>
 #include <limits>
+#include <mutex>
+#include <cstddef>
 #include <cstdint>
+#include <system_error>
+#include <thread>
 #include <unordered_set>
 #include <unordered_map>
 #include <string>
@@ -14,6 +20,80 @@
 
 namespace duckdb {
 namespace anofox {
+
+/**
+ * Number of worker threads for a parallel phase of the anomaly detection algorithms
+ * @param max_threads: Upper bound, or 0 for the number of hardware threads
+ * @return Thread count in [1, 16]
+ */
+inline size_t ResolveThreadCount(size_t max_threads) {
+    static constexpr size_t MAX_WORKER_THREADS = 16;
+    const size_t requested = max_threads > 0 ? max_threads : std::thread::hardware_concurrency();
+    return std::min(std::max<size_t>(requested, 1), MAX_WORKER_THREADS);
+}
+
+/**
+ * Run work(worker, check) for each worker in [0, n_workers), worker 0 on the calling thread.
+ *
+ * `check` is the interrupt check the workers call regularly: it runs `interrupt_check` (never on
+ * two threads at once) and throws in every worker as soon as one of them has failed. All threads
+ * are joined before the first exception is rethrown.
+ */
+template <class WORK>
+void RunWorkers(size_t n_workers, const std::function<void()>& interrupt_check, const WORK& work) {
+    struct WorkerStopped {};
+    std::atomic<bool> stop{false};
+    std::mutex interrupt_mutex;
+    std::mutex error_mutex;
+    std::exception_ptr first_error;
+
+    const std::function<void()> check = [&]() {
+        if (stop.load(std::memory_order_relaxed)) {
+            throw WorkerStopped();
+        }
+        if (interrupt_check) {
+            // Another worker inside the callback is checking already
+            std::unique_lock<std::mutex> lock(interrupt_mutex, std::try_to_lock);
+            if (lock.owns_lock()) {
+                interrupt_check();
+            }
+        }
+    };
+    const auto run = [&](size_t worker) {
+        try {
+            work(worker, check);
+        } catch (const WorkerStopped&) {
+            // Another worker already recorded the error and signaled stop
+        } catch (...) {
+            std::lock_guard<std::mutex> lock(error_mutex);
+            if (!first_error) {
+                first_error = std::current_exception();
+            }
+            stop.store(true, std::memory_order_relaxed);
+        }
+    };
+
+    std::vector<std::thread> threads;
+    threads.reserve(n_workers);
+    size_t n_started = 1;
+    try {
+        for (; n_started < n_workers; n_started++) {
+            threads.emplace_back(run, n_started);
+        }
+    } catch (const std::system_error&) {
+        // No more threads available: the calling thread takes over the remaining workers
+    }
+    run(0);
+    for (size_t worker = n_started; worker < n_workers; worker++) {
+        run(worker);
+    }
+    for (auto& thread : threads) {
+        thread.join();
+    }
+    if (first_error) {
+        std::rethrow_exception(first_error);
+    }
+}
 
 /**
  * Feature type for mixed numeric/categorical data
@@ -215,6 +295,25 @@ public:
     );
 
     /**
+     * Build tree from a contiguous row-major matrix; the same tree as BuildTree builds from the
+     * same values, sample and generator state
+     * @param flat_data: Values, the feature `col` of row `row` at [row * n_features + col]
+     * @param n_features: Number of features per row
+     * @param sample_indices: Indices of rows to use for this tree
+     * @param current_depth: Current recursion depth
+     * @param max_depth: Maximum depth allowed
+     * @param rng: Random number generator for reproducibility
+     */
+    void BuildTreeFlat(
+        const std::vector<double>& flat_data,
+        size_t n_features,
+        const std::vector<size_t>& sample_indices,
+        size_t current_depth,
+        size_t max_depth,
+        std::mt19937& rng
+    );
+
+    /**
      * Build tree from mixed-type data
      * @param data: Column data (mixed numeric/categorical)
      * @param column_info: Column metadata
@@ -309,6 +408,20 @@ public:
 
 private:
     /**
+     * Recursive node builder behind BuildTree and BuildTreeFlat
+     * @param value_at: Returns the value of (row, feature)
+     */
+    template <class VALUE_AT>
+    void BuildNumericNode(
+        const VALUE_AT& value_at,
+        size_t n_features,
+        const std::vector<size_t>& sample_indices,
+        size_t current_depth,
+        size_t max_depth,
+        std::mt19937& rng
+    );
+
+    /**
      * Recursive node builder behind BuildTreeMixed; threads the per-tree
      * scratch buffers through the recursion (issue #60).
      */
@@ -395,6 +508,26 @@ private:
     std::vector<CompactIsoNode> compact_nodes_;  // All trees, compiled for depth scoring
     std::vector<int32_t> compact_tree_roots_;    // Index of each tree's root in compact_nodes_
     bool has_compact_trees_ = false;             // Whether the compiled trees match trees_
+    size_t max_threads_ = 0;                     // Scoring threads (0 = hardware threads)
+
+    /**
+     * Reset the model state and fit all trees on numeric data of a validated shape
+     * @param build_tree: Builds one tree: build_tree(tree, sample_indices, max_depth)
+     */
+    template <class BUILD_TREE>
+    void FitNumeric(size_t n_rows, size_t n_features, const BUILD_TREE& build_tree);
+
+    /**
+     * Score n_rows rows, on several threads for large inputs. Every score is computed on its
+     * own, so the result does not depend on the number of threads.
+     * @param make_scorer: Returns a callable (row -> score); called once per thread, so a
+     *        scorer may own scratch buffers
+     */
+    template <class MAKE_SCORER>
+    std::vector<double> ScoreRows(size_t n_rows, const MAKE_SCORER& make_scorer) const;
+
+    /** Throw unless a point of n_values numeric values can be scored by this forest */
+    void ValidateNumericPoint(size_t n_values) const;
 
     /**
      * Compile the fitted trees into compact_nodes_ for iterative depth scoring. Only valid
@@ -417,14 +550,6 @@ private:
      * Depth score 2^(-avg_path_length / c) from the summed path lengths of all trees
      */
     double DepthScore(double sum_path_length) const;
-
-    /**
-     * Compute average path length for unsuccessful search in BST
-     * Used for normalizing anomaly scores
-     * @param n: Sample size
-     * @return Average path length
-     */
-    static double AveragePathLength(size_t n);
 
     /**
      * Perform weighted random sampling without replacement
@@ -488,6 +613,22 @@ public:
     static constexpr size_t INTERRUPT_CHECK_ROWS = 1024;
 
     /**
+     * Limit the threads batch scoring uses. The scores do not depend on it.
+     * @param max_threads: 0 (default) for the number of hardware threads; at most 16 are used
+     */
+    void SetMaxThreads(size_t max_threads) { max_threads_ = max_threads; }
+
+    /**
+     * Compute average path length for unsuccessful search in BST:
+     * c(n) = 2 * H(n - 1) - 2 * (n - 1) / n, with the exact harmonic number H up to n = 64 and
+     * ln(n - 1) + gamma above. Used for normalizing anomaly scores and for leaves with several
+     * samples.
+     * @param n: Sample size
+     * @return Average path length
+     */
+    static double AveragePathLength(size_t n);
+
+    /**
      * Fit forest to numeric-only data (legacy)
      * Resets all model state, so refitting behaves exactly like fitting a
      * freshly constructed forest with the same parameters.
@@ -495,6 +636,17 @@ public:
      * @throws std::invalid_argument on ragged rows or rows without features
      */
     void Fit(const std::vector<std::vector<double>>& data);
+
+    /**
+     * Fit forest to a contiguous row-major matrix (one allocation instead of one per row);
+     * the same forest as Fit builds from the same values
+     * @param flat_data: Values, the feature `col` of row `row` at [row * n_features + col]
+     * @param n_points: Number of rows
+     * @param n_features: Number of features per row (1 to 65535)
+     * @throws std::invalid_argument when n_features is out of range or flat_data does not hold
+     *         n_points * n_features values
+     */
+    void FitFlat(const std::vector<double>& flat_data, size_t n_points, size_t n_features);
 
     /**
      * Fit forest to mixed-type data
@@ -536,6 +688,13 @@ public:
      * @return Vector of anomaly scores
      */
     std::vector<double> ScoreBatch(const std::vector<std::vector<double>>& data) const;
+
+    /**
+     * Compute anomaly scores for the rows of a contiguous row-major matrix (see FitFlat)
+     * @return Vector of anomaly scores, the same as ScoreBatch returns
+     */
+    std::vector<double> ScoreBatchFlat(const std::vector<double>& flat_data, size_t n_points,
+                                       size_t n_features) const;
 
     /**
      * Compute anomaly scores for batch of mixed-type points

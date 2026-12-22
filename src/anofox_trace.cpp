@@ -11,6 +11,9 @@ namespace anofox {
 
 namespace {
 
+// Quiet by default: the info lines of a statement would otherwise mix with its result
+constexpr AnofoxLogLevel DEFAULT_LEVEL = AnofoxLogLevel::Warn;
+
 std::string LevelToString(AnofoxLogLevel level) {
 	switch (level) {
 	case AnofoxLogLevel::Trace:
@@ -28,23 +31,23 @@ std::string LevelToString(AnofoxLogLevel level) {
 	case AnofoxLogLevel::Off:
 		return "off";
 	default:
-		return "info";
+		return "warn";
 	}
 }
 
 // The level before any SET anofox_tab_trace_level: the environment variable ANOFOX_TRACE_LEVEL
-// (the same names as the setting), which also covers the lines printed during LOAD. An unset or
-// unknown value keeps the default.
+// (the same names as the setting), which also covers the lines printed during LOAD. An unset,
+// blank or unknown value keeps the default.
 AnofoxLogLevel InitialLevel() {
 	const char *env = std::getenv("ANOFOX_TRACE_LEVEL");
 	if (!env) {
-		return AnofoxLogLevel::Info;
+		return DEFAULT_LEVEL;
 	}
 	std::string value(env);
 	static constexpr const char *WHITESPACE = " \t\n\r\f\v";
 	const auto begin = value.find_first_not_of(WHITESPACE);
 	if (begin == std::string::npos) {
-		return AnofoxLogLevel::Info;
+		return DEFAULT_LEVEL;
 	}
 	value = value.substr(begin, value.find_last_not_of(WHITESPACE) - begin + 1);
 	for (char &c : value) {
@@ -62,7 +65,7 @@ AnofoxLogLevel InitialLevel() {
 			return level;
 		}
 	}
-	return AnofoxLogLevel::Info;
+	return DEFAULT_LEVEL;
 }
 
 } // namespace
