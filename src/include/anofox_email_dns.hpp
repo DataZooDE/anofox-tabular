@@ -10,6 +10,9 @@
 #include <vector>
 
 namespace duckdb {
+
+class ClientContext;
+
 namespace anofox {
 namespace email {
 
@@ -58,6 +61,8 @@ static constexpr size_t DNS_CACHE_MAX_ENTRIES = 10000;
 //! column of addresses at one dead domain waits once, short enough that a
 //! recovered domain is asked again soon.
 static constexpr uint32_t DNS_TRANSIENT_CACHE_TTL_SECONDS = 30;
+//! Domains a batch lookup asks about at the same time
+static constexpr size_t DNS_BATCH_MAX_INFLIGHT = 32;
 
 //! True for results that are definitive answers and may be cached: successful
 //! lookups and authoritative negatives (domain not found, no records, Null MX).
@@ -86,9 +91,17 @@ public:
 	//! once it returns true the lookup is cancelled with an InterruptException.
 	DnsResult Resolve(const std::string &domain, const std::function<bool()> &is_interrupted = {});
 
-private:
-	DnsResult ResolveUncached(const std::string &domain, const std::function<bool()> &is_interrupted);
+	//! Resolves many domains; element i of the result belongs to element i of
+	//! `unique_domains` and equals what Resolve returns for it. Domains missing
+	//! from the cache are looked up concurrently on one resolver channel, at most
+	//! DNS_BATCH_MAX_INFLIGHT at a time. A domain that another thread is already
+	//! looking up is not asked again; its answer is shared.
+	std::vector<DnsResult> ResolveBatch(const std::vector<std::string> &unique_domains,
+	                                    const std::function<bool()> &is_interrupted = {});
+	//! As above; the lookup ends when the query of `ctx` is interrupted. `ctx` may be null.
+	std::vector<DnsResult> ResolveBatch(const std::vector<std::string> &unique_domains, ClientContext *ctx);
 
+private:
 	DnsOptions options;
 };
 

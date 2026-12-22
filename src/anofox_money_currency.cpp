@@ -1,5 +1,6 @@
 #include "anofox_money_currency.hpp"
-#include "duckdb/common/string_util.hpp"
+
+#include <string_view>
 
 namespace duckdb {
 namespace anofox {
@@ -71,15 +72,24 @@ void CurrencyRegistry::LoadCurrencies() {
     add_currency({"BHD", "048", 38, "Bahraini Dinar", "ب.د", {}, "Fils", 1000, true, ".", ",", 5});
 }
 
-//! Removes surrounding whitespace from a currency code (' eur ' -> 'eur').
-static string TrimCurrencyCode(const string &code) {
-    auto trimmed = code;
-    StringUtil::Trim(trimmed);
-    return trimmed;
+//! `code` without surrounding whitespace (' eur ' -> 'eur'), the characters
+//! StringUtil::Trim removes.
+static std::string_view TrimCurrencyCode(std::string_view code) {
+    constexpr const char *WHITESPACE = " \t\n\v\f\r";
+    const auto begin = code.find_first_not_of(WHITESPACE);
+    if (begin == std::string_view::npos) {
+        return {};
+    }
+    return code.substr(begin, code.find_last_not_of(WHITESPACE) - begin + 1);
 }
 
 optional_ptr<const CurrencyInfo> CurrencyRegistry::GetCurrency(const string &iso_code) const {
-    auto it = currencies.find(TrimCurrencyCode(iso_code));
+    return GetCurrency(std::string_view(iso_code));
+}
+
+optional_ptr<const CurrencyInfo> CurrencyRegistry::GetCurrency(std::string_view iso_code) const {
+    // The key is the only copy; a real code is short enough not to allocate
+    auto it = currencies.find(string(TrimCurrencyCode(iso_code)));
     if (it != currencies.end()) {
         return it->second.get();
     }
@@ -91,7 +101,7 @@ const case_insensitive_map_t<unique_ptr<CurrencyInfo>> &CurrencyRegistry::GetAll
 }
 
 bool CurrencyRegistry::CurrencyExists(const string &iso_code) const {
-    return currencies.find(TrimCurrencyCode(iso_code)) != currencies.end();
+    return currencies.find(string(TrimCurrencyCode(iso_code))) != currencies.end();
 }
 
 idx_t CurrencyRegistry::GetCurrencyCount() const {

@@ -84,6 +84,21 @@ struct SmtpResult {
 	std::vector<std::pair<std::string, std::string>> unreachable_hosts;
 };
 
+//! Bounds of the process-wide cache of dead mail hosts, i.e. hosts no connection
+//! could be opened to. A dead host is not dialled again before its entry expires,
+//! so a column of addresses at one dead host waits for its timeout once. A failure
+//! answers only checks whose connect timeout is no larger.
+static constexpr size_t SMTP_DEAD_HOST_CACHE_MAX_ENTRIES = 4096;
+static constexpr uint32_t SMTP_DEAD_HOST_TTL_SECONDS = 30;
+//! Addresses asked about over one connection before it is closed and reopened
+static constexpr size_t SMTP_MAX_RECIPIENTS_PER_SESSION = 50;
+
+//! One address and the mail hosts of its domain, in the order they are asked
+struct SmtpBatchRequest {
+	std::string email;
+	std::vector<std::string> mx_hosts;
+};
+
 class SmtpClient {
 public:
 	explicit SmtpClient(const SmtpOptions &options);
@@ -93,7 +108,18 @@ public:
 	SmtpResult Verify(const std::string &email, const std::vector<std::string> &mx_hosts,
 	                  const std::function<bool()> &is_interrupted = {});
 
+	//! Verifies many addresses; element i of the result belongs to request i.
+	//! Requests with the same first mail host share its connection (one MAIL FROM /
+	//! RCPT TO transaction each). When a shared connection fails, the address is
+	//! asked again over a new one, so sharing never changes an outcome.
+	std::vector<SmtpResult> VerifyBatch(const std::vector<SmtpBatchRequest> &requests,
+	                                    const std::function<bool()> &is_interrupted = {});
+
 private:
+	//! Verifies the requests at the positions `group`, which share their first host
+	void VerifyGroup(const std::vector<SmtpBatchRequest> &requests, const std::vector<size_t> &group,
+	                 const std::function<bool()> &is_interrupted, std::vector<SmtpResult> &results);
+
 	SmtpOptions options;
 };
 

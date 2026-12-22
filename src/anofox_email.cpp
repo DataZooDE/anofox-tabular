@@ -116,7 +116,9 @@ std::string NormalizeValidationMode(const std::string &value) {
 		return EMAIL_STAGE_SMTP;
 	}
 	if (!IsSupportedValidationMode(normalized)) {
-		EmailTrace(AnofoxLogLevel::Warn, "Rejecting unknown email validation mode '" + value + "'");
+		// Not the value itself: with swapped arguments it is an email address
+		EmailTrace(AnofoxLogLevel::Warn,
+		           "Rejecting unknown email validation mode, length=" + std::to_string(value.size()));
 		throw InvalidInputException("Unknown email validation mode: %s (expected regex, dns, smtp)", cleaned);
 	}
 	return normalized;
@@ -441,11 +443,13 @@ public:
 		}
 	}
 
+	//! The client context of the query; null when there is none
+	ClientContext *Client() {
+		return context ? context.get() : nullptr;
+	}
+
 	//! Polled by the DNS and SMTP waits; empty without a client context
 	std::function<bool()> is_interrupted;
-	//! Mail hosts no connection could be opened to in this chunk, with the reason,
-	//! so a column of addresses at one dead host waits for its timeout once
-	std::unordered_map<std::string, std::string> dead_smtp_hosts;
 
 private:
 	optional_ptr<ClientContext> context;
@@ -453,137 +457,115 @@ private:
 	bool external_access_checked = false;
 };
 
-//! Runs the SMTP stage against `mx_hosts`, leaving out hosts this chunk already
-//! found dead.
-EmailValidationResult ValidateSmtp(const std::string &email, const std::vector<std::string> &mx_hosts,
-                                   const email::SmtpOptions &options, EmailChunkState &chunk) {
-	EmailValidationResult smtp_stage;
-	smtp_stage.stage = EMAIL_STAGE_SMTP;
-	smtp_stage.mx_hosts = mx_hosts;
-
-	std::vector<std::string> candidates;
-	std::string dead_host_reason;
-	for (const auto &host : mx_hosts) {
-		auto dead = chunk.dead_smtp_hosts.find(host);
-		if (dead == chunk.dead_smtp_hosts.end()) {
-			candidates.push_back(host);
-			continue;
-		}
-		if (dead_host_reason.empty()) {
-			dead_host_reason = dead->second;
-		}
-		smtp_stage.smtp_transcript.emplace_back("Skip unreachable host: " + host + " (" + dead->second + ")");
-	}
-	if (candidates.empty()) {
-		EmailTraceLazy(AnofoxLogLevel::Debug, [] { return "SMTP skipped: every mail host is known to be unreachable"; });
-		smtp_stage.reason = dead_host_reason;
-		return smtp_stage;
-	}
-
+//! The regex stage of one address. `email` is already trimmed: every stage sees the
+//! address without surrounding whitespace.
+//!
+//! Addresses are personal data: the traces of this module carry the domain, the
+//! length and the outcome, never the address or its local part.
+EmailValidationResult RunRegexStage(std::string_view email, const std::string &mode,
+                                    const CompiledEmailPattern &pattern) {
+	auto result = ValidateRegex(email, pattern);
 	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
-		return "Starting SMTP verification with " + std::to_string(candidates.size()) + " host candidates";
+		return "Regex stage domain=" + std::string(ExtractDomain(email)) + " length=" + std::to_string(email.size()) +
+		       " mode=" + mode + " valid=" + (result.valid ? "true" : "false") +
+		       " reason=" + (result.reason.empty() ? std::string("<none>") : result.reason);
 	});
-	email::SmtpClient smtp_client(options);
-	auto smtp_result = smtp_client.Verify(email, candidates, chunk.is_interrupted);
-	for (auto &unreachable : smtp_result.unreachable_hosts) {
-		chunk.dead_smtp_hosts.insert(std::move(unreachable));
-	}
-	for (auto &entry : smtp_result.transcript) {
-		smtp_stage.smtp_transcript.emplace_back(std::move(entry.message));
-	}
-
-	smtp_stage.valid = smtp_result.success;
-	if (!smtp_result.success) {
-		smtp_stage.reason = smtp_result.reason.empty() ? EMAIL_REASON_SMTP_FAIL : smtp_result.reason;
-		if (!dead_host_reason.empty() && smtp_stage.reason != "smtp_recipient_rejected") {
-			// A skipped host might have accepted the address, as if it had been dialled
-			// again: the outcome stays open whatever a backup host failed with
-			smtp_stage.reason = dead_host_reason;
-		}
-	}
-	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
-		return smtp_stage.valid ? std::string("SMTP verification succeeded")
-		                        : "SMTP verification failed reason=" + smtp_stage.reason;
-	});
-	return smtp_stage;
+	return result;
 }
 
-//! Validates one email address. `normalized_mode` must already be normalized via
-//! NormalizeValidationMode and `settings` are the statement's email settings;
-//! both are hoisted out of the per-chunk row loops so the hot regex path does no
-//! per-row setup.
-EmailValidationResult ValidateEmailAddress(std::string_view raw_email, const std::string &normalized_mode,
-                                           const EmailSettingsSnapshot &settings, EmailChunkState &chunk) {
-	const auto &regex = *settings.regex;
-	// Every stage (regex, DNS, SMTP) sees the address without surrounding whitespace
-	const auto email = TrimEmailWhitespace(raw_email);
-	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
-		return "ValidateEmailAddress start email=" + std::string(email) + " mode=" + normalized_mode;
-	});
-	auto regex_result = ValidateRegex(email, regex);
-	if (!regex_result.valid || normalized_mode == EMAIL_STAGE_REGEX) {
-		EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
-			return std::string("Regex stage result valid=") + (regex_result.valid ? "true" : "false") +
-			       " reason=" + (regex_result.reason.empty() ? std::string("<none>") : regex_result.reason);
-		});
-		return regex_result;
-	}
-
-	auto domain = std::string(ExtractDomain(email));
-	if (domain.empty()) {
-		EmailTraceLazy(AnofoxLogLevel::Debug, [] { return "No domain extracted from email"; });
-		EmailValidationResult result;
-		result.stage = EMAIL_STAGE_DNS;
-		result.reason = EMAIL_REASON_DNS_FAIL;
-		result.valid = false;
-		return result;
-	}
-
-	if (normalized_mode == EMAIL_STAGE_SMTP &&
-	    !email::IsSafeSmtpValue(std::string(email), email::SMTP_MAX_ADDRESS_LENGTH)) {
-		// Possible with a custom regex pattern only. Such an address could carry
-		// further SMTP commands, so it goes no further, not even to the DNS lookup.
-		EmailTraceLazy(AnofoxLogLevel::Debug,
-		               [] { return "SMTP refused: the address has characters an SMTP command cannot carry"; });
-		EmailValidationResult result;
-		result.stage = EMAIL_STAGE_SMTP;
-		result.reason = EMAIL_REASON_SMTP_INVALID_COMMAND;
-		result.valid = false;
-		return result;
-	}
-
-	EmailTraceLazy(AnofoxLogLevel::Debug, [&] { return "Performing DNS lookup for domain=" + domain; });
-	email::DnsResolver resolver(settings.dns_options);
-	auto dns_lookup = resolver.Resolve(domain, chunk.is_interrupted);
-
+//! The DNS stage of an address from the lookup of its domain
+EmailValidationResult DnsStageResult(const email::DnsResult &lookup) {
 	EmailValidationResult dns_stage;
 	dns_stage.stage = EMAIL_STAGE_DNS;
-	dns_stage.mx_hosts = dns_lookup.mx_hosts;
-	dns_stage.smtp_transcript.clear();
-
-	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
-		return std::string("DNS result success=") + (dns_lookup.success ? "true" : "false") + " reason=" +
-		       (dns_lookup.reason.empty() ? std::string("<none>") : dns_lookup.reason) +
-		       " hosts=" + std::to_string(dns_lookup.mx_hosts.size());
-	});
-
-	if (!dns_lookup.success) {
+	dns_stage.valid = lookup.success;
+	dns_stage.mx_hosts = lookup.mx_hosts;
+	if (!lookup.success) {
 		// DNS resolution failed: the address cannot be deliverable, so both DNS
 		// and SMTP modes fail here. No fallback SMTP probing of the raw domain or
 		// loopback addresses (issue #47).
-		dns_stage.valid = false;
-		dns_stage.reason = dns_lookup.reason.empty() ? EMAIL_REASON_DNS_FAIL : dns_lookup.reason;
-		EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
-			return "DNS failure, validation fails without SMTP fallback reason=" + dns_stage.reason;
-		});
-		return dns_stage;
+		dns_stage.reason = lookup.reason.empty() ? EMAIL_REASON_DNS_FAIL : lookup.reason;
+	}
+	return dns_stage;
+}
+
+//! The SMTP stage of an address from the answer of its mail hosts
+EmailValidationResult SmtpStageResult(const email::SmtpResult &verification, std::vector<std::string> mx_hosts) {
+	EmailValidationResult smtp_stage;
+	smtp_stage.stage = EMAIL_STAGE_SMTP;
+	smtp_stage.valid = verification.success;
+	smtp_stage.mx_hosts = std::move(mx_hosts);
+	if (!verification.success) {
+		smtp_stage.reason = verification.reason.empty() ? EMAIL_REASON_SMTP_FAIL : verification.reason;
+	}
+	smtp_stage.smtp_transcript.reserve(verification.transcript.size());
+	for (const auto &entry : verification.transcript) {
+		smtp_stage.smtp_transcript.push_back(entry.message);
+	}
+	return smtp_stage;
+}
+
+//! An address of the chunk that passed the regex stage and goes to the network
+struct EmailNetworkRow {
+	idx_t row;
+	std::string email;
+	//! Position of its domain in the list of distinct domains
+	size_t domain_index;
+	bool needs_smtp;
+};
+
+//! Position of `value` in `values`, which it is added to on its first occurrence
+size_t IndexOfDistinct(const std::string &value, std::vector<std::string> &values,
+                       std::unordered_map<std::string, size_t> &positions) {
+	const auto entry = positions.emplace(value, values.size());
+	if (entry.second) {
+		values.push_back(value);
+	}
+	return entry.first->second;
+}
+
+//! Runs the DNS stage, and the SMTP stage where asked for, for all `rows` at once:
+//! each distinct domain is looked up once and each distinct address is asked about
+//! once. Writes the outcomes to the positions of the rows in `outcomes`.
+void RunNetworkStages(const std::vector<EmailNetworkRow> &rows, const std::vector<std::string> &domains,
+                      const EmailSettingsSnapshot &settings, EmailChunkState &chunk,
+                      std::vector<EmailValidationResult> &outcomes) {
+	if (rows.empty()) {
+		return;
+	}
+	EmailTraceLazy(AnofoxLogLevel::Debug, [&] {
+		return "DNS stage addresses=" + std::to_string(rows.size()) + " domains=" + std::to_string(domains.size());
+	});
+	email::DnsResolver resolver(settings.dns_options);
+	const auto lookups = resolver.ResolveBatch(domains, chunk.Client());
+
+	std::vector<email::SmtpBatchRequest> smtp_requests;
+	std::unordered_map<std::string, size_t> request_of_email;
+	//! The row and its request
+	std::vector<std::pair<idx_t, size_t>> smtp_rows;
+	for (const auto &row : rows) {
+		const auto &lookup = lookups[row.domain_index];
+		if (!row.needs_smtp || !lookup.success || lookup.mx_hosts.empty()) {
+			outcomes[row.row] = DnsStageResult(lookup);
+			continue;
+		}
+		const auto entry = request_of_email.emplace(row.email, smtp_requests.size());
+		if (entry.second) {
+			smtp_requests.push_back({row.email, lookup.mx_hosts});
+		}
+		smtp_rows.emplace_back(row.row, entry.first->second);
+	}
+	if (smtp_requests.empty()) {
+		return;
 	}
 
-	dns_stage.valid = true;
-	if (normalized_mode == EMAIL_STAGE_DNS || dns_lookup.mx_hosts.empty()) {
-		return dns_stage;
+	EmailTraceLazy(AnofoxLogLevel::Debug,
+	               [&] { return "SMTP stage addresses=" + std::to_string(smtp_requests.size()); });
+	email::SmtpClient smtp_client(settings.smtp_options);
+	const auto verifications = smtp_client.VerifyBatch(smtp_requests, chunk.is_interrupted);
+	for (const auto &smtp_row : smtp_rows) {
+		outcomes[smtp_row.first] =
+		    SmtpStageResult(verifications[smtp_row.second], smtp_requests[smtp_row.second].mx_hosts);
 	}
-	return ValidateSmtp(std::string(email), dns_lookup.mx_hosts, settings.smtp_options, chunk);
 }
 
 //! The email settings of the statement running in `context`
@@ -634,6 +616,98 @@ struct ValidationModeArgument {
 	}
 };
 
+//! Validates the addresses of a chunk for email_validate and email_is_valid.
+//! `emit(row, outcome)` is called once per row in row order; `outcome` is null for
+//! a NULL address.
+template <class EMIT>
+void ValidateEmailChunk(DataChunk &args, ExpressionState &state, const char *function_name, EMIT &&emit) {
+	// Normalize the inputs and hoist all configuration exactly once per chunk.
+	UnifiedVectorFormat email_data;
+	args.data[0].ToUnifiedFormat(args.size(), email_data);
+	auto email_values = UnifiedVectorFormat::GetData<string_t>(email_data);
+	// One configuration for the whole statement: a SET from another connection
+	// takes effect with the next statement, never between two chunks
+	auto context = StatementContext(state);
+	const auto settings = StatementEmailSettings(context);
+	const auto mode_arg = ValidationModeArgument::Prepare(args, 1, settings.default_validation);
+	if (!settings.regex) {
+		throw InternalException("Email regex pattern is not initialized");
+	}
+	EmailChunkState chunk(context, function_name);
+	auto trimmed_email = [&](idx_t email_idx) {
+		const auto &value = email_values[email_idx];
+		return TrimEmailWhitespace(std::string_view(value.GetData(), value.GetSize()));
+	};
+
+	if (!mode_arg.per_row && mode_arg.constant_mode == EMAIL_STAGE_REGEX) {
+		// The common case needs no network and therefore none of the bookkeeping below
+		for (idx_t row = 0; row < args.size(); row++) {
+			chunk.ThrowIfInterrupted();
+			const auto email_idx = email_data.sel->get_index(row);
+			if (!email_data.validity.RowIsValid(email_idx)) {
+				emit(row, nullptr);
+				continue;
+			}
+			const auto outcome = RunRegexStage(trimmed_email(email_idx), mode_arg.constant_mode, *settings.regex);
+			emit(row, &outcome);
+		}
+		return;
+	}
+	if (!mode_arg.per_row) {
+		chunk.RequireAccessForMode(mode_arg.constant_mode);
+	}
+
+	// Everything that can be decided offline, and the list of what cannot
+	std::vector<EmailValidationResult> outcomes(args.size());
+	std::vector<bool> is_null(args.size(), false);
+	std::vector<EmailNetworkRow> network_rows;
+	std::vector<std::string> domains;
+	std::unordered_map<std::string, size_t> domain_positions;
+	for (idx_t row = 0; row < args.size(); row++) {
+		chunk.ThrowIfInterrupted();
+		const auto email_idx = email_data.sel->get_index(row);
+		if (!email_data.validity.RowIsValid(email_idx)) {
+			is_null[row] = true;
+			continue;
+		}
+		const auto mode = mode_arg.Get(row);
+		chunk.RequireAccessForMode(mode);
+		const auto email = trimmed_email(email_idx);
+		auto &outcome = outcomes[row];
+		outcome = RunRegexStage(email, mode, *settings.regex);
+		if (!outcome.valid || mode == EMAIL_STAGE_REGEX) {
+			continue;
+		}
+		const auto domain = StringUtil::Lower(std::string(ExtractDomain(email)));
+		if (domain.empty()) {
+			// Possible with a custom regex pattern only
+			outcome.valid = false;
+			outcome.stage = EMAIL_STAGE_DNS;
+			outcome.reason = EMAIL_REASON_DNS_FAIL;
+			continue;
+		}
+		const bool needs_smtp = mode == EMAIL_STAGE_SMTP;
+		if (needs_smtp && !email::IsSafeSmtpValue(std::string(email), email::SMTP_MAX_ADDRESS_LENGTH)) {
+			// Possible with a custom regex pattern only. Such an address could carry
+			// further SMTP commands, so it goes no further, not even to the DNS lookup.
+			EmailTraceLazy(AnofoxLogLevel::Debug,
+			               [] { return "SMTP refused: the address has characters an SMTP command cannot carry"; });
+			outcome.valid = false;
+			outcome.stage = EMAIL_STAGE_SMTP;
+			outcome.reason = EMAIL_REASON_SMTP_INVALID_COMMAND;
+			continue;
+		}
+		network_rows.push_back(
+		    {row, std::string(email), IndexOfDistinct(domain, domains, domain_positions), needs_smtp});
+	}
+
+	RunNetworkStages(network_rows, domains, settings, chunk, outcomes);
+
+	for (idx_t row = 0; row < args.size(); row++) {
+		emit(row, is_null[row] ? nullptr : &outcomes[row]);
+	}
+}
+
 LogicalType GetEmailValidateReturnType() {
 	child_list_t<LogicalType> smtp_children;
 	smtp_children.emplace_back("transcript", LogicalType::LIST(LogicalTypeId::VARCHAR));
@@ -680,37 +754,13 @@ void EmailValidateFunction(DataChunk &args, ExpressionState &state, Vector &resu
 	ListVector::SetListSize(mx_vec, 0);
 	ListVector::SetListSize(smtp_transcript_vec, 0);
 
-	// Normalize the inputs and hoist all configuration exactly once per chunk.
-	UnifiedVectorFormat email_data;
-	args.data[0].ToUnifiedFormat(args.size(), email_data);
-	auto email_values = UnifiedVectorFormat::GetData<string_t>(email_data);
-	// One configuration for the whole statement: a SET from another connection
-	// takes effect with the next statement, never between two chunks
-	auto context = StatementContext(state);
-	const auto settings = StatementEmailSettings(context);
-	auto mode_arg = ValidationModeArgument::Prepare(args, 1, settings.default_validation);
-	if (!settings.regex) {
-		throw InternalException("Email regex pattern is not initialized");
-	}
-	EmailChunkState chunk(context, "email_validate");
-	if (!mode_arg.per_row) {
-		chunk.RequireAccessForMode(mode_arg.constant_mode);
-	}
-
-	for (idx_t row = 0; row < args.size(); row++) {
-		chunk.ThrowIfInterrupted();
-		auto email_idx = email_data.sel->get_index(row);
-		if (!email_data.validity.RowIsValid(email_idx)) {
+	ValidateEmailChunk(args, state, "email_validate", [&](idx_t row, const EmailValidationResult *outcome) {
+		if (!outcome) {
 			FlatVector::SetNull(result, row, true);
-			continue;
+			return;
 		}
 		FlatVector::SetNull(result, row, false);
-
-		auto &email = email_values[email_idx];
-		const auto mode = mode_arg.Get(row);
-		chunk.RequireAccessForMode(mode);
-		auto validation =
-		    ValidateEmailAddress(std::string_view(email.GetData(), email.GetSize()), mode, settings, chunk);
+		const auto &validation = *outcome;
 
 		// valid is NULL when the check could not reach an answer; reason says why
 		FlatVector::SetNull(valid_vec, row, IsUnknownOutcome(validation));
@@ -733,46 +783,19 @@ void EmailValidateFunction(DataChunk &args, ExpressionState &state, Vector &resu
 		transcript_entries[row].offset = ListVector::GetListSize(smtp_transcript_vec);
 		transcript_entries[row].length = validation.smtp_transcript.size();
 		AppendToListVector(smtp_transcript_vec, validation.smtp_transcript);
-	}
+	});
 }
 
 void EmailIsValidFunction(DataChunk &args, ExpressionState &state, Vector &result) {
 	result.SetVectorType(VectorType::FLAT_VECTOR);
 	auto bool_data = duckdb_compat::FlatData<bool>(result);
 
-	// Normalize the inputs and hoist all configuration exactly once per chunk.
-	UnifiedVectorFormat email_data;
-	args.data[0].ToUnifiedFormat(args.size(), email_data);
-	auto email_values = UnifiedVectorFormat::GetData<string_t>(email_data);
-	// One configuration for the whole statement: a SET from another connection
-	// takes effect with the next statement, never between two chunks
-	auto context = StatementContext(state);
-	const auto settings = StatementEmailSettings(context);
-	auto mode_arg = ValidationModeArgument::Prepare(args, 1, settings.default_validation);
-	if (!settings.regex) {
-		throw InternalException("Email regex pattern is not initialized");
-	}
-	EmailChunkState chunk(context, "email_is_valid");
-	if (!mode_arg.per_row) {
-		chunk.RequireAccessForMode(mode_arg.constant_mode);
-	}
-
-	for (idx_t row = 0; row < args.size(); row++) {
-		chunk.ThrowIfInterrupted();
-		auto email_idx = email_data.sel->get_index(row);
-		if (!email_data.validity.RowIsValid(email_idx)) {
-			FlatVector::SetNull(result, row, true);
-			continue;
-		}
-		auto &email = email_values[email_idx];
-		const auto mode = mode_arg.Get(row);
-		chunk.RequireAccessForMode(mode);
-		auto validation =
-		    ValidateEmailAddress(std::string_view(email.GetData(), email.GetSize()), mode, settings, chunk);
-		// NULL when the check could not reach an answer (timeout, unreachable server)
-		FlatVector::SetNull(result, row, IsUnknownOutcome(validation));
-		bool_data[row] = validation.valid;
-	}
+	ValidateEmailChunk(args, state, "email_is_valid", [&](idx_t row, const EmailValidationResult *outcome) {
+		// NULL also when the check could not reach an answer (timeout, unreachable server)
+		const bool is_unknown = !outcome || IsUnknownOutcome(*outcome);
+		FlatVector::SetNull(result, row, is_unknown);
+		bool_data[row] = !is_unknown && outcome->valid;
+	});
 }
 
 struct EmailConfigBindData : public TableFunctionData {

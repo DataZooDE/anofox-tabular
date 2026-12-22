@@ -29,7 +29,7 @@ inline int DigitValue(char c) {
 }
 
 // Parse a small all-digit substring into an integer. The caller guarantees
-// (via the syntax regex) that the characters are digits.
+// (via the syntax check) that the characters are digits.
 int64_t ToNumber(const std::string& s, size_t pos, size_t len) {
   int64_t value = 0;
   for (size_t i = pos; i < pos + len && i < s.size(); i++) {
@@ -106,8 +106,21 @@ bool ChecksumDK(const std::string& digits) {
   return total % 11 == 0;
 }
 
-// Spain: NIF (8 digits + letter), NIE (X/Y/Z + 7 digits + letter) and
-// CIF (letter + 7 digits + check digit or letter).
+// Spain: NIF (8 digits + letter), special personal NIF (K/L/M + 7 digits +
+// letter), NIE (X/Y/Z + 7 digits + letter) and CIF (letter + 7 digits + check
+// digit or letter).
+//
+// The special personal NIFs are issued by the AEAT to natural persons without a
+// DNI/NIE number (Real Decreto 1065/2007):
+//   K = Spaniards under 14 resident in Spain without a DNI
+//   L = Spaniards resident abroad without a DNI
+//   M = foreigners without a NIE
+// They belong to persons, not to the legal entities whose NIF (the former CIF)
+// Orden EHA/451/2008 composes, so the CIF control does not apply: the control
+// character is the DNI letter of the 7 digits (number mod 23), never a digit.
+// python-stdnum does the same (stdnum/es/nif.py: for number[0] in 'KLM' the last
+// character must be dni.calc_check_digit(number[1:-1])). The NIE control is always
+// a letter as well.
 bool ChecksumES(const std::string& digits) {
   static const std::string kNifLetters = "TRWAGMYFPDXBNJZSQVHLCKE";
   static const std::string kCifLetters = "JABCDEFGHI";
@@ -124,13 +137,20 @@ bool ChecksumES(const std::string& digits) {
     }
     return last == kNifLetters[number % 23];
   }
-  if ((first == 'X' || first == 'Y' || first == 'Z') && !IsDigitChar(last)) {
-    // NIE: replace X/Y/Z with 0/1/2, then NIF rule.
+  const bool is_nie = first == 'X' || first == 'Y' || first == 'Z';
+  const bool is_special_nif = first == 'K' || first == 'L' || first == 'M';
+  if (is_nie || is_special_nif) {
+    if (IsDigitChar(last)) {
+      return false;
+    }
     int64_t number = ToNumber(digits, 1, 7);
     if (number < 0) {
       return false;
     }
-    number += static_cast<int64_t>(first - 'X') * 10000000;
+    if (is_nie) {
+      // NIE: X/Y/Z stand for a leading 0/1/2; K/L/M carry no numeric value.
+      number += static_cast<int64_t>(first - 'X') * 10000000;
+    }
     return last == kNifLetters[number % 23];
   }
   // CIF: Luhn-style over the 7 middle digits.

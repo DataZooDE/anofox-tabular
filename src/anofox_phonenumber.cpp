@@ -258,8 +258,8 @@ bool MaybeStripNationalPrefix(std::string& national_number, const CountryMetadat
 		return false;
 	}
 	PhoneDebugTrace([&] {
-		return "PhoneNumber parse: national prefix of " + national_number + " -> " + candidate +
-		       ", region=" + std::string(metadata.region_code);
+		return "PhoneNumber parse: national prefix stripped, length=" + std::to_string(national_number.size()) +
+		       " -> " + std::to_string(candidate.size()) + ", region=" + std::string(metadata.region_code);
 	});
 	national_number = std::move(candidate);
 	return true;
@@ -325,8 +325,8 @@ std::string ResolveRegionForCountryCode(int country_code, const std::string& nat
 		                   : NumberTypeOf(national_number, *metadata) != PhoneNumberType::UNKNOWN;
 		if (matches) {
 			PhoneDebugTrace([&] {
-				return "PhoneNumber parse: +" + std::to_string(country_code) + " " + national_number +
-				       " is in region " + std::string(candidate);
+				return "PhoneNumber parse: country_code=" + std::to_string(country_code) +
+				       " length=" + std::to_string(national_number.size()) + " is in region " + std::string(candidate);
 			});
 			return std::string(candidate);
 		}
@@ -372,8 +372,11 @@ void PhoneNumberManager::EnsureInitialized() {
 PhoneNumberParts PhoneNumberManager::Parse(const std::string& raw_number, const std::string& region_hint,
                                            const std::string& default_region) {
 	EnsureInitialized();
-	PhoneDebugTrace(
-	    [&] { return "PhoneNumber parse start number=" + raw_number + " region_hint=" + region_hint; });
+	// Phone numbers are personal data: the traces of this module carry lengths,
+	// regions, country codes and reasons, never digits of a number or extension
+	PhoneDebugTrace([&] {
+		return "PhoneNumber parse start length=" + std::to_string(raw_number.size()) + " region_hint=" + region_hint;
+	});
 
 	PhoneNumberParts parts;
 
@@ -399,13 +402,16 @@ PhoneNumberParts PhoneNumberManager::Parse(const std::string& raw_number, const 
 	}
 	if (input.has_letters) {
 		// No vanity numbers: a letter inside the number is a typo or a note, not a digit
-		PhoneDebugTrace([&] { return "PhoneNumber parse failed: letters in number=" + input.number; });
+		PhoneDebugTrace([&] {
+			return "PhoneNumber parse failed: letters in number, length=" + std::to_string(input.number.size());
+		});
 		parts.reason = PhoneNumberInvalidReason::INVALID_CHARACTERS;
 		return parts;
 	}
 	if (!input.extension.empty()) {
 		PhoneDebugTrace([&] {
-			return "PhoneNumber parse: extension " + input.extension + " split off number=" + input.number;
+			return "PhoneNumber parse: extension split off, extension length=" + std::to_string(input.extension.size()) +
+			       " number length=" + std::to_string(input.number.size());
 		});
 	}
 	parts.extension = input.extension;
@@ -446,8 +452,8 @@ PhoneNumberParts PhoneNumberManager::Parse(const std::string& raw_number, const 
 		const size_t idd_length = InternationalPrefixLength(normalized, *hint_metadata);
 		if (idd_length > 0 && idd_length < normalized.size() && normalized[idd_length] != '0') {
 			PhoneDebugTrace([&] {
-				return "PhoneNumber parse: international prefix " + normalized.substr(0, idd_length) + " of region " +
-				       read_region + " in " + normalized;
+				return "PhoneNumber parse: international prefix of region " + read_region +
+				       ", prefix length=" + std::to_string(idd_length) + " length=" + std::to_string(normalized.size());
 			});
 			normalized = "+" + normalized.substr(idd_length);
 		} else {
@@ -465,7 +471,8 @@ PhoneNumberParts PhoneNumberManager::Parse(const std::string& raw_number, const 
 				     MatchesGeneralPattern(without_code, *hint_metadata)) ||
 				    TestNumberLength(national_number, *hint_metadata) == LengthResult::TOO_LONG) {
 					PhoneDebugTrace([&] {
-						return "PhoneNumber parse: country code " + code + " without + in " + national_number;
+						return "PhoneNumber parse: country_code=" + code +
+						       " written without +, length=" + std::to_string(national_number.size());
 					});
 					national_number = std::move(without_code);
 					parts.read_in_default_region = false;
@@ -479,13 +486,18 @@ PhoneNumberParts PhoneNumberManager::Parse(const std::string& raw_number, const 
 		// argument is not used
 		if (normalized.size() < 2 || normalized[1] == '0') {
 			// No country code starts with 0: a typo, judged invalid
-			PhoneDebugTrace([&] { return "PhoneNumber parse failed: no country code can start " + normalized; });
+			PhoneDebugTrace([&] {
+				return "PhoneNumber parse failed: no country code can start the number, length=" +
+				       std::to_string(normalized.size());
+			});
 			parts.reason = PhoneNumberInvalidReason::INVALID_COUNTRY_CODE;
 			return parts;
 		}
 		std::tie(country_code, national_number) = ExtractCountryCode(normalized.substr(1));
 		if (country_code == 0) {
-			PhoneDebugTrace([&] { return "PhoneNumber parse failed: unknown country code in " + normalized; });
+			PhoneDebugTrace([&] {
+				return "PhoneNumber parse failed: unknown country code, length=" + std::to_string(normalized.size());
+			});
 			parts.reason = PhoneNumberInvalidReason::UNSUPPORTED_COUNTRY_CODE;
 			return parts;
 		}
@@ -546,8 +558,8 @@ PhoneNumberParts PhoneNumberManager::Parse(const std::string& raw_number, const 
 	}
 	if (parts.read_in_default_region && !parts.reason.empty()) {
 		PhoneDebugTrace([&] {
-			return "PhoneNumber parse: national number " + normalized + " invalid in default region " + region_code +
-			       " (no region given)";
+			return "PhoneNumber parse: national number, length=" + std::to_string(normalized.size()) +
+			       ", invalid in default region " + region_code + " (no region given)";
 		});
 	}
 
@@ -558,6 +570,16 @@ PhoneNumberParts PhoneNumberManager::Parse(const std::string& raw_number, const 
 
 std::string PhoneNumberManager::Format(const std::string& raw_number, const std::string& region_hint,
                                        PhoneNumberFormatOption format_option, const std::string& default_region) {
+	auto formatted = TryFormat(raw_number, region_hint, format_option, default_region);
+	if (!formatted) {
+		throw InvalidInputException("Invalid phone number: %s", raw_number);
+	}
+	return std::move(*formatted);
+}
+
+std::optional<std::string> PhoneNumberManager::TryFormat(const std::string& raw_number, const std::string& region_hint,
+                                                         PhoneNumberFormatOption format_option,
+                                                         const std::string& default_region) {
 	EnsureInitialized();
 
 	// Only a valid number (the phonenumber_is_valid check: a possible length
@@ -566,9 +588,10 @@ std::string PhoneNumberManager::Format(const std::string& raw_number, const std:
 	auto parts = Parse(raw_number, region_hint, default_region);
 	if (!parts.IsValidNumber()) {
 		PhoneDebugTrace([&] {
-			return "PhoneNumber format skipped, number is not valid number=" + raw_number + " reason=" + parts.reason;
+			return "PhoneNumber format skipped, number is not valid, length=" + std::to_string(raw_number.size()) +
+			       " reason=" + parts.reason;
 		});
-		throw InvalidInputException("Invalid phone number: %s", raw_number);
+		return std::nullopt;
 	}
 
 	const std::string country_prefix = "+" + std::to_string(parts.country_code);
@@ -581,7 +604,11 @@ std::string PhoneNumberManager::Format(const std::string& raw_number, const std:
 	const CountryMetadata* metadata =
 	    GetMetadataForCountryCodeRegion(parts.country_code, GetMainRegionForCountryCode(parts.country_code));
 	if (!metadata) {
-		throw InvalidInputException("No metadata for country code: %d", parts.country_code);
+		// Cannot happen for a number that Parse judged valid with this metadata
+		PhoneDebugTrace([&] {
+			return "PhoneNumber format failed: no metadata for country_code=" + std::to_string(parts.country_code);
+		});
+		return std::nullopt;
 	}
 	const auto& patterns = GetCompiledPatterns(*metadata);
 	const bool national = format_option == PhoneNumberFormatOption::NATIONAL;
@@ -629,22 +656,36 @@ std::string PhoneNumberManager::Format(const std::string& raw_number, const std:
 		break;
 	}
 
-	PhoneDebugTrace([&] { return "PhoneNumber format success number=" + raw_number + " output=" + formatted; });
+	PhoneDebugTrace([&] {
+		return "PhoneNumber format success length=" + std::to_string(raw_number.size()) +
+		       " output length=" + std::to_string(formatted.size());
+	});
 	return formatted;
 }
 
 std::string PhoneNumberManager::GetRegion(const std::string& raw_number, const std::string& region_hint,
                                           const std::string& default_region) {
+	auto region = TryGetRegion(raw_number, region_hint, default_region);
+	if (!region) {
+		throw InvalidInputException("Invalid phone number: %s", raw_number);
+	}
+	return std::move(*region);
+}
+
+std::optional<std::string> PhoneNumberManager::TryGetRegion(const std::string& raw_number,
+                                                            const std::string& region_hint,
+                                                            const std::string& default_region) {
 	EnsureInitialized();
 	// Same rule as Format: only a valid number has a region
 	auto parts = Parse(raw_number, region_hint, default_region);
 	if (!parts.IsValidNumber()) {
 		PhoneDebugTrace([&] {
-			return "PhoneNumber region skipped, number is not valid number=" + raw_number + " reason=" + parts.reason;
+			return "PhoneNumber region skipped, number is not valid, length=" + std::to_string(raw_number.size()) +
+			       " reason=" + parts.reason;
 		});
-		throw InvalidInputException("Invalid phone number: %s", raw_number);
+		return std::nullopt;
 	}
-	return parts.region_code;
+	return std::move(parts.region_code);
 }
 
 std::optional<bool> PhoneNumberManager::IsValid(const std::string& raw_number, const std::string& region_hint,
@@ -653,13 +694,16 @@ std::optional<bool> PhoneNumberManager::IsValid(const std::string& raw_number, c
 
 	auto parts = Parse(raw_number, region_hint, default_region);
 	if (parts.CannotJudge()) {
-		PhoneDebugTrace(
-		    [&] { return "PhoneNumber IsValid cannot judge number=" + raw_number + " reason=" + parts.reason; });
+		PhoneDebugTrace([&] {
+			return "PhoneNumber IsValid cannot judge, length=" + std::to_string(raw_number.size()) +
+			       " reason=" + parts.reason;
+		});
 		return std::nullopt;
 	}
 	const bool is_valid = parts.IsValidNumber();
 	PhoneDebugTrace([&] {
-		return "PhoneNumber IsValid result=" + std::string(is_valid ? "true" : "false") + " number=" + raw_number;
+		return "PhoneNumber IsValid result=" + std::string(is_valid ? "true" : "false") +
+		       " length=" + std::to_string(raw_number.size());
 	});
 	return is_valid;
 }
@@ -670,14 +714,16 @@ std::optional<bool> PhoneNumberManager::IsPossible(const std::string& raw_number
 
 	auto parts = Parse(raw_number, region_hint, default_region);
 	if (parts.CannotJudge()) {
-		PhoneDebugTrace(
-		    [&] { return "PhoneNumber IsPossible cannot judge number=" + raw_number + " reason=" + parts.reason; });
+		PhoneDebugTrace([&] {
+			return "PhoneNumber IsPossible cannot judge, length=" + std::to_string(raw_number.size()) +
+			       " reason=" + parts.reason;
+		});
 		return std::nullopt;
 	}
 	// Parse succeeds exactly for a possible length (isPossibleNumber)
 	PhoneDebugTrace([&] {
 		return "PhoneNumber IsPossible result=" + std::string(parts.valid ? "true" : "false") +
-		       " number=" + raw_number;
+		       " length=" + std::to_string(raw_number.size());
 	});
 	return parts.valid;
 }
@@ -696,7 +742,8 @@ std::optional<bool> PhoneNumberManager::IsValidForRegion(const std::string& raw_
 	    non_geo ? GetMetadataForCountryCodeRegion(parts.country_code, NON_GEO_REGION) : GetMetadataForRegion(requested_region);
 	if ((!requested && !non_geo) || parts.CannotJudge()) {
 		PhoneDebugTrace([&] {
-			return "PhoneNumber IsValidForRegion cannot judge number=" + raw_number + " region=" + requested_region;
+			return "PhoneNumber IsValidForRegion cannot judge, length=" + std::to_string(raw_number.size()) +
+			       " region=" + requested_region;
 		});
 		return std::nullopt;
 	}
@@ -740,13 +787,14 @@ std::string PhoneNumberManager::Match(const std::string& number1, const std::str
 	if (!parts1.valid || !parts2.valid) {
 		if (number1 == number2) {
 			PhoneDebugTrace([&] {
-				return "PhoneNumber Match result=EXACT_MATCH (raw string match, invalid length) number1=" + number1 +
-				       " number2=" + number2;
+				return "PhoneNumber Match result=EXACT_MATCH (raw string match, invalid length) length=" +
+				       std::to_string(number1.size());
 			});
 			return "EXACT_MATCH";
 		}
 		PhoneDebugTrace([&] {
-			return "PhoneNumber Match result=NO_MATCH (invalid length) number1=" + number1 + " number2=" + number2;
+			return "PhoneNumber Match result=NO_MATCH (invalid length) length1=" + std::to_string(number1.size()) +
+			       " length2=" + std::to_string(number2.size());
 		});
 		return "NO_MATCH";
 	}
@@ -777,8 +825,10 @@ std::string PhoneNumberManager::Match(const std::string& number1, const std::str
 		}
 	}
 
-	PhoneDebugTrace(
-	    [&] { return "PhoneNumber Match result=" + result + " number1=" + number1 + " number2=" + number2; });
+	PhoneDebugTrace([&] {
+		return "PhoneNumber Match result=" + result + " length1=" + std::to_string(number1.size()) +
+		       " length2=" + std::to_string(number2.size());
+	});
 	return result;
 }
 
@@ -808,7 +858,9 @@ std::string PhoneNumberManager::GetExampleNumber(const std::string& region_hint,
 		return "";
 	}
 	std::string formatted = "+" + std::to_string(metadata->country_code) + std::string(example);
-	PhoneDebugTrace([&] { return "PhoneNumber GetExampleNumber result=" + formatted + " region=" + region; });
+	PhoneDebugTrace([&] {
+		return "PhoneNumber GetExampleNumber length=" + std::to_string(formatted.size()) + " region=" + region;
+	});
 	return formatted;
 }
 
@@ -1069,6 +1121,11 @@ void PhoneFormatFunction(DataChunk& args, ExpressionState& state, Vector& result
 	result.SetVectorType(VectorType::FLAT_VECTOR);
 	auto result_data = duckdb_compat::FlatData<string_t>(result);
 
+	// The format is a constant in nearly every query: read it once, at the first
+	// row that needs it, so an unknown name still raises only for a non-NULL number
+	const bool constant_format = formats.GetVectorType() == VectorType::CONSTANT_VECTOR;
+	std::optional<PhoneNumberFormatOption> cached_format;
+
 	for (idx_t i = 0; i < args.size(); i++) {
 		auto nr_idx = number_data.sel->get_index(i);
 		auto reg_idx = region_data.sel->get_index(i);
@@ -1084,18 +1141,18 @@ void PhoneFormatFunction(DataChunk& args, ExpressionState& state, Vector& result
 		auto region_hint = region_data.validity.RowIsValid(reg_idx)
 		                     ? UnifiedVectorFormat::GetData<string_t>(region_data)[reg_idx].GetString()
 		                     : std::string();
-		auto format_str = UnifiedVectorFormat::GetData<string_t>(format_data)[fmt_idx].GetString();
+		if (!constant_format || !cached_format) {
+			// Unknown format strings raise an error
+			cached_format =
+			    ParseFormatOption(UnifiedVectorFormat::GetData<string_t>(format_data)[fmt_idx].GetString());
+		}
 
-		// Unknown format strings raise an error (outside the try block below)
-		auto format_option = ParseFormatOption(format_str);
-		try {
-			auto formatted =
-			    PhoneNumberManager::Instance().Format(raw_number, region_hint, format_option, default_region);
-			result_data[i] = StringVector::AddString(result, formatted);
-			FlatVector::SetNull(result, i, false);
-		} catch (const InvalidInputException&) {
-			// Invalid/unparseable numbers yield NULL
-			FlatVector::SetNull(result, i, true);
+		// Invalid/unparseable numbers yield NULL
+		const auto formatted =
+		    PhoneNumberManager::Instance().TryFormat(raw_number, region_hint, *cached_format, default_region);
+		FlatVector::SetNull(result, i, !formatted.has_value());
+		if (formatted) {
+			result_data[i] = StringVector::AddString(result, *formatted);
 		}
 	}
 }
@@ -1129,12 +1186,11 @@ void PhoneRegionFunction(DataChunk& args, ExpressionState& state, Vector& result
 		                     ? UnifiedVectorFormat::GetData<string_t>(region_data)[reg_idx].GetString()
 		                     : std::string();
 
-		try {
-			auto region = PhoneNumberManager::Instance().GetRegion(raw_number, region_hint, default_region);
-			result_data[i] = StringVector::AddString(result, region);
-			FlatVector::SetNull(result, i, false);
-		} catch (const std::exception& e) {
-			FlatVector::SetNull(result, i, true);
+		// NULL for a number that is not valid
+		const auto region = PhoneNumberManager::Instance().TryGetRegion(raw_number, region_hint, default_region);
+		FlatVector::SetNull(result, i, !region.has_value());
+		if (region) {
+			result_data[i] = StringVector::AddString(result, *region);
 		}
 	}
 }

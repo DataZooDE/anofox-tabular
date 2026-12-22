@@ -8,10 +8,10 @@
 #include "anofox_duckdb_vectors.hpp"
 #include <memory>
 #include <optional>
-#include <regex>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 
 namespace duckdb {
 
@@ -139,6 +139,9 @@ class VATRegistry {
   std::string NormalizeCountryCode(std::string_view code) const;
   std::optional<std::pair<std::string, std::string>> SplitVAT(
       std::string_view input) const;
+  // SplitVAT for a value that already went through NormalizeVAT.
+  std::optional<std::pair<std::string, std::string>> SplitNormalizedVAT(
+      std::string_view normalized) const;
   std::string ConvertVATToISO(const std::string& vat_country) const;
   std::string ConvertISOToVAT(const std::string& iso_country) const;
 
@@ -147,13 +150,15 @@ class VATRegistry {
   VATRegistry(const VATRegistry&) = delete;
   VATRegistry& operator=(const VATRegistry&) = delete;
 
+  // Judges the national part (normalized, without country prefix).
+  using SyntaxValidator = bool (*)(std::string_view);
+
   struct CountryInfo {
     std::string country_code;
     std::string country_name;
-    std::string pattern;  // Regex pattern without country prefix
+    SyntaxValidator is_valid_syntax;
     bool is_eu_member;
     bool has_checksum;  // Whether a check-digit algorithm is implemented
-    std::regex compiled_pattern;  // Anchored pattern, compiled at registry init
   };
 
   std::unordered_map<std::string, CountryInfo> countries_;

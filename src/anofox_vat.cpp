@@ -215,26 +215,27 @@ static void VATValidateFunc(DataChunk& args, ExpressionState& state,
   IterateSingleStringInput(args, result, [&](std::string_view input, size_t idx) {
     const char* reason = nullptr;
     std::string country;
-    auto normalized = registry.NormalizeVAT(input);
-    bool has_letter_prefix = normalized.size() >= 2 && std::isalpha(static_cast<unsigned char>(normalized[0])) &&
-                             std::isalpha(static_cast<unsigned char>(normalized[1]));
-    auto split_result = registry.SplitVAT(input);
-    // A blank field (empty or whitespace only, incl. the no-break spaces of
-    // spreadsheet exports) is a missing value, not a number without prefix
-    const bool blank = anofox::TrimUnicodeSpaces(input).empty();
-    if (blank) {
+    if (anofox::TrimUnicodeSpaces(input).empty()) {
+      // A blank field (empty or whitespace only, incl. the no-break spaces of
+      // spreadsheet exports) is a missing value, not a number without prefix
       reason = VAT_REASON_EMPTY;
-    } else if (!has_letter_prefix) {
-      reason = VAT_REASON_MISSING_PREFIX;
-    } else if (!split_result.has_value()) {
-      reason = VAT_REASON_UNSUPPORTED_COUNTRY;
     } else {
-      country = split_result->first;
-      const auto& digits = split_result->second;
-      if (!registry.IsValidSyntax(country, digits)) {
-        reason = VAT_REASON_INVALID_FORMAT;
-      } else if (!registry.IsValidChecksum(country, digits)) {
-        reason = VAT_REASON_CHECKSUM_MISMATCH;
+      const auto normalized = registry.NormalizeVAT(input);
+      const bool has_letter_prefix = normalized.size() >= 2 &&
+                                     std::isalpha(static_cast<unsigned char>(normalized[0])) &&
+                                     std::isalpha(static_cast<unsigned char>(normalized[1]));
+      if (!has_letter_prefix) {
+        reason = VAT_REASON_MISSING_PREFIX;
+      } else if (auto split_result = registry.SplitNormalizedVAT(normalized)) {
+        country = std::move(split_result->first);
+        const auto& digits = split_result->second;
+        if (!registry.IsValidSyntax(country, digits)) {
+          reason = VAT_REASON_INVALID_FORMAT;
+        } else if (!registry.IsValidChecksum(country, digits)) {
+          reason = VAT_REASON_CHECKSUM_MISMATCH;
+        }
+      } else {
+        reason = VAT_REASON_UNSUPPORTED_COUNTRY;
       }
     }
     valid_data[idx] = reason == nullptr;

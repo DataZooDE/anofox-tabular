@@ -25,6 +25,7 @@
 #include "duckdb_compat.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <chrono>
 #include <cstdint>
@@ -35,25 +36,40 @@
 #include <libpostal/libpostal.h>
 #include <memory>
 #include <mutex>
+#include <openssl/evp.h>
 #include <random>
 #include <spawn.h>
 #include <string>
+#include <string_view>
 #include <sys/wait.h>
 #include <system_error>
 #include <thread>
 #include <unistd.h>
+#include <unordered_map>
 #include <vector>
-
-extern char **environ;
 
 namespace duckdb {
 namespace anofox {
 namespace postal {
 
 namespace {
-constexpr const char *POSTAL_BASE_URL = "https://public-read-libpostal-data.s3.amazonaws.com/v1.1.0/";
-const std::vector<std::string> POSTAL_ASSETS = {"language_classifier.tar.gz", "libpostal_data.tar.gz",
-                                                "parser.tar.gz"};
+//! The official v1.1.0 bucket, the source the asset sizes and digests below belong to
+constexpr const char *DEFAULT_POSTAL_BASE_URL = "https://public-read-libpostal-data.s3.amazonaws.com/v1.1.0/";
+//! Where the archives are downloaded from. A build that points this at another
+//! mirror or data version is not held to the digests of the official archives.
+constexpr const char *POSTAL_BASE_URL = DEFAULT_POSTAL_BASE_URL;
+
+struct PostalAssetSpec {
+	const char *filename;
+	uint64_t expected_size;
+	//! Lowercase hexadecimal SHA-256 of the archive
+	const char *expected_sha256;
+};
+constexpr PostalAssetSpec POSTAL_ASSET_SPECS[] = {
+    {"language_classifier.tar.gz", 50334317ULL, "16a6ecb6d37e7e25d8fe514255666852ab9dbd4d9cc762f64cf1e15b4369a277"},
+    {"libpostal_data.tar.gz", 10068247ULL, "f107e5139831cbac79d66ca231d7a2e2f657401e9149da81ab87bb8f7cfb32f9"},
+    {"parser.tar.gz", 1266222802ULL, "b3998c291f4373f46ec5cf6fd9ffd1a225cfbf58e714ec45c17d950a687ea1a6"},
+};
 //! Written last into a downloaded data directory, before it is renamed into place
 constexpr const char *POSTAL_COMPLETE_MARKER = ".anofox_postal_v1.1.0.complete";
 //! Largest archive accepted; the real ones are well below
@@ -148,12 +164,15 @@ static void ValidateExtractionPath(const std::string &path) {
 }
 
 //! Extracts a gzipped tarball by spawning `tar` directly with an argv vector.
-//! No shell is involved, so the paths are never re-interpreted.
+//! No shell is involved, so the paths are never re-interpreted. The child gets a
+//! fixed environment: variables such as TAR_OPTIONS, GZIP or LD_PRELOAD of the
+//! host process do not reach tar or the gzip it starts.
 static void ExtractTarball(const std::string &archive_path, const std::string &target_dir) {
 	ValidateExtractionPath(archive_path);
 	ValidateExtractionPath(target_dir);
 
-	std::vector<std::string> arguments = {"tar", "-xzf", archive_path, "-C", target_dir};
+	// --no-same-owner: a root process must not hand the files to the archive's user ids
+	std::vector<std::string> arguments = {"tar", "--no-same-owner", "-xzf", archive_path, "-C", target_dir};
 	std::vector<char *> argv;
 	argv.reserve(arguments.size() + 1);
 	for (auto &argument : arguments) {
@@ -161,8 +180,11 @@ static void ExtractTarball(const std::string &archive_path, const std::string &t
 	}
 	argv.push_back(nullptr);
 
+	char path_env[] = "PATH=/usr/bin:/bin";
+	char *clean_env[] = {path_env, nullptr};
+
 	pid_t pid = -1;
-	const int spawn_result = posix_spawnp(&pid, "tar", nullptr, nullptr, argv.data(), environ);
+	const int spawn_result = posix_spawnp(&pid, "tar", nullptr, nullptr, argv.data(), clean_env);
 	if (spawn_result != 0) {
 		throw IOException("Failed to launch tar for '" + archive_path + "': " + std::strerror(spawn_result));
 	}
@@ -233,7 +255,8 @@ static std::string FindForeignEntry(const std::string &dir) {
 	for (std::filesystem::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
 		const auto name = it->path().filename().string();
 		const bool known = std::find(KNOWN_ENTRIES.begin(), KNOWN_ENTRIES.end(), name) != KNOWN_ENTRIES.end() ||
-		                   std::find(POSTAL_ASSETS.begin(), POSTAL_ASSETS.end(), name) != POSTAL_ASSETS.end() ||
+		                   std::any_of(std::begin(POSTAL_ASSET_SPECS), std::end(POSTAL_ASSET_SPECS),
+		                               [&name](const PostalAssetSpec &spec) { return name == spec.filename; }) ||
 		                   StringUtil::StartsWith(name, "last_updated");
 		if (!known) {
 			return name;
@@ -370,6 +393,73 @@ static void DownloadPostalAsset(ClientContext &context, const std::string &asset
 	AnofoxTrace(AnofoxLogLevel::Error, "Postal download failed after " + std::to_string(max_retries) + " attempts");
 	throw IOException("Failed to download '" + asset + "' from " + url + " after " + std::to_string(max_retries) +
 	                  " attempts: " + last_error);
+}
+
+//! Lowercase hexadecimal SHA-256 of a file; Ctrl-C ends the read
+static std::string Sha256OfFile(ClientContext &context, const std::string &path) {
+	constexpr size_t CHUNK_BYTES = 64 * 1024;
+
+	std::unique_ptr<FILE, FileCloser> file(fopen(path.c_str(), "rb"));
+	if (!file) {
+		throw IOException("Failed to open '" + path + "' for verification: " + std::strerror(errno));
+	}
+	std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> digest_context(EVP_MD_CTX_new(), &EVP_MD_CTX_free);
+	if (!digest_context || EVP_DigestInit_ex(digest_context.get(), EVP_sha256(), nullptr) != 1) {
+		throw IOException("Failed to initialize SHA-256 to verify '" + path + "'");
+	}
+
+	std::vector<unsigned char> buffer(CHUNK_BYTES);
+	size_t bytes_read = 0;
+	while ((bytes_read = fread(buffer.data(), 1, buffer.size(), file.get())) > 0) {
+		ThrowIfQueryInterrupted(context);
+		if (EVP_DigestUpdate(digest_context.get(), buffer.data(), bytes_read) != 1) {
+			throw IOException("Failed to compute the SHA-256 of '" + path + "'");
+		}
+	}
+	if (ferror(file.get()) != 0) {
+		throw IOException("Failed to read '" + path + "' for verification");
+	}
+
+	unsigned char digest[EVP_MAX_MD_SIZE];
+	unsigned int digest_size = 0;
+	if (EVP_DigestFinal_ex(digest_context.get(), digest, &digest_size) != 1) {
+		throw IOException("Failed to compute the SHA-256 of '" + path + "'");
+	}
+	static constexpr char HEX_DIGITS[] = "0123456789abcdef";
+	std::string hex;
+	hex.reserve(static_cast<size_t>(digest_size) * 2);
+	for (unsigned int i = 0; i < digest_size; i++) {
+		hex += HEX_DIGITS[digest[i] >> 4];
+		hex += HEX_DIGITS[digest[i] & 0x0F];
+	}
+	return hex;
+}
+
+//! Checks a downloaded archive against its pinned size and SHA-256 before any of
+//! it is unpacked. An archive that differs is deleted and raises an IOException.
+static void VerifyPostalArchive(ClientContext &context, const std::string &archive_path, const PostalAssetSpec &spec) {
+	auto reject = [&](const std::string &problem) {
+		std::error_code remove_ec;
+		std::filesystem::remove(archive_path, remove_ec);
+		AnofoxTrace(AnofoxLogLevel::Error,
+		            "Postal archive " + std::string(spec.filename) + " failed verification: " + problem);
+		throw IOException("The downloaded libpostal archive '" + std::string(spec.filename) +
+		                  "' failed verification and was deleted: " + problem);
+	};
+
+	std::error_code size_ec;
+	const auto actual_size = std::filesystem::file_size(archive_path, size_ec);
+	if (size_ec) {
+		reject("cannot read its size: " + size_ec.message());
+	}
+	if (actual_size != spec.expected_size) {
+		reject("expected " + std::to_string(spec.expected_size) + " bytes, got " + std::to_string(actual_size));
+	}
+	const auto actual_sha256 = Sha256OfFile(context, archive_path);
+	if (actual_sha256 != spec.expected_sha256) {
+		reject("expected SHA-256 " + std::string(spec.expected_sha256) + ", got " + actual_sha256);
+	}
+	AnofoxTrace(AnofoxLogLevel::Debug, "Postal archive " + std::string(spec.filename) + " verified");
 }
 
 static void WriteCompletionMarker(const std::string &path) {
@@ -641,9 +731,17 @@ void PostalManager::LoadDataInternal(ClientContext &context) {
 	// Initialize libcurl global state once per process (RAII, process lifetime)
 	EnsureCurlGlobalInit();
 
-	for (const auto &asset : POSTAL_ASSETS) {
+	// The digests are those of the official archives, so they are enforced exactly
+	// when the archives come from there; a build with another POSTAL_BASE_URL
+	// serves other files and must bring its own specs to be verified.
+	const bool verify_archives = std::strcmp(POSTAL_BASE_URL, DEFAULT_POSTAL_BASE_URL) == 0;
+	for (const auto &spec : POSTAL_ASSET_SPECS) {
+		const std::string asset = spec.filename;
 		const auto archive = fs.JoinPath(staging_dir, "." + asset + "." + unique_suffix + ".tmp");
 		DownloadPostalAsset(context, asset, archive);
+		if (verify_archives) {
+			VerifyPostalArchive(context, archive, spec);
+		}
 
 		// Extract the tarball without involving a shell
 		AnofoxTrace(AnofoxLogLevel::Debug, "Postal extracting " + asset);
@@ -800,6 +898,12 @@ void PostalParseAddressFunction(DataChunk &args, ExpressionState &state, Vector 
 	// queries never require the data bundle.
 	bool initialization_checked = false;
 
+	// Address columns repeat values: each distinct address of the chunk is parsed
+	// once, a later row copies the result of the first one. The keys point into
+	// the input vector; present_of_row[r] says which components row r has.
+	std::unordered_map<std::string_view, idx_t> seen;
+	std::vector<std::array<bool, COMPONENT_COUNT>> present_of_row(args.size());
+
 	for (idx_t i = 0; i < args.size(); i++) {
 		auto idx = input_data.sel->get_index(i);
 
@@ -818,6 +922,21 @@ void PostalParseAddressFunction(DataChunk &args, ExpressionState &state, Vector 
 			FlatVector::SetNull(anofox::VectorRef(child), i, true);
 		}
 
+		const auto first_seen =
+		    seen.emplace(std::string_view(inputs[idx].GetData(), inputs[idx].GetSize()), i);
+		if (!first_seen.second) {
+			// The strings live in the heap of the same child vector, so sharing them is safe
+			const idx_t prev_row = first_seen.first->second;
+			present_of_row[i] = present_of_row[prev_row];
+			for (idx_t c = 0; c < COMPONENT_COUNT; c++) {
+				if (present_of_row[i][c]) {
+					child_data[c][i] = child_data[c][prev_row];
+					FlatVector::SetNull(anofox::VectorRef(children[c]), i, false);
+				}
+			}
+			continue;
+		}
+
 		// Write the libpostal component values straight into the child vectors
 		// (no intermediate std::string or Value copies).
 		auto input_str = inputs[idx].GetString();
@@ -827,7 +946,7 @@ void PostalParseAddressFunction(DataChunk &args, ExpressionState &state, Vector 
 		// them instead of the last one overwriting the earlier ones.
 		manager.ParseAddress(input_str, [&](char **labels, char **values, size_t count) {
 			std::string joined[COMPONENT_COUNT];
-			bool present[COMPONENT_COUNT] = {};
+			auto &present = present_of_row[i];
 			for (size_t component = 0; component < count; component++) {
 				for (idx_t c = 0; c < COMPONENT_COUNT; c++) {
 					if (std::strcmp(labels[component], COMPONENT_LABELS[c]) == 0) {
@@ -871,6 +990,10 @@ void PostalExpandAddressFunction(DataChunk &args, ExpressionState &state, Vector
 	// queries never require the data bundle.
 	bool initialization_checked = false;
 
+	// Each distinct address of the chunk is expanded once; the keys point into the
+	// input vector and map to the first row with that address.
+	std::unordered_map<std::string_view, idx_t> seen;
+
 	for (idx_t i = 0; i < args.size(); i++) {
 		auto idx = input_data.sel->get_index(i);
 
@@ -882,6 +1005,25 @@ void PostalExpandAddressFunction(DataChunk &args, ExpressionState &state, Vector
 		if (!initialization_checked) {
 			manager.EnsureInitialized(context);
 			initialization_checked = true;
+		}
+
+		const auto first_seen =
+		    seen.emplace(std::string_view(inputs[idx].GetData(), inputs[idx].GetSize()), i);
+		if (!first_seen.second) {
+			// Every row gets a slice of its own; the strings themselves live in the
+			// heap of the child vector and are shared
+			const auto prev_entry = list_entries[first_seen.first->second];
+			const auto offset = ListVector::GetListSize(result);
+			ListVector::Reserve(result, offset + prev_entry.length);
+			// Fetched after Reserve: growing the child may reallocate its data
+			auto child_data = duckdb_compat::FlatData<string_t>(expansion_child);
+			for (idx_t k = 0; k < prev_entry.length; k++) {
+				child_data[offset + k] = child_data[prev_entry.offset + k];
+			}
+			ListVector::SetListSize(result, offset + prev_entry.length);
+			list_entries[i].offset = offset;
+			list_entries[i].length = prev_entry.length;
+			continue;
 		}
 
 		// Write the libpostal expansions straight into the list child vector

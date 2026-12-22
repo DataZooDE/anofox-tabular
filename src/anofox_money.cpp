@@ -14,7 +14,12 @@
 #include "duckdb/common/string_util.hpp"
 #include "duckdb_compat.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <string>
+#include <string_view>
 
 namespace duckdb {
 namespace anofox {
@@ -112,19 +117,217 @@ static int64_t ScaledFromCents(int64_t cents, const CurrencyInfo &currency) {
     return result;
 }
 
+//! Unsigned 128-bit integer in plain uint64_t arithmetic, so that every platform
+//! runs the same code: MSVC has no __int128, and long double is an 80-bit type on
+//! Linux x86_64 only. Just what the exact products and comparisons below need.
+struct UInt128 {
+    uint64_t hi;
+    uint64_t lo;
+};
+
+static UInt128 Multiply64(uint64_t left, uint64_t right) {
+    constexpr uint64_t LOW_HALF = 0xFFFFFFFFULL;
+    const uint64_t left_lo = left & LOW_HALF;
+    const uint64_t left_hi = left >> 32;
+    const uint64_t right_lo = right & LOW_HALF;
+    const uint64_t right_hi = right >> 32;
+
+    const uint64_t low = left_lo * right_lo;
+    const uint64_t cross1 = left_lo * right_hi;
+    const uint64_t cross2 = left_hi * right_lo;
+    const uint64_t high = left_hi * right_hi;
+    // Bits 32..63 with their carry; the sum of three 32-bit values cannot overflow
+    const uint64_t middle = (low >> 32) + (cross1 & LOW_HALF) + (cross2 & LOW_HALF);
+    return UInt128 {high + (cross1 >> 32) + (cross2 >> 32) + (middle >> 32), (middle << 32) | (low & LOW_HALF)};
+}
+
+static UInt128 ShiftLeft(UInt128 value, int bits) {
+    if (bits == 0) {
+        return value;
+    }
+    if (bits >= 128) {
+        return UInt128 {0, 0};
+    }
+    if (bits >= 64) {
+        return UInt128 {value.lo << (bits - 64), 0};
+    }
+    return UInt128 {(value.hi << bits) | (value.lo >> (64 - bits)), value.lo << bits};
+}
+
+static UInt128 ShiftRight(UInt128 value, int bits) {
+    if (bits == 0) {
+        return value;
+    }
+    if (bits >= 128) {
+        return UInt128 {0, 0};
+    }
+    if (bits >= 64) {
+        return UInt128 {0, value.hi >> (bits - 64)};
+    }
+    return UInt128 {value.hi >> bits, (value.lo >> bits) | (value.hi << (64 - bits))};
+}
+
+static bool TestBit(UInt128 value, int bit) {
+    return ((bit >= 64 ? value.hi >> (bit - 64) : value.lo >> bit) & 1ULL) != 0;
+}
+
+static UInt128 AddOne(UInt128 value) {
+    const uint64_t lo = value.lo + 1;
+    return UInt128 {value.hi + (lo == 0 ? 1 : 0), lo};
+}
+
+//! -1, 0 or 1
+static int Compare(UInt128 left, UInt128 right) {
+    if (left.hi != right.hi) {
+        return left.hi < right.hi ? -1 : 1;
+    }
+    if (left.lo != right.lo) {
+        return left.lo < right.lo ? -1 : 1;
+    }
+    return 0;
+}
+
+static uint64_t AbsoluteValue(int64_t value) {
+    return value < 0 ? 0 - static_cast<uint64_t>(value) : static_cast<uint64_t>(value);
+}
+
+//! The magnitude of a finite, non-zero DOUBLE as `mantissa * 2^exponent`, exactly;
+//! the mantissa has 53 bits (2^52 <= mantissa < 2^53), also for subnormal values.
+struct DoubleParts {
+    uint64_t mantissa;
+    int exponent;
+};
+
+static DoubleParts DecomposeDouble(double value) {
+    int exponent = 0;
+    const double fraction = std::frexp(std::fabs(value), &exponent);
+    return DoubleParts {static_cast<uint64_t>(std::ldexp(fraction, 53)), exponent - 53};
+}
+
 //! Multiplies a scaled amount by a DOUBLE factor with explicit overflow checks,
-//! rounding half away from zero to MONEY_SCALE fractional digits.
+//! rounding half away from zero to MONEY_SCALE fractional digits. The product is
+//! computed in full (at most 60 + 53 bits) and rounded once, so no digit of the
+//! amount is lost: multiplying by 1.0 returns every DECIMAL(18,3) value unchanged.
 static int64_t CheckedMultiplyFactor(int64_t scaled, double factor) {
     if (!std::isfinite(factor)) {
         throw InvalidInputException("Money multiply factor must be finite, got: %s", std::to_string(factor));
     }
-    long double product = static_cast<long double>(scaled) * static_cast<long double>(factor);
-    if (!(product >= -static_cast<long double>(MONEY_MAX_SCALED) &&
-          product <= static_cast<long double>(MONEY_MAX_SCALED))) {
+    if (scaled == 0 || factor == 0.0) {
+        return 0;
+    }
+    constexpr uint64_t MAX_MAGNITUDE = static_cast<uint64_t>(MONEY_MAX_SCALED);
+    const auto parts = DecomposeDouble(factor);
+    const UInt128 product = Multiply64(AbsoluteValue(scaled), parts.mantissa);
+
+    bool in_range = false;
+    uint64_t magnitude = 0;
+    if (parts.exponent >= 0) {
+        // An integer result. The product is at least 2^52, so 8 more bits exceed the range
+        in_range = product.hi == 0 && parts.exponent < 8 && product.lo <= (MAX_MAGNITUDE >> parts.exponent);
+        magnitude = in_range ? product.lo << parts.exponent : 0;
+    } else {
+        const int fraction_bits = -parts.exponent;
+        if (fraction_bits >= 114) {
+            // The product is below 2^113: less than half of the smallest unit
+            return 0;
+        }
+        UInt128 quotient = ShiftRight(product, fraction_bits);
+        if (TestBit(product, fraction_bits - 1)) {
+            quotient = AddOne(quotient);
+        }
+        in_range = quotient.hi == 0 && quotient.lo <= MAX_MAGNITUDE;
+        magnitude = quotient.lo;
+    }
+    if (!in_range) {
         throw OutOfRangeException("Money multiplication result is out of range for DECIMAL(%d,%d)", MONEY_WIDTH,
                                   MONEY_SCALE);
     }
-    return static_cast<int64_t>(llroundl(product));
+    const auto result = static_cast<int64_t>(magnitude);
+    return (scaled < 0) != (factor < 0) ? -result : result;
+}
+
+//! Compares scaled / 1000 with a DOUBLE that is not NaN, without any rounding: -1, 0 or 1
+static int CompareScaledToDouble(int64_t scaled, double bound) {
+    if (std::isinf(bound)) {
+        return bound > 0 ? -1 : 1;
+    }
+    const int scaled_sign = scaled > 0 ? 1 : (scaled < 0 ? -1 : 0);
+    const int bound_sign = bound > 0 ? 1 : (bound < 0 ? -1 : 0);
+    if (scaled_sign != bound_sign) {
+        return scaled_sign < bound_sign ? -1 : 1;
+    }
+    if (scaled_sign == 0) {
+        return 0;
+    }
+    // |scaled| against mantissa * 1000 * 2^exponent; the first factor is below 2^63
+    const auto parts = DecomposeDouble(bound);
+    const UInt128 amount {0, AbsoluteValue(scaled)};
+    const UInt128 limit {0, parts.mantissa * static_cast<uint64_t>(MONEY_SCALE_FACTOR)};
+    int magnitude_order = 0;
+    if (parts.exponent >= 64) {
+        magnitude_order = -1;
+    } else if (parts.exponent <= -64) {
+        magnitude_order = 1;
+    } else if (parts.exponent >= 0) {
+        magnitude_order = Compare(amount, ShiftLeft(limit, parts.exponent));
+    } else {
+        magnitude_order = Compare(ShiftLeft(amount, -parts.exponent), limit);
+    }
+    return scaled_sign > 0 ? magnitude_order : -magnitude_order;
+}
+
+//! A DOUBLE range bound in the scaled representation, so that rows compare int64 values
+struct ScaledRangeBound {
+    //! Every money value is below (above) the bound; the two limits are not set then
+    bool always_less = false;
+    bool always_greater = false;
+    //! The smallest amount >= bound and the largest amount <= bound
+    int64_t min_scaled = 0;
+    int64_t max_scaled = 0;
+};
+
+//! Converts a bound that is not NaN
+static ScaledRangeBound BoundToScaledLimits(double bound) {
+    ScaledRangeBound limits;
+    if (CompareScaledToDouble(MONEY_MAX_SCALED, bound) < 0) {
+        limits.always_less = true;
+        return limits;
+    }
+    if (CompareScaledToDouble(-MONEY_MAX_SCALED, bound) > 0) {
+        limits.always_greater = true;
+        return limits;
+    }
+    // The amount next to the bound. |bound| < 10^15 here, so the integer part fits;
+    // see ScaledFromDouble for the split
+    const double integer_part = std::trunc(bound);
+    int64_t nearest = static_cast<int64_t>(integer_part) * MONEY_SCALE_FACTOR +
+                      static_cast<int64_t>(
+                          std::llround((bound - integer_part) * static_cast<double>(MONEY_SCALE_FACTOR)));
+    nearest = std::max<int64_t>(-MONEY_MAX_SCALED, std::min<int64_t>(MONEY_MAX_SCALED, nearest));
+
+    // A bound written with up to three decimals (0.10, 19.99) means that amount,
+    // although its DOUBLE is slightly off. Up to 2^53 the amount converts exactly and
+    // the division rounds once, so equality identifies the DOUBLE of that literal.
+    constexpr int64_t MAX_EXACT_DOUBLE = 1LL << 53;
+    if (nearest >= -MAX_EXACT_DOUBLE && nearest <= MAX_EXACT_DOUBLE &&
+        static_cast<double>(nearest) / static_cast<double>(MONEY_SCALE_FACTOR) == bound) {
+        limits.min_scaled = nearest;
+        limits.max_scaled = nearest;
+        return limits;
+    }
+
+    // Any other bound is taken at its exact value. `nearest` is at most one unit away
+    // from the largest amount <= bound; both range checks above bracket the search.
+    int64_t below = nearest;
+    while (CompareScaledToDouble(below, bound) > 0) {
+        below--;
+    }
+    while (below < MONEY_MAX_SCALED && CompareScaledToDouble(below + 1, bound) <= 0) {
+        below++;
+    }
+    limits.max_scaled = below;
+    limits.min_scaled = CompareScaledToDouble(below, bound) == 0 ? below : below + 1;
+    return limits;
 }
 
 //! Looks up a currency in the registry (case-insensitive) and throws for unknown codes.
@@ -136,35 +339,74 @@ static const CurrencyInfo &LookupCurrencyOrThrow(const CurrencyRegistry &registr
     return *currency;
 }
 
+//! The currency argument of the money constructors, resolved to registry entries.
+//! A constant is looked up once per chunk; a column looks a code up only when it
+//! differs from the one before. The lookup happens on the first row that needs it,
+//! so an unknown code next to a NULL amount raises no error.
+class CurrencyColumnResolver {
+public:
+    CurrencyColumnResolver(Vector &currency_vec, idx_t count)
+        : registry(CurrencyRegistry::GetInstance()),
+          is_constant(currency_vec.GetVectorType() == VectorType::CONSTANT_VECTOR) {
+        currency_vec.ToUnifiedFormat(count, data);
+        values = UnifiedVectorFormat::GetData<string_t>(data);
+    }
+
+    bool RowIsValid(idx_t row) const {
+        return data.validity.RowIsValid(data.sel->get_index(row));
+    }
+
+    //! The currency of a valid row; throws for an unknown code
+    const CurrencyInfo &Resolve(idx_t row) {
+        if (is_constant && last_currency) {
+            return *last_currency;
+        }
+        const string_t &raw = values[data.sel->get_index(row)];
+        const auto size = static_cast<size_t>(raw.GetSize());
+        if (last_currency && size == last_raw.size() && std::memcmp(raw.GetData(), last_raw.data(), size) == 0) {
+            return *last_currency;
+        }
+        auto currency = registry.GetCurrency(std::string_view(raw.GetData(), size));
+        if (!currency) {
+            throw InvalidInputException("Invalid currency code: %s", raw.GetString());
+        }
+        last_raw.assign(raw.GetData(), size);
+        last_currency = currency.get();
+        return *last_currency;
+    }
+
+private:
+    const CurrencyRegistry &registry;
+    const bool is_constant;
+    UnifiedVectorFormat data;
+    const string_t *values = nullptr;
+    //! The bytes of the last code looked up and its registry entry
+    std::string last_raw;
+    const CurrencyInfo *last_currency = nullptr;
+};
+
 //----------------------------------------------------------------------------------------------------------------------
 // Scalar Function: anofox_money(amount, currency_code) -> STRUCT
 //----------------------------------------------------------------------------------------------------------------------
 
 static void AnofoxMoneyFunction(DataChunk &args, ExpressionState &state, Vector &result) {
     auto &amount_vec = args.data[0];
-    auto &currency_vec = args.data[1];
     idx_t count = args.size();
 
     UnifiedVectorFormat amount_data;
-    UnifiedVectorFormat currency_data;
     amount_vec.ToUnifiedFormat(count, amount_data);
-    currency_vec.ToUnifiedFormat(count, currency_data);
+    CurrencyColumnResolver currencies(args.data[1], count);
 
     auto amount_values = UnifiedVectorFormat::GetData<double>(amount_data);
-    auto currency_values = UnifiedVectorFormat::GetData<string_t>(currency_data);
     auto builder = PrepareMoneyResult(result);
-
-    auto &registry = CurrencyRegistry::GetInstance();
 
     for (idx_t i = 0; i < count; i++) {
         auto amount_idx = amount_data.sel->get_index(i);
-        auto currency_idx = currency_data.sel->get_index(i);
 
-        if (!amount_data.validity.RowIsValid(amount_idx) || !currency_data.validity.RowIsValid(currency_idx)) {
+        if (!amount_data.validity.RowIsValid(amount_idx) || !currencies.RowIsValid(i)) {
             SetMoneyResultNull(result, i);
         } else {
-            auto currency_code = currency_values[currency_idx].GetString();
-            auto &currency = LookupCurrencyOrThrow(registry, currency_code);
+            auto &currency = currencies.Resolve(i);
             // Store the canonical ISO code so that downstream comparisons work regardless of input case.
             // The DOUBLE input is validated (finite) and rounded to the exact DECIMAL(18,3) representation.
             SetMoneyResult(builder, i, ScaledFromDouble(amount_values[amount_idx]), currency.iso_code);
@@ -183,29 +425,22 @@ static void AnofoxMoneyFunction(DataChunk &args, ExpressionState &state, Vector 
 //! representation itself.
 static void AnofoxMoneyDecimalFunction(DataChunk &args, ExpressionState &state, Vector &result) {
     auto &amount_vec = args.data[0];
-    auto &currency_vec = args.data[1];
     idx_t count = args.size();
 
     UnifiedVectorFormat amount_data;
-    UnifiedVectorFormat currency_data;
     amount_vec.ToUnifiedFormat(count, amount_data);
-    currency_vec.ToUnifiedFormat(count, currency_data);
+    CurrencyColumnResolver currencies(args.data[1], count);
 
     auto amount_values = UnifiedVectorFormat::GetData<int64_t>(amount_data);
-    auto currency_values = UnifiedVectorFormat::GetData<string_t>(currency_data);
     auto builder = PrepareMoneyResult(result);
-
-    auto &registry = CurrencyRegistry::GetInstance();
 
     for (idx_t i = 0; i < count; i++) {
         auto amount_idx = amount_data.sel->get_index(i);
-        auto currency_idx = currency_data.sel->get_index(i);
 
-        if (!amount_data.validity.RowIsValid(amount_idx) || !currency_data.validity.RowIsValid(currency_idx)) {
+        if (!amount_data.validity.RowIsValid(amount_idx) || !currencies.RowIsValid(i)) {
             SetMoneyResultNull(result, i);
         } else {
-            auto currency_code = currency_values[currency_idx].GetString();
-            auto &currency = LookupCurrencyOrThrow(registry, currency_code);
+            auto &currency = currencies.Resolve(i);
             SetMoneyResult(builder, i, CheckScaledRange(amount_values[amount_idx], true, "amount"), currency.iso_code);
         }
     }
@@ -217,29 +452,22 @@ static void AnofoxMoneyDecimalFunction(DataChunk &args, ExpressionState &state, 
 
 static void AnofoxMoneyFromCentsFunction(DataChunk &args, ExpressionState &state, Vector &result) {
     auto &cents_vec = args.data[0];
-    auto &currency_vec = args.data[1];
     idx_t count = args.size();
 
     UnifiedVectorFormat cents_data;
-    UnifiedVectorFormat currency_data;
     cents_vec.ToUnifiedFormat(count, cents_data);
-    currency_vec.ToUnifiedFormat(count, currency_data);
+    CurrencyColumnResolver currencies(args.data[1], count);
 
     auto cents_values = UnifiedVectorFormat::GetData<int64_t>(cents_data);
-    auto currency_values = UnifiedVectorFormat::GetData<string_t>(currency_data);
     auto builder = PrepareMoneyResult(result);
-
-    auto &registry = CurrencyRegistry::GetInstance();
 
     for (idx_t i = 0; i < count; i++) {
         auto cents_idx = cents_data.sel->get_index(i);
-        auto currency_idx = currency_data.sel->get_index(i);
 
-        if (!cents_data.validity.RowIsValid(cents_idx) || !currency_data.validity.RowIsValid(currency_idx)) {
+        if (!cents_data.validity.RowIsValid(cents_idx) || !currencies.RowIsValid(i)) {
             SetMoneyResultNull(result, i);
         } else {
-            auto currency_code = currency_values[currency_idx].GetString();
-            auto &currency = LookupCurrencyOrThrow(registry, currency_code);
+            auto &currency = currencies.Resolve(i);
 
             // Convert the smallest-unit amount to major units exactly (e.g. 10050 cents -> 100.500 USD)
             SetMoneyResult(builder, i, ScaledFromCents(cents_values[cents_idx], currency), currency.iso_code);
@@ -568,20 +796,56 @@ static void ValidateInRangeBounds(bool has_min, double min_val, bool has_max, do
     }
 }
 
+//! One bound argument of money_in_range. Remembers the limits of the last value, so a
+//! constant bound is converted once per chunk.
+class RangeBoundColumn {
+public:
+    RangeBoundColumn(Vector &bound_vec, idx_t count) {
+        bound_vec.ToUnifiedFormat(count, data);
+        values = UnifiedVectorFormat::GetData<double>(data);
+    }
+
+    bool RowIsValid(idx_t row) const {
+        return data.validity.RowIsValid(data.sel->get_index(row));
+    }
+
+    double At(idx_t row) const {
+        return values[data.sel->get_index(row)];
+    }
+
+    //! The scaled limits of a bound that is not NaN
+    const ScaledRangeBound &Limits(double bound) {
+        if (!has_limits || bound != last_bound) {
+            limits = BoundToScaledLimits(bound);
+            last_bound = bound;
+            has_limits = true;
+        }
+        return limits;
+    }
+
+private:
+    UnifiedVectorFormat data;
+    const double *values = nullptr;
+    bool has_limits = false;
+    double last_bound = 0.0;
+    ScaledRangeBound limits;
+};
+
+static bool IsAtLeast(int64_t scaled, const ScaledRangeBound &min) {
+    return min.always_greater || (!min.always_less && scaled >= min.min_scaled);
+}
+
+static bool IsAtMost(int64_t scaled, const ScaledRangeBound &max) {
+    return max.always_less || (!max.always_greater && scaled <= max.max_scaled);
+}
+
 static void AnofoxMoneyInRangeFunction(DataChunk &args, ExpressionState &state, Vector &result) {
     auto &money_vec = args.data[0];
-    auto &min_vec = args.data[1];
-    auto &max_vec = args.data[2];
     idx_t count = args.size();
 
     auto data = ExtractMoneyStruct(money_vec, count);
-
-    UnifiedVectorFormat min_data, max_data;
-    min_vec.ToUnifiedFormat(count, min_data);
-    max_vec.ToUnifiedFormat(count, max_data);
-
-    auto min_values = UnifiedVectorFormat::GetData<double>(min_data);
-    auto max_values = UnifiedVectorFormat::GetData<double>(max_data);
+    RangeBoundColumn min_bounds(args.data[1], count);
+    RangeBoundColumn max_bounds(args.data[2], count);
     result.SetVectorType(VectorType::FLAT_VECTOR);
     auto result_data = duckdb_compat::FlatData<bool>(result);
 
@@ -590,16 +854,16 @@ static void AnofoxMoneyInRangeFunction(DataChunk &args, ExpressionState &state, 
             FlatVector::SetNull(result, i, true);
             continue;
         }
-        auto min_idx = min_data.sel->get_index(i);
-        auto max_idx = max_data.sel->get_index(i);
-        const bool has_min = min_data.validity.RowIsValid(min_idx);
-        const bool has_max = max_data.validity.RowIsValid(max_idx);
-        const double min_val = has_min ? min_values[min_idx] : 0.0;
-        const double max_val = has_max ? max_values[max_idx] : 0.0;
+        const bool has_min = min_bounds.RowIsValid(i);
+        const bool has_max = max_bounds.RowIsValid(i);
+        const double min_val = has_min ? min_bounds.At(i) : 0.0;
+        const double max_val = has_max ? max_bounds.At(i) : 0.0;
         ValidateInRangeBounds(has_min, min_val, has_max, max_val);
 
-        double amount = static_cast<double>(data.Amount(i)) / static_cast<double>(MONEY_SCALE_FACTOR);
-        result_data[i] = (!has_min || amount >= min_val) && (!has_max || amount <= max_val);
+        // The amount stays an integer: as a DOUBLE it loses its last digits above 2^53
+        const int64_t scaled = data.Amount(i);
+        result_data[i] = (!has_min || IsAtLeast(scaled, min_bounds.Limits(min_val))) &&
+                         (!has_max || IsAtMost(scaled, max_bounds.Limits(max_val)));
     }
 
     if (args.AllConstant()) {
