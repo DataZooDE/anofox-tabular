@@ -858,7 +858,7 @@ TEST_CASE("test/cpp/dedupe PreparedRows interns repeated fuzzy field embeddings 
     // Low cardinality: five texts under two kinds are ten stored vectors.
     {
         constexpr size_t dim = 384;
-        const auto vector_of = [](size_t kind, size_t text) {
+        const auto vector_of = [dim](size_t kind, size_t text) {
             std::vector<float> vector(dim);
             for (size_t d = 0; d < dim; ++d) vector[d] = static_cast<float>(kind * 1000 + text * 100) + static_cast<float>(d) / 512.0F;
             return vector;

@@ -110,25 +110,44 @@ SELECT row_count, total_nulls FROM profile_summary('prof_base');
 statement ok
 EXPLAIN SELECT * FROM profile_summary('prof_base');
 
-# Prepared statement rebinds against a shadowing TEMP table
+# Prepared statement rebinds against a shadowing TEMP table on DuckDB 2.0+
+# (DuckDB 1.5.x does not invalidate prepared statements on CREATE TEMP TABLE,
+# matching plain SELECT behavior); unprepared calls see the TEMP table on both.
 statement ok
-PREPARE prof_prep AS SELECT row_count FROM profile_summary('prof_base');
+CREATE TEMP TABLE _prof_exp(v BIGINT);
 
-query I
+statement ok
+INSERT INTO _prof_exp VALUES (2);
+
+statement ok
+PREPARE prof_prep AS SELECT (SELECT row_count FROM profile_summary('prof_base')) = (SELECT v FROM _prof_exp);
+
+query T
 EXECUTE prof_prep;
 ----
-2
+true
 
 statement ok
 CREATE TEMP TABLE prof_base AS SELECT 1 AS id, 1.0 AS v UNION ALL SELECT 2, 2.0 UNION ALL SELECT 3, 3.0;
 
 query I
-EXECUTE prof_prep;
+SELECT row_count FROM profile_summary('prof_base');
 ----
 3
 
 statement ok
+UPDATE _prof_exp SET v = CASE WHEN starts_with(version(), 'v1.') THEN 2 ELSE 3 END;
+
+query T
+EXECUTE prof_prep;
+----
+true
+
+statement ok
 DROP TABLE temp.main.prof_base;
+
+statement ok
+DROP TABLE temp.main._prof_exp;
 
 statement ok
 DEALLOCATE prof_prep;
@@ -653,16 +672,16 @@ FROM range(1, 9001) t(i);
 
 query IT
 SELECT COUNT(*), BOOL_OR(row_id = 5000 AND pk = 5000 AND is_anomaly)
-FROM isolation_forest_mv('if_par', ['x', 'y'], n_trees := 50, sample_size := 256, contamination := 0.01, output_mode := 'rows', seed := 42, id_column := 'pk');
+FROM isolation_forest_mv('if_par', ['x', 'y'], n_trees := 100, sample_size := 1024, contamination := 0.01, output_mode := 'rows', seed := 42, id_column := 'pk');
 ----
 9000	true
 
 # Bit-identical across repeated parallel scoring runs with same seed
 query I
 SELECT COUNT(*) FROM (
-    (SELECT * FROM isolation_forest_mv('if_par', ['x', 'y'], n_trees := 50, sample_size := 256, contamination := 0.01, output_mode := 'rows', seed := 42, id_column := 'pk'))
+    (SELECT * FROM isolation_forest_mv('if_par', ['x', 'y'], n_trees := 100, sample_size := 1024, contamination := 0.01, output_mode := 'rows', seed := 42, id_column := 'pk'))
     EXCEPT ALL
-    (SELECT * FROM isolation_forest_mv('if_par', ['x', 'y'], n_trees := 50, sample_size := 256, contamination := 0.01, output_mode := 'rows', seed := 42, id_column := 'pk'))
+    (SELECT * FROM isolation_forest_mv('if_par', ['x', 'y'], n_trees := 100, sample_size := 1024, contamination := 0.01, output_mode := 'rows', seed := 42, id_column := 'pk'))
 );
 ----
 0

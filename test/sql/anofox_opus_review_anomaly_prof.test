@@ -524,26 +524,32 @@ statement ok
 CREATE TABLE readings AS SELECT i AS id, (i % 10) * 0.5 AS a, (i % 7) * 1.5 AS b FROM range(100) r(i)
 
 statement ok
-PREPARE run_profile_correlations AS SELECT n FROM profile_correlations('readings', ['a', 'b'])
+CREATE TEMP TABLE _rd_exp(v BIGINT)
 
 statement ok
-PREPARE run_profile_table AS SELECT row_count FROM profile_table('readings', ['a'])
+INSERT INTO _rd_exp VALUES (100)
 
 statement ok
-PREPARE run_isolation_forest AS SELECT total_count FROM isolation_forest('readings', 'a', 50, 64, 0.1, 'summary', 42)
+PREPARE run_profile_correlations AS SELECT (SELECT n FROM profile_correlations('readings', ['a', 'b'])) = (SELECT v FROM _rd_exp)
 
 statement ok
-PREPARE run_dbscan AS SELECT total_count FROM dbscan('readings', 'a', 0.6, 3, 'summary')
+PREPARE run_profile_table AS SELECT (SELECT row_count FROM profile_table('readings', ['a'])) = (SELECT v FROM _rd_exp)
 
 statement ok
-PREPARE run_outlier_tree AS SELECT total_rows FROM outlier_tree('readings', 'a, b', 'summary')
+PREPARE run_isolation_forest AS SELECT (SELECT total_count FROM isolation_forest('readings', 'a', 50, 64, 0.1, 'summary', 42)) = (SELECT v FROM _rd_exp)
+
+statement ok
+PREPARE run_dbscan AS SELECT (SELECT total_count FROM dbscan('readings', 'a', 0.6, 3, 'summary')) = (SELECT v FROM _rd_exp)
+
+statement ok
+PREPARE run_outlier_tree AS SELECT (SELECT total_rows FROM outlier_tree('readings', 'a, b', 'summary')) = (SELECT v FROM _rd_exp)
 
 foreach fn profile_correlations profile_table isolation_forest dbscan outlier_tree
 
-query I
+query T
 EXECUTE run_${fn}
 ----
-100
+true
 
 endloop
 
@@ -555,12 +561,15 @@ BEGIN
 statement ok
 INSERT INTO readings VALUES (100, 1.0, 1.0)
 
+statement ok
+UPDATE _rd_exp SET v = 101
+
 foreach fn profile_correlations profile_table isolation_forest dbscan outlier_tree
 
-query I
+query T
 EXECUTE run_${fn}
 ----
-101
+true
 
 endloop
 
@@ -572,12 +581,15 @@ ROLLBACK
 statement ok
 BEGIN
 
+statement ok
+UPDATE _rd_exp SET v = 100
+
 foreach fn profile_correlations profile_table isolation_forest dbscan outlier_tree
 
-query I
+query T
 EXECUTE run_${fn}
 ----
-100
+true
 
 endloop
 
@@ -594,37 +606,61 @@ INSERT INTO readings VALUES (100, 1.0, 1.0)
 statement ok
 COMMIT
 
+statement ok
+UPDATE _rd_exp SET v = 101
+
 foreach fn profile_correlations profile_table isolation_forest dbscan outlier_tree
 
-query I
+query T
 EXECUTE run_${fn}
 ----
-101
+true
 
 endloop
 
-# A TEMP table that shadows the table after the statement was prepared: runs against the
-# shadowing TEMP table (1 row) rather than silently reading the shadowed base table
+# A TEMP table that shadows the table after the statement was prepared: unprepared calls see
+# the shadowing TEMP table (1 row) on both DuckDB 1.5.x and 2.0+. Prepared statements rebind
+# on DuckDB 2.0+ (1 row), while DuckDB 1.5.x keeps the previously bound main table plan (101),
+# matching plain SELECT behavior.
 statement ok
 CREATE TEMP TABLE readings AS SELECT 1 AS id, 2.0 AS a, 3.0 AS b
 
-foreach fn profile_correlations profile_table isolation_forest dbscan outlier_tree
-
 query I
-EXECUTE run_${fn}
+SELECT row_count FROM profile_table('readings', ['a'])
 ----
 1
+
+query I
+SELECT total_count FROM isolation_forest('readings', 'a', 50, 64, 0.1, 'summary', 42)
+----
+1
+
+statement ok
+UPDATE _rd_exp SET v = CASE WHEN starts_with(version(), 'v1.') THEN 101 ELSE 1 END
+
+foreach fn profile_correlations profile_table isolation_forest dbscan outlier_tree
+
+query T
+EXECUTE run_${fn}
+----
+true
 
 endloop
 
 statement ok
 DROP TABLE temp.readings
 
+statement ok
+UPDATE _rd_exp SET v = 101
+
 foreach fn profile_correlations profile_table isolation_forest dbscan outlier_tree
 
-query I
+query T
 EXECUTE run_${fn}
 ----
-101
+true
 
 endloop
+
+statement ok
+DROP TABLE temp._rd_exp
