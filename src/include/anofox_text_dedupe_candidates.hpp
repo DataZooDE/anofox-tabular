@@ -72,42 +72,72 @@ class BlockCandidates {
         return true;
     }
 
-    void RunExactCandidates(ClientContext &context, PreparedRows &rows, size_t first, size_t size,
-                            size_t dimension, size_t k) {
-        AnofoxTrace(AnofoxLogLevel::Info, "text_dedupe: retrieval_backend=exact block_size=" + std::to_string(size));
-        const auto neighbours = std::min(k, size - 1);
-        if (size > std::numeric_limits<size_t>::max() / neighbours)
-            throw OutOfMemoryException("text_dedupe_clusters: candidate ordinal index is too large");
-        auto &manager = BufferManager::GetBufferManager(context);
-        pairs = make_uniq<ManagedArray<OrdinalPair>>(manager, size * neighbours, [] { TextInterruptScope::Check(); });
-        count = 0;
-        // Reserve scratch separately from spillable candidates. Shrink on
-        // pressure down to the minimum one-query/one-peer tile.
-        const size_t minimum = ComputeKnnWorkspaceLayout(dimension, k).minimum_bytes;
-        size_t scratch = std::min<size_t>(256 * 1024 * 1024, manager.GetMaxMemory() / 8);
-        for (;;) {
-            if (scratch < minimum)
-                throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
-            try { manager.ReserveMemory(scratch); break; }
-            catch (const OutOfMemoryException &) {
-                if (scratch == minimum)
+    // Kernel scratch, reserved separately from the spillable candidates. Shrinks on
+    // pressure down to the minimum one-query/one-peer tile.
+    struct KernelScratch {
+        BufferManager &manager;
+        const size_t minimum;
+        size_t bytes;
+        KernelScratch(BufferManager &manager, size_t dimension, size_t k)
+            : manager(manager), minimum(ComputeKnnWorkspaceLayout(dimension, k).minimum_bytes),
+              bytes((std::min)(size_t(256) * 1024 * 1024, static_cast<size_t>(manager.GetMaxMemory() / 8))) {
+            for (;;) {
+                if (bytes < minimum)
                     throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
-                scratch = std::max(minimum, scratch / 2);
+                try { manager.ReserveMemory(bytes); break; }
+                catch (const OutOfMemoryException &) {
+                    if (bytes == minimum)
+                        throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
+                    bytes = (std::max)(minimum, bytes / 2);
+                }
             }
         }
-        struct Reservation {
-            BufferManager &manager; size_t bytes;
-            ~Reservation() { manager.FreeReservedMemory(bytes); }
-        } reservation {manager, scratch};
-        Value thread_setting;
-        duckdb_compat::TryGetContextSetting(context, "threads", thread_setting);
-        const auto workers = std::min<size_t>(
-            std::max<size_t>(1, scratch / (2 * minimum)),
-            std::min<size_t>(8, std::max<int64_t>(1, thread_setting.GetValue<int64_t>())));
-        ForEachExactCandidate(size, dimension, k, scratch,
+        KernelScratch(const KernelScratch &) = delete;
+        KernelScratch &operator=(const KernelScratch &) = delete;
+        ~KernelScratch() { manager.FreeReservedMemory(bytes); }
+        size_t Workers(ClientContext &context) const {
+            Value threads;
+            duckdb_compat::TryGetContextSetting(context, "threads", threads);
+            const auto limit = (std::min)(static_cast<size_t>(TextMaxWorkers(&context)),
+                                          static_cast<size_t>((std::max)(int64_t(1), threads.GetValue<int64_t>())));
+            return (std::min)((std::max)(size_t(1), bytes / (2 * minimum)), limit);
+        }
+    };
+
+    void AllocatePairs(ClientContext &context, size_t size, size_t k) {
+        const auto neighbours = (std::min)(k, size - 1);
+        if (size > (std::numeric_limits<size_t>::max)() / neighbours)
+            throw OutOfMemoryException("text_dedupe_clusters: candidate ordinal index is too large");
+        pairs = make_uniq<ManagedArray<OrdinalPair>>(BufferManager::GetBufferManager(context), size * neighbours,
+                                                     [] { TextInterruptScope::Check(); });
+        count = 0;
+    }
+
+    void RunExactCandidates(ClientContext &context, PreparedRows &rows, size_t first, size_t size,
+                            size_t dimension, size_t k) {
+        AnofoxTrace(AnofoxLogLevel::Debug, "text_dedupe: retrieval_backend=exact block_size=" + std::to_string(size));
+        AllocatePairs(context, size, k);
+        const KernelScratch scratch(BufferManager::GetBufferManager(context), dimension, k);
+        ForEachExactCandidate(size, dimension, k, scratch.bytes,
             [&](size_t row) { return rows.GetRetrieval(first + row); },
             [&](Pair pair) { pairs->Set(count++, {first + pair.first, first + pair.second}); },
-            [&] { TextInterruptScope worker_scope(&context); TextInterruptScope::Check(); }, workers);
+            [&] { TextInterruptScope worker_scope(&context); TextInterruptScope::Check(); }, scratch.Workers(context));
+    }
+
+    // False, leaving no candidates, if the kernel declines the block (see ForEachBuiltinAnnCandidate).
+    bool RunBuiltinAnnCandidates(ClientContext &context, PreparedRows &rows, size_t first, size_t size,
+                                 size_t dimension, size_t k) {
+        AllocatePairs(context, size, k);
+        const KernelScratch scratch(BufferManager::GetBufferManager(context), dimension, k);
+        const bool completed = ForEachBuiltinAnnCandidate(size, dimension, k, scratch.bytes,
+            [&](size_t row) { return rows.GetRetrieval(first + row); },
+            [&](Pair pair) { pairs->Set(count++, {first + pair.first, first + pair.second}); },
+            [&] { TextInterruptScope worker_scope(&context); TextInterruptScope::Check(); }, scratch.Workers(context));
+        if (!completed) {
+            pairs.reset();
+            count = 0;
+        }
+        return completed;
     }
 
     bool RunIndexJoinCandidates(ClientContext &context, PreparedRows &rows, size_t first, size_t size,
@@ -145,7 +175,7 @@ class BlockCandidates {
                 ++valid_rows;
             }
             if (valid_rows < 2) {
-                AnofoxTrace(AnofoxLogLevel::Info, std::string("text_dedupe: retrieval_backend=") + ext_name +
+                AnofoxTrace(AnofoxLogLevel::Debug, std::string("text_dedupe: retrieval_backend=") + ext_name +
                             " block_size=" + std::to_string(size) + " valid_rows=" + std::to_string(valid_rows));
                 return true;
             }
@@ -287,7 +317,7 @@ class BlockCandidates {
                             ext_name + " error=" + err);
                 return false;
             }
-            AnofoxTrace(AnofoxLogLevel::Info, std::string("text_dedupe: retrieval_backend=") + ext_name +
+            AnofoxTrace(AnofoxLogLevel::Debug, std::string("text_dedupe: retrieval_backend=") + ext_name +
                         " block_size=" + std::to_string(size) + " pairs=" + std::to_string(count));
             return true;
         } catch (const InterruptException &) {
@@ -373,10 +403,17 @@ public:
         }
         if (size > ANN_BLOCK_THRESHOLD) {
             AnofoxTrace(AnofoxLogLevel::Warn,
-                        "text_dedupe: retrieval='auto' fell back to exact O(N^2) kNN on a large block (block_size=" +
-                        std::to_string(size) + "). Split it with block_by" +
+                        "text_dedupe: retrieval='auto' has no ANN extension for a large block (block_size=" +
+                        std::to_string(size) + ") and uses the built-in approximate prefilter, or exact O(N^2) kNN "
+                        "if the block is degenerate or memory is tight. Split it with block_by" +
                         (IS_DUCKDB_2_OR_LATER ? ", or install the duckir or vss extension for indexed retrieval."
                                               : "; indexed retrieval (duckir, vss) needs DuckDB 2.0 or later."));
+            if (RunBuiltinAnnCandidates(context, rows, first, size, dimension, k)) {
+                AnofoxTrace(AnofoxLogLevel::Debug,
+                            "text_dedupe: retrieval_backend=builtin_ann block_size=" + std::to_string(size));
+                return;
+            }
+            AnofoxTrace(AnofoxLogLevel::Debug, "text_dedupe: ann_skipped backend=builtin_ann reason=degenerate_or_memory");
         }
         RunExactCandidates(context, rows, first, size, dimension, k);
     }

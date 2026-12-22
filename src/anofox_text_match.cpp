@@ -1052,24 +1052,45 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
         const bool injected=providers && bool(providers->embedding);
         auto model = injected ? std::shared_ptr<text_embed::Embedder>() :
             text_embed::LoadEmbedder(state.GetContext(), "granite-embedding-278m-multilingual");
-        std::vector<std::optional<std::string>> texts;
-        std::vector<bool> eligible, truncatedA, truncatedB;
-        for (auto &row : pending) {
-            bool ta = false, tb = false;
-            row.measureA = row.kind == "material_text" ? material_v3::Measures(ReferenceFold(row.a)) : row.a;
-            const auto &embedA = row.measureA;
-            row.measureB = row.kind == "material_text" ? material_v3::Measures(ReferenceFold(row.b)) : row.b;
-            const auto &embedB = row.measureB;
+        // Every distinct text of the chunk is tokenized and embedded at most once. The keys
+        // view the measures of `pending`, which no longer change once they are interned.
+        struct EmbedText {
+            std::string_view text;
+            std::optional<std::vector<int64_t>> tokens;
+            std::optional<std::vector<float>> vector;
+            bool truncated = false, needed = false;
+        };
+        std::vector<EmbedText> texts;
+        std::unordered_map<std::string_view, size_t> textIds;
+        auto intern = [&](const std::string &text) {
+            const auto entry = textIds.emplace(std::string_view(text), texts.size());
+            if (!entry.second) return entry.first->second;
+            EmbedText item;
+            item.text = text;
             if (injected) {
-                ta=providers->embedding(embedA).truncated;
-                tb=providers->embedding(embedB).truncated;
+                auto embedding = providers->embedding(text);
+                item.vector = std::move(embedding.vector);
+                item.truncated = embedding.truncated;
+            } else if (auto cached = model->LookupCached(text, text_embed::Kind::Passage, data.truncate)) {
+                item.vector = std::move(cached->vector);
+                item.truncated = cached->truncated;
             } else {
-                const auto &spec=model->Spec();
-                text_embed::Tokenize(model->Tokenizer(), embedA, text_embed::Kind::Passage, true,
-                                     spec.vocabulary_rows, &ta, spec.uses_prefix);
-                text_embed::Tokenize(model->Tokenizer(), embedB, text_embed::Kind::Passage, true,
-                                     spec.vocabulary_rows, &tb, spec.uses_prefix);
+                const auto &spec = model->Spec();
+                item.tokens = text_embed::Tokenize(model->Tokenizer(), text, text_embed::Kind::Passage, true,
+                                                   spec.vocabulary_rows, &item.truncated, spec.uses_prefix);
             }
+            texts.push_back(std::move(item));
+            return texts.size() - 1;
+        };
+        std::vector<bool> eligible, truncatedA, truncatedB;
+        std::vector<std::pair<size_t, size_t>> rowTexts;
+        for (auto &row : pending) {
+            TextInterruptScope::Check();
+            row.measureA = row.kind == "material_text" ? material_v3::Measures(ReferenceFold(row.a)) : row.a;
+            row.measureB = row.kind == "material_text" ? material_v3::Measures(ReferenceFold(row.b)) : row.b;
+            const auto idA = intern(row.measureA), idB = intern(row.measureB);
+            rowTexts.emplace_back(idA, idB);
+            const bool ta = texts[idA].truncated, tb = texts[idB].truncated;
             // Bound classic whole-string and token work independently of model truncation.
             constexpr size_t MAX_CLASSIC_WORK = 262144;
             auto unitsA = CodePointCount(row.a), unitsB = CodePointCount(row.b);
@@ -1079,26 +1100,33 @@ void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
                  (CodePointCount(row.a) <= 512 && CodePointCount(row.b) <= 512));
             eligible.push_back(ok);
             truncatedA.push_back(ta); truncatedB.push_back(tb);
-            if (ok) {
-                texts.emplace_back(embedA);
-                texts.emplace_back(embedB);
-            }
+            if (ok) texts[idA].needed = texts[idB].needed = true;
         }
         // One chunk request lets the shared embedder schedule cache misses over
         // its worker pool, exactly as text_embed does.
-        std::vector<std::optional<std::vector<float>>> vectors;
-        if (injected) {
-            for (const auto &text : texts) vectors.emplace_back(providers->embedding(*text).vector);
-        } else vectors=model->Embed(texts,text_embed::Kind::Passage,true,data.truncate);
-        size_t offset = 0;
+        std::vector<size_t> misses;
+        std::vector<std::optional<std::vector<int64_t>>> tokens;
+        std::vector<std::optional<std::string>> keys;
+        std::vector<bool> truncated;
+        for (size_t id = 0; id < texts.size(); ++id) {
+            auto &item = texts[id];
+            if (!item.needed || item.vector) continue;
+            misses.push_back(id);
+            tokens.push_back(std::move(item.tokens));
+            keys.emplace_back(std::string(item.text));
+            truncated.push_back(item.truncated);
+        }
+        if (!misses.empty()) {
+            auto vectors = model->EmbedTokens(tokens, keys, truncated, text_embed::Kind::Passage, true, data.truncate);
+            for (size_t m = 0; m < misses.size(); ++m) texts[misses[m]].vector = std::move(vectors[m]);
+        }
         for (size_t j = 0; j < pending.size(); ++j) {
             auto &row = pending[j];
             double dot = 0;
             if (eligible[j]) {
-                for (size_t k = 0; k < vectors[offset]->size(); ++k)
-                    dot += double((*vectors[offset])[k]) * (*vectors[offset + 1])[k];
+                const auto &left = *texts[rowTexts[j].first].vector, &right = *texts[rowTexts[j].second].vector;
+                for (size_t k = 0; k < left.size(); ++k) dot += double(left[k]) * right[k];
                 dot = std::max(-1.0, std::min(1.0, dot));
-                offset += 2;
             }
             result.SetValue(row.row, FuzzyText(Host(state), row.a, row.b, data.truncate, row.equal,
                 row.kind, row.left, row.right, row.unresolved, truncatedA[j], truncatedB[j], eligible[j], dot, row.measureA, row.measureB));

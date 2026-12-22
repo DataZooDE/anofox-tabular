@@ -198,20 +198,36 @@ std::shared_ptr<Embedder> Load(ClientContext &context, const EmbedBind &data) {
 		Value automatic, base;
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_auto_download", automatic);
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_model_base_url", base);
-		if (BooleanValue::Get(automatic)) {
-			// DownloadTextModel verifies each existing artifact once and checks mirror availability
+		const bool auto_download = BooleanValue::Get(automatic);
+		const auto *weights = FindTextWeightsArtifact(*meta);
+		const auto not_provisioned = [&]() {
+			return InvalidInputException("text_embed: " + TextModelProvisioningHint(*meta, false, StringValue::Get(base)));
+		};
+		if (auto_download) {
+			// DownloadTextModel verifies each existing artifact and checks mirror availability
 			// before requiring external access for any missing/corrupt artifact.
-			auto error = DownloadTextModel(*meta, directory, StringValue::Get(base));
+			auto error = DownloadTextModel(&context, *meta, directory, StringValue::Get(base));
 			if (!error.empty())
 				throw InvalidInputException("text_embed: " + error);
 		} else {
+			if (!TextModelAssetsOnDisk(*meta, directory))
+				throw not_provisioned();
 			for (const auto &file : meta->files) {
 				TextInterruptScope::Check();
-				if (!VerifyArtifact((directory / file.name).string(), file).empty())
-					throw InvalidInputException("text_embed: " + TextModelProvisioningHint(*meta, false, StringValue::Get(base)));
+				// The embedder verifies the weights in the mapping it reads them from.
+				if (&file != weights && !VerifyArtifact((directory / file.name).string(), file).empty())
+					throw not_provisioned();
 			}
 		}
-		auto model = std::make_shared<Embedder>(directory.string(), data.model);
+		std::shared_ptr<Embedder> model;
+		try {
+			model = std::make_shared<Embedder>(directory.string(), data.model, "f32", weights);
+		} catch (const TextArtifactError &error) {
+			AnofoxTrace(AnofoxLogLevel::Warn, std::string("text_embed: ") + error.what());
+			if (auto_download)
+				throw;
+			throw not_provisioned();
+		}
 		AnofoxTrace(AnofoxLogLevel::Info,
 		            "text_embed: process cache loaded " + meta->name + "@" + meta->revision + "/" + meta->format);
 		return model;
@@ -288,6 +304,7 @@ std::shared_ptr<Embedder> LoadEmbedder(ClientContext &context, const std::string
 	return Load(context, data);
 }
 void RegisterEmbedOptions(ExtensionLoader &loader) {
+	RegisterTextRuntimeOptions(loader);
 	auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
 	config.AddExtensionOption("anofox_tab_text_embed_model", "Embedding model: granite-embedding-278m-multilingual (768), multilingual-e5-small (384)",
 	                          LogicalTypeId::VARCHAR, Value("granite-embedding-278m-multilingual"), SetEmbedModel);

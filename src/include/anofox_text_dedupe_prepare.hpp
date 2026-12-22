@@ -5,6 +5,7 @@
 #include "anofox_text_dedupe_kernel.hpp"
 #include "anofox_text_catalogue_parallel.hpp"
 #include "anofox_text_dedupe_storage.hpp"
+#include "anofox_text_runtime.hpp"
 #include <chrono>
 #include <openssl/sha.h>
 #include "anofox_trace.hpp"
@@ -41,7 +42,7 @@ public:
                 size_t workers, size_t cache_bytes,
                 std::function<text_match::RecordEmbedding(const std::string &)> injected = {})
         : context(context), formulas(context), cache(BufferManager::GetBufferManager(context),cache_bytes),
-          injected(std::move(injected)), workers(std::min(size_t(8),std::max(size_t(1),workers))),
+          injected(std::move(injected)), workers((std::min)(size_t(MAX_TEXT_MAX_WORKERS),(std::max)(size_t(1),workers))),
           truncate(truncate), region(std::move(region)), rows(context,id_type),row_counters(BufferManager::GetBufferManager(context)) {}
 
     size_t CacheEvictions() const { return cache.Evictions(); }

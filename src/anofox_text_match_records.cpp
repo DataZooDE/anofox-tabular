@@ -60,8 +60,18 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 	auto sample = param("sample_size");
 	if (sample && (sample->IsNull() || sample->GetValue<int64_t>() < 20 || sample->GetValue<int64_t>() > 10000))
 		throw BinderException(fn + ": sample_size " + sample->ToString() + " must be between 20 and 10000");
-	if (!decide && (remote || (param("decide_model") && !param("decide_model")->IsNull())))
-		throw BinderException(fn + ": unused decide options; allow_remote/decide_model require use_decide := true");
+	// model is an alias for decide_model; NULL means "not chosen" in either spelling.
+	const auto decide_model_param = param("decide_model"), model_param = param("model");
+	if (decide_model_param && model_param &&
+	    (decide_model_param->IsNull() != model_param->IsNull() ||
+	     (!model_param->IsNull() && decide_model_param->ToString() != model_param->ToString())))
+		throw BinderException(fn + ": conflicting decide_model and model options; supply only one or identical values");
+	auto effective_model_param = decide_model_param ? decide_model_param : model_param;
+	if (effective_model_param && effective_model_param->IsNull())
+		effective_model_param = nullptr;
+	if (!decide && (remote || effective_model_param != nullptr))
+		throw BinderException(fn + ": unused decide options; allow_remote/decide_model require use_decide := true "
+		                           "(model is an alias for decide_model)");
 	string decideModel;
 	auto region = param("region");
 	Value regionSetting;
@@ -183,7 +193,7 @@ unique_ptr<TableRef> BindPlan(ClientContext &context, TableFunctionBindInput &in
 		else {
 			if (decide && decideModel.empty())
 				decideModel = ResolveSemanticModelForCaller(
-				    context, param("decide_model") ? *param("decide_model") : Value(), remote, fn);
+				    context, effective_model_param ? *effective_model_param : Value(), remote, fn);
 			auto tag = "__anofox_plan_" + std::to_string(i), sampleTag = tag + "_sample", votesTag = tag + "_votes",
 			     rankTag = tag + "_rank";
 			plans += ", " + sampleTag + " AS MATERIALIZED (SELECT value FROM (SELECT DISTINCT value FROM (SELECT " + a +
@@ -389,7 +399,7 @@ void RegisterRecordFunctions(ExtensionLoader &loader) {
 	duckdb_compat::NameArguments(fn, {"table_name", "pair_id_column", "left_columns", "right_columns"});
 	for (auto name : {"use_decide", "allow_remote", "truncate"})
 		duckdb_compat::AddNamedParameter(fn, name, LogicalTypeId::BOOLEAN);
-	for (auto name : {"region", "decide_model"})
+	for (auto name : {"region", "decide_model", "model"})
 		duckdb_compat::AddNamedParameter(fn, name, LogicalTypeId::VARCHAR);
 	duckdb_compat::AddNamedParameter(fn, "sample_size", LogicalTypeId::BIGINT);
 	duckdb_compat::AddNamedParameter(fn, "kinds", LogicalType::MAP(LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR));
@@ -408,7 +418,7 @@ void RegisterRecordFunctions(ExtensionLoader &loader) {
 	duckdb_compat::NameArguments(types, {"table_name", "left_columns", "right_columns"});
 	for (auto name : {"use_decide", "allow_remote"})
 		duckdb_compat::AddNamedParameter(types, name, LogicalTypeId::BOOLEAN);
-	for (auto name : {"region", "decide_model"})
+	for (auto name : {"region", "decide_model", "model"})
 		duckdb_compat::AddNamedParameter(types, name, LogicalTypeId::VARCHAR);
 	duckdb_compat::AddNamedParameter(types, "sample_size", LogicalTypeId::BIGINT);
 	duckdb_compat::AddNamedParameter(types, "kinds", LogicalType::MAP(LogicalTypeId::VARCHAR, LogicalTypeId::VARCHAR));

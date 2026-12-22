@@ -114,7 +114,8 @@ void InitScoringWorkers(ClientContext &context, const ScoreBind &bind, ScoreStat
     auto &manager = BufferManager::GetBufferManager(context);
     Value thread_setting;
     duckdb_compat::TryGetContextSetting(context, "threads", thread_setting);
-    const auto requested_workers = std::min<size_t>(8, std::max<int64_t>(1, thread_setting.GetValue<int64_t>()));
+    const auto requested_workers = std::min<size_t>(static_cast<size_t>(TextMaxWorkers(&context)),
+        static_cast<size_t>((std::max)(int64_t(1), thread_setting.GetValue<int64_t>())));
     const size_t max_row = rows.MaxRowBytes();
     const size_t max_part = rows.MaxPartBytes();
     const size_t cache_slots = max_part > 1024 * 1024 ? 1 : std::min<size_t>(4, std::max<size_t>(1, rows.PartCount()));
@@ -406,7 +407,7 @@ void RegisterDedupeFunctions(ExtensionLoader &loader) {
     fn.bind_replace=BindDedupe;
     duckdb_compat::NameArguments(fn,{"table_name","id_column","columns"});
     for (auto name : {"use_decide","allow_remote","truncate"}) duckdb_compat::AddNamedParameter(fn,name,LogicalTypeId::BOOLEAN);
-    for (auto name : {"region","decide_model","output","retrieval"}) duckdb_compat::AddNamedParameter(fn,name,LogicalTypeId::VARCHAR);
+    for (auto name : {"region","decide_model","model","output","retrieval"}) duckdb_compat::AddNamedParameter(fn,name,LogicalTypeId::VARCHAR);
     for (auto name : {"sample_size","block_k","max_strict_group"}) duckdb_compat::AddNamedParameter(fn,name,LogicalTypeId::BIGINT);
     duckdb_compat::AddNamedParameter(fn,"threshold",LogicalTypeId::DOUBLE);
     duckdb_compat::AddNamedParameter(fn,"block_by",LogicalType::LIST(LogicalTypeId::VARCHAR));
@@ -416,8 +417,9 @@ void RegisterDedupeFunctions(ExtensionLoader &loader) {
     description.description=
         "Deduplicates records in a table using validator-first semantic kind inference, typed record scoring, "
         "strict-key exact blocking, and tiered kNN retrieval (defaults: block_k = 20, threshold = 0.93, "
-        "retrieval = 'auto'). Optional arguments are named-only; retrieval := 'auto' uses Exact AVX2 up to "
-        "2,048 rows per block and tries local duckir -> vss -> Exact AVX2 above 2,048 rows on DuckDB 2.0+.";
+        "retrieval = 'auto'). Optional arguments are named-only; retrieval := 'auto' uses exact kNN up to "
+        "2,048 rows per block and tries local duckir -> vss (DuckDB 2.0+) -> built-in IVF ANN prefilter "
+        "(falling back to exact kNN on degenerate blocks) above 2,048 rows.";
     description.examples={
         "SELECT * FROM text_dedupe_clusters('suppliers', 'id', ['name', 'address', 'vat'])",
         "SELECT * FROM text_dedupe_clusters('suppliers', 'id', ['name', 'city'], block_by := ['country'], output := 'pairs')"

@@ -240,7 +240,8 @@ unique_ptr<GlobalTableFunctionState> InitPrepare(ClientContext &context,TableFun
     const auto budget=cache_size.GetValue<int64_t>()==0 ? 0 :
         std::min<size_t>(std::min<uint64_t>(32768,cache_size.GetValue<int64_t>())*4096,BufferManager::GetBufferManager(context).GetMaxMemory()/16);
     state->preparation=std::make_shared<Preparation>(context,bind.id_type,bind.region,bind.truncate,
-        std::min<int64_t>(8,std::max<int64_t>(1,threads.GetValue<int64_t>())),budget);
+        (std::min)(static_cast<size_t>(TextMaxWorkers(&context)),
+                   static_cast<size_t>((std::max)(int64_t(1),threads.GetValue<int64_t>()))),budget);
     auto registry=Registry(context);
     std::lock_guard<std::mutex> guard(registry->mutex);
     state->handle=registry->next++;

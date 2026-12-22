@@ -274,7 +274,7 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 		if (!cat || (!cat->embedder && !cat->test_embedder))
 			return OperatorResultType::NEED_MORE_INPUT;
 		{
-			catalogue::WorkspaceGuard reservation(cat->workspace_mutex, cat->metrics->workspace);
+			WorkspaceSlotGuard reservation(*cat);
 			ObserveMemory(*cat);
 			if (cat->spill && !local.requests) {
 				vector<LogicalType> types;
@@ -292,8 +292,9 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 					if (!NullText(input, bind.text_column, row))
 						texts.emplace_back(BoundedText(input, bind.text_column, row));
 				auto started = std::chrono::steady_clock::now();
-				auto embeddings = EmbedTexts(*cat, execution.client, texts, text_embed::Kind::Query, cat->query_cache,
-				                             cat->query_cache_bytes, cat->budget / 32, local.embedding_calls);
+				auto embeddings = EmbedTexts(*cat, execution.client, texts, text_embed::Kind::Query,
+				                             cat->query_cache_mutex, cat->query_cache, cat->query_cache_bytes,
+				                             cat->budget / 32, local.embedding_calls);
 				local.embedding_seconds += Elapsed(started);
 				Phase("query_embedding", started);
 				std::vector<std::optional<text_embed::Vector>> tile(count);
@@ -350,16 +351,12 @@ OperatorResultType Scan(ExecutionContext &execution, TableFunctionInput &data, D
 		throw InvalidInputException("%s: %s", NAME, InnerMessage(error));
 	}
 }
-size_t DecodedRowBytes(const Catalogue &cat, DataChunk &chunk, idx_t token_column, idx_t row) {
-	UnifiedVectorFormat lists, children;
-	chunk.data[token_column].ToUnifiedFormat(chunk.size(), lists);
-	auto &child = ListVector::GetEntry(chunk.data[token_column]);
-	child.ToUnifiedFormat(ListVector::GetListSize(chunk.data[token_column]), children);
-	auto entry = UnifiedVectorFormat::GetData<list_entry_t>(lists)[lists.sel->get_index(row)];
-	auto strings = UnifiedVectorFormat::GetData<string_t>(children);
+size_t DecodedRowBytes(const Catalogue &cat, const TokenLists &tokens, idx_t row) {
 	size_t bytes = 1024 + cat.dimension * sizeof(float) + cat.workers * sizeof(catalogue::TopTwo);
-	for (size_t i = entry.offset; i < entry.offset + entry.length; ++i)
-		bytes += 256 + 4 * strings[children.sel->get_index(i)].GetSize();
+	tokens.Visit(row, [&](const string_t &token) {
+		bytes += 256 + 4 * token.GetSize();
+		return true;
+	});
 	return bytes;
 }
 OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunctionInput &data, DataChunk &output) {
@@ -374,7 +371,7 @@ OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunction
 			return OperatorFinalizeResultType::FINISHED;
 		}
 		auto cat = std::atomic_load(&state.catalogue);
-		catalogue::WorkspaceGuard reservation(cat->workspace_mutex, cat->metrics->workspace);
+		WorkspaceSlotGuard reservation(*cat);
 		ObserveMemory(*cat);
 		if (!local.scan_started) {
 			local.requests->InitializeScan(local.output_scan);
@@ -393,9 +390,11 @@ OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunction
 		auto &requests = local.request_chunk;
 		const auto begin = local.request_row;
 		size_t end = begin, used = 0;
+		const TokenLists token_lists(requests, bind.input_columns + 1);
+		const auto allowance = TileAllowance(*cat);
 		for (; end < requests.size(); ++end) {
-			const auto bytes = DecodedRowBytes(*cat, requests, bind.input_columns + 1, end);
-			if (bytes > TileAllowance(*cat) - used)
+			const auto bytes = DecodedRowBytes(*cat, token_lists, end);
+			if (bytes > allowance - used)
 				break;
 			used += bytes;
 		}
@@ -406,23 +405,26 @@ OperatorFinalizeResultType FinishScan(ExecutionContext &execution, TableFunction
 		std::vector<text_numbers::TokenSet> tokens(count);
 		std::vector<catalogue::TopTwo> results(count);
 		// Decode each request exactly once, outside the block loop.
+		UnifiedVectorFormat embeddings;
+		duckdb_compat::ToUnifiedFormat(requests.data[bind.input_columns], requests.size(), embeddings);
+		const auto embedding_data = UnifiedVectorFormat::GetData<string_t>(embeddings);
 		for (size_t r = 0; r < count; ++r) {
-			auto embedding = requests.GetValue(bind.input_columns, begin + r);
+			const auto index = embeddings.sel->get_index(begin + r);
 			++cat->metrics->request_decodes;
-			if (embedding.IsNull())
+			if (!embeddings.validity.RowIsValid(index))
 				continue;
-			const auto &bytes = StringValue::Get(embedding);
-			if (bytes.size() != cat->dimension * sizeof(float))
+			const auto &bytes = embedding_data[index];
+			if (bytes.GetSize() != cat->dimension * sizeof(float))
 				throw InternalException("invalid request embedding size");
 			tile[r] = text_embed::Vector(cat->dimension);
-			std::memcpy(tile[r]->data(), bytes.data(), bytes.size());
-			tokens[r] = ReadTokens(requests.GetValue(bind.input_columns + 1, begin + r));
+			std::memcpy(tile[r]->data(), bytes.GetData(), bytes.GetSize());
+			tokens[r] = token_lists.Read(begin + r);
 		}
 		++cat->metrics->request_batches;
 		size_t blocks = 0;
 		auto started = std::chrono::steady_clock::now();
 		std::vector<std::vector<std::vector<uint32_t>>> overlap(cat->workers);
-		VisitBlocks(*cat, [&](const catalogue::Block &block) {
+		VisitBlocks(execution.client, *cat, [&](const catalogue::Block &block) {
 			++blocks;
 			// One decoded immutable block shared by all workers, never reloaded by W.
 			catalogue::ParallelMap(

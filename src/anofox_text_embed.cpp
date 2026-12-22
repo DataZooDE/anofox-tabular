@@ -2,6 +2,7 @@
 #include "anofox_trace.hpp"
 #include <algorithm>
 #include <cmath>
+#include <deque>
 #include <limits>
 #include <stdexcept>
 #include <fstream>
@@ -10,6 +11,8 @@
 #include <string_view>
 #include <tuple>
 #include <unordered_map>
+#include "duckdb.hpp"
+#include "duckdb_compat.hpp"
 #include "duckdb/common/string_util.hpp"
 
 namespace duckdb {
@@ -243,10 +246,10 @@ std::string ReadResource(const std::string &path) {
 std::shared_ptr<Embedder> AcquireEmbedder(const TextModelMetadata &metadata,
                                           const std::function<std::shared_ptr<Embedder>()> &loader) {
 	struct Entry {
-		std::mutex mutex;
+		InterruptibleMutex mutex;
 		std::shared_ptr<Embedder> model;
 	};
-	static std::mutex mutex;
+	static InterruptibleMutex mutex;
 	static std::map<std::tuple<std::string, std::string, std::string>, std::shared_ptr<Entry>> entries;
 	std::shared_ptr<Entry> entry;
 	{
@@ -261,7 +264,60 @@ std::shared_ptr<Embedder> AcquireEmbedder(const TextModelMetadata &metadata,
 		entry->model = loader();
 	return entry->model;
 }
-Embedder::Embedder(const std::string &directory, const std::string &model, const std::string &format)
+std::optional<CachedEmbedding> EmbeddingLRUCache::Get(const CacheKey &key) {
+	std::lock_guard<std::mutex> guard(mutex_);
+	const auto it = entries_.find(key);
+	if (it == entries_.end())
+		return std::nullopt;
+	recency_.splice(recency_.begin(), recency_, it->second.position);
+	return it->second.value;
+}
+void EmbeddingLRUCache::Put(CacheKey key, CachedEmbedding value) {
+	std::lock_guard<std::mutex> guard(mutex_);
+	if (!capacity_)
+		return;
+	const auto it = entries_.find(key);
+	if (it != entries_.end()) {
+		it->second.value = std::move(value);
+		recency_.splice(recency_.begin(), recency_, it->second.position);
+		return;
+	}
+	Evict(capacity_ - 1);
+	recency_.push_front(nullptr);
+	try {
+		const auto entry = entries_.emplace(std::move(key), Entry {std::move(value), recency_.begin()}).first;
+		recency_.front() = &entry->first;
+	} catch (...) {
+		recency_.pop_front();
+		throw;
+	}
+}
+void EmbeddingLRUCache::SetCapacity(size_t capacity) {
+	std::lock_guard<std::mutex> guard(mutex_);
+	capacity_ = capacity;
+	Evict(capacity_);
+}
+size_t EmbeddingLRUCache::Capacity() const {
+	std::lock_guard<std::mutex> guard(mutex_);
+	return capacity_;
+}
+size_t EmbeddingLRUCache::Size() const {
+	std::lock_guard<std::mutex> guard(mutex_);
+	return entries_.size();
+}
+void EmbeddingLRUCache::Clear() {
+	std::lock_guard<std::mutex> guard(mutex_);
+	Evict(0);
+}
+//! Requires mutex_. Drops the least recently used entries beyond the limit.
+void EmbeddingLRUCache::Evict(size_t limit) {
+	while (entries_.size() > limit) {
+		entries_.erase(entries_.find(*recency_.back()));
+		recency_.pop_back();
+	}
+}
+Embedder::Embedder(const std::string &directory, const std::string &model, const std::string &format,
+                   const TextArtifact *expected_weights)
     : spec_(GetModelSpec(model)) {
 	Need(format == "f32" || format == "q8", "unknown weight format");
 	Need(tokenizer_.Load(directory + "/tokenizer.json"), "tokenizer load failed");
@@ -270,7 +326,89 @@ Embedder::Embedder(const std::string &directory, const std::string &model, const
 	     mapping = ReadResource(directory + "/" + format + ".map.json");
 	TextModelResources resources {
 	    graph.data(), graph.size(), mapping.data(), mapping.size(), "anofox-ner-weights-v2", 512, false, true};
-	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format + ".safetensors", resources);
+	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format + ".safetensors", resources,
+	                                           std::function<void(size_t)>(), expected_weights);
+}
+size_t Embedder::SyncCacheCapacity() {
+	auto *context = TextInterruptScope::Context();
+	Value setting;
+	if (context && duckdb_compat::TryGetContextSetting(*context, "anofox_tab_text_cache_size", setting) &&
+	    !setting.IsNull())
+		cache_.SetCapacity(static_cast<size_t>(std::max<int64_t>(0, setting.GetValue<int64_t>())));
+	return cache_.Capacity();
+}
+void Embedder::Remember(const std::string &text, Kind kind, bool truncate, const Vector &vector, bool truncated) {
+	// The cache is bounded by entries, so an entry must not hold an unbounded text.
+	if (text.size() <= MAX_INPUT_BYTES)
+		cache_.Put({kind, truncate, text}, {vector, truncated});
+}
+std::optional<CachedEmbedding> Embedder::LookupCached(const std::string &text, Kind kind, bool truncate) {
+	if (!SyncCacheCapacity())
+		return std::nullopt;
+	return cache_.Get({kind, truncate, text});
+}
+std::vector<Batch> Embedder::MakeBatches(const std::vector<std::optional<std::vector<int64_t>>> &tokens,
+                                         bool bucketed) const {
+	if (bucketed)
+		return Buckets(tokens, tokenizer_.PaddingTokenId());
+	std::vector<Batch> batches;
+	for (size_t i = 0; i < tokens.size(); ++i)
+		if (tokens[i]) {
+			auto b = Layout({tokens[i]}, tokenizer_.PaddingTokenId());
+			b.source_rows[0] = i;
+			batches.push_back(std::move(b));
+		}
+	return batches;
+}
+void Embedder::RunBatchesPipelined(const std::vector<Batch> &batches, bool coalesce,
+                                   std::vector<std::optional<Vector>> &vectors) {
+	const TextOutputSpec output {"hidden", {-1, -2, int64_t(spec_.dimension)}};
+	// Two batches per executor: one running, one queued. This also bounds the hidden states kept alive.
+	const auto max_in_flight = (std::max)(size_t(1), static_cast<size_t>(runtime_->PoolSlotCount()) * 2);
+	std::deque<TextGgmlModel::PendingBatch> in_flight; // destroying it cancels what has not started
+	size_t submitted = 0;
+	const auto refill = [&] {
+		for (; submitted < batches.size() && in_flight.size() < max_in_flight; ++submitted) {
+			TextInterruptScope::Check();
+			const auto &b = batches[submitted];
+			std::vector<size_t> lengths(b.rows, 0);
+			for (size_t r = 0; r < b.rows; ++r)
+				for (size_t t = 0; t < b.columns; ++t)
+					lengths[r] += b.attention_mask[r * b.columns + t];
+			in_flight.push_back(runtime_->SubmitBatch(b.input_ids, lengths, b.columns, true, output, nullptr, coalesce));
+		}
+	};
+	refill();
+	for (const auto &b : batches) {
+		TextInterruptScope::Check();
+		const auto hidden = in_flight.front().Get();
+		in_flight.pop_front();
+		refill(); // before pooling, so that no executor waits for this thread
+		const auto pooled = spec_.cls_pooling ? ClsPool(hidden, b, spec_.dimension) : MeanPool(hidden, b, spec_.dimension);
+		for (size_t r = 0; r < b.rows; ++r)
+			vectors[b.source_rows[r]] = Normalize(pooled[r]);
+	}
+}
+std::vector<std::optional<Vector>>
+Embedder::EmbedTokens(const std::vector<std::optional<std::vector<int64_t>>> &tokenized,
+                      const std::vector<std::optional<std::string>> &keys, const std::vector<bool> &truncated_flags,
+                      Kind kind, bool bucketed, bool truncate, bool coalesce) {
+	Need(truncated_flags.empty() || truncated_flags.size() == tokenized.size(), "truncation flag count mismatch");
+	const auto truncated_texts = std::count(truncated_flags.begin(), truncated_flags.end(), true);
+	if (truncated_texts)
+		AnofoxTrace(AnofoxLogLevel::Info, "text_embed: truncated " + std::to_string(truncated_texts) +
+		                                      " distinct text(s) in chunk to byte/token limits");
+	std::vector<std::optional<Vector>> vectors(tokenized.size());
+	RunBatchesPipelined(MakeBatches(tokenized, bucketed), coalesce, vectors);
+	if (bucketed && coalesce && keys.size() == tokenized.size() && SyncCacheCapacity() > 0) {
+		for (size_t i = 0; i < vectors.size(); ++i) {
+			const bool truncated = !truncated_flags.empty() && truncated_flags[i];
+			// truncate=false never yields a vector for a truncated text, so it must not find one.
+			if (vectors[i] && keys[i] && (truncate || !truncated))
+				Remember(*keys[i], kind, truncate, *vectors[i], truncated);
+		}
+	}
+	return vectors;
 }
 std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::optional<std::string>> &texts, Kind kind,
                                                    bool bucketed, bool truncate, bool coalesce, std::vector<bool> *truncation) {
@@ -279,8 +417,10 @@ std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::option
 	constexpr auto NO_TEXT = std::numeric_limits<size_t>::max();
 	std::unordered_map<std::string_view, size_t> distinct;
 	std::vector<size_t> distinct_ids(texts.size(), NO_TEXT), first_rows;
-	std::vector<bool> distinct_truncated;
+	std::vector<bool> distinct_truncated, cached;
 	std::vector<std::optional<std::vector<int64_t>>> tokens;
+	std::vector<std::optional<Vector>> vectors;
+	const bool use_cache = bucketed && coalesce && SyncCacheCapacity() > 0;
 	size_t truncated_rows = 0;
 	if (truncation) truncation->assign(texts.size(), false);
 	for (size_t i = 0; i < texts.size(); ++i) {
@@ -291,8 +431,20 @@ std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::option
 		const auto id = entry.first->second;
 		if (entry.second) {
 			bool truncated = false;
-			tokens.push_back(Tokenize(tokenizer_, texts[i], kind, truncation ? true : truncate, spec_.vocabulary_rows, &truncated, spec_.uses_prefix));
-			if (truncation && truncated && !truncate) tokens.back().reset();
+			std::optional<CachedEmbedding> hit;
+			if (use_cache)
+				hit = cache_.Get({kind, truncate, *texts[i]});
+			cached.push_back(hit.has_value());
+			if (hit) {
+				// Cached texts keep a null token row, which no batch includes.
+				truncated = hit->truncated;
+				tokens.emplace_back();
+				vectors.emplace_back(std::move(hit->vector));
+			} else {
+				tokens.push_back(Tokenize(tokenizer_, texts[i], kind, truncation ? true : truncate, spec_.vocabulary_rows, &truncated, spec_.uses_prefix));
+				if (truncation && truncated && !truncate) tokens.back().reset();
+				vectors.emplace_back();
+			}
 			distinct_truncated.push_back(truncated);
 			first_rows.push_back(i);
 		}
@@ -303,30 +455,11 @@ std::vector<std::optional<Vector>> Embedder::Embed(const std::vector<std::option
 	if (truncated_rows)
 		AnofoxTrace(AnofoxLogLevel::Info, "text_embed: truncated " + std::to_string(truncated_rows) +
 		                                      " row(s) in chunk to byte/token limits");
-	std::vector<Batch> batches;
-	if (bucketed)
-		batches = Buckets(tokens, tokenizer_.PaddingTokenId());
-	else
-		for (size_t i = 0; i < tokens.size(); ++i)
-			if (tokens[i]) {
-				auto b = Layout({tokens[i]}, tokenizer_.PaddingTokenId());
-				b.source_rows[0] = i;
-				batches.push_back(std::move(b));
-			}
-	std::vector<std::optional<Vector>> vectors(tokens.size());
-	for (const auto &b : batches) {
-		TextInterruptScope::Check();
-		std::vector<size_t> lengths(b.rows, 0);
-		for (size_t r = 0; r < b.rows; ++r)
-			for (size_t t = 0; t < b.columns; ++t)
-				lengths[r] += b.attention_mask[r * b.columns + t];
-		auto hidden =
-		    runtime_->RunBatch(b.input_ids, lengths, b.columns, true, {"hidden", {-1, -2, int64_t(spec_.dimension)}},
-		                       nullptr, coalesce);
-		auto pooled = spec_.cls_pooling ? ClsPool(hidden, b, spec_.dimension) : MeanPool(hidden, b, spec_.dimension);
-		for (size_t r = 0; r < b.rows; ++r)
-			vectors[b.source_rows[r]] = Normalize(pooled[r]);
-	}
+	RunBatchesPipelined(MakeBatches(tokens, bucketed), coalesce, vectors);
+	if (use_cache)
+		for (size_t id = 0; id < vectors.size(); ++id)
+			if (!cached[id] && vectors[id])
+				Remember(*texts[first_rows[id]], kind, truncate, *vectors[id], distinct_truncated[id]);
 	std::vector<std::optional<Vector>> out(texts.size());
 	// Backwards, a text's first row comes last: every earlier use has been copied by
 	// then, so the vector itself can be moved.

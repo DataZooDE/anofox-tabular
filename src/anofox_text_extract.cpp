@@ -350,10 +350,10 @@ std::string FormatFromRegistryTag(const std::string &tag) {
 std::shared_ptr<Extractor> AcquireExtractor(const TextModelMetadata &metadata,
                                             const std::function<std::shared_ptr<Extractor>()> &loader) {
 	struct Entry {
-		std::mutex mutex;
+		InterruptibleMutex mutex;
 		std::shared_ptr<Extractor> model;
 	};
-	static std::mutex mutex;
+	static InterruptibleMutex mutex;
 	static std::map<std::tuple<std::string, std::string, std::string>, std::shared_ptr<Entry>> entries;
 	std::shared_ptr<Entry> entry;
 	{
@@ -389,7 +389,8 @@ Extractor::Extractor(const std::string &directory, const std::string &model, con
 	resources.quantize_gather_weights = is_q8; // q8 word embeddings
 	resources.cache_entries = 1;               // bounded arena since int_inputs fold into compile signature
 	resources.single_executor = true;          // full thread budget on single-window inference
-	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format_ + ".safetensors", resources);
+	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format_ + ".safetensors", resources,
+	                                           std::function<void(size_t)>(), TextExpectedWeightsScope::Current());
 }
 std::vector<Span> Extractor::ExtractAll(const std::string &text, const std::vector<std::string> &labels,
                                         float min_threshold) {

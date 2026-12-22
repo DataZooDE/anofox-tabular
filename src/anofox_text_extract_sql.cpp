@@ -260,22 +260,41 @@ std::shared_ptr<Extractor> Load(ClientContext &context, const TextModelMetadata 
 		Value automatic, base;
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_auto_download", automatic);
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_model_base_url", base);
-		if (BooleanValue::Get(automatic)) {
-			// Verify existing artifacts once and check mirror availability before requiring external access.
-			auto error = DownloadTextModel(meta, directory, StringValue::Get(base));
+		const bool auto_download = BooleanValue::Get(automatic);
+		const auto *weights = FindTextWeightsArtifact(meta);
+		const auto not_provisioned = [&]() {
+			return InvalidInputException("text_extract: " + TextModelProvisioningHint(meta, false, StringValue::Get(base)));
+		};
+		if (auto_download) {
+			// Verify existing artifacts and check mirror availability before requiring external access.
+			auto error = DownloadTextModel(&context, meta, directory, StringValue::Get(base));
 			if (!error.empty()) {
 				throw InvalidInputException("text_extract: " + error);
 			}
 		} else {
+			if (!TextModelAssetsOnDisk(meta, directory)) {
+				throw not_provisioned();
+			}
 			for (const auto &file : meta.files) {
 				TextInterruptScope::Check();
-				if (!VerifyArtifact((directory / file.name).string(), file).empty()) {
-					throw InvalidInputException("text_extract: " + TextModelProvisioningHint(meta, false, StringValue::Get(base)));
+				// The extractor verifies the weights in the mapping it reads them from.
+				if (&file != weights && !VerifyArtifact((directory / file.name).string(), file).empty()) {
+					throw not_provisioned();
 				}
 			}
 		}
 		auto format = FormatFromRegistryTag(meta.format);
-		auto extractor = std::make_shared<Extractor>(directory.string(), meta.name, format);
+		std::shared_ptr<Extractor> extractor;
+		try {
+			TextExpectedWeightsScope expected(weights);
+			extractor = std::make_shared<Extractor>(directory.string(), meta.name, format);
+		} catch (const TextArtifactError &error) {
+			AnofoxTrace(AnofoxLogLevel::Warn, std::string("text_extract: ") + error.what());
+			if (auto_download) {
+				throw;
+			}
+			throw not_provisioned();
+		}
 		AnofoxTrace(AnofoxLogLevel::Info,
 		            "text_extract: process cache loaded " + meta.name + "@" + meta.revision + "/" + meta.format);
 		return extractor;

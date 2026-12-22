@@ -74,31 +74,61 @@ struct CurlDeleter {
 };
 using CurlHandle = std::unique_ptr<CURL, CurlDeleter>;
 
+// Artifacts are hashed in bounded chunks: verifying a model never allocates another
+// weight buffer, and an interrupt is noticed between chunks.
+constexpr size_t HASH_CHUNK_BYTES = 65536;
+class ArtifactHash {
+public:
+    ArtifactHash()
+        : hash_(EVP_MD_CTX_new(), EVP_MD_CTX_free),
+          ready_(hash_ && EVP_DigestInit_ex(hash_.get(), EVP_sha256(), nullptr) == 1) {}
+    bool Ready() const { return ready_; }
+    bool Update(const void *data, size_t size) { return EVP_DigestUpdate(hash_.get(), data, size) == 1; }
+    // Compares with the registered digest; empty on success.
+    std::string Finish(const TextArtifact &artifact) {
+        unsigned char digest[EVP_MAX_MD_SIZE];
+        unsigned int length = 0;
+        if (EVP_DigestFinal_ex(hash_.get(), digest, &length) != 1) return "Cannot hash " + artifact.name;
+        std::ostringstream hex;
+        for (unsigned int i = 0; i < length; ++i) hex << std::hex << std::setw(2) << std::setfill('0') << unsigned(digest[i]);
+        return hex.str() == artifact.sha256 ? "" : "SHA256 mismatch for " + artifact.name;
+    }
+private:
+    std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> hash_;
+    bool ready_;
+};
+
 } // namespace
 
-// Hash in bounded chunks: verifying a model never allocates another weight buffer.
 std::string VerifyArtifact(const std::string &path, const TextArtifact &artifact) {
     std::error_code ec;
     const auto size = std::filesystem::file_size(path, ec);
     if (ec) return "Cannot stat " + artifact.name + ": " + ec.message();
     if (size != artifact.size) return "Size mismatch for " + artifact.name;
     std::ifstream file(path, std::ios::binary);
-    std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> hash(EVP_MD_CTX_new(), EVP_MD_CTX_free);
-    if (!file || !hash || EVP_DigestInit_ex(hash.get(), EVP_sha256(), nullptr) != 1) {
-        return "Cannot verify " + artifact.name;
-    }
-    char buffer[65536];
+    ArtifactHash hash;
+    if (!file || !hash.Ready()) return "Cannot verify " + artifact.name;
+    char buffer[HASH_CHUNK_BYTES];
     while (file.read(buffer, sizeof(buffer)) || file.gcount()) {
         TextInterruptScope::Check();
-        if (EVP_DigestUpdate(hash.get(), buffer, static_cast<size_t>(file.gcount())) != 1) return "Cannot hash " + artifact.name;
+        if (!hash.Update(buffer, static_cast<size_t>(file.gcount()))) return "Cannot hash " + artifact.name;
     }
     if (file.bad()) return "Cannot read " + artifact.name;
-    unsigned char digest[EVP_MAX_MD_SIZE];
-    unsigned int length = 0;
-    if (EVP_DigestFinal_ex(hash.get(), digest, &length) != 1) return "Cannot hash " + artifact.name;
-    std::ostringstream hex;
-    for (unsigned int i = 0; i < length; ++i) hex << std::hex << std::setw(2) << std::setfill('0') << unsigned(digest[i]);
-    return hex.str() == artifact.sha256 ? "" : "SHA256 mismatch for " + artifact.name;
+    return hash.Finish(artifact);
+}
+
+std::string VerifyArtifactBytes(const uint8_t *data, size_t size, const TextArtifact &artifact) {
+    if (size != artifact.size) return "Size mismatch for " + artifact.name;
+    if (!data && size) return "Cannot read " + artifact.name;
+    ArtifactHash hash;
+    if (!hash.Ready()) return "Cannot verify " + artifact.name;
+    for (size_t offset = 0; offset < size;) {
+        TextInterruptScope::Check();
+        const auto bytes = (std::min)(HASH_CHUNK_BYTES, size - offset);
+        if (!hash.Update(data + offset, bytes)) return "Cannot hash " + artifact.name;
+        offset += bytes;
+    }
+    return hash.Finish(artifact);
 }
 
 bool IsTextModelURL(const std::string &url) {
@@ -223,11 +253,37 @@ void InterruptibleSleep(std::chrono::milliseconds duration) {
     }
     TextInterruptScope::Check();
 }
+
+ClientContext &RequireDownloadContext(ClientContext *context, const std::string &operation) {
+    auto *effective = context ? context : TextInterruptScope::Context();
+    if (!effective)
+        throw PermissionException(operation + ": no ClientContext available to verify enable_external_access");
+    return *effective;
+}
+// Without a context enable_external_access cannot be read: only a legacy caller
+// gets here with null, and only its local file:// URLs may proceed.
+void RequireDownloadAccess(ClientContext *context, const std::string &operation, const std::string &url) {
+    if (!context && url.rfind("file://", 0) == 0) return;
+    RequireTextExternalAccess(RequireDownloadContext(context, operation), operation);
 }
 
-std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const TextArtifact &artifact) {
+// Atomically replaces dest; an existing file survives a failure.
+std::error_code PublishFile(const std::string &from, const std::string &dest) {
+    std::error_code ec;
+    std::filesystem::rename(from, dest, ec);
+#ifdef _WIN32
+    if (ec && MoveFileExW(std::filesystem::path(from).wstring().c_str(), std::filesystem::path(dest).wstring().c_str(),
+                          MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        ec.clear();
+    }
+#endif
+    return ec;
+}
+
+std::string DownloadFile(ClientContext *context, const std::string &url, const std::string &dest,
+                         const TextArtifact &artifact) {
     if (!IsTextModelURL(url)) return "text: model URL must use https:// or file:// with an empty host or localhost; UNC paths are not allowed";
-    if (auto context = TextInterruptScope::Context()) RequireTextExternalAccess(*context, "text model download");
+    RequireDownloadAccess(context, "text model download", url);
     TextInterruptScope::Check();
     const std::string tmp = dest + ".tmp." + std::to_string(std::random_device{}()) + "." +
                             std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
@@ -301,16 +357,39 @@ std::string DownloadToFileAtomic(const std::string &url, const std::string &dest
     }
     auto error = VerifyArtifact(tmp, artifact);
     if (!error.empty()) return error;
-    std::error_code ec;
-    std::filesystem::rename(tmp, dest, ec);
+    const auto ec = PublishFile(tmp, dest);
     if (ec && !VerifyArtifact(dest, artifact).empty()) return "Cannot publish " + artifact.name + ": " + ec.message();
     return "";
+}
+} // namespace
+
+std::string DownloadToFileAtomic(ClientContext *context, const std::string &url, const std::string &dest,
+                                 const TextArtifact &artifact) {
+    auto &effective = RequireDownloadContext(context, "text model download");
+    TextInterruptScope scope(&effective);
+    return DownloadFile(&effective, url, dest, artifact);
+}
+
+std::string DownloadToFileAtomic(const std::string &url, const std::string &dest, const TextArtifact &artifact) {
+    return DownloadFile(TextInterruptScope::Context(), url, dest, artifact);
 }
 
 namespace {
 // The client context of the innermost TextInterruptScope of this thread (nullptr: none)
 thread_local ClientContext *text_interrupt_context = nullptr;
+// The artifact of the innermost TextExpectedWeightsScope of this thread (nullptr: none)
+thread_local const TextArtifact *text_expected_weights = nullptr;
 } // namespace
+
+TextExpectedWeightsScope::TextExpectedWeightsScope(const TextArtifact *artifact) : previous_(text_expected_weights) {
+    text_expected_weights = artifact;
+}
+
+TextExpectedWeightsScope::~TextExpectedWeightsScope() {
+    text_expected_weights = previous_;
+}
+
+const TextArtifact *TextExpectedWeightsScope::Current() { return text_expected_weights; }
 
 TextInterruptScope::TextInterruptScope(ClientContext *context) : previous_(text_interrupt_context) {
     text_interrupt_context = context;
@@ -340,6 +419,61 @@ void TextInterruptScope::Check() {
     }
 }
 
+namespace {
+constexpr const char *MAX_WORKERS_SETTING = "anofox_tab_text_max_workers";
+
+void SetTextMaxWorkers(ClientContext &, SetScope, Value &value) {
+    if (value.IsNull()) throw InvalidInputException("anofox_tab_text_max_workers cannot be NULL");
+    const auto workers = value.GetValue<int64_t>();
+    if (workers < 1 || workers > MAX_TEXT_MAX_WORKERS)
+        throw InvalidInputException("anofox_tab_text_max_workers must be between 1 and 64");
+}
+} // namespace
+
+void RegisterTextRuntimeOptions(ExtensionLoader &loader) {
+    auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
+    ExtensionOption existing;
+    if (config.TryGetExtensionOption(duckdb_compat::IdentifierType(MAX_WORKERS_SETTING), existing)) return;
+    config.AddExtensionOption(duckdb_compat::IdentifierType(MAX_WORKERS_SETTING),
+                              "Maximum workers per text pool (1 to 64): model executors, catalogue mapping and "
+                              "deduplication scoring; model executors are sized when a model is loaded",
+                              LogicalTypeId::INTEGER, Value::INTEGER(DEFAULT_TEXT_MAX_WORKERS), SetTextMaxWorkers);
+}
+
+int TextMaxWorkers(ClientContext *context) {
+    auto *effective = context ? context : TextInterruptScope::Context();
+    Value value;
+    if (!effective || !duckdb_compat::TryGetContextSetting(*effective, MAX_WORKERS_SETTING, value) || value.IsNull())
+        return DEFAULT_TEXT_MAX_WORKERS;
+    return static_cast<int>((std::max)(int64_t(1), (std::min)(int64_t(MAX_TEXT_MAX_WORKERS), value.GetValue<int64_t>())));
+}
+
+InterruptibleSemaphore::InterruptibleSemaphore(size_t permits)
+    : capacity_((std::max)(size_t(1), permits)), available_(capacity_) {}
+
+InterruptibleSemaphore::Permit InterruptibleSemaphore::Acquire() {
+    TextInterruptScope::Check();
+    {
+        std::unique_lock<std::mutex> lock(mutex_);
+        while (!cv_.wait_for(lock, std::chrono::milliseconds(25), [&] { return available_ > 0; })) {
+            lock.unlock();
+            TextInterruptScope::Check();
+            lock.lock();
+        }
+        --available_;
+    }
+    Permit permit(this);
+    TextInterruptScope::Check(); // the permit is returned if this throws
+    return permit;
+}
+
+void InterruptibleSemaphore::Release() noexcept {
+    // Notify under the lock: the next holder may destroy the semaphore once it runs.
+    std::lock_guard<std::mutex> lock(mutex_);
+    ++available_;
+    cv_.notify_one();
+}
+
 #include "anofox_text_registry.inc"
 #include "anofox_text_embed_registry.inc"
 #include "anofox_text_extract_registry.inc"
@@ -356,6 +490,11 @@ const std::vector<TextModelMetadata> &GetTextModels() {
 
 const TextModelMetadata *FindTextModel(const std::string &name) {
     for (const auto &model : GetTextModels()) if (model.name == name) return &model;
+    return nullptr;
+}
+
+const TextArtifact *FindTextWeightsArtifact(const TextModelMetadata &model) {
+    for (const auto &file : model.files) if (std::filesystem::path(file.name).extension() == ".safetensors") return &file;
     return nullptr;
 }
 
@@ -413,9 +552,10 @@ std::string TextRuntimeUnavailableReason() {
 
 std::unique_lock<std::mutex> LockInterruptibly(std::mutex &mutex) {
     std::unique_lock<std::mutex> lock(mutex, std::defer_lock);
-    while (!lock.try_lock()) {
+    constexpr std::chrono::microseconds MAX_BACKOFF {25000};
+    for (std::chrono::microseconds backoff {200}; !lock.try_lock(); backoff = (std::min)(MAX_BACKOFF, backoff * 2)) {
         TextInterruptScope::Check();
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        std::this_thread::sleep_for(backoff);
     }
     TextInterruptScope::Check();
     return lock;
@@ -440,11 +580,12 @@ std::string TextModelProvisioningHint(const TextModelMetadata &model, bool auto_
            model.name + "').";
 }
 
-std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,
-                              const std::string &overrideBase, std::function<void(const std::string &)> progress) {
+namespace {
+std::string DownloadModel(ClientContext *context, const TextModelMetadata &model, const std::filesystem::path &directory,
+                          const std::string &overrideBase, const std::function<void(const std::string &)> &progress) {
     // Serializes provisioning only. Inference and executor admission never take
     // this lock. Atomic rename also protects readers in other processes.
-    static std::mutex downloadMutex;
+    static InterruptibleMutex downloadMutex;
     auto lock = LockInterruptibly(downloadMutex);
     if (directory.empty()) return "Cannot determine model directory (HOME/USERPROFILE not set)";
     ValidateTextModel(model);
@@ -463,26 +604,41 @@ std::string DownloadTextModel(const TextModelMetadata &model, const std::filesys
     for (const auto &artifact : model.files) {
         TextInterruptScope::Check();
         const auto path = (directory / artifact.name).string();
+        const auto url = base + model.name + "/" + artifact.name;
         if (std::filesystem::exists(path, ec)) {
             const auto error = VerifyArtifact(path, artifact);
             if (error.empty()) continue;
-            if (auto context = TextInterruptScope::Context()) RequireTextExternalAccess(*context, "text model repair");
-            if (!std::filesystem::remove(path, ec) || ec) return "Cannot remove " + artifact.name + ": " + ec.message();
+            RequireDownloadAccess(context, "text model repair", url);
+            // The corrupt file stays in place until a verified download replaces it.
             AnofoxTrace(AnofoxLogLevel::Warn, "text: " + error + "; repairing " + model.name);
         }
         if (ec) return "Cannot inspect " + artifact.name + ": " + ec.message();
-        if (auto context = TextInterruptScope::Context()) RequireTextExternalAccess(*context, "text model download");
+        RequireDownloadAccess(context, "text model download", url);
         std::filesystem::create_directories(std::filesystem::path(path).parent_path(), ec);
         if (ec) return "Cannot create model directory: " + ec.message();
         if (progress) progress(artifact.name);
         AnofoxTrace(AnofoxLogLevel::Info, "text: Downloading verified artifact " + model.name + "/" + artifact.name);
-        const auto error = DownloadToFileAtomic(base + model.name + "/" + artifact.name, path, artifact);
+        const auto error = DownloadFile(context, url, path, artifact);
         if (!error.empty()) {
             AnofoxTrace(AnofoxLogLevel::Error, "text: " + error);
             return error;
         }
     }
     return "";
+}
+} // namespace
+
+std::string DownloadTextModel(ClientContext *context, const TextModelMetadata &model,
+                              const std::filesystem::path &directory, const std::string &base,
+                              std::function<void(const std::string &)> progress) {
+    auto &effective = RequireDownloadContext(context, "text model download");
+    TextInterruptScope scope(&effective);
+    return DownloadModel(&effective, model, directory, base, progress);
+}
+
+std::string DownloadTextModel(const TextModelMetadata &model, const std::filesystem::path &directory,
+                              const std::string &base, std::function<void(const std::string &)> progress) {
+    return DownloadModel(TextInterruptScope::Context(), model, directory, base, progress);
 }
 
 namespace {
@@ -562,7 +718,13 @@ std::vector<int64_t> Shape(yyjson_val *val) {
 
 class MappedFile {
 public:
-    explicit MappedFile(const std::string &path) {
+    // An expected artifact rejects a file of another size before mapping it: empty
+    // files cannot be mapped at all.
+    explicit MappedFile(const std::string &path, const TextArtifact *expected = nullptr) {
+        const auto checkSize = [&](uint64_t size) {
+            if (expected && size != expected->size) throw TextArtifactError("Size mismatch for " + expected->name);
+            if (size < 8) throw std::runtime_error("Invalid text model weights size");
+        };
         // Construct handles before mapping; Reset also runs on partial failure.
         try {
 #ifdef _WIN32
@@ -571,7 +733,8 @@ public:
                                 FILE_ATTRIBUTE_NORMAL, nullptr);
             if (file_ == INVALID_HANDLE_VALUE) throw std::runtime_error("Cannot open text model weights: " + path);
             LARGE_INTEGER length;
-            if (!GetFileSizeEx(file_, &length) || length.QuadPart < 8) throw std::runtime_error("Invalid text model weights size");
+            if (!GetFileSizeEx(file_, &length) || length.QuadPart < 0) throw std::runtime_error("Invalid text model weights size");
+            checkSize(static_cast<uint64_t>(length.QuadPart));
             size_ = static_cast<size_t>(length.QuadPart);
             mapping_ = CreateFileMappingW(file_, nullptr, PAGE_READONLY, 0, 0, nullptr);
             if (!mapping_) throw std::runtime_error("Cannot map text model weights: " + path);
@@ -581,7 +744,8 @@ public:
             fd_ = open(path.c_str(), O_RDONLY);
             if (fd_ < 0) throw std::runtime_error("Cannot open text model weights: " + path);
             struct stat st {};
-            if (fstat(fd_, &st) || st.st_size < 8) throw std::runtime_error("Invalid text model weights size");
+            if (fstat(fd_, &st) || st.st_size < 0) throw std::runtime_error("Invalid text model weights size");
+            checkSize(static_cast<uint64_t>(st.st_size));
             size_ = static_cast<size_t>(st.st_size);
             void *mapped = mmap(nullptr, size_, PROT_READ, MAP_PRIVATE, fd_, 0);
             if (mapped == MAP_FAILED) throw std::runtime_error("Cannot map text model weights: " + path);
@@ -666,9 +830,15 @@ struct TextGgmlModel::Impl {
         bool tokenTypes = false;
         bool coalesce = true;
         std::promise<std::vector<float>> promise;
+        // Set by a caller that gave up; a job no worker has pulled yet is then skipped.
+        std::atomic<bool> cancelled {false};
         std::chrono::steady_clock::time_point submitted = std::chrono::steady_clock::now();
         Job() : isIntJob(true) {}
         explicit Job(const std::shared_ptr<const TextOutputSpec> &spec) : output(spec) {}
+        void Fail(const std::exception_ptr &error) {
+            if (isIntJob) intPromise.set_exception(error);
+            else promise.set_exception(error);
+        }
     };
     // The pool is initialized once at load; callers only publish owned jobs.
     std::mutex queueMutex;
@@ -708,7 +878,7 @@ struct TextGgmlModel::Impl {
             slots = 1;
         } else {
             intraThreads = TextPoolIntraThreads(budget, parallelRows);
-            slots = TextPoolSlots(budget, parallelRows);
+            slots = TextPoolSlots(budget, parallelRows, TextMaxWorkers());
         }
         stopping = false;
         peakThreads = 0;
@@ -731,6 +901,16 @@ struct TextGgmlModel::Impl {
         return (std::max)(size_t(1), (std::min)(size_t(32) / executors.size(), size_t(1024) / executors.size() / tokens));
     }
 
+    // Requires queueMutex. Removes the jobs whose callers have given up.
+    void DropCancelled() {
+        for (auto it = queue.begin(); it != queue.end();) {
+            if ((*it)->cancelled.load(std::memory_order_acquire)) {
+                (*it)->Fail(std::make_exception_ptr(InterruptException()));
+                it = queue.erase(it);
+            } else ++it;
+        }
+    }
+
     void Work(Executor &executor) {
         for (;;) {
             std::list<std::shared_ptr<Job>> jobs;
@@ -739,6 +919,8 @@ struct TextGgmlModel::Impl {
                 std::unique_lock<std::mutex> lock(queueMutex);
                 queueChanged.wait(lock, [&] { return stopping || !queue.empty(); });
                 if (queue.empty()) return;
+                DropCancelled();
+                if (queue.empty()) continue;
                 const auto first = queue.front();
                 if (first->isIntJob) {
                     jobs.splice(jobs.end(), queue, queue.begin());
@@ -758,6 +940,7 @@ struct TextGgmlModel::Impl {
                             return stopping || available >= limit;
                         });
                         // Another worker may have consumed this queue while we waited.
+                        DropCancelled();
                         if (queue.empty()) continue;
                         if (queue.front() != first) continue;
                     }
@@ -864,18 +1047,22 @@ struct TextGgmlModel::Impl {
                     for (const auto &job : jobs) job->promise.set_value(std::move(parts[part++]));
                 }
             } catch (...) {
-                for (const auto &job : jobs) {
-                    if (job->isIntJob) job->intPromise.set_exception(std::current_exception());
-                    else job->promise.set_exception(std::current_exception());
-                }
+                for (const auto &job : jobs) job->Fail(std::current_exception());
             }
             activeThreads.fetch_sub(intraThreads);
         }
     }
 
     Impl(const std::string &model, const std::string &path, const TextModelResources &resources,
-         std::function<void(size_t)> observer)
-        : weights(path), maxTokens(resources.max_tokens), recordBatch(std::move(observer)) {
+         std::function<void(size_t)> observer, const TextArtifact *expectedWeights)
+        : weights(path, expectedWeights), maxTokens(resources.max_tokens), recordBatch(std::move(observer)) {
+        if (expectedWeights) {
+            const auto error = VerifyArtifactBytes(weights.Data(), weights.Size(), *expectedWeights);
+            if (!error.empty()) throw TextArtifactError(error);
+            // Hashing touched every page. Drop them again, so that loading does not keep
+            // tensors resident that are copied or never read.
+            weights.ReleasePages(reinterpret_cast<const float *>(weights.Data()), weights.Size());
+        }
         const uint16_t endian = 1;
         if (*reinterpret_cast<const uint8_t *>(&endian) != 1) throw std::runtime_error("Text runtime requires little-endian weights");
         uint64_t headerSize = 0;
@@ -1006,12 +1193,22 @@ struct TextGgmlModel::Impl {
 };
 
 TextGgmlModel::TextGgmlModel(const std::string &model, const std::string &weights, const TextModelResources &resources,
-                         std::function<void(size_t)> recordBatch)
-    try : impl_(std::make_unique<Impl>(model, weights, resources, std::move(recordBatch))) {}
+                         std::function<void(size_t)> recordBatch, const TextArtifact *expectedWeights)
+    try : impl_(std::make_unique<Impl>(model, weights, resources, std::move(recordBatch), expectedWeights)) {}
+    catch (const InterruptException &) {
+        throw; // verification is interruptible; keep the cancellation recognizable
+    }
+    catch (const TextArtifactError &error) {
+        throw TextArtifactError("text model '" + model + "': " + error.what());
+    }
     catch (const std::exception &error) {
         throw std::runtime_error("text model '" + model + "': " + error.what());
     }
 TextGgmlModel::~TextGgmlModel() = default;
+
+int TextGgmlModel::PoolSlotCount() const {
+    return static_cast<int>(impl_->executors.size());
+}
 
 size_t TextGgmlModel::ReleaseMappedPages() const {
     return impl_->weights.ReleasePages(reinterpret_cast<const float *>(impl_->weights.Data()), impl_->weights.Size());
@@ -1031,7 +1228,53 @@ size_t TextGgmlModel::CompileCount() const {
     return count;
 }
 
+struct TextGgmlModel::PendingBatch::State {
+    std::list<std::shared_ptr<Impl::Job>> jobs;
+    std::vector<std::future<std::vector<float>>> results;
+    void Cancel() noexcept {
+        for (const auto &job : jobs) job->cancelled.store(true, std::memory_order_release);
+    }
+};
+
+TextGgmlModel::PendingBatch::PendingBatch(std::unique_ptr<State> state) : state_(std::move(state)) {}
+TextGgmlModel::PendingBatch::PendingBatch(PendingBatch &&other) noexcept = default;
+TextGgmlModel::PendingBatch &TextGgmlModel::PendingBatch::operator=(PendingBatch &&other) noexcept {
+    if (this != &other) {
+        if (state_) state_->Cancel();
+        state_ = std::move(other.state_);
+    }
+    return *this;
+}
+TextGgmlModel::PendingBatch::~PendingBatch() {
+    if (state_) state_->Cancel();
+}
+
+std::vector<float> TextGgmlModel::PendingBatch::Get() {
+    if (!state_) throw std::logic_error("Text model batch result was already consumed");
+    const auto state = std::move(state_);
+    std::vector<float> logits;
+    try {
+        for (auto &result : state->results) {
+            while (result.wait_for(std::chrono::milliseconds(25)) != std::future_status::ready) TextInterruptScope::Check();
+            const auto part = result.get();
+            logits.insert(logits.end(), part.begin(), part.end());
+        }
+        TextInterruptScope::Check();
+    } catch (...) {
+        // Parts already running finish on their own copies; the others never start.
+        state->Cancel();
+        throw;
+    }
+    return logits;
+}
+
 std::vector<float> TextGgmlModel::RunBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
+                                        size_t tokens, bool tokenTypes, const TextOutputSpec &output,
+                                        const std::vector<int64_t> *segmentIds, bool coalesce) {
+    return SubmitBatch(ids, lengths, tokens, tokenTypes, output, segmentIds, coalesce).Get();
+}
+
+TextGgmlModel::PendingBatch TextGgmlModel::SubmitBatch(const std::vector<int64_t> &ids, const std::vector<size_t> &lengths,
                                         size_t tokens, bool tokenTypes, const TextOutputSpec &output,
                                         const std::vector<int64_t> *segmentIds, bool coalesce) {
     using namespace ::anofox::ggml_adapter;
@@ -1051,7 +1294,7 @@ std::vector<float> TextGgmlModel::RunBatch(const std::vector<int64_t> &ids, cons
         throw std::runtime_error("Invalid text model segment IDs");
     }
     // Executors and their budget are fixed at construction, independent of callers.
-    std::vector<std::future<std::vector<float>>> results;
+    auto state = std::make_unique<PendingBatch::State>();
     std::list<std::shared_ptr<Impl::Job>> submitted;
     const auto limit = impl_->BatchLimit(tokens);
     for (size_t row = 0; row < batch; row += limit) {
@@ -1063,27 +1306,18 @@ std::vector<float> TextGgmlModel::RunBatch(const std::vector<int64_t> &ids, cons
         job->tokens = tokens;
         job->tokenTypes = tokenTypes;
         job->coalesce = coalesce;
-        results.push_back(job->promise.get_future());
+        state->results.push_back(job->promise.get_future());
+        state->jobs.push_back(job);
         submitted.push_back(std::move(job));
     }
+    PendingBatch pending(std::move(state));
     {
         std::lock_guard<std::mutex> lock(impl_->queueMutex);
         // All potentially throwing allocations precede publication of any job.
         impl_->queue.splice(impl_->queue.end(), submitted);
     }
     impl_->queueChanged.notify_all();
-    std::vector<float> logits;
-    std::exception_ptr error;
-    // Drain every submitted job before returning, even on failure. No worker holds caller buffers or a DuckDB client context.
-    for (auto &result : results) {
-        try {
-            auto part = result.get();
-            logits.insert(logits.end(), part.begin(), part.end());
-        } catch (...) { error = std::current_exception(); }
-    }
-    TextInterruptScope::Check();
-    if (error) std::rethrow_exception(error);
-    return logits;
+    return pending;
 }
 
 std::map<std::string, std::vector<float>> TextGgmlModel::RunIntBatch(

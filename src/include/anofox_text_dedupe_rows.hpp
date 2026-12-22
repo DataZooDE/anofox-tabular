@@ -2,8 +2,11 @@
 #include "anofox_text_record_formula.hpp"
 #include "duckdb/common/types/column/column_data_collection.hpp"
 #include "duckdb_compat.hpp"
-#include <cstring>
+#include <algorithm>
 #include <array>
+#include <cstring>
+#include <unordered_map>
+#include <openssl/sha.h>
 #include "anofox_text_dedupe_storage.hpp"
 #include "duckdb/storage/buffer_manager.hpp"
 namespace duckdb {
@@ -75,6 +78,73 @@ struct StoredRecord {
     vector<text_match::RecordEmbedding> embeddings;
     std::vector<float> retrieval;
 };
+// Append-only float storage in spillable buffer blocks. Vectors are packed back to back
+// at their own dimension, so an embedding crosses at most one block boundary. Get() only
+// pins blocks: concurrent readers are safe as long as nobody appends.
+class ManagedFloatStore {
+    // Upper bound of one handle slot with vector growth and the shared block handle.
+    static constexpr idx_t BLOCK_METADATA_BYTES = 128;
+    BufferManager &manager;
+    const uint64_t floats_per_block;
+    vector<shared_ptr<BlockHandle>> blocks;
+    uint64_t float_count = 0;
+    size_t vector_count = 0;
+    idx_t metadata_bytes = 0;
+
+    // Calls function(block, first float in the block, floats) for each block of the range.
+    template <class Function>
+    void ForEachSpan(uint64_t offset, size_t dim, Function function) const {
+        while (dim) {
+            const auto position = static_cast<size_t>(offset % floats_per_block);
+            const auto length = (std::min)(dim, static_cast<size_t>(floats_per_block) - position);
+            function(static_cast<size_t>(offset / floats_per_block), position, length);
+            offset += length;
+            dim -= length;
+        }
+    }
+public:
+    explicit ManagedFloatStore(BufferManager &manager)
+        : manager(manager), floats_per_block(manager.GetBlockSize() / sizeof(float)) {
+        if (!floats_per_block) throw InvalidInputException("text_dedupe_clusters: insufficient memory for dedupe workspace");
+    }
+    ManagedFloatStore(const ManagedFloatStore &) = delete;
+    ManagedFloatStore &operator=(const ManagedFloatStore &) = delete;
+    ~ManagedFloatStore() { manager.FreeReservedMemory(metadata_bytes); }
+    uint64_t FloatCount() const { return float_count; }
+    size_t VectorCount() const { return vector_count; }
+    // Returns the offset of the first float, which Get() needs together with the dimension.
+    uint64_t Append(const float *data, size_t dim) {
+        const auto slot = float_count;
+        while (blocks.size() * floats_per_block < slot + dim) {
+            manager.ReserveMemory(BLOCK_METADATA_BYTES);
+            metadata_bytes += BLOCK_METADATA_BYTES;
+            auto pin = manager.Allocate(MemoryTag::EXTENSION, manager.GetBlockSize(), false);
+            std::memset(storage_detail::Mutable(pin, 0), 0, static_cast<size_t>(floats_per_block) * sizeof(float));
+            blocks.push_back(pin.GetBlockHandle());
+        }
+        ForEachSpan(slot, dim, [&](size_t block, size_t position, size_t length) {
+            auto pin = manager.Pin(blocks[block]);
+            std::memcpy(storage_detail::Mutable(pin, 0) + position * sizeof(float), data, length * sizeof(float));
+            data += length;
+        });
+        float_count += dim;
+        ++vector_count;
+        return slot;
+    }
+    std::vector<float> Get(uint64_t offset, size_t dim) const {
+        if (offset > float_count || dim > float_count - offset)
+            throw OutOfRangeException("text_dedupe_clusters: vector ordinal out of range");
+        std::vector<float> result(dim);
+        auto *target = result.data();
+        ForEachSpan(offset, dim, [&](size_t block, size_t position, size_t length) {
+            auto handle = blocks[block]; // DuckDB 1.5 pins through a mutable handle reference
+            auto pin = manager.Pin(handle);
+            std::memcpy(target, pin.Ptr() + position * sizeof(float), length * sizeof(float));
+            target += length;
+        });
+        return result;
+    }
+};
 class PreparedRows {
     ClientContext &context;
     struct Part {
@@ -84,8 +154,20 @@ class PreparedRows {
     BufferManager &manager;
     struct RetrievalIndex { uint64_t block,vector; uint32_t dimension; };
     ManagedAppendArray<RetrievalIndex> retrieval_index;
-    ManagedAppendArray<std::array<float,768>> retrieval_vectors;
-    mutable ManagedAppendArray<std::array<float,768>> field_vectors;
+    ManagedFloatStore retrieval_vectors;
+    ManagedFloatStore field_vectors;
+    // Slots of the distinct (kind, normalized text, vector) values in field_vectors.
+    using InternKey = std::array<uint8_t,SHA256_DIGEST_LENGTH>;
+    struct InternKeyHash {
+        size_t operator()(const InternKey &key) const {
+            size_t hash;
+            std::memcpy(&hash,key.data(),sizeof(hash)); // the digest is uniformly distributed
+            return hash;
+        }
+    };
+    static constexpr size_t INTERN_ENTRY_BYTES = 128, INTERN_RESERVE_ENTRIES = 64;
+    std::unordered_map<InternKey,uint64_t,InternKeyHash> interned;
+    size_t max_intern_entries = 0, reserved_intern_entries = 0;
     vector<LogicalType> types;
     vector<Part> parts;
     idx_t count = 0, metadata_bytes = 0, decoded_parts = 0;
@@ -102,12 +184,55 @@ class PreparedRows {
     DataChunk *fetched=nullptr;
     idx_t fetched_id_index=NumericLimits<idx_t>::Maximum();
     idx_t fetched_index = NumericLimits<idx_t>::Maximum();
+
+    static InternKey MakeInternKey(const text_match::PreparedRecordField &field,const std::vector<float> &vector) {
+        const auto &text=field.embedding_text.empty() ? field.text : field.embedding_text;
+        std::string bytes;
+        bytes.reserve(2*sizeof(uint64_t)+field.kind.size()+text.size()+sizeof(uint32_t)+vector.size()*sizeof(float));
+        auto add=[&](const void *data,size_t size) { bytes.append(static_cast<const char *>(data),size); };
+        for (const auto *part : {&field.kind,&text}) {
+            const uint64_t size=part->size();
+            add(&size,sizeof(size));
+            add(part->data(),part->size());
+        }
+        // With the vector itself in the key, equal texts never share a different vector.
+        const auto dim=static_cast<uint32_t>(vector.size());
+        add(&dim,sizeof(dim));
+        add(vector.data(),vector.size()*sizeof(float));
+        InternKey key;
+        SHA256(reinterpret_cast<const unsigned char *>(bytes.data()),bytes.size(),key.data());
+        return key;
+    }
+    // False once the bounded map is full; later new vectors are then stored without sharing.
+    bool ReserveInternEntry() {
+        if (interned.size()>=max_intern_entries) return false;
+        if (interned.size()<reserved_intern_entries) return true;
+        constexpr idx_t allowance=INTERN_RESERVE_ENTRIES*INTERN_ENTRY_BYTES;
+        try { manager.ReserveMemory(allowance); }
+        catch (const OutOfMemoryException &) {
+            max_intern_entries=interned.size();
+            return false;
+        }
+        metadata_bytes+=allowance;
+        reserved_intern_entries+=INTERN_RESERVE_ENTRIES;
+        return true;
+    }
+    uint64_t StoreFieldVector(const text_match::PreparedRecordField &field,const std::vector<float> &vector) {
+        const auto key=MakeInternKey(field,vector);
+        const auto found=interned.find(key);
+        if (found!=interned.end()) return found->second;
+        const auto slot=field_vectors.Append(vector.data(),vector.size());
+        if (ReserveInternEntry()) interned.emplace(key,slot);
+        return slot;
+    }
 public:
     PreparedRows(ClientContext &context, const LogicalType &id_type)
         : context(context), manager(BufferManager::GetBufferManager(context)),
           retrieval_index(manager),retrieval_vectors(manager),field_vectors(manager),
           types {id_type,LogicalTypeId::UBIGINT,LogicalType::LIST(PreparedFieldType()),
                  LogicalType::LIST(FieldEmbeddingMetaType())} {
+        const auto affordable_entries=static_cast<size_t>(manager.GetMaxMemory()/(16*INTERN_ENTRY_BYTES));
+        max_intern_entries=(std::min)(size_t(65536),(std::max)(size_t(64),affordable_entries));
         append.Initialize(context,types);
     }
     ~PreparedRows() { manager.FreeReservedMemory(metadata_bytes); }
@@ -117,6 +242,9 @@ public:
     idx_t MaxRowBytes() const { return max_row_bytes; }
     idx_t MaxPartBytes() const { return max_part_bytes; }
     idx_t MaxIdBytes() const { return max_id_bytes; }
+    // Distinct stored field embeddings and their floats, after interning.
+    size_t StoredFieldVectorCount() const { return field_vectors.VectorCount(); }
+    uint64_t StoredFieldFloatCount() const { return field_vectors.FloatCount(); }
     static idx_t RowBytes(const StoredRecord &record) {
         idx_t bytes = 4096 + record.retrieval.size()*sizeof(float);
         if (!record.id.IsNull() && record.id.type().id()==LogicalTypeId::VARCHAR) bytes+=StringValue::Get(record.id).size();
@@ -135,8 +263,7 @@ public:
     std::vector<float> GetFieldVector(uint64_t slot, uint32_t dim) const {
         if (!dim) return {};
         if (dim > 768) throw InternalException("text_dedupe_clusters: invalid embedding dimension");
-        const auto vector = field_vectors.Get(slot);
-        return {vector.begin(), vector.begin() + dim};
+        return field_vectors.Get(slot,dim);
     }
     void Append(const StoredRecord &record) {
         if (record.fields.size()!=record.embeddings.size()) throw InternalException("text_dedupe_clusters: inconsistent prepared row");
@@ -164,29 +291,23 @@ public:
         fields.reserve(record.fields.size());
         meta.reserve(record.embeddings.size());
         for (const auto &field : record.fields) fields.push_back(EncodeField(field));
-        for (const auto &embedding : record.embeddings) {
+        for (idx_t i=0;i<record.embeddings.size();++i) {
+            const auto &embedding = record.embeddings[i];
             if (embedding.vector.size() > 768)
                 throw InternalException("text_dedupe_clusters: invalid embedding dimension");
             if (embedding.vector.empty()) {
                 meta.push_back(EncodeFieldMeta(0,0,embedding.truncated));
             } else {
-                const uint64_t slot = field_vectors.Size();
-                std::array<float,768> vector {};
-                std::copy(embedding.vector.begin(),embedding.vector.end(),vector.begin());
-                field_vectors.Append(vector);
+                const auto slot = StoreFieldVector(record.fields[i],embedding.vector);
                 meta.push_back(EncodeFieldMeta(slot,static_cast<uint32_t>(embedding.vector.size()),embedding.truncated));
             }
         }
         append.SetValue(2,0,Value::LIST(PreparedFieldType(),fields));
         append.SetValue(3,0,Value::LIST(FieldEmbeddingMetaType(),meta));
         duckdb_compat::SetChildCardinality(append,1);
-        RetrievalIndex index {record.block,retrieval_vectors.Size(),static_cast<uint32_t>(record.retrieval.size())};
         if (record.retrieval.size()>768) throw InternalException("text_dedupe_clusters: invalid retrieval dimension");
-        if (!record.retrieval.empty()) {
-            std::array<float,768> vector {};
-            std::copy(record.retrieval.begin(),record.retrieval.end(),vector.begin());
-            retrieval_vectors.Append(vector);
-        }
+        RetrievalIndex index {record.block,0,static_cast<uint32_t>(record.retrieval.size())};
+        if (!record.retrieval.empty()) index.vector=retrieval_vectors.Append(record.retrieval.data(),record.retrieval.size());
         retrieval_index.Append(index);
         parts.back().rows->Append(append);
         parts.back().bytes += bytes;
@@ -235,8 +356,7 @@ public:
     std::vector<float> GetRetrieval(idx_t ordinal) {
         const auto index=retrieval_index.Get(ordinal);
         if (!index.dimension) return {};
-        const auto vector=retrieval_vectors.Get(index.vector);
-        return {vector.begin(),vector.begin()+index.dimension};
+        return retrieval_vectors.Get(index.vector,index.dimension);
     }
     Value GetId(idx_t ordinal) {
         if (ordinal>=Count()) throw OutOfRangeException("text_dedupe_clusters: prepared ordinal out of range");
