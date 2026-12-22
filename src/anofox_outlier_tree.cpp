@@ -1213,6 +1213,7 @@ static void DefineOutlierTreeSchema(const std::string &output_mode, vector<Logic
 
 // outlier_tree: validate the call against the table, then run outlier_tree_query on it
 static unique_ptr<TableRef> OutlierTreeBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+    MarkStatementAlwaysRebind(input);
     const string function_name = "outlier_tree";
     const string table_name = RequireNonNullArgument(input, 0, function_name, "table_name");
     const auto requested = anomaly::ParseColumnNamesArgument(input, 1, function_name, "columns");

@@ -1134,11 +1134,13 @@ static unique_ptr<TableRef> ReplaceIsolationForest(ClientContext &context, Table
 }
 
 static unique_ptr<TableRef> IsolationForestBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	return ReplaceIsolationForest(context, input, "isolation_forest", false);
 }
 
 static unique_ptr<TableRef> IsolationForestMultivariateBindReplace(ClientContext &context,
                                                                    TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	return ReplaceIsolationForest(context, input, "isolation_forest_mv", true);
 }
 
@@ -1583,10 +1585,12 @@ static unique_ptr<TableRef> ReplaceDBSCAN(ClientContext &context, TableFunctionB
 }
 
 static unique_ptr<TableRef> DBSCANBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	return ReplaceDBSCAN(context, input, "dbscan", false);
 }
 
 static unique_ptr<TableRef> DBSCANMultivariateBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	return ReplaceDBSCAN(context, input, "dbscan_mv", true);
 }
 

@@ -248,6 +248,7 @@ static string BuildProfileSummarySQL(const string &table_name, const vector<Reso
 }
 
 static unique_ptr<TableRef> ProfileSummaryBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	PostHogTelemetry::Instance().RecordFunctionCall("profile_summary");
 	if (input.inputs.empty()) {
 		throw BinderException("profile_summary requires 1 argument: table_name");
@@ -596,6 +597,7 @@ static string BuildProfileTableSQL(const string &table_name, const vector<Resolv
 }
 
 static unique_ptr<TableRef> ProfileTableBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	PostHogTelemetry::Instance().RecordFunctionCall("profile_table");
 	if (input.inputs.empty()) {
 		throw BinderException("profile_table requires at least 1 argument: table_name");
@@ -723,6 +725,7 @@ static string BuildCorrelationsSQL(const string &table_name, const vector<Resolv
 }
 
 static unique_ptr<TableRef> ProfileCorrelationsBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	PostHogTelemetry::Instance().RecordFunctionCall("profile_correlations");
 	if (input.inputs.empty()) {
 		throw BinderException("profile_correlations requires at least 1 argument: table_name");
@@ -885,6 +888,7 @@ static string SemanticColumnSQL(const string &table_name, const ResolvedColumn &
 }
 
 static unique_ptr<TableRef> ProfileSemanticBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	const string function_name = "profile_semantic_types";
 	PostHogTelemetry::Instance().RecordFunctionCall(function_name);
 	const auto table_name = RequireNameArgument(input, 0, function_name, "table_name");

@@ -39,6 +39,11 @@ unique_ptr<QueryResult> StreamQuery(Connection &con, const string &sql);
 // Rejects anything that is not exactly one SELECT statement.
 unique_ptr<SubqueryRef> ParseSubquery(const string &query, ClientContext &context, const string &err_msg);
 
+// Require prepared statements calling a schema-inspecting bind_replace table function to re-run
+// bind_replace on every EXECUTE, so shadowing TEMP tables (including on DuckDB 1.5.x),
+// search_path changes, and schema changes are always picked up.
+void MarkStatementAlwaysRebind(TableFunctionBindInput &input);
+
 // Reject NaN/Inf double parameters at bind time with a clear error.
 // NULL values are left alone (callers substitute their documented defaults).
 void ValidateFiniteDouble(const Value &value, const string &function_name, const string &parameter_name);

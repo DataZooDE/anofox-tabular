@@ -217,26 +217,20 @@ pii_audit_table: table 'or_no_such_table' does not exist
 # ============================================================================
 
 statement ok
-CREATE TEMP TABLE _or_exp(scan_v BIGINT, audit_v BIGINT);
+PREPARE or_scan AS SELECT sum(match_count) FROM pii_scan_table('or_contacts', 'email');
 
 statement ok
-INSERT INTO _or_exp VALUES (2, 3);
+PREPARE or_audit AS SELECT count(*) FROM pii_audit_table('or_contacts');
 
-statement ok
-PREPARE or_scan AS SELECT (SELECT sum(match_count) FROM pii_scan_table('or_contacts', 'email')) = (SELECT scan_v FROM _or_exp);
-
-statement ok
-PREPARE or_audit AS SELECT (SELECT count(*) FROM pii_audit_table('or_contacts')) = (SELECT audit_v FROM _or_exp);
-
-query T
+query I
 EXECUTE or_scan;
 ----
-true
+2
 
-query T
+query I
 EXECUTE or_audit;
 ----
-true
+3
 
 statement ok
 BEGIN;
@@ -244,18 +238,15 @@ BEGIN;
 statement ok
 INSERT INTO or_contacts VALUES (4, 'late@corp.com', NULL);
 
-statement ok
-UPDATE _or_exp SET scan_v = 3, audit_v = 4;
-
-query T
+query I
 EXECUTE or_scan;
 ----
-true
+3
 
-query T
+query I
 EXECUTE or_audit;
 ----
-true
+4
 
 statement ok
 ROLLBACK;
@@ -263,47 +254,23 @@ ROLLBACK;
 statement ok
 CREATE TEMP TABLE or_contacts AS SELECT 9 AS id, 'temp@corp.com' AS email, 'temp note' AS note;
 
-# Unprepared calls see the shadowing TEMP table on both DuckDB 1.5.x and 2.0+.
 query I
-SELECT sum(match_count) FROM pii_scan_table('or_contacts', 'email');
-----
-1
-
-query I
-SELECT count(*) FROM pii_audit_table('or_contacts');
-----
-1
-
-# DuckDB 2.0+ rebinds prepared statements on CREATE TEMP TABLE; DuckDB 1.5.x
-# keeps the previously bound main table plan (matching plain SELECT behavior).
-statement ok
-UPDATE _or_exp SET
-    scan_v = CASE WHEN starts_with(version(), 'v1.') THEN 2 ELSE 1 END,
-    audit_v = CASE WHEN starts_with(version(), 'v1.') THEN 3 ELSE 1 END;
-
-query T
 EXECUTE or_scan;
 ----
-true
+1
 
-query T
+query I
 EXECUTE or_audit;
 ----
-true
+1
 
 statement ok
 DROP TABLE temp.or_contacts;
 
-statement ok
-UPDATE _or_exp SET scan_v = 2, audit_v = 3;
-
-query T
+query I
 EXECUTE or_audit;
 ----
-true
-
-statement ok
-DROP TABLE temp._or_exp;
+3
 
 statement ok
 DEALLOCATE or_scan;

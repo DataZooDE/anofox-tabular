@@ -110,44 +110,25 @@ SELECT row_count, total_nulls FROM profile_summary('prof_base');
 statement ok
 EXPLAIN SELECT * FROM profile_summary('prof_base');
 
-# Prepared statement rebinds against a shadowing TEMP table on DuckDB 2.0+
-# (DuckDB 1.5.x does not invalidate prepared statements on CREATE TEMP TABLE,
-# matching plain SELECT behavior); unprepared calls see the TEMP table on both.
+# Prepared statement rebinds against a shadowing TEMP table
 statement ok
-CREATE TEMP TABLE _prof_exp(v BIGINT);
+PREPARE prof_prep AS SELECT row_count FROM profile_summary('prof_base');
 
-statement ok
-INSERT INTO _prof_exp VALUES (2);
-
-statement ok
-PREPARE prof_prep AS SELECT (SELECT row_count FROM profile_summary('prof_base')) = (SELECT v FROM _prof_exp);
-
-query T
+query I
 EXECUTE prof_prep;
 ----
-true
+2
 
 statement ok
 CREATE TEMP TABLE prof_base AS SELECT 1 AS id, 1.0 AS v UNION ALL SELECT 2, 2.0 UNION ALL SELECT 3, 3.0;
 
 query I
-SELECT row_count FROM profile_summary('prof_base');
+EXECUTE prof_prep;
 ----
 3
 
 statement ok
-UPDATE _prof_exp SET v = CASE WHEN starts_with(version(), 'v1.') THEN 2 ELSE 3 END;
-
-query T
-EXECUTE prof_prep;
-----
-true
-
-statement ok
 DROP TABLE temp.main.prof_base;
-
-statement ok
-DROP TABLE temp.main._prof_exp;
 
 statement ok
 DEALLOCATE prof_prep;

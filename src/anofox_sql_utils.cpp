@@ -175,6 +175,12 @@ unique_ptr<SubqueryRef> ParseSubquery(const string &query, ClientContext &contex
 	return make_uniq<SubqueryRef>(std::move(select_stmt));
 }
 
+void MarkStatementAlwaysRebind(TableFunctionBindInput &input) {
+	if (input.binder) {
+		input.binder->SetAlwaysRequireRebind();
+	}
+}
+
 void ValidateFiniteDouble(const Value &value, const string &function_name, const string &parameter_name) {
 	if (value.IsNull()) {
 		return;

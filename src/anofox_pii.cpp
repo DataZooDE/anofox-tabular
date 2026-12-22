@@ -5638,6 +5638,7 @@ static TableFunction CreatePIIAuditQueryFunction() {
 
 // pii_audit_table(...) -> SELECT * FROM anofox_tab_pii_audit_query((SELECT <columns> FROM <table>), ...)
 static unique_ptr<TableRef> PIIAuditTableBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+    MarkStatementAlwaysRebind(input);
     static const std::string FUNCTION_NAME = "pii_audit_table";
     PostHogTelemetry::Instance().RecordFunctionCall(FUNCTION_NAME);
 
@@ -6113,6 +6114,7 @@ static TableFunction CreatePIIScanQueryFunction() {
 //   per column. A row of NULLs, which adds no value to the scan, prevents that.
 // Without a column to scan only that row is read.
 static unique_ptr<TableRef> PIIScanTableBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+    MarkStatementAlwaysRebind(input);
     static const std::string FUNCTION_NAME = "pii_scan_table";
     PostHogTelemetry::Instance().RecordFunctionCall(FUNCTION_NAME);
 
