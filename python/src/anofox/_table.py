@@ -40,8 +40,9 @@ def resolve_table(conn: Any, table_or_df: Union[str, Any]) -> tuple[str, bool]:
     """
     Return ``(table_name, was_registered)``.
 
-    If *table_or_df* is a DataFrame or a ``pyarrow.Table``, it is materialized
-    as a temporary table.
+    If *table_or_df* is a DataFrame or a ``pyarrow.Table``, it is copied into a
+    session-scoped ``TEMP`` table (see :func:`~anofox._utils.register_df_as_table`),
+    never into the database file.
     """
     if isinstance(table_or_df, str):
         return table_or_df, False
@@ -209,6 +210,23 @@ def column_list(columns: Any) -> Optional[list]:
     if isinstance(columns, str) or isinstance(columns, numbers.Integral):
         return [column_label(columns)]
     return [column_label(c) for c in columns]
+
+
+def column_as_lists(result: Any, column: str) -> Any:
+    """
+    A pandas *result* with each entry of *column* as a plain list.
+
+    DuckDB hands a ``LIST`` to pandas as a numpy array; polars gives lists
+    already. A missing entry becomes ``None``.
+    """
+    if type(result).__module__.split(".")[0] != "pandas" or column not in result.columns:
+        return result
+    import pandas as pd
+    result[column] = pd.Series(
+        [None if is_missing(v) else list(v) for v in result[column]],
+        index=result.index, dtype=object,
+    )
+    return result
 
 
 def frame_column(df: Any, name: str) -> Any:

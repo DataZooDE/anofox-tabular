@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any, Optional, Sequence, Union
 
 from ._sql import fetch_frame
-from ._table import DataFrame, column_list, is_missing, output_df_type, table_inputs
+from ._table import DataFrame, column_as_lists, column_list, output_df_type, table_inputs
 
 
 def profile_table(
@@ -67,24 +67,7 @@ def profile_table(
             [table_name, column_list(columns) or [], sample_size, bool(exact)],
             output_df_type(table_or_df),
         )
-    return _top_values_as_lists(result)
-
-
-def _top_values_as_lists(result: Any) -> Any:
-    """
-    A pandas *result* with each ``top_values`` entry as a plain list of dicts.
-
-    DuckDB hands a ``LIST`` to pandas as a numpy array; polars gives lists
-    already. A missing entry stays ``None``.
-    """
-    if type(result).__module__.split(".")[0] != "pandas" or "top_values" not in result.columns:
-        return result
-    import pandas as pd
-    result["top_values"] = pd.Series(
-        [None if is_missing(v) else list(v) for v in result["top_values"]],
-        index=result.index, dtype=object,
-    )
-    return result
+    return column_as_lists(result, "top_values")
 
 
 def profile_summary(
@@ -131,5 +114,73 @@ def profile_correlations(
             conn,
             "SELECT * FROM anofox_tab_profile_correlations(?, ?::VARCHAR[])",
             [table_name, column_list(columns) or []],
+            output_df_type(table_or_df),
+        )
+
+
+def profile_semantic_types(
+    conn: Any,
+    table_or_df: Union[str, Any],
+    columns: Union[str, Sequence[str], None] = None,
+    labels: Union[str, Sequence[str], None] = None,
+    sample_size: int = 200,
+    use_decide: bool = True,
+    model: Optional[str] = None,
+    allow_remote: bool = False,
+) -> DataFrame:
+    """
+    The semantic type of each column (e-mail, phone, VAT ID, company name, ...).
+
+    Deterministic validators run first; with *use_decide* the remaining text
+    columns are classified by a model of the ``anofox_decide`` extension, which
+    must then be loaded.
+
+    Parameters
+    ----------
+    conn:
+        An :class:`~anofox.AnofoxConnection`.
+    table_or_df:
+        Table name string or a pandas/polars DataFrame.
+    columns:
+        Columns to profile (a list; a single name means that one column);
+        ``None`` profiles every column.
+    labels:
+        The types the model chooses from; ``None`` uses the extension's list.
+    sample_size:
+        Maximum number of distinct values sampled per column (default 200).
+    use_decide:
+        ``False`` uses the validators only; *model* and *allow_remote* do not
+        apply then.
+    model:
+        Name of the decide model; ``None`` uses the default local model.
+    allow_remote:
+        Allow a hosted model, which sends the sampled values to its provider
+        (default ``False``: local models only).
+
+    Returns
+    -------
+    DataFrame (pandas, or polars for a polars input)
+        One row per column: column_name, semantic_type, confidence, share,
+        sampled_count, method, evidence.
+    """
+    with table_inputs(conn, table_or_df) as (table_name,):
+        params: list = [table_name]
+        options = ""
+        if columns is not None:
+            options += ", columns := ?::VARCHAR[]"
+            params.append(column_list(columns))
+        if labels is not None:
+            options += ", labels := ?::VARCHAR[]"
+            params.append([labels] if isinstance(labels, str) else list(labels))
+        options += ", sample_size := ?::BIGINT, use_decide := ?::BOOLEAN"
+        params += [sample_size, bool(use_decide)]
+        # Passed only when set: SQL rejects decide options with use_decide := false.
+        if model is not None:
+            options += ", model := ?"
+            params.append(model)
+        if allow_remote:
+            options += ", allow_remote := true"
+        return fetch_frame(
+            conn, f"SELECT * FROM anofox_tab_profile_semantic_types(?{options})", params,
             output_df_type(table_or_df),
         )

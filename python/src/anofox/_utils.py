@@ -10,7 +10,7 @@ import uuid
 from contextlib import contextmanager
 from typing import Any, Iterator, Literal
 
-from ._sql import finish, run
+from ._sql import finish, quote_ident, run
 
 
 DFType = Literal["pandas", "polars"]
@@ -48,16 +48,16 @@ def is_arrow_table(obj: Any) -> bool:
 
 def register_df_as_table(conn: Any, df: Any, name: str | None = None) -> str:
     """
-    Materialise *df* as a real DuckDB table on *conn* and return the table name.
+    Copy *df* into a ``TEMP`` table on *conn* and return the table name.
 
-    Uses ``CREATE TABLE AS`` (not just ``register()``) so the table is visible
-    to extension functions that open a fresh ``Connection(*context.db)``
-    internally (e.g. isolation_forest, pii_scan_table).
+    ``CREATE TEMP TABLE`` puts the copy in DuckDB's session-scoped temporary
+    catalog: it is never written to the database file of a file-backed
+    connection, it works on a read-only connection, no other connection sees
+    it, and it ends with *conn* at the latest.
 
     If *name* is *None* a random UUID-based name is generated.
 
-    Callers are responsible for dropping the table via
-    ``conn.execute(f"DROP TABLE IF EXISTS {name}")`` when done.
+    Callers drop the table with :func:`drop_df_table` when done.
     """
     if name is None:
         name = f"_anofox_{uuid.uuid4().hex}"
@@ -65,8 +65,11 @@ def register_df_as_table(conn: Any, df: Any, name: str | None = None) -> str:
     tmp_view = f"{name}_v"
     finish(conn)  # register() fails while a result of execute() is pending (DuckDB 2.0)
     conn.register(tmp_view, _registrable(df))
-    run(conn, f'CREATE TABLE "{name}" AS SELECT * FROM "{tmp_view}"')
-    conn.unregister(tmp_view)
+    try:
+        run(conn, f"CREATE TEMP TABLE {quote_ident(name)} AS SELECT * FROM {quote_ident(tmp_view)}")
+    finally:
+        finish(conn)
+        conn.unregister(tmp_view)
     return name
 
 
@@ -148,9 +151,14 @@ def registered_view(conn: Any, df: Any) -> Iterator[tuple[str, str]]:
 
 
 def drop_df_table(conn: Any, name: str) -> None:
-    """Drop a table previously created by :func:`register_df_as_table`."""
+    """
+    Drop a table previously created by :func:`register_df_as_table`.
+
+    Only the session's TEMP catalog is searched, so a table of the same name in
+    the database itself is never dropped.
+    """
     try:
-        run(conn, f'DROP TABLE IF EXISTS "{name}"')
+        run(conn, f"DROP TABLE IF EXISTS temp.main.{quote_ident(name)}")
     except Exception:
         pass
 

@@ -65,7 +65,7 @@ class TestEmailValidateColumn:
         assert {"stage", "reason", "mx_hosts", "smtp_debug"} <= set(flat.columns)
 
 
-PUBLIC_MODULES = ["validate", "vat", "money", "pii", "anomaly", "diff", "profile", "quality"]
+PUBLIC_MODULES = ["validate", "vat", "money", "pii", "anomaly", "diff", "profile", "quality", "postal", "text"]
 
 
 @pytest.mark.parametrize("module_name", PUBLIC_MODULES)

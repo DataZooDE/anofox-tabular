@@ -284,3 +284,37 @@ class TestFloatTolerance:
         from anofox import diff
         with pytest.raises(Exception, match="float_precision must be >= 0"):
             diff.hashdiff(conn, *recomputed_orders, primary_keys="order_id", float_precision=-1)
+
+
+class TestHashdiffCompareColumnsSql:
+    """The SQL of hashdiff(compare_columns=...), checked without the extension."""
+
+    @staticmethod
+    def _call(*args, **kwargs):
+        from _recording import RecordingConnection
+        from anofox import diff
+        conn = RecordingConnection()
+        diff.hashdiff(conn, "a", "b", *args, **kwargs)
+        return conn.extension_call
+
+    @pytest.mark.parametrize("columns,bound", [
+        ("amount", ["amount"]), (["amount", "name"], ["amount", "name"]), (("amount", 3), ["amount", "3"]),
+    ])
+    def test_compare_columns(self, columns, bound):
+        assert self._call("id", compare_columns=columns) == (
+            "SELECT * FROM anofox_tab_diff_hashdiff(?, ?, ?, compare_columns := ?::VARCHAR[])",
+            ["a", "b", "id", bound])
+
+    def test_with_compound_key_and_float_precision(self):
+        assert self._call(["id", "day"], float_precision=2, compare_columns=["amount"]) == (
+            "SELECT * FROM anofox_tab_diff_hashdiff(?, ?, ?::VARCHAR[], float_precision := ?::INTEGER, "
+            "compare_columns := ?::VARCHAR[])", ["a", "b", ["id", "day"], 2, ["amount"]])
+
+    def test_omitted_by_default(self):
+        assert self._call("id") == ("SELECT * FROM anofox_tab_diff_hashdiff(?, ?, ?)", ["a", "b", "id"])
+
+    def test_positional_arguments_keep_their_meaning(self):
+        sql, params = self._call("id", 100, 4, 2)
+        assert sql == ("SELECT * FROM anofox_tab_diff_hashdiff(?, ?, ?, ?::BIGINT, ?::BIGINT, "
+                       "float_precision := ?::INTEGER)")
+        assert params == ["a", "b", "id", 100, 4, 2]

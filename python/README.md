@@ -156,19 +156,16 @@ print(checks.checks["null_rate"]["null_rate"])
   For `pii_mask` and `pii_mask_value` that copy still holds the raw PII next to the mask;
   `replace=True` puts the masked values in the input column instead, so no raw value is left.
 - **Table functions** (`anofox.quality`, `anofox.anomaly`, `anofox.profile`, `anofox.diff`,
-  `pii_scan_table`, `pii_audit_table`, `conn.profile`, `conn.quality_check`) take a table name
-  or a DataFrame. A DataFrame is copied into a temporary table for the call and dropped
-  afterwards. On a connection to a database file (`anofox.connect("my.db")`) that copy is
-  written to the file while the call runs. They also take a `pyarrow.Table` (copied by DuckDB
-  directly; the result is a pandas DataFrame, as for a table name). Any other object raises
-  `TypeError`; the row-wise helpers need a pandas or polars DataFrame (convert a pyarrow Table
-  with `table.to_pandas()` or `polars.from_arrow(table)`). The
-  functions that read through their own connection (anomaly detection, profiling, PII table
-  scans) cannot see a temporary view, such as a DataFrame registered with `conn.register()`:
-  its name raises `ValueError` with the hint to pass the DataFrame itself.
+  `anofox.text`, `pii_scan_table`, `pii_audit_table`, `conn.profile`, `conn.quality_check`)
+  take a table name or a DataFrame. A DataFrame is copied into a session-scoped `TEMP` table
+  (`CREATE TEMP TABLE`) for the call and dropped afterwards — never written to a file-backed
+  database, and safe on read-only connections. They also take a `pyarrow.Table` (copied by
+  DuckDB directly; the result is a pandas DataFrame, as for a table name). Any other object
+  raises `TypeError`; the row-wise helpers need a pandas or polars DataFrame (convert a
+  pyarrow Table with `table.to_pandas()` or `polars.from_arrow(table)`).
   Error messages and result messages name such a copy "the DataFrame" (`joindiff` /
-  `hashdiff` / `diff_schema`: "the source DataFrame", "the target DataFrame"), not its
-  temporary table name.
+  `hashdiff` / `diff_schema` / `text_map_to_catalogue`: "the source DataFrame", "the target DataFrame"
+  / "the catalogue DataFrame"), not its temporary table name.
 - **`conn.profile(df_or_table)`** returns the columns `column`, `type`, `row_count`,
   `null_count`, `null_rate`, `distinct_count`, `distinct_rate`; `anofox.profile.profile_table`
   names the first two `column_name` and `column_type` (the others match).
@@ -262,12 +259,14 @@ print(checks.checks["null_rate"]["null_rate"])
 
 | Module | Functions |
 |--------|-----------|
-| `anofox.validate` | `email_is_valid`, `email_validate`, `phone_is_valid`, `phone_parse`, `phone_format(conn, phone, region, format="E164")` (`fmt=` is a deprecated alias), `phone_region` |
-| `anofox.quality` | `volume`, `null_rate`, `distinct_count`, `freshness`, `zscore`, `iqr`, `schema_check`, `regex_match`, `values_in_set`, `agg_check`, `duplicate_count`, `occurrence`, `match_rate`, `compliance`, `rel_count_change`, `metric_anomaly_iqr`, `rolling_values_in_set`, `define_checks`, `run_checks` |
+| `anofox.validate` | `email_is_valid`, `email_validate`, `phone_is_valid`, `phone_parse`, `phone_format(conn, phone, region, format="E164")` (`fmt=` is a deprecated alias), `phone_region`, plus `phonenumber_*` aliases |
+| `anofox.quality` | `volume`, `null_rate`, `distinct_count`, `freshness`, `zscore`, `iqr`, `schema_check`, `regex_match`, `values_in_set`, `agg_check`, `duplicate_count`, `occurrence`, `match_rate`, `compliance`, `semantic_check`, `rel_count_change`, `rel_count_change_events`, `metric_anomaly_iqr`, `metric_anomaly_iqr_events`, `rolling_values_in_set`, `rolling_values_in_set_events`, `define_checks`, `run_checks`, `run_checks_spec` |
 | `anofox.anomaly` | `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree` |
 | `anofox.pii` | `pii_detect`, `pii_mask`, `pii_mask_value`, `pii_contains`, `pii_scan_table`, `pii_audit_table`, `enabled_types` |
+| `anofox.postal` | `postal_parse_address`, `postal_expand_address`, `postal_load_data`, `postal_status` (requires a build with libpostal) |
 | `anofox.diff` | `joindiff`, `hashdiff`, `diff_schema` |
-| `anofox.profile` | `profile_table`, `profile_summary`, `profile_correlations` |
+| `anofox.profile` | `profile_table`, `profile_summary`, `profile_correlations`, `profile_semantic_types` |
+| `anofox.text` | `text_embed`, `text_match_score`, `text_match_records`, `text_match_types`, `text_map_to_catalogue`, `text_dedupe_clusters`, `text_extract`, `text_model_status`, `text_download_model` |
 | `anofox.money` | `make_money(conn, amount, currency)` (or a DataFrame with `column=` and `currency=` / `currency_column=`), `money_from_cents`, `is_valid_currency`, `currency_symbol`, `money_add`, etc. |
 | `anofox.vat` | `make_vat`, `vat_is_valid`, `vat_is_valid_syntax`, `vat_validate` (valid, country, reason), `vat_exists` (prefix check only), `vat_split`, `vat_normalize`, `vat_format(conn, vat, style="plain"\|"iso")`, `is_valid_vat_country`, `vat_is_eu_member`, `vat_country_name` |
 
@@ -317,10 +316,13 @@ The package resolves the extension in this order:
 2. `ANOFOX_EXT_PATH` environment variable
 3. DuckDB's own install: `INSTALL anofox_tabular FROM community` and
    `LOAD anofox_tabular`. DuckDB picks the build for its version and platform,
-   caches it in `~/.duckdb/extensions/` and checks its signature. With
-   `allow_unsigned=True` (the default) DuckDB would skip that check, so the
-   install and a signature-checked load run first on a separate in-memory
-   database, and the connection then loads the checked file.
+   caches it in `~/.duckdb/extensions/` and checks its signature. With the
+   default `allow_unsigned=None`, `allow_unsigned_extensions` stays off for
+   signed community and local builds and is enabled only if DuckDB rejects a
+   local `extension_path` or S3 fallback binary as unsigned. Pass
+   `allow_unsigned=False` to reject unsigned builds unconditionally, or
+   `offline=True` to disable remote extension downloads, telemetry, and model /
+   postal auto-downloads.
 4. Cached binary in `~/.anofox/extensions/<duckdb version>/<platform>/`
 5. Download from the DuckDB community registry, then the S3 mirror
    (`https://get.erpl.io`), both laid out as

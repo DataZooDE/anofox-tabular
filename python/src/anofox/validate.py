@@ -376,6 +376,13 @@ def phone_region(
     )
 
 
+# The names of the SQL functions; a DataFrame result column keeps its phone_* name.
+phonenumber_is_valid = phone_is_valid
+phonenumber_parse = phone_parse
+phonenumber_format = phone_format
+phonenumber_region = phone_region
+
+
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------

@@ -5,12 +5,51 @@ anofox_tabular extension pre-loaded.
 
 from __future__ import annotations
 
-from typing import Any, Optional
+import os
+from collections.abc import Mapping
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Iterator, Optional, Sequence, Union
 
 import duckdb
 
-from ._loader import AnofoxLoader, _DEFAULT_S3_BASE
-from ._sql import bind_params, execute, fetch_one, finish, quote_ident
+from . import postal as _postal
+from . import profile as _profile
+from . import quality as _quality
+from . import text as _text
+from ._loader import AnofoxLoader, _DEFAULT_S3_BASE, _load_file
+from ._sql import bind_params, execute, fetch_one, finish, quote_ident, run
+from ._table import DataFrame, TableLike
+
+_TELEMETRY_OPT_OUT = "DATAZOO_DISABLE_TELEMETRY"
+
+
+def _open_database(database: str, allow_unsigned: bool) -> Any:
+    """``duckdb.connect()``, with ``allow_unsigned_extensions`` left at its strict default unless asked."""
+    config: dict[str, Any] = {"allow_unsigned_extensions": "true"} if allow_unsigned else {}
+    return duckdb.connect(database, config=config)
+
+
+@contextmanager
+def _telemetry_opt_out(active: bool) -> Iterator[None]:
+    """
+    Opt out of telemetry through the environment for the block, if *active*.
+
+    Loading the extension already sends an event; the setting
+    ``anofox_telemetry_enabled`` exists only after that.
+    """
+    if not active:
+        yield
+        return
+    previous = os.environ.get(_TELEMETRY_OPT_OUT)
+    os.environ[_TELEMETRY_OPT_OUT] = "1"
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop(_TELEMETRY_OPT_OUT, None)
+        else:
+            os.environ[_TELEMETRY_OPT_OUT] = previous
 
 
 def _describe_table(conn: Any, name: str) -> tuple[str, list[tuple[str, str]]]:
@@ -53,27 +92,83 @@ class AnofoxConnection:
         self,
         database: str = ":memory:",
         extension_path: Optional[str] = None,
-        allow_unsigned: bool = True,
+        allow_unsigned: Optional[bool] = None,
         duckdb_version: Optional[str] = None,
         s3_base_url: str = _DEFAULT_S3_BASE,
+        offline: bool = False,
     ) -> None:
-        config: dict[str, Any] = {}
-        if allow_unsigned:
-            config["allow_unsigned_extensions"] = "true"
-
-        self._conn = duckdb.connect(database, config=config)
-
+        self._offline = bool(offline)
         loader = AnofoxLoader(
             extension_name="anofox_tabular",
             s3_base_url=s3_base_url,
             duckdb_version=duckdb_version,
+            offline=self._offline,
         )
+        self._conn = self._open(database, extension_path, allow_unsigned)
         try:
-            # "local", "community" or "download": where the extension came from.
-            self._extension_source = loader.load_into(self._conn, local_path=extension_path)
+            with _telemetry_opt_out(self._offline):
+                # "local", "community", "download" or "cache": where the extension came from.
+                self._extension_source = self._load(loader, database, extension_path, allow_unsigned)
+            if self._offline:
+                self._disable_network_settings()
         except BaseException:
             self._conn.close()
             raise
+
+    def _open(self, database: str, extension_path: Optional[str], allow_unsigned: Optional[bool]) -> Any:
+        """Open *database*, with unsigned extensions allowed only for ``allow_unsigned=True``."""
+        try:
+            return _open_database(database, bool(allow_unsigned))
+        except duckdb.Error as exc:
+            # DuckDB requires one configuration for all connections of a process to
+            # a database: an earlier connect() may have reopened it for an unsigned build.
+            may_allow = allow_unsigned is None and (
+                not self._offline or bool(extension_path and Path(extension_path).is_file())
+            )
+            if not may_allow or "different configuration" not in str(exc):
+                raise
+            return _open_database(database, True)
+
+    def _load(
+        self,
+        loader: AnofoxLoader,
+        database: str,
+        extension_path: Optional[str],
+        allow_unsigned: Optional[bool],
+    ) -> str:
+        """
+        Load the extension and return its source.
+
+        With ``allow_unsigned=None`` the database is reopened with unsigned
+        extensions allowed when DuckDB refuses the caller's local build, or the
+        direct download (checksum-verified unless the caller set
+        ``ANOFOX_ALLOW_INSECURE_DOWNLOAD``), as unsigned.
+        """
+        try:
+            return loader.load_into(self._conn, local_path=extension_path)
+        except Exception:
+            if allow_unsigned is not None or loader.rejected_unsigned is None:
+                raise
+        path, source = loader.rejected_unsigned
+        self._conn.close()
+        self._conn = _open_database(database, True)
+        _load_file(self._conn, path)
+        return source
+
+    def _disable_network_settings(self) -> None:
+        """Turn off telemetry and automatic downloads for every connection to this database."""
+        # GLOBAL: a plain SET would not reach the cursors of this connection.
+        for setting in ("anofox_telemetry_enabled", "anofox_tab_text_auto_download"):
+            run(self._conn, f"SET GLOBAL {setting} = false")
+        # Not in every build, and the NER setting normally follows the text setting.
+        rows = execute(
+            self._conn,
+            "SELECT name FROM duckdb_settings() WHERE lower(value) <> 'false' "
+            "AND name IN ('anofox_ner_auto_download', 'anofox_tab_postal_auto_download')",
+        ).fetchall()
+        finish(self._conn)
+        for (setting,) in rows:
+            run(self._conn, f"SET GLOBAL {setting} = false")
 
     # ------------------------------------------------------------------
     # Context manager
@@ -133,6 +228,11 @@ class AnofoxConnection:
     def native(self) -> duckdb.DuckDBPyConnection:
         """Access the underlying DuckDB connection directly."""
         return self._conn
+
+    @property
+    def offline(self) -> bool:
+        """True if the connection was opened with ``offline=True`` (read-only)."""
+        return self._offline
 
     # ------------------------------------------------------------------
     # High-level convenience methods
@@ -407,6 +507,258 @@ class AnofoxConnection:
         return QualityResult(
             status="pass" if overall_passed else "fail",
             checks=results,
+        )
+
+    # ------------------------------------------------------------------
+    # Text models (anofox.text)
+    # ------------------------------------------------------------------
+
+    def text_embed(
+        self,
+        text_or_df: Union[str, Any],
+        kind: str = "passage",
+        model: Optional[str] = None,
+        truncate: bool = True,
+        column: Optional[str] = None,
+    ) -> Union[Optional[list[float]], DataFrame]:
+        """See :func:`anofox.text.text_embed`."""
+        return _text.text_embed(self, text_or_df, kind=kind, model=model, truncate=truncate, column=column)
+
+    def text_match_score(
+        self,
+        a: Optional[str],
+        b: Optional[str],
+        kind: str = "auto",
+        region: Optional[str] = None,
+        truncate: bool = True,
+    ) -> Optional[dict]:
+        """See :func:`anofox.text.text_match_score`."""
+        return _text.text_match_score(self, a, b, kind=kind, region=region, truncate=truncate)
+
+    def text_match_records(
+        self,
+        table_or_df: TableLike,
+        pair_id_column: str,
+        left_columns: Union[str, Sequence[str]],
+        right_columns: Union[str, Sequence[str]],
+        kinds: Optional[Mapping[str, str]] = None,
+        region: Optional[str] = None,
+        sample_size: Optional[int] = None,
+        use_decide: bool = False,
+        decide_model: Optional[str] = None,
+        allow_remote: bool = False,
+        truncate: bool = True,
+    ) -> DataFrame:
+        """See :func:`anofox.text.text_match_records`."""
+        return _text.text_match_records(
+            self, table_or_df, pair_id_column, left_columns, right_columns, kinds=kinds, region=region,
+            sample_size=sample_size, use_decide=use_decide, decide_model=decide_model,
+            allow_remote=allow_remote, truncate=truncate,
+        )
+
+    def text_match_types(
+        self,
+        table_or_df: TableLike,
+        left_columns: Union[str, Sequence[str]],
+        right_columns: Union[str, Sequence[str]],
+        kinds: Optional[Mapping[str, str]] = None,
+        region: Optional[str] = None,
+        sample_size: Optional[int] = None,
+        use_decide: bool = False,
+        decide_model: Optional[str] = None,
+        allow_remote: bool = False,
+    ) -> DataFrame:
+        """See :func:`anofox.text.text_match_types`."""
+        return _text.text_match_types(
+            self, table_or_df, left_columns, right_columns, kinds=kinds, region=region,
+            sample_size=sample_size, use_decide=use_decide, decide_model=decide_model,
+            allow_remote=allow_remote,
+        )
+
+    def text_map_to_catalogue(
+        self,
+        table_or_df: TableLike,
+        text_column: str,
+        catalogue: TableLike,
+        catalogue_id_column: str,
+        catalogue_text_column: str,
+        min_score: Optional[float] = None,
+        numbers: bool = True,
+        embed_model: Optional[str] = None,
+    ) -> DataFrame:
+        """See :func:`anofox.text.text_map_to_catalogue`."""
+        return _text.text_map_to_catalogue(
+            self, table_or_df, text_column, catalogue, catalogue_id_column, catalogue_text_column,
+            min_score=min_score, numbers=numbers, embed_model=embed_model,
+        )
+
+    def text_dedupe_clusters(
+        self,
+        table_or_df: TableLike,
+        id_column: str,
+        columns: Union[str, Sequence[str]],
+        block_by: Union[str, Sequence[str], None] = None,
+        kinds: Optional[Mapping[str, str]] = None,
+        threshold: Optional[float] = None,
+        output: Optional[str] = None,
+        retrieval: Optional[str] = None,
+        block_k: Optional[int] = None,
+        max_strict_group: Optional[int] = None,
+        region: Optional[str] = None,
+        sample_size: Optional[int] = None,
+        use_decide: bool = False,
+        decide_model: Optional[str] = None,
+        allow_remote: bool = False,
+        truncate: bool = True,
+    ) -> DataFrame:
+        """See :func:`anofox.text.text_dedupe_clusters`."""
+        return _text.text_dedupe_clusters(
+            self, table_or_df, id_column, columns, block_by=block_by, kinds=kinds, threshold=threshold,
+            output=output, retrieval=retrieval, block_k=block_k, max_strict_group=max_strict_group,
+            region=region, sample_size=sample_size, use_decide=use_decide, decide_model=decide_model,
+            allow_remote=allow_remote, truncate=truncate,
+        )
+
+    def text_extract(
+        self,
+        text_or_df: Union[str, Any],
+        labels: Union[str, Sequence[str]],
+        threshold: float = 0.5,
+        model: Optional[str] = None,
+        column: Optional[str] = None,
+    ) -> Union[Optional[list[dict]], DataFrame]:
+        """See :func:`anofox.text.text_extract`."""
+        return _text.text_extract(self, text_or_df, labels, threshold=threshold, model=model, column=column)
+
+    def text_model_status(self) -> DataFrame:
+        """See :func:`anofox.text.text_model_status`."""
+        return _text.text_model_status(self)
+
+    def text_download_model(self, model: str) -> dict:
+        """See :func:`anofox.text.text_download_model`."""
+        return _text.text_download_model(self, model)
+
+    # ------------------------------------------------------------------
+    # Postal addresses (anofox.postal)
+    # ------------------------------------------------------------------
+
+    def postal_parse_address(
+        self, address_or_df: Union[str, Any], column: Optional[str] = None
+    ) -> Union[Optional[dict], DataFrame]:
+        """See :func:`anofox.postal.postal_parse_address`."""
+        return _postal.postal_parse_address(self, address_or_df, column=column)
+
+    def postal_expand_address(
+        self, address_or_df: Union[str, Any], column: Optional[str] = None
+    ) -> Union[Optional[list[str]], DataFrame]:
+        """See :func:`anofox.postal.postal_expand_address`."""
+        return _postal.postal_expand_address(self, address_or_df, column=column)
+
+    def postal_load_data(self) -> bool:
+        """See :func:`anofox.postal.postal_load_data`."""
+        return _postal.postal_load_data(self)
+
+    def postal_status(self) -> dict:
+        """See :func:`anofox.postal.postal_status`."""
+        return _postal.postal_status(self)
+
+    # ------------------------------------------------------------------
+    # Checks and profiling (anofox.quality, anofox.profile)
+    # ------------------------------------------------------------------
+
+    def semantic_check(
+        self,
+        table_name: TableLike,
+        column_name: str,
+        question: str,
+        min_rate: float = 1.0,
+        threshold: float = 0.5,
+        model: Optional[str] = None,
+        allow_remote: bool = False,
+    ) -> dict:
+        """See :func:`anofox.quality.semantic_check`."""
+        return _quality.semantic_check(
+            self, table_name, column_name, question, min_rate=min_rate, threshold=threshold,
+            model=model, allow_remote=allow_remote,
+        )
+
+    def run_checks_spec(
+        self, spec: Union[str, Sequence[dict]], result_table: Optional[str] = None
+    ) -> list[dict]:
+        """See :func:`anofox.quality.run_checks_spec`."""
+        return _quality.run_checks_spec(self, spec, result_table=result_table)
+
+    def rel_count_change_events(
+        self,
+        table_name: TableLike,
+        date_column: str,
+        count_column: Optional[str] = None,
+        window_days: int = 7,
+        lower_threshold: Optional[float] = -0.5,
+        upper_threshold: Optional[float] = 0.5,
+        reference_date: Optional[str] = None,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+        fill_missing_days: bool = False,
+    ) -> list[dict]:
+        """See :func:`anofox.quality.rel_count_change_events`."""
+        return _quality.rel_count_change_events(
+            self, table_name, date_column, count_column=count_column, window_days=window_days,
+            lower_threshold=lower_threshold, upper_threshold=upper_threshold,
+            reference_date=reference_date, start_date=start_date, end_date=end_date,
+            fill_missing_days=fill_missing_days,
+        )
+
+    def metric_anomaly_iqr_events(
+        self,
+        table_name: TableLike,
+        date_column: str,
+        metric_column: Optional[str] = None,
+        window_days: int = 30,
+        k: float = 1.5,
+        mode: str = "both",
+        reference_date: Optional[str] = None,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+    ) -> list[dict]:
+        """See :func:`anofox.quality.metric_anomaly_iqr_events`."""
+        return _quality.metric_anomaly_iqr_events(
+            self, table_name, date_column, metric_column=metric_column, window_days=window_days,
+            k=k, mode=mode, reference_date=reference_date, start_date=start_date, end_date=end_date,
+        )
+
+    def rolling_values_in_set_events(
+        self,
+        table_name: TableLike,
+        column_name: str,
+        allowed_values: list[str],
+        date_column: str,
+        window_days: int = 7,
+        min_rate: float = 1.0,
+        reference_date: Optional[str] = None,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+    ) -> list[dict]:
+        """See :func:`anofox.quality.rolling_values_in_set_events`."""
+        return _quality.rolling_values_in_set_events(
+            self, table_name, column_name, allowed_values, date_column, window_days=window_days,
+            min_rate=min_rate, reference_date=reference_date, start_date=start_date, end_date=end_date,
+        )
+
+    def profile_semantic_types(
+        self,
+        table_or_df: Union[str, Any],
+        columns: Union[str, Sequence[str], None] = None,
+        labels: Union[str, Sequence[str], None] = None,
+        sample_size: int = 200,
+        use_decide: bool = True,
+        model: Optional[str] = None,
+        allow_remote: bool = False,
+    ) -> DataFrame:
+        """See :func:`anofox.profile.profile_semantic_types`."""
+        return _profile.profile_semantic_types(
+            self, table_or_df, columns=columns, labels=labels, sample_size=sample_size,
+            use_decide=use_decide, model=model, allow_remote=allow_remote,
         )
 
 

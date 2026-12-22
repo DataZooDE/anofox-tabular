@@ -4,7 +4,7 @@ Data diff wrappers (join-based and hash-based row diffs, schema diff).
 
 from __future__ import annotations
 
-from typing import Any, Optional, Union
+from typing import Any, Optional, Sequence, Union
 
 from ._sql import fetch_frame
 from ._table import DataFrame, column_label, column_list, output_df_type, table_inputs
@@ -79,9 +79,14 @@ def hashdiff(
     bisection_threshold: Optional[int] = None,
     bisection_factor: Optional[int] = None,
     float_precision: Optional[int] = None,
+    compare_columns: Union[str, Sequence[str], None] = None,
 ) -> DataFrame:
     """
     Compare two tables using row hashes.
+
+    Every row of both tables is hashed: ``bisection_threshold`` and
+    ``bisection_factor`` are reserved for a scan reduction that is not
+    implemented.
 
     Parameters
     ----------
@@ -94,17 +99,22 @@ def hashdiff(
     primary_keys:
         Column name(s) forming the primary key.
     bisection_threshold:
-        Row-count threshold for bisection. Not implemented yet — passing a
-        value raises a DuckDB binder error.
+        Reserved, not implemented: leave it at *None*. Passing a value raises
+        a DuckDB binder error.
     bisection_factor:
-        Bisection factor (requires bisection_threshold). Not implemented
-        yet — passing a value raises a DuckDB binder error.
+        Reserved, not implemented: leave it at *None*. It is only read
+        together with *bisection_threshold*, which raises a DuckDB binder error.
     float_precision:
         Round FLOAT/DOUBLE columns to this many decimal digits before
         comparing (default *None*: no rounding); DECIMAL and integer columns
         are compared as they are. Values on either side of a rounding
         boundary still differ; :func:`joindiff` with ``float_tolerance`` is
         the exact alternative. Must be >= 0.
+    compare_columns:
+        Columns to hash and compare (a list; a single name means that one
+        column), as for :func:`joindiff`. When *None* all non-key columns are
+        compared. An extension without this argument raises a DuckDB binder
+        error.
 
     Returns
     -------
@@ -126,6 +136,9 @@ def hashdiff(
         if float_precision is not None:
             query += ", float_precision := ?::INTEGER"
             params.append(float_precision)
+        if compare_columns is not None:
+            query += ", compare_columns := ?::VARCHAR[]"
+            params.append(column_list(compare_columns))
         query += ")"
 
         result = fetch_frame(conn, query, params, output_df_type(src, tgt))

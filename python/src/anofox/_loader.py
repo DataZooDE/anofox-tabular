@@ -45,6 +45,12 @@ class AnofoxLoader:
     duckdb_version:
         Override the DuckDB version string.  When *None* the version is
         detected from the installed ``duckdb`` package.
+    allow_insecure_download:
+        Accept binaries without a checksum. When *None* the environment
+        variable ``ANOFOX_ALLOW_INSECURE_DOWNLOAD`` decides.
+    offline:
+        Never install or download: only a local file, an extension already
+        installed in DuckDB and a verified ``~/.anofox`` cache entry are used.
     """
 
     def __init__(
@@ -53,7 +59,12 @@ class AnofoxLoader:
         s3_base_url: str = _DEFAULT_S3_BASE,
         duckdb_version: Optional[str] = None,
         allow_insecure_download: Optional[bool] = None,
+        offline: bool = False,
     ) -> None:
+        self._offline = offline
+        #: ``(path, source)`` of the local or downloaded file DuckDB last refused
+        #: in :meth:`load_into` because it is unsigned, else ``None``.
+        self.rejected_unsigned: Optional[tuple[str, str]] = None
         self._extension_name = extension_name
         self._s3_base_url = s3_base_url.rstrip("/")
         self._duckdb_version = duckdb_version or _detect_duckdb_version()
@@ -87,11 +98,21 @@ class AnofoxLoader:
 
         Returns the source that worked: ``"local"``, ``"community"`` or
         ``"download"``.  Raises :class:`RuntimeError` listing every failed
-        source when none works.
+        source when none works.  When DuckDB refuses the local or downloaded
+        file because it is unsigned, its error is raised and
+        :attr:`rejected_unsigned` names the file, so the caller can load it into
+        a connection that allows unsigned extensions without another download.
+
+        An offline loader tries, after *local_path*, only ``LOAD <name>`` (an
+        extension installed earlier: ``"community"``) and a verified cache
+        entry (``"cache"``).
         """
+        self.rejected_unsigned = None
         if local_path and Path(local_path).is_file():
-            _load_file(conn, str(Path(local_path).resolve()))
+            self._load_unverified(conn, str(Path(local_path).resolve()), "local")
             return "local"
+        if self._offline:
+            return self._load_installed_or_cached(conn, local_path)
 
         # Rejects DuckDB versions without published builds before any network use.
         _duckdb_tag(self._duckdb_version)
@@ -111,7 +132,7 @@ class AnofoxLoader:
             errors.extend(download_errors)
             if path is None:
                 return False
-            _load_file(conn, path)
+            self._load_unverified(conn, path, "download")
             return True
 
         sources = [("community", from_community), ("download", from_download)]
@@ -139,7 +160,8 @@ class AnofoxLoader:
 
         Downloads need a ``.sha256`` sidecar unless insecure downloads are
         allowed; the community registry publishes none.  :meth:`load_into`
-        installs community builds through DuckDB instead.
+        installs community builds through DuckDB instead.  An offline loader
+        stops after step 2.
 
         Returns the resolved path as a string.
         Raises :class:`RuntimeError` if the extension cannot be found.
@@ -167,11 +189,64 @@ class AnofoxLoader:
     # Internal helpers
     # ------------------------------------------------------------------
 
+    def _load_unverified(self, conn: Any, path: str, source: str) -> None:
+        """``LOAD`` the file at *path*, noting in :attr:`rejected_unsigned` if it is refused as unsigned."""
+        try:
+            _load_file(conn, path)
+        except Exception as exc:
+            if _is_unsigned_error(exc):
+                self.rejected_unsigned = (path, source)
+            raise
+
+    def _load_installed_or_cached(self, conn: Any, local_path: Optional[str]) -> str:
+        """The offline part of :meth:`load_into`; an unsigned cache entry loads only if *conn* allows it."""
+        errors: list[str] = []
+        if local_path:
+            errors.append(f"{local_path}: no such file")
+        try:
+            conn.execute(f"LOAD {self._extension_name}")
+            return "community"
+        except Exception as exc:
+            errors.append(f"LOAD {self._extension_name}: {exc}")
+        path, cache_errors = self._download_extension()
+        errors.extend(cache_errors)
+        if path is not None:
+            try:
+                _load_file(conn, path)
+                return "cache"
+            except Exception as exc:
+                hint = " (pass allow_unsigned=True to load it)" if _is_unsigned_error(exc) else ""
+                errors.append(f"{path}: {exc}{hint}")
+        raise RuntimeError(self._not_found_message(errors))
+
+    def _verified_cache(self) -> tuple[Optional[str], list[str]]:
+        """The cached binary as ``(path, errors)``; an unverifiable one is reported and left in place."""
+        cached = self._cached_path()
+        if not cached.is_file():
+            return None, []
+        if self._allow_insecure_download:
+            return str(cached), []
+        checksum_path = self._cached_checksum_path()
+        if not checksum_path.is_file():
+            return None, [f"{cached}: ignored, it has no checksum file"]
+        try:
+            _verify_sha256(cached.read_bytes(), checksum_path.read_text().strip())
+        except RuntimeError as exc:
+            return None, [f"{cached}: {exc}"]
+        return str(cached), []
+
     def _download_extension(self) -> tuple[Optional[str], list[str]]:
         """
         Return ``(path, errors)``: the cached or freshly downloaded binary, or
-        ``None`` and one message per failed download.
+        ``None`` and one message per failed download. An offline loader only
+        looks at the cache.
         """
+        if self._offline:
+            path, errors = self._verified_cache()
+            if path is None:
+                errors.append("offline mode: remote downloads are disabled")
+            return path, errors
+
         cached = self._cached_path()
         if cached.is_file():
             if self._allow_insecure_download:
@@ -248,6 +323,13 @@ class AnofoxLoader:
         _load_file(conn, row[0])
 
     def _not_found_message(self, errors: list[str]) -> str:
+        if self._offline:
+            return (
+                f"Could not find extension '{self._extension_name}' on this machine, and "
+                "offline=True disables remote downloads. Set extension_path (or the environment "
+                "variable ANOFOX_EXT_PATH) to a local build, or install the extension in DuckDB "
+                f"beforehand. Errors: {'; '.join(errors)}"
+            )
         return (
             f"Could not find or download extension '{self._extension_name}'. "
             "Set ANOFOX_EXT_PATH to a local build path, or ensure network access. "
@@ -295,6 +377,12 @@ def _load_file(conn: Any, path: str) -> None:
     """``LOAD`` the extension binary at *path* into *conn*."""
     escaped = path.replace("'", "''")
     conn.execute(f"LOAD '{escaped}'")
+
+
+def _is_unsigned_error(error: BaseException) -> bool:
+    """True if DuckDB refused an extension because ``allow_unsigned_extensions`` is off."""
+    message = str(error).lower()
+    return "allow_unsigned_extensions" in message or "unsigned" in message
 
 
 def _open_verifier_connection() -> Any:
