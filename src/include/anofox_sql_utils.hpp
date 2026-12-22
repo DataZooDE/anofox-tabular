@@ -22,6 +22,9 @@ string BuildQueryTableRef(const string &table_name);
 // " (a table whose name contains a dot or a double quote is passed as a quoted identifier: "a.b")"
 // for such an unquoted table name, else empty: appended to a "does not exist" error
 string QuotedTableNameHint(const string &table_name);
+// QuotedTableNameHint plus the reason a CTE or subquery name is not found: the suffix of a "does
+// not exist" error for a name the catalog does not know
+string MissingRelationHint(const string &table_name);
 
 // The statements of `sql`, parsed with the context's parser settings on every
 // DuckDB line: 2.0 builds a Parser from the ClientContext (GetParserOptions is

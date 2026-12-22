@@ -8,6 +8,15 @@
 #include "duckdb/parser/parser.hpp"
 #include "duckdb_compat.hpp"
 
+#if ANOFOX_HAS_GRAMMAR_EXTENSION_HEADERS
+#include "duckdb/parser/expression/constant_expression.hpp"
+#include "duckdb/parser/expression/function_expression.hpp"
+#include "duckdb/parser/grammar_change.hpp"
+#include "duckdb/parser/grammar_extension.hpp"
+#include "duckdb/parser/peg/transformer/peg_transformer.hpp"
+#include "duckdb/parser/statement/select_statement.hpp"
+#endif
+
 #include <atomic>
 #include <string>
 #include <utility>
@@ -129,6 +138,84 @@ void RegisterDecideMock(DuckDB &db, Connection &con) {
 	                          "UNION ALL SELECT 'hosted', 'openai', 'remote', false"));
 	decide_calls = 0;
 }
+
+//! A malformed statement is a parser error; an internal error would invalidate the database
+void CheckParserError(Connection &con, const string &sql, const string &expected) {
+	auto res = con.Query(sql);
+	INFO(sql);
+	REQUIRE(res->HasError());
+	INFO(res->GetError());
+	CHECK(res->GetErrorType() == ExceptionType::PARSER);
+	CHECK(res->GetError().find(expected) != string::npos);
+}
+
+//! The SQL a statement in SQL mode returns, without the quotes of identifiers
+string AuditSql(Connection &con, const string &statement) {
+	INFO(statement);
+	return StringUtil::Replace(GetScalarString(con.Query(statement)), "\"", "");
+}
+
+//! The number of rows that only one of the two queries returns
+int64_t CountDifferentRows(Connection &con, const string &left, const string &right) {
+	const string only_left = "((" + left + ") EXCEPT ALL (" + right + "))";
+	const string only_right = "((" + right + ") EXCEPT ALL (" + left + "))";
+	auto res = con.Query("SELECT count(*) FROM (" + only_left + " UNION ALL " + only_right + ")");
+	INFO(left);
+	INFO(res->GetError());
+	REQUIRE(!res->HasError());
+	return GetScalarInt64(std::move(res));
+}
+
+size_t CountOccurrences(const string &text, const string &part) {
+	size_t count = 0;
+	for (size_t pos = text.find(part); pos != string::npos; pos = text.find(part, pos + part.size())) {
+		count++;
+	}
+	return count;
+}
+
+#if ANOFOX_HAS_GRAMMAR_EXTENSION_HEADERS
+//! DUMMYPEER PING as a statement: SELECT 'pong' AS peer_reply
+arena_ptr<TransformResultValue> TransformDummyPeerPing(PEGTransformer &transformer, ParseResult &) {
+	Parser parser(ParserOptions::Builtin());
+	parser.ParseQuery("SELECT 'pong' AS peer_reply");
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(
+	    unique_ptr_cast<SQLStatement, SelectStatement>(std::move(parser.statements[0])));
+}
+arena_ptr<TransformProcess> TransformDummyPeerPingProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformDummyPeerPing);
+}
+
+//! DUMMYPEER ECHO <expression>: concat('echo:', <expression>)
+arena_ptr<TransformResultValue> TransformDummyPeerEcho(PEGTransformer &transformer, ParseResult &pr) {
+	auto &lp = pr.Cast<ListParseResult>();
+	vector<FunctionArgument> args;
+	args.emplace_back(ConstantExpression::String("echo:"));
+	args.emplace_back(transformer.Transform<unique_ptr<ParsedExpression>>(lp, 2));
+	auto call = make_uniq<FunctionExpression>(Identifier("concat"), std::move(args));
+	return transformer.MakeResult<unique_ptr<ParsedExpression>>(unique_ptr<ParsedExpression>(std::move(call)));
+}
+arena_ptr<TransformProcess> TransformDummyPeerEchoProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformDummyPeerEcho);
+}
+
+//! Another extension that adds a statement and an expression to the same choices as tabular
+class DummyPeerGrammarExtension : public GrammarExtension {
+public:
+	DummyPeerGrammarExtension() : GrammarExtension("dummy_peer", "Dummy peer grammar for composition tests") {
+	}
+
+	vector<GrammarChange> GetChanges() const override {
+		vector<GrammarChange> changes;
+		changes.push_back(GrammarChange::AddRule("DummyPeerPing <- 'DUMMYPEER' 'PING'", TransformDummyPeerPingProcess));
+		changes.push_back(GrammarChange::PrependChoice("SelectAtom", "DummyPeerPing"));
+		changes.push_back(GrammarChange::AddRule("DummyPeerEchoExpr <- 'DUMMYPEER' 'ECHO' BaseExpression",
+		                                         TransformDummyPeerEchoProcess));
+		changes.push_back(GrammarChange::PrependChoice("SingleExpression", "DummyPeerEchoExpr"));
+		return changes;
+	}
+};
+#endif
 
 } // namespace
 
@@ -877,8 +964,8 @@ TEST_CASE("test/TABULAR PEG option validation and row-level ANOMALIES", "[tabula
 		     }) {
 			CheckError(con, statement, "unknown WITH option");
 		}
-		CheckError(con, "TABULAR DIFF readings AGAINST readings ON (id) COMPARE (x) USING HASH",
-		           "COMPARE (...) is not supported with USING HASH");
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR DIFF readings AGAINST readings ON (id) "
+		                               "COMPARE (x) USING HASH)")) == 0);
 		CheckError(con, "TABULAR PROFILE SUMMARY ON readings (x)", "takes no column list");
 	}
 
@@ -895,6 +982,385 @@ TEST_CASE("test/TABULAR PEG option validation and row-level ANOMALIES", "[tabula
 		}
 		// Only outliers are listed here, so the rows depend on the data
 		REQUIRE_NO_FAIL(con.Query("SELECT id FROM (TABULAR ANOMALIES ON readings (x, cat) USING OUTLIER TREE BY id)"));
+	}
+}
+
+TEST_CASE("test/cpp/TABULAR PEG grammar composition in both load orders", "[tabular_peg_dialect][anofox_tabular]") {
+	if (!HasTabularGrammarExtensionSupport()) {
+		SUCCEED("PEG GrammarExtension not present on this DuckDB line");
+		return;
+	}
+#if ANOFOX_HAS_GRAMMAR_EXTENSION_HEADERS
+	for (const string order : {"['tabular', 'dummy_peer']", "['dummy_peer', 'tabular']"}) {
+		INFO(order);
+		DuckDB db(nullptr);
+		db.LoadStaticExtension<AnofoxTabularExtension>();
+		GrammarExtension::Register(*db.instance, make_shared_ptr<DummyPeerGrammarExtension>());
+		Connection con(db);
+		REQUIRE_NO_FAIL(con.Query("SET anofox_tab_trace_level = 'warn'"));
+		REQUIRE_NO_FAIL(con.Query("CREATE TABLE t AS SELECT 1 AS id"));
+		REQUIRE_NO_FAIL(con.Query("SET active_grammar_extensions = " + order));
+
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM duckdb_grammar_extensions() "
+		                               "WHERE active AND name IN ('tabular', 'dummy_peer')")) == 2);
+		CHECK(GetScalarString(con.Query("DUMMYPEER PING")) == "pong");
+		REQUIRE_NO_FAIL(con.Query("SHOW TABULAR MODELS"));
+		CHECK(CheckStatus(con, "TABULAR CHECK ON t (volume >= 1)") == "pass");
+
+		// Statement and expression rules of both extensions in one statement
+		auto mixed = con.Query("WITH p AS (DUMMYPEER PING) SELECT p.peer_reply, "
+		                       "TABULAR VALIDATE EMAIL 'a@example.com' AS ok, DUMMYPEER ECHO 'hi' AS e FROM p");
+		INFO(mixed->GetError());
+		REQUIRE(!mixed->HasError());
+		auto chunk = mixed->Fetch();
+		REQUIRE(chunk);
+		REQUIRE(chunk->size() == 1);
+		CHECK(chunk->GetValue(0, 0).ToString() == "pong");
+		CHECK(chunk->GetValue(1, 0).ToString() == "true");
+		CHECK(chunk->GetValue(2, 0).ToString() == "echo:hi");
+
+		CHECK(GetScalarInt64(con.Query("SELECT EXTRACT(YEAR FROM DATE '2026-03-15')::BIGINT")) == 2026);
+	}
+#endif
+}
+
+TEST_CASE("test/cpp/TABULAR PEG Wave 2 dialect ergonomics and hardening", "[tabular_peg_dialect][anofox_tabular]") {
+	if (!HasTabularPegDialectSupport()) {
+		SUCCEED("PEG DialectExtension not present on this DuckDB line");
+		return;
+	}
+	DuckDB db(nullptr);
+	Connection con(db);
+	SetupTabular(db, con);
+	REQUIRE_NO_FAIL(con.Query("CREATE TABLE orders (id INT, region VARCHAR, status VARCHAR, email VARCHAR, "
+	                          "amount DECIMAL(10,2), rate DOUBLE, sold_on DATE, seen_at TIMESTAMP)"));
+	REQUIRE_NO_FAIL(con.Query(
+	    "INSERT INTO orders VALUES "
+	    "(1, 'n', 'open', 'a@example.com', 10.10, 1.0, DATE '2026-01-01', TIMESTAMP '2026-01-01 08:00:00'), "
+	    "(2, 'n', 'paid', 'b@example.com', 20.20, 2.0, DATE '2026-01-02', TIMESTAMP '2026-01-02 08:00:00'), "
+	    "(3, 's', 'paid', NULL, 0.00, 1.0, DATE '2026-01-03', TIMESTAMP '2026-01-03 08:00:00'), "
+	    "(4, 's', 'void', 'nope', 5.00, 2.0, DATE '2026-01-04', TIMESTAMP '2026-01-04 08:00:00')"));
+
+	SECTION("SCAN PII, AUDIT PII and ANOMALIES over a subquery") {
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR SCAN PII ON (SELECT email FROM orders)"),
+		                           "anofox_tab_pii_scan_query((SELECT email FROM orders))"));
+		CHECK(AuditSql(con, "TABULAR SCAN PII SQL ON (SELECT * FROM orders) (email, status)") ==
+		      "SELECT * FROM anofox_tab_pii_scan_query((SELECT * FROM orders), columns := list_value('email', 'status'))");
+		CHECK(AuditSql(con, "TABULAR AUDIT PII SQL ON (SELECT * FROM orders) (email) BY id") ==
+		      "SELECT * FROM anofox_tab_pii_audit_query((SELECT * FROM orders), columns := list_value('email'), "
+		      "id_column := 'id')");
+		CHECK(AuditSql(con, "TABULAR ANOMALIES SQL ON (SELECT * FROM orders) (rate) USING ISOLATION FOREST BY id "
+		                    "WITH (n_trees := 50)") ==
+		      "SELECT * FROM anofox_tab_isolation_forest_query((SELECT * FROM orders), 'rate', n_trees := 50, "
+		      "output_mode := 'scores', id_column := 'id')");
+		CHECK(AuditSql(con, "TABULAR ANOMALIES SQL ON (SELECT * FROM orders) (rate, amount) USING ISOLATION FOREST "
+		                    "WITH (ndim := 2)") ==
+		      "SELECT * FROM anofox_tab_isolation_forest_mv_query((SELECT * FROM orders), list_value('rate', 'amount'), "
+		      "ndim := 2)");
+		CHECK(AuditSql(con, "TABULAR ANOMALIES SQL ON (SELECT * FROM orders) (rate) USING DBSCAN BY id "
+		                    "WITH (output_mode := 'summary')") ==
+		      "SELECT * FROM anofox_tab_dbscan_query((SELECT * FROM orders), 'rate', output_mode := 'summary', "
+		      "id_column := 'id')");
+		CHECK(AuditSql(con, "TABULAR ANOMALIES SQL ON (SELECT * FROM orders) (rate, amount) USING DBSCAN BY id "
+		                    "WITH (metric := 'euclidean')") ==
+		      "SELECT * FROM anofox_tab_dbscan_mv_query((SELECT * FROM orders), list_value('rate', 'amount'), "
+		      "metric := 'euclidean', output_mode := 'clusters', id_column := 'id')");
+		CHECK(AuditSql(con, "TABULAR ANOMALIES SQL ON (SELECT * FROM orders) (status) USING OUTLIER TREE BY id") ==
+		      "SELECT * FROM anofox_tab_outlier_tree_query((SELECT * FROM orders), list_value('status'), "
+		      "output_mode := 'outliers', id_column := 'id')");
+		CheckParserError(con, "TABULAR ANOMALIES ON (SELECT * FROM orders) (rate) USING DBSCAN WITH (metric := 'euclidean')",
+		                 "unknown WITH option");
+
+		// End-to-end execution through the *_query TABLE functions (including CTE visibility)
+		CHECK(GetScalarString(con.Query("SELECT column_name FROM (TABULAR SCAN PII ON (SELECT email FROM orders))")) ==
+		      "email");
+		CHECK(GetScalarString(con.Query("WITH cte AS (SELECT email FROM orders) "
+		                                "SELECT column_name FROM (TABULAR SCAN PII ON (SELECT * FROM cte))")) ==
+		      "email");
+		CHECK(GetScalarString(con.Query(
+		          "SELECT string_agg(id::VARCHAR, ',' ORDER BY id) "
+		          "FROM (TABULAR AUDIT PII ON (SELECT id, email FROM orders) (email) BY id) "
+		          "WHERE pii_type = 'EMAIL'")) == "1,2");
+		CHECK(GetScalarInt64(con.Query(
+		          "SELECT count(*) FROM (TABULAR ANOMALIES ON "
+		          "(SELECT i::DOUBLE AS x, i AS id FROM range(30) t(i)) (x) USING ISOLATION FOREST BY id "
+		          "WITH (n_trees := 10, sample_size := 16, seed := 42))")) == 30);
+		CHECK(GetScalarInt64(con.Query(
+		          "SELECT count(*) FROM (TABULAR ANOMALIES ON "
+		          "(SELECT i::DOUBLE AS x, (i * 2)::DOUBLE AS y FROM range(30) t(i)) (x, y) USING ISOLATION FOREST "
+		          "WITH (n_trees := 10, sample_size := 16, seed := 42))")) == 1);
+		CHECK(GetScalarInt64(con.Query(
+		          "SELECT count(*) FROM (TABULAR ANOMALIES ON "
+		          "(SELECT i::DOUBLE AS x, i AS id FROM range(30) t(i)) (x) USING DBSCAN BY id "
+		          "WITH (eps := 2.0, min_pts := 2))")) == 30);
+		CHECK(GetScalarInt64(con.Query(
+		          "SELECT count(*) FROM (TABULAR ANOMALIES ON "
+		          "(SELECT i::DOUBLE AS x, (i * 2)::DOUBLE AS y FROM range(30) t(i)) (x, y) USING DBSCAN "
+		          "WITH (eps := 3.0, min_pts := 2, metric := 'euclidean'))")) == 1);
+		CHECK(GetScalarInt64(con.Query(
+		          "SELECT count(*) FROM (TABULAR ANOMALIES ON "
+		          "(SELECT i::DOUBLE AS x, (i % 3)::VARCHAR AS g FROM range(40) t(i)) (x, g) USING OUTLIER TREE "
+		          "WITH (output_mode := 'summary'))")) == 1);
+	}
+
+	SECTION("a suite over a subquery returns what the suite over the table returns") {
+		const string columns = "check_name, check_type, column_name, identifier, round(value, 9) AS value, "
+		                       "lower_threshold, upper_threshold, status";
+		auto compare = [&](const string &with, const string &rules, bool compare_messages) {
+			const string select = "SELECT " + columns + (compare_messages ? ", message" : "") + " FROM (TABULAR CHECK ON ";
+			CHECK(CountDifferentRows(con, select + "(SELECT * FROM orders)" + with + " (" + rules + "))",
+			                         select + "orders" + with + " (" + rules + "))") == 0);
+		};
+		const string rules = "volume >= 4, too_many: volume > 4, null_rate(email) <= 0.1, distinct_count(status) >= 3, "
+		                     "unique(id), duplicate_count(region) <= 1, "
+		                     "values(status) IN ('open', 'paid') >= 1.0, values(rate) IN (1, 2) >= 1.0, "
+		                     "regex(email) MATCHES '@' >= 1.0, expect(amount > 0) >= 1.0, "
+		                     "freshness(seen_at) <= 3600 (reference_time := '2026-01-04 10:00:00'), "
+		                     "expect(amount > 1) >= 1.0 WARN";
+		compare("", rules, true);
+		compare(" WITH (filter := 'amount > 1')", rules, true);
+		compare(" WITH (by := 'region')", rules, true);
+		compare(" WITH (filter := 'id > 100', fail_on_empty := true)", "volume >= 0, null_rate(email) <= 1", true);
+		compare("", "occurrence(status) <= 1, agg(sum(amount)) > 35.30, agg(avg(amount)) <= 8, "
+		            "match_rate(id) IN orders(id) >= 1.0", false);
+		compare("", "rel_count_change(sold_on) >= -0.5, metric_anomaly_iqr(sold_on, amount), "
+		            "rolling_values(sold_on, status) >= 1.0 (allowed_values := ['open', 'paid'], window_days := 3)", false);
+
+		// The verdicts themselves, not only that both forms agree
+		CHECK(CheckStatus(con, "TABULAR CHECK ON (SELECT * FROM orders) (volume > 4)") == "fail");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON (SELECT * FROM orders) (volume >= 4)") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON (SELECT * FROM orders) (expect(amount > 1) >= 1.0 WARN)") == "warn");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON (SELECT * FROM orders WHERE amount > 1) (expect(amount > 1) >= 1.0)") ==
+		      "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON (SELECT * FROM orders) (agg(sum(amount)) > 35.30)") == "fail");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON (SELECT * FROM orders) (agg(sum(amount)) >= 35.30)") == "pass");
+		CHECK(GetScalarString(con.Query("SELECT DISTINCT table_name FROM (TABULAR CHECK ON (SELECT * FROM orders) "
+		                                "(volume >= 1, unique(id)))")) == "<subquery>");
+	}
+
+	SECTION("a suite over a subquery: CTEs, configuration errors and unsupported checks") {
+		CHECK(CheckStatus(con, "WITH w AS (SELECT * FROM orders) SELECT * FROM (TABULAR CHECK ON (SELECT * FROM w) "
+		                       "(volume >= 4))") == "pass");
+		REQUIRE_NO_FAIL(con.Query("WITH w AS (SELECT * FROM orders) TABULAR CHECK ON (SELECT * FROM w) (volume >= 4)"));
+
+		// A misconfigured check is an error row, the other checks still run
+		CHECK(GetScalarString(con.Query(
+		          "SELECT string_agg(check_type || '=' || status, ',' ORDER BY check_type) FROM (TABULAR CHECK ON "
+		          "(SELECT * FROM orders) (volume >= 1, null_rate(email) <= 5, min_time: freshness(rate) <= 1, "
+		          "agg(min(status)) >= 1))")) == "agg=error,freshness=error,null_rate=error,volume=pass");
+
+		CheckParserError(con, "TABULAR CHECK ON (SELECT * FROM orders) (schema HAS (id))",
+		                 "TABULAR CHECK on a subquery does not support 'schema_check'; materialize as a TEMP table");
+		CheckParserError(con, "TABULAR CHECK ON (SELECT * FROM orders) (semantic(email, 'q') >= 0.9)",
+		                 "does not support 'semantic_check'");
+		CheckParserError(con, "TABULAR CHECK ON (SELECT * FROM orders) (amount > 0)", "no threshold bound in suite mode");
+		CheckParserError(con, "TABULAR CHECK ON (SELECT * FROM orders) (not_null(id))", "null_rate(id) <= 0");
+
+		// SQL mode returns SQL that runs, and ON VIOLATION still reads the subquery form
+		const string sql = GetScalarString(con.Query("TABULAR CHECK SQL ON (SELECT * FROM orders) (volume >= 4)"));
+		CHECK(StringUtil::Contains(sql, "MATERIALIZED"));
+		REQUIRE_NO_FAIL(con.Query(sql));
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR CHECK ON (SELECT * FROM orders) (amount > 0) "
+		                               "ON VIOLATION DROP)")) == 3);
+	}
+
+	SECTION("category, severity and include_metadata") {
+		for (const string source : {"orders", "(SELECT * FROM orders)"}) {
+			INFO(source);
+			const string labelled = "(volume >= 1 (category := 'size', severity := 'high'), unique(id))";
+			CHECK(con.Query("TABULAR CHECK ON " + source + " (volume >= 1)")->ColumnCount() == 11);
+			CHECK(con.Query("TABULAR CHECK ON " + source + " " + labelled)->ColumnCount() == 13);
+			CHECK(con.Query("TABULAR CHECK ON " + source + " WITH (include_metadata := false) " + labelled)
+			          ->ColumnCount() == 11);
+			CHECK(con.Query("TABULAR CHECK ON " + source + " WITH (include_metadata := true) (volume >= 1)")
+			          ->ColumnCount() == 13);
+			CHECK(GetScalarString(con.Query("SELECT category || '/' || severity FROM (TABULAR CHECK ON " + source + " " +
+			                                labelled + ") WHERE check_type = 'volume'")) == "size/high");
+			CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR CHECK ON " + source + " " + labelled +
+			                               ") WHERE category IS NULL AND severity IS NULL")) == 1);
+		}
+		CHECK(!StringUtil::Contains(ParseToSql(*con.context, "TABULAR CHECK ON orders (volume >= 1)"),
+		                            "include_metadata"));
+		CheckParserError(con, "TABULAR CHECK ON orders WITH (include_metadata := 'ja') (volume >= 1)",
+		                 "must be true or false");
+	}
+
+	SECTION("diffs over subqueries match the diffs over tables") {
+		REQUIRE_NO_FAIL(con.Query("CREATE TABLE a AS SELECT * FROM (VALUES (1, 10.0::DOUBLE, 'p'), "
+		                          "(2, 20.0::DOUBLE, 'q'), (3, 30.0::DOUBLE, NULL), (NULL, 5.0::DOUBLE, 'n')) t(id, x, y)"));
+		REQUIRE_NO_FAIL(con.Query("CREATE TABLE b AS SELECT * FROM (VALUES (1, 10.0::DOUBLE, 'p'), "
+		                          "(2, 20.4::DOUBLE, 'q'), (4, 40.0::DOUBLE, 's'), (NULL, 5.0::DOUBLE, 'n')) t(id, x, y)"));
+		const string subqueries = "TABULAR DIFF (SELECT * FROM a) VS (SELECT * FROM b) ON (id) COMPARE (x, y)";
+		const string summary = "SELECT string_agg(diff_type || id || ':' || "
+		                       "coalesce(array_to_string(changed_columns, '+'), '-'), ',' ORDER BY id) FROM (";
+		for (const string tail : {"", " USING HASH"}) {
+			INFO(tail);
+			CHECK(GetScalarString(con.Query(summary + subqueries + tail + ")")) == "changed2:x,removed3:-,added4:-");
+			CHECK(CountDifferentRows(con, "SELECT * FROM (" + subqueries + tail + ")",
+			                         "SELECT * FROM (TABULAR DIFF a VS b ON (id) COMPARE (x, y)" + tail + ")") == 0);
+			// One side may stay a table
+			CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR DIFF a VS (SELECT * FROM b) ON (id) "
+			                               "WITH (compare_columns := ['x', 'y']))")) == 3);
+			CheckError(con, "TABULAR DIFF (SELECT * FROM a UNION ALL SELECT * FROM a) VS b ON (id) COMPARE (x)" + tail,
+			           "primary key is not unique in source table '<subquery>' (id = 1 appears 2 times)");
+			CheckParserError(con, "TABULAR DIFF (SELECT * FROM a) VS b ON (id)" + tail,
+			                 "TABULAR DIFF on a subquery source requires COMPARE (...)");
+		}
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (" + subqueries + " WITH (include_all := true))")) == 5);
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (" + subqueries + " WITH (float_tolerance := 0.5))")) == 2);
+		CHECK(GetScalarInt64(
+		          con.Query("SELECT count(*) FROM (" + subqueries + " USING HASH WITH (float_precision := 0))")) == 2);
+		CheckParserError(con, subqueries + " WITH (float_tolerance := -1)", "invalid float_tolerance");
+		const string sql = GetScalarString(con.Query("TABULAR DIFF SQL (SELECT * FROM a) VS b ON (id) COMPARE (x)"));
+		REQUIRE_NO_FAIL(con.Query(sql));
+	}
+
+	SECTION("column names with a comma and typed value sets") {
+		REQUIRE_NO_FAIL(con.Query("CREATE TABLE people (\"last, first\" VARCHAR, x INT)"));
+		REQUIRE_NO_FAIL(con.Query("INSERT INTO people VALUES ('Roe, Jane', 2), ('Doe, John', 3)"));
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR SCAN PII ON people (\"last, first\")"),
+		                           "columns := '\"last, first\"'"));
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR AUDIT PII ON people (\"last, first\")"),
+		                           "columns := '\"last, first\"'"));
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR CHECK ON people (UNIQUE(\"last, first\"))"),
+		                           "\"column_name\":[\"last, first\"]"));
+		CHECK(CheckStatus(con, "TABULAR CHECK ON people (UNIQUE(\"last, first\"))") == "pass");
+
+		CHECK(CheckStatus(con, "TABULAR CHECK ON orders (VALUES(rate) IN (1, 2) >= 1.0)") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON orders (VALUES(rate) IN (1, 3) >= 1.0)") == "fail");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON people (VALUES(x) IN (1 + 1, 3) >= 1.0)") == "pass");
+		CHECK(CheckStatus(con, "TABULAR CHECK ON orders (VALUES(status) IN ('open', 'paid') >= 1.0)") == "fail");
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR CHECK ON orders (VALUES(rate) IN (1)) "
+		                               "ON VIOLATION DROP)")) == 2);
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR CHECK ON orders "
+		                               "(VALUES(status) IN ('open', 'paid')) ON VIOLATION DROP)")) == 3);
+	}
+
+	SECTION("sql and volume as names") {
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR DIFF sql VS b ON (id)"),
+		                           "anofox_tab_diff_joindiff('sql', 'b', 'id')"));
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR DIFF TABLE sql VS b ON (id)"),
+		                           "anofox_tab_diff_joindiff('sql', 'b', 'id')"));
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR DIFF sql.t VS b ON (id)"),
+		                           "anofox_tab_diff_joindiff('sql.t', 'b', 'id')"));
+		CHECK(AuditSql(con, "TABULAR DIFF SQL sql VS b ON (id)") ==
+		      "SELECT * FROM anofox_tab_diff_joindiff('sql', 'b', 'id')");
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, "TABULAR DIFF SCHEMA sql VS b"),
+		                           "anofox_tab_diff_schema('sql', 'b')"));
+		CHECK(AuditSql(con, "TABULAR DIFF SCHEMA SQL sql VS b") == "SELECT * FROM anofox_tab_diff_schema('sql', 'b')");
+
+		// Quoted, volume is a column and not the check
+		REQUIRE_NO_FAIL(con.Query("CREATE TABLE boxes AS SELECT i AS \"volume\" FROM range(10) t(i)"));
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR CHECK ON boxes (\"volume\" > 5) "
+		                               "ON VIOLATION DROP)")) == 4);
+		CHECK(CheckStatus(con, "TABULAR CHECK ON boxes (EXPECT(\"volume\" > 5) >= 1.0)") == "fail");
+	}
+
+	SECTION("EVENTS bounds and option validation") {
+		const string small = "TABULAR CHECK EVENTS ON orders (rel_count_change(sold_on) BETWEEN -0.0000004 AND 0.0000004)";
+		const string lowered = ParseToSql(*con.context, small);
+		INFO(lowered);
+		CHECK(CountOccurrences(lowered, "4e-07") == 2);
+		REQUIRE_NO_FAIL(con.Query(small));
+
+		const string prefix = "TABULAR CHECK EVENTS ON orders (";
+		const string rel = "rel_count_change(sold_on)";
+		const string iqr = "metric_anomaly_iqr(sold_on, amount)";
+		const string rolling = "rolling_values(sold_on, status)";
+		const vector<pair<string, string>> invalid = {
+		    {rel + " (window_days := 'week')", "invalid window_days 'week'"},
+		    {rel + " (window_days := 0)", "invalid window_days '0'"},
+		    {rel + " (window_days := -3)", "invalid window_days"},
+		    {rel + " (reference_date := 'soon')", "invalid reference_date 'soon'"},
+		    {rel + " (start_date := '2026-02-31')", "invalid start_date '2026-02-31'"},
+		    {iqr + " (k := 'big')", "invalid k 'big'"},
+		    {iqr + " (k := -1)", "invalid k"},
+		    {iqr + " (mode := 'sideways')", "invalid mode 'sideways'"},
+		};
+		for (auto &entry : invalid) {
+			CheckParserError(con, prefix + entry.first + ")", "TABULAR CHECK EVENTS: " + entry.second);
+			CheckParserError(con, prefix + entry.first + ")", "TABULAR CHECK EVENTS SQL ...");
+		}
+		const vector<pair<string, string>> inapplicable = {
+		    {rel + " (k := 2)", "option 'k' does not apply to rel_count_change"},
+		    {iqr + " (fill_missing_days := true)", "option 'fill_missing_days' does not apply to metric_anomaly_iqr"},
+		    {rolling + " >= 0.5 (mode := 'upper')", "option 'mode' does not apply to rolling_values"},
+		    {iqr + " >= 1", "metric_anomaly_iqr takes no bounds"},
+		    {rolling + " <= 0.5 (allowed_values := ['open'])", "rolling_values takes a lower bound only"},
+		    {rel + " WARN", "WARN does not apply"},
+		};
+		for (auto &entry : inapplicable) {
+			CheckParserError(con, prefix + entry.first + ")", entry.second);
+		}
+		REQUIRE_NO_FAIL(con.Query(prefix + rel + " (window_days := 2, start_date := DATE '2026-01-02', "
+		                                         "end_date := DATE '2026-01-04'))"));
+		REQUIRE_NO_FAIL(con.Query(prefix + iqr + " (window_days := 3, k := 1.5, mode := 'upper'))"));
+		REQUIRE_NO_FAIL(con.Query(prefix + rolling + " >= 0.5 (allowed_values := ['open', 'paid']))"));
+
+		// A suite gives one verdict per rule and has no date range
+		CheckParserError(con, "TABULAR CHECK ON orders (" + rel + " (start_date := DATE '2026-01-01'))",
+		                 "CHECK EVENTS");
+
+		CheckParserError(con, "TABULAR ANOMALIES ON orders (rate) USING ISOLATION FOREST WITH (n_trees := 'many')",
+		                 "TABULAR ANOMALIES: invalid n_trees 'many'");
+		CheckParserError(con, "TABULAR ANOMALIES ON orders (rate) USING DBSCAN WITH (eps := 'wide')",
+		                 "TABULAR ANOMALIES: invalid eps 'wide'");
+		CheckParserError(con, "TABULAR PROFILE ON orders WITH (sample_size := 'lots')",
+		                 "TABULAR PROFILE: invalid sample_size 'lots'");
+		CheckParserError(con, "TABULAR PROFILE ON orders WITH (exact := 'ja')", "TABULAR PROFILE: invalid exact 'ja'");
+	}
+
+	SECTION("EXTRACT options") {
+		for (const string statement : {
+		         "TABULAR EXTRACT (quantity) FROM orders.email WITH (treshold := 0.4)",
+		         "TABULAR EXTRACT (quantity) FROM (SELECT * FROM orders).email WITH (labels := ['x'])",
+		         "SELECT TABULAR EXTRACT (quantity) FROM email WITH (max_length := 5) FROM orders",
+		     }) {
+			CheckParserError(con, statement, "TABULAR EXTRACT: unknown WITH option");
+		}
+		const string named = AuditSql(con, "TABULAR EXTRACT SQL (quantity) FROM orders.email "
+		                                   "WITH (threshold := 0.4, model := 'm')");
+		CHECK(StringUtil::Contains(named, "threshold := 0.4"));
+		CHECK(StringUtil::Contains(named, "model := 'm'"));
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, "SELECT TABULAR EXTRACT (quantity) FROM email "
+		                                                    "WITH (threshold := 0.4) FROM orders"),
+		                           "threshold := 0.4"));
+	}
+
+	SECTION("a NUL byte in a string is kept") {
+		string pattern = "a";
+		pattern.push_back('\0');
+		pattern.push_back('b');
+		const string lowered =
+		    ParseToSql(*con.context, "TABULAR CHECK ON orders (regex(email) MATCHES '" + pattern + "' >= 1.0)");
+		CHECK(StringUtil::Contains(lowered, "a\\u0000b"));
+	}
+
+	SECTION("TAG evaluates each rule once per row") {
+		REQUIRE_NO_FAIL(con.Query("CREATE TABLE many AS SELECT i AS id FROM range(500) t(i)"));
+		const string tag = "TABULAR CHECK ON many (r: random() > 0.5) ON VIOLATION TAG";
+		CHECK(CountOccurrences(ParseToSql(*con.context, tag), "random()") == 1);
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (" + tag + ")")) == 500);
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (" + tag +
+		                               ") WHERE _check_passed <> (len(_failed_checks) = 0)")) == 0);
+		auto res = con.Query("TABULAR CHECK ON many (small: id < 1) ON VIOLATION TAG");
+		REQUIRE(!res->HasError());
+		REQUIRE(res->ColumnCount() == 3);
+		CHECK(ColNameStr(res->ColumnName(0)) == "id");
+		CHECK(ColNameStr(res->ColumnName(1)) == "_check_passed");
+		CHECK(ColNameStr(res->ColumnName(2)) == "_failed_checks");
+	}
+
+	SECTION("COMPARE with USING HASH") {
+		REQUIRE_NO_FAIL(con.Query("CREATE TABLE a AS SELECT i AS id, i AS x, i AS y FROM range(5) t(i)"));
+		REQUIRE_NO_FAIL(con.Query("CREATE TABLE b AS SELECT i AS id, i AS x, i + 1 AS y FROM range(5) t(i)"));
+		const string by_x = "TABULAR DIFF a VS b ON (id) COMPARE (x) USING HASH";
+		CHECK(StringUtil::Contains(ParseToSql(*con.context, by_x),
+		                           "anofox_tab_diff_hashdiff('a', 'b', 'id', compare_columns := list_value('x'))"));
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (" + by_x + ")")) == 0);
+		CHECK(GetScalarInt64(con.Query("SELECT count(*) FROM (TABULAR DIFF a VS b ON (id) USING HASH "
+		                               "WITH (compare_columns := ['y']))")) == 5);
+		CheckParserError(con, by_x + " WITH (compare_columns := ['y'])", "cannot specify both COMPARE");
 	}
 }
 

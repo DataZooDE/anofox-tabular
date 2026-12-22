@@ -48,10 +48,21 @@ struct CheckSpec {
 	string check_type;
 	string table_name;
 	string column_name;
+	// run_checks_spec only, duplicate_count: column_name given as a JSON array, one whole column
+	// name per element (column_name then holds the list for display)
+	vector<string> duplicate_columns;
+	// Free-text labels of the check, returned with include_metadata only
+	string category;
+	string severity;
+	// The include_metadata argument of the call: the result rows end in category and severity
+	bool include_metadata = false;
 	// params (all optional, empty when absent)
 	string pattern;
 	vector<string> allowed_values;
 	bool has_allowed_values = false;
+	// run_checks_spec only, values_in_set: the set as SQL expressions, compared with a typed IN
+	// instead of the text form of allowed_values
+	vector<string> allowed_expressions;
 	string agg;
 	string mode;
 	string expression;
@@ -60,8 +71,8 @@ struct CheckSpec {
 	Value semantic_model;
 	bool semantic_allow_remote = false;
 	string right_table;
-	string left_keys;
-	string right_keys;
+	vector<string> left_keys;
+	vector<string> right_keys;
 	string date_column;
 	string count_column;
 	string metric_column;
@@ -297,6 +308,28 @@ static string UtcTimestampParamLiteral(const CheckSpec &spec, const string &key,
 	return "TIMESTAMP '" + utc.ToString() + "'";
 }
 
+// The text of a JSON string value, by length: it may contain NUL bytes
+static string JsonString(duckdb_yyjson::yyjson_val *val) {
+	return string(duckdb_yyjson::yyjson_get_str(val), duckdb_yyjson::yyjson_get_len(val));
+}
+
+// The elements of a JSON array of strings, verbatim; false when `val` is anything else
+static bool TryReadJsonStrings(duckdb_yyjson::yyjson_val *val, vector<string> &strings) {
+	using namespace duckdb_yyjson;
+	if (!yyjson_is_arr(val)) {
+		return false;
+	}
+	size_t idx, max;
+	yyjson_val *element;
+	yyjson_arr_foreach(val, idx, max, element) {
+		if (!yyjson_is_str(element)) {
+			return false;
+		}
+		strings.push_back(JsonString(element));
+	}
+	return true;
+}
+
 // Parse the params JSON of one check with DuckDB's bundled yyjson (no dependency on the
 // json SQL extension, which is not loaded in every environment).
 static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
@@ -322,7 +355,7 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 		yyjson_val *key;
 		yyjson_val *ignored;
 		yyjson_obj_foreach(root, idx, max, key, ignored) {
-			keys.push_back(yyjson_get_str(key));
+			keys.push_back(JsonString(key));
 		}
 	}
 	ValidateParamsKeys(spec, keys);
@@ -333,7 +366,7 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 			return string();
 		}
 		if (yyjson_is_str(val)) {
-			return yyjson_get_str(val);
+			return JsonString(val);
 		}
 		if (yyjson_is_int(val)) {
 			return std::to_string(yyjson_get_sint(val));
@@ -359,7 +392,7 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 			if (!yyjson_is_str(val)) {
 				throw BinderException("run_checks: params.%s must be a string", key);
 			}
-			return string(yyjson_get_str(val), yyjson_get_len(val));
+			return JsonString(val);
 		};
 		spec.question = get_text("question");
 		const string column = get_text("column");
@@ -393,24 +426,19 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 			}
 		}
 	}
-	// Key column lists: a comma-separated string or a JSON array of column names
-	auto get_columns = [&](const char *key) -> string {
+	// Key column lists: a comma-separated string, or a JSON array of whole column names (a comma
+	// or a quote inside a name is part of it)
+	auto get_columns = [&](const char *key) -> vector<string> {
 		auto *val = yyjson_obj_get(root, key);
 		if (!val || !yyjson_is_arr(val)) {
-			return get_scalar(key);
+			return ParseCommaSeparatedColumns(get_scalar(key));
 		}
 		vector<string> columns;
-		size_t idx, max;
-		yyjson_val *element;
-		yyjson_arr_foreach(val, idx, max, element) {
-			if (!yyjson_is_str(element)) {
-				throw BinderException("run_checks: check '" + spec.check_name + "': params." + key +
-				                      " must be a string or a JSON array of strings");
-			}
-			// An array names whole columns: a comma inside a name stays part of it
-			columns.push_back(ColumnListEntry(yyjson_get_str(element)));
+		if (!TryReadJsonStrings(val, columns)) {
+			throw BinderException("run_checks: check '" + spec.check_name + "': params." + key +
+			                      " must be a string or a JSON array of strings");
 		}
-		return StringUtil::Join(columns, ", ");
+		return columns;
 	};
 
 	spec.right_table = get_scalar("right_table");
@@ -425,21 +453,11 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 	// matched case-insensitively later)
 	auto *schema_columns = yyjson_obj_get(root, "columns");
 	if (schema_columns && !yyjson_is_null(schema_columns)) {
-		const string columns_error = "run_checks: check '" + spec.check_name +
-		                             "': params.columns must be a string or a JSON array of strings";
 		if (yyjson_is_str(schema_columns)) {
-			spec.schema_columns = ParseCommaSeparatedColumns(yyjson_get_str(schema_columns));
-		} else if (yyjson_is_arr(schema_columns)) {
-			size_t idx, max;
-			yyjson_val *element;
-			yyjson_arr_foreach(schema_columns, idx, max, element) {
-				if (!yyjson_is_str(element)) {
-					throw BinderException(columns_error);
-				}
-				spec.schema_columns.push_back(yyjson_get_str(element));
-			}
-		} else {
-			throw BinderException(columns_error);
+			spec.schema_columns = ParseCommaSeparatedColumns(JsonString(schema_columns));
+		} else if (!TryReadJsonStrings(schema_columns, spec.schema_columns)) {
+			throw BinderException("run_checks: check '" + spec.check_name +
+			                      "': params.columns must be a string or a JSON array of strings");
 		}
 	}
 	// A date token (${yesterday}, ${today-N}, ...) is the UTC date of the run; reference_time
@@ -477,20 +495,11 @@ static void ParseCheckParams(CheckSpec &spec, const string &params_json) {
 
 	auto *allowed = yyjson_obj_get(root, "allowed_values");
 	if (allowed && !yyjson_is_null(allowed)) {
-		if (!yyjson_is_arr(allowed)) {
+		if (!TryReadJsonStrings(allowed, spec.allowed_values)) {
 			throw BinderException("run_checks: check '" + spec.check_name +
 			                      "': params.allowed_values must be a JSON array of strings");
 		}
 		spec.has_allowed_values = true;
-		size_t idx, max;
-		yyjson_val *element;
-		yyjson_arr_foreach(allowed, idx, max, element) {
-			if (!yyjson_is_str(element)) {
-				throw BinderException("run_checks: check '" + spec.check_name +
-				                      "': params.allowed_values must be a JSON array of strings");
-			}
-			spec.allowed_values.push_back(yyjson_get_str(element));
-		}
 	}
 }
 
@@ -507,7 +516,9 @@ static string FirstLine(const string &message) {
 	return newline == string::npos ? message : message.substr(0, newline);
 }
 
-// The columns run_checks reads from a checks table, in this order, with the type each is cast to
+// The columns run_checks reads from a checks table, in this order, with the type each is cast to.
+// category and severity are labels for include_metadata, not part of the check configuration that
+// the missing-column error lists (OPTIONAL_CHECKS_COLUMNS).
 struct ChecksColumn {
 	const char *name;
 	LogicalTypeId type;
@@ -517,7 +528,8 @@ static const vector<ChecksColumn> CHECKS_READ_COLUMNS = {
     {"table_name", LogicalTypeId::VARCHAR},       {"column_name", LogicalTypeId::VARCHAR},
     {"params", LogicalTypeId::VARCHAR},           {"lower_threshold", LogicalTypeId::DOUBLE},
     {"upper_threshold", LogicalTypeId::DOUBLE},   {"monitor_only", LogicalTypeId::BOOLEAN},
-    {"identifier_column", LogicalTypeId::VARCHAR}, {"filter_expr", LogicalTypeId::VARCHAR}};
+    {"identifier_column", LogicalTypeId::VARCHAR}, {"filter_expr", LogicalTypeId::VARCHAR},
+    {"category", LogicalTypeId::VARCHAR},         {"severity", LogicalTypeId::VARCHAR}};
 static constexpr idx_t CHECKS_MONITOR_ONLY_COLUMN = 7;
 // The rows read from a checks table, one Value per CHECKS_READ_COLUMNS entry
 using ChecksRows = std::vector<std::vector<Value>>;
@@ -742,6 +754,8 @@ static vector<CheckSpec> ReadCheckSpecs(ClientContext &context, const string &ch
 		spec.monitor_only = !value_at(row, 7).IsNull() && value_at(row, 7).GetValue<bool>();
 		spec.identifier_column = str_at(row, 8);
 		spec.filter_expr = str_at(row, 9);
+		spec.category = str_at(row, 10);
+		spec.severity = str_at(row, 11);
 		if (spec.check_name.empty()) {
 			// Its result row could not be told apart from the other checks' rows
 			spec.config_error = "every check needs a check_name";
@@ -853,7 +867,21 @@ static vector<CheckSpec> ParseCheckSpecsJson(const string &spec_json) {
 		spec.check_name = read_opt_str(item, "check_name", &spec.check_name_is_null);
 		spec.check_type = NormalizeKeyword(read_opt_str(item, "check_type"));
 		spec.table_name = read_opt_str(item, "table_name");
-		spec.column_name = read_opt_str(item, "column_name");
+		// duplicate_count also takes its key columns as an array of whole names; every other type (and
+		// a non-string array) gets the "must be a string or null" error of read_opt_str
+		if (spec.check_type == "duplicate_count" &&
+		    TryReadJsonStrings(yyjson_obj_get(item, "column_name"), spec.duplicate_columns)) {
+			spec.column_name = StringUtil::Join(spec.duplicate_columns, ", ");
+		} else {
+			spec.column_name = read_opt_str(item, "column_name");
+		}
+		spec.category = read_opt_str(item, "category");
+		spec.severity = read_opt_str(item, "severity");
+		auto *allowed_expressions = yyjson_obj_get(item, "allowed_expressions");
+		if (allowed_expressions && !yyjson_is_null(allowed_expressions) &&
+		    !TryReadJsonStrings(allowed_expressions, spec.allowed_expressions)) {
+			throw BinderException("run_checks_spec: field 'allowed_expressions' must be an array of SQL expression strings");
+		}
 		spec.lower_threshold = read_opt_double(item, "lower_threshold");
 		spec.upper_threshold = read_opt_double(item, "upper_threshold");
 		spec.lower_exclusive = read_opt_bool(item, "lower_exclusive");
@@ -994,7 +1022,7 @@ static vector<string> ParseColumnList(const CheckSpec &spec, const string &text)
 				valid = false;
 				break;
 			}
-			columns.push_back(yyjson_get_str(element));
+			columns.push_back(JsonString(element));
 		}
 	}
 	if (!valid) {
@@ -1004,9 +1032,14 @@ static vector<string> ParseColumnList(const CheckSpec &spec, const string &text)
 	return columns;
 }
 
-// The key columns of a duplicate_count check (column_name is a column list)
+// The key columns of a duplicate_count check: the names of a JSON array as they are, else
+// column_name read as a column list. Empty when the check names no column.
+static vector<string> ConfiguredDuplicateColumns(const CheckSpec &spec) {
+	return spec.duplicate_columns.empty() ? ParseColumnList(spec, spec.column_name) : spec.duplicate_columns;
+}
+
 static vector<string> DuplicateKeyColumns(const CheckSpec &spec) {
-	auto columns = ParseColumnList(spec, spec.column_name);
+	auto columns = ConfiguredDuplicateColumns(spec);
 	if (columns.empty()) {
 		throw BinderException("run_checks: check '" + spec.check_name + "' (duplicate_count) requires a column_name");
 	}
@@ -1335,6 +1368,10 @@ static void AddSkippedDates(CheckBranch &branch, const CheckSpec &spec, const Su
 
 // Build the inner derived table (value computation) for one check
 static CheckBranch BuildCheckBranch(ClientContext &context, const CheckSpec &spec, const string &filter_sql) {
+	if (!spec.allowed_expressions.empty() && spec.check_type != "values_in_set") {
+		throw BinderException("run_checks: check '" + spec.check_name +
+		                      "': allowed_expressions applies to values_in_set only");
+	}
 	CheckBranch branch;
 	const string table_ref = BuildQueryTableRef(spec.table_name);
 	const string where_clause = filter_sql.empty() ? "" : " WHERE (" + filter_sql + ")";
@@ -1369,6 +1406,32 @@ static CheckBranch BuildCheckBranch(ClientContext &context, const CheckSpec &spe
 		string pattern_lit = "'" + EscapeSqlStringLiteral(spec.pattern) + "'";
 		value_expr = "CAST(SUM(CASE WHEN " + col + " IS NOT NULL AND regexp_matches(CAST(" + col +
 		             " AS VARCHAR), " + pattern_lit + ") THEN 1 ELSE 0 END) AS DOUBLE) / NULLIF(COUNT(" + col + "), 0)";
+	} else if (spec.check_type == "values_in_set" && !spec.allowed_expressions.empty()) {
+		RequireColumn(spec);
+		if (spec.has_allowed_values) {
+			throw BinderException("run_checks: check '" + spec.check_name +
+			                      "': set either allowed_expressions or params.allowed_values, not both");
+		}
+		string col = QuoteSqlIdentifier(spec.column_name);
+		vector<string> elements;
+		for (auto &expression : spec.allowed_expressions) {
+			// Each element is one expression, written back from its parsed form
+			elements.push_back("(" + ValidateBooleanExpression(context, expression, "allowed_expressions") + ")");
+		}
+		string in_set = "CASE WHEN " + col + " IN (" + StringUtil::Join(elements, ", ") + ") THEN TRUE ELSE FALSE END";
+		// Computed once per row, like the outcome of a compliance check: a value the typed comparison
+		// cannot convert (text against numbers) is not in the set instead of aborting the suite
+		if (ExpressionSupportsTry(context, spec, in_set)) {
+			in_set = "TRY(" + in_set + ")";
+		}
+		source_sql = "(SELECT *, " + in_set + " AS __anofox_in_set FROM " + table_ref + where_clause + ") __src";
+		value_expr = "CAST(SUM(CASE WHEN " + col + " IS NOT NULL AND __anofox_in_set THEN 1 ELSE 0 END) AS DOUBLE) / "
+		             "NULLIF(COUNT(" + col + "), 0)";
+		samples_expr = SampleAggregateSQL("CAST(" + col + " AS VARCHAR)",
+		                                 col + " IS NOT NULL AND __anofox_in_set IS DISTINCT FROM TRUE");
+		branch.has_samples = true;
+		AnofoxTrace(AnofoxLogLevel::Debug, "check_suite: check '" + spec.check_name + "': typed set of " +
+		                                       std::to_string(elements.size()) + " expression(s)");
 	} else if (spec.check_type == "values_in_set") {
 		RequireColumn(spec);
 		string col = QuoteSqlIdentifier(spec.column_name);
@@ -1545,10 +1608,9 @@ static CheckBranch BuildCheckBranch(ClientContext &context, const CheckSpec &spe
 			RequireColumn(spec);
 		}
 		RequireParam(spec, spec.right_table, "right_table");
-		RequireParam(spec, spec.right_keys, "right_keys");
-		auto left_keys = spec.left_keys.empty() ? ParseColumnList(spec, spec.column_name)
-		                                        : ParseCommaSeparatedColumns(spec.left_keys);
-		auto right_keys = ParseCommaSeparatedColumns(spec.right_keys);
+		RequireParam(spec, StringUtil::Join(spec.right_keys, ", "), "right_keys");
+		auto left_keys = spec.left_keys.empty() ? ParseColumnList(spec, spec.column_name) : spec.left_keys;
+		auto &right_keys = spec.right_keys;
 		if (left_keys.empty() || left_keys.size() != right_keys.size()) {
 			throw BinderException("run_checks: check '" + spec.check_name +
 			                      "': params.left_keys and params.right_keys must list the same number of columns");
@@ -1615,8 +1677,12 @@ static CheckBranch BuildCheckBranch(ClientContext &context, const CheckSpec &spe
 			                      "' name different columns; set only one");
 		}
 		const string &metric_column = spec.metric_column.empty() ? spec.column_name : spec.metric_column;
-		string metric_expr = metric_column.empty() ? "CAST(COUNT(*) AS DOUBLE)"
-		                                           : "AVG(CAST(" + QuoteSqlIdentifier(metric_column) + " AS DOUBLE))";
+		string metric_expr = "CAST(COUNT(*) AS DOUBLE)";
+		if (!metric_column.empty()) {
+			// Over the finite values, as the direct function: NaN and Inf are no measurements
+			string metric_value = "CAST(" + QuoteSqlIdentifier(metric_column) + " AS DOUBLE)";
+			metric_expr = "AVG(" + metric_value + ") FILTER (WHERE isfinite(" + metric_value + "))";
+		}
 		// Row-count mode: a reference day without rows counts 0 rows (as the direct function)
 		string reference_metric = "(SELECT m FROM __anofox_daily WHERE d = ref.ref_d)";
 		if (metric_column.empty()) {
@@ -1649,7 +1715,9 @@ static CheckBranch BuildCheckBranch(ClientContext &context, const CheckSpec &spe
 		    " GROUP BY 1), "
 		    "__anofox_ref AS (SELECT COALESCE(" + ref_lit + ", MAX(d)) AS ref_d FROM __anofox_daily), "
 		    "__anofox_w AS (SELECT m FROM __anofox_daily, __anofox_ref WHERE d < ref_d AND d >= ref_d - " + window_val + "), "
-		    "__anofox_s AS (SELECT QUANTILE_CONT(m, 0.25) AS q1, QUANTILE_CONT(m, 0.75) AS q3, COUNT(*) AS n FROM __anofox_w) "
+		    "__anofox_s AS (SELECT QUANTILE_CONT(m, 0.25) FILTER (WHERE isfinite(m)) AS q1, "
+		    "QUANTILE_CONT(m, 0.75) FILTER (WHERE isfinite(m)) AS q3, COUNT(*) FILTER (WHERE isfinite(m)) AS n "
+		    "FROM __anofox_w) "
 		    "SELECT CAST(" + reference_metric + " AS DOUBLE) AS value, "
 		    "CAST(CASE WHEN s.n = 0 THEN NULL ELSE s.q1 - " + k_val + " * (s.q3 - s.q1) END AS DOUBLE) AS lower_threshold, "
 		    "CAST(CASE WHEN s.n = 0 THEN NULL ELSE s.q3 + " + k_val + " * (s.q3 - s.q1) END AS DOUBLE) AS upper_threshold, "
@@ -1746,6 +1814,17 @@ static string CheckNameSQL(const CheckSpec &spec) {
 	return spec.check_name_is_null ? "CAST(NULL AS VARCHAR)" : "'" + EscapeSqlStringLiteral(spec.check_name) + "'";
 }
 
+// The columns include_metadata adds after message: category and severity, NULL when not set
+static string MetadataColumnsSQL(const CheckSpec &spec) {
+	if (!spec.include_metadata) {
+		return string();
+	}
+	auto literal = [](const string &value) {
+		return value.empty() ? string("CAST(NULL AS VARCHAR)") : "'" + EscapeSqlStringLiteral(value) + "'";
+	};
+	return ", " + literal(spec.category) + " AS category, " + literal(spec.severity) + " AS severity";
+}
+
 // Build a constant single-row error result for a check that cannot run
 static string BuildErrorRowSQL(const CheckSpec &spec, const string &error_message) {
 	string col_lit = spec.column_name.empty()
@@ -1761,7 +1840,7 @@ static string BuildErrorRowSQL(const CheckSpec &spec, const string &error_messag
 	       "CAST(NULL AS DOUBLE) AS lower_threshold, "
 	       "CAST(NULL AS DOUBLE) AS upper_threshold, "
 	       "'error' AS status, "
-	       "'" + EscapeSqlStringLiteral(error_message) + "' AS message";
+	       "'" + EscapeSqlStringLiteral(error_message) + "' AS message" + MetadataColumnsSQL(spec);
 }
 
 // One row of the uniform result schema over `from_sql`, from the SQL expressions of its columns
@@ -1781,8 +1860,8 @@ static string UniformRowSQL(const CheckSpec &spec, const string &identifier_expr
 	       + lower_expr + " AS lower_threshold, "
 	       + upper_expr + " AS upper_threshold, "
 	       + status_expr + " AS status, "
-	       + message_expr + " AS message "
-	       "FROM " + from_sql;
+	       + message_expr + " AS message" + MetadataColumnsSQL(spec) +
+	       " FROM " + from_sql;
 }
 
 // Wrap a check branch in the uniform result schema. `filter_sql` is the check's (tolerant)
@@ -1933,12 +2012,11 @@ static vector<string> ReferencedColumns(const CheckSpec &spec) {
 	};
 	const auto &type = spec.check_type;
 	if (type == "duplicate_count") {
-		for (auto &column : ParseColumnList(spec, spec.column_name)) {
+		for (auto &column : ConfiguredDuplicateColumns(spec)) {
 			add(column);
 		}
 	} else if (type == "match_rate") {
-		for (auto &column : spec.left_keys.empty() ? ParseColumnList(spec, spec.column_name)
-		                                           : ParseCommaSeparatedColumns(spec.left_keys)) {
+		for (auto &column : spec.left_keys.empty() ? ParseColumnList(spec, spec.column_name) : spec.left_keys) {
 			add(column);
 		}
 	} else if (type != "volume" && type != "compliance" && type != "rel_count_change" && type != "schema_check") {
@@ -2107,10 +2185,16 @@ static string CheckErrorMessage(const CheckSpec &spec, string cause) {
 // run_checks Bind Replace
 //===--------------------------------------------------------------------===//
 
-static unique_ptr<TableRef> ExecuteCheckSpecs(ClientContext &context, vector<CheckSpec> &specs,
-                                              const string &source_label) {
-	AnofoxTrace(AnofoxLogLevel::Debug, "check_suite: running " + std::to_string(specs.size()) +
-	                                       " check(s) from " + source_label);
+static unique_ptr<TableRef> ExecuteCheckSpecs(ClientContext &context, const TableFunctionBindInput &input,
+                                              vector<CheckSpec> &specs, const string &source_label) {
+	// include_metadata (named only, default false): the columns category and severity after message
+	auto metadata_value = duckdb_compat::FindNamedParameter(input.named_parameters, "include_metadata");
+	const bool include_metadata = metadata_value && !metadata_value->IsNull() && metadata_value->GetValue<bool>();
+	for (auto &spec : specs) {
+		spec.include_metadata = include_metadata;
+	}
+	AnofoxTrace(AnofoxLogLevel::Debug, "check_suite: running " + std::to_string(specs.size()) + " check(s) from " +
+	                                       source_label + (include_metadata ? " with category and severity" : ""));
 
 	vector<string> branches;
 	idx_t error_count = 0;
@@ -2154,7 +2238,7 @@ static unique_ptr<TableRef> RunChecksBindReplace(ClientContext &context, TableFu
 	}
 	string checks_table = RequireNonNullArgument(input, 0, "run_checks", "checks_table");
 	auto specs = ReadCheckSpecs(context, checks_table);
-	return ExecuteCheckSpecs(context, specs, "'" + checks_table + "'");
+	return ExecuteCheckSpecs(context, input, specs, "'" + checks_table + "'");
 }
 
 static unique_ptr<TableRef> RunChecksSpecBindReplace(ClientContext &context, TableFunctionBindInput &input) {
@@ -2164,7 +2248,7 @@ static unique_ptr<TableRef> RunChecksSpecBindReplace(ClientContext &context, Tab
 	}
 	string spec_json = RequireNonNullArgument(input, 0, "run_checks_spec", "spec_json");
 	auto specs = ParseCheckSpecsJson(spec_json);
-	return ExecuteCheckSpecs(context, specs, "inline spec JSON");
+	return ExecuteCheckSpecs(context, input, specs, "inline spec JSON");
 }
 
 //===--------------------------------------------------------------------===//
@@ -2175,6 +2259,7 @@ void RegisterCheckSuiteFunctions(ExtensionLoader &loader) {
 	// anofox_tab_run_checks(checks_table) (alias: run_checks)
 	TableFunction run_checks_func("anofox_tab_run_checks", {LogicalType(LogicalTypeId::VARCHAR)}, nullptr, nullptr);
 	run_checks_func.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, RunChecksBindReplace);
+	duckdb_compat::AddNamedParameter(run_checks_func, "include_metadata", LogicalType(LogicalTypeId::BOOLEAN));
 	{
 		FunctionDescription desc;
 		desc.description =
@@ -2182,7 +2267,8 @@ void RegisterCheckSuiteFunctions(ExtensionLoader &loader) {
 		    "params JSON, lower_threshold, upper_threshold, monitor_only, identifier_column, filter_expr) and returns "
 		    "one uniform result row per check and identifier partition (run_ts, check_name, check_type, table_name, "
 		    "column_name, identifier, value, lower_threshold, upper_threshold, status, message). The checks table "
-		    "must be a regular (non-temporary) table; target tables may be temporary.";
+		    "must be a regular (non-temporary) table; target tables may be temporary. include_metadata := true appends "
+		    "the checks table's optional columns category and severity to every row.";
 		desc.parameter_names = {"checks_table"};
 		desc.parameter_types = {LogicalType::VARCHAR};
 		desc.examples = {"SELECT * FROM run_checks('dq_checks');",
@@ -2195,13 +2281,17 @@ void RegisterCheckSuiteFunctions(ExtensionLoader &loader) {
 	TableFunction run_checks_spec_func("anofox_tab_run_checks_spec", {LogicalType(LogicalTypeId::VARCHAR)}, nullptr,
 	                                   nullptr);
 	run_checks_spec_func.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, RunChecksSpecBindReplace);
+	duckdb_compat::AddNamedParameter(run_checks_spec_func, "include_metadata", LogicalType(LogicalTypeId::BOOLEAN));
 	{
 		FunctionDescription desc;
 		desc.description =
 		    "Runs every check defined in an inline JSON array of check objects (same fields as a run_checks table: "
 		    "check_name, check_type, table_name, column_name, params, lower_threshold, upper_threshold, monitor_only, "
 		    "identifier_column, filter_expr) and returns the same uniform result schema as run_checks. The optional "
-		    "booleans lower_exclusive and upper_exclusive make a threshold strict (value > lower, value < upper).";
+		    "booleans lower_exclusive and upper_exclusive make a threshold strict (value > lower, value < upper). "
+		    "allowed_expressions (an array of SQL expressions) gives values_in_set a typed set instead of the strings "
+		    "in params.allowed_values, and duplicate_count takes column_name as an array of names too. "
+		    "include_metadata := true appends the optional fields category and severity to every row.";
 		desc.parameter_names = {"spec_json"};
 		desc.parameter_types = {LogicalType(LogicalTypeId::VARCHAR)};
 		desc.examples = {

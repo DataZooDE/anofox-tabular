@@ -11,8 +11,8 @@ namespace anofox {
 
 namespace {
 
-// Contract producers: function (primary name and alias) -> output schema. A function is
-// listed only once its output carries every required column of its schema as it comes;
+// Contract producers: function (primary name and alias) -> output kind. A function is
+// listed only once its output carries every required column of its kind as it comes;
 // test/sql/contract_anofox_tabular.test asserts the tags and each producer's columns.
 struct ContractProducer {
 	const char *primary;
@@ -30,6 +30,27 @@ constexpr ContractProducer CONTRACT_PRODUCERS[] = {
     {"anofox_tab_rel_count_change_events", "rel_count_change_events", "events"},
     {"anofox_tab_metric_anomaly_iqr_events", "metric_anomaly_iqr_events", "events"},
     {"anofox_tab_rolling_values_in_set_events", "rolling_values_in_set_events", "events"},
+    // profile: column statistics, the table summary and semantic column types
+    {"anofox_tab_profile_table", "profile_table", "profile"},
+    {"anofox_tab_profile_summary", "profile_summary", "profile"},
+    {"anofox_tab_profile_semantic_types", "profile_semantic_types", "profile"},
+    // diff: row-level differences, and column-level schema drift (diff_schema)
+    {"anofox_tab_diff_joindiff", "diff_joindiff", "diff"},
+    {"anofox_tab_diff_hashdiff", "diff_hashdiff", "diff"},
+    {"anofox_tab_diff_schema", "diff_schema", "diff"},
+    // scores: anomaly scores of the input rows
+    {"anofox_tab_isolation_forest", "isolation_forest", "scores"},
+    {"anofox_tab_isolation_forest_mv", "isolation_forest_mv", "scores"},
+    {"anofox_tab_dbscan", "dbscan", "scores"},
+    {"anofox_tab_dbscan_mv", "dbscan_mv", "scores"},
+    {"anofox_tab_outlier_tree", "outlier_tree", "scores"},
+    // findings: PII found in a table
+    {"anofox_tab_pii_scan_table", "pii_scan_table", "findings"},
+    {"anofox_tab_pii_audit_table", "pii_audit_table", "findings"},
+    // clusters: duplicate clusters of the input records
+    {"anofox_tab_text_dedupe_clusters", "text_dedupe_clusters", "clusters"},
+    // mapping: source texts and their catalogue entries
+    {"anofox_tab_text_map_to_catalogue", "text_map_to_catalogue", "mapping"},
 };
 
 constexpr const char *CONTRACT_VERSION_FUNCTION = "anofox_contract_version";

@@ -104,6 +104,12 @@ string BuildQueryTableRef(const string &table_name) {
 	return "query_table('" + EscapeSqlStringLiteral(table_name) + "')";
 }
 
+string MissingRelationHint(const string &table_name) {
+	return QuotedTableNameHint(table_name) +
+	       " (CTEs and subqueries are not visible to VARCHAR table-name functions; materialize as a TEMP table or pass a "
+	       "subquery to a TABLE/PEG verb)";
+}
+
 string QuotedTableNameHint(const string &table_name) {
 	if (table_name.empty() || table_name[0] == '"' ||
 	    (table_name.find('.') == string::npos && table_name.find('"') == string::npos)) {
@@ -520,7 +526,7 @@ vector<ResolvedColumn> RequireRelationColumns(ClientContext &context, const stri
 		// that exists but no longer binds (e.g. its base table was dropped) is reported as is
 		if (error.Type() == ExceptionType::CATALOG && !LookupRelation(context, table_name).found) {
 			throw BinderException("%s: table '%s' does not exist%s", function_name, table_name,
-			                      QuotedTableNameHint(table_name));
+			                      MissingRelationHint(table_name));
 		}
 		auto newline = cause.find('\n');
 		if (newline != string::npos) {

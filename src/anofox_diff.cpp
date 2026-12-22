@@ -14,6 +14,7 @@
 #include "duckdb/main/client_context.hpp"
 #include "duckdb_compat.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <unordered_map>
@@ -67,7 +68,8 @@ vector<ResolvedColumn> GetRelationColumns(ClientContext &context, const string &
                                           const string &table_name) {
 	auto relation = LookupRelation(context, table_name);
 	if (!relation.found) {
-		throw BinderException("%s: table or view '%s' does not exist", function_name, table_name);
+		throw BinderException("%s: table or view '%s' does not exist%s", function_name, table_name,
+		                      MissingRelationHint(table_name));
 	}
 	if (relation.columns.empty()) {
 		throw BinderException("%s: unable to resolve the columns of view '%s'", function_name, table_name);
@@ -146,6 +148,19 @@ void RejectReservedColumnNames(const string &function_name, const vector<Resolve
 	}
 }
 
+bool IsUnsignedInteger(const LogicalType &type) {
+	switch (type.id()) {
+	case LogicalTypeId::UTINYINT:
+	case LogicalTypeId::USMALLINT:
+	case LogicalTypeId::UINTEGER:
+	case LogicalTypeId::UBIGINT:
+	case LogicalTypeId::UHUGEINT:
+		return true;
+	default:
+		return false;
+	}
+}
+
 // Whether a numeric type change only widens the type, so every source value is represented
 // exactly in the target type: a DECIMAL with at least as many integer and fraction digits, or a
 // wider signed or unsigned integer of the same signedness. Those changes are logged at debug
@@ -179,13 +194,9 @@ bool IsLosslessNumericWidening(const LogicalType &source_type, const LogicalType
 			return 0;
 		}
 	};
-	auto is_unsigned = [](LogicalTypeId id) {
-		return id == LogicalTypeId::UTINYINT || id == LogicalTypeId::USMALLINT || id == LogicalTypeId::UINTEGER ||
-		       id == LogicalTypeId::UBIGINT || id == LogicalTypeId::UHUGEINT;
-	};
 	auto source_rank = integer_rank(source_type.id());
 	auto target_rank = integer_rank(target_type.id());
-	return source_rank > 0 && target_rank > 0 && is_unsigned(source_type.id()) == is_unsigned(target_type.id()) &&
+	return source_rank > 0 && target_rank > 0 && IsUnsignedInteger(source_type) == IsUnsignedInteger(target_type) &&
 	       target_rank >= source_rank;
 }
 
@@ -404,16 +415,19 @@ static DiffArguments ResolveDiffArguments(const string &function_name, const Tab
 
 // A diff needs a unique primary key on both sides: with a repeated key every
 // source row joins every target row of that key and the diff reports false
-// changes. The guard is a filter on each side of the join whose uncorrelated
-// scalar subquery looks for one repeated key per table (GROUP BY groups NULLs
-// together, matching the NULL-safe join) and raises an error() naming it;
-// without a repeated key it is NULL and the filter keeps every row. Both
-// tables are checked in one subquery that prefers the source table and the
-// smallest key, and error() runs only on that single row, so the message is
-// the same on every run (two separate guards raced and named either table).
-// It runs inside the diff query itself, so it sees everything the diff sees
-// (TEMP tables, views, uncommitted rows); the cost is one GROUP BY over the
-// key per table.
+// changes. The guard is a one-row CTE that looks for one repeated key per table
+// (GROUP BY groups NULLs together, matching the NULL-safe join) and raises an
+// error() naming it; without a repeated key its column ok is true, and the
+// filter on it (KEY_GUARD_FILTER) keeps every row. Both tables are checked in
+// one subquery that prefers the source table and the smallest key, and error()
+// runs only on that single row, so the message is the same on every run (two
+// separate guards raced and named either table). Both join sides filter on the
+// guard, so it fails before the join even when one side is empty, and the CTE is
+// MATERIALIZED, so the cost stays one GROUP BY over the key per table. It runs
+// inside the diff query itself, so it sees everything the diff sees (TEMP
+// tables, views, uncommitted rows).
+constexpr const char *KEY_GUARD_FILTER = " WHERE (SELECT __anofox_key_guard.ok FROM __anofox_key_guard)";
+
 static string BuildRepeatedKeyMessages(const string &function_name, const string &table_name, const string &side,
                                        int side_order, const vector<string> &primary_keys) {
 	string key_cols;
@@ -432,12 +446,12 @@ static string BuildRepeatedKeyMessages(const string &function_name, const string
 	       " LIMIT 1)";
 }
 
-static string BuildUniqueKeyGuard(const string &function_name, const string &source_table,
-                                  const string &target_table, const vector<string> &primary_keys) {
-	return "(SELECT error(msg) FROM (SELECT msg FROM (" +
+static string BuildUniqueKeyGuardCTE(const string &function_name, const string &source_table,
+                                     const string &target_table, const vector<string> &primary_keys) {
+	return "__anofox_key_guard AS MATERIALIZED (SELECT (SELECT error(msg) FROM (SELECT msg FROM (" +
 	       BuildRepeatedKeyMessages(function_name, source_table, "source", 0, primary_keys) + " UNION ALL " +
 	       BuildRepeatedKeyMessages(function_name, target_table, "target", 1, primary_keys) +
-	       ") ORDER BY side LIMIT 1)) IS NULL";
+	       ") ORDER BY side LIMIT 1)) IS NULL AS ok)";
 }
 
 // `side`.`column` ("s" source, "t" target) in the form it is compared in (see ComparisonForm)
@@ -509,31 +523,29 @@ static string ChangedColumnsSQL(const DiffColumnPlan &plan) {
 	       " IS NULL THEN NULL::VARCHAR[] ELSE " + list + " END AS changed_columns";
 }
 
-static string GenerateJoinDiffSQL(const string &function_name, const string &source_table,
-                                  const string &target_table, const vector<string> &primary_keys,
-                                  const DiffColumnPlan &plan, bool include_all) {
+// The NULL-safe join condition on the key columns; `left` and `right` render the i-th key of their
+// side. Rows whose key components are NULL still match their counterpart on the other side.
+template <class LEFT, class RIGHT>
+static string KeyJoinConditionSQL(idx_t key_count, LEFT &&left, RIGHT &&right) {
+	string condition;
+	for (idx_t i = 0; i < key_count; i++) {
+		condition += (i > 0 ? " AND " : "") + left(i) + " IS NOT DISTINCT FROM " + right(i);
+	}
+	return condition;
+}
+
+// A diff side as a subquery with all its columns and the constant presence marker. The table is
+// referenced through query_table(), so hostile and schema-qualified names are handled by the
+// shared quoting helpers.
+static string MarkedSideSQL(const char *marker, const string &table_name, const string &filter) {
+	return "(SELECT true AS " + string(marker) + ", * FROM " + BuildQueryTableRef(table_name) + filter + ")";
+}
+
+// The output columns of a diff over the joined sides s and t (MarkedSideSQL): diff_type, the key
+// columns (`key_select`), the other target columns and changed_columns.
+static string DiffSelectListSQL(const string &key_select, const vector<string> &primary_keys,
+                                const DiffColumnPlan &plan) {
 	const auto &compare_columns = plan.compare_columns;
-	// NULL-safe primary key join condition: rows whose key components are
-	// NULL still match their counterpart on the other side
-	string pk_join_condition;
-	for (size_t i = 0; i < primary_keys.size(); i++) {
-		if (i > 0) {
-			pk_join_condition += " AND ";
-		}
-		pk_join_condition += SideColumnSQL("s", primary_keys[i], plan) + " IS NOT DISTINCT FROM " +
-		                     SideColumnSQL("t", primary_keys[i], plan);
-	}
-
-	// Build the COALESCE expressions for primary keys
-	string pk_select;
-	for (size_t i = 0; i < primary_keys.size(); i++) {
-		if (i > 0) {
-			pk_select += ", ";
-		}
-		pk_select += "COALESCE(" + SideColumnSQL("s", primary_keys[i], plan) + ", " +
-		             SideColumnSQL("t", primary_keys[i], plan) + ") AS " + QuoteSqlIdentifier(primary_keys[i]);
-	}
-
 	// Classify rows via the side-presence markers (robust against NULL keys)
 	string sql = "SELECT ";
 	sql += "CASE ";
@@ -554,7 +566,7 @@ static string GenerateJoinDiffSQL(const string &function_name, const string &sou
 	}
 
 	sql += "ELSE 'unchanged' END AS diff_type, ";
-	sql += pk_select;
+	sql += key_select;
 
 	// Add all columns from target except primary keys and the presence marker
 	// (showing target values for changed rows)
@@ -563,25 +575,162 @@ static string GenerateJoinDiffSQL(const string &function_name, const string &sou
 	for (size_t i = 0; i < primary_keys.size(); i++) {
 		sql += ", " + QuoteSqlIdentifier(primary_keys[i]);
 	}
-	sql += "), " + ChangedColumnsSQL(plan);
+	return sql + "), " + ChangedColumnsSQL(plan);
+}
 
-	// Wrap each side with a constant presence marker; table references go
-	// through query_table() so hostile and schema-qualified names are handled
-	// by the shared quoting helpers
-	sql += " FROM (SELECT true AS " + string(SOURCE_PRESENT_MARKER) + ", * FROM " + BuildQueryTableRef(source_table) +
-	       " WHERE " + BuildUniqueKeyGuard(function_name, source_table, target_table, primary_keys) + ") s ";
-	sql += "FULL OUTER JOIN (SELECT true AS " + string(TARGET_PRESENT_MARKER) + ", * FROM " +
-	       BuildQueryTableRef(target_table) + " WHERE " +
-	       BuildUniqueKeyGuard(function_name, source_table, target_table, primary_keys) + ") t ";
-	sql += "ON " + pk_join_condition;
+// Drop the unchanged rows of a diff query. The filter names the qualified output column: in the
+// join's WHERE an unqualified diff_type would bind to a source column of that name instead of the
+// computed classification.
+static string OnlyDifferencesSQL(const string &diff_sql) {
+	return "SELECT * FROM (" + diff_sql + ") AS __anofox_diff WHERE __anofox_diff.diff_type != 'unchanged'";
+}
 
-	if (!include_all) {
-		// Filter on the qualified output column: in the join's WHERE an unqualified diff_type
-		// would bind to a source column of that name instead of the computed classification
-		sql = "SELECT * FROM (" + sql + ") AS __anofox_diff WHERE __anofox_diff.diff_type != 'unchanged'";
+static string GenerateJoinDiffSQL(const string &function_name, const string &source_table,
+                                  const string &target_table, const vector<string> &primary_keys,
+                                  const DiffColumnPlan &plan, bool include_all) {
+	auto source_key = [&](idx_t i) { return SideColumnSQL("s", primary_keys[i], plan); };
+	auto target_key = [&](idx_t i) { return SideColumnSQL("t", primary_keys[i], plan); };
+	string key_select;
+	for (idx_t i = 0; i < primary_keys.size(); i++) {
+		key_select += (i > 0 ? ", " : "") + string("COALESCE(") + source_key(i) + ", " + target_key(i) + ") AS " +
+		              QuoteSqlIdentifier(primary_keys[i]);
 	}
+	string sql = DiffSelectListSQL(key_select, primary_keys, plan) + " FROM " +
+	             MarkedSideSQL(SOURCE_PRESENT_MARKER, source_table, KEY_GUARD_FILTER) + " s FULL OUTER JOIN " +
+	             MarkedSideSQL(TARGET_PRESENT_MARKER, target_table, KEY_GUARD_FILTER) + " t ON " +
+	             KeyJoinConditionSQL(primary_keys.size(), source_key, target_key);
+	return "WITH " + BuildUniqueKeyGuardCTE(function_name, source_table, target_table, primary_keys) + " " +
+	       (include_all ? sql : OnlyDifferencesSQL(sql));
+}
 
-	return sql;
+//===--------------------------------------------------------------------===//
+// HashDiff - two-phase, hash-first
+//===--------------------------------------------------------------------===//
+
+// The type both sides of a numeric compare column are cast to before hashing, so that equal values
+// hash equally across a type change; empty when the types are the same. A cast must not fail (it
+// also runs for rows without a counterpart) and must not map two different values to one, which
+// would hide a change. Pairs without a common exact type are hashed as text: equal values may then
+// hash differently (1 vs 1.00), which only sends the row to the exact comparison of phase 2.
+static string CommonHashType(const LogicalType &source_type, const LogicalType &target_type) {
+	if (source_type == target_type) {
+		return string();
+	}
+	if (IsFloatingPoint(source_type) || IsFloatingPoint(target_type)) {
+		return "DOUBLE"; // the comparison itself is no finer than DOUBLE
+	}
+	auto is_hugeint = [](const LogicalType &type) {
+		return type.id() == LogicalTypeId::HUGEINT || type.id() == LogicalTypeId::UHUGEINT;
+	};
+	if (source_type.id() == LogicalTypeId::DECIMAL || target_type.id() == LogicalTypeId::DECIMAL) {
+		uint8_t source_width = 0, source_scale = 0, target_width = 0, target_scale = 0;
+		if (is_hugeint(source_type) || is_hugeint(target_type) ||
+		    !source_type.GetDecimalProperties(source_width, source_scale) ||
+		    !target_type.GetDecimalProperties(target_width, target_scale)) {
+			return "VARCHAR";
+		}
+		int scale = std::max<int>(source_scale, target_scale);
+		int integer_digits = std::max<int>(source_width - source_scale, target_width - target_scale);
+		constexpr int MAX_DECIMAL_WIDTH = 38;
+		return integer_digits + scale <= MAX_DECIMAL_WIDTH ? "DECIMAL(38, " + std::to_string(scale) + ")" : "VARCHAR";
+	}
+	if (IsUnsignedInteger(source_type) && IsUnsignedInteger(target_type)) {
+		return "UHUGEINT";
+	}
+	bool has_uhugeint =
+	    source_type.id() == LogicalTypeId::UHUGEINT || target_type.id() == LogicalTypeId::UHUGEINT;
+	return has_uhugeint ? "VARCHAR" : "HUGEINT";
+}
+
+// Compare column `column` of `side` ("s" or "t") as an argument of the row hash: values that
+// ColumnDiffersSQL finds different never become the same argument.
+static string HashArgumentSQL(const string &side, const string &column, const DiffColumnPlan &plan) {
+	auto expr = SideColumnSQL(side, column, plan);
+	auto types = plan.compare_types.find(StringUtil::Lower(column));
+	if (types == plan.compare_types.end()) {
+		return expr;
+	}
+	auto &source_type = types->second.first;
+	auto &target_type = types->second.second;
+	if (source_type != target_type && !(source_type.IsNumeric() && target_type.IsNumeric())) {
+		return expr; // SideColumnSQL gave both sides the same type (text or UTC timestamp)
+	}
+	if (plan.float_precision >= 0 && IsFloatingPoint(side == "s" ? source_type : target_type)) {
+		expr = "round(" + expr + ", " + std::to_string(plan.float_precision) + ")";
+	}
+	auto common_type = CommonHashType(source_type, target_type);
+	if (!common_type.empty()) {
+		expr = "CAST(" + expr + " AS " + common_type + ")";
+	}
+	if (IsFloatingPoint(source_type) || IsFloatingPoint(target_type)) {
+		// -0.0 equals 0.0; NULL and NaN fall through to ELSE
+		expr = "CASE WHEN " + expr + " = 0 THEN 0.0 ELSE " + expr + " END";
+	}
+	return expr;
+}
+
+// One side of phase 1: presence marker, key columns (in the compared form) and the row hash
+static string HashedSideSQL(const string &side, const char *marker, const string &table_name,
+                            const vector<string> &primary_keys, const DiffColumnPlan &plan) {
+	string sql = "SELECT true AS " + string(marker);
+	for (idx_t i = 0; i < primary_keys.size(); i++) {
+		sql += ", " + SideColumnSQL(side, primary_keys[i], plan) + " AS __anofox_pk_" + std::to_string(i);
+	}
+	string arguments;
+	for (auto &column : plan.compare_columns) {
+		arguments += (arguments.empty() ? "" : ", ") + HashArgumentSQL(side, column, plan);
+	}
+	sql += ", " + (arguments.empty() ? string("CAST(0 AS UBIGINT)") : "hash(" + arguments + ")") + " AS __anofox_hash";
+	return sql + " FROM " + BuildQueryTableRef(table_name) + " AS " + side + KEY_GUARD_FILTER;
+}
+
+// Phase 1 joins only the keys and one 64-bit hash of the compare columns per row and keeps the keys
+// that are added, removed or whose hashes differ. Phase 2 reads the full rows of those keys only
+// and classifies them exactly like diff_joindiff, so a hash that differs for equal values costs
+// time but never reports a change. (Two different rows of one key with the same 64-bit hash, a
+// chance of about 1 in 2^64 per row, would be missed.)
+// The keys are carried per side, not coalesced: a key retyped to a coarser type (BIGINT -> DOUBLE)
+// would otherwise find several rows of the finer side. Phase 2 joins on the presence markers too,
+// as an equality, so an added row with a NULL key does not find a source row with a NULL key.
+static string GenerateHashDiffSQL(const string &function_name, const string &source_table,
+                                  const string &target_table, const vector<string> &primary_keys,
+                                  const DiffColumnPlan &plan) {
+	const string source_present = SOURCE_PRESENT_MARKER;
+	const string target_present = TARGET_PRESENT_MARKER;
+	auto numbered = [](const char *prefix) {
+		return [prefix](idx_t i) { return prefix + std::to_string(i); };
+	};
+
+	string sql = "WITH " + BuildUniqueKeyGuardCTE(function_name, source_table, target_table, primary_keys);
+	sql += ", __anofox_s_hashes AS (" +
+	       HashedSideSQL("s", SOURCE_PRESENT_MARKER, source_table, primary_keys, plan) + ")";
+	sql += ", __anofox_t_hashes AS (" +
+	       HashedSideSQL("t", TARGET_PRESENT_MARKER, target_table, primary_keys, plan) + ")";
+	sql += ", __anofox_diff_keys AS MATERIALIZED (SELECT s." + source_present + ", t." + target_present;
+	string key_select;
+	for (idx_t i = 0; i < primary_keys.size(); i++) {
+		auto index = std::to_string(i);
+		sql += ", s.__anofox_pk_" + index + " AS __anofox_s_pk_" + index;
+		sql += ", t.__anofox_pk_" + index + " AS __anofox_t_pk_" + index;
+		key_select += (i > 0 ? ", " : "") + string("COALESCE(k.__anofox_s_pk_") + index + ", k.__anofox_t_pk_" + index +
+		              ") AS " + QuoteSqlIdentifier(primary_keys[i]);
+	}
+	sql += " FROM __anofox_s_hashes AS s FULL OUTER JOIN __anofox_t_hashes AS t ON " +
+	       KeyJoinConditionSQL(primary_keys.size(), numbered("s.__anofox_pk_"), numbered("t.__anofox_pk_")) +
+	       " WHERE s." + source_present + " IS NULL OR t." + target_present +
+	       " IS NULL OR s.__anofox_hash IS DISTINCT FROM t.__anofox_hash) ";
+
+	auto source_key = [&](idx_t i) { return SideColumnSQL("s", primary_keys[i], plan); };
+	auto target_key = [&](idx_t i) { return SideColumnSQL("t", primary_keys[i], plan); };
+	return sql +
+	       OnlyDifferencesSQL(
+	           DiffSelectListSQL(key_select, primary_keys, plan) + " FROM __anofox_diff_keys AS k LEFT JOIN " +
+	           MarkedSideSQL(SOURCE_PRESENT_MARKER, source_table, "") + " s ON k." + source_present + " = s." +
+	           source_present + " AND " +
+	           KeyJoinConditionSQL(primary_keys.size(), source_key, numbered("k.__anofox_s_pk_")) + " LEFT JOIN " +
+	           MarkedSideSQL(TARGET_PRESENT_MARKER, target_table, "") + " t ON k." + target_present + " = t." +
+	           target_present + " AND " +
+	           KeyJoinConditionSQL(primary_keys.size(), target_key, numbered("k.__anofox_t_pk_")));
 }
 
 static unique_ptr<TableRef> JoinDiffBindReplace(ClientContext &context, TableFunctionBindInput &input) {
@@ -638,21 +787,27 @@ static unique_ptr<TableRef> JoinDiffBindReplace(ClientContext &context, TableFun
 	return std::move(subquery_ref);
 }
 
-// HashDiff bind_replace - wraps JoinDiff with separate telemetry tracking
+// HashDiff bind_replace - the two-phase plan of GenerateHashDiffSQL
 static unique_ptr<TableRef> HashDiffBindReplace(ClientContext &context, TableFunctionBindInput &input) {
 	PostHogTelemetry::Instance().RecordFunctionCall("diff_hashdiff");
-	// HashDiff currently executes the same NULL-safe full outer join plan as
-	// JoinDiff; it is tracked separately for telemetry purposes.
 
-	// The hash/bisection algorithm behind bisection_threshold/bisection_factor
-	// (positional 3 and 4) is not implemented; reject the parameters, passed
-	// positionally or by name, instead of silently ignoring them
+	// The bisection algorithm behind bisection_threshold/bisection_factor (positional 3 and 4)
+	// is not implemented; reject the parameters, passed positionally or by name, instead of
+	// silently ignoring them
 	if (ResolveArgument(input, 3, "bisection_threshold") || ResolveArgument(input, 4, "bisection_factor")) {
 		throw BinderException("diff_hashdiff: the bisection_threshold/bisection_factor parameters are not implemented "
-		                      "yet; remove them (diff_hashdiff currently computes the same full diff as diff_joindiff)");
+		                      "yet; remove them (diff_hashdiff compares one hash per row and returns the same "
+		                      "differences as diff_joindiff)");
 	}
 
 	auto args = ResolveDiffArguments("diff_hashdiff", input);
+
+	// compare_columns (named only, NULL or omitted: all shared non-key columns)
+	vector<string> compare_columns;
+	auto compare_value = duckdb_compat::FindNamedParameter(input.named_parameters, "compare_columns");
+	if (compare_value) {
+		compare_columns = ParseColumnList(*compare_value);
+	}
 
 	// float_precision (named only, default: no rounding)
 	int32_t float_precision = -1;
@@ -664,18 +819,19 @@ static unique_ptr<TableRef> HashDiffBindReplace(ClientContext &context, TableFun
 		}
 	}
 
-	// Validate both schemas and resolve the compare set (all shared non-key columns)
-	auto plan =
-	    ResolveCompareColumns(context, "diff_hashdiff", args.source_table, args.target_table, args.primary_keys, {});
+	// Validate both schemas and resolve the effective compare set
+	auto plan = ResolveCompareColumns(context, "diff_hashdiff", args.source_table, args.target_table,
+	                                  args.primary_keys, compare_columns);
 	plan.float_precision = float_precision;
+	AnofoxTrace(AnofoxLogLevel::Debug, "diff_hashdiff: hashing " + std::to_string(plan.compare_columns.size()) +
+	                                       " compare column(s) per row");
 	if (float_precision >= 0) {
 		AnofoxTrace(AnofoxLogLevel::Debug, "diff_hashdiff: FLOAT/DOUBLE compare columns rounded to " +
 		                                       std::to_string(float_precision) + " decimal digit(s)");
 	}
 
-	// Generate SQL query using same logic as JoinDiff
-	string sql = GenerateJoinDiffSQL("diff_hashdiff", args.source_table, args.target_table, args.primary_keys,
-	                                 plan, false);
+	string sql =
+	    GenerateHashDiffSQL("diff_hashdiff", args.source_table, args.target_table, args.primary_keys, plan);
 
 	// Parse and return as SubqueryRef
 	auto subquery_ref = ParseSubquery(sql, context,
@@ -778,6 +934,7 @@ static void AddJoinDiffNamedParameters(TableFunction &fn) {
 
 static void AddHashDiffNamedParameters(TableFunction &fn) {
 	AddCommonDiffNamedParameters(fn);
+	duckdb_compat::AddNamedParameter(fn, "compare_columns", LogicalType::LIST(LogicalType(LogicalTypeId::VARCHAR)));
 	// Declared so they reach the bind, which rejects them as not implemented
 	duckdb_compat::AddNamedParameter(fn, "bisection_threshold", LogicalType(LogicalTypeId::BIGINT));
 	duckdb_compat::AddNamedParameter(fn, "bisection_factor", LogicalType(LogicalTypeId::BIGINT));
@@ -799,7 +956,8 @@ static void AddDiffOverloads(TableFunctionSet &set, const char *name, decltype(T
 void RegisterDiffFunctions(ExtensionLoader &loader) {
 	// The diff functions are implemented purely as bind_replace SQL rewrites:
 	// they accept table NAMES (VARCHAR) and expand into a FULL OUTER JOIN query
-	// that DuckDB optimizes and executes natively.
+	// that DuckDB optimizes and executes natively (diff_hashdiff: a join of keys
+	// and row hashes first, see GenerateHashDiffSQL).
 
 	const LogicalType varchar_type(LogicalTypeId::VARCHAR);
 	const LogicalType list_type = LogicalType::LIST(varchar_type);
@@ -837,12 +995,12 @@ void RegisterDiffFunctions(ExtensionLoader &loader) {
 
 	//===--------------------------------------------------------------------===//
 	// HashDiff Function Registration
-	// Note: Currently uses the same bind_replace rewrite as JoinDiff. The
-	// bisection_threshold/bisection_factor overloads and named parameters
-	// remain registered so that callers get a clear "not implemented" binder
-	// error instead of a generic overload-resolution failure or silently
-	// ignored parameters. compare_columns/include_all are not declared, so
-	// passing them by name is a binder error.
+	// Note: The bisection_threshold/bisection_factor overloads and named
+	// parameters remain registered so that callers get a clear "not
+	// implemented" binder error instead of a generic overload-resolution
+	// failure or silently ignored parameters. compare_columns is named only,
+	// because the fourth positional argument is bisection_threshold.
+	// include_all is not declared, so passing it is a binder error.
 	//===--------------------------------------------------------------------===//
 
 	// Register anofox_tab_diff_hashdiff with all overloads (alias: diff_hashdiff)
@@ -860,10 +1018,11 @@ void RegisterDiffFunctions(ExtensionLoader &loader) {
 
 	{
 		FunctionDescription desc;
-		desc.description = "Computes a row-level diff between two tables using a primary key (VARCHAR or VARCHAR[]). Currently identical to diff_joindiff; the bisection_threshold/bisection_factor parameters are not implemented and rejected. float_precision := INTEGER rounds FLOAT/DOUBLE columns to that many decimal digits before comparing.";
+		desc.description = "Computes a row-level diff between two tables using a primary key (VARCHAR or VARCHAR[]), in two phases: it first joins only the keys and a 64-bit hash of the compared columns per row, then reads and compares the full rows of the keys that were added, removed or whose hashes differ. Returns the same columns and differences as diff_joindiff, without unchanged rows. compare_columns := VARCHAR[] limits the comparison to these columns (default: all shared non-key columns). float_precision := INTEGER rounds FLOAT/DOUBLE columns to that many decimal digits before comparing. bisection_threshold and bisection_factor are reserved: they are not implemented and rejected.";
 		desc.parameter_names = {"source_table", "target_table", "primary_key", "bisection_threshold", "bisection_factor"};
 		desc.examples = {"SELECT * FROM diff_hashdiff('products_v1', 'products_v2', 'product_id');",
-		                 "SELECT * FROM diff_hashdiff('products_v1', 'products_v2', ['product_id', 'sku']);"};
+		                 "SELECT * FROM diff_hashdiff('products_v1', 'products_v2', ['product_id', 'sku'], "
+		                 "compare_columns := ['price']);"};
 		desc.categories = {"diff", "data-quality"};
 
 		RegisterTableFunctionSetWithAlias(loader, hashdiff_set, "diff_hashdiff", {std::move(desc)});

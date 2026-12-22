@@ -182,9 +182,9 @@ static string GenerateValuesInSetSQL(const string &table_ref, const string &colu
 		"in_set_count, "
 		"total_count, "
 		+ min_val + " AS threshold, "
-		"(SELECT COALESCE(array_agg(v), []::VARCHAR[]) FROM ("
+		"(SELECT COALESCE(array_agg(v ORDER BY v), []::VARCHAR[]) FROM ("
 		"  SELECT DISTINCT " + col_str + " AS v FROM " + table_ref +
-		"  WHERE " + col_id + " IS NOT NULL AND NOT list_contains(" + allowed_array + ", " + col_str + ") LIMIT 5"
+		"  WHERE " + col_id + " IS NOT NULL AND NOT list_contains(" + allowed_array + ", " + col_str + ") ORDER BY v LIMIT 5"
 		")) AS sample_violations, "
 		"CASE "
 		"  WHEN total_count = 0 THEN 'No non-NULL values to evaluate; values-in-set check passed trivially' "
@@ -698,14 +698,17 @@ static string GenerateOccurrenceSQL(const string &table_ref, const string &colum
 	string col_id = QuoteSqlIdentifier(column_name);
 	bool is_max = mode_keyword == "max";
 	string extreme_agg = is_max ? "MAX(c)" : "MIN(c)";
-	string extreme_val_agg = is_max ? "arg_max(val, c)" : "arg_min(val, c)";
+	// Among values that occur equally often the smallest one, so the result does not depend on the
+	// order of the groups
+	string extreme_value = string("(SELECT val FROM __anofox_counts ORDER BY c ") + (is_max ? "DESC" : "ASC") +
+	                       ", val ASC LIMIT 1)";
 
 	return "WITH __anofox_counts AS ("
 		"SELECT CAST(" + col_id + " AS VARCHAR) AS val, COUNT(*) AS c "
 		"FROM " + table_ref + " WHERE " + col_id + " IS NOT NULL GROUP BY 1"
 		"), "
 		"__anofox_summary AS ("
-		"SELECT " + extreme_agg + " AS occurrence, " + extreme_val_agg + " AS extreme_value, "
+		"SELECT " + extreme_agg + " AS occurrence, " + extreme_value + " AS extreme_value, "
 		"COUNT(*) AS distinct_values FROM __anofox_counts"
 		") "
 		"SELECT "
@@ -1081,8 +1084,8 @@ static string GenerateRelCountChangeSQL(const string &table_ref, const string &d
 // strictly before the reference date, derives Q1/Q3 bounds with multiplier k, and flags
 // the reference day when it falls outside the bounds selected by mode. In row-count mode a
 // reference day without rows counts 0 rows; the baseline holds the days with rows only.
-// Trivial-pass semantics: empty input, an empty baseline window or (with a metric_column) a
-// reference day without a metric value pass with a message.
+// Trivial-pass semantics: empty input, a baseline window without days or without a finite metric
+// value, or (with a metric_column) a reference day without a metric value pass with a message.
 static string GenerateMetricAnomalyIQRSQL(const string &table_ref, const string &date_column,
                                           const LogicalType &date_type, const string &metric_column,
                                           int64_t window_days, const Value &k, const string &mode,
@@ -1094,8 +1097,12 @@ static string GenerateMetricAnomalyIQRSQL(const string &table_ref, const string 
 	string infinite = InfiniteTimeSQL(date_id, date_type, "DATE");
 	string infinite_suffix = InfiniteDatesSuffixSQL(table_ref, date_column, date_type);
 	string window_val = std::to_string(window_days);
-	string metric_expr =
-	    metric_column.empty() ? "CAST(COUNT(*) AS DOUBLE)" : "AVG(CAST(" + QuoteSqlIdentifier(metric_column) + " AS DOUBLE))";
+	string metric_expr = "CAST(COUNT(*) AS DOUBLE)";
+	if (!metric_column.empty()) {
+		// NaN and Inf values are no measurements: a day of nothing else has no metric value
+		string metric_value = "CAST(" + QuoteSqlIdentifier(metric_column) + " AS DOUBLE)";
+		metric_expr = "AVG(" + metric_value + ") FILTER (WHERE isfinite(" + metric_value + "))";
+	}
 
 	// Row-count mode: a reference day without rows is a count of 0 (as in rel_count_change), so a
 	// feed that stops fails instead of passing trivially. A metric_column has no value on such a day.
@@ -1123,7 +1130,8 @@ static string GenerateMetricAnomalyIQRSQL(const string &table_ref, const string 
 		// One baseline per reference date: the days strictly before it within the window
 		// (COUNT(w.d), not COUNT(w.m): a day whose metric is NULL still counts as a baseline day)
 		"__anofox_stats AS ("
-		"SELECT r.ref_d, QUANTILE_CONT(w.m, 0.25) AS q1, QUANTILE_CONT(w.m, 0.75) AS q3, COUNT(w.d) AS n "
+		"SELECT r.ref_d, QUANTILE_CONT(w.m, 0.25) FILTER (WHERE isfinite(w.m)) AS q1, "
+		"  QUANTILE_CONT(w.m, 0.75) FILTER (WHERE isfinite(w.m)) AS q3, COUNT(w.d) AS n "
 		"FROM __anofox_ref r LEFT JOIN __anofox_daily w ON w.d < r.ref_d AND w.d >= r.ref_d - " + window_val + " "
 		"GROUP BY r.ref_d"
 		"), "
@@ -1137,7 +1145,7 @@ static string GenerateMetricAnomalyIQRSQL(const string &table_ref, const string 
 		") "
 		"SELECT "
 		"CASE "
-		"  WHEN reference_date IS NULL OR metric_value IS NULL OR baseline_days = 0 THEN 'pass' "
+		"  WHEN reference_date IS NULL OR metric_value IS NULL OR baseline_days = 0 OR q1 IS NULL OR q3 IS NULL THEN 'pass' "
 		"  WHEN " + fail_check + " THEN 'fail' "
 		"  ELSE 'pass' "
 		"END AS status, "
@@ -1149,6 +1157,8 @@ static string GenerateMetricAnomalyIQRSQL(const string &table_ref, const string 
 		"  WHEN reference_date IS NULL THEN 'No dates to evaluate (table is empty or date column is all NULL)' "
 		"  WHEN metric_value IS NULL THEN 'No metric value on ' || CAST(reference_date AS VARCHAR) || '; check passed trivially' "
 		"  WHEN baseline_days = 0 THEN 'No baseline window before ' || CAST(reference_date AS VARCHAR) || '; check passed trivially' "
+		"  WHEN q1 IS NULL OR q3 IS NULL THEN 'No finite metric value in the baseline window before ' || "
+		"    CAST(reference_date AS VARCHAR) || '; check passed trivially' "
 		"  WHEN " + fail_check + " THEN "
 		"    'Metric ' || " + RoundedNumberSQL("metric_value") + " || ' on ' || CAST(reference_date AS VARCHAR) || "
 		"    ' is outside IQR bounds [' || " + RoundedNumberSQL("lower_bound") + " || ', ' || " + RoundedNumberSQL("upper_bound") + " || '] (mode: " + mode + ")' "

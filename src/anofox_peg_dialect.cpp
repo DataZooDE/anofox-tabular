@@ -1,15 +1,21 @@
 #include "anofox_peg_dialect.hpp"
 
+#include "anofox_check.hpp"
 #include "anofox_sql_utils.hpp"
 #include "anofox_trace.hpp"
+#include "duckdb/common/error_data.hpp"
 #include "duckdb/common/exception.hpp"
+#include "duckdb/common/exception/parser_exception.hpp"
 #include "duckdb/common/string_util.hpp"
 #include "duckdb/main/config.hpp"
 #include "duckdb/main/database.hpp"
+#include "duckdb/parser/expression/cast_expression.hpp"
 #include "duckdb/parser/expression/constant_expression.hpp"
 #include "duckdb/parser/expression/function_expression.hpp"
 #include "duckdb/parser/expression/star_expression.hpp"
+#include "duckdb/parser/expression/subquery_expression.hpp"
 #include "duckdb/parser/parsed_data/create_info.hpp"
+#include "duckdb/parser/parsed_expression_iterator.hpp"
 #include "duckdb/parser/parser.hpp"
 #include "duckdb/parser/qualified_name.hpp"
 #include "duckdb/parser/query_node/select_node.hpp"
@@ -49,6 +55,8 @@ struct TabularCheckEntryData {
 	string check_name;
 	string check_type;
 	string column_name;
+	//! duplicate_count: the key columns (column_name lists them for check names)
+	vector<string> duplicate_columns;
 	bool has_lower = false;
 	bool has_upper = false;
 	double lower = 0.0;
@@ -59,15 +67,22 @@ struct TabularCheckEntryData {
 	string pattern;
 	vector<string> allowed_values;
 	bool has_allowed_values = false;
+	//! values_in_set whose set is not all string literals: the elements as SQL, compared typed
+	vector<string> allowed_expressions;
+	bool has_allowed_expressions = false;
 	string agg;
 	string mode;
 	string expression;
+	//! Whether TRY() can wrap the expression or the typed set (SupportsTry)
+	bool supports_try = true;
 	string question;
 	string semantic_threshold;
 	string semantic_model;
 	bool has_semantic_allow_remote = false;
 	bool semantic_allow_remote = false;
 	string right_table;
+	//! right_table as SQL identifiers, for the FROM clause of generated SQL
+	string right_table_sql;
 	vector<string> left_keys;
 	vector<string> right_keys;
 	string date_column;
@@ -84,6 +99,10 @@ struct TabularCheckEntryData {
 	bool has_fail_on_empty = false;
 	bool fail_on_empty = false;
 	vector<string> schema_columns;
+	string category;
+	string severity;
+	//! The rule options given in the statement, in lower case
+	vector<string> option_names;
 	bool is_row_rule = false;
 	string row_pred_sql;
 };
@@ -242,6 +261,7 @@ static string ExtractFirstToken(ParseResult &pr) {
 	}
 }
 
+//! Parse SQL the dialect generated from fixed text; a failure is a bug of the dialect
 unique_ptr<SelectStatement> ParseStandardSelect(const string &sql) {
 	Parser parser(ParserOptions::Builtin());
 	parser.ParseQuery(sql);
@@ -264,6 +284,58 @@ unique_ptr<SelectStatement> WrapAsSqlAudit(const string &sql_text) {
 	return ParseStandardSelect("SELECT " + QuoteLiteral(sql_text) + " AS sql");
 }
 
+//! The cause of a parse failure; an internal or fatal error is not one and passes on
+static string ParseFailureCause(const std::exception &ex) {
+	ErrorData error(ex);
+	if (error.Type() == ExceptionType::FATAL || error.Type() == ExceptionType::INTERNAL) {
+		error.Throw();
+	}
+	return error.RawMessage();
+}
+
+//! Parse generated SQL that holds expressions of the statement: a failure is an error of the
+//! statement that names the verb, and the verb whose SQL mode shows the generated SQL
+unique_ptr<SelectStatement> ParseDialectSelect(const string &sql, const char *verb, const char *hint_verb) {
+	string cause = "not a single SELECT statement";
+	try {
+		Parser parser(ParserOptions::Builtin());
+		parser.ParseQuery(sql);
+		if (parser.statements.size() == 1 && parser.statements[0]->type == StatementType::SELECT_STATEMENT) {
+			return unique_ptr_cast<SQLStatement, SelectStatement>(std::move(parser.statements[0]));
+		}
+	} catch (const std::exception &ex) {
+		cause = ParseFailureCause(ex);
+	}
+	AnofoxTrace(AnofoxLogLevel::Debug, string("peg: ") + verb + ": generated SQL does not parse: " + sql);
+	throw ParserException("%s: invalid generated SQL: %s (inspect generated SQL with %s SQL ...)", verb, cause,
+	                      hint_verb);
+}
+
+//! "<verb>: invalid <option> '<value>': <cause> (inspect generated SQL with <verb> SQL ...)"
+[[noreturn]] static void ThrowInvalidOption(const char *verb, const string &option, const string &value,
+                                            const string &cause) {
+	throw ParserException("%s: invalid %s '%s': %s (inspect generated SQL with %s SQL ...)", verb, option, value,
+	                      cause, verb);
+}
+
+//! Parse the text of the option or clause `option_name` as exactly one SQL expression
+unique_ptr<ParsedExpression> ParseDialectExpr(const string &expr_sql, const char *verb, const char *option_name) {
+	string cause = "not a single SQL expression";
+	try {
+		// In parentheses nothing can follow the expression; without them it cannot close them
+		Parser grouped(ParserOptions::Builtin());
+		grouped.ParseExpressionList("(" + expr_sql + "\n)");
+		Parser parser(ParserOptions::Builtin());
+		auto expressions = parser.ParseExpressionList(expr_sql);
+		if (expressions.size() == 1) {
+			return std::move(expressions[0]);
+		}
+	} catch (const std::exception &ex) {
+		cause = ParseFailureCause(ex);
+	}
+	ThrowInvalidOption(verb, option_name, expr_sql, cause);
+}
+
 unique_ptr<SelectStatement> MakeTableFunctionSelect(const string &func_name, vector<FunctionArgument> args,
                                                     bool is_sql) {
 	auto tf = make_uniq<TableFunctionRef>();
@@ -284,6 +356,20 @@ unique_ptr<SelectStatement> MaybeWrapSql(unique_ptr<SelectStatement> stmt, bool 
 		return WrapAsSqlAudit(stmt->ToString());
 	}
 	return stmt;
+}
+
+//! A subquery source as the TABLE argument of an anofox_tab_*_query function
+FunctionArgument SubqueryArg(unique_ptr<SelectStatement> inner_stmt) {
+	auto subquery = make_uniq<SubqueryExpression>();
+	subquery->SubqueryMutable() = std::move(inner_stmt);
+	subquery->GetSubqueryTypeMutable() = SubqueryType::SCALAR;
+	return FunctionArgument(unique_ptr<ParsedExpression>(std::move(subquery)));
+}
+
+//! The statement in a Parens(SelectStatementInternal) node
+unique_ptr<SelectStatement> TransformSubquerySource(PEGTransformer &transformer, ParseResult &pr) {
+	auto &inner_pr = PEGTransformerFactory::ExtractResultFromParens(UnwrapToParens(pr));
+	return transformer.Transform<unique_ptr<SelectStatement>>(inner_pr);
 }
 
 FunctionArgument NamedArg(const string &name, unique_ptr<ParsedExpression> expr) {
@@ -309,8 +395,44 @@ string UnquoteIfLiteral(const ParsedExpression &expr) {
 	return expr.ToString();
 }
 
+//! The text of a literal, also of a typed one: DATE '2026-01-31' and '2026-01-31'::DATE are casts
+string LiteralText(const ParsedExpression &expr) {
+	if (expr.GetExpressionClass() == ExpressionClass::CAST) {
+		auto &child = expr.Cast<CastExpression>().Child();
+		if (child.GetExpressionType() == ExpressionType::VALUE_CONSTANT) {
+			return UnquoteIfLiteral(child);
+		}
+	}
+	return UnquoteIfLiteral(expr);
+}
+
+static bool IsLiteralOfKind(const ParsedExpression &expr, LiteralKind kind) {
+	return expr.GetExpressionType() == ExpressionType::VALUE_CONSTANT &&
+	       expr.Cast<ConstantExpression>().GetLiteral().kind == kind;
+}
+
 string ToLowerAscii(string s) {
 	return StringUtil::Lower(s);
+}
+
+//! Whether TRY() can wrap `expr`: DuckDB rejects it around a subquery or a volatile function. There
+//! is no catalog at parse time, so only the volatile functions of DuckDB itself are known.
+static bool SupportsTry(const ParsedExpression &expr) {
+	static const vector<string> VOLATILE_FUNCTIONS = {"random",  "setseed", "uuid",    "gen_random_uuid", "uuidv4",
+	                                                  "uuidv7",  "nextval", "currval", "error",           "write_log"};
+	if (expr.HasSubquery()) {
+		return false;
+	}
+	if (expr.GetExpressionClass() == ExpressionClass::FUNCTION) {
+		const string name = ToLowerAscii(IdStr(expr.Cast<FunctionExpression>().FunctionName()));
+		if (std::find(VOLATILE_FUNCTIONS.begin(), VOLATILE_FUNCTIONS.end(), name) != VOLATILE_FUNCTIONS.end()) {
+			return false;
+		}
+	}
+	bool supported = true;
+	ParsedExpressionIterator::EnumerateChildren(
+	    expr, [&](const ParsedExpression &child) { supported = supported && SupportsTry(child); });
+	return supported;
 }
 
 vector<FunctionArgument> TransformOptWithOptions(PEGTransformer &transformer, OptionalParseResult &with_opt) {
@@ -332,7 +454,7 @@ string FormatNamedArgsTail(const vector<FunctionArgument> &opts) {
 	string out;
 	for (const auto &arg : opts) {
 		out += ", ";
-		out += IdStr(arg.GetName());
+		out += QuoteIdent(ToLowerAscii(IdStr(arg.GetName())));
 		out += " := ";
 		out += arg.GetExpression().ToString();
 	}
@@ -402,6 +524,111 @@ static void ValidateAllowedWithOptions(const char *verb, const vector<FunctionAr
 static bool HasWithOption(const vector<FunctionArgument> &opts, const string &key) {
 	return std::any_of(opts.begin(), opts.end(),
 	                   [&](const FunctionArgument &opt) { return ToLowerAscii(IdStr(opt.GetName())) == key; });
+}
+
+//! The literal `value` of a numeric or boolean option cast to `type`; anything that does not cast
+//! is an error of the statement. An expression (a parameter, a function call) is left to the binder.
+static void ValidateOptionLiteral(const char *verb, const FunctionArgument &opt, LogicalTypeId type,
+                                  const char *expected) {
+	auto &expr = opt.GetExpression();
+	if (expr.GetExpressionType() != ExpressionType::VALUE_CONSTANT ||
+	    IsLiteralOfKind(expr, LiteralKind::NULL_LITERAL)) {
+		return;
+	}
+	const string text = UnquoteIfLiteral(expr);
+	const bool is_string = IsLiteralOfKind(expr, LiteralKind::STRING);
+	Value out;
+	string error;
+	const string number = is_string ? text : StringUtil::Replace(text, "_", "");
+	if (!duckdb_compat::TryCastValue(Value(number), LogicalType(type), out, &error) || out.IsNull()) {
+		ThrowInvalidOption(verb, IdStr(opt.GetName()), text, string("expected ") + expected);
+	}
+}
+
+//! Validate the options whose name is in one of the lists (see ValidateOptionLiteral)
+static void ValidateOptionLiterals(const char *verb, const vector<FunctionArgument> &opts,
+                                   const vector<string> &integers, const vector<string> &numbers,
+                                   const vector<string> &booleans = {}) {
+	auto contains = [](const vector<string> &names, const string &name) {
+		return std::find(names.begin(), names.end(), name) != names.end();
+	};
+	for (const auto &opt : opts) {
+		const string name = ToLowerAscii(IdStr(opt.GetName()));
+		if (contains(integers, name)) {
+			ValidateOptionLiteral(verb, opt, LogicalTypeId::BIGINT, "an integer");
+		} else if (contains(numbers, name)) {
+			ValidateOptionLiteral(verb, opt, LogicalTypeId::DOUBLE, "a number");
+		} else if (contains(booleans, name)) {
+			ValidateOptionLiteral(verb, opt, LogicalTypeId::BOOLEAN, "true or false");
+		}
+	}
+}
+
+//! The strings of a list literal option (compare_columns := ['a', 'b']) or of a single string
+static vector<string> ParseStringListOption(const char *verb, const FunctionArgument &opt) {
+	auto &expr = opt.GetExpression();
+	if (IsLiteralOfKind(expr, LiteralKind::STRING)) {
+		return {UnquoteIfLiteral(expr)};
+	}
+	vector<string> out;
+	bool valid = expr.GetExpressionClass() == ExpressionClass::FUNCTION;
+	if (valid) {
+		for (auto &child : expr.Cast<FunctionExpression>().GetArguments()) {
+			valid = valid && !child.HasName() && IsLiteralOfKind(child.GetExpression(), LiteralKind::STRING);
+			out.push_back(UnquoteIfLiteral(child.GetExpression()));
+		}
+	}
+	if (!valid) {
+		ThrowInvalidOption(verb, IdStr(opt.GetName()), expr.ToString(), "expected a list of strings such as ['a', 'b']");
+	}
+	return out;
+}
+
+//! window_days as the checks read it: 1 to MAX_WINDOW_DAYS
+static int64_t ParseWindowDaysOption(const char *verb, const string &text) {
+	Value days;
+	string error;
+	const bool digits = !text.empty() && text.find_first_not_of("0123456789") == string::npos;
+	if (!digits || !duckdb_compat::TryCastValue(Value(text), LogicalType(LogicalTypeId::BIGINT), days, &error) ||
+	    days.IsNull() || days.GetValue<int64_t>() < 1 || days.GetValue<int64_t>() > MAX_WINDOW_DAYS) {
+		ThrowInvalidOption(verb, "window_days", text,
+		                   "expected a positive integer of at most " + std::to_string(MAX_WINDOW_DAYS));
+	}
+	return days.GetValue<int64_t>();
+}
+
+//! k, the IQR factor: a finite number >= 0
+static double ParseIqrFactorOption(const char *verb, const string &text) {
+	Value k;
+	string error;
+	if (!duckdb_compat::TryCastValue(Value(StringUtil::Replace(text, "_", "")), LogicalType(LogicalTypeId::DOUBLE), k,
+	                                 &error) ||
+	    k.IsNull() || !std::isfinite(k.GetValue<double>()) || k.GetValue<double>() < 0) {
+		ThrowInvalidOption(verb, "k", text, "expected a finite number >= 0");
+	}
+	return k.GetValue<double>();
+}
+
+//! A date option as 'YYYY-MM-DD'
+static string ParseDateOption(const char *verb, const char *option, const string &text) {
+	Value date;
+	bool valid = false;
+	try {
+		// The cast throws for some texts ('yesterday') instead of returning false
+		valid = duckdb_compat::TryCastValue(Value(text), LogicalType(LogicalTypeId::DATE), date) && !date.IsNull();
+	} catch (const std::exception &) {
+		valid = false;
+	}
+	if (!valid || StringUtil::Contains(date.ToString(), "infinity")) {
+		ThrowInvalidOption(verb, option, text, "expected a date such as DATE '2026-01-31'");
+	}
+	return date.ToString();
+}
+
+//! A finite DOUBLE as an SQL literal that reads back as the same number (std::to_string would keep
+//! six decimals: 0.0000004 is 0.000000)
+static string DoubleLiteral(double value) {
+	return Value::DOUBLE(value).ToString();
 }
 
 static double ParseSignedBound(PEGTransformer &transformer, ParseResult &pr, const char *ctx) {
@@ -519,14 +746,16 @@ TABULAR_RULE_TRANSFORM(TransformRuleDistinctCount, {
 TABULAR_RULE_TRANSFORM(TransformRuleUnique, {
 	auto &bp = pr.Cast<ListParseResult>();
 	e.check_type = "duplicate_count";
-	e.column_name = JoinColumnList(TransformIdentList(transformer, bp.GetChild(1)), ", ");
+	e.duplicate_columns = TransformIdentList(transformer, bp.GetChild(1));
+	e.column_name = JoinColumnList(e.duplicate_columns, ", ");
 	e.has_upper = true;
 	e.upper = 0.0;
 })
 TABULAR_RULE_TRANSFORM(TransformRuleDupCount, {
 	auto &bp = pr.Cast<ListParseResult>();
 	e.check_type = "duplicate_count";
-	e.column_name = JoinColumnList(TransformIdentList(transformer, bp.GetChild(1)), ", ");
+	e.duplicate_columns = TransformIdentList(transformer, bp.GetChild(1));
+	e.column_name = JoinColumnList(e.duplicate_columns, ", ");
 	ApplyBound(e, ParseCheckBound(transformer, bp.Child<OptionalParseResult>(2)));
 })
 TABULAR_RULE_TRANSFORM(TransformRuleValuesIn, {
@@ -535,12 +764,24 @@ TABULAR_RULE_TRANSFORM(TransformRuleValuesIn, {
 	e.column_name = IdStr(transformer.Transform<Identifier>(bp, 2));
 	auto &vals_inner = PEGTransformerFactory::ExtractResultFromParens(UnwrapToParens(bp.GetChild(5)));
 	auto expr_prs = PEGTransformerFactory::ExtractParseResultsFromList(vals_inner);
-	e.has_allowed_values = true;
+	vector<string> string_values;
 	vector<string> raw_exprs;
+	bool only_strings = true;
 	for (auto &ep : expr_prs) {
 		auto expr = transformer.Transform<unique_ptr<ParsedExpression>>(ep.get());
-		e.allowed_values.push_back(UnquoteIfLiteral(*expr));
+		only_strings = only_strings && IsLiteralOfKind(*expr, LiteralKind::STRING);
+		e.supports_try = e.supports_try && SupportsTry(*expr);
+		string_values.push_back(UnquoteIfLiteral(*expr));
 		raw_exprs.push_back(expr->ToString());
+	}
+	// Strings are compared with the column as text; any other set is compared typed, as in a row
+	// rule: the text of 1 is not the text of the DOUBLE 1.0
+	if (only_strings) {
+		e.has_allowed_values = true;
+		e.allowed_values = std::move(string_values);
+	} else {
+		e.has_allowed_expressions = true;
+		e.allowed_expressions = raw_exprs;
 	}
 	auto &bound_opt = bp.Child<OptionalParseResult>(6);
 	if (!bound_opt.HasResult()) {
@@ -576,6 +817,7 @@ TABULAR_RULE_TRANSFORM(TransformRuleExpect, {
 	e.check_type = "compliance";
 	auto expr = transformer.Transform<unique_ptr<ParsedExpression>>(bp, 2);
 	e.expression = expr->ToString();
+	e.supports_try = SupportsTry(*expr);
 	auto &bound_opt = bp.Child<OptionalParseResult>(4);
 	if (!bound_opt.HasResult()) {
 		e.is_row_rule = true;
@@ -612,7 +854,9 @@ TABULAR_RULE_TRANSFORM(TransformRuleMatchRate, {
 	auto &bp = pr.Cast<ListParseResult>();
 	e.check_type = "match_rate";
 	e.left_keys = TransformIdentList(transformer, bp.GetChild(1));
-	e.right_table = QualifiedNameToString(transformer.Transform<QualifiedName>(bp, 3));
+	auto right_table = transformer.Transform<QualifiedName>(bp, 3);
+	e.right_table = QualifiedNameToString(right_table);
+	e.right_table_sql = QualifiedNameToSql(right_table);
 	e.right_keys = TransformIdentList(transformer, bp.GetChild(4));
 	ApplyBound(e, ParseCheckBound(transformer, bp.Child<OptionalParseResult>(5)));
 })
@@ -647,6 +891,7 @@ TABULAR_RULE_TRANSFORM(TransformRuleExpr, {
 	auto expr = transformer.Transform<unique_ptr<ParsedExpression>>(pr);
 	e.check_type = "compliance";
 	e.expression = expr->ToString();
+	e.supports_try = SupportsTry(*expr);
 	e.is_row_rule = true;
 	e.row_pred_sql = e.expression;
 })
@@ -656,8 +901,12 @@ TABULAR_RULE_TRANSFORM(TransformRuleExpr, {
 static void ApplyRuleOptionsToEntry(TabularCheckEntryData &entry, const vector<FunctionArgument> &opts) {
 	for (const auto &arg : opts) {
 		const string key = ToLowerAscii(IdStr(arg.GetName()));
-		const string val = UnquoteIfLiteral(arg.GetExpression());
-		if (key == "window_days") {
+		const string val = LiteralText(arg.GetExpression());
+		entry.option_names.push_back(key);
+		if (key == "category" || key == "severity") {
+			auto &label = key == "category" ? entry.category : entry.severity;
+			label = IsLiteralOfKind(arg.GetExpression(), LiteralKind::NULL_LITERAL) ? string() : val;
+		} else if (key == "window_days") {
 			entry.window_days = val;
 		} else if (key == "k") {
 			entry.k = val;
@@ -688,14 +937,16 @@ static void ApplyRuleOptionsToEntry(TabularCheckEntryData &entry, const vector<F
 			entry.semantic_allow_remote = ParseBooleanOption("TABULAR CHECK", key, val);
 		} else if (key == "allowed_values") {
 			auto &expr = arg.GetExpression();
-			if (expr.GetExpressionType() == ExpressionType::FUNCTION) {
-				auto &fn = expr.Cast<FunctionExpression>();
-				entry.has_allowed_values = true;
-				entry.allowed_values.clear();
-				for (auto &child : fn.GetArguments()) {
-					entry.allowed_values.push_back(UnquoteIfLiteral(child.GetExpression()));
-				}
+			if (expr.GetExpressionClass() != ExpressionClass::FUNCTION) {
+				ThrowInvalidOption("TABULAR CHECK", key, expr.ToString(), "expected a list such as ['a', 'b']");
 			}
+			entry.has_allowed_values = true;
+			entry.allowed_values.clear();
+			for (auto &child : expr.Cast<FunctionExpression>().GetArguments()) {
+				entry.allowed_values.push_back(UnquoteIfLiteral(child.GetExpression()));
+			}
+			entry.has_allowed_expressions = false;
+			entry.allowed_expressions.clear();
 		} else {
 			throw ParserException("TABULAR CHECK: unknown rule option '%s'", IdStr(arg.GetName()));
 		}
@@ -729,28 +980,66 @@ static string AutoCheckName(const TabularCheckEntryData &entry) {
 	return base;
 }
 
-static string SerializeCheckSpecsJson(const string &table_name, const vector<TabularCheckEntryData> &entries,
-                                      const vector<FunctionArgument> &suite_opts) {
-	using namespace duckdb_yyjson;
+//! TABULAR CHECK ... WITH (...)
+struct TabularSuiteOptions {
 	string filter_expr;
 	string identifier_column;
-	bool suite_fail_on_empty = false;
-	bool has_suite_fail_on_empty = false;
+	bool has_fail_on_empty = false;
+	bool fail_on_empty = false;
+	//! Whether the result has the columns category and severity
+	bool include_metadata = false;
+};
 
+static TabularSuiteOptions ParseSuiteOptions(const vector<FunctionArgument> &suite_opts,
+                                             const vector<TabularCheckEntryData> &entries) {
+	TabularSuiteOptions out;
+	bool has_include_metadata = false;
 	for (const auto &opt : suite_opts) {
 		const string k = ToLowerAscii(IdStr(opt.GetName()));
+		const string val = UnquoteIfLiteral(opt.GetExpression());
 		if (k == "filter" || k == "filter_expr") {
-			filter_expr = UnquoteIfLiteral(opt.GetExpression());
+			out.filter_expr = val;
 		} else if (k == "by" || k == "identifier_column") {
-			identifier_column = UnquoteIfLiteral(opt.GetExpression());
+			out.identifier_column = val;
 		} else if (k == "fail_on_empty") {
-			has_suite_fail_on_empty = true;
-			suite_fail_on_empty = ParseBooleanOption("TABULAR CHECK", k, UnquoteIfLiteral(opt.GetExpression()));
+			out.has_fail_on_empty = true;
+			out.fail_on_empty = ParseBooleanOption("TABULAR CHECK", k, val);
+		} else if (k == "include_metadata") {
+			has_include_metadata = true;
+			out.include_metadata = ParseBooleanOption("TABULAR CHECK", k, val);
 		} else {
-			throw ParserException("TABULAR CHECK: unknown WITH option '%s' (supported: filter, by, fail_on_empty)",
-			                      IdStr(opt.GetName()));
+			throw ParserException(
+			    "TABULAR CHECK: unknown WITH option '%s' (supported: filter, by, fail_on_empty, include_metadata)",
+			    IdStr(opt.GetName()));
 		}
 	}
+	// A category or severity that is set is shown, unless the statement says otherwise
+	if (!has_include_metadata) {
+		out.include_metadata = std::any_of(entries.begin(), entries.end(), [](const TabularCheckEntryData &e) {
+			return !e.category.empty() || !e.severity.empty();
+		});
+	}
+	return out;
+}
+
+//! The check_name of each entry; a name used before gets a number (volume, volume_2)
+static vector<string> NumberedCheckNames(const vector<TabularCheckEntryData> &entries) {
+	std::unordered_map<string, idx_t> used_names;
+	vector<string> out;
+	out.reserve(entries.size());
+	for (const auto &e : entries) {
+		string name = AutoCheckName(e);
+		const idx_t uses = ++used_names[name];
+		out.push_back(uses == 1 ? name : name + "_" + std::to_string(uses));
+	}
+	return out;
+}
+
+static string SerializeCheckSpecsJson(const string &table_name, const vector<TabularCheckEntryData> &entries,
+                                      const TabularSuiteOptions &suite) {
+	using namespace duckdb_yyjson;
+	const string &filter_expr = suite.filter_expr;
+	const string &identifier_column = suite.identifier_column;
 
 	struct MutDocFree {
 		void operator()(yyjson_mut_doc *d) const {
@@ -761,27 +1050,38 @@ static string SerializeCheckSpecsJson(const string &table_name, const vector<Tab
 	yyjson_mut_val *arr = yyjson_mut_arr(doc.get());
 	yyjson_mut_doc_set_root(doc.get(), arr);
 
+	// By length: a string may contain NUL bytes
 	auto add_str = [&](yyjson_mut_val *obj, const char *k, const string &v) {
-		yyjson_mut_obj_add_strcpy(doc.get(), obj, k, v.c_str());
+		yyjson_mut_obj_add_strncpy(doc.get(), obj, k, v.data(), v.size());
+	};
+	auto add_str_list = [&](yyjson_mut_val *obj, const char *k, const vector<string> &values) {
+		yyjson_mut_val *list = yyjson_mut_arr(doc.get());
+		for (const auto &v : values) {
+			yyjson_mut_arr_add_strncpy(doc.get(), list, v.data(), v.size());
+		}
+		yyjson_mut_obj_add_val(doc.get(), obj, k, list);
 	};
 
-	std::unordered_map<string, idx_t> used_names;
-	for (const auto &e : entries) {
-		string name = AutoCheckName(e);
-		auto it = used_names.find(name);
-		if (it == used_names.end()) {
-			used_names[name] = 1;
-		} else {
-			it->second++;
-			name += "_" + std::to_string(it->second);
-		}
-
+	const auto names = NumberedCheckNames(entries);
+	for (size_t i = 0; i < entries.size(); i++) {
+		const auto &e = entries[i];
 		yyjson_mut_val *obj = yyjson_mut_obj(doc.get());
-		add_str(obj, "check_name", name);
+		add_str(obj, "check_name", names[i]);
 		add_str(obj, "check_type", e.check_type);
 		add_str(obj, "table_name", table_name);
-		if (!e.column_name.empty()) {
+		if (!e.duplicate_columns.empty()) {
+			add_str_list(obj, "column_name", e.duplicate_columns);
+		} else if (!e.column_name.empty()) {
 			add_str(obj, "column_name", e.column_name);
+		}
+		if (e.has_allowed_expressions) {
+			add_str_list(obj, "allowed_expressions", e.allowed_expressions);
+		}
+		if (!e.category.empty()) {
+			add_str(obj, "category", e.category);
+		}
+		if (!e.severity.empty()) {
+			add_str(obj, "severity", e.severity);
 		}
 		if (e.has_lower) {
 			yyjson_mut_obj_add_real(doc.get(), obj, "lower_threshold", e.lower);
@@ -814,11 +1114,7 @@ static string SerializeCheckSpecsJson(const string &table_name, const vector<Tab
 			mark_param();
 		}
 		if (e.has_allowed_values) {
-			yyjson_mut_val *av = yyjson_mut_arr(doc.get());
-			for (const auto &v : e.allowed_values) {
-				yyjson_mut_arr_add_strcpy(doc.get(), av, v.c_str());
-			}
-			yyjson_mut_obj_add_val(doc.get(), params, "allowed_values", av);
+			add_str_list(params, "allowed_values", e.allowed_values);
 			mark_param();
 		}
 		if (!e.agg.empty()) {
@@ -854,19 +1150,11 @@ static string SerializeCheckSpecsJson(const string &table_name, const vector<Tab
 			mark_param();
 		}
 		if (!e.left_keys.empty()) {
-			yyjson_mut_val *lk = yyjson_mut_arr(doc.get());
-			for (const auto &v : e.left_keys) {
-				yyjson_mut_arr_add_strcpy(doc.get(), lk, v.c_str());
-			}
-			yyjson_mut_obj_add_val(doc.get(), params, "left_keys", lk);
+			add_str_list(params, "left_keys", e.left_keys);
 			mark_param();
 		}
 		if (!e.right_keys.empty()) {
-			yyjson_mut_val *rk = yyjson_mut_arr(doc.get());
-			for (const auto &v : e.right_keys) {
-				yyjson_mut_arr_add_strcpy(doc.get(), rk, v.c_str());
-			}
-			yyjson_mut_obj_add_val(doc.get(), params, "right_keys", rk);
+			add_str_list(params, "right_keys", e.right_keys);
 			mark_param();
 		}
 		if (!e.date_column.empty()) {
@@ -898,11 +1186,7 @@ static string SerializeCheckSpecsJson(const string &table_name, const vector<Tab
 			mark_param();
 		}
 		if (!e.schema_columns.empty()) {
-			yyjson_mut_val *sc = yyjson_mut_arr(doc.get());
-			for (const auto &v : e.schema_columns) {
-				yyjson_mut_arr_add_strcpy(doc.get(), sc, v.c_str());
-			}
-			yyjson_mut_obj_add_val(doc.get(), params, "columns", sc);
+			add_str_list(params, "columns", e.schema_columns);
 			mark_param();
 		}
 		if (e.has_fill_missing_days) {
@@ -912,8 +1196,8 @@ static string SerializeCheckSpecsJson(const string &table_name, const vector<Tab
 		if (e.has_fail_on_empty) {
 			yyjson_mut_obj_add_bool(doc.get(), params, "fail_on_empty", e.fail_on_empty);
 			mark_param();
-		} else if (has_suite_fail_on_empty && e.check_type != "schema_check") {
-			yyjson_mut_obj_add_bool(doc.get(), params, "fail_on_empty", suite_fail_on_empty);
+		} else if (suite.has_fail_on_empty && e.check_type != "schema_check") {
+			yyjson_mut_obj_add_bool(doc.get(), params, "fail_on_empty", suite.fail_on_empty);
 			mark_param();
 		}
 
@@ -1035,13 +1319,606 @@ vector<TabularCheckEntryData> TransformCheckEntries(PEGTransformer &transformer,
 }
 
 //===--------------------------------------------------------------------===//
+// Inline SQL for TABULAR CHECK ON (<subquery>)
+//===--------------------------------------------------------------------===//
+
+// run_checks_spec reads a table by name, which a subquery does not have, so a suite over a subquery
+// is generated here as SQL over one MATERIALIZED CTE. Values, status and messages are those of
+// run_checks (anofox_check_suite.cpp). The column types are unknown while parsing: where run_checks
+// looks them up, this SQL asks typeof() or reads the value through its text.
+
+constexpr const char *CHECK_SOURCE = "__anofox_sub";
+constexpr const char *SUBQUERY_NAME = "<subquery>";
+constexpr const char *NUMERIC_TYPE_PATTERN =
+    "^(U?(TINYINT|SMALLINT|INTEGER|BIGINT|HUGEINT)|FLOAT|DOUBLE|DECIMAL.*)$";
+constexpr const char *TIME_TYPE_PATTERN = "^(DATE|VARCHAR|TIMESTAMP.*)$";
+constexpr const char *NULL_TEXT = "CAST(NULL AS VARCHAR)";
+
+static LogicalType TextType() {
+	return LogicalType(LogicalTypeId::VARCHAR);
+}
+
+static string TypeMatchesSQL(const string &column_sql, const char *pattern) {
+	return "regexp_matches(typeof(" + column_sql + "), " + QuoteLiteral(pattern) + ")";
+}
+
+//! The value of a date or timestamp column as a UTC TIMESTAMP, NULL for text that does not parse. The
+//! text of a TIMESTAMP WITH TIME ZONE holds its offset, so the instant does not depend on the session.
+static string InlineTimestampSQL(const string &column_sql) {
+	return UtcTimestampSQL("CAST(" + column_sql + " AS VARCHAR)", TextType(), true);
+}
+
+static string InlineInfiniteSQL(const string &column_sql) {
+	return InfiniteTimeSQL("CAST(" + column_sql + " AS VARCHAR)", TextType(), "TIMESTAMP");
+}
+
+//! The identifier column as text; a TIMESTAMP WITH TIME ZONE as its UTC instant (UtcTextSQL)
+static string InlineIdentifierSQL(const string &column) {
+	const string col = QuoteIdent(column);
+	return "CASE WHEN typeof(" + col + ") = 'TIMESTAMP WITH TIME ZONE' THEN CAST(" + InlineTimestampSQL(col) +
+	       " AS VARCHAR) || '+00' ELSE CAST(" + col + " AS VARCHAR) END";
+}
+
+//! Replace ${today}, ${yesterday} and ${today+N} / ${today-N} / ${yesterday-N} by the UTC date
+static string SubstituteDateTokensInline(const string &text) {
+	string out;
+	size_t pos = 0;
+	while (true) {
+		const size_t start = text.find("${", pos);
+		if (start == string::npos) {
+			return out + text.substr(pos);
+		}
+		const size_t end = text.find('}', start);
+		const string token = end == string::npos ? text.substr(start) : text.substr(start + 2, end - start - 2);
+		int64_t offset = 0;
+		string rest;
+		bool valid = end != string::npos;
+		if (StringUtil::StartsWith(token, "today")) {
+			rest = token.substr(5);
+		} else if (StringUtil::StartsWith(token, "yesterday")) {
+			offset = -1;
+			rest = token.substr(9);
+		} else {
+			valid = false;
+		}
+		if (valid && !rest.empty()) {
+			valid = (rest[0] == '+' || rest[0] == '-') && rest.size() >= 2 && rest.size() <= 7 &&
+			        rest.find_first_not_of("0123456789", 1) == string::npos;
+			if (valid) {
+				const int64_t days = std::stoll(rest.substr(1));
+				offset += rest[0] == '+' ? days : -days;
+			}
+		}
+		if (!valid) {
+			throw ParserException("unknown token '%s' (supported: ${today}, ${yesterday}, ${today+N}, ${today-N}, "
+			                      "${yesterday-N})",
+			                      end == string::npos ? token : "${" + token + "}");
+		}
+		out += text.substr(pos, start - pos) + "(CAST(" + UtcNowSQL() + " AS DATE) + (" + std::to_string(offset) + "))";
+		pos = end + 1;
+	}
+}
+
+//! The filter as SQL: a row on which it is NULL or fails is left out
+static string InlineFilterSQL(const string &filter_expr) {
+	if (filter_expr.empty()) {
+		return string();
+	}
+	auto expr = ParseDialectExpr(SubstituteDateTokensInline(filter_expr), "TABULAR CHECK", "filter");
+	const string sql = expr->ToString();
+	return SupportsTry(*expr) ? "COALESCE(TRY((" + sql + ")), FALSE)" : "COALESCE((" + sql + "), FALSE)";
+}
+
+static string InlineReferenceDateSQL(const TabularCheckEntryData &e) {
+	if (e.reference_date.empty()) {
+		return "NULL";
+	}
+	const string text = CleanDateLiteral(e.reference_date);
+	if (StringUtil::StartsWith(text, "${")) {
+		return ParseDialectExpr(SubstituteDateTokensInline(text), "TABULAR CHECK", "reference_date")->ToString();
+	}
+	return "DATE " + QuoteLiteral(ParseDateOption("TABULAR CHECK", "reference_date", text));
+}
+
+static string InlineReferenceTimeSQL(const TabularCheckEntryData &e) {
+	if (e.reference_time.empty()) {
+		return UtcNowSQL();
+	}
+	if (StringUtil::StartsWith(e.reference_time, "${")) {
+		auto date = ParseDialectExpr(SubstituteDateTokensInline(e.reference_time), "TABULAR CHECK", "reference_time");
+		return "CAST(" + date->ToString() + " AS TIMESTAMP)";
+	}
+	// A time without an offset is UTC, one with an offset is converted (the core casts, not ICU's)
+	Value with_zone;
+	Value utc;
+	bool valid = false;
+	try {
+		valid = duckdb_compat::TryCastValue(Value(e.reference_time), LogicalType(LogicalTypeId::TIMESTAMP_TZ),
+		                                    with_zone) &&
+		        !with_zone.IsNull() &&
+		        duckdb_compat::TryCastValue(with_zone, LogicalType(LogicalTypeId::TIMESTAMP), utc) && !utc.IsNull();
+	} catch (const std::exception &) {
+		valid = false;
+	}
+	if (!valid || StringUtil::Contains(utc.ToString(), "infinity")) {
+		ThrowInvalidOption("TABULAR CHECK", "reference_time", e.reference_time,
+		                   "expected a timestamp (YYYY-MM-DD[ HH:MM[:SS]][+HH[:MM]])");
+	}
+	return "TIMESTAMP " + QuoteLiteral(utc.ToString());
+}
+
+//! The parts of one check over the subquery, assembled by BuildInlineCheckSQL
+struct InlineCheck {
+	//! SELECT with the columns value [, identifier, samples, nonfinite_count, ...]
+	string inner_sql;
+	//! inner_sql computes lower_threshold and upper_threshold (metric_anomaly_iqr)
+	bool computed_thresholds = false;
+	bool has_samples = false;
+	bool has_nonfinite_count = false;
+	//! A NULL value fails (freshness: data without a timestamp is not known to be fresh)
+	bool null_value_fails = false;
+	string null_message_sql = "'No value to evaluate; check passed trivially'";
+	//! With fail_on_empty, a NULL value fails with this message
+	string null_on_empty_message_sql;
+	//! SQL expressions over __c appended to the message
+	vector<string> message_suffixes;
+	//! The column whose type must match type_pattern, else the row of the check is an 'error' row
+	string typed_column;
+	const char *type_pattern = nullptr;
+	string expected_type;
+};
+
+static string CountSuffixSQL(const string &count_column, const string &text) {
+	return "CASE WHEN __c." + count_column + " > 0 THEN '; ' || CAST(__c." + count_column + " AS VARCHAR) || " +
+	       QuoteLiteral(text) + " ELSE '' END";
+}
+
+static string AllowedArraySQL(const TabularCheckEntryData &e) {
+	if (!e.has_allowed_values) {
+		throw ParserException("%s requires allowed_values", e.check_type);
+	}
+	return "CAST(" + JoinQuotedList(e.allowed_values) + " AS VARCHAR[])";
+}
+
+//! The CTE __anofox_rows(d DATE, inf, has_d [, extra]) of a time-aware check over the rows it reads
+static string InlineDatedRowsSQL(InlineCheck &check, const TabularCheckEntryData &e, const string &extra,
+                                 const string &rows) {
+	const string date_id = QuoteIdent(e.date_column);
+	const string infinite = InlineInfiniteSQL(date_id);
+	check.typed_column = e.date_column;
+	check.type_pattern = TIME_TYPE_PATTERN;
+	check.expected_type = "DATE, TIMESTAMP, TIMESTAMP WITH TIME ZONE or a VARCHAR holding dates";
+	check.message_suffixes.push_back(
+	    CountSuffixSQL("__skipped_dates", " row(s) skipped (" + e.date_column + " is not a date)"));
+	check.message_suffixes.push_back(CountSuffixSQL("__infinite_dates", " row(s) with an infinite date ignored"));
+	return "WITH __anofox_rows AS MATERIALIZED (SELECT CASE WHEN " + infinite + " THEN NULL ELSE CAST(" +
+	       InlineTimestampSQL(date_id) + " AS DATE) END AS d, " + infinite + " AS inf, " + date_id +
+	       " IS NOT NULL AS has_d" + extra + " FROM " + rows + "), ";
+}
+
+constexpr const char *SKIPPED_DATES_SQL =
+    ", (SELECT COUNT(*) FROM __anofox_rows WHERE has_d AND NOT inf AND d IS NULL) AS __skipped_dates"
+    ", (SELECT COUNT(*) FROM __anofox_rows WHERE inf) AS __infinite_dates";
+
+static InlineCheck BuildInlineTimeCheck(const TabularCheckEntryData &e, const string &rows) {
+	InlineCheck check;
+	const string ref_sql = InlineReferenceDateSQL(e);
+	const string ref_cte = "__anofox_ref AS (SELECT COALESCE(" + ref_sql + ", MAX(d)) AS ref_d FROM ";
+	if (e.check_type == "rel_count_change") {
+		const int64_t window_days = e.window_days.empty() ? 7 : ParseWindowDaysOption("TABULAR CHECK", e.window_days);
+		const string counted = e.count_column.empty() ? "" : ", " + QuoteIdent(e.count_column) + " AS cc";
+		check.inner_sql =
+		    InlineDatedRowsSQL(check, e, counted, rows) + "__anofox_daily AS (SELECT d, " +
+		    (counted.empty() ? "COUNT(*)" : "COUNT(DISTINCT cc)") +
+		    " AS c FROM __anofox_rows WHERE d IS NOT NULL GROUP BY 1), " + ref_cte +
+		    "__anofox_daily), __anofox_b AS (SELECT r.ref_d, (SELECT c FROM __anofox_daily WHERE d = r.ref_d) AS ref_c, " +
+		    BuildRelCountBaselineSQL("r.ref_d", window_days, e.fill_missing_days) +
+		    " FROM __anofox_ref r) SELECT CAST(CASE WHEN baseline_avg IS NULL OR baseline_avg = 0 THEN NULL "
+		    "ELSE (COALESCE(ref_c, 0) - baseline_avg) / baseline_avg END AS DOUBLE) AS value" +
+		    SKIPPED_DATES_SQL + " FROM __anofox_b";
+		return check;
+	}
+	if (e.check_type == "metric_anomaly_iqr") {
+		const int64_t window_days = e.window_days.empty() ? 30 : ParseWindowDaysOption("TABULAR CHECK", e.window_days);
+		const string k = "CAST('" + DoubleLiteral(e.k.empty() ? 1.5 : ParseIqrFactorOption("TABULAR CHECK", e.k)) +
+		                 "' AS DOUBLE)";
+		// AVG over the finite values: NaN and Inf are no measurements
+		const string metric = ", CAST(" + QuoteIdent(e.metric_column) + " AS DOUBLE) AS mv";
+		check.null_on_empty_message_sql =
+		    "'No metric value on ' || CAST(__c.__ref_d AS VARCHAR) || ' (fail_on_empty)'";
+		check.inner_sql =
+		    InlineDatedRowsSQL(check, e, metric, rows) +
+		    "__anofox_daily AS (SELECT d, AVG(mv) FILTER (WHERE isfinite(mv)) AS m FROM __anofox_rows "
+		    "WHERE d IS NOT NULL GROUP BY 1), " +
+		    ref_cte +
+		    "__anofox_daily), __anofox_w AS (SELECT m FROM __anofox_daily, __anofox_ref WHERE d < ref_d AND d >= ref_d - " +
+		    std::to_string(window_days) +
+		    "), __anofox_s AS (SELECT QUANTILE_CONT(m, 0.25) FILTER (WHERE isfinite(m)) AS q1, "
+		    "QUANTILE_CONT(m, 0.75) FILTER (WHERE isfinite(m)) AS q3 FROM __anofox_w) "
+		    "SELECT CAST((SELECT m FROM __anofox_daily WHERE d = ref.ref_d) AS DOUBLE) AS value, "
+		    "CAST(s.q1 - " + k + " * (s.q3 - s.q1) AS DOUBLE) AS lower_threshold, "
+		    "CAST(s.q3 + " + k + " * (s.q3 - s.q1) AS DOUBLE) AS upper_threshold, ref.ref_d AS __ref_d" +
+		    SKIPPED_DATES_SQL + " FROM __anofox_s s, __anofox_ref ref";
+		check.computed_thresholds = true;
+		return check;
+	}
+	// rolling_values_in_set
+	const int64_t window_days = e.window_days.empty() ? 7 : ParseWindowDaysOption("TABULAR CHECK", e.window_days);
+	const string allowed = AllowedArraySQL(e);
+	check.inner_sql = InlineDatedRowsSQL(check, e, ", CAST(" + QuoteIdent(e.column_name) + " AS VARCHAR) AS v", rows) +
+	                  ref_cte +
+	                  "__anofox_rows), __anofox_win AS (SELECT v FROM __anofox_rows, __anofox_ref WHERE v IS NOT NULL "
+	                  "AND d > ref_d - " +
+	                  std::to_string(window_days) +
+	                  " AND d <= ref_d) SELECT CAST(SUM(CASE WHEN list_contains(" + allowed +
+	                  ", v) THEN 1 ELSE 0 END) AS DOUBLE) / NULLIF(COUNT(*), 0) AS value" + SKIPPED_DATES_SQL +
+	                  " FROM __anofox_win";
+	return check;
+}
+
+static string InlineMatchRateSQL(const TabularCheckEntryData &e, const string &filter_sql) {
+	if (e.left_keys.size() != e.right_keys.size()) {
+		throw ParserException("match_rate must list the same number of columns on both sides");
+	}
+	vector<string> left_columns, right_columns, conditions, left_text, not_null, is_null;
+	for (size_t i = 0; i < e.left_keys.size(); i++) {
+		const string alias = "k" + std::to_string(i);
+		const string left = QuoteIdent(e.left_keys[i]);
+		left_columns.push_back(left + " AS " + alias);
+		right_columns.push_back(QuoteIdent(e.right_keys[i]) + " AS " + alias);
+		conditions.push_back("l." + alias + " = r." + alias);
+		left_text.push_back("l." + alias);
+		// A NULL key matches nothing: null_rate reports it, the rate leaves it out
+		not_null.push_back(left + " IS NOT NULL");
+		is_null.push_back(left + " IS NULL");
+	}
+	const string filter_and = filter_sql.empty() ? "" : "(" + filter_sql + ") AND ";
+	const string source = string(" FROM ") + CHECK_SOURCE + " WHERE " + filter_and;
+	return "SELECT CAST(COUNT(r.matched) AS DOUBLE) / NULLIF(COUNT(*), 0) AS value, " +
+	       SampleAggregateSQL(KeyTextSQL(left_text), "r.matched IS NULL") + " AS samples, (SELECT COUNT(*)" + source +
+	       "(" + StringUtil::Join(is_null, " OR ") + ")) AS __null_keys FROM (SELECT " +
+	       StringUtil::Join(left_columns, ", ") + source + StringUtil::Join(not_null, " AND ") +
+	       ") l LEFT JOIN (SELECT DISTINCT " + StringUtil::Join(right_columns, ", ") + ", 1 AS matched FROM " +
+	       e.right_table_sql + ") r ON " + StringUtil::Join(conditions, " AND ");
+}
+
+static string InlineDuplicateCountSQL(const TabularCheckEntryData &e, const string &rows, const string &identifier_sql) {
+	vector<string> keys;
+	for (auto &column : e.duplicate_columns) {
+		keys.push_back(QuoteIdent(column));
+	}
+	const string key_group = StringUtil::Join(keys, ", ");
+	const string value = "CAST(" + BuildDuplicateCountExpr(e.duplicate_columns) + " AS DOUBLE) AS value";
+	const string limit = std::to_string(SAMPLE_LIMIT);
+	const string base = "WITH __anofox_base AS (SELECT * FROM " + rows + "), __anofox_dup AS (SELECT ";
+	if (identifier_sql.empty()) {
+		return base + KeyTextSQL(keys) + " AS k FROM __anofox_base GROUP BY " + key_group +
+		       " HAVING COUNT(*) > 1) SELECT " + value + ", (SELECT min(k, " + limit +
+		       ") FROM __anofox_dup) AS samples FROM __anofox_base";
+	}
+	return base + identifier_sql + " AS identifier, " + KeyTextSQL(keys) + " AS k FROM __anofox_base GROUP BY " +
+	       identifier_sql + ", " + key_group + " HAVING COUNT(*) > 1), __anofox_v AS (SELECT " + identifier_sql +
+	       " AS identifier, " + value +
+	       " FROM __anofox_base GROUP BY 1) SELECT __anofox_v.identifier, __anofox_v.value, (SELECT min(k, " + limit +
+	       ") FROM __anofox_dup WHERE __anofox_dup.identifier IS NOT DISTINCT FROM __anofox_v.identifier) AS samples "
+	       "FROM __anofox_v";
+}
+
+//! The value of one check; `identifier_sql` and `filter_sql` are empty without BY and filter
+static InlineCheck BuildInlineCheck(const TabularCheckEntryData &e, const string &identifier_sql,
+                                    const string &filter_sql) {
+	const string where = filter_sql.empty() ? "" : " WHERE (" + filter_sql + ")";
+	const string &type = e.check_type;
+	const string col = QuoteIdent(e.column_name);
+	string rows = CHECK_SOURCE + where;
+	if (type == "rel_count_change" || type == "metric_anomaly_iqr" || type == "rolling_values_in_set") {
+		return BuildInlineTimeCheck(e, rows);
+	}
+	InlineCheck check;
+	if (type == "match_rate") {
+		check.inner_sql = InlineMatchRateSQL(e, filter_sql);
+		check.has_samples = true;
+		check.message_suffixes.push_back(CountSuffixSQL("__null_keys", " row(s) with a NULL key excluded"));
+		return check;
+	}
+	if (type == "duplicate_count") {
+		check.inner_sql = InlineDuplicateCountSQL(e, rows, identifier_sql);
+		check.has_samples = true;
+		return check;
+	}
+	if (type == "occurrence") {
+		const string mode = e.mode.empty() ? "max" : ToLowerAscii(e.mode);
+		if (mode != "max" && mode != "min") {
+			ThrowInvalidOption("TABULAR CHECK", "mode", e.mode, "expected 'max' or 'min'");
+		}
+		check.inner_sql = "WITH __anofox_counts AS (SELECT CAST(" + col + " AS VARCHAR) AS v, COUNT(*) AS c FROM " +
+		                  CHECK_SOURCE + " WHERE " + col + " IS NOT NULL" +
+		                  (filter_sql.empty() ? "" : " AND (" + filter_sql + ")") + " GROUP BY 1) SELECT CAST(" + mode +
+		                  "(c) AS DOUBLE) AS value FROM __anofox_counts";
+		return check;
+	}
+
+	// One aggregate over the rows, per partition with BY
+	string value;
+	string columns;
+	const string non_null_rate = " THEN 1 ELSE 0 END) AS DOUBLE) / NULLIF(COUNT(" + col + "), 0)";
+	if (type == "volume") {
+		value = "CAST(COUNT(*) AS DOUBLE)";
+	} else if (type == "null_rate") {
+		value = "COALESCE(CAST(SUM(CASE WHEN " + col + " IS NULL THEN 1 ELSE 0 END) AS DOUBLE) / NULLIF(COUNT(*), 0), 0.0)";
+	} else if (type == "distinct_count") {
+		value = "CAST(COUNT(DISTINCT " + col + ") AS DOUBLE)";
+	} else if (type == "regex_match") {
+		value = "CAST(SUM(CASE WHEN " + col + " IS NOT NULL AND regexp_matches(CAST(" + col + " AS VARCHAR), " +
+		        QuoteLiteral(e.pattern) + ")" + non_null_rate;
+	} else if (type == "values_in_set") {
+		string in_set;
+		if (e.has_allowed_expressions) {
+			in_set = "CASE WHEN " + col + " IN (" + StringUtil::Join(e.allowed_expressions, ", ") +
+			         ") THEN TRUE ELSE FALSE END";
+			// A value the typed comparison cannot convert is not in the set
+			in_set = e.supports_try ? "TRY(" + in_set + ")" : in_set;
+		} else {
+			in_set = "list_contains(" + AllowedArraySQL(e) + ", CAST(" + col + " AS VARCHAR))";
+		}
+		rows = "(SELECT *, " + in_set + " AS __anofox_in_set FROM " + rows + ") __src";
+		value = "CAST(SUM(CASE WHEN " + col + " IS NOT NULL AND __anofox_in_set" + non_null_rate;
+		columns = ", " +
+		          SampleAggregateSQL("CAST(" + col + " AS VARCHAR)",
+		                             col + " IS NOT NULL AND __anofox_in_set IS DISTINCT FROM TRUE") +
+		          " AS samples";
+		check.has_samples = true;
+	} else if (type == "compliance") {
+		// CASE and one use of the expression, as in run_checks: TRUE compliant, FALSE not (also for
+		// NULL), NULL where the expression fails
+		const string outcome = "CASE WHEN (" + e.expression + ") THEN TRUE ELSE FALSE END";
+		rows = "(SELECT *, " + (e.supports_try ? "TRY(" + outcome + ")" : outcome) + " AS __anofox_outcome FROM " + rows +
+		       ") __src";
+		value = "CAST(SUM(CASE WHEN __anofox_outcome THEN 1 ELSE 0 END) AS DOUBLE) / NULLIF(COUNT(*), 0)";
+		columns = ", COUNT(*) FILTER (WHERE __anofox_outcome IS NULL) AS __unevaluated";
+		check.message_suffixes.push_back(
+		    CountSuffixSQL("__unevaluated", " row(s) could not be evaluated (counted as non-compliant)"));
+	} else if (type == "agg") {
+		static const vector<string> AGGREGATES = {"avg", "min", "max", "sum", "median", "stddev"};
+		if (std::find(AGGREGATES.begin(), AGGREGATES.end(), e.agg) == AGGREGATES.end()) {
+			throw ParserException("agg must be one of avg, min, max, sum, median, stddev (got '%s')", e.agg);
+		}
+		// Aggregated in the column's own type (an exact DECIMAL sum), over the finite values
+		const string number = "TRY_CAST(" + col + " AS DOUBLE)";
+		const string nonfinite = BuildNonFiniteCountExpr(number);
+		value = "CASE WHEN " + nonfinite + " > 0 THEN CAST('nan' AS DOUBLE) ELSE TRY_CAST(" + e.agg + "(" + col +
+		        ") FILTER (WHERE isfinite(" + number + ")) AS DOUBLE) END";
+		columns = ", " + nonfinite + " AS nonfinite_count";
+		check.has_nonfinite_count = true;
+		check.typed_column = e.column_name;
+		check.type_pattern = NUMERIC_TYPE_PATTERN;
+		check.expected_type = "a numeric column for agg";
+	} else if (type == "freshness") {
+		const string timestamp = InlineTimestampSQL(col);
+		const string infinite = InlineInfiniteSQL(col);
+		value = "CAST(EXTRACT(EPOCH FROM (" + InlineReferenceTimeSQL(e) + " - MAX(" + timestamp + ") FILTER (WHERE NOT " +
+		        infinite + "))) AS DOUBLE)";
+		columns = ", COUNT(*) FILTER (WHERE " + infinite + ") AS __infinite, COUNT(*) FILTER (WHERE " + col +
+		          " IS NOT NULL AND (" + timestamp + ") IS NULL) AS __skipped_timestamps";
+		check.message_suffixes.push_back(
+		    CountSuffixSQL("__skipped_timestamps", " row(s) skipped (" + e.column_name + " is not a timestamp)"));
+		check.message_suffixes.push_back(CountSuffixSQL("__infinite", " row(s) with an infinite timestamp ignored"));
+		check.null_value_fails = true;
+		check.null_message_sql = "CASE WHEN __c.__skipped_timestamps > 0 THEN 'No timestamp values found' ELSE "
+		                         "'No timestamp values found (table is empty or column is all NULL)' END";
+		check.typed_column = e.column_name;
+		check.type_pattern = TIME_TYPE_PATTERN;
+		check.expected_type = "DATE, TIMESTAMP, TIMESTAMP WITH TIME ZONE or a VARCHAR holding timestamps";
+	} else {
+		throw InternalException("TABULAR CHECK: check_type '%s' has no inline SQL", type);
+	}
+	check.inner_sql = "SELECT " + (identifier_sql.empty() ? "" : identifier_sql + " AS identifier, ") + value +
+	                  " AS value" + columns + " FROM " + rows + (identifier_sql.empty() ? "" : " GROUP BY 1");
+	return check;
+}
+
+static string TextOrNullSQL(const string &text) {
+	return text.empty() ? string(NULL_TEXT) : QuoteLiteral(text);
+}
+
+//! One row of the run_checks result schema over `from_sql`, from the SQL of its varying columns
+static string InlineResultRowSQL(const TabularCheckEntryData &e, const string &check_name, bool include_metadata,
+                                 const string &identifier, const string &value, const string &lower,
+                                 const string &upper, const string &status, const string &message,
+                                 const string &from_sql) {
+	return "SELECT " + UtcNowSQL() + " AS run_ts, " + QuoteLiteral(check_name) + " AS check_name, " +
+	       QuoteLiteral(e.check_type) + " AS check_type, " + QuoteLiteral(SUBQUERY_NAME) + " AS table_name, " +
+	       TextOrNullSQL(e.column_name) + " AS column_name, " + identifier + " AS identifier, " + value + " AS value, " +
+	       lower + " AS lower_threshold, " + upper + " AS upper_threshold, " + status + " AS status, " + message +
+	       " AS message" +
+	       (include_metadata ? ", " + TextOrNullSQL(e.category) + " AS category, " + TextOrNullSQL(e.severity) +
+	                               " AS severity"
+	                         : string()) +
+	       (from_sql.empty() ? string() : " FROM " + from_sql);
+}
+
+//! The rule options a check type reads, besides the ones every check takes
+static vector<string> ApplicableRuleOptions(const string &check_type) {
+	static const std::unordered_map<string, vector<string>> OPTIONS = {
+	    {"values_in_set", {"allowed_values"}},
+	    {"freshness", {"reference_time"}},
+	    {"occurrence", {"mode"}},
+	    {"rel_count_change", {"count_column", "window_days", "reference_date", "fill_missing_days"}},
+	    {"metric_anomaly_iqr", {"window_days", "k", "reference_date"}},
+	    {"rolling_values_in_set", {"allowed_values", "window_days", "reference_date"}},
+	};
+	auto entry = OPTIONS.find(check_type);
+	return entry == OPTIONS.end() ? vector<string>() : entry->second;
+}
+
+//! The configuration errors run_checks reports for a check: options and bounds it cannot use
+static void ValidateInlineCheck(const TabularCheckEntryData &e, const string &identifier_column) {
+	static const vector<string> PARTITIONED = {"volume",        "null_rate",       "distinct_count", "regex_match",
+	                                           "values_in_set", "duplicate_count", "agg",            "compliance",
+	                                           "freshness"};
+	static const vector<string> RATES = {"null_rate",  "regex_match", "values_in_set",
+	                                     "compliance", "match_rate",  "rolling_values_in_set"};
+	auto contains = [](const vector<string> &names, const string &name) {
+		return std::find(names.begin(), names.end(), name) != names.end();
+	};
+	auto allowed = ApplicableRuleOptions(e.check_type);
+	for (auto common : {"fail_on_empty", "category", "severity"}) {
+		allowed.push_back(common);
+	}
+	for (auto &option : e.option_names) {
+		if (!contains(allowed, option)) {
+			throw ParserException("option '%s' does not apply to %s (valid options: %s)", option, e.check_type,
+			                      StringUtil::Join(allowed, ", "));
+		}
+	}
+	if (!identifier_column.empty() && !contains(PARTITIONED, e.check_type)) {
+		throw ParserException("identifier_column is not supported for check_type '%s'", e.check_type);
+	}
+	if (e.has_lower && e.has_upper && e.lower > e.upper) {
+		throw ParserException("lower_threshold (%s) must not be greater than upper_threshold (%s)",
+		                      DoubleLiteral(e.lower), DoubleLiteral(e.upper));
+	}
+	if (contains(RATES, e.check_type)) {
+		for (auto &bound : {std::make_pair(e.has_lower, e.lower), std::make_pair(e.has_upper, e.upper)}) {
+			if (bound.first && !(bound.second >= 0 && bound.second <= 1)) {
+				throw ParserException("a threshold must be between 0 and 1 for a %s check (got %s)", e.check_type,
+				                      DoubleLiteral(bound.second));
+			}
+		}
+	}
+}
+
+//! One check over the subquery in the run_checks result schema
+static string BuildInlineCheckSQL(const TabularCheckEntryData &e, const string &check_name,
+                                  const TabularSuiteOptions &suite) {
+	ValidateInlineCheck(e, suite.identifier_column);
+	const string filter_sql = InlineFilterSQL(suite.filter_expr);
+	const string identifier_sql = suite.identifier_column.empty() ? "" : InlineIdentifierSQL(suite.identifier_column);
+	const bool grouped = !identifier_sql.empty();
+	const bool has_filter = !filter_sql.empty();
+	const bool fail_on_empty = e.has_fail_on_empty ? e.fail_on_empty : suite.fail_on_empty;
+	auto check = BuildInlineCheck(e, identifier_sql, filter_sql);
+
+	const string literal_lower = DoubleThresholdSQL(e.has_lower ? Value::DOUBLE(e.lower) : Value());
+	const string literal_upper = DoubleThresholdSQL(e.has_upper ? Value::DOUBLE(e.upper) : Value());
+	string lower = check.computed_thresholds ? "__c.lower_threshold" : literal_lower;
+	string upper = check.computed_thresholds ? "__c.upper_threshold" : literal_upper;
+	const string fail_status = e.monitor_only ? "'warn'" : "'fail'";
+	string null_status = check.null_value_fails ? fail_status : "'pass'";
+	string null_message = check.null_message_sql;
+	if (fail_on_empty && !check.null_on_empty_message_sql.empty()) {
+		null_status = fail_status;
+		null_message = check.null_on_empty_message_sql;
+	}
+
+	// An exclusive bound is violated by the bound itself too
+	const string below_op = e.lower_exclusive ? " <= " : " < ";
+	const string above_op = e.upper_exclusive ? " >= " : " > ";
+	const string below = "(" + lower + " IS NOT NULL AND __c.value" + below_op + lower + ")";
+	const string above = "(" + upper + " IS NOT NULL AND __c.value" + above_op + upper + ")";
+	const string unit = e.check_type == "freshness" ? " || ' seconds'" : "";
+	const string value_text = RoundedNumberSQL("__c.value") + unit;
+	const string value_prefix = "'" + e.check_type + " value ' || " + value_text;
+	const string samples = check.has_samples ? " || " + SamplesSuffixSQL("__c.samples") : "";
+	auto violation = [&](const string &op, const char *name, const string &bound) {
+		return value_prefix + " || ' violates thresholds (' || " + value_text + " || '" + op + name + " ' || " +
+		       RoundedNumberSQL(bound) + unit + " || ')'" + samples;
+	};
+	const bool monitor = !check.computed_thresholds && !e.has_lower && !e.has_upper;
+	const string within = value_prefix + (monitor ? " || ': no thresholds configured (monitor)'"
+	                                              : " || ' is within thresholds'");
+	string nan_message = "'" + e.check_type + " value is NaN'";
+	if (check.has_nonfinite_count) {
+		nan_message += " || ': the column contains ' || CAST(__c.nonfinite_count AS VARCHAR) || ' NaN/Inf value(s)'";
+	}
+
+	string value = "__c.value";
+	string status = "CASE WHEN __c.value IS NULL THEN " + null_status + " WHEN isnan(__c.value) THEN " + fail_status +
+	                " WHEN " + below + " OR " + above + " THEN " + fail_status + " ELSE 'pass' END";
+	string message = "(CASE WHEN __c.value IS NULL THEN " + null_message + " WHEN isnan(__c.value) THEN " + nan_message +
+	                 " WHEN " + below + " THEN " + violation(below_op, "lower", lower) + " WHEN " + above + " THEN " +
+	                 violation(above_op, "upper", upper) + " ELSE " + within + " END)";
+	for (auto &suffix : check.message_suffixes) {
+		message += " || " + suffix;
+	}
+
+	// __kept: the rows the check evaluates, __total: the rows the filter saw; per partition with BY
+	auto counts = [&](const string &partition) {
+		auto count = [&](bool filtered) {
+			vector<string> conditions;
+			if (filtered) {
+				conditions.push_back("(" + filter_sql + ")");
+			}
+			if (!partition.empty()) {
+				conditions.push_back(identifier_sql + " IS NOT DISTINCT FROM " + partition);
+			}
+			return string("(SELECT COUNT(*) FROM ") + CHECK_SOURCE +
+			       (conditions.empty() ? "" : " WHERE " + StringUtil::Join(conditions, " AND ")) + ")";
+		};
+		return count(has_filter) + " AS __kept" + (has_filter ? ", " + count(false) + " AS __total" : "");
+	};
+	const bool needs_counts = has_filter || fail_on_empty;
+	const string filter_suffix = has_filter ? " || '; filter matched ' || CAST(__c.__kept AS VARCHAR) || '/' || "
+	                                          "CAST(__c.__total AS VARCHAR) || ' rows'"
+	                                        : "";
+	const string empty_message =
+	    has_filter ? "'No rows to evaluate: filter matched 0/' || CAST(__c.__total AS VARCHAR) || ' rows (fail_on_empty)'"
+	               : QuoteLiteral(string("No rows to evaluate: table '") + SUBQUERY_NAME + "' is empty (fail_on_empty)");
+	message += filter_suffix;
+	if (fail_on_empty) {
+		value = "CASE WHEN __c.__kept = 0 THEN NULL ELSE " + value + " END";
+		status = "CASE WHEN __c.__kept = 0 THEN " + fail_status + " ELSE " + status + " END";
+		message = "CASE WHEN __c.__kept = 0 THEN " + empty_message + " ELSE " + message + " END";
+	}
+	string added = needs_counts ? ", " + counts(grouped ? "__i.identifier" : "") : "";
+	if (check.type_pattern) {
+		const string column = QuoteIdent(check.typed_column);
+		added += ", (SELECT CASE WHEN " + TypeMatchesSQL(column, check.type_pattern) + " THEN NULL ELSE " +
+		         QuoteLiteral("check '" + check_name + "' (" + e.check_type + ") cannot run: column '" +
+		                      check.typed_column + "' has type ") +
+		         " || typeof(" + column + ") || " + QuoteLiteral("; expected " + check.expected_type) + " END FROM " +
+		         CHECK_SOURCE + " LIMIT 1) AS __type_error";
+		auto unless_error = [](const string &sql) {
+			return "CASE WHEN __c.__type_error IS NOT NULL THEN NULL ELSE " + sql + " END";
+		};
+		value = unless_error(value);
+		lower = unless_error(lower);
+		upper = unless_error(upper);
+		status = "CASE WHEN __c.__type_error IS NOT NULL THEN 'error' ELSE " + status + " END";
+		message = "CASE WHEN __c.__type_error IS NOT NULL THEN __c.__type_error ELSE " + message + " END";
+	}
+	string sql = InlineResultRowSQL(e, check_name, suite.include_metadata, grouped ? "__c.identifier" : NULL_TEXT, value,
+	                                lower, upper, status, message,
+	                                "(SELECT __i.*" + added + " FROM (" + check.inner_sql + ") __i) __c");
+	if (grouped && needs_counts) {
+		// A partitioned check has no partition when no row is left: one row still reports it
+		sql += " UNION ALL " +
+		       InlineResultRowSQL(e, check_name, suite.include_metadata, NULL_TEXT, "CAST(NULL AS DOUBLE)",
+		                          literal_lower, literal_upper,
+		                          fail_on_empty || check.null_value_fails ? fail_status : "'pass'",
+		                          fail_on_empty ? empty_message
+		                                        : (check.null_value_fails
+		                                               ? "'No timestamp values found (table is empty or column is all NULL)'"
+		                                               : "'No value to evaluate; check passed trivially'") +
+		                                              filter_suffix,
+		                          "(SELECT " + counts("") + ") __c WHERE __c.__kept = 0");
+	}
+	return sql;
+}
+
+//===--------------------------------------------------------------------===//
 // Statement Transformers (SelectAtom & DescribeStatement)
 //===--------------------------------------------------------------------===//
 
-unique_ptr<SelectStatement> BuildCheckSuiteStmt(const string &table_name, bool is_sql,
-                                                const vector<FunctionArgument> &suite_opts,
-                                                const vector<TabularCheckEntryData> &entries) {
+//! The rules of a suite that cannot give a verdict on the whole source
+static void ValidateSuiteEntries(const vector<TabularCheckEntryData> &entries) {
 	for (const auto &e : entries) {
+		if (!e.start_date.empty() || !e.end_date.empty()) {
+			throw ParserException(
+			    "TABULAR CHECK: option '%s' does not apply to a suite, which gives one verdict per rule; use TABULAR "
+			    "CHECK EVENTS ON <table> (%s ...) to check a range of days",
+			    e.start_date.empty() ? "end_date" : "start_date", e.check_type);
+		}
 		if (e.is_row_rule && e.check_type == "not_null") {
 			throw ParserException(
 			    "TABULAR CHECK: not_null(%s) is a row-level rule; add ON VIOLATION TAG | DROP | QUARANTINE or use "
@@ -1061,10 +1938,58 @@ unique_ptr<SelectStatement> BuildCheckSuiteStmt(const string &table_name, bool i
 			    rule);
 		}
 	}
-	const string spec_json = SerializeCheckSpecsJson(table_name, entries, suite_opts);
+}
+
+unique_ptr<SelectStatement> BuildCheckSuiteStmt(const string &table_name, bool is_sql,
+                                                const vector<FunctionArgument> &suite_opts,
+                                                const vector<TabularCheckEntryData> &entries) {
+	ValidateSuiteEntries(entries);
+	const auto suite = ParseSuiteOptions(suite_opts, entries);
 	vector<FunctionArgument> args;
-	args.emplace_back(ConstantExpression::String(spec_json));
+	args.emplace_back(ConstantExpression::String(SerializeCheckSpecsJson(table_name, entries, suite)));
+	if (suite.include_metadata) {
+		args.push_back(NamedArg("include_metadata", ParseStandardExpr("true")));
+	}
 	return MakeTableFunctionSelect("anofox_tab_run_checks_spec", std::move(args), is_sql);
+}
+
+//! A suite over a subquery, with the result of run_checks_spec (see BuildInlineCheckSQL)
+unique_ptr<SelectStatement> BuildCheckSuiteSubqueryStmt(const string &inner_sql, bool is_sql,
+                                                        const vector<FunctionArgument> &suite_opts,
+                                                        const vector<TabularCheckEntryData> &entries) {
+	for (const auto &e : entries) {
+		if (e.check_type == "schema_check" || e.check_type == "semantic_check") {
+			throw ParserException("TABULAR CHECK on a subquery does not support '%s'; materialize as a TEMP table",
+			                      e.check_type);
+		}
+	}
+	ValidateSuiteEntries(entries);
+	const auto suite = ParseSuiteOptions(suite_opts, entries);
+	const auto names = NumberedCheckNames(entries);
+	vector<string> branches;
+	branches.reserve(entries.size());
+	for (size_t i = 0; i < entries.size(); i++) {
+		string row;
+		try {
+			row = BuildInlineCheckSQL(entries[i], names[i], suite);
+		} catch (const std::exception &ex) {
+			// As in run_checks a check that is misconfigured is an 'error' row and the others still run
+			const string cause = ParseFailureCause(ex);
+			AnofoxTrace(AnofoxLogLevel::Warn, "peg: TABULAR CHECK: check '" + names[i] + "' cannot run: " + cause);
+			const string null_double = "CAST(NULL AS DOUBLE)";
+			row = InlineResultRowSQL(entries[i], names[i], suite.include_metadata, NULL_TEXT, null_double, null_double,
+			                         null_double, "'error'",
+			                         QuoteLiteral("check '" + names[i] + "' (" + entries[i].check_type +
+			                                      ") cannot run: " + cause),
+			                         "");
+		}
+		branches.push_back("(" + row + ")");
+	}
+	// The outer SELECT takes the CTEs and the ORDER BY of the statement the dialect form is part of
+	const string sql = string("SELECT * FROM (WITH ") + CHECK_SOURCE + " AS MATERIALIZED (" + inner_sql +
+	                   ") SELECT * FROM (" + StringUtil::Join(branches, " UNION ALL ") +
+	                   ") AS __anofox_suite ORDER BY check_name NULLS LAST, identifier NULLS LAST) AS __anofox_checks";
+	return MaybeWrapSql(ParseDialectSelect(sql, "TABULAR CHECK", "TABULAR CHECK"), is_sql);
 }
 
 unique_ptr<SelectStatement> BuildCheckViolationStmt(const string &source_sql, bool is_sql,
@@ -1107,7 +2032,13 @@ unique_ptr<SelectStatement> BuildCheckViolationStmt(const string &source_sql, bo
 	if (mode_upper == "DROP") {
 		sql = "SELECT * FROM " + source_sql + " WHERE " + all_pass;
 	} else if (mode_upper == "TAG") {
-		sql = "SELECT *, " + all_pass + " AS _check_passed, " + failed_list + " AS _failed_checks FROM " + source_sql;
+		// Each rule is evaluated once per row: with a second evaluation for _check_passed, a volatile
+		// rule (random() > 0.5) could contradict _failed_checks
+		sql = "SELECT __anofox_tag.* EXCLUDE (__anofox_failed_checks), "
+		      "len(__anofox_failed_checks) = 0 AS _check_passed, "
+		      "__anofox_failed_checks AS _failed_checks "
+		      "FROM (SELECT *, " +
+		      failed_list + " AS __anofox_failed_checks FROM " + source_sql + ") AS __anofox_tag";
 	} else if (mode_upper == "QUARANTINE") {
 		// The rows are selected by the rules, not by _failed_checks: the source may already have a
 		// column of that name (the output of ON VIOLATION TAG)
@@ -1116,7 +2047,7 @@ unique_ptr<SelectStatement> BuildCheckViolationStmt(const string &source_sql, bo
 		throw ParserException("TABULAR CHECK ... ON VIOLATION: expected TAG, DROP, or QUARANTINE (got '%s')",
 		                      mode_upper);
 	}
-	return MaybeWrapSql(ParseStandardSelect(sql), is_sql);
+	return MaybeWrapSql(ParseDialectSelect(sql, "TABULAR CHECK", "TABULAR CHECK"), is_sql);
 }
 
 arena_ptr<TransformResultValue> TransformTabularCheckSuiteExpr(PEGTransformer &transformer,
@@ -1133,6 +2064,73 @@ arena_ptr<TransformProcess> TransformTabularCheckSuiteProcess(PEGTransformer &tr
 	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularCheckSuiteExpr);
 }
 
+arena_ptr<TransformResultValue> TransformTabularCheckSuiteSubqueryExpr(PEGTransformer &transformer,
+                                                                       ParseResult &parse_result) {
+	auto &lp = parse_result.Cast<ListParseResult>();
+	const bool is_sql = lp.Child<OptionalParseResult>(2).HasResult();
+	auto inner_stmt = TransformSubquerySource(transformer, lp.GetChild(4));
+	auto suite_opts = TransformOptWithOptions(transformer, lp.Child<OptionalParseResult>(5));
+	auto entries = TransformCheckEntries(transformer, lp.GetChild(6));
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(
+	    BuildCheckSuiteSubqueryStmt(inner_stmt->ToString(), is_sql, suite_opts, entries));
+}
+
+arena_ptr<TransformProcess> TransformTabularCheckSuiteSubqueryProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularCheckSuiteSubqueryExpr);
+}
+
+//! The options and bounds one check type takes in TABULAR CHECK EVENTS
+static void ValidateEventsEntry(const TabularCheckEntryData &e) {
+	const char *verb = "TABULAR CHECK EVENTS";
+	vector<string> allowed;
+	string rule = e.check_type;
+	bool takes_lower = true;
+	bool takes_upper = true;
+	if (e.check_type == "rel_count_change") {
+		allowed = {"window_days", "count_column", "reference_date", "start_date", "end_date", "fill_missing_days"};
+	} else if (e.check_type == "metric_anomaly_iqr") {
+		allowed = {"window_days", "k", "mode", "reference_date", "start_date", "end_date"};
+		takes_lower = false;
+		takes_upper = false;
+	} else if (e.check_type == "rolling_values_in_set") {
+		rule = "rolling_values";
+		allowed = {"window_days", "allowed_values", "reference_date", "start_date", "end_date"};
+		takes_upper = false;
+	} else {
+		throw ParserException(
+		    "TABULAR CHECK EVENTS only supports rel_count_change, metric_anomaly_iqr, and rolling_values (got '%s')",
+		    e.check_type);
+	}
+	for (auto &option : e.option_names) {
+		if (std::find(allowed.begin(), allowed.end(), option) == allowed.end()) {
+			throw ParserException("%s: option '%s' does not apply to %s (supported: %s; inspect generated SQL with "
+			                      "%s SQL ...)",
+			                      verb, option, rule, StringUtil::Join(allowed, ", "), verb);
+		}
+	}
+	if (e.monitor_only) {
+		throw ParserException("%s: WARN does not apply to %s; the events have no status", verb, rule);
+	}
+	if (e.has_lower && !takes_lower) {
+		throw ParserException("%s: %s takes no bounds; its thresholds are computed from the window (options k and mode)",
+		                      verb, rule);
+	}
+	if (e.has_upper && !takes_upper) {
+		throw ParserException("%s: %s takes %s", verb, rule,
+		                      takes_lower ? "a lower bound only, such as >= 0.95"
+		                                  : "no bounds; its thresholds are computed from the window (options k and mode)");
+	}
+	if (e.has_lower && e.has_upper && e.lower > e.upper) {
+		throw ParserException("%s: the lower bound %s of %s is greater than the upper bound %s", verb,
+		                      DoubleLiteral(e.lower), rule, DoubleLiteral(e.upper));
+	}
+	if (e.check_type == "rolling_values_in_set" && !e.has_allowed_values) {
+		throw ParserException("%s: rolling_values requires the option allowed_values, such as (allowed_values := "
+		                      "['a', 'b'])",
+		                      verb);
+	}
+}
+
 arena_ptr<TransformResultValue> TransformTabularCheckEventsExpr(PEGTransformer &transformer,
                                                                 ParseResult &parse_result) {
 	auto &lp = parse_result.Cast<ListParseResult>();
@@ -1147,14 +2145,26 @@ arena_ptr<TransformResultValue> TransformTabularCheckEventsExpr(PEGTransformer &
 		throw ParserException("TABULAR CHECK EVENTS takes inclusive bounds only; use '%s' instead of '%s'",
 		                      e.lower_exclusive ? ">=" : "<=", e.lower_exclusive ? ">" : "<");
 	}
+	ValidateEventsEntry(e);
+	const char *verb = "TABULAR CHECK EVENTS";
 	string fn_name;
 	vector<FunctionArgument> args;
 	args.emplace_back(ConstantExpression::String(tbl));
 
+	auto date_expr = [&](const char *name, const string &raw) {
+		return ParseStandardExpr("DATE " + QuoteLiteral(ParseDateOption(verb, name, CleanDateLiteral(raw))));
+	};
 	auto push_date_opt = [&](const char *name, const string &raw) {
 		if (!raw.empty()) {
-			args.push_back(NamedArg(name, ParseStandardExpr("DATE " + QuoteLiteral(CleanDateLiteral(raw)))));
+			args.push_back(NamedArg(name, date_expr(name, raw)));
 		}
+	};
+	auto window_expr = [&](int64_t default_days) {
+		return ParseStandardExpr(
+		    std::to_string(e.window_days.empty() ? default_days : ParseWindowDaysOption(verb, e.window_days)));
+	};
+	auto bound_expr = [&](bool has_bound, double bound, const char *default_bound) {
+		return ParseStandardExpr(has_bound ? DoubleLiteral(bound) : string(default_bound));
 	};
 
 	if (e.check_type == "rel_count_change") {
@@ -1162,11 +2172,11 @@ arena_ptr<TransformResultValue> TransformTabularCheckEventsExpr(PEGTransformer &
 		args.emplace_back(ConstantExpression::String(e.date_column));
 		args.emplace_back(e.count_column.empty() ? duckdb_compat::ParsedConstant(Value())
 		                                         : ConstantExpression::String(e.count_column));
-		args.emplace_back(e.window_days.empty() ? ParseStandardExpr("7") : ParseStandardExpr(e.window_days));
-		args.emplace_back(e.has_lower ? ParseStandardExpr(std::to_string(e.lower)) : ParseStandardExpr("-0.5"));
-		args.emplace_back(e.has_upper ? ParseStandardExpr(std::to_string(e.upper)) : ParseStandardExpr("0.5"));
+		args.emplace_back(window_expr(7));
+		args.emplace_back(bound_expr(e.has_lower, e.lower, "-0.5"));
+		args.emplace_back(bound_expr(e.has_upper, e.upper, "0.5"));
 		if (!e.reference_date.empty()) {
-			args.emplace_back(ParseStandardExpr("DATE " + QuoteLiteral(CleanDateLiteral(e.reference_date))));
+			args.emplace_back(date_expr("reference_date", e.reference_date));
 		}
 		if (e.has_fill_missing_days) {
 			args.push_back(NamedArg("fill_missing_days", ParseStandardExpr(e.fill_missing_days ? "true" : "false")));
@@ -1176,26 +2186,26 @@ arena_ptr<TransformResultValue> TransformTabularCheckEventsExpr(PEGTransformer &
 		args.emplace_back(ConstantExpression::String(e.date_column));
 		args.emplace_back(e.metric_column.empty() ? duckdb_compat::ParsedConstant(Value())
 		                                          : ConstantExpression::String(e.metric_column));
-		args.emplace_back(e.window_days.empty() ? ParseStandardExpr("30") : ParseStandardExpr(e.window_days));
-		args.emplace_back(e.k.empty() ? ParseStandardExpr("1.5") : ParseStandardExpr(e.k));
-		args.emplace_back(ConstantExpression::String(e.mode.empty() ? "both" : e.mode));
-		if (!e.reference_date.empty()) {
-			args.emplace_back(ParseStandardExpr("DATE " + QuoteLiteral(CleanDateLiteral(e.reference_date))));
+		args.emplace_back(window_expr(30));
+		args.emplace_back(ParseStandardExpr(e.k.empty() ? "1.5" : DoubleLiteral(ParseIqrFactorOption(verb, e.k))));
+		const string mode = e.mode.empty() ? "both" : ToLowerAscii(e.mode);
+		if (mode != "both" && mode != "upper" && mode != "lower") {
+			ThrowInvalidOption(verb, "mode", e.mode, "expected 'both', 'upper' or 'lower'");
 		}
-	} else if (e.check_type == "rolling_values_in_set") {
+		args.emplace_back(ConstantExpression::String(mode));
+		if (!e.reference_date.empty()) {
+			args.emplace_back(date_expr("reference_date", e.reference_date));
+		}
+	} else {
 		fn_name = "anofox_tab_rolling_values_in_set_events";
 		args.emplace_back(ConstantExpression::String(e.column_name));
 		args.emplace_back(ParseStandardExpr(JoinQuotedList(e.allowed_values)));
 		args.emplace_back(ConstantExpression::String(e.date_column));
-		args.emplace_back(e.window_days.empty() ? ParseStandardExpr("7") : ParseStandardExpr(e.window_days));
-		args.emplace_back(e.has_lower ? ParseStandardExpr(std::to_string(e.lower)) : ParseStandardExpr("1.0"));
+		args.emplace_back(window_expr(7));
+		args.emplace_back(bound_expr(e.has_lower, e.lower, "1.0"));
 		if (!e.reference_date.empty()) {
-			args.emplace_back(ParseStandardExpr("DATE " + QuoteLiteral(CleanDateLiteral(e.reference_date))));
+			args.emplace_back(date_expr("reference_date", e.reference_date));
 		}
-	} else {
-		throw ParserException(
-		    "TABULAR CHECK EVENTS only supports rel_count_change, metric_anomaly_iqr, and rolling_values (got '%s')",
-		    e.check_type);
 	}
 	push_date_opt("start_date", e.start_date);
 	push_date_opt("end_date", e.end_date);
@@ -1276,7 +2286,7 @@ static unique_ptr<SelectStatement> BuildTabularMaskStmt(PEGTransformer &transfor
 		replacements.push_back(BuildMaskEntrySql(transformer, ep.get()));
 	}
 	const string sql = "SELECT * REPLACE (" + StringUtil::Join(replacements, ", ") + ") FROM " + src_sql;
-	return MaybeWrapSql(ParseStandardSelect(sql), is_sql);
+	return MaybeWrapSql(ParseDialectSelect(sql, "TABULAR MASK", "TABULAR MASK"), is_sql);
 }
 
 arena_ptr<TransformResultValue> TransformTabularMaskTableExpr(PEGTransformer &transformer, ParseResult &pr) {
@@ -1299,6 +2309,50 @@ arena_ptr<TransformProcess> TransformTabularMaskSubqueryProcess(PEGTransformer &
 	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularMaskSubqueryExpr);
 }
 
+//! The column of BY <column>, empty without the clause
+static string TransformOptByClause(PEGTransformer &transformer, OptionalParseResult &by_opt) {
+	if (!by_opt.HasResult()) {
+		return string();
+	}
+	auto &by_lp = UnwrapTabularNode(by_opt.GetResult()).Cast<ListParseResult>();
+	return IdStr(transformer.Transform<Identifier>(by_lp, 1));
+}
+
+//! SCAN PII / AUDIT PII ON (<subquery>): the *_query function reads the subquery as its TABLE argument
+static unique_ptr<SelectStatement> BuildPiiSubqueryStmt(PEGTransformer &transformer, ListParseResult &lp,
+                                                        const char *function_name, const string &id_col) {
+	const bool is_sql = lp.Child<OptionalParseResult>(3).HasResult();
+	vector<FunctionArgument> args;
+	args.push_back(SubqueryArg(TransformSubquerySource(transformer, lp.GetChild(5))));
+	auto cols = TransformOptIdentList(transformer, lp.Child<OptionalParseResult>(6));
+	if (!cols.empty()) {
+		args.push_back(NamedArg("columns", ParseStandardExpr(JoinQuotedList(cols))));
+	}
+	if (!id_col.empty()) {
+		args.push_back(NamedStrArg("id_column", id_col));
+	}
+	return MakeTableFunctionSelect(function_name, std::move(args), is_sql);
+}
+
+arena_ptr<TransformResultValue> TransformTabularScanPiiSubqueryExpr(PEGTransformer &transformer, ParseResult &pr) {
+	auto &lp = pr.Cast<ListParseResult>();
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(
+	    BuildPiiSubqueryStmt(transformer, lp, "anofox_tab_pii_scan_query", ""));
+}
+arena_ptr<TransformProcess> TransformTabularScanPiiSubqueryProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularScanPiiSubqueryExpr);
+}
+
+arena_ptr<TransformResultValue> TransformTabularAuditPiiSubqueryExpr(PEGTransformer &transformer, ParseResult &pr) {
+	auto &lp = pr.Cast<ListParseResult>();
+	const string id_col = TransformOptByClause(transformer, lp.Child<OptionalParseResult>(7));
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(
+	    BuildPiiSubqueryStmt(transformer, lp, "anofox_tab_pii_audit_query", id_col));
+}
+arena_ptr<TransformProcess> TransformTabularAuditPiiSubqueryProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularAuditPiiSubqueryExpr);
+}
+
 arena_ptr<TransformResultValue> TransformTabularScanPiiExpr(PEGTransformer &transformer, ParseResult &pr) {
 	auto &lp = pr.Cast<ListParseResult>();
 	const bool is_sql = lp.Child<OptionalParseResult>(3).HasResult();
@@ -1307,7 +2361,7 @@ arena_ptr<TransformResultValue> TransformTabularScanPiiExpr(PEGTransformer &tran
 	vector<FunctionArgument> args;
 	args.emplace_back(ConstantExpression::String(tbl));
 	if (!cols.empty()) {
-		args.push_back(NamedStrArg("columns", StringUtil::Join(cols, ",")));
+		args.push_back(NamedStrArg("columns", JoinColumnList(cols, ",")));
 	}
 	return transformer.MakeResult<unique_ptr<SelectStatement>>(
 	    MakeTableFunctionSelect("anofox_tab_pii_scan_table", std::move(args), is_sql));
@@ -1324,12 +2378,11 @@ arena_ptr<TransformResultValue> TransformTabularAuditPiiExpr(PEGTransformer &tra
 	vector<FunctionArgument> args;
 	args.emplace_back(ConstantExpression::String(tbl));
 	if (!cols.empty()) {
-		args.push_back(NamedStrArg("columns", StringUtil::Join(cols, ",")));
+		args.push_back(NamedStrArg("columns", JoinColumnList(cols, ",")));
 	}
-	auto &by_opt = lp.Child<OptionalParseResult>(7);
-	if (by_opt.HasResult()) {
-		auto &by_lp = UnwrapTabularNode(by_opt.GetResult()).Cast<ListParseResult>();
-		args.push_back(NamedStrArg("id_column", IdStr(transformer.Transform<Identifier>(by_lp, 1))));
+	const string id_col = TransformOptByClause(transformer, lp.Child<OptionalParseResult>(7));
+	if (!id_col.empty()) {
+		args.push_back(NamedStrArg("id_column", id_col));
 	}
 	return transformer.MakeResult<unique_ptr<SelectStatement>>(
 	    MakeTableFunctionSelect("anofox_tab_pii_audit_table", std::move(args), is_sql));
@@ -1340,9 +2393,15 @@ arena_ptr<TransformProcess> TransformTabularAuditPiiProcess(PEGTransformer &tran
 
 // --- TABULAR EXTRACT --------------------------------------------------------
 
+static void ValidateExtractOptions(const vector<FunctionArgument> &opts) {
+	ValidateAllowedWithOptions("TABULAR EXTRACT", opts, {"threshold", "model"});
+	ValidateOptionLiterals("TABULAR EXTRACT", opts, {}, {"threshold"});
+}
+
 static unique_ptr<SelectStatement> BuildTabularExtractStmt(const vector<string> &labels, const string &source_sql,
                                                            const string &col_name, bool as_spans, bool is_sql,
                                                            const vector<FunctionArgument> &opts) {
+	ValidateExtractOptions(opts);
 	const string call_sql = "anofox_tab_text_extract(" + QuoteIdent(col_name) + ", " + JoinQuotedList(labels) +
 	                        FormatNamedArgsTail(opts) + ") AS __anofox_spans";
 	const string base = "(SELECT *, " + call_sql + " FROM " + source_sql + ") AS __src";
@@ -1365,7 +2424,7 @@ static unique_ptr<SelectStatement> BuildTabularExtractStmt(const vector<string> 
 		}
 		sql = "SELECT " + StringUtil::Join(proj, ", ") + " FROM " + base;
 	}
-	return MaybeWrapSql(ParseStandardSelect(sql), is_sql);
+	return MaybeWrapSql(ParseDialectSelect(sql, "TABULAR EXTRACT", "TABULAR EXTRACT"), is_sql);
 }
 
 static bool ParseExtractAsSpans(OptionalParseResult &mode_opt) {
@@ -1624,6 +2683,8 @@ arena_ptr<TransformResultValue> TransformTabularProfileExpr(PEGTransformer &tran
 	if (mode == "semantic") {
 		ValidateAllowedWithOptions("TABULAR PROFILE SEMANTIC TYPES", opts,
 		                           {"columns", "labels", "sample_size", "use_decide", "allow_remote", "model"});
+		ValidateOptionLiterals("TABULAR PROFILE SEMANTIC TYPES", opts, {"sample_size"}, {},
+		                       {"use_decide", "allow_remote"});
 		if (!cols.empty() && HasWithOption(opts, "columns")) {
 			throw ParserException(
 			    "TABULAR PROFILE SEMANTIC TYPES: cannot specify both an inline column list and WITH (columns = ...)");
@@ -1638,6 +2699,7 @@ arena_ptr<TransformResultValue> TransformTabularProfileExpr(PEGTransformer &tran
 		    MakeTableFunctionSelect("anofox_tab_profile_semantic_types", std::move(args), is_sql));
 	}
 
+	ValidateOptionLiterals("TABULAR PROFILE", opts, {"sample_size"}, {}, {"exact"});
 	string sample_size_sql;
 	string exact_sql;
 	for (const auto &o : opts) {
@@ -1659,11 +2721,12 @@ arena_ptr<TransformResultValue> TransformTabularProfileExpr(PEGTransformer &tran
 			                               : ParseStandardExpr(JoinQuotedList(cols)));
 		}
 		if (!sample_size_sql.empty() || !exact_sql.empty()) {
-			args.emplace_back(sample_size_sql.empty() ? ParseStandardExpr("1000000")
-			                                          : ParseStandardExpr(sample_size_sql));
+			args.emplace_back(sample_size_sql.empty()
+			                      ? ParseStandardExpr("1000000")
+			                      : ParseDialectExpr(sample_size_sql, "TABULAR PROFILE", "sample_size"));
 		}
 		if (!exact_sql.empty()) {
-			args.emplace_back(ParseStandardExpr(exact_sql));
+			args.emplace_back(ParseDialectExpr(exact_sql, "TABULAR PROFILE", "exact"));
 		}
 	}
 	return transformer.MakeResult<unique_ptr<SelectStatement>>(
@@ -1675,106 +2738,138 @@ arena_ptr<TransformProcess> TransformTabularProfileProcess(PEGTransformer &trans
 
 // --- TABULAR ANOMALIES ------------------------------------------------------
 
-arena_ptr<TransformResultValue> TransformTabularAnomaliesExpr(PEGTransformer &transformer, ParseResult &pr) {
-	auto &lp = pr.Cast<ListParseResult>();
-	const bool is_sql = lp.Child<OptionalParseResult>(2).HasResult();
-	const string tbl = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, 4));
-	auto cols = TransformIdentList(transformer, lp.GetChild(5));
-	if (cols.empty()) {
+//! TABULAR ANOMALIES after its source: the columns, the algorithm, BY and WITH
+struct TabularAnomaliesSpec {
+	vector<string> columns;
+	bool multi = false;
+	bool is_iso_forest = false;
+	bool is_dbscan = false;
+	string id_col;
+	vector<FunctionArgument> opts;
+	//! output_mode when the statement does not set it, as SQL
+	const char *default_mode = "'summary'";
+
+	//! The multi-column functions and outlier_tree read a column list, the others one name
+	bool TakesColumnList() const {
+		return multi || (!is_iso_forest && !is_dbscan);
+	}
+};
+
+//! The table and the subquery rule have the same children behind the source
+static TabularAnomaliesSpec TransformAnomaliesSpec(PEGTransformer &transformer, ListParseResult &lp) {
+	TabularAnomaliesSpec spec;
+	spec.columns = TransformIdentList(transformer, lp.GetChild(5));
+	if (spec.columns.empty()) {
 		throw ParserException("TABULAR ANOMALIES requires at least one column");
 	}
-	const bool multi = cols.size() > 1;
+	spec.multi = spec.columns.size() > 1;
 	const string algo_head = ExtractFirstToken(lp.GetChild(7));
-	string id_col;
-	if (lp.Child<OptionalParseResult>(8).HasResult()) {
-		auto &by_lp = UnwrapTabularNode(lp.Child<OptionalParseResult>(8).GetResult()).Cast<ListParseResult>();
-		id_col = IdStr(transformer.Transform<Identifier>(by_lp, 1));
-	}
-	auto opts = TransformOptWithOptions(transformer, lp.Child<OptionalParseResult>(9));
-	std::unordered_map<string, string> opt_map;
-	for (const auto &o : opts) {
-		opt_map[ToLowerAscii(IdStr(o.GetName()))] = ExtractWithOptionValueSql(o);
-	}
-	auto get_opt = [&](const char *k, const char *def) -> string {
-		auto it = opt_map.find(k);
-		return it != opt_map.end() ? it->second : string(def);
-	};
+	spec.is_iso_forest = algo_head == "ISOLATION";
+	spec.is_dbscan = algo_head == "DBSCAN";
+	spec.id_col = TransformOptByClause(transformer, lp.Child<OptionalParseResult>(8));
+	spec.opts = TransformOptWithOptions(transformer, lp.Child<OptionalParseResult>(9));
 
-	const bool is_iso_forest = algo_head == "ISOLATION";
-	const bool is_dbscan = algo_head == "DBSCAN";
-	if (is_iso_forest) {
+	if (spec.is_iso_forest) {
 		vector<string> allowed = {"n_trees", "sample_size", "contamination", "output_mode", "seed"};
-		if (multi) {
+		if (spec.multi) {
 			for (auto key : {"ndim", "coef_type", "scoring_metric", "weight_column", "ntry", "prob_pick_avg_gain"}) {
 				allowed.push_back(key);
 			}
 		}
-		ValidateAllowedWithOptions("TABULAR ANOMALIES USING ISOLATION FOREST", opts, allowed);
-	} else if (is_dbscan) {
-		ValidateAllowedWithOptions("TABULAR ANOMALIES USING DBSCAN", opts, {"eps", "min_pts", "output_mode"});
+		ValidateAllowedWithOptions("TABULAR ANOMALIES USING ISOLATION FOREST", spec.opts, allowed);
+	} else if (spec.is_dbscan) {
+		vector<string> allowed = {"eps", "min_pts", "output_mode"};
+		if (spec.multi) {
+			allowed.push_back("metric");
+		}
+		ValidateAllowedWithOptions("TABULAR ANOMALIES USING DBSCAN", spec.opts, allowed);
 	} else {
-		ValidateAllowedWithOptions("TABULAR ANOMALIES USING OUTLIER TREE", opts,
+		ValidateAllowedWithOptions("TABULAR ANOMALIES USING OUTLIER TREE", spec.opts,
 		                           {"output_mode", "max_depth", "max_perc_outliers", "min_size_numeric",
 		                            "min_size_categ", "z_norm", "z_outlier"});
 	}
+	ValidateOptionLiterals("TABULAR ANOMALIES", spec.opts,
+	                       {"n_trees", "sample_size", "seed", "ndim", "ntry", "min_pts", "max_depth",
+	                        "min_size_numeric", "min_size_categ"},
+	                       {"contamination", "eps", "prob_pick_avg_gain", "max_perc_outliers", "z_norm", "z_outlier"});
 	// BY <id> names the rows, so it selects the row-level output unless output_mode is given
-	const char *default_mode = "'summary'";
-	if (!id_col.empty()) {
-		default_mode = is_iso_forest ? "'scores'" : (is_dbscan ? "'clusters'" : "'outliers'");
+	if (!spec.id_col.empty()) {
+		spec.default_mode = spec.is_iso_forest ? "'scores'" : (spec.is_dbscan ? "'clusters'" : "'outliers'");
 	}
+	return spec;
+}
+
+arena_ptr<TransformResultValue> TransformTabularAnomaliesExpr(PEGTransformer &transformer, ParseResult &pr) {
+	auto &lp = pr.Cast<ListParseResult>();
+	const bool is_sql = lp.Child<OptionalParseResult>(2).HasResult();
+	const string tbl = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, 4));
+	auto spec = TransformAnomaliesSpec(transformer, lp);
+	std::unordered_map<string, string> opt_map;
+	for (const auto &o : spec.opts) {
+		opt_map[ToLowerAscii(IdStr(o.GetName()))] = ExtractWithOptionValueSql(o);
+	}
+	auto opt_expr = [&](const char *name, const char *default_sql) {
+		auto it = opt_map.find(name);
+		return it == opt_map.end() ? ParseStandardExpr(default_sql)
+		                           : ParseDialectExpr(it->second, "TABULAR ANOMALIES", name);
+	};
+	auto has_any = [&](const vector<string> &names) {
+		return std::any_of(names.begin(), names.end(), [&](const string &name) { return opt_map.count(name) > 0; });
+	};
 
 	vector<FunctionArgument> args;
 	args.emplace_back(ConstantExpression::String(tbl));
-	// The multi-column functions and outlier_tree read a column list, the others one name
-	const bool takes_list = multi || (!is_iso_forest && !is_dbscan);
-	args.emplace_back(ConstantExpression::String(takes_list ? JoinColumnList(cols, ",") : cols[0]));
+	args.emplace_back(
+	    ConstantExpression::String(spec.TakesColumnList() ? JoinColumnList(spec.columns, ",") : spec.columns[0]));
+	const bool has_settings = !opt_map.empty() || !spec.id_col.empty();
 	string fn_name;
 
-	if (is_iso_forest) {
-		fn_name = multi ? "anofox_tab_isolation_forest_mv" : "anofox_tab_isolation_forest";
-		if (!opt_map.empty() || !id_col.empty()) {
-			args.emplace_back(ParseStandardExpr(get_opt("n_trees", "100")));
-			args.emplace_back(ParseStandardExpr(get_opt("sample_size", "256")));
-			args.emplace_back(ParseStandardExpr(get_opt("contamination", "0.1")));
-			args.emplace_back(ParseStandardExpr(get_opt("output_mode", default_mode)));
-			const bool has_mv_extra = multi && (opt_map.count("ndim") || opt_map.count("coef_type") ||
-			                                    opt_map.count("scoring_metric") || opt_map.count("weight_column") ||
-			                                    opt_map.count("ntry") || opt_map.count("prob_pick_avg_gain"));
-			if (opt_map.count("seed") || has_mv_extra) {
-				args.emplace_back(ParseStandardExpr(get_opt("seed", "NULL")));
+	if (spec.is_iso_forest) {
+		fn_name = spec.multi ? "anofox_tab_isolation_forest_mv" : "anofox_tab_isolation_forest";
+		if (has_settings) {
+			args.emplace_back(opt_expr("n_trees", "100"));
+			args.emplace_back(opt_expr("sample_size", "256"));
+			args.emplace_back(opt_expr("contamination", "0.1"));
+			args.emplace_back(opt_expr("output_mode", spec.default_mode));
+			const bool has_mv_extra =
+			    has_any({"ndim", "coef_type", "scoring_metric", "weight_column", "ntry", "prob_pick_avg_gain"});
+			if (has_any({"seed"}) || has_mv_extra) {
+				args.emplace_back(opt_expr("seed", "NULL"));
 			}
 			if (has_mv_extra) {
-				args.emplace_back(ParseStandardExpr(get_opt("ndim", "1")));
-				args.emplace_back(ParseStandardExpr(get_opt("coef_type", "'uniform'")));
-				args.emplace_back(ParseStandardExpr(get_opt("scoring_metric", "'depth'")));
-				args.emplace_back(ParseStandardExpr(get_opt("weight_column", "NULL")));
-				args.emplace_back(ParseStandardExpr(get_opt("ntry", "1")));
-				args.emplace_back(ParseStandardExpr(get_opt("prob_pick_avg_gain", "0.0")));
+				args.emplace_back(opt_expr("ndim", "1"));
+				args.emplace_back(opt_expr("coef_type", "'uniform'"));
+				args.emplace_back(opt_expr("scoring_metric", "'depth'"));
+				args.emplace_back(opt_expr("weight_column", "NULL"));
+				args.emplace_back(opt_expr("ntry", "1"));
+				args.emplace_back(opt_expr("prob_pick_avg_gain", "0.0"));
 			}
 		}
-	} else if (is_dbscan) {
-		fn_name = multi ? "anofox_tab_dbscan_mv" : "anofox_tab_dbscan";
-		if (!opt_map.empty() || !id_col.empty()) {
-			args.emplace_back(ParseStandardExpr(get_opt("eps", "0.5")));
-			args.emplace_back(ParseStandardExpr(get_opt("min_pts", "5")));
-			args.emplace_back(ParseStandardExpr(get_opt("output_mode", default_mode)));
+	} else if (spec.is_dbscan) {
+		fn_name = spec.multi ? "anofox_tab_dbscan_mv" : "anofox_tab_dbscan";
+		if (has_settings) {
+			args.emplace_back(opt_expr("eps", "0.5"));
+			args.emplace_back(opt_expr("min_pts", "5"));
+			args.emplace_back(opt_expr("output_mode", spec.default_mode));
+		}
+		if (has_any({"metric"})) {
+			args.push_back(NamedArg("metric", opt_expr("metric", "NULL")));
 		}
 	} else {
 		fn_name = "anofox_tab_outlier_tree";
-		args.emplace_back(ParseStandardExpr(get_opt("output_mode", default_mode)));
-		if (opt_map.count("max_depth") || opt_map.count("max_perc_outliers") || opt_map.count("min_size_numeric") ||
-		    opt_map.count("min_size_categ") || opt_map.count("z_norm") || opt_map.count("z_outlier")) {
-			args.emplace_back(ParseStandardExpr(get_opt("max_depth", "4")));
-			args.emplace_back(ParseStandardExpr(get_opt("max_perc_outliers", "0.01")));
-			args.emplace_back(ParseStandardExpr(get_opt("min_size_numeric", "25")));
-			args.emplace_back(ParseStandardExpr(get_opt("min_size_categ", "75")));
-			args.emplace_back(ParseStandardExpr(get_opt("z_norm", "2.67")));
-			args.emplace_back(ParseStandardExpr(get_opt("z_outlier", "8.0")));
+		args.emplace_back(opt_expr("output_mode", spec.default_mode));
+		if (has_any({"max_depth", "max_perc_outliers", "min_size_numeric", "min_size_categ", "z_norm", "z_outlier"})) {
+			args.emplace_back(opt_expr("max_depth", "4"));
+			args.emplace_back(opt_expr("max_perc_outliers", "0.01"));
+			args.emplace_back(opt_expr("min_size_numeric", "25"));
+			args.emplace_back(opt_expr("min_size_categ", "75"));
+			args.emplace_back(opt_expr("z_norm", "2.67"));
+			args.emplace_back(opt_expr("z_outlier", "8.0"));
 		}
 	}
 
-	if (!id_col.empty()) {
-		args.push_back(NamedStrArg("id_column", id_col));
+	if (!spec.id_col.empty()) {
+		args.push_back(NamedStrArg("id_column", spec.id_col));
 	}
 	return transformer.MakeResult<unique_ptr<SelectStatement>>(MakeTableFunctionSelect(fn_name, std::move(args), is_sql));
 }
@@ -1782,54 +2877,346 @@ arena_ptr<TransformProcess> TransformTabularAnomaliesProcess(PEGTransformer &tra
 	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularAnomaliesExpr);
 }
 
+//! ANOMALIES ON (<subquery>): the *_query functions take the subquery, the columns and named options
+arena_ptr<TransformResultValue> TransformTabularAnomaliesSubqueryExpr(PEGTransformer &transformer, ParseResult &pr) {
+	auto &lp = pr.Cast<ListParseResult>();
+	const bool is_sql = lp.Child<OptionalParseResult>(2).HasResult();
+	vector<FunctionArgument> args;
+	args.push_back(SubqueryArg(TransformSubquerySource(transformer, lp.GetChild(4))));
+	auto spec = TransformAnomaliesSpec(transformer, lp);
+	string fn_name = "anofox_tab_outlier_tree_query";
+	if (spec.is_iso_forest) {
+		fn_name = spec.multi ? "anofox_tab_isolation_forest_mv_query" : "anofox_tab_isolation_forest_query";
+	} else if (spec.is_dbscan) {
+		fn_name = spec.multi ? "anofox_tab_dbscan_mv_query" : "anofox_tab_dbscan_query";
+	}
+	if (spec.TakesColumnList()) {
+		args.emplace_back(ParseStandardExpr(JoinQuotedList(spec.columns)));
+	} else {
+		args.emplace_back(ConstantExpression::String(spec.columns[0]));
+	}
+	const bool has_output_mode = HasWithOption(spec.opts, "output_mode");
+	for (auto &o : spec.opts) {
+		args.push_back(NamedArg(ToLowerAscii(IdStr(o.GetName())), o.GetExpression().Copy()));
+	}
+	if (!spec.id_col.empty()) {
+		if (!has_output_mode) {
+			args.push_back(NamedArg("output_mode", ParseStandardExpr(spec.default_mode)));
+		}
+		args.push_back(NamedStrArg("id_column", spec.id_col));
+	}
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(MakeTableFunctionSelect(fn_name, std::move(args), is_sql));
+}
+arena_ptr<TransformProcess> TransformTabularAnomaliesSubqueryProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularAnomaliesSubqueryExpr);
+}
+
 // --- TABULAR DIFF -----------------------------------------------------------
 
-arena_ptr<TransformResultValue> TransformTabularDiffSchemaExpr(PEGTransformer &transformer, ParseResult &pr) {
-	auto &lp = pr.Cast<ListParseResult>();
-	const bool is_sql = lp.Child<OptionalParseResult>(3).HasResult();
-	const string src = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, 4));
-	const string tgt = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, 6));
+static unique_ptr<SelectStatement> BuildDiffSchemaStmt(PEGTransformer &transformer, ListParseResult &lp, bool is_sql) {
+	// The rule with SQL has one more child in front of the source
+	const idx_t source_idx = is_sql ? 4 : 3;
+	const string src = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, source_idx));
+	const string tgt = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, source_idx + 2));
 	vector<FunctionArgument> args;
 	args.emplace_back(ConstantExpression::String(src));
 	args.emplace_back(ConstantExpression::String(tgt));
-	return transformer.MakeResult<unique_ptr<SelectStatement>>(
-	    MakeTableFunctionSelect("anofox_tab_diff_schema", std::move(args), is_sql));
-}
-arena_ptr<TransformProcess> TransformTabularDiffSchemaProcess(PEGTransformer &transformer, ParseResult &pr) {
-	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularDiffSchemaExpr);
+	return MakeTableFunctionSelect("anofox_tab_diff_schema", std::move(args), is_sql);
 }
 
-arena_ptr<TransformResultValue> TransformTabularDiffTableExpr(PEGTransformer &transformer, ParseResult &pr) {
-	auto &lp = pr.Cast<ListParseResult>();
-	const bool is_sql = lp.Child<OptionalParseResult>(3).HasResult();
-	const string src = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, 4));
-	const string tgt = QualifiedNameToString(transformer.Transform<QualifiedName>(lp, 6));
-	auto keys = TransformIdentList(transformer, lp.GetChild(8));
-	auto &cmp_opt = lp.Child<OptionalParseResult>(9);
+arena_ptr<TransformResultValue> TransformTabularDiffSchemaPlainExpr(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(
+	    BuildDiffSchemaStmt(transformer, pr.Cast<ListParseResult>(), false));
+}
+arena_ptr<TransformProcess> TransformTabularDiffSchemaPlainProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularDiffSchemaPlainExpr);
+}
+
+arena_ptr<TransformResultValue> TransformTabularDiffSchemaWithSqlExpr(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(
+	    BuildDiffSchemaStmt(transformer, pr.Cast<ListParseResult>(), true));
+}
+arena_ptr<TransformProcess> TransformTabularDiffSchemaWithSqlProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularDiffSchemaWithSqlExpr);
+}
+
+//! One side of TABULAR DIFF: a named table or a subquery
+struct TabularDiffSourceData {
+	bool is_subquery = false;
+	//! The table-name argument of the diff functions, or "<subquery>" for messages
+	string name;
+	//! A query that returns the rows of the side
+	string query_sql;
+};
+
+static TabularDiffSourceData TransformDiffSource(PEGTransformer &transformer, ParseResult &pr) {
+	ParseResult *cur = &pr;
+	while (cur->Name() != "TabularDiffSubquerySource" && cur->Name() != "TabularDiffNamedSource") {
+		if (cur->type == ParseResultType::CHOICE) {
+			cur = &cur->Cast<ChoiceParseResult>().GetResult();
+		} else if (cur->type == ParseResultType::LIST && cur->Cast<ListParseResult>().GetChildren().size() == 1) {
+			cur = &cur->Cast<ListParseResult>().GetChild(0);
+		} else {
+			throw InternalException("anofox_tabular PEG TabularDiffSource: unexpected node:\n%s", cur->ToString());
+		}
+	}
+	TabularDiffSourceData source;
+	source.is_subquery = cur->Name() == "TabularDiffSubquerySource";
+	if (source.is_subquery) {
+		source.name = SUBQUERY_NAME;
+		source.query_sql = TransformSubquerySource(transformer, *cur)->ToString();
+	} else {
+		auto name = transformer.Transform<QualifiedName>(cur->Cast<ListParseResult>(), 0);
+		source.name = QualifiedNameToString(name);
+		source.query_sql = "SELECT * FROM " + QualifiedNameToSql(name);
+	}
+	return source;
+}
+
+//! A diff with a subquery on a side. diff_joindiff and diff_hashdiff read tables by name, so the
+//! query they generate (anofox_diff.cpp) is generated here over one CTE per side. The column types
+//! are unknown while parsing: float_tolerance and float_precision ask typeof().
+struct InlineDiff {
+	TabularDiffSourceData source;
+	TabularDiffSourceData target;
+	vector<string> keys;
+	vector<string> compare_columns;
+	bool use_hash = false;
+	bool include_all = false;
+	//! 0 compares exactly
+	double float_tolerance = 0;
+	//! Negative: no rounding
+	int64_t float_precision = -1;
+};
+
+constexpr const char *DIFF_SOURCE_CTE = "__anofox_s_src";
+constexpr const char *DIFF_TARGET_CTE = "__anofox_t_src";
+constexpr const char *DIFF_SOURCE_MARKER = "__anofox_diff_s_present";
+constexpr const char *DIFF_TARGET_MARKER = "__anofox_diff_t_present";
+constexpr const char *DIFF_KEY_GUARD_FILTER = " WHERE (SELECT __anofox_key_guard.ok FROM __anofox_key_guard)";
+
+//! One row with the message for the smallest repeated key of a side, no row when the key is unique
+static string InlineRepeatedKeySQL(const InlineDiff &diff, bool is_source) {
+	vector<string> keys;
+	string description;
+	for (auto &key : diff.keys) {
+		const string column = "__anofox_keys." + QuoteIdent(key);
+		description += " || " + QuoteLiteral((keys.empty() ? "" : ", ") + key + " = ") + " || COALESCE(CAST(" + column +
+		               " AS VARCHAR), 'NULL')";
+		keys.push_back(column);
+	}
+	const string key_list = StringUtil::Join(keys, ", ");
+	const string prefix = string(diff.use_hash ? "diff_hashdiff" : "diff_joindiff") +
+	                      ": primary key is not unique in " + (is_source ? "source" : "target") + " table '" +
+	                      (is_source ? diff.source : diff.target).name + "' (";
+	return string("(SELECT ") + (is_source ? "0" : "1") + " AS side, " + QuoteLiteral(prefix) + description +
+	       " || ' appears ' || CAST(COUNT(*) AS VARCHAR) || ' times)' AS msg FROM " +
+	       (is_source ? DIFF_SOURCE_CTE : DIFF_TARGET_CTE) + " AS __anofox_keys GROUP BY " + key_list +
+	       " HAVING COUNT(*) > 1 ORDER BY " + key_list + " LIMIT 1)";
+}
+
+//! Whether a compare column differs between the rows s and t. NULL equals NULL only.
+static string InlineDiffersSQL(const InlineDiff &diff, const string &column) {
+	const string source = "s." + QuoteIdent(column);
+	const string target = "t." + QuoteIdent(column);
+	const string both_numeric =
+	    TypeMatchesSQL(source, NUMERIC_TYPE_PATTERN) + " AND " + TypeMatchesSQL(target, NUMERIC_TYPE_PATTERN);
+	string differs = source + " IS DISTINCT FROM " + target;
+	if (diff.float_precision >= 0) {
+		auto is_float = [](const string &side) { return "typeof(" + side + ") IN ('FLOAT', 'DOUBLE')"; };
+		auto rounded = [&](const string &side) {
+			const string number = "TRY_CAST(" + side + " AS DOUBLE)";
+			return "CASE WHEN " + is_float(side) + " THEN round(" + number + ", " +
+			       std::to_string(diff.float_precision) + ") ELSE " + number + " END";
+		};
+		differs = "CASE WHEN " + both_numeric + " AND (" + is_float(source) + " OR " + is_float(target) + ") THEN (" +
+		          rounded(source) + ") IS DISTINCT FROM (" + rounded(target) + ") ELSE " + differs + " END";
+	}
+	if (diff.float_tolerance > 0) {
+		differs = "(" + differs + " AND NOT (" + both_numeric + " AND COALESCE(abs(TRY_CAST(" + source +
+		          " AS DOUBLE) - TRY_CAST(" + target + " AS DOUBLE)) <= CAST('" + DoubleLiteral(diff.float_tolerance) +
+		          "' AS DOUBLE), FALSE)))";
+	}
+	return "(" + differs + ")";
+}
+
+//! The output columns of the diff over the joined sides s and t
+static string InlineDiffSelectSQL(const InlineDiff &diff, const string &key_select) {
+	const string added = string("s.") + DIFF_SOURCE_MARKER + " IS NULL";
+	const string removed = string("t.") + DIFF_TARGET_MARKER + " IS NULL";
+	vector<string> differs;
+	vector<string> changed;
+	for (auto &column : diff.compare_columns) {
+		differs.push_back(InlineDiffersSQL(diff, column));
+		changed.push_back("CASE WHEN " + differs.back() + " THEN " + QuoteLiteral(column) + " END");
+	}
+	string excluded = DIFF_TARGET_MARKER;
+	for (auto &key : diff.keys) {
+		excluded += ", " + QuoteIdent(key);
+	}
+	return "SELECT CASE WHEN " + added + " THEN 'added' WHEN " + removed + " THEN 'removed' WHEN " +
+	       StringUtil::Join(differs, " OR ") + " THEN 'changed' ELSE 'unchanged' END AS diff_type, " + key_select +
+	       ", t.* EXCLUDE (" + excluded + "), CASE WHEN " + added + " OR " + removed +
+	       " THEN CAST(NULL AS VARCHAR[]) ELSE list_filter(CAST([" + StringUtil::Join(changed, ", ") +
+	       "] AS VARCHAR[]), lambda x: x IS NOT NULL) END AS changed_columns";
+}
+
+static string BuildInlineDiffSQL(const InlineDiff &diff) {
+	// The guard fails with the same message on every run: source before target, the smallest key
+	string sql = string("WITH ") + DIFF_SOURCE_CTE + " AS MATERIALIZED (" + diff.source.query_sql + "), " +
+	             DIFF_TARGET_CTE + " AS MATERIALIZED (" + diff.target.query_sql +
+	             "), __anofox_key_guard AS MATERIALIZED (SELECT (SELECT error(msg) FROM (SELECT msg FROM (" +
+	             InlineRepeatedKeySQL(diff, true) + " UNION ALL " + InlineRepeatedKeySQL(diff, false) +
+	             ") AS __anofox_repeated ORDER BY side LIMIT 1) AS __anofox_first) IS NULL AS ok)";
+	auto marked_side = [](const char *marker, const char *cte, const char *filter) {
+		return string("(SELECT true AS ") + marker + ", * FROM " + cte + filter + ")";
+	};
+	vector<string> key_select;
+	vector<string> conditions;
+	if (!diff.use_hash) {
+		for (auto &key : diff.keys) {
+			const string column = QuoteIdent(key);
+			key_select.push_back("COALESCE(s." + column + ", t." + column + ") AS " + column);
+			conditions.push_back("s." + column + " IS NOT DISTINCT FROM t." + column);
+		}
+		sql += " SELECT * FROM (" + InlineDiffSelectSQL(diff, StringUtil::Join(key_select, ", ")) + " FROM " +
+		       marked_side(DIFF_SOURCE_MARKER, DIFF_SOURCE_CTE, DIFF_KEY_GUARD_FILTER) + " AS s FULL OUTER JOIN " +
+		       marked_side(DIFF_TARGET_MARKER, DIFF_TARGET_CTE, DIFF_KEY_GUARD_FILTER) + " AS t ON " +
+		       StringUtil::Join(conditions, " AND ") + ") AS __anofox_diff";
+	} else {
+		// As GenerateHashDiffSQL: join keys and row hashes, then compare the rows of the keys that
+		// differ exactly. Values that are equal in two types may hash differently, which costs a
+		// comparison but reports no change.
+		vector<string> compared;
+		for (auto &column : diff.compare_columns) {
+			compared.push_back(QuoteIdent(column));
+		}
+		const string row_hash = "hash(" + StringUtil::Join(compared, ", ") + ") AS __anofox_hash";
+		vector<string> side_keys;
+		vector<string> carried_keys;
+		vector<string> source_conditions = {string("k.") + DIFF_SOURCE_MARKER + " = s." + DIFF_SOURCE_MARKER};
+		vector<string> target_conditions = {string("k.") + DIFF_TARGET_MARKER + " = t." + DIFF_TARGET_MARKER};
+		for (size_t i = 0; i < diff.keys.size(); i++) {
+			const string column = QuoteIdent(diff.keys[i]);
+			const string pk = "__anofox_pk_" + std::to_string(i);
+			const string s_pk = "__anofox_s_pk_" + std::to_string(i);
+			const string t_pk = "__anofox_t_pk_" + std::to_string(i);
+			side_keys.push_back(column + " AS " + pk);
+			carried_keys.push_back("s." + pk + " AS " + s_pk + ", t." + pk + " AS " + t_pk);
+			conditions.push_back("s." + pk + " IS NOT DISTINCT FROM t." + pk);
+			key_select.push_back("COALESCE(k." + s_pk + ", k." + t_pk + ") AS " + column);
+			source_conditions.push_back("s." + column + " IS NOT DISTINCT FROM k." + s_pk);
+			target_conditions.push_back("t." + column + " IS NOT DISTINCT FROM k." + t_pk);
+		}
+		auto hashed_side = [&](const char *marker, const char *cte) {
+			return string("(SELECT true AS ") + marker + ", " + StringUtil::Join(side_keys, ", ") + ", " + row_hash +
+			       " FROM " + cte + DIFF_KEY_GUARD_FILTER + ")";
+		};
+		sql += string(", __anofox_s_hashes AS ") + hashed_side(DIFF_SOURCE_MARKER, DIFF_SOURCE_CTE) +
+		       ", __anofox_t_hashes AS " + hashed_side(DIFF_TARGET_MARKER, DIFF_TARGET_CTE) +
+		       ", __anofox_diff_keys AS MATERIALIZED (SELECT s." + DIFF_SOURCE_MARKER + ", t." + DIFF_TARGET_MARKER +
+		       ", " + StringUtil::Join(carried_keys, ", ") +
+		       " FROM __anofox_s_hashes AS s FULL OUTER JOIN __anofox_t_hashes AS t ON " +
+		       StringUtil::Join(conditions, " AND ") + " WHERE s." + DIFF_SOURCE_MARKER + " IS NULL OR t." +
+		       DIFF_TARGET_MARKER + " IS NULL OR s.__anofox_hash IS DISTINCT FROM t.__anofox_hash)";
+		sql += " SELECT * FROM (" + InlineDiffSelectSQL(diff, StringUtil::Join(key_select, ", ")) +
+		       " FROM __anofox_diff_keys AS k LEFT JOIN " + marked_side(DIFF_SOURCE_MARKER, DIFF_SOURCE_CTE, "") +
+		       " AS s ON " + StringUtil::Join(source_conditions, " AND ") + " LEFT JOIN " +
+		       marked_side(DIFF_TARGET_MARKER, DIFF_TARGET_CTE, "") + " AS t ON " +
+		       StringUtil::Join(target_conditions, " AND ") + ") AS __anofox_diff";
+	}
+	if (!diff.include_all) {
+		sql += " WHERE __anofox_diff.diff_type != 'unchanged'";
+	}
+	// The outer SELECT takes the CTEs and the ORDER BY of the statement the dialect form is part of
+	return "SELECT * FROM (" + sql + ") AS __anofox_tabular_diff";
+}
+
+//! The WITH options of an inline diff; NULL is the default of an option, as in the diff functions
+static void ApplyInlineDiffOptions(InlineDiff &diff, const vector<FunctionArgument> &opts) {
+	const char *verb = "TABULAR DIFF";
+	for (const auto &opt : opts) {
+		if (IsLiteralOfKind(opt.GetExpression(), LiteralKind::NULL_LITERAL)) {
+			continue;
+		}
+		const string name = ToLowerAscii(IdStr(opt.GetName()));
+		const string text = LiteralText(opt.GetExpression());
+		if (name == "compare_columns") {
+			diff.compare_columns = ParseStringListOption(verb, opt);
+		} else if (name == "include_all") {
+			diff.include_all = ParseBooleanOption(verb, name, text);
+		} else if (name == "float_precision") {
+			const string normalized =
+			    IsLiteralOfKind(opt.GetExpression(), LiteralKind::STRING) ? text : StringUtil::Replace(text, "_", "");
+			Value number;
+			string error;
+			if (!duckdb_compat::TryCastValue(Value(normalized), LogicalType(LogicalTypeId::INTEGER), number, &error) ||
+			    number.IsNull() || number.GetValue<int32_t>() < 0) {
+				ThrowInvalidOption(verb, name, text, "expected an integer >= 0");
+			}
+			diff.float_precision = number.GetValue<int32_t>();
+		} else {
+			const string normalized =
+			    IsLiteralOfKind(opt.GetExpression(), LiteralKind::STRING) ? text : StringUtil::Replace(text, "_", "");
+			Value number;
+			string error;
+			if (!duckdb_compat::TryCastValue(Value(normalized), LogicalType(LogicalTypeId::DOUBLE), number, &error) ||
+			    number.IsNull() || !std::isfinite(number.GetValue<double>()) || number.GetValue<double>() < 0) {
+				ThrowInvalidOption(verb, name, text, "expected a finite number >= 0");
+			}
+			diff.float_tolerance = number.GetValue<double>();
+		}
+	}
+}
+
+static unique_ptr<SelectStatement> BuildDiffTableStmt(PEGTransformer &transformer, ListParseResult &lp, bool is_sql) {
+	// The rule with SQL has one more child in front of the source
+	const idx_t source_idx = is_sql ? 4 : 3;
+	auto source = TransformDiffSource(transformer, lp.GetChild(source_idx));
+	auto target = TransformDiffSource(transformer, lp.GetChild(source_idx + 2));
+	auto keys = TransformIdentList(transformer, lp.GetChild(source_idx + 4));
+	auto &cmp_opt = lp.Child<OptionalParseResult>(source_idx + 5);
 	vector<string> cmp_cols;
 	if (cmp_opt.HasResult()) {
 		auto &cmp_lp = UnwrapTabularNode(cmp_opt.GetResult()).Cast<ListParseResult>();
 		cmp_cols = TransformIdentList(transformer, cmp_lp.GetChild(1));
 	}
-	const bool use_hash = lp.Child<OptionalParseResult>(10).HasResult();
-	auto opts = TransformOptWithOptions(transformer, lp.Child<OptionalParseResult>(11));
+	const bool use_hash = lp.Child<OptionalParseResult>(source_idx + 6).HasResult();
+	auto opts = TransformOptWithOptions(transformer, lp.Child<OptionalParseResult>(source_idx + 7));
+	const bool is_inline = source.is_subquery || target.is_subquery;
 	if (use_hash) {
-		if (!cmp_cols.empty()) {
-			throw ParserException("TABULAR DIFF: COMPARE (...) is not supported with USING HASH, which always compares "
-			                      "whole rows; drop one of the two");
+		vector<string> allowed = {"compare_columns", "float_precision"};
+		if (!is_inline) {
+			allowed.push_back("bisection_threshold");
+			allowed.push_back("bisection_factor");
 		}
-		ValidateAllowedWithOptions("TABULAR DIFF USING HASH", opts,
-		                           {"float_precision", "bisection_threshold", "bisection_factor"});
+		ValidateAllowedWithOptions("TABULAR DIFF USING HASH", opts, allowed);
 	} else {
 		ValidateAllowedWithOptions("TABULAR DIFF", opts, {"compare_columns", "include_all", "float_tolerance"});
-		if (!cmp_cols.empty() && HasWithOption(opts, "compare_columns")) {
-			throw ParserException("TABULAR DIFF: cannot specify both COMPARE (...) and WITH (compare_columns = ...)");
+	}
+	if (!cmp_cols.empty() && HasWithOption(opts, "compare_columns")) {
+		throw ParserException("TABULAR DIFF: cannot specify both COMPARE (...) and WITH (compare_columns = ...)");
+	}
+	ValidateOptionLiterals("TABULAR DIFF", opts, {"float_precision"}, {"float_tolerance"}, {"include_all"});
+
+	if (is_inline) {
+		InlineDiff diff;
+		diff.source = std::move(source);
+		diff.target = std::move(target);
+		diff.keys = std::move(keys);
+		diff.compare_columns = std::move(cmp_cols);
+		diff.use_hash = use_hash;
+		ApplyInlineDiffOptions(diff, opts);
+		if (diff.compare_columns.empty()) {
+			throw ParserException("TABULAR DIFF on a subquery source requires COMPARE (...) to list compared columns (or "
+			                      "materialize as TEMP tables)");
 		}
+		return MaybeWrapSql(ParseDialectSelect(BuildInlineDiffSQL(diff), "TABULAR DIFF", "TABULAR DIFF"), is_sql);
 	}
 
 	vector<FunctionArgument> args;
-	args.emplace_back(ConstantExpression::String(src));
-	args.emplace_back(ConstantExpression::String(tgt));
+	args.emplace_back(ConstantExpression::String(source.name));
+	args.emplace_back(ConstantExpression::String(target.name));
 	if (keys.size() == 1) {
 		args.emplace_back(ConstantExpression::String(keys[0]));
 	} else {
@@ -1841,12 +3228,24 @@ arena_ptr<TransformResultValue> TransformTabularDiffTableExpr(PEGTransformer &tr
 	for (auto &o : opts) {
 		args.push_back(std::move(o));
 	}
-	return transformer.MakeResult<unique_ptr<SelectStatement>>(
-	    MakeTableFunctionSelect(use_hash ? "anofox_tab_diff_hashdiff" : "anofox_tab_diff_joindiff", std::move(args),
-	                            is_sql));
+	return MakeTableFunctionSelect(use_hash ? "anofox_tab_diff_hashdiff" : "anofox_tab_diff_joindiff", std::move(args),
+	                               is_sql);
 }
-arena_ptr<TransformProcess> TransformTabularDiffTableProcess(PEGTransformer &transformer, ParseResult &pr) {
-	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularDiffTableExpr);
+
+arena_ptr<TransformResultValue> TransformTabularDiffTablePlainExpr(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(
+	    BuildDiffTableStmt(transformer, pr.Cast<ListParseResult>(), false));
+}
+arena_ptr<TransformProcess> TransformTabularDiffTablePlainProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularDiffTablePlainExpr);
+}
+
+arena_ptr<TransformResultValue> TransformTabularDiffTableWithSqlExpr(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeResult<unique_ptr<SelectStatement>>(
+	    BuildDiffTableStmt(transformer, pr.Cast<ListParseResult>(), true));
+}
+arena_ptr<TransformProcess> TransformTabularDiffTableWithSqlProcess(PEGTransformer &transformer, ParseResult &pr) {
+	return transformer.MakeProcess<FinalizeTransformProcess>(transformer, pr, TransformTabularDiffTableWithSqlExpr);
 }
 
 // --- SHOW TABULAR MODELS / STATUS -------------------------------------------
@@ -1894,6 +3293,7 @@ arena_ptr<TransformResultValue> TransformTabularExtractExprExpr(PEGTransformer &
 	auto labels = TransformIdentList(transformer, lp.GetChild(2));
 	auto text_expr = transformer.Transform<unique_ptr<ParsedExpression>>(lp, 4);
 	auto opts = TransformOptWithOptions(transformer, lp.Child<OptionalParseResult>(5));
+	ValidateExtractOptions(opts);
 
 	vector<FunctionArgument> args;
 	args.emplace_back(std::move(text_expr));
@@ -2254,8 +3654,12 @@ void AppendTabularGrammar(GRAMMAR &g) {
 	g.AddRule("TabularCheckViolationTable <- 'TABULAR' 'CHECK' TabularSqlFlag? 'ON' QualifiedName "
 	          "Parens(List(TabularCheckEntry)) 'ON' 'VIOLATION' ColLabelOrString",
 	          TransformTabularCheckViolationTableProcess);
+	g.AddRule("TabularCheckSuiteSubquery <- 'TABULAR' 'CHECK' TabularSqlFlag? 'ON' Parens(SelectStatementInternal) "
+	          "TabularWithOptions? Parens(List(TabularCheckEntry))",
+	          TransformTabularCheckSuiteSubqueryProcess);
 	g.PrependChoice("SelectAtom", "TabularCheckSuite");
 	g.PrependChoice("SelectAtom", "TabularCheckEvents");
+	g.PrependChoice("SelectAtom", "TabularCheckSuiteSubquery");
 	g.PrependChoice("SelectAtom", "TabularCheckViolationSubquery");
 	g.PrependChoice("SelectAtom", "TabularCheckViolationTable");
 
@@ -2276,8 +3680,16 @@ void AppendTabularGrammar(GRAMMAR &g) {
 	          TransformTabularAuditPiiProcess);
 	g.PrependChoice("SelectAtom", "TabularMaskTable");
 	g.PrependChoice("SelectAtom", "TabularMaskSubquery");
+	g.AddRule("TabularScanPiiSubquery <- 'TABULAR' 'SCAN' 'PII' TabularSqlFlag? 'ON' Parens(SelectStatementInternal) "
+	          "TabularIdentList?",
+	          TransformTabularScanPiiSubqueryProcess);
+	g.AddRule("TabularAuditPiiSubquery <- 'TABULAR' 'AUDIT' 'PII' TabularSqlFlag? 'ON' "
+	          "Parens(SelectStatementInternal) TabularIdentList? TabularByClause?",
+	          TransformTabularAuditPiiSubqueryProcess);
 	g.PrependChoice("SelectAtom", "TabularScanPii");
 	g.PrependChoice("SelectAtom", "TabularAuditPii");
+	g.PrependChoice("SelectAtom", "TabularScanPiiSubquery");
+	g.PrependChoice("SelectAtom", "TabularAuditPiiSubquery");
 
 	// 3. TABULAR EXTRACT (SelectAtom)
 	g.AddRule("TabularExtractColumnsKw <- 'COLUMNS'");
@@ -2335,18 +3747,35 @@ void AppendTabularGrammar(GRAMMAR &g) {
 	g.AddRule("TabularAnomaliesAtom <- 'TABULAR' 'ANOMALIES' TabularSqlFlag? 'ON' QualifiedName TabularIdentList "
 	          "'USING' TabularAnomalyAlgo TabularByClause? TabularWithOptions?",
 	          TransformTabularAnomaliesProcess);
+	g.AddRule("TabularAnomaliesSubquery <- 'TABULAR' 'ANOMALIES' TabularSqlFlag? 'ON' Parens(SelectStatementInternal) "
+	          "TabularIdentList 'USING' TabularAnomalyAlgo TabularByClause? TabularWithOptions?",
+	          TransformTabularAnomaliesSubqueryProcess);
 	g.PrependChoice("SelectAtom", "TabularAnomaliesAtom");
+	g.PrependChoice("SelectAtom", "TabularAnomaliesSubquery");
 
 	// 8. TABULAR DIFF
 	g.AddRule("TabularCompareClause <- 'COMPARE' TabularIdentList");
 	g.AddRule("TabularUsingHash <- 'USING' 'HASH'");
-	g.AddRule("TabularDiffTable <- 'TABULAR' 'DIFF' 'TABLE'? TabularSqlFlag? QualifiedName TabularVsOp QualifiedName "
-	          "'ON' TabularIdentList TabularCompareClause? TabularUsingHash? TabularWithOptions?",
-	          TransformTabularDiffTableProcess);
-	g.AddRule("TabularDiffSchema <- 'TABULAR' 'DIFF' 'SCHEMA' TabularSqlFlag? QualifiedName TabularVsOp QualifiedName",
-	          TransformTabularDiffSchemaProcess);
-	g.PrependChoice("SelectAtom", "TabularDiffTable");
-	g.PrependChoice("SelectAtom", "TabularDiffSchema");
+	g.AddRule("TabularDiffSubquerySource <- Parens(SelectStatementInternal)");
+	g.AddRule("TabularDiffNamedSource <- QualifiedName");
+	g.AddRule("TabularDiffSource <- TabularDiffSubquerySource / TabularDiffNamedSource");
+	// 'SQL' is also a valid table name, which an optional flag would swallow: one rule with and one
+	// without it, and the one with it is tried first (prepended last). DIFF sql VS b fails there and
+	// is read by the plain rule.
+	g.AddRule("TabularDiffTablePlain <- 'TABULAR' 'DIFF' 'TABLE'? TabularDiffSource TabularVsOp TabularDiffSource 'ON' "
+	          "TabularIdentList TabularCompareClause? TabularUsingHash? TabularWithOptions?",
+	          TransformTabularDiffTablePlainProcess);
+	g.AddRule("TabularDiffTableWithSql <- 'TABULAR' 'DIFF' 'TABLE'? 'SQL' TabularDiffSource TabularVsOp "
+	          "TabularDiffSource 'ON' TabularIdentList TabularCompareClause? TabularUsingHash? TabularWithOptions?",
+	          TransformTabularDiffTableWithSqlProcess);
+	g.AddRule("TabularDiffSchemaPlain <- 'TABULAR' 'DIFF' 'SCHEMA' QualifiedName TabularVsOp QualifiedName",
+	          TransformTabularDiffSchemaPlainProcess);
+	g.AddRule("TabularDiffSchemaWithSql <- 'TABULAR' 'DIFF' 'SCHEMA' 'SQL' QualifiedName TabularVsOp QualifiedName",
+	          TransformTabularDiffSchemaWithSqlProcess);
+	g.PrependChoice("SelectAtom", "TabularDiffTablePlain");
+	g.PrependChoice("SelectAtom", "TabularDiffTableWithSql");
+	g.PrependChoice("SelectAtom", "TabularDiffSchemaPlain");
+	g.PrependChoice("SelectAtom", "TabularDiffSchemaWithSql");
 
 	// 9. SHOW TABULAR MODELS / STATUS
 	g.AddRule("TabularShowModels <- 'SHOW' 'TABULAR' 'MODELS'", TransformShowTabularModelsProcess);
