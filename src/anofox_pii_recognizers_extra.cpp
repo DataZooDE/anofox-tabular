@@ -193,7 +193,7 @@ const char *DATE_PATTERN =
     R"()\b)";
 
 const char *BIRTH_KEYWORD_PATTERN =
-    R"(geburtsdatum|geburtstag|geboren|geb\.?-?datum|geb\.?|date\s+of\s+birth|birth\s*date|birthday|born|d\.o\.b\.?|dob)";
+    R"(geburtsdatum|geburtstag|geboren|geb\.?-?datum|geb\.?|date\s{1,8}of\s{1,8}birth|birth\s{0,8}date|birthday|born|d\.o\.b\.?|dob)";
 
 int MonthFromName(const std::string &word) {
     const std::string lower = LowerAscii(word);
@@ -583,7 +583,7 @@ namespace {
 const char *KVNR_KEYWORD_PATTERN =
     R"(krankenversichertennummer|krankenversicherungsnummer|krankenversicherten-?nr\.?|versichertennummer|)"
     R"(versicherten-?nr\.?|versicherten-?id|kvnr|kv-?nr\.?|egk(?:-?nr\.?)?|gesundheitskarte|)"
-    R"(health\s+insurance\s+(?:number|no\.?|id))";
+    R"(health\s{1,8}insurance\s{1,8}(?:number|no\.?|id))";
 
 } // namespace
 
@@ -662,7 +662,7 @@ int IcaoCheckDigit(const std::string &text) {
 }
 
 const char *ID_KEYWORD_PATTERN =
-    R"(personalausweis\w*|ausweis\w*|reisepass\w*|passnummer|pass-?nr\.?|identity\s+card|id[\s-]?card|passport)";
+    R"(personalausweis\w*|ausweis\w*|reisepass\w*|passnummer|pass-?nr\.?|identity\s{1,8}card|id[\s-]?card|passport)";
 
 } // namespace
 
@@ -730,10 +730,12 @@ PostalCodeRecognizer::PostalCodeRecognizer()
       nl_(CaseSensitive(R"(\b([1-9]\d{3} ?(?!SA|SD|SS)[A-Z]{2})\b)")),
       // UK: outward code, space, inward code (SW1A 2AA, M1 1AE, EC1A 1BB)
       uk_(CaseSensitive(R"(\b([A-Z]{1,2}\d[A-Z\d]? \d[ABD-HJLNP-UW-Z]{2})\b)")),
-      keyword_(CaseInsensitive(R"(postleitzahl|plz|postcode|post\s+code|postal\s+code|zip(?:\s*code)?)")),
+      keyword_(CaseInsensitive(R"(postleitzahl|plz|postcode|post\s{1,8}code|postal\s{1,8}code|zip(?:\s{0,8}code)?)")),
       // A street with house number right before the code on the same line:
-      // "Musterstraße 12, ", "Hauptstr. 5a, ", "10 Downing Street, "
-      street_(CaseInsensitive(R"((?:stra(?:\xC3\x9F|ss)e|str\.|weg|gasse|platz|allee|ring|damm|ufer|chaussee|steig|pfad|markt|gracht|straat|laan|street|road|lane|avenue)\s*\d+\s*[a-z]?\s*,?\s*$|\b\d+[a-z]?\s+[A-Za-z]+\s+(?:street|road|lane|avenue)\s*,?\s*$)")) {
+      // "Musterstraße 12, ", "Hauptstr. 5a, ", "10 Downing Street, ".
+      // Every quantifier is bounded: adjacent unbounded \s* backtrack
+      // polynomially (and recurse deeply in libstdc++) on long runs of spaces.
+      street_(CaseInsensitive(R"((?:stra(?:\xC3\x9F|ss)e|str\.|weg|gasse|platz|allee|ring|damm|ufer|chaussee|steig|pfad|markt|gracht|straat|laan|street|road|lane|avenue)\s{0,8}\d{1,6}\s{0,8}[a-z]?\s{0,8},?\s{0,8}$|\b\d{1,6}[a-z]?\s{1,8}[A-Za-z]{1,40}\s{1,8}(?:street|road|lane|avenue)\s{0,8},?\s{0,8}$)")) {
 }
 
 PostalCodeRecognizer::~PostalCodeRecognizer() {

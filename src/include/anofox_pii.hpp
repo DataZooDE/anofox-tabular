@@ -3,6 +3,7 @@
 #include "duckdb/main/extension/extension_loader.hpp"
 
 #include <string>
+#include <string_view>
 #include <vector>
 #include <memory>
 #include <mutex>
@@ -106,11 +107,40 @@ struct PIIMatch {
 };
 
 /**
+ * Byte classes that occur in a text, computed once per text in a single pass.
+ * PIIRecognizer::CanMatch() reads them to skip patterns that cannot match.
+ */
+struct TextScanHints {
+    size_t len = 0;          // Bytes
+    size_t digit_count = 0;  // ASCII digits
+    bool has_digit = false;
+    bool has_at = false;
+    bool has_colon = false;
+    bool has_dot = false;
+    bool has_slash = false;
+    bool has_hyphen = false;
+    bool has_upper = false;  // ASCII A-Z
+    bool has_underscore = false;
+
+    static TextScanHints Analyze(std::string_view text);
+};
+
+/**
  * Interface for PII pattern recognizers
  */
 class PIIRecognizer {
 public:
     virtual ~PIIRecognizer() = default;
+
+    /**
+     * Whether a text with these hints can hold a match of FindMatches() or
+     * FindChecksumFailures(). False must be certain (a match is impossible);
+     * true only means "scan it". Most patterns are case-insensitive, so
+     * has_upper is of use only where Validate() or the pattern insists on case.
+     */
+    virtual bool CanMatch(const TextScanHints &hints) const {
+        return true;
+    }
 
     /**
      * Get the PII type this recognizer detects
@@ -180,6 +210,10 @@ class CreditCardRecognizer : public RegexRecognizer {
 public:
     CreditCardRecognizer();
     ~CreditCardRecognizer() override;
+    //! ScanCardChains drops chains of fewer than 13 digits
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 13;
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
@@ -201,6 +235,10 @@ class USSSNRecognizer : public RegexRecognizer {
 public:
     USSSNRecognizer();
     ~USSSNRecognizer() override;
+    //! 9 digits and two separators: 123-45-6789
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 9 && hints.len >= 11;
+    }
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 };
@@ -212,6 +250,10 @@ class IBANRecognizer : public RegexRecognizer {
 public:
     IBANRecognizer();
     ~IBANRecognizer() override;
+    //! Two check digits (the BBAN may be letters only) and the shortest registered length (NO, 15)
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 2 && hints.len >= 15;
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
@@ -234,6 +276,10 @@ class DETaxIDRecognizer : public RegexRecognizer {
 public:
     DETaxIDRecognizer();
     ~DETaxIDRecognizer() override;
+    //! 11 digits
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 11;
+    }
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 
@@ -248,6 +294,10 @@ class IPAddressRecognizer : public RegexRecognizer {
 public:
     IPAddressRecognizer();
     ~IPAddressRecognizer() override;
+    //! IPv4: four octets joined by dots; IPv6: colons and at least one decimal digit (IsValidIPv6)
+    bool CanMatch(const TextScanHints &hints) const override {
+        return (hints.has_dot && hints.digit_count >= 4) || (hints.has_colon && hints.has_digit);
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 };
@@ -259,6 +309,10 @@ class URLRecognizer : public RegexRecognizer {
 public:
     URLRecognizer();
     ~URLRecognizer() override;
+    //! "://" after the scheme
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.has_colon && hints.has_slash;
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 };
@@ -270,6 +324,9 @@ class EmailRecognizer : public RegexRecognizer {
 public:
     EmailRecognizer();
     ~EmailRecognizer() override;
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.has_at;
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 };
@@ -281,6 +338,11 @@ class MACAddressRecognizer : public RegexRecognizer {
 public:
     MACAddressRecognizer();
     ~MACAddressRecognizer() override;
+    //! AA:BB:CC:DD:EE:FF and aabb.ccdd.eeff need no digit; the bare 12-character form needs one
+    bool CanMatch(const TextScanHints &hints) const override {
+        return (hints.len >= 17 && (hints.has_colon || hints.has_hyphen)) || (hints.len >= 14 && hints.has_dot) ||
+               (hints.len >= 12 && hints.has_digit);
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 };
@@ -292,6 +354,10 @@ class UKNINORecognizer : public RegexRecognizer {
 public:
     UKNINORecognizer();
     ~UKNINORecognizer() override;
+    //! Three letters and 6 digits
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 6 && hints.len >= 9;
+    }
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 };
@@ -303,6 +369,10 @@ class USPassportRecognizer : public RegexRecognizer {
 public:
     USPassportRecognizer();
     ~USPassportRecognizer() override;
+    //! A letter and 8 digits
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 8 && hints.len >= 9;
+    }
     std::string GetPartialMask(const std::string &text) const override;
 };
 
@@ -313,6 +383,10 @@ class PhoneRecognizer : public RegexRecognizer {
 public:
     PhoneRecognizer();
     ~PhoneRecognizer() override;
+    //! Validate() rejects numbers of fewer than 7 digits
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 7;
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
@@ -330,6 +404,10 @@ class APIKeyRecognizer : public RegexRecognizer {
 public:
     APIKeyRecognizer();
     ~APIKeyRecognizer() override;
+    //! 32 characters, or an AWS key: "AKIA" in capitals (Validate) and 16 more. No digit is required.
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.len >= 32 || (hints.len >= 20 && hints.has_upper);
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
@@ -345,6 +423,10 @@ class CryptoAddressRecognizer : public RegexRecognizer {
 public:
     CryptoAddressRecognizer();
     ~CryptoAddressRecognizer() override;
+    //! Every form starts with a digit or has one in its prefix (1.../3..., bc1..., 0x...)
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.has_digit && hints.len >= 26;
+    }
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 
@@ -364,6 +446,10 @@ class DateOfBirthRecognizer : public RegexRecognizer {
 public:
     DateOfBirthRecognizer();
     ~DateOfBirthRecognizer() override;
+    //! The shortest date is 5.5.80, behind a keyword of at least three letters
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 4 && hints.len >= 9;
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
@@ -380,6 +466,10 @@ class DESVNRRecognizer : public RegexRecognizer {
 public:
     DESVNRRecognizer();
     ~DESVNRRecognizer() override;
+    //! 11 digits and a letter
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 11 && hints.len >= 12;
+    }
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 };
@@ -393,6 +483,10 @@ class DEKVNRRecognizer : public RegexRecognizer {
 public:
     DEKVNRRecognizer();
     ~DEKVNRRecognizer() override;
+    //! A letter in capitals (Validate) and 9 digits
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 9 && hints.has_upper;
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
@@ -409,6 +503,10 @@ class DEIDCardRecognizer : public RegexRecognizer {
 public:
     DEIDCardRecognizer();
     ~DEIDCardRecognizer() override;
+    //! Case-sensitive pattern: a capital first, at least one digit (Validate), 9 characters
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.has_upper && hints.has_digit && hints.len >= 9;
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     bool Validate(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
@@ -424,6 +522,10 @@ class PostalCodeRecognizer : public RegexRecognizer {
 public:
     PostalCodeRecognizer();
     ~PostalCodeRecognizer() override;
+    //! DE/AT/CH and NL codes have 4 digits or more; UK codes have two and capitals (M1 1AE)
+    bool CanMatch(const TextScanHints &hints) const override {
+        return hints.digit_count >= 4 || (hints.digit_count >= 2 && hints.has_upper);
+    }
     std::vector<PIIMatch> FindMatches(const std::string &text) const override;
     std::string GetPartialMask(const std::string &text) const override;
 
@@ -608,6 +710,17 @@ public:
     ) const;
 
     /**
+     * Whether each text holds any PII: DetectBatch() reduced to "is there a
+     * match". A text with a pattern match is never sent to the NER model.
+     * @return One flag per input text
+     */
+    std::vector<bool> ContainsBatch(
+        const std::vector<std::string> &texts,
+        const std::vector<PIIType> &types,
+        const PIIConfigSnapshot &config
+    ) const;
+
+    /**
      * Mask all PII in input text using a snapshot of the current
      * configuration (convenience overload).
      */
@@ -631,6 +744,22 @@ public:
         const std::string &text,
         MaskStrategy strategy,
         const std::vector<PIIType> &types,
+        const PIIConfigSnapshot &config
+    ) const;
+
+    /**
+     * Mask the given matches of a text (Mask() without the detection).
+     * @param text: Input text the matches were found in
+     * @param matches: Result of Detect() or DetectBatch() for `text`:
+     *        non-overlapping and sorted by position
+     * @param strategy: Masking strategy to apply
+     * @param config: Configuration snapshot the matches were detected with
+     * @return Text with the matches masked
+     */
+    std::string MaskFromMatches(
+        const std::string &text,
+        const std::vector<PIIMatch> &matches,
+        MaskStrategy strategy,
         const PIIConfigSnapshot &config
     ) const;
 
@@ -696,6 +825,15 @@ private:
      */
     std::vector<PIIMatch> AddNERMatches(const std::string &text, const std::vector<PIIType> &effective_types,
                                         const PIIConfigSnapshot &config, std::vector<PIIMatch> matches) const;
+
+    /**
+     * AddNERMatches() for several texts with one batched model run: for each
+     * index in `rows`, matches[row] holds the pattern matches of texts[row]
+     * and is replaced by the complete result.
+     */
+    void AddNERMatchesBatch(const std::vector<std::string> &texts, const std::vector<size_t> &rows,
+                            const std::vector<PIIType> &effective_types, const PIIConfigSnapshot &config,
+                            std::vector<std::vector<PIIMatch>> &matches) const;
 
     /**
      * Apply masking to a single match

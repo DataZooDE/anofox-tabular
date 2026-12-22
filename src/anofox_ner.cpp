@@ -645,7 +645,7 @@ void NERModelManager::RecordBatchSize(size_t batch) {
     }
 }
 
-std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &text) {
+std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &text, bool required) {
 #if HAVE_NER_GGML
     // Check cache first. Get/Put are fully synchronized internally and Put is
     // a safe no-op when the capacity is 0, so no unsynchronized
@@ -661,18 +661,25 @@ std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &te
     // Before the (slow) inference, outside the try below, which turns errors into "no entities"
     NERInterruptScope::Check();
 
-    try {
-        // tokenizer_ and model_ are immutable once status_ is
-        // LOADED (checked by the callers), so reading them here is safe
-        if (!tokenizer_ || !tokenizer_->IsLoaded()) {
-            AnofoxTrace(AnofoxLogLevel::Error, "ner: Tokenizer not loaded");
-            return {};
+    // tokenizer_ and model_ are immutable once status_ is
+    // LOADED (checked by the callers), so reading them here is safe
+    if (!tokenizer_ || !tokenizer_->IsLoaded()) {
+        AnofoxTrace(AnofoxLogLevel::Error, "ner: Tokenizer not loaded");
+        if (required) {
+            throw InvalidInputException("anofox_ner_required is true but NER inference failed: tokenizer not loaded");
         }
+        return {};
+    }
 
+    try {
         // Tokenize input; ids and offsets are returned by value so no
         // tokenizer state is shared between concurrent calls (issue #50)
         TokenizedInput tokenized = tokenizer_->Encode(text);
         if (tokenized.ids.size() < 2) {
+            // Every encoded text has at least the two special tokens
+            if (required) {
+                throw std::runtime_error("the tokenizer returned no tokens");
+            }
             return {};
         }
 
@@ -719,9 +726,15 @@ std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &te
         throw;
     } catch (const std::exception &e) {
         AnofoxTrace(AnofoxLogLevel::Error, "ner: Inference error: " + std::string(e.what()));
+        if (required) {
+            throw InvalidInputException("anofox_ner_required is true but NER inference failed: %s", e.what());
+        }
         return {};
     }
 #else
+    if (required) {
+        throw InvalidInputException("anofox_ner_required is true but NER support is not available in this build");
+    }
     return {};
 #endif
 }
@@ -734,18 +747,18 @@ std::vector<NEREntity> NERModelManager::InferSequence(TokenizedInput tokenized, 
     return PostProcess(logits, tokenized.ids.size(), text, tokenized.offsets);
 }
 
-std::vector<NEREntity> NERModelManager::ExtractEntities(const std::string &text) {
-#if HAVE_NER_GGML
+std::vector<NEREntity> NERModelManager::ExtractEntities(const std::string &text, bool required) {
     if (const auto result = NERResultScope::Lookup(text)) return *result;
     // A value without any word (hex digests, ids, numbers) holds nothing the
     // model could tag; skipping it saves a full inference per value
-    if (!IsAvailable() || !HasNaturalLanguageWord(text)) {
+    if (!HasNaturalLanguageWord(text)) {
         return {};
     }
-    return RunSingleInference(text);
-#else
-    return {};
-#endif
+    if (!IsAvailable()) {
+        if (!required) return {};
+        RequireAvailable();
+    }
+    return RunSingleInference(text, required);
 }
 
 std::vector<NEREntity> NERModelManager::PostProcess(
@@ -1043,6 +1056,14 @@ void NERModelManager::RequireModel() {
                                 "anofox_pii_enabled_types to types that need no NER model.");
 }
 
+void NERModelManager::RequireAvailable() {
+    RequireModel();
+    if (!IsAvailable()) {
+        throw InvalidInputException("anofox_ner_required is true but the NER model is not available (status %s)",
+                                    NERStatusName(GetStatus()));
+    }
+}
+
 void NERModelManager::SetAutoDownload(bool enabled) {
     auto_download_.store(enabled);
     if (enabled) {
@@ -1070,12 +1091,24 @@ void NERModelManager::SetModelBaseUrl(const std::string &base) {
 // ============================================================================
 
 std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
-    const std::vector<std::string> &texts
+    const std::vector<std::string> &texts,
+    bool required
 ) {
     std::vector<std::vector<NEREntity>> all_results(texts.size());
+    if (texts.empty()) {
+        return all_results;
+    }
+    if (!IsAvailable()) {
+        if (!required) return all_results;
+        RequireAvailable();
+    }
 
 #if HAVE_NER_GGML
-    if (!IsAvailable() || texts.empty()) {
+    if (!tokenizer_ || !tokenizer_->IsLoaded()) {
+        AnofoxTrace(AnofoxLogLevel::Error, "ner: Tokenizer not loaded");
+        if (required) {
+            throw InvalidInputException("anofox_ner_required is true but NER inference failed: tokenizer not loaded");
+        }
         return all_results;
     }
 
@@ -1146,7 +1179,10 @@ std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
             }
         }
         const auto full = tokenizer_->Encode(texts[i]);
-        if (full.ids.size() < 2) continue;
+        if (full.ids.size() < 2) {
+            failed[i] = required;  // the scalar path below reports the error
+            continue;
+        }
         const auto windows = PlanNERWindows(full.ids.size() - 2, NER_WINDOW_TOKENS - 2, NER_WINDOW_OVERLAP);
         windowed[i] = windows.size() > 1;
         for (const auto &window : windows) {
@@ -1164,7 +1200,7 @@ std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
     for (size_t i = 0; i < texts.size(); ++i) {
         if (owners[i] != i || cached[i]) continue;
         if (failed[i]) {
-            all_results[i] = RunSingleInference(texts[i]);
+            all_results[i] = RunSingleInference(texts[i], required);
         } else {
             if (windowed[i]) all_results[i] = CombineWindowEntities(std::move(all_results[i]), texts[i]);
             if (ResultCache()) ResultCache()->Put(texts[i], all_results[i]);

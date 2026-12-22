@@ -758,9 +758,11 @@ public:
 
     /**
      * Extract entities from text
+     * @param required (anofox_ner_required) throw an InvalidInputException when
+     *        the model cannot run on the text; false: log it, return no entities
      * @return Vector of entities (PER, LOC, ORG, MISC)
      */
-    std::vector<NEREntity> ExtractEntities(const std::string &text);
+    std::vector<NEREntity> ExtractEntities(const std::string &text, bool required = false);
 
     /**
      * Extract entities from multiple texts.
@@ -768,10 +770,12 @@ public:
      * ExtractEntities. Uncached windows are padded in length buckets and run
      * with at most 32 windows and 1024 token slots per native call.
      * @param texts Vector of input texts
+     * @param required see ExtractEntities
      * @return Vector of entity vectors (one per input text)
      */
     std::vector<std::vector<NEREntity>> ExtractEntitiesBatch(
-        const std::vector<std::string> &texts
+        const std::vector<std::string> &texts,
+        bool required = false
     );
 
     /**
@@ -832,6 +836,13 @@ public:
      * FAILED, NOT_AVAILABLE). Used for anofox_ner_required.
      */
     void RequireModel();
+
+    /**
+     * RequireModel(), and throw also when it returned without a loaded model
+     * (e.g. a SET on another thread cleared the failed load meanwhile).
+     * Postcondition: IsAvailable().
+     */
+    void RequireAvailable();
 
     /**
      * Get current configured device name
@@ -903,9 +914,10 @@ private:
      * thread-safety guarantees live in exactly one place. A text longer than
      * NER_WINDOW_TOKENS tokens is split into overlapping windows
      * (PlanNERWindows); their entities are combined (CombineWindowEntities).
-     * Precondition: IsAvailable() returned true.
+     * Precondition: IsAvailable() returned true. A failed inference is logged
+     * and yields no entities, or throws an InvalidInputException if `required`.
      */
-    std::vector<NEREntity> RunSingleInference(const std::string &text);
+    std::vector<NEREntity> RunSingleInference(const std::string &text, bool required = false);
 
     /**
      * Run the model on one tokenized sequence of at most max_seq_length_
