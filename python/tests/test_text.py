@@ -62,7 +62,7 @@ def stub_conn():
     with duckdb.connect() as con:
         con.execute(
             "CREATE MACRO anofox_tab_text_embed(t, kind, model, truncate) AS "
-            "CASE WHEN t IS NULL THEN NULL ELSE [length(t), length(kind)]::FLOAT[2] END"
+            "(CASE WHEN t IS NULL THEN NULL ELSE [length(t), length(kind)]::FLOAT[] END)::FLOAT[2]"
         )
         con.execute(
             "CREATE MACRO anofox_tab_text_extract(t, labels, threshold, model) AS "
