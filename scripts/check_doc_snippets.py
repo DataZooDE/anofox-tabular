@@ -238,8 +238,9 @@ def iter_fences(text):
 
 def extract_sql_blocks(text):
     """Return list of (block_text, start_line_idx, attributes, expected_error) for ```sql
-    fenced blocks. expected_error is the first line of the next fence when that fence is a
-    ```text block showing an error (`Binder Error: ...`), else None."""
+    fenced blocks. expected_error is the error line (or tuple of error lines when multiple
+    lines match) from the next fence when that fence is a ```text block starting with an error
+    (`Binder Error: ...`), else None."""
     fences = list(iter_fences(text or ""))
     blocks = []
     for idx, (lang, attrs, body, start, _) in enumerate(fences):
@@ -247,9 +248,10 @@ def extract_sql_blocks(text):
             continue
         expected_error = None
         if idx + 1 < len(fences) and fences[idx + 1][0] == "text":
-            first = next((ln.strip() for ln in fences[idx + 1][2].splitlines() if ln.strip()), "")
-            if ERROR_OUTPUT_RE.match(first):
-                expected_error = first
+            non_empty = [ln.strip() for ln in fences[idx + 1][2].splitlines() if ln.strip()]
+            if non_empty and ERROR_OUTPUT_RE.match(non_empty[0]):
+                errs = [ln for ln in non_empty if ERROR_OUTPUT_RE.match(ln)]
+                expected_error = errs[0] if len(errs) == 1 else tuple(errs)
         blocks.append((body, start, attrs, expected_error))
     return blocks
 
@@ -259,7 +261,10 @@ def normalize_ws(text):
 
 
 def error_matches(expected, actual):
-    """The documented error line and the raised one agree; either may be cut short."""
+    """The documented error line (or any line in a tuple of alternatives) and the raised one
+    agree; either may be cut short."""
+    if isinstance(expected, (tuple, list)):
+        return any(error_matches(item, actual) for item in expected)
     e, a = normalize_ws(expected), normalize_ws(actual)
     return bool(e) and bool(a) and (a.startswith(e) or e.startswith(a))
 
@@ -406,7 +411,8 @@ def evaluate_result(rc, stdout, stderr, listed_error=False, shown_error=None, di
     if shown_error is not None:
         if error_matches(shown_error, actual):
             return "EXPECTED-ERROR", ""
-        return "FAIL", f"the docs show '{shown_error[:90]}' but the block raised '{actual}'"
+        shown_label = " | ".join(shown_error)[:90] if isinstance(shown_error, (tuple, list)) else shown_error[:90]
+        return "FAIL", f"the docs show '{shown_label}' but the block raised '{actual}'"
     return ("EXPECTED-ERROR", "") if listed_error else ("FAIL", actual)
 
 
@@ -636,6 +642,21 @@ def self_test():
     assert status_of("k", "SELECT 1;", {}, set(), 2, {"no-run"}) == "NO-RUN"
     assert error_matches("Binder Error: boom", "Binder Error:  boom at line 1")
     assert not error_matches("Binder Error: boom", "Catalog Error: boom")
+    multi_err_md = (
+        "```sql\nSELECT 1/0;\n```\n\n```text\n"
+        "Invalid Input Error: bad cast\n"
+        "Binder Error: no match\n```\n"
+    )
+    multi_err_blocks = extract_sql_blocks(multi_err_md)
+    multi_expected = ("Invalid Input Error: bad cast", "Binder Error: no match")
+    assert multi_err_blocks[0][3] == multi_expected, multi_err_blocks
+    assert error_matches(multi_expected, "Invalid Input Error: bad cast here")
+    assert error_matches(multi_expected, "Binder Error: no match here")
+    assert not error_matches(multi_expected, "Catalog Error: unrelated")
+    assert evaluate_result(1, "", "Invalid Input Error: bad cast", shown_error=multi_expected) == ("EXPECTED-ERROR", "")
+    assert evaluate_result(1, "", "Binder Error: no match", shown_error=multi_expected) == ("EXPECTED-ERROR", "")
+    assert evaluate_result(1, "", "Catalog Error: unrelated", shown_error=multi_expected)[0] == "FAIL"
+    assert evaluate_result(0, "", "", shown_error=multi_expected) == ("FAIL", "expected an error but the block passed")
     assert setup_created_names("CREATE TABLE a AS SELECT 1;\nCREATE VIEW b AS SELECT 2;") == {"a", "b"}
     assert setup_part_of_error_block("CREATE TABLE a (x INT);\nINSERT INTO a VALUES (1);\n\nSELECT boom(x) FROM a;") \
         == "CREATE TABLE a (x INT);\nINSERT INTO a VALUES (1);"

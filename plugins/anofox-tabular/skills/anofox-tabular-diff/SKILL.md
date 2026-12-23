@@ -33,7 +33,7 @@ LOAD anofox_tabular;
   qualified names (`'billing.invoices'`) all work: the diff functions read in your own
   transaction, so uncommitted rows and TEMP tables are seen.
 - **`compare_columns` is a `VARCHAR[]` list** (`['city', 'score']`), never a comma-separated
-  string; `'city, score'` fails with a cast error. `primary_key` is a `VARCHAR` (one column) or a
+  string; `'city, score'` fails with a cast or binder error. `primary_key` is a `VARCHAR` (one column) or a
   `VARCHAR[]` (compound key). `compare_columns := []` is the same as the default (all shared
   non-key columns).
 - **To pass `include_all` positionally you must also pass `compare_columns`**: use `NULL` for
@@ -146,7 +146,7 @@ FROM diff_joindiff(source_table := 'customers_v1', target_table := 'customers_v2
 ORDER BY id;
 ```
 
-`compare_columns` as a comma-separated string is wrong:
+`compare_columns` as a comma-separated string is wrong (cast error on DuckDB 2.0+, binder error on DuckDB 1.5):
 
 ```sql
 SELECT * FROM diff_joindiff('customers_v1', 'customers_v2', 'id', 'city, score');
@@ -154,6 +154,7 @@ SELECT * FROM diff_joindiff('customers_v1', 'customers_v2', 'id', 'city, score')
 
 ```text
 Invalid Input Error: Failed to cast value: Type VARCHAR with value 'city, score' can't be cast to the destination type VARCHAR[]
+Binder Error: No function matches the given name and argument types 'diff_joindiff(VARCHAR, VARCHAR, VARCHAR, VARCHAR)'. You might need to add explicit type casts.
 ```
 
 Passing both key forms:
