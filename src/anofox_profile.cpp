@@ -73,6 +73,11 @@ static ColumnCategory ClassifyColumn(const string &data_type) {
 	if (upper_type.rfind("LIST(", 0) == 0) {
 		return ColumnCategory::LIST;
 	}
+	// An ENUM renders with its values, which would match the substring checks below:
+	// ENUM('internal', 'external') contains "INT", ENUM('date_a') contains "DATE"
+	if (upper_type.rfind("ENUM(", 0) == 0 || upper_type == "ENUM") {
+		return ColumnCategory::OTHER;
+	}
 
 	// INTERVAL before the numeric check, which would match its "INT"
 	if (upper_type == "INTERVAL") {
@@ -116,43 +121,48 @@ static bool IsComplexCategory(ColumnCategory cat) {
 }
 
 //===--------------------------------------------------------------------===//
-// Schema introspection
+// Arguments and columns
 //===--------------------------------------------------------------------===//
 
-// The columns of `table_name` (name, type) in table order. A non-empty `filter` restricts
-// them to the named columns; names match case-insensitively like DuckDB identifiers, and an
-// unknown name is an error naming `function_name` instead of a silent miss.
-static vector<pair<string, string>> IntrospectColumns(ClientContext &context, Connection &con,
-                                                       const string &function_name, const string &table_name,
-                                                       const vector<string> &filter) {
-	vector<pair<string, string>> result;
-
-	// Bind in the caller's context first: a missing table or column is reported by name
-	// ("<fn>: table 't' does not exist"), not as an error of the internal query below
-	RequireRelationColumns(context, function_name, table_name, filter);
-
-	string sql = "SELECT * FROM query_table('" + EscapeStringLiteral(table_name) + "') LIMIT 0";
-
-	auto res = con.Query(sql);
-	if (res->HasError()) {
-		auto cause = res->GetErrorObject().RawMessage();
-		throw BinderException("%s: cannot read table '%s': %s", function_name, table_name,
-		                      cause.substr(0, cause.find('\n')));
+// The optional `columns` list (second argument) of profile_table and profile_correlations. NULL
+// entries are skipped; an empty result means all columns.
+static vector<string> ReadColumnFilter(const TableFunctionBindInput &input) {
+	vector<string> filter;
+	if (input.inputs.size() > 1 && !input.inputs[1].IsNull() &&
+	    input.inputs[1].type().id() == LogicalTypeId::LIST) {
+		for (const auto &child : ListValue::GetChildren(input.inputs[1])) {
+			if (!child.IsNull()) {
+				filter.push_back(child.ToString());
+			}
+		}
 	}
+	return filter;
+}
 
-	auto res_names = duckdb_compat::ResultNames(*res);
-	vector<string> available_names(res_names.begin(), res_names.end());
-	vector<bool> selected(available_names.size(), filter.empty());
+// The columns of `table_name` in table order, bound in the caller's context (TEMP tables and
+// uncommitted changes included; no rows are read). A non-empty `filter` restricts them to the
+// named columns, each once; names match case-insensitively like DuckDB identifiers, and an
+// unknown name is an error naming `function_name` instead of a silent miss.
+static vector<ResolvedColumn> ResolveProfileColumns(ClientContext &context, const string &function_name,
+                                                    const string &table_name, const vector<string> &filter) {
+	auto available = RequireRelationColumns(context, function_name, table_name, {}, /*all_when_empty=*/true);
+	if (filter.empty()) {
+		return available;
+	}
+	vector<string> available_names;
+	for (const auto &column : available) {
+		available_names.push_back(column.name);
+	}
+	vector<bool> selected(available.size(), false);
 	for (auto idx : MatchColumnNames(function_name, table_name, available_names, filter)) {
 		selected[idx] = true;
 	}
-	for (idx_t i = 0; i < available_names.size(); i++) {
-		if (!selected[i]) {
-			continue;
+	vector<ResolvedColumn> result;
+	for (idx_t i = 0; i < available.size(); i++) {
+		if (selected[i]) {
+			result.push_back(available[i]);
 		}
-		result.push_back({available_names[i], duckdb_compat::ResultTypes(*res)[i].ToString()});
 	}
-
 	return result;
 }
 
@@ -160,251 +170,100 @@ static vector<pair<string, string>> IntrospectColumns(ClientContext &context, Co
 // profile_summary — bind_replace, pure SQL
 //===--------------------------------------------------------------------===//
 
-static int64_t ComputeTotalNulls(Connection &con, const string &table_name,
-                                  const vector<pair<string, string>> &columns) {
-	if (columns.empty()) {
-		return 0;
-	}
-	string tbl = EscapeStringLiteral(table_name);
-	string sql = "SELECT ";
-	bool first = true;
-	for (auto &[col_name, col_type] : columns) {
-		if (!first) {
-			sql += " + ";
-		}
-		first = false;
-		string ec = EscapeIdentifier(col_name);
-		sql += "COALESCE(SUM(CASE WHEN " + ec + " IS NULL THEN 1 ELSE 0 END), 0)";
-	}
-	sql += " AS total_nulls FROM query_table('" + tbl + "')";
+// The number of columns per type bucket. Every column lands in exactly one bucket, so the buckets
+// add up to `total`: types outside the named buckets (UUID, BIT, ENUM, JSON, ...) count as other.
+struct ColumnTypeCounts {
+	idx_t total = 0;
+	idx_t numeric = 0;
+	idx_t text = 0;
+	idx_t temporal = 0;
+	idx_t boolean = 0;
+	idx_t complex = 0;
+	idx_t other = 0;
+};
 
-	auto res = con.Query(sql);
-	if (res->HasError()) {
-		AnofoxTrace(AnofoxLogLevel::Warn,
-		            "profile_summary: ComputeTotalNulls failed: " + res->GetError());
-		return 0;
+static ColumnTypeCounts CountColumnTypes(const vector<ResolvedColumn> &columns) {
+	ColumnTypeCounts counts;
+	for (const auto &column : columns) {
+		const auto category = ClassifyColumn(column.type.ToString());
+		counts.total++;
+		if (category == ColumnCategory::NUMERIC) {
+			counts.numeric++;
+		} else if (category == ColumnCategory::STRING) {
+			counts.text++;
+		} else if (category == ColumnCategory::TEMPORAL) {
+			counts.temporal++;
+		} else if (category == ColumnCategory::BOOLEAN) {
+			counts.boolean++;
+		} else if (IsComplexCategory(category)) {
+			counts.complex++;
+		} else {
+			counts.other++;
+		}
 	}
-	auto chunk = res->Fetch();
-	if (!chunk || chunk->size() == 0) {
-		return 0;
-	}
-	return chunk->GetValue(0, 0).GetValue<int64_t>();
+	return counts;
 }
 
-static string GenerateSummarySQL(const string &table_name, int64_t total_nulls,
-                                  int64_t complex_columns, int64_t column_count,
-                                  int64_t numeric_columns, int64_t string_columns,
-                                  int64_t temporal_columns, int64_t boolean_columns,
-                                  int64_t other_columns) {
-	string tbl = EscapeStringLiteral(table_name);
-	string tn_lit = std::to_string(total_nulls);
-	string cc_lit = std::to_string(complex_columns);
-	string col_count_lit = std::to_string(column_count);
-	string num_count_lit = std::to_string(numeric_columns);
-	string str_count_lit = std::to_string(string_columns);
-	string tmp_count_lit = std::to_string(temporal_columns);
-	string bool_count_lit = std::to_string(boolean_columns);
-	string other_count_lit = std::to_string(other_columns);
-
+// One scan yields the row, duplicate and NULL counts: the rows are grouped by all columns, and a
+// group of n equal rows holds n - 1 duplicates and n NULLs for each of its NULL columns. The
+// grouped columns are renamed (__c_<i>), so no column name can collide with the count.
+static string BuildProfileSummarySQL(const string &table_name, const vector<ResolvedColumn> &columns) {
+	string group_columns;
+	string null_counts;
+	for (idx_t i = 0; i < columns.size(); i++) {
+		const auto alias = "__c_" + std::to_string(i);
+		group_columns += ", " + EscapeIdentifier(columns[i].name) + " AS " + alias;
+		null_counts += i > 0 ? ", " : "";
+		null_counts += "COALESCE(SUM(CASE WHEN " + alias + " IS NULL THEN __anofox_cnt ELSE 0 END), 0)";
+	}
+	// The sum of a list instead of a chain of additions, which would exceed max_expression_depth on
+	// a table with 1000 columns
+	const string total_nulls = columns.empty() ? "0" : "list_sum([" + null_counts + "])";
+	const auto counts = CountColumnTypes(columns);
+	const auto column_count = std::to_string(counts.total);
+	auto count_column = [](idx_t count, const string &name) {
+		return " " + std::to_string(count) + "::BIGINT AS " + name + ",";
+	};
 	// estimated_memory_bytes: rough approximation as row_count * column_count * 8.
 	// Assumes an average of 8 bytes per cell across all column types.
-	string estimated_bytes_sql =
-	    "CAST(r.row_count * " + col_count_lit + " * 8 AS BIGINT)";
-
-	return "WITH __anofox_row_stats AS ("
-	       "  SELECT COUNT(*) AS row_count FROM query_table('" + tbl + "')"
-	       "),"
-	       "__anofox_dup_stats AS ("
-	       "  SELECT COALESCE(SUM(cnt - 1), 0) AS duplicate_row_count"
-	       "  FROM (SELECT COUNT(*) AS cnt, * FROM query_table('" + tbl + "') GROUP BY ALL)"
-	       ")"
-	       "SELECT"
-	       "  CAST(r.row_count AS BIGINT) AS row_count,"
-	       "  " + col_count_lit + "::BIGINT AS column_count,"
-	       "  " + num_count_lit + "::BIGINT AS numeric_columns,"
-	       "  " + str_count_lit + "::BIGINT AS string_columns,"
-	       "  " + tmp_count_lit + "::BIGINT AS temporal_columns,"
-	       "  " + bool_count_lit + "::BIGINT AS boolean_columns,"
-	       "  " + cc_lit + "::BIGINT AS complex_columns,"
-	       "  " + other_count_lit + "::BIGINT AS other_columns,"
-	       "  " + tn_lit + "::BIGINT AS total_nulls,"
-	       "  CASE WHEN r.row_count = 0 OR " + col_count_lit + " = 0 THEN 0.0"
-	       "       ELSE CAST(" + tn_lit + " AS DOUBLE)"
-	       "            / (CAST(r.row_count AS DOUBLE) * CAST(" + col_count_lit + " AS DOUBLE))"
-	       "  END AS total_null_rate,"
-	       "  CAST(d.duplicate_row_count AS BIGINT) AS duplicate_row_count,"
-	       "  " + estimated_bytes_sql + " AS estimated_memory_bytes"
-	       " FROM __anofox_row_stats r, __anofox_dup_stats d";
+	return "WITH __anofox_grouped AS (SELECT COUNT(*) AS __anofox_cnt" + group_columns + " FROM " +
+	       BuildQueryTableRef(table_name) + (columns.empty() ? "" : " GROUP BY ALL") +
+	       "), __anofox_agg AS (SELECT"
+	       " CAST(COALESCE(SUM(__anofox_cnt), 0) AS BIGINT) AS row_count,"
+	       " CAST(COALESCE(SUM(__anofox_cnt - 1), 0) AS BIGINT) AS duplicate_row_count,"
+	       " CAST(" + total_nulls + " AS BIGINT) AS total_nulls"
+	       " FROM __anofox_grouped)"
+	       " SELECT row_count," +
+	       count_column(counts.total, "column_count") + count_column(counts.numeric, "numeric_columns") +
+	       count_column(counts.text, "string_columns") + count_column(counts.temporal, "temporal_columns") +
+	       count_column(counts.boolean, "boolean_columns") + count_column(counts.complex, "complex_columns") +
+	       count_column(counts.other, "other_columns") +
+	       " total_nulls,"
+	       " CASE WHEN row_count = 0 OR " + column_count + " = 0 THEN 0.0"
+	       " ELSE CAST(total_nulls AS DOUBLE) / (CAST(row_count AS DOUBLE) * CAST(" + column_count +
+	       " AS DOUBLE)) END AS total_null_rate,"
+	       " duplicate_row_count,"
+	       " CAST(row_count * " + column_count + " * 8 AS BIGINT) AS estimated_memory_bytes"
+	       " FROM __anofox_agg";
 }
 
-static unique_ptr<TableRef> ProfileSummaryBindReplace(ClientContext &context,
-                                                       TableFunctionBindInput &input) {
+static unique_ptr<TableRef> ProfileSummaryBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	PostHogTelemetry::Instance().RecordFunctionCall("profile_summary");
 	if (input.inputs.empty()) {
 		throw BinderException("profile_summary requires 1 argument: table_name");
 	}
-	string table_name = RequireNonNullArgument(input, 0, "profile_summary", "table_name");
-	RejectTempTable(context, "profile_summary", table_name);
-	RejectUncommittedChanges(context, "profile_summary");
-
+	const auto table_name = RequireNonNullArgument(input, 0, "profile_summary", "table_name");
+	const auto columns = ResolveProfileColumns(context, "profile_summary", table_name, {});
 	AnofoxTrace(AnofoxLogLevel::Debug,
-	            "profile: profile_summary introspecting '" + table_name + "'");
-
-	// Open a sibling connection to introspect columns and compute null counts at bind time.
-	auto con = OpenSiblingConnection(context);
-	SiblingInterruptForwarder forward_interrupt(context, con);
-	auto columns = IntrospectColumns(context, con, "profile_summary", table_name, {});
-
-	int64_t column_count = 0;
-	int64_t numeric_columns = 0;
-	int64_t string_columns = 0;
-	int64_t temporal_columns = 0;
-	int64_t boolean_columns = 0;
-	int64_t complex_columns = 0;
-	// Every column lands in exactly one bucket, so the buckets add up to column_count:
-	// types outside the named buckets (UUID, BIT, ENUM, JSON, ...) count as other
-	int64_t other_columns = 0;
-	for (auto &[col_name, col_type] : columns) {
-		auto category = ClassifyColumn(col_type);
-		column_count++;
-		if (category == ColumnCategory::NUMERIC) {
-			numeric_columns++;
-		} else if (category == ColumnCategory::STRING) {
-			string_columns++;
-		} else if (category == ColumnCategory::TEMPORAL) {
-			temporal_columns++;
-		} else if (category == ColumnCategory::BOOLEAN) {
-			boolean_columns++;
-		}
-		if (IsComplexCategory(category)) {
-			complex_columns++;
-		} else if (category == ColumnCategory::OTHER) {
-			other_columns++;
-		}
-	}
-	int64_t total_nulls = ComputeTotalNulls(con, table_name, columns);
-	ThrowIfInterrupted(context);
-
-	AnofoxTrace(AnofoxLogLevel::Debug,
-	            "profile: total_nulls=" + std::to_string(total_nulls) +
-	                " complex_columns=" + std::to_string(complex_columns));
-
-	string sql = GenerateSummarySQL(table_name, total_nulls, complex_columns, column_count,
-	                                numeric_columns, string_columns, temporal_columns,
-	                                boolean_columns, other_columns);
-	return ParseSubquery(sql, context, "Failed to parse profile_summary query");
+	            "profile_summary: table='" + table_name + "', columns=" + std::to_string(columns.size()));
+	return ParseSubquery(BuildProfileSummarySQL(table_name, columns), context,
+	                     "Failed to parse profile_summary query");
 }
 
 //===--------------------------------------------------------------------===//
-// profile_table — bind+init+execute
+// profile_table — bind_replace, pure SQL
 //===--------------------------------------------------------------------===//
-
-struct ProfileTableBindData : public TableFunctionData {
-	string table_name;
-	// The profiled columns (name, type), resolved and validated at bind time
-	vector<pair<string, string>> columns;
-	int64_t sample_size;
-	bool exact;
-
-	ProfileTableBindData(string tbl, vector<pair<string, string>> cols, int64_t sample, bool exact_mode)
-	    : table_name(std::move(tbl)), columns(std::move(cols)), sample_size(sample),
-	      exact(exact_mode) {}
-};
-
-struct ProfileTableGlobalState : public GlobalTableFunctionState {
-	bool executed = false;
-	idx_t current_row = 0;
-	vector<vector<Value>> rows;
-};
-
-static LogicalType GetTopValuesType() {
-	child_list_t<LogicalType> struct_fields;
-	struct_fields.push_back({"value", LogicalType(LogicalTypeId::VARCHAR)});
-	struct_fields.push_back({"count", LogicalType(LogicalTypeId::BIGINT)});
-	return LogicalType::LIST(LogicalType::STRUCT(struct_fields));
-}
-
-static unique_ptr<FunctionData> ProfileTableBind(ClientContext &context,
-                                                  TableFunctionBindInput &input,
-                                                  vector<LogicalType> &return_types,
-                                                  duckdb_compat::BindNames &names) {
-	PostHogTelemetry::Instance().RecordFunctionCall("profile_table");
-	if (input.inputs.empty()) {
-		throw BinderException("profile_table requires at least 1 argument: table_name");
-	}
-
-	string table_name = RequireNonNullArgument(input, 0, "profile_table", "table_name");
-	RejectTempTable(context, "profile_table", table_name);
-	RejectUncommittedChanges(context, "profile_table");
-
-	vector<string> columns;
-	if (input.inputs.size() > 1 && !input.inputs[1].IsNull() &&
-	    input.inputs[1].type().id() == LogicalTypeId::LIST) {
-		auto &list_children = ListValue::GetChildren(input.inputs[1]);
-		for (auto &child : list_children) {
-			if (!child.IsNull()) {
-				columns.push_back(child.ToString());
-			}
-		}
-	}
-
-	int64_t sample_size = 1'000'000;
-	if (input.inputs.size() > 2 && !input.inputs[2].IsNull()) {
-		sample_size = input.inputs[2].GetValue<int64_t>();
-		if (sample_size <= 0) {
-			throw BinderException("sample_size must be positive");
-		}
-	}
-
-	bool exact = false;
-	if (input.inputs.size() > 3 && !input.inputs[3].IsNull()) {
-		exact = input.inputs[3].GetValue<bool>();
-	}
-
-	// Output schema — 29 columns
-	names.emplace_back("column_name");        return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-	names.emplace_back("column_type");        return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-	names.emplace_back("row_count");          return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-	names.emplace_back("null_count");         return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-	names.emplace_back("null_rate");          return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("distinct_count");     return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-	names.emplace_back("distinct_rate");      return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("min_val");            return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-	names.emplace_back("max_val");            return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-	names.emplace_back("mean");               return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("median");             return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("stddev");             return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("p25");                return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("p75");                return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("skewness");           return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("kurtosis");           return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("top_values");         return_types.emplace_back(GetTopValuesType());
-	names.emplace_back("avg_length");         return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("min_length");         return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-	names.emplace_back("max_length");         return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-	names.emplace_back("pattern_summary");    return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-	names.emplace_back("is_unique");          return_types.emplace_back(LogicalType(LogicalTypeId::BOOLEAN));
-	names.emplace_back("is_constant");        return_types.emplace_back(LogicalType(LogicalTypeId::BOOLEAN));
-	names.emplace_back("zero_count");         return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-	names.emplace_back("negative_count");     return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-	names.emplace_back("is_sampled");         return_types.emplace_back(LogicalType(LogicalTypeId::BOOLEAN));
-	names.emplace_back("actual_sample_size"); return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-	names.emplace_back("nan_count");          return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-	names.emplace_back("inf_count");          return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-
-	// Resolve the table and the requested columns now: an unknown table or column is a bind
-	// error, raised before the result (and its header) is produced
-	auto con = OpenSiblingConnection(context);
-	SiblingInterruptForwarder forward_interrupt(context, con);
-	auto resolved_columns = IntrospectColumns(context, con, "profile_table", table_name, columns);
-
-	return make_uniq<ProfileTableBindData>(table_name, std::move(resolved_columns), sample_size, exact);
-}
-
-static unique_ptr<GlobalTableFunctionState> ProfileTableInit(ClientContext &,
-                                                              TableFunctionInitInput &) {
-	return make_uniq<ProfileTableGlobalState>();
-}
 
 // The bound (SumOverflowRiskSQL) for the exact AVG of a column of type `col_type`, and for the
 // spread of a DECIMAL's exact centring, not to overflow; empty for a type whose sum cannot
@@ -432,34 +291,13 @@ static string ProfileOverflowBoundSQL(const string &col_type) {
 	}
 }
 
-// Trace the statistics profile_table reports as NULL because they would overflow (see
-// ProfileOverflowBoundSQL); `row` is one result row of BuildColumnProfileSQL
-static void TraceOverflowedStatistics(const vector<Value> &row) {
-	const auto column_type = row[1].ToString();
-	if (ProfileOverflowBoundSQL(column_type).empty()) {
-		return;
-	}
-	const int64_t values = row[2].GetValue<int64_t>() - row[3].GetValue<int64_t>();
-	vector<string> overflowed;
-	if (values > 0 && row[9].IsNull()) {
-		overflowed.push_back("mean");
-	}
-	if (values > 1 && row[11].IsNull()) {
-		overflowed.push_back("stddev, skewness, kurtosis");
-	}
-	if (!overflowed.empty()) {
-		AnofoxTrace(AnofoxLogLevel::Warn, "profile_table: " + StringUtil::Join(overflowed, ", ") + " of column '" +
-		                                      row[0].ToString() + "' (" + column_type +
-		                                      ") would overflow the exact sum; reported as NULL");
-	}
-}
-
-static string BuildColumnProfileSQL(const string &col_name, const string &col_type,
-                                    ColumnCategory cat, bool is_sampled,
-                                    int64_t actual_sample_size) {
+// The profile of one column of __anofox_src: a row with the position `ordinal` as __ord, followed
+// by the 29 result columns. `is_sampled_sql` and `actual_sample_size_sql` are the expressions of
+// the result columns of those names.
+static string BuildColumnProfileSQL(const string &col_name, const string &col_type, idx_t ordinal,
+                                    const string &is_sampled_sql, const string &actual_sample_size_sql) {
+	const auto cat = ClassifyColumn(col_type);
 	string ec = EscapeIdentifier(col_name);
-	string is_sampled_str = is_sampled ? "TRUE" : "FALSE";
-	string sample_size_str = std::to_string(actual_sample_size);
 	string col_name_lit = "'" + EscapeStringLiteral(col_name) + "'";
 	string col_type_lit = "'" + EscapeStringLiteral(col_type) + "'";
 
@@ -506,8 +344,10 @@ static string BuildColumnProfileSQL(const string &col_name, const string &col_ty
 	string mean_sql    = num_dbl("AVG(" + finite + ")");
 	string median_sql  = num_dbl("MEDIAN(" + finite + ")");
 	string stddev_sql  = num_dbl("STDDEV_SAMP(" + finite + ")");
-	string p25_sql     = num_dbl("PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY " + finite + ")");
-	string p75_sql     = num_dbl("PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY " + finite + ")");
+	// ASC is explicit in every ORDER BY of the generated SQL: it runs in the caller's session, whose
+	// default_order setting would otherwise turn p25 into p75
+	string p25_sql     = num_dbl("PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY " + finite + " ASC)");
+	string p75_sql     = num_dbl("PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY " + finite + " ASC)");
 	string skewness_sql = num_dbl("SKEWNESS(" + finite + ")");
 	string kurtosis_sql = num_dbl("KURTOSIS(" + finite + ")");
 	// Integer and DECIMAL columns (always finite) are exact above 2^53 only before the DOUBLE
@@ -520,8 +360,8 @@ static string BuildColumnProfileSQL(const string &col_name, const string &col_ty
 		    CenteredDoubleSQL(ec, centering_type, "(SELECT " + CenteringReferenceSQL(ec, centering_type) + " FROM __anofox_src)");
 		mean_sql = "CAST(AVG(" + ec + ") AS DOUBLE)";
 		median_sql = "CAST(MEDIAN(" + ec + ") AS DOUBLE)";
-		p25_sql = "CAST(PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY " + ec + ") AS DOUBLE)";
-		p75_sql = "CAST(PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY " + ec + ") AS DOUBLE)";
+		p25_sql = "CAST(PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY " + ec + " ASC) AS DOUBLE)";
+		p75_sql = "CAST(PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY " + ec + " ASC) AS DOUBLE)";
 		stddev_sql = "STDDEV_SAMP(" + centred + ")";
 		skewness_sql = "SKEWNESS(" + centred + ")";
 		kurtosis_sql = "KURTOSIS(" + centred + ")";
@@ -634,13 +474,14 @@ static string BuildColumnProfileSQL(const string &col_name, const string &col_ty
 	// nan_count / inf_count)
 	string top_val_filter = (cat == ColumnCategory::NUMERIC) ? "isfinite(" + dbl + ")" : ec + " IS NOT NULL";
 	string top_val_sql =
-	    "(SELECT LIST({'value': " + display_sql("v") + ", 'count': cnt} ORDER BY cnt DESC, v)"
+	    "(SELECT LIST({'value': " + display_sql("v") + ", 'count': CAST(cnt AS BIGINT)} ORDER BY cnt DESC, v ASC)"
 	    " FROM (SELECT " + ec + " AS v, COUNT(*) AS cnt FROM __anofox_src"
 	    "       WHERE " + top_val_filter +
 	    "       GROUP BY " + ec +
-	    "       ORDER BY cnt DESC, v LIMIT 5))";
+	    "       ORDER BY cnt DESC, v ASC LIMIT 5))";
 
 	return "SELECT"
+	       " " + std::to_string(ordinal) + "::BIGINT AS __ord,"
 	       " " + col_name_lit + " AS column_name,"
 	       " " + col_type_lit + " AS column_type,"
 	       " CAST(COUNT(*) AS BIGINT) AS row_count,"
@@ -670,310 +511,241 @@ static string BuildColumnProfileSQL(const string &col_name, const string &col_ty
 	       " (COUNT(DISTINCT " + dc + ") <= 1) AS is_constant,"
 	       " " + zero_sql + " AS zero_count,"
 	       " " + neg_sql + " AS negative_count,"
-	       " " + is_sampled_str + "::BOOLEAN AS is_sampled,"
-	       " " + sample_size_str + "::BIGINT AS actual_sample_size,"
+	       " CAST(" + is_sampled_sql + " AS BOOLEAN) AS is_sampled,"
+	       " CAST(" + actual_sample_size_sql + " AS BIGINT) AS actual_sample_size,"
 	       " " + nan_sql + " AS nan_count,"
 	       " " + inf_sql + " AS inf_count"
 	       " FROM __anofox_src";
 }
 
-static string BuildProfileTableSQL(const string &table_name,
-                                   const vector<pair<string, string>> &columns,
-                                   bool is_sampled, int64_t actual_sample_size,
-                                   int64_t sample_size) {
-	string tbl = EscapeStringLiteral(table_name);
-	string sql = "WITH __anofox_src AS (SELECT * FROM query_table('" + tbl + "')";
-	if (is_sampled) {
-		// REPEATABLE needs an explicit sampling method; "USING SAMPLE n ROWS REPEATABLE (s)" is a syntax error
-		sql += " USING SAMPLE reservoir(" + std::to_string(sample_size) + " ROWS) REPEATABLE (42)";
+// The 29 result columns of profile_table without any row
+static string BuildEmptyProfileSQL() {
+	static const std::vector<std::pair<const char *, const char *>> RESULT_COLUMNS = {
+	    {"column_name", "VARCHAR"},     {"column_type", "VARCHAR"},
+	    {"row_count", "BIGINT"},        {"null_count", "BIGINT"},
+	    {"null_rate", "DOUBLE"},        {"distinct_count", "BIGINT"},
+	    {"distinct_rate", "DOUBLE"},    {"min_val", "VARCHAR"},
+	    {"max_val", "VARCHAR"},         {"mean", "DOUBLE"},
+	    {"median", "DOUBLE"},           {"stddev", "DOUBLE"},
+	    {"p25", "DOUBLE"},              {"p75", "DOUBLE"},
+	    {"skewness", "DOUBLE"},         {"kurtosis", "DOUBLE"},
+	    {"top_values", "STRUCT(\"value\" VARCHAR, \"count\" BIGINT)[]"},
+	    {"avg_length", "DOUBLE"},       {"min_length", "BIGINT"},
+	    {"max_length", "BIGINT"},       {"pattern_summary", "VARCHAR"},
+	    {"is_unique", "BOOLEAN"},       {"is_constant", "BOOLEAN"},
+	    {"zero_count", "BIGINT"},       {"negative_count", "BIGINT"},
+	    {"is_sampled", "BOOLEAN"},      {"actual_sample_size", "BIGINT"},
+	    {"nan_count", "BIGINT"},        {"inf_count", "BIGINT"}};
+	string sql;
+	for (const auto &column : RESULT_COLUMNS) {
+		sql += sql.empty() ? "SELECT" : ",";
+		sql += string(" CAST(NULL AS ") + column.second + ") AS " + column.first;
 	}
-	sql += ")";
-
-	bool first = true;
-	for (auto &[col_name, col_type] : columns) {
-		if (!first) {
-			sql += "\nUNION ALL\n";
-		}
-		first = false;
-		ColumnCategory cat = ClassifyColumn(col_type);
-		sql += BuildColumnProfileSQL(col_name, col_type, cat, is_sampled, actual_sample_size);
-	}
-
-	return sql;
+	return sql + " WHERE FALSE";
 }
 
-static void ProfileTableExecute(ClientContext &context, TableFunctionInput &data_p,
-                                 DataChunk &output) {
-	auto &bind_data = data_p.bind_data->Cast<ProfileTableBindData>();
-	auto &state = data_p.global_state->Cast<ProfileTableGlobalState>();
+// DuckDB's limit for USING SAMPLE reservoir(n ROWS), SampleOptions::MAX_SAMPLE_ROWS: a larger n is
+// a parser error
+static constexpr int64_t MAX_RESERVOIR_ROWS = 1'000'000'000;
 
-	if (!state.executed) {
-		state.executed = true;
+// The profile of `columns`, one row each, in the given order. Unless `exact`, a table of more than
+// `sample_size` rows is reduced to a sample. The row count is only known when the query runs, so
+// __anofox_src has a branch for the whole table and one for the sample, and the condition on the
+// row count empties the one that does not apply.
+static string BuildProfileTableSQL(const string &table_name, const vector<ResolvedColumn> &columns,
+                                   int64_t sample_size, bool exact) {
+	if (columns.empty()) {
+		return BuildEmptyProfileSQL();
+	}
+	const auto table_ref = BuildQueryTableRef(table_name);
+	// The profiled columns only: __anofox_src is materialized
+	string select_columns = "SELECT ";
+	for (idx_t i = 0; i < columns.size(); i++) {
+		select_columns += (i > 0 ? ", " : "") + EscapeIdentifier(columns[i].name);
+	}
+	select_columns += " FROM " + table_ref;
 
-		AnofoxTrace(AnofoxLogLevel::Debug,
-		            "profile_table: scanning '" + bind_data.table_name + "' (filter_cols=" +
-		                std::to_string(bind_data.columns.size()) +
-		                ", sample_size=" + std::to_string(bind_data.sample_size) +
-		                ", exact=" + (bind_data.exact ? "true" : "false") + ")");
-
-		auto con = OpenSiblingConnection(context);
-		SiblingInterruptForwarder forward_interrupt(context, con);
-
-		// Determine actual row count to decide if sampling is needed
-		int64_t actual_row_count = 0;
-		{
-			auto count_res = con.Query(
-			    "SELECT COUNT(*) FROM query_table('" +
-			    EscapeStringLiteral(bind_data.table_name) + "')");
-			if (!count_res->HasError()) {
-				auto chunk = count_res->Fetch();
-				if (chunk && chunk->size() > 0) {
-					actual_row_count = chunk->GetValue(0, 0).GetValue<int64_t>();
-				}
-			}
-		}
-
-		bool is_sampled = !bind_data.exact && actual_row_count > bind_data.sample_size;
-		int64_t actual_sample_size = is_sampled ? bind_data.sample_size : actual_row_count;
-
-		auto &columns = bind_data.columns;
-		if (columns.empty()) {
-			return;
-		}
-
-		AnofoxTrace(AnofoxLogLevel::Debug,
-		            "profile_table: profiling " + std::to_string(columns.size()) + " columns" +
-		                (is_sampled
-		                     ? " (sampled " + std::to_string(actual_sample_size) + " rows)"
-		                     : " (full scan, " + std::to_string(actual_row_count) + " rows)"));
-
-		// Build and execute profile SQL
-		string profile_sql = BuildProfileTableSQL(bind_data.table_name, columns, is_sampled,
-		                                          actual_sample_size, bind_data.sample_size);
-
-		auto profile_res = con.Query(profile_sql);
-		if (profile_res->HasError()) {
-			ThrowIfInterrupted(context);
-			throw InvalidInputException("profile_table query failed: %s",
-			                           profile_res->GetError());
-		}
-
-		// Collect all rows into state
-		while (true) {
-			auto chunk = profile_res->Fetch();
-			if (!chunk || chunk->size() == 0) {
-				break;
-			}
-			for (idx_t row = 0; row < chunk->size(); row++) {
-				vector<Value> row_vals;
-				row_vals.reserve(chunk->ColumnCount());
-				for (idx_t col = 0; col < chunk->ColumnCount(); col++) {
-					row_vals.push_back(chunk->GetValue(col, row));
-				}
-				TraceOverflowedStatistics(row_vals);
-				state.rows.push_back(std::move(row_vals));
-			}
-		}
-
-		AnofoxTrace(AnofoxLogLevel::Info,
-		            "profile_table: collected " + std::to_string(state.rows.size()) +
-		                " column profiles");
+	string sql;
+	string is_sampled_sql;
+	string actual_sample_size_sql;
+	// The sample clause is part of the query for a small table too, so a sample_size above its limit
+	// must not reach it: every row is read then, and the profile is reported as not sampled
+	if (exact || sample_size > MAX_RESERVOIR_ROWS) {
+		sql = "WITH __anofox_src AS MATERIALIZED (" + select_columns + ")";
+		is_sampled_sql = "FALSE";
+		actual_sample_size_sql = "COUNT(*)";
+	} else {
+		const auto limit = std::to_string(sample_size);
+		// USING SAMPLE applies to the second SELECT only. REPEATABLE needs an explicit sampling
+		// method; "USING SAMPLE n ROWS REPEATABLE (s)" is a syntax error
+		sql = "WITH __anofox_meta AS MATERIALIZED (SELECT COUNT(*) AS __total_rows FROM " + table_ref +
+		      "), __anofox_src AS MATERIALIZED (" + select_columns + " WHERE (SELECT __total_rows <= " + limit +
+		      " FROM __anofox_meta) UNION ALL SELECT * FROM (" + select_columns + " WHERE (SELECT __total_rows > " +
+		      limit + " FROM __anofox_meta)) USING SAMPLE reservoir(" + limit + " ROWS) REPEATABLE (42))";
+		is_sampled_sql = "(SELECT __total_rows > " + limit + " FROM __anofox_meta)";
+		actual_sample_size_sql = "(SELECT LEAST(__total_rows, " + limit + ") FROM __anofox_meta)";
 	}
 
-	// Return rows progressively
-	idx_t count = 0;
-	while (state.current_row < state.rows.size() && count < STANDARD_VECTOR_SIZE) {
-		auto &row = state.rows[state.current_row];
-		for (idx_t col = 0; col < (idx_t)row.size() && col < output.ColumnCount(); col++) {
-			output.SetValue(col, count, row[col]);
-		}
-		state.current_row++;
-		count++;
+	string profiles;
+	for (idx_t i = 0; i < columns.size(); i++) {
+		profiles += i > 0 ? "\nUNION ALL\n" : "";
+		profiles += BuildColumnProfileSQL(columns[i].name, columns[i].type.ToString(), i, is_sampled_sql,
+		                                  actual_sample_size_sql);
 	}
-	duckdb_compat::SetChildCardinality(output, count);
+	// The branches run in parallel; __ord keeps the column order
+	return sql + " SELECT * EXCLUDE (__ord) FROM (" + profiles + ") __anofox_ordered ORDER BY __ord ASC";
+}
+
+static unique_ptr<TableRef> ProfileTableBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
+	PostHogTelemetry::Instance().RecordFunctionCall("profile_table");
+	if (input.inputs.empty()) {
+		throw BinderException("profile_table requires at least 1 argument: table_name");
+	}
+	const auto table_name = RequireNonNullArgument(input, 0, "profile_table", "table_name");
+	const auto filter = ReadColumnFilter(input);
+
+	int64_t sample_size = 1'000'000;
+	if (input.inputs.size() > 2 && !input.inputs[2].IsNull()) {
+		sample_size = input.inputs[2].GetValue<int64_t>();
+		if (sample_size <= 0) {
+			throw BinderException("sample_size must be positive");
+		}
+	}
+	const bool exact = input.inputs.size() > 3 && !input.inputs[3].IsNull() && input.inputs[3].GetValue<bool>();
+
+	const auto columns = ResolveProfileColumns(context, "profile_table", table_name, filter);
+	AnofoxTrace(AnofoxLogLevel::Debug,
+	            "profile_table: table='" + table_name + "', columns=" + std::to_string(columns.size()) +
+	                ", sample_size=" + std::to_string(sample_size) + ", exact=" + (exact ? "true" : "false"));
+	return ParseSubquery(BuildProfileTableSQL(table_name, columns, sample_size, exact), context,
+	                     "Failed to parse profile_table query");
 }
 
 //===--------------------------------------------------------------------===//
-// profile_correlations — bind+init+execute
+// profile_correlations — bind_replace, pure SQL
 //===--------------------------------------------------------------------===//
 
-struct ProfileCorrelationsBindData : public TableFunctionData {
-	string table_name;
-	// The candidate columns (name, type), resolved and validated at bind time
-	vector<pair<string, string>> columns;
+// Whether `expr`, a column, holds a finite number. NULL gives NULL, which a filter drops.
+static string IsFiniteSQL(const string &expr) {
+	return "isfinite(TRY_CAST(" + expr + " AS DOUBLE))";
+}
 
-	ProfileCorrelationsBindData(string tbl, vector<pair<string, string>> cols)
-	    : table_name(std::move(tbl)), columns(std::move(cols)) {}
-};
+// The rank of each value of `expr` with ties sharing the mean of their positions, as Spearman's
+// rho needs it: RANK() is the first position of a group of equal values, and the group spans as
+// many positions as it has rows. The peers are counted with a RANGE frame over the same ordering
+// as RANK(), not with PARTITION BY: a hash partitioned window emits its rows in a varying order,
+// and with it the floating-point sums of CORR would differ from run to run.
+// The ranks are over the column itself: exact for large integers, the same order as the DOUBLE
+// cast otherwise.
+static string MidRankSQL(const string &expr) {
+	return "(CAST(RANK() OVER (ORDER BY " + expr + " ASC) AS DOUBLE) + (CAST(COUNT(*) OVER (ORDER BY " + expr +
+	       " ASC RANGE BETWEEN CURRENT ROW AND CURRENT ROW) AS DOUBLE) - 1.0) / 2.0)";
+}
 
-struct ProfileCorrelationsGlobalState : public GlobalTableFunctionState {
-	bool executed = false;
-	idx_t current_row = 0;
-	vector<vector<Value>> rows;
-};
+// The query for all pairs (i, j), i < j, of the numeric columns `columns`, in that order.
+// A column is clean when all of its values are finite (no NULL, NaN or Inf), which is only known
+// when the query runs. A pair of two clean columns uses every row, so the ranks of a clean column
+// are the same in all of its pairs: they are computed once, and one aggregation yields the
+// coefficients of all clean pairs. The other pairs are ranked among the rows where both values are
+// finite. Each pair has a branch for either case, and the conditions on __anofox_clean empty the
+// one that does not apply before its rows are ranked.
+static string BuildCorrelationsSQL(const string &table_name, const vector<ResolvedColumn> &columns) {
+	// The values as DOUBLE: integer and DECIMAL columns as the exact difference to a reference value
+	// (ExactCenteringType), so values above 2^53 stay distinct; Pearson's r does not change under
+	// the shift
+	vector<string> values;
+	string source_columns, clean_flags, clean_flag_list, clean_columns, clean_ranks, clean_aggregates;
+	for (idx_t i = 0; i < columns.size(); i++) {
+		const auto a = std::to_string(i);
+		const auto ec = EscapeIdentifier(columns[i].name);
+		const auto centering_type = ExactCenteringType(columns[i].type.ToString());
+		values.push_back(centering_type.empty()
+		                     ? "TRY_CAST(" + ec + " AS DOUBLE)"
+		                     : CenteredDoubleSQL(ec, centering_type,
+		                                         "(SELECT " + CenteringReferenceSQL(ec, centering_type) +
+		                                             " FROM __anofox_src)"));
+		const string separator = i > 0 ? ", " : "";
+		source_columns += separator + ec;
+		clean_flags += separator + "COUNT(*) = COUNT(*) FILTER (WHERE " + IsFiniteSQL(ec) + ") AS __clean_" + a;
+		clean_flag_list += separator + "CASE WHEN __clean_" + a + " THEN 1 ELSE 0 END";
+		clean_columns += separator + "CASE WHEN __anofox_clean.__clean_" + a + " THEN __anofox_src." + ec +
+		                 " END AS " + ec;
+		clean_ranks += separator + values[i] + " AS __v_" + a + ", " + MidRankSQL(ec) + " AS __r_" + a;
+		for (idx_t j = i + 1; j < columns.size(); j++) {
+			const auto b = std::to_string(j);
+			clean_aggregates += ", CORR(__v_" + a + ", __v_" + b + ") AS __p_" + a + "_" + b;
+			clean_aggregates += ", CORR(__r_" + a + ", __r_" + b + ") AS __s_" + a + "_" + b;
+		}
+	}
 
-static unique_ptr<FunctionData> ProfileCorrelationsBind(ClientContext &context,
-                                                         TableFunctionBindInput &input,
-                                                         vector<LogicalType> &return_types,
-                                                         duckdb_compat::BindNames &names) {
+	// __anofox_src is materialized: the reference values and every pair with a non-finite value read
+	// it again. __anofox_clean_ranked replaces the columns that are not clean by NULL, so their NaN
+	// and Inf values never reach CORR.
+	string sql = "WITH __anofox_src AS MATERIALIZED (SELECT " + source_columns + " FROM " +
+	             BuildQueryTableRef(table_name) + "), __anofox_clean AS MATERIALIZED (SELECT *, list_sum([" +
+	             clean_flag_list + "]) AS __clean_count FROM (SELECT " + clean_flags +
+	             " FROM __anofox_src) _clean_flags), __anofox_clean_ranked AS (SELECT " + clean_ranks +
+	             " FROM (SELECT " + clean_columns +
+	             " FROM __anofox_src, __anofox_clean WHERE __anofox_clean.__clean_count >= 2) _clean_src)"
+	             ", __anofox_clean_agg AS MATERIALIZED (SELECT CAST(COUNT(*) AS BIGINT) AS __n" +
+	             clean_aggregates + " FROM __anofox_clean_ranked)";
+
+	string pairs;
+	idx_t ordinal = 0;
+	for (idx_t i = 0; i < columns.size(); i++) {
+		for (idx_t j = i + 1; j < columns.size(); j++) {
+			const auto a = std::to_string(i);
+			const auto b = std::to_string(j);
+			const auto ea = EscapeIdentifier(columns[i].name);
+			const auto eb = EscapeIdentifier(columns[j].name);
+			const auto both_clean = "(__clean_" + a + " AND __clean_" + b + ")";
+			const auto pair_columns = "SELECT " + std::to_string(ordinal++) + "::BIGINT AS __ord, '" +
+			                          EscapeStringLiteral(columns[i].name) + "' AS column_a, '" +
+			                          EscapeStringLiteral(columns[j].name) + "' AS column_b, ";
+			// The coefficients are clamped to [-1, 1]: floating-point rounding can yield
+			// 1.0000000000000002
+			pairs += pairs.empty() ? "" : "\nUNION ALL\n";
+			pairs += pair_columns + ClampUnitSQL("__p_" + a + "_" + b) + " AS pearson, " +
+			         ClampUnitSQL("__s_" + a + "_" + b) +
+			         " AS spearman, __n AS n FROM __anofox_clean_agg, __anofox_clean WHERE " + both_clean;
+			pairs += "\nUNION ALL\n" + pair_columns + ClampUnitSQL("__p") + " AS pearson, " + ClampUnitSQL("__s") +
+			         " AS spearman, __n AS n FROM ("
+			         "SELECT CORR(__v_a, __v_b) AS __p, CORR(__r_a, __r_b) AS __s, CAST(COUNT(*) AS BIGINT) AS __n"
+			         " FROM (SELECT " + values[i] + " AS __v_a, " + values[j] + " AS __v_b, " + MidRankSQL(ea) +
+			         " AS __r_a, " + MidRankSQL(eb) + " AS __r_b FROM __anofox_src"
+			         " WHERE (SELECT NOT " + both_clean + " FROM __anofox_clean)"
+			         // finite pairs only: one NaN/Inf turns CORR into NaN
+			         " AND " + IsFiniteSQL(ea) + " AND " + IsFiniteSQL(eb) +
+			         ") _corr_sub) _corr_pair, __anofox_clean WHERE NOT " + both_clean;
+		}
+	}
+	return sql + " SELECT column_a, column_b, pearson, spearman, n FROM (" + pairs +
+	       ") __anofox_ordered ORDER BY __ord ASC";
+}
+
+static unique_ptr<TableRef> ProfileCorrelationsBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	PostHogTelemetry::Instance().RecordFunctionCall("profile_correlations");
 	if (input.inputs.empty()) {
 		throw BinderException("profile_correlations requires at least 1 argument: table_name");
 	}
-
-	string table_name = RequireNonNullArgument(input, 0, "profile_correlations", "table_name");
-	RejectTempTable(context, "profile_correlations", table_name);
-	RejectUncommittedChanges(context, "profile_correlations");
-
-	vector<string> columns;
-	if (input.inputs.size() > 1 && !input.inputs[1].IsNull() &&
-	    input.inputs[1].type().id() == LogicalTypeId::LIST) {
-		auto &list_children = ListValue::GetChildren(input.inputs[1]);
-		for (auto &child : list_children) {
-			if (!child.IsNull()) {
-				columns.push_back(child.ToString());
-			}
+	const auto table_name = RequireNonNullArgument(input, 0, "profile_correlations", "table_name");
+	const auto columns = ResolveProfileColumns(context, "profile_correlations", table_name, ReadColumnFilter(input));
+	vector<ResolvedColumn> numeric_columns;
+	for (const auto &column : columns) {
+		if (ClassifyColumn(column.type.ToString()) == ColumnCategory::NUMERIC) {
+			numeric_columns.push_back(column);
 		}
 	}
-
-	names.emplace_back("column_a"); return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-	names.emplace_back("column_b"); return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-	names.emplace_back("pearson");  return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("spearman"); return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-	names.emplace_back("n");        return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-
-	// Resolve the table and the requested columns at bind time (see profile_table)
-	auto con = OpenSiblingConnection(context);
-	SiblingInterruptForwarder forward_interrupt(context, con);
-	auto resolved_columns = IntrospectColumns(context, con, "profile_correlations", table_name, columns);
-
-	return make_uniq<ProfileCorrelationsBindData>(table_name, std::move(resolved_columns));
-}
-
-static unique_ptr<GlobalTableFunctionState> ProfileCorrelationsInit(ClientContext &,
-                                                                     TableFunctionInitInput &) {
-	return make_uniq<ProfileCorrelationsGlobalState>();
-}
-
-static void ProfileCorrelationsExecute(ClientContext &context, TableFunctionInput &data_p,
-                                        DataChunk &output) {
-	auto &bind_data = data_p.bind_data->Cast<ProfileCorrelationsBindData>();
-	auto &state = data_p.global_state->Cast<ProfileCorrelationsGlobalState>();
-
-	if (!state.executed) {
-		state.executed = true;
-
-		AnofoxTrace(AnofoxLogLevel::Debug,
-		            "profile_correlations: scanning '" + bind_data.table_name + "'");
-
-		auto con = OpenSiblingConnection(context);
-		SiblingInterruptForwarder forward_interrupt(context, con);
-
-		// The numeric columns among the resolved ones, with the SQL of their values as DOUBLE:
-		// integer and DECIMAL columns as the exact difference to a reference value
-		// (ExactCenteringType), so values above 2^53 stay distinct; Pearson's r does not
-		// change under the shift
-		vector<string> numeric_cols;
-		vector<string> numeric_vals;
-		for (auto &[name, type] : bind_data.columns) {
-			if (ClassifyColumn(type) == ColumnCategory::NUMERIC) {
-				string ec = EscapeIdentifier(name);
-				auto centering_type = ExactCenteringType(type);
-				numeric_cols.push_back(name);
-				numeric_vals.push_back(centering_type.empty()
-				                           ? "TRY_CAST(" + ec + " AS DOUBLE)"
-				                           : CenteredDoubleSQL(ec, centering_type,
-				                                               "(SELECT " + CenteringReferenceSQL(ec, centering_type) +
-				                                                   " FROM __anofox_src)"));
-			}
-		}
-
-		if (numeric_cols.size() < 2) {
-			AnofoxTrace(AnofoxLogLevel::Debug,
-			            "profile_correlations: fewer than 2 numeric columns, skipping");
-			return;
-		}
-
-		// Build pairwise correlation SQL with a single src CTE
-		string tbl = EscapeStringLiteral(bind_data.table_name);
-		string sql = "WITH __anofox_src AS (SELECT * FROM query_table('" + tbl + "'))";
-
-		bool first = true;
-		for (size_t i = 0; i < numeric_cols.size(); i++) {
-			for (size_t j = i + 1; j < numeric_cols.size(); j++) {
-				string ea = EscapeIdentifier(numeric_cols[i]);
-				string eb = EscapeIdentifier(numeric_cols[j]);
-				string col_a_lit = "'" + EscapeStringLiteral(numeric_cols[i]) + "'";
-				string col_b_lit = "'" + EscapeStringLiteral(numeric_cols[j]) + "'";
-
-				if (!first) {
-					sql += "\nUNION ALL\n";
-				}
-				first = false;
-
-				// Pearson: CORR on raw values
-				// Spearman: CORR on rank-transformed values (subquery to separate window from agg)
-				// Both clamped to [-1, 1]: floating-point rounding can yield 1.0000000000000002
-				sql += "SELECT column_a, column_b, " + ClampUnitSQL("pearson") + " AS pearson, " +
-				       ClampUnitSQL("spearman") + " AS spearman, n FROM (SELECT"
-				       " " + col_a_lit + " AS column_a,"
-				       " " + col_b_lit + " AS column_b,"
-				       " CORR(a_val, b_val) AS pearson,"
-				       " CORR(a_rank, b_rank) AS spearman,"
-				       " CAST(COUNT(*) AS BIGINT) AS n"
-				       " FROM ("
-				       // ranks over the column itself: exact for large integers, the same
-				       // order as the DOUBLE cast otherwise
-				       "   SELECT"
-				       "     " + numeric_vals[i] + " AS a_val,"
-				       "     " + numeric_vals[j] + " AS b_val,"
-				       "     CAST(RANK() OVER (ORDER BY " + ea + ") AS DOUBLE)"
-				       "       AS a_rank,"
-				       "     CAST(RANK() OVER (ORDER BY " + eb + ") AS DOUBLE)"
-				       "       AS b_rank"
-				       "   FROM __anofox_src"
-				       // finite pairs only: one NaN/Inf turns CORR into NaN
-				       "   WHERE isfinite(TRY_CAST(" + ea + " AS DOUBLE)) AND isfinite(TRY_CAST(" + eb + " AS DOUBLE))"
-				       " ) _corr_sub) _corr_pair";
-			}
-		}
-
-		auto corr_res = con.Query(sql);
-		if (corr_res->HasError()) {
-			ThrowIfInterrupted(context);
-			throw InvalidInputException("profile_correlations query failed: %s",
-			                           corr_res->GetError());
-		}
-
-		while (true) {
-			auto chunk = corr_res->Fetch();
-			if (!chunk || chunk->size() == 0) {
-				break;
-			}
-			for (idx_t row = 0; row < chunk->size(); row++) {
-				vector<Value> row_vals;
-				for (idx_t col = 0; col < chunk->ColumnCount(); col++) {
-					row_vals.push_back(chunk->GetValue(col, row));
-				}
-				state.rows.push_back(std::move(row_vals));
-			}
-		}
-
-		AnofoxTrace(AnofoxLogLevel::Info,
-		            "profile_correlations: computed " + std::to_string(state.rows.size()) +
-		                " pairs");
-	}
-
-	idx_t count = 0;
-	while (state.current_row < state.rows.size() && count < STANDARD_VECTOR_SIZE) {
-		auto &row = state.rows[state.current_row];
-		for (idx_t col = 0; col < (idx_t)row.size() && col < output.ColumnCount(); col++) {
-			output.SetValue(col, count, row[col]);
-		}
-		state.current_row++;
-		count++;
-	}
-	duckdb_compat::SetChildCardinality(output, count);
+	AnofoxTrace(AnofoxLogLevel::Debug, "profile_correlations: table='" + table_name + "', " +
+	                                       std::to_string(numeric_columns.size()) + " of " +
+	                                       std::to_string(columns.size()) + " columns are numeric");
+	const string sql = numeric_columns.size() < 2
+	                       ? "SELECT NULL::VARCHAR AS column_a, NULL::VARCHAR AS column_b, NULL::DOUBLE AS pearson, "
+	                         "NULL::DOUBLE AS spearman, NULL::BIGINT AS n WHERE FALSE"
+	                       : BuildCorrelationsSQL(table_name, numeric_columns);
+	return ParseSubquery(sql, context, "Failed to parse profile_correlations query");
 }
 
 // Resolve only catalog metadata here. Input rows are read exclusively by the replacement
@@ -1068,9 +840,9 @@ static string SemanticColumnSQL(const string &table_name, const ResolvedColumn &
 	string sql = "WITH __anofox_sample AS MATERIALIZED (SELECT __raw AS value FROM ("
 	             "SELECT DISTINCT __raw FROM (SELECT CAST(" + col + " AS VARCHAR) COLLATE \"binary\" AS __raw FROM " +
 	             BuildQueryTableRef(table_name) + " WHERE " + col + " IS NOT NULL) __anofox_binary "
-	             "ORDER BY hash(__raw), __raw LIMIT " + std::to_string(sample_size) + ")), "
+	             "ORDER BY hash(__raw) ASC, __raw ASC LIMIT " + std::to_string(sample_size) + ")), "
 	             "__anofox_stats AS MATERIALIZED (SELECT count(*)::BIGINT AS sampled_count, "
-	             "coalesce(list(value ORDER BY hash(value), value)[1:3], []::VARCHAR[]) AS examples, "
+	             "coalesce(list(value ORDER BY hash(value) ASC, value ASC)[1:3], []::VARCHAR[]) AS examples, "
 	             "list_concat(CASE WHEN bool_or(" + SemanticRegex("value", PROFILE_NUMERIC_PATTERN) +
 	             ") THEN ['numeric_string'] ELSE []::VARCHAR[] END, CASE WHEN bool_or(" +
 	             SemanticRegex("value", PROFILE_DATE_PATTERN) +
@@ -1095,10 +867,10 @@ static string SemanticColumnSQL(const string &table_name, const ResolvedColumn &
 		       " WHERE validator IS NULL), "
 		       "__anofox_answers AS MATERIALIZED (SELECT * FROM __anofox_distributions WHERE distribution IS NOT NULL), "
 		       "__anofox_votes AS (SELECT value, label, ord, row_number() OVER (PARTITION BY value "
-		       "ORDER BY map_extract_value(distribution, label) DESC NULLS LAST, ord) AS rank "
+		       "ORDER BY map_extract_value(distribution, label) DESC NULLS LAST, ord ASC) AS rank "
 		       "FROM __anofox_answers CROSS JOIN unnest(" + labels + ") WITH ORDINALITY AS options(label, ord)), "
 		       "__anofox_majority AS (SELECT label, count(*)::DOUBLE / (SELECT count(*) FROM __anofox_answers) AS __vote_share "
-		       "FROM __anofox_votes WHERE rank = 1 GROUP BY label ORDER BY count(*) DESC, min(ord) LIMIT 1), "
+		       "FROM __anofox_votes WHERE rank = 1 GROUP BY label ORDER BY count(*) DESC, min(ord) ASC LIMIT 1), "
 		       "__anofox_decided AS (SELECT label, __vote_share, (SELECT avg(map_extract_value(distribution, label)) "
 		       "FROM __anofox_answers) AS confidence FROM __anofox_majority) ";
 		semantic_type = "coalesce(validator, label)";
@@ -1116,6 +888,7 @@ static string SemanticColumnSQL(const string &table_name, const ResolvedColumn &
 }
 
 static unique_ptr<TableRef> ProfileSemanticBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
 	const string function_name = "profile_semantic_types";
 	PostHogTelemetry::Instance().RecordFunctionCall(function_name);
 	const auto table_name = RequireNameArgument(input, 0, function_name, "table_name");
@@ -1131,6 +904,14 @@ static unique_ptr<TableRef> ProfileSemanticBindReplace(ClientContext &context, T
 	const auto decide = param("use_decide"), remote = param("allow_remote");
 	const bool use_decide = decide.IsNull() || decide.GetValue<bool>();
 	const bool allow_remote = !remote.IsNull() && remote.GetValue<bool>();
+	// decide_model is an alias of model
+	const auto model_param = param("model"), decide_model_param = param("decide_model");
+	if (!model_param.IsNull() && !decide_model_param.IsNull() &&
+	    model_param.ToString() != decide_model_param.ToString()) {
+		throw BinderException(
+		    "profile_semantic_types: cannot specify both 'model' and 'decide_model' with different values");
+	}
+	const auto effective_model = !model_param.IsNull() ? model_param : decide_model_param;
 	vector<string> requested;
 	const auto columns = param("columns");
 	if (!columns.IsNull()) {
@@ -1170,11 +951,15 @@ static unique_ptr<TableRef> ProfileSemanticBindReplace(ClientContext &context, T
 		}
 		seen_labels.push_back(text);
 	}
+	if (!use_decide && (!effective_model.IsNull() || !remote.IsNull())) {
+		throw BinderException("profile_semantic_types: unused decide options; model/decide_model/allow_remote require "
+		                      "use_decide := true");
+	}
 	const string labels = BuildVarcharArrayLiteral(label_values);
 	const bool needs_decide = use_decide && std::any_of(resolved.begin(), resolved.end(), [](const ResolvedColumn &column) {
 		return column.type.id() == LogicalTypeId::VARCHAR;
 	});
-	const string model = needs_decide ? ResolveSemanticModel(context, param("model"), allow_remote) : "";
+	const string model = needs_decide ? ResolveSemanticModel(context, effective_model, allow_remote) : "";
 	Value region;
 	context.TryGetCurrentSetting("anofox_tab_phonenumber_default_region", region);
 	string sql;
@@ -1189,7 +974,7 @@ static unique_ptr<TableRef> ProfileSemanticBindReplace(ClientContext &context, T
 	AnofoxTrace(AnofoxLogLevel::Debug, "profile_semantic_types: table='" + table_name + "', columns=" +
 	            std::to_string(resolved.size()) + ", sample_size=" + std::to_string(sample_size) +
 	            ", use_decide=" + (use_decide ? "true" : "false"));
-	return ParseSubquery("SELECT * EXCLUDE (__ord) FROM (" + sql + ") __anofox_ordered ORDER BY __ord",
+	return ParseSubquery("SELECT * EXCLUDE (__ord) FROM (" + sql + ") __anofox_ordered ORDER BY __ord ASC",
 	                     context, "profile_semantic_types: failed to parse generated query");
 }
 
@@ -1219,6 +1004,7 @@ void RegisterProfileFunctions(ExtensionLoader &loader) {
 	duckdb_compat::AddNamedParameter(semantic, "use_decide", LogicalTypeId::BOOLEAN);
 	duckdb_compat::AddNamedParameter(semantic, "allow_remote", LogicalTypeId::BOOLEAN);
 	duckdb_compat::AddNamedParameter(semantic, "model", LogicalTypeId::VARCHAR);
+	duckdb_compat::AddNamedParameter(semantic, "decide_model", LogicalTypeId::VARCHAR);
 	{
 		FunctionDescription desc;
 		desc.description = "Profiles semantic types using deterministic distinct samples, validators and optional local-by-default decide classification. Requires anofox_decide unless use_decide := false.";
@@ -1243,28 +1029,31 @@ void RegisterProfileFunctions(ExtensionLoader &loader) {
 		RegisterTableFunctionWithAlias(loader, summary_func, "profile_summary", {std::move(desc)});
 	}
 
-	// profile_table(table_name [, cols [, sample_size [, exact]]]) — multiple overloads
+	// profile_table(table_name [, cols [, sample_size [, exact]]]) — four overloads, bind_replace
 	TableFunctionSet profile_set("anofox_tab_profile_table");
 
-	TableFunction p1("anofox_tab_profile_table", {LogicalType(LogicalTypeId::VARCHAR)}, DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableExecute),
-	                 DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableBind), ProfileTableInit);
+	TableFunction p1("anofox_tab_profile_table", {LogicalType(LogicalTypeId::VARCHAR)}, nullptr, nullptr);
+	p1.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableBindReplace);
 	profile_set.AddFunction(p1);
 
 	TableFunction p2("anofox_tab_profile_table",
 	                 {LogicalType(LogicalTypeId::VARCHAR), LogicalType::LIST(LogicalType(LogicalTypeId::VARCHAR))},
-	                 DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableBind), ProfileTableInit);
+	                 nullptr, nullptr);
+	p2.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableBindReplace);
 	profile_set.AddFunction(p2);
 
 	TableFunction p3("anofox_tab_profile_table",
 	                 {LogicalType(LogicalTypeId::VARCHAR), LogicalType::LIST(LogicalType(LogicalTypeId::VARCHAR)),
 	                  LogicalType(LogicalTypeId::BIGINT)},
-	                 DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableBind), ProfileTableInit);
+	                 nullptr, nullptr);
+	p3.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableBindReplace);
 	profile_set.AddFunction(p3);
 
 	TableFunction p4("anofox_tab_profile_table",
 	                 {LogicalType(LogicalTypeId::VARCHAR), LogicalType::LIST(LogicalType(LogicalTypeId::VARCHAR)),
 	                  LogicalType(LogicalTypeId::BIGINT), LogicalType(LogicalTypeId::BOOLEAN)},
-	                 DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableBind), ProfileTableInit);
+	                 nullptr, nullptr);
+	p4.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileTableBindReplace);
 	profile_set.AddFunction(p4);
 
 	{
@@ -1276,18 +1065,17 @@ void RegisterProfileFunctions(ExtensionLoader &loader) {
 		RegisterTableFunctionSetWithAlias(loader, profile_set, "profile_table", {std::move(desc)});
 	}
 
-	// profile_correlations(table_name [, cols]) — two overloads
+	// profile_correlations(table_name [, cols]) — two overloads, bind_replace
 	TableFunctionSet corr_set("anofox_tab_profile_correlations");
 
-	TableFunction c1("anofox_tab_profile_correlations", {LogicalType(LogicalTypeId::VARCHAR)},
-	                 DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileCorrelationsExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileCorrelationsBind),
-	                 ProfileCorrelationsInit);
+	TableFunction c1("anofox_tab_profile_correlations", {LogicalType(LogicalTypeId::VARCHAR)}, nullptr, nullptr);
+	c1.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileCorrelationsBindReplace);
 	corr_set.AddFunction(c1);
 
 	TableFunction c2("anofox_tab_profile_correlations",
 	                 {LogicalType(LogicalTypeId::VARCHAR), LogicalType::LIST(LogicalType(LogicalTypeId::VARCHAR))},
-	                 DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileCorrelationsExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileCorrelationsBind),
-	                 ProfileCorrelationsInit);
+	                 nullptr, nullptr);
+	c2.bind_replace = DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, ProfileCorrelationsBindReplace);
 	corr_set.AddFunction(c2);
 
 	{

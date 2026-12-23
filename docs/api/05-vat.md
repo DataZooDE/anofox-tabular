@@ -34,8 +34,11 @@ use `GB`, or `XI` for Northern Ireland. Prefixes are case-insensitive.
 
 `vat_is_valid` verifies check digits for AT, BE, DE, DK, ES, FI, FR, EL/GR, IE, IT, LU, NL, PL,
 PT, SE and SI. For the other countries (BG, CY, CZ, EE, HR, HU, LT, LV, MT, RO, SK, GB and XI)
-it checks the syntax only. French numbers whose key
-contains letters are accepted without a check-digit test.
+it checks the syntax only. French numbers whose key contains letters are accepted without a
+check-digit test. For Spain (`ES`), entity CIF numbers use the AEAT weighted check-digit/letter
+rule, while personal DNI/NIE numbers (including `X`/`Y`/`Z` foreign resident NIEs and `K`/`L`/`M`
+special personal NIFs per AEAT RD 1065/2007 / Orden EHA/451/2008) are verified with the modulo-23
+DNI control letter.
 
 ## Functions
 

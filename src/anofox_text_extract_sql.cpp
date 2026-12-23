@@ -9,7 +9,9 @@
 #include "duckdb/planner/expression/bound_function_expression.hpp"
 #include <array>
 #include <cmath>
+#include <limits>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace duckdb {
@@ -258,22 +260,41 @@ std::shared_ptr<Extractor> Load(ClientContext &context, const TextModelMetadata 
 		Value automatic, base;
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_auto_download", automatic);
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_model_base_url", base);
-		if (BooleanValue::Get(automatic)) {
-			// Verify existing artifacts once and check mirror availability before requiring external access.
-			auto error = DownloadTextModel(meta, directory, StringValue::Get(base));
+		const bool auto_download = BooleanValue::Get(automatic);
+		const auto *weights = FindTextWeightsArtifact(meta);
+		const auto not_provisioned = [&]() {
+			return InvalidInputException("text_extract: " + TextModelProvisioningHint(meta, false, StringValue::Get(base)));
+		};
+		if (auto_download) {
+			// Verify existing artifacts and check mirror availability before requiring external access.
+			auto error = DownloadTextModel(&context, meta, directory, StringValue::Get(base));
 			if (!error.empty()) {
 				throw InvalidInputException("text_extract: " + error);
 			}
 		} else {
+			if (!TextModelAssetsOnDisk(meta, directory)) {
+				throw not_provisioned();
+			}
 			for (const auto &file : meta.files) {
 				TextInterruptScope::Check();
-				if (!VerifyArtifact((directory / file.name).string(), file).empty()) {
-					throw InvalidInputException("text_extract: " + TextModelProvisioningHint(meta, false, StringValue::Get(base)));
+				// The extractor verifies the weights in the mapping it reads them from.
+				if (&file != weights && !VerifyArtifact((directory / file.name).string(), file).empty()) {
+					throw not_provisioned();
 				}
 			}
 		}
 		auto format = FormatFromRegistryTag(meta.format);
-		auto extractor = std::make_shared<Extractor>(directory.string(), meta.name, format);
+		std::shared_ptr<Extractor> extractor;
+		try {
+			TextExpectedWeightsScope expected(weights);
+			extractor = std::make_shared<Extractor>(directory.string(), meta.name, format);
+		} catch (const TextArtifactError &error) {
+			AnofoxTrace(AnofoxLogLevel::Warn, std::string("text_extract: ") + error.what());
+			if (auto_download) {
+				throw;
+			}
+			throw not_provisioned();
+		}
 		AnofoxTrace(AnofoxLogLevel::Info,
 		            "text_extract: process cache loaded " + meta.name + "@" + meta.revision + "/" + meta.format);
 		return extractor;
@@ -304,14 +325,21 @@ void Execute(DataChunk &args, ExpressionState &state, duckdb::Vector &result) {
 		elem_vec.ToUnifiedFormat(ListVector::GetListSize(args.data[1]), elem_fmt);
 		const auto elems = UnifiedVectorFormat::GetData<string_t>(elem_fmt);
 
-		struct RowResult {
-			bool is_null = true;
+		// Rows with the same text and labels share one item, so each is inferred once per
+		// chunk even when the caller cache is off or bypassed. Keys live in the map, whose
+		// nodes are stable.
+		struct Item {
+			const std::string *key;
 			std::string text;
+			std::vector<std::string> labels;
 			std::vector<Span> spans;
 		};
-		std::vector<RowResult> rows(args.size());
-		size_t total_spans = 0;
+		constexpr auto NULL_ROW = std::numeric_limits<size_t>::max();
+		std::vector<Item> unique_items;
+		std::unordered_map<std::string, size_t> item_index;
+		std::vector<size_t> row_items(args.size(), NULL_ROW);
 
+		// Validate all labels before acquiring the model so bad label inputs fail without downloading/loading.
 		for (idx_t row = 0; row < args.size(); ++row) {
 			TextInterruptScope::Check();
 			const auto t_idx = text_fmt.sel->get_index(row);
@@ -329,35 +357,41 @@ void Execute(DataChunk &args, ExpressionState &state, duckdb::Vector &result) {
 				}
 				raw_labels.emplace_back(elems[e_idx].GetString());
 			}
-			// Validate labels before acquiring the model so bad label inputs fail without downloading/loading.
 			auto unique_labels = Labels(raw_labels);
 			auto text = texts[t_idx].GetString();
-			const bool use_cache = cache_capacity > 0 && data.threshold >= static_cast<double>(CACHE_MIN_THRESHOLD);
+			const auto entry_item = item_index.emplace(MakeCacheKey(meta, text, unique_labels), unique_items.size());
+			row_items[row] = entry_item.first->second;
+			if (entry_item.second) {
+				unique_items.push_back({&entry_item.first->first, std::move(text), std::move(unique_labels), {}});
+			}
+		}
 
+		const bool use_cache = cache_capacity > 0 && data.threshold >= static_cast<double>(CACHE_MIN_THRESHOLD);
+		for (auto &item : unique_items) {
+			TextInterruptScope::Check();
 			std::vector<Span> pre_threshold;
 			if (use_cache) {
-				auto key = MakeCacheKey(meta, text, unique_labels);
-				if (auto cached = caller_cache->cache.Get(key)) {
+				if (auto cached = caller_cache->cache.Get(*item.key)) {
 					pre_threshold = std::move(*cached);
 				} else {
-					pre_threshold = Load(context, meta)->ExtractAll(text, unique_labels, CACHE_MIN_THRESHOLD);
-					caller_cache->cache.Put(key, pre_threshold);
+					pre_threshold = Load(context, meta)->ExtractAll(item.text, item.labels, CACHE_MIN_THRESHOLD);
+					caller_cache->cache.Put(*item.key, pre_threshold);
 				}
 			} else {
 				const float decode_floor = data.threshold == 0.0
 				                               ? 0.0f
 				                               : std::nextafter(static_cast<float>(data.threshold), 0.0f);
-				pre_threshold = Load(context, meta)->Extract(text, unique_labels, decode_floor);
+				pre_threshold = Load(context, meta)->Extract(item.text, item.labels, decode_floor);
 			}
-
-			rows[row].is_null = false;
-			rows[row].text = std::move(text);
 			for (const auto &s : pre_threshold) {
 				if (static_cast<double>(s.score) >= data.threshold) {
-					rows[row].spans.push_back(s);
+					item.spans.push_back(s);
 				}
 			}
-			total_spans += rows[row].spans.size();
+		}
+		size_t total_spans = 0;
+		for (const auto id : row_items) {
+			total_spans += id == NULL_ROW ? 0 : unique_items[id].spans.size();
 		}
 
 		result.SetVectorType(VectorType::FLAT_VECTOR);
@@ -385,17 +419,18 @@ void Execute(DataChunk &args, ExpressionState &state, duckdb::Vector &result) {
 
 		idx_t offset = 0;
 		for (idx_t row = 0; row < args.size(); ++row) {
-			if (rows[row].is_null) {
+			if (row_items[row] == NULL_ROW) {
 				FlatVector::SetNull(result, row, true);
 				result_entries[row] = list_entry_t {offset, 0};
 				continue;
 			}
 			FlatVector::SetNull(result, row, false);
-			const auto count = rows[row].spans.size();
+			const auto &item = unique_items[row_items[row]];
+			const auto count = item.spans.size();
 			result_entries[row] = list_entry_t {offset, count};
-			for (const auto &s : rows[row].spans) {
+			for (const auto &s : item.spans) {
 				type_data[offset] = StringVector::AddString(type_vec, s.label);
-				text_data[offset] = StringVector::AddString(text_vec, rows[row].text.substr(s.start, s.end - s.start));
+				text_data[offset] = StringVector::AddString(text_vec, item.text.substr(s.start, s.end - s.start));
 				start_data[offset] = static_cast<int64_t>(s.start);
 				end_data[offset] = static_cast<int64_t>(s.end);
 				conf_data[offset] = static_cast<double>(s.score);

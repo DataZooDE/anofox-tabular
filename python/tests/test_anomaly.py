@@ -526,20 +526,17 @@ class TestOutlierTreeConditions:
 
 
 class TestRegisteredViewName:
-    """A view registered with conn.register() and passed by name gets a hint to
-    pass the DataFrame itself (the detectors read through their own connection)."""
+    """Registered temporary views (conn.register()) and TEMP tables work directly
+    with anomaly detection and PII table functions."""
 
-    def test_registered_view_name_suggests_dataframe(self, conn):
+    def test_registered_view_name_works(self, conn):
         from anofox import anomaly
         conn.register("staff_view", _staff_frame())
         try:
-            with pytest.raises(ValueError) as info:
-                anomaly.isolation_forest(conn, "staff_view", "salary")
+            result = anomaly.isolation_forest(conn, "staff_view", "salary", seed=3)
         finally:
             conn.unregister("staff_view")
-        message = str(info.value)
-        assert "'staff_view' is a temporary view" in message
-        assert "pass the DataFrame itself" in message
+        assert result["total_count"] == 200
 
     def test_pii_scan_of_registered_view(self, conn):
         from anofox import pii
@@ -548,20 +545,21 @@ class TestRegisteredViewName:
             "body": ["Please call me at +49 30 901820", "Order arrived damaged"],
         }))
         try:
-            with pytest.raises(ValueError, match=r"'tickets_view' is a temporary view.*pass the DataFrame itself"):
-                pii.pii_scan_table(conn, "tickets_view")
+            out = pii.pii_scan_table(conn, "tickets_view", columns="body")
         finally:
             conn.unregister("tickets_view")
+        assert "PHONE" in set(out["pii_type"].dropna())
 
-    def test_temp_table_keeps_sql_error(self, conn):
-        import duckdb
+    def test_temp_table_works(self, conn):
         from anofox import anomaly
-        conn.execute("CREATE TEMP TABLE staff_tmp AS SELECT 1.0 AS salary").fetchall()
+        conn.execute(
+            "CREATE TEMP TABLE staff_tmp AS SELECT 48000.0 + (i % 10) * 500.0 AS salary FROM range(20) t(i)"
+        ).fetchall()
         try:
-            with pytest.raises(duckdb.BinderException, match="TEMP tables are not supported"):
-                anomaly.isolation_forest(conn, "staff_tmp", "salary")
+            result = anomaly.isolation_forest(conn, "staff_tmp", "salary", seed=3)
         finally:
             conn.execute("DROP TABLE staff_tmp").fetchall()
+        assert result["total_count"] == 20
 
     def test_dataframe_itself_works(self, conn):
         from anofox import anomaly

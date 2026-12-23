@@ -124,7 +124,7 @@ pass	5.0	17.0	0
 query TTRRI
 SELECT * FROM profile_correlations('shop_orders')
 ----
-customer_id	amount	0.08023472445134965	-0.006447483086762259	543
+customer_id	amount	0.08023472445134965	-0.0063581027666737835	543
 
 # Each check on a copy of shop_orders named like one of the internal CTEs returns exactly what
 # it returns on shop_orders: the symmetric difference of both results is empty (a table resolved

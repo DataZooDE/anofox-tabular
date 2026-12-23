@@ -5,8 +5,9 @@
 //  - Move construction/assignment transfers ownership without double closes.
 //  - Handles are closed during stack unwinding (cleanup on exception).
 //
-// Built as part of the standalone test binary (anofox_tabular_cpp_tests).
-// Run: ./build/release/extension/anofox_tabular/anofox_tabular_cpp_tests
+// Compiled into DuckDB's unittest binary (anofox_tabular_unittest_tests in
+// CMakeLists.txt); runs with the suite: ./build/release/test/unittest "test/*"
+// Run alone: ./build/release/test/unittest "[raii]"
 //===----------------------------------------------------------------------===//
 
 #include "catch.hpp"
@@ -53,7 +54,7 @@ using TestHandle = UniqueHandle<int, RecordingCloser, INVALID_FD>;
 
 } // namespace
 
-TEST_CASE("UniqueHandle default state is invalid and never closes", "[raii]") {
+TEST_CASE("test/cpp/UniqueHandle default state is invalid and never closes", "[raii]") {
 	RecordingCloser::Clear();
 	{
 		TestHandle guard;
@@ -64,7 +65,7 @@ TEST_CASE("UniqueHandle default state is invalid and never closes", "[raii]") {
 	REQUIRE(RecordingCloser::closed.empty());
 }
 
-TEST_CASE("UniqueHandle closes the owned handle exactly once on scope exit", "[raii]") {
+TEST_CASE("test/cpp/UniqueHandle closes the owned handle exactly once on scope exit", "[raii]") {
 	RecordingCloser::Clear();
 	{
 		TestHandle guard(7);
@@ -74,7 +75,7 @@ TEST_CASE("UniqueHandle closes the owned handle exactly once on scope exit", "[r
 	REQUIRE(RecordingCloser::closed == std::vector<int> {7});
 }
 
-TEST_CASE("UniqueHandle Reset is double-close safe", "[raii]") {
+TEST_CASE("test/cpp/UniqueHandle Reset is double-close safe", "[raii]") {
 	RecordingCloser::Clear();
 	TestHandle guard(11);
 
@@ -87,7 +88,7 @@ TEST_CASE("UniqueHandle Reset is double-close safe", "[raii]") {
 	REQUIRE(RecordingCloser::CountFor(11) == 1);
 }
 
-TEST_CASE("UniqueHandle Reset with a new handle closes the old one", "[raii]") {
+TEST_CASE("test/cpp/UniqueHandle Reset with a new handle closes the old one", "[raii]") {
 	RecordingCloser::Clear();
 	{
 		TestHandle guard(3);
@@ -98,7 +99,7 @@ TEST_CASE("UniqueHandle Reset with a new handle closes the old one", "[raii]") {
 	REQUIRE(RecordingCloser::closed == (std::vector<int> {3, 4}));
 }
 
-TEST_CASE("UniqueHandle Release transfers ownership to the caller", "[raii]") {
+TEST_CASE("test/cpp/UniqueHandle Release transfers ownership to the caller", "[raii]") {
 	RecordingCloser::Clear();
 	int released = INVALID_FD;
 	{
@@ -110,7 +111,7 @@ TEST_CASE("UniqueHandle Release transfers ownership to the caller", "[raii]") {
 	REQUIRE(RecordingCloser::closed.empty());
 }
 
-TEST_CASE("UniqueHandle move construction transfers ownership", "[raii]") {
+TEST_CASE("test/cpp/UniqueHandle move construction transfers ownership", "[raii]") {
 	RecordingCloser::Clear();
 	{
 		TestHandle source(5);
@@ -123,7 +124,7 @@ TEST_CASE("UniqueHandle move construction transfers ownership", "[raii]") {
 	REQUIRE(RecordingCloser::closed == std::vector<int> {5});
 }
 
-TEST_CASE("UniqueHandle move assignment closes the replaced handle", "[raii]") {
+TEST_CASE("test/cpp/UniqueHandle move assignment closes the replaced handle", "[raii]") {
 	RecordingCloser::Clear();
 	{
 		TestHandle source(8);
@@ -137,7 +138,7 @@ TEST_CASE("UniqueHandle move assignment closes the replaced handle", "[raii]") {
 	REQUIRE(RecordingCloser::closed == (std::vector<int> {9, 8}));
 }
 
-TEST_CASE("UniqueHandle self move assignment keeps the handle open", "[raii]") {
+TEST_CASE("test/cpp/UniqueHandle self move assignment keeps the handle open", "[raii]") {
 	RecordingCloser::Clear();
 	{
 		TestHandle guard(13);
@@ -150,7 +151,7 @@ TEST_CASE("UniqueHandle self move assignment keeps the handle open", "[raii]") {
 	REQUIRE(RecordingCloser::closed == std::vector<int> {13});
 }
 
-TEST_CASE("UniqueHandle closes the handle during stack unwinding", "[raii]") {
+TEST_CASE("test/cpp/UniqueHandle closes the handle during stack unwinding", "[raii]") {
 	RecordingCloser::Clear();
 	REQUIRE_THROWS_AS(
 	    [] {

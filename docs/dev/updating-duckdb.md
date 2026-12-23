@@ -5,7 +5,7 @@ releases. One source tree serves two DuckDB lines at the same time:
 
 | Line | DuckDB | extension-ci-tools | Where |
 |------|--------|--------------------|-------|
-| 2.0 (cyanoptera) | `v2.0.1` (commit `8d78114e90a53823803660bf821f6073ac87da8c`), the `./duckdb` submodule pin | `v2.0-cyanoptera` | local builds, `duckdb-next-*` CI jobs (build, smoke test, deploy), `Next20Tests.yml`, the 2.0 `NERTests.yml` matrix entries, community-extensions `repo.ref` |
+| 2.0 (cyanoptera) | `v2.0.1` (commit `8d78114e90a53823803660bf821f6073ac87da8c`), the `./duckdb` submodule pin | `v2.0-cyanoptera` | local builds, `duckdb-next-*` CI jobs (build and full test suite, smoke test, deploy), `Next20Tests.yml`, the 2.0 `NERTests.yml` matrix entries, community-extensions `repo.ref` |
 | v1.5 (variegata) | `v1.5.6` | `v1.5-variegata` | `duckdb-v1_5_6-*` CI jobs, the 1.5 `NERTests.yml` matrix entries, releases, community-extensions `repo.variegata` |
 
 Local development happens on 2.0, the line community-extensions publishes by default. v1.5.6 is
@@ -13,9 +13,14 @@ checked by CI on every pull request; to run it locally, see [Checking v1.5.6
 locally](#checking-v156-locally).
 
 Both lines deploy to `https://get.erpl.io/<duckdb tag>/<platform>/` (`v1.5.6/`, `v2.0.1/`), the
-fallback of the Python package's loader: the latest build on every push to `main`, the
-versioned path only on release tags. A smoke test installs each artifact into the stock DuckDB
-CLI of its line before the deploy.
+fallback of the Python package's loader, and to the versioned path, on release tags only. A push
+to `main` deploys to `https://get.erpl.io/nightly/<duckdb tag>/<platform>/`, for testing. A smoke
+test installs each artifact into the stock DuckDB CLI of its line before the deploy.
+
+The distribution jobs of both lines (`duckdb-v1_5_6-build`, `duckdb-next-build`) run the full
+`unittest "test/*"` suite, SQL and C++ tests, on Linux, macOS and Windows. The 2.0 jobs link
+DuckDB's prebuilt static libraries. `Next20Tests.yml` additionally builds DuckDB 2.0 from source
+on macOS, runs the same suite there, and then `make check-docs` and `make check-examples`.
 
 duckdb/community-extensions builds `repo.ref` against its 2.0 commit (`duckdb_commit` in its
 `build.yml`; v2.0.0 as of 2026-11-21, a patch release behind the pin above, which the same source
@@ -129,9 +134,11 @@ cd python && ANOFOX_EXT_PATH=../build/release/extension/anofox_tabular/anofox_ta
    2.0 the extension is not linked into the shell: use `unittest`, or the shell with `-unsigned`
    and an explicit `LOAD '<path>'`. A 2.0 **debug** build checks every chunk's vector sizes
    (`DataChunk::Verify`) and finds a missed `SetChildCardinality`.
-5. Run the full CI matrix on the branch before merging (`gh workflow run
-   MainDistributionPipeline.yml --ref <branch>`): pull-request runs of the 2.0 line build only
-   linux_amd64 and windows_amd64.
+5. Wait for the full CI matrix before merging. Pull requests build and test both lines on
+   linux_amd64, osx_arm64 and windows_amd64 (`reduced_ci_mode: disabled` keeps macOS in the 2.0
+   matrix), and `Next20Tests.yml` runs the from-source macOS build with the docs and example
+   checks. Without a pull request, start the matrix with `gh workflow run
+   MainDistributionPipeline.yml --ref <branch>`.
 
 Open deprecations on 2.0 (warnings only): `DataChunk::SetValue` (use `Vector::Append`),
 `Vector::ToUnifiedFormat(count, ...)` (`duckdb_compat::ToUnifiedFormat`), `ListVector::GetEntry`.

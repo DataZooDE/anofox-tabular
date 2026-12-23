@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from anofox._utils import detect_df_type, register_df_as_table, relation_to_dataframe
+from anofox._utils import detect_df_type, drop_df_table, register_df_as_table, relation_to_dataframe
 
 pandas = pytest.importorskip("pandas")
 polars = pytest.importorskip("polars")
@@ -121,6 +121,54 @@ class TestRegisterDfAsTable:
         name = register_df_as_table(conn, df)
         columns = [r[0] for r in conn.execute(f'DESCRIBE "{name}"').fetchall()]
         assert columns == ["x"]
+
+
+class TestTempTableStaging:
+    """A DataFrame is staged in the session's TEMP catalog, never in the database file."""
+
+    def _frame(self, library="pandas"):
+        import pandas as pd
+        import polars as pl
+        return (pd if library == "pandas" else pl).DataFrame({"email": ["a@example.com", "b@example.com"]})
+
+    @pytest.mark.parametrize("library", ["pandas", "polars"])
+    def test_table_is_temporary(self, library):
+        with duckdb.connect(":memory:") as conn:
+            name = register_df_as_table(conn, self._frame(library))
+            assert conn.execute(
+                "SELECT temporary FROM duckdb_tables() WHERE table_name = ?", [name]).fetchall() == [(True,)]
+
+    @pytest.mark.parametrize("library", ["pandas", "polars"])
+    def test_read_only_database_is_not_modified(self, tmp_path, library):
+        path = tmp_path / "customers.duckdb"
+        with duckdb.connect(str(path)) as conn:
+            conn.execute("CREATE TABLE customers AS SELECT 1 AS id").fetchall()
+        before = path.read_bytes()
+        with duckdb.connect(str(path), read_only=True) as conn:
+            name = register_df_as_table(conn, self._frame(library))
+            assert conn.execute(f'SELECT count(*) FROM "{name}"').fetchall() == [(2,)]
+            drop_df_table(conn, name)
+            assert conn.execute("SELECT table_name FROM duckdb_tables()").fetchall() == [("customers",)]
+        assert path.read_bytes() == before
+        assert [p.name for p in tmp_path.iterdir()] == ["customers.duckdb"]
+
+    def test_drop_leaves_a_persistent_table_of_the_same_name(self, tmp_path):
+        with duckdb.connect(str(tmp_path / "db.duckdb")) as conn:
+            conn.execute("CREATE TABLE customers AS SELECT 7 AS id").fetchall()
+            register_df_as_table(conn, self._frame(), name="customers")
+            assert conn.execute("SELECT count(*) FROM customers").fetchall() == [(2,)]
+            drop_df_table(conn, "customers")
+            assert conn.execute("SELECT id FROM customers").fetchall() == [(7,)]
+            drop_df_table(conn, "customers")  # nothing staged: still not the caller's table
+            assert conn.execute("SELECT id FROM customers").fetchall() == [(7,)]
+
+    def test_view_is_unregistered_when_staging_fails(self):
+        with duckdb.connect(":memory:") as conn:
+            conn.execute("CREATE TEMP TABLE taken AS SELECT 1 AS a").fetchall()
+            with pytest.raises(duckdb.CatalogException):
+                register_df_as_table(conn, self._frame(), name="taken")
+            assert conn.execute(
+                "SELECT count(*) FROM duckdb_views() WHERE view_name = 'taken_v'").fetchall() == [(0,)]
 
 
 # ---------------------------------------------------------------------------

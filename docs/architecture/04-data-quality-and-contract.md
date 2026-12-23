@@ -116,7 +116,8 @@ Every check suite—whether stored in a table, a view/file, or passed inline as 
 
 ### Error Isolation, Strict Keys & Status Semantics
 
-- **16 supported suite check types:** `volume`, `null_rate`, `distinct_count`, `duplicate_count`, `regex_match`, `values_in_set`, `agg`, `compliance`, `semantic_check`, `freshness`, `occurrence`, `match_rate`, `rel_count_change`, `metric_anomaly_iqr`, `rolling_values_in_set`, `schema_check`. Direct-only types (`zscore`, `iqr`, `*_events`) and the alias mismatch `agg_check` produce dedicated guidance messages (`DirectOnlyCheckTypeMessage`).
+- **16 supported suite check types:** `volume`, `null_rate`, `distinct_count`, `duplicate_count`, `regex_match`, `values_in_set`, `agg`, `compliance`, `semantic_check`, `freshness`, `occurrence`, `match_rate`, `rel_count_change`, `metric_anomaly_iqr`, `rolling_values_in_set`, `schema_check`. Direct-only types (`zscore`, `iqr`, `*_events`) and the alias mismatch `agg_check` produce dedicated guidance messages (`DirectOnlyCheckTypeMessage`). `semantic_check` enforces `allow_remote := false` by default (bind-time + runtime `decide_models()` check) so column values are never sent to hosted models without explicit opt-in.
+- **Strict and inclusive bounds (`lower_exclusive` / `upper_exclusive`):** Optional JSON booleans in `run_checks_spec` (emitted by `TABULAR CHECK` for `>` and `<`) switch both `DOUBLE` and exact aggregate comparisons from inclusive (`>=`/`<=`) to strict (`>`/`<`), so `VOLUME > 0` fails on an empty table and `NULL_RATE(x) < 0.05` fails at `0.05`. Unbounded row-level rules in `TABULAR CHECK` suite mode require a bound or `WARN`.
 - **Typo prevention (`ValidateParamsKeys`):** Every JSON key inside `params` is checked against the per-type whitelist plus common `fail_on_empty` (disallowed on `schema_check`). A typo like `"refernce_date"` produces an `'error'` row instead of silently falling back to the default.
 - **Unique names (`ValidateUniqueCheckNames`):** Duplicate `check_name` entries mark every conflicting check as `'error'` so result histories remain unambiguous.
 - **Per-check `BindProbe` isolation:** Each check builds its SQL branch and runs `BindProbe(context, sql)` inside a `try/catch`. Missing tables, missing columns, invalid regexes, or binder errors turn *only* that check into an `'error'` row (`BuildErrorRowSQL`), while `INTERRUPT`, `FATAL`, and `INTERNAL` exceptions still propagate. Runtime errors inside `filter_expr` are isolated per row via `TolerantBooleanSQL`.
@@ -162,7 +163,7 @@ Wrapping every predicate in `COALESCE(..., FALSE)` enforces **fail-closed three-
 |---|---|---|
 | **`DROP`** | `SELECT * FROM <src> WHERE <all_pass>` | Clean rows only (original schema unchanged) |
 | **`TAG`** | `SELECT *, <all_pass> AS _check_passed, <failed_list> AS _failed_checks FROM <src>` | Every input row preserved; `_check_passed` is strictly non-NULL `BOOLEAN` |
-| **`QUARANTINE`** | `SELECT * FROM (SELECT *, <failed_list> AS _failed_checks FROM <src>) AS __anofox_q WHERE len(_failed_checks) > 0` | Strict complement of `DROP`: `COUNT(DROP) + COUNT(QUARANTINE) == COUNT(source)` |
+| **`QUARANTINE`** | `SELECT *, <failed_list> AS _failed_checks FROM <src> WHERE NOT <all_pass>` | Strict complement of `DROP`: `COUNT(DROP) + COUNT(QUARANTINE) == COUNT(source)`, even when `<src>` already contains a `_failed_checks` column |
 
 Adding `SQL` (`TABULAR CHECK SQL ON orders (...) ON VIOLATION ...`) wraps the generated SQL in a single-row `SELECT '<sql>' AS sql` audit query instead of executing it (see [Ch. 07](07-duckdb-compat-and-peg-dialect.md)).
 

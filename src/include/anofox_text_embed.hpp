@@ -2,7 +2,14 @@
 #include "anofox_tokenizer_unigram.hpp"
 #include <array>
 #include "anofox_text_runtime.hpp"
+#include <functional>
+#include <list>
+#include <memory>
+#include <mutex>
 #include <optional>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace duckdb {
 namespace anofox {
@@ -46,13 +53,70 @@ std::vector<Vector> MeanPool(const std::vector<float> &hidden, const Batch &batc
 std::vector<Vector> ClsPool(const std::vector<float> &hidden, const Batch &batch, size_t dimension);
 Vector Normalize(const Vector &pooled);
 std::vector<std::optional<Vector>> Restore(const Batch &batch, const std::vector<Vector> &vectors, size_t input_rows);
+struct CachedEmbedding {
+	Vector vector;
+	bool truncated = false;
+};
+//! Thread-safe LRU cache of normalized embeddings, bounded by entry count. Capacity 0 disables it.
+class EmbeddingLRUCache {
+public:
+	static constexpr size_t DEFAULT_CACHE_SIZE = 10000;
+	struct CacheKey {
+		Kind kind;
+		bool truncate;
+		std::string text;
+		bool operator==(const CacheKey &other) const {
+			return kind == other.kind && truncate == other.truncate && text == other.text;
+		}
+	};
+	struct CacheKeyHash {
+		size_t operator()(const CacheKey &key) const {
+			const size_t options = (key.kind == Kind::Query ? 2 : 0) + (key.truncate ? 1 : 0);
+			return std::hash<std::string>()(key.text) * 31 + options;
+		}
+	};
+	explicit EmbeddingLRUCache(size_t capacity = DEFAULT_CACHE_SIZE) : capacity_(capacity) {
+	}
+	std::optional<CachedEmbedding> Get(const CacheKey &key);
+	void Put(CacheKey key, CachedEmbedding value);
+	void SetCapacity(size_t capacity);
+	size_t Capacity() const;
+	size_t Size() const;
+	void Clear();
+
+private:
+	//! Keys live in the map, whose nodes are stable; the list orders them, most recent first.
+	using Recency = std::list<const CacheKey *>;
+	struct Entry {
+		CachedEmbedding value;
+		Recency::iterator position;
+	};
+	void Evict(size_t limit);
+
+	mutable std::mutex mutex_;
+	size_t capacity_;
+	Recency recency_;
+	std::unordered_map<CacheKey, Entry, CacheKeyHash> entries_;
+};
 // Owns immutable tokenizer/model resources; every forward leases the shared runtime pool.
 class Embedder {
 public:
-	Embedder(const std::string &directory, const std::string &model, const std::string &format = "f32");
+	//! With expected_weights the mapped weights are verified before use (TextArtifactError on a mismatch).
+	Embedder(const std::string &directory, const std::string &model, const std::string &format = "f32",
+	         const TextArtifact *expected_weights = nullptr);
 	std::vector<std::optional<Vector>> Embed(const std::vector<std::optional<std::string>> &texts,
 	                                         Kind kind = Kind::Passage, bool bucketed = true, bool truncate = true,
 	                                         bool coalesce = true, std::vector<bool> *truncation = nullptr);
+	//! The cached embedding of a text, or nullopt if it is unknown or the cache is off.
+	std::optional<CachedEmbedding> LookupCached(const std::string &text, Kind kind = Kind::Passage,
+	                                            bool truncate = true);
+	//! Embeds the results of Tokenize(); null rows stay null. keys and truncated_flags are the texts and
+	//! truncation flags of the rows: with one key per row the results enter the cache.
+	std::vector<std::optional<Vector>> EmbedTokens(const std::vector<std::optional<std::vector<int64_t>>> &tokenized,
+	                                               const std::vector<std::optional<std::string>> &keys = {},
+	                                               const std::vector<bool> &truncated_flags = {},
+	                                               Kind kind = Kind::Passage, bool bucketed = true,
+	                                               bool truncate = true, bool coalesce = true);
 	const ModelSpec &Spec() const {
 		return spec_;
 	}
@@ -64,9 +128,18 @@ public:
 	}
 
 private:
+	//! Applies anofox_tab_text_cache_size of the current caller and returns the capacity.
+	size_t SyncCacheCapacity();
+	std::vector<Batch> MakeBatches(const std::vector<std::optional<std::vector<int64_t>>> &tokens, bool bucketed) const;
+	//! Keeps every executor supplied while pooling the results in batch order into vectors[source_row].
+	void RunBatchesPipelined(const std::vector<Batch> &batches, bool coalesce,
+	                         std::vector<std::optional<Vector>> &vectors);
+	void Remember(const std::string &text, Kind kind, bool truncate, const Vector &vector, bool truncated);
+
 	const ModelSpec &spec_;
 	UnigramTokenizer tokenizer_;
 	std::unique_ptr<TextGgmlModel> runtime_;
+	EmbeddingLRUCache cache_;
 };
 // Shares only successfully initialized resources; failed/cancelled loads remain retryable.
 std::shared_ptr<Embedder> AcquireEmbedder(const TextModelMetadata &metadata,

@@ -105,6 +105,14 @@ public:
 	//! default (kept for callers without a session, e.g. PII detection) is used.
 	PhoneNumberParts Parse(const std::string &raw_number, const std::string &region_hint,
 	                       const std::string &default_region = "");
+	//! TryFormat and TryGetRegion return nullopt for a number that is not valid
+	//! (IsValidNumber); they never throw for bad data, so a column full of
+	//! invalid numbers costs no exception per row
+	std::optional<std::string> TryFormat(const std::string &raw_number, const std::string &region_hint,
+	                                     PhoneNumberFormatOption format, const std::string &default_region = "");
+	std::optional<std::string> TryGetRegion(const std::string &raw_number, const std::string &region_hint,
+	                                        const std::string &default_region = "");
+	//! Throwing variants: InvalidInputException for a number that is not valid
 	std::string Format(const std::string &raw_number, const std::string &region_hint, PhoneNumberFormatOption format,
 	                   const std::string &default_region = "");
 	std::string GetRegion(const std::string &raw_number, const std::string &region_hint,

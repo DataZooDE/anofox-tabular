@@ -3,6 +3,8 @@
 #include "duckdb.hpp"
 #include "duckdb/common/case_insensitive_map.hpp"
 
+#include <string_view>
+
 namespace duckdb {
 namespace anofox {
 
@@ -33,6 +35,11 @@ public:
 
     // Look up currency by ISO code (case-insensitive, surrounding whitespace ignored)
     optional_ptr<const CurrencyInfo> GetCurrency(const string &iso_code) const;
+    optional_ptr<const CurrencyInfo> GetCurrency(std::string_view iso_code) const;
+    // A string literal would be ambiguous between the two overloads above
+    optional_ptr<const CurrencyInfo> GetCurrency(const char *iso_code) const {
+        return GetCurrency(std::string_view(iso_code));
+    }
 
     // Get all currencies
     const case_insensitive_map_t<unique_ptr<CurrencyInfo>> &GetAllCurrencies() const;

@@ -141,17 +141,18 @@ ORDER BY abs(coalesce(t.target_total, 0) - coalesce(l.legacy_total, 0)) DESC, cu
 COPY _money_recon TO 'data/money_reconciliation.csv' (HEADER, DELIMITER ',');
 
 -- ── 4. Data Quality Cutover Gate Suite (TABULAR CHECK + Contract SVG #1) ─────
-CREATE OR REPLACE TABLE _check_results_raw AS
+-- Each "label": rule names its check; the label becomes check_name in the result.
+CREATE OR REPLACE TABLE _check_results AS
 SELECT check_name, check_type, table_name, round(value, 4) AS value,
        lower_threshold, upper_threshold, status, message
 FROM (
     TABULAR CHECK ON erp_orders_target (
-        volume BETWEEN 450 AND 450,
-        unique(order_id),
-        match_rate(customer_id) IN erp_customers_target(customer_id) >= 1.0,
-        values(currency) IN ('EUR', 'CHF') >= 1.0,
-        agg(avg(net_amount)) BETWEEN 1200 AND 1900,
-        agg(max(net_amount)) <= 10000
+        "Orders: rows = 450":    volume BETWEEN 450 AND 450,
+        "Orders: ID unique":     unique(order_id),
+        "Orders: FK match 100%": match_rate(customer_id) IN erp_customers_target(customer_id) >= 1.0,
+        "Orders: ISO currency":  values(currency) IN ('EUR', 'CHF') >= 1.0,
+        "Orders: avg <= 1900":   agg(avg(net_amount)) BETWEEN 1200 AND 1900,
+        "Orders: max <= 10k":    agg(max(net_amount)) <= 10000
     )
 )
 UNION ALL
@@ -159,27 +160,11 @@ SELECT check_name, check_type, table_name, round(value, 4) AS value,
        lower_threshold, upper_threshold, status, message
 FROM (
     TABULAR CHECK ON erp_customers_target (
-        volume >= 180,
-        unique(customer_id),
-        schema HAS (customer_id, company_name, credit_limit_eur, account_manager)
+        "Cust: rows >= 180":   volume >= 180,
+        "Cust: ID unique":     unique(customer_id),
+        "Cust: schema intact": schema HAS (customer_id, company_name, credit_limit_eur, account_manager)
     )
-);
-
-CREATE OR REPLACE TABLE _check_results AS
-SELECT CASE
-           WHEN table_name = 'erp_orders_target' AND check_type = 'volume' THEN 'Orders: rows = 450'
-           WHEN table_name = 'erp_orders_target' AND check_type = 'duplicate_count' THEN 'Orders: ID unique'
-           WHEN table_name = 'erp_orders_target' AND check_type = 'match_rate' THEN 'Orders: FK match 100%'
-           WHEN table_name = 'erp_orders_target' AND check_type = 'values_in_set' THEN 'Orders: ISO currency'
-           WHEN table_name = 'erp_orders_target' AND check_type = 'agg' AND upper_threshold = 1900 THEN 'Orders: avg <= 1900'
-           WHEN table_name = 'erp_orders_target' AND check_type = 'agg' AND upper_threshold = 10000 THEN 'Orders: max <= 10k'
-           WHEN table_name = 'erp_customers_target' AND check_type = 'volume' THEN 'Cust: rows >= 180'
-           WHEN table_name = 'erp_customers_target' AND check_type = 'duplicate_count' THEN 'Cust: ID unique'
-           WHEN table_name = 'erp_customers_target' AND check_type = 'schema_check' THEN 'Cust: schema intact'
-           ELSE check_name
-       END AS check_name,
-       check_type, table_name, value, lower_threshold, upper_threshold, status, message
-FROM _check_results_raw
+)
 ORDER BY status, table_name, check_name;
 
 COPY _check_results TO 'data/check_results.csv' (HEADER, DELIMITER ',');

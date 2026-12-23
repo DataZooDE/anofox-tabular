@@ -1,5 +1,6 @@
 # name: test/sql/anofox_pii_table_errors.test
-# description: pii_scan_table and pii_audit_table report table errors as plain messages: no nested JSON, no internal query_table SQL, and a clear message for TEMP tables
+# description: pii_scan_table and pii_audit_table work on TEMP tables directly and report
+#              table/column errors as plain messages: no nested JSON and no internal query_table SQL
 # group: [anofox_tabular]
 
 # Scan statuses are compared without the ' (NER unavailable)' suffix, which builds without
@@ -14,35 +15,34 @@ LOAD anofox_tabular
 statement ok
 SET anofox_pii_enabled_types = 'EMAIL,PHONE,IBAN';
 
-# A CRM export staged as a TEMP table: the table functions read through a
-# separate connection, which cannot see it
+# A CRM export staged as a TEMP table: both table functions now read it directly
 statement ok
 CREATE TEMP TABLE crm_contacts_staging AS SELECT * FROM (VALUES
     (1, 'Sabine Weiß', 'sabine.weiss@example.de', '+49 30 1234567'),
     (2, 'Peter Müller', 'p.mueller@example.ch', '+41 44 668 18 00')
 ) t(contact_id, full_name, email, phone);
 
-statement error
-SELECT * FROM pii_scan_table('crm_contacts_staging');
+query TTIT
+SELECT column_name, pii_type, match_count, regexp_replace(status, ' \(NER unavailable\)$', '') AS status
+FROM pii_scan_table('crm_contacts_staging')
+WHERE pii_type IS NOT NULL
+ORDER BY column_name;
 ----
-pii_scan_table: 'crm_contacts_staging' is a TEMP table, which is not supported
+email	EMAIL	2	scanned
+phone	PHONE	2	scanned
 
-statement error
-SELECT * FROM pii_scan_table('crm_contacts_staging');
+query TTIT
+SELECT column_name, pii_type, match_count, regexp_replace(status, ' \(NER unavailable\)$', '') AS status
+FROM pii_scan_table('temp.crm_contacts_staging', 'email');
 ----
-Copy it into a regular table first (CREATE TABLE ... AS SELECT * FROM crm_contacts_staging)
+email	EMAIL	2	scanned
 
-statement error
-SELECT * FROM pii_scan_table('temp.crm_contacts_staging', 'email');
+query I
+SELECT count(*) FROM pii_audit_table('crm_contacts_staging');
 ----
-pii_scan_table: 'temp.crm_contacts_staging' is a TEMP table, which is not supported
+4
 
-statement error
-SELECT * FROM pii_audit_table('crm_contacts_staging');
-----
-pii_audit_table: 'crm_contacts_staging' is a TEMP table, which is not supported
-
-# The suggested copy works
+# Regular tables continue to work identically
 statement ok
 CREATE TABLE crm_contacts AS SELECT * FROM crm_contacts_staging;
 
@@ -67,12 +67,12 @@ SELECT * FROM pii_audit_table('crm_contacts_2023');
 statement error
 SELECT * FROM pii_scan_table('crm_contacts_2023');
 ----
-<!REGEX>:.*(exception_message|query_table|LINE 1).*
+<!REGEX>:.*(exception_message|query_table|SELECT CAST).*
 
 statement error
 SELECT * FROM pii_audit_table('crm_contacts_2023');
 ----
-<!REGEX>:.*(exception_message|query_table|LINE 1).*
+<!REGEX>:.*(exception_message|query_table|SELECT CAST).*
 
 # A column filter naming an unknown column keeps its binder message
 statement error

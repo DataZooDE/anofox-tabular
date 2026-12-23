@@ -45,31 +45,21 @@ SELECT record_id,
 FROM gw_records_raw;
 
 -- ── 2. Source Key Hygiene & Duplicate Recovery Checks (TABULAR CHECK) ────────
+-- Each "label": rule names its check; the label becomes check_name in the result.
 CREATE OR REPLACE TABLE gw_hygiene_checks AS
-SELECT run_ts,
-       CASE check_name
-           WHEN 'volume'                      THEN 'CRM volume'
-           WHEN 'null_rate_email_clean'       THEN 'Email nulls'
-           WHEN 'null_rate_phone_e164'        THEN 'Phone nulls'
-           WHEN 'duplicate_count_email'       THEN 'Raw email dup'
-           WHEN 'duplicate_count_email_clean' THEN 'Clean email dup'
-           WHEN 'duplicate_count_phone'       THEN 'Raw phone dup'
-           WHEN 'duplicate_count_phone_e164'  THEN 'E.164 phone dup'
-           ELSE check_name
-       END AS check_name,
-       check_type, table_name, column_name,
+SELECT run_ts, check_name, check_type, table_name, column_name,
        coalesce(identifier, 'all_systems') AS identifier,
        round(value, 4) AS value,
        lower_threshold, upper_threshold, status, message
 FROM (
     TABULAR CHECK ON gw_records (
-        volume >= 200,
-        null_rate(email_clean) <= 0.15 WARN,
-        null_rate(phone_e164) <= 0.15 WARN,
-        duplicate_count(email) <= 0 WARN,
-        duplicate_count(email_clean) <= 0 WARN,
-        duplicate_count(phone) <= 0 WARN,
-        duplicate_count(phone_e164) <= 0 WARN
+        "CRM volume":      volume >= 200,
+        "Email nulls":     null_rate(email_clean) <= 0.15 WARN,
+        "Phone nulls":     null_rate(phone_e164) <= 0.15 WARN,
+        "Raw email dup":   duplicate_count(email) <= 0 WARN,
+        "Clean email dup": duplicate_count(email_clean) <= 0 WARN,
+        "Raw phone dup":   duplicate_count(phone) <= 0 WARN,
+        "E.164 phone dup": duplicate_count(phone_e164) <= 0 WARN
     )
 );
 

@@ -1,19 +1,24 @@
 #
-# Runs the SQL suite on the DuckDB 2.0 line on macOS. The distribution jobs
-# cannot: they link a prebuilt DuckDB whose version string differs from the
-# extension's, so every `require anofox_tabular` test is skipped there. Here
-# DuckDB is built from source at the commit community-extensions uses (see
-# docs/UPDATING.md), so the extension loads and the tests run - the setup in
-# which community-extensions' osx_arm64 build caught macOS-only failures in
-# a sibling extension. After the tests it runs `make check-docs`, which
-# executes every ```sql fence of README.md, docs/ and the Claude Code skills
-# against this build (scripts/check_doc_snippets.py).
+# Runs the test suites on the DuckDB 2.0 line on macOS, with DuckDB built from
+# source at the commit community-extensions uses (see docs/UPDATING.md) - the
+# setup in which community-extensions' osx_arm64 build caught macOS-only
+# failures in a sibling extension. The distribution jobs also run the SQL suite
+# on 2.0, but link DuckDB's prebuilt static libraries. In order:
+#   - the SQL suite and all C++ tests, linked into DuckDB's unittest binary, with
+#     the guards of the Makefile (extension loaded, minimum test count);
+#   - `make check-docs`: every ```sql fence of README.md, docs/ and the Claude
+#     Code skills (scripts/check_doc_snippets.py);
+#   - `make check-examples`: the Tier 1 offline SQL examples, examples/01..08.
 #
 name: DuckDB 2.0 tests (macOS)
 on:
   push:
     branches: [main]
   pull_request:
+    # Docs, README, examples and plugin changes are tested here, so they must
+    # trigger a run. Only docs/reviews/ is exempt: check_doc_snippets.py skips it.
+    paths-ignore:
+      - 'docs/reviews/**'
   workflow_dispatch:
 
 concurrency:
@@ -80,17 +85,9 @@ jobs:
         run: make release
 
       - name: Test
-        # explicit bash = -eo pipefail: unittest's exit code survives the tee
-        shell: bash
-        env:
-          DATAZOO_DISABLE_TELEMETRY: 1
-        run: |
-          ./build/release/test/unittest "test/*" | tee unittest.log
-          # a version mismatch skips every test silently: fail on that
-          if grep -q "require anofox_tabular" unittest.log; then
-            echo "::error::the extension did not load into unittest, tests were skipped"
-            exit 1
-          fi
+        # unittest "test/*"; fails when the extension did not load (a version
+        # mismatch skips every test silently) or fewer than 200 test cases ran
+        run: make test_release_internal
 
       - name: Docs and skills snippets
         # every ```sql fence of README.md, docs/ and the Claude Code skills runs
@@ -98,3 +95,9 @@ jobs:
         env:
           DATAZOO_DISABLE_TELEMETRY: 1
         run: make check-docs
+
+      - name: Tier 1 offline SQL examples
+        # examples/01..08.sql with an empty temporary HOME: no model downloads
+        env:
+          DATAZOO_DISABLE_TELEMETRY: 1
+        run: make check-examples

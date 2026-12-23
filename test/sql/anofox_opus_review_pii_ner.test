@@ -1,0 +1,591 @@
+# name: test/sql/anofox_opus_review_pii_ner.test
+# description: PII fixes of the crew review: linear phone / postal scanning of long whitespace
+#              runs, TEMP tables and uncommitted changes seen by prepared statements, audit
+#              errors, include_values, chunk-batched scalars. Needs no NER model: only
+#              pattern-based types are enabled.
+# group: [sql]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+statement ok
+SET anofox_pii_enabled_types = 'EMAIL,PHONE,CREDIT_CARD,US_SSN,IBAN';
+
+# ============================================================================
+# Long whitespace runs after a phone keyword: the std::regex overflowed the stack
+# ============================================================================
+
+query T
+SELECT pii_mask('Tel' || repeat(' ', 80000) || 'b') = 'Tel' || repeat(' ', 80000) || 'b';
+----
+true
+
+query I
+SELECT len(pii_detect('Tel' || repeat(' ', 80000) || 'b'));
+----
+0
+
+query T
+SELECT pii_mask('Tel' || repeat(' ', 100000) || '01701234567') = 'Tel' || repeat(' ', 100000) || '[PHONE]';
+----
+true
+
+query III
+SELECT len(d), d[1].start_pos, d[1].end_pos
+FROM (SELECT pii_detect('Tel' || repeat(' ', 100000) || '01701234567') AS d);
+----
+1	100003	100014
+
+query T
+SELECT pii_mask('Phone:' || repeat(' ', 100000) || 'nope') = 'Phone:' || repeat(' ', 100000) || 'nope';
+----
+true
+
+query I
+SELECT len(pii_detect('Phone:' || repeat(' ', 100000) || 'nope'));
+----
+0
+
+# Digits elsewhere in the text: the phone recognizer runs, not only its prefilter
+query I
+SELECT len(pii_detect('Tel' || repeat(' ', 100000) || 'b, Beleg 12345678901'));
+----
+0
+
+# Many keywords, each before its own run of spaces
+query I
+SELECT pii_count(repeat('Tel' || repeat(' ', 200) || 'x ', 500) || 'Tel 01701234567');
+----
+1
+
+# POSTAL_CODE: the street pattern before the code is bounded as well
+query T
+SELECT contains(pii_mask('Hauptstr. 5' || repeat(' ', 60000) || '10115 Berlin', 'redact', ['POSTAL_CODE']), 'POSTAL_CODE');
+----
+false
+
+query T
+SELECT pii_mask('Hauptstr. 5  10115 Berlin', 'redact', ['POSTAL_CODE']);
+----
+Hauptstr. 5  [POSTAL_CODE] Berlin
+
+query T
+SELECT pii_mask('Hauptstr. 5a, 10115 Berlin', 'redact', ['POSTAL_CODE']);
+----
+Hauptstr. 5a, [POSTAL_CODE] Berlin
+
+# --- The scanner accepts what the pattern accepted ---
+
+query IT
+SELECT id, pii_mask(txt) FROM (VALUES
+  (1,  'Tel: 01701234567'),
+  (2,  'Tel.-Nr. 02211234567'),
+  (3,  'Phone no. 01711234567'),
+  (4,  'Hotel 01701234567'),
+  (5,  'Tel:tel 01701234567'),
+  (6,  'TELEFONNUMMER : 02211234567'),
+  (7,  'Handynr. 01701234567'),
+  (8,  'mobile number 01701234567'),
+  (9,  'Telefonat 01701234567'),
+  (10, 'Tel 0001234567'),
+  (11, 'Tel 01701234567a'),
+  (12, 'Tel 012345'),
+  (13, 'Tel 0123456789012345'),
+  (14, 'Fax 0221123456, Tel 01701234567.')
+) t(id, txt) ORDER BY id;
+----
+1	Tel: [PHONE]
+2	Tel.-Nr. [PHONE]
+3	Phone no. [PHONE]
+4	Hotel 01701234567
+5	Tel:tel [PHONE]
+6	TELEFONNUMMER : [PHONE]
+7	Handynr. [PHONE]
+8	mobile number [PHONE]
+9	Telefonat 01701234567
+10	Tel 0001234567
+11	Tel 01701234567a
+12	Tel 012345
+13	Tel 0123456789012345
+14	Fax [PHONE], Tel [PHONE].
+
+# ============================================================================
+# The prefilter skips no recognizer that has a match
+# ============================================================================
+
+query T
+SELECT pii_mask_column(txt, pii_type, 'redact')
+FROM (VALUES
+  ('EMAIL',          'a@b.de'),
+  ('PHONE',          '+49 171 1234567'),
+  ('CREDIT_CARD',    '4111111111111111'),
+  ('US_SSN',         '123-45-6789'),
+  ('IBAN',           'DE89370400440532013000'),
+  ('IP_ADDRESS',     '10.0.0.1'),
+  ('URL',            'https://example.com'),
+  ('DE_TAX_ID',      'Steuer-ID 86095742719'),
+  ('MAC_ADDRESS',    '00:1A:2B:3C:4D:5E'),
+  ('UK_NINO',        'NINO AB123456C'),
+  ('US_PASSPORT',    'Passport A12345678'),
+  ('API_KEY',        'AKIAIOSFODNN7EXAMPLE'),
+  ('CRYPTO_ADDRESS', '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'),
+  ('DATE_OF_BIRTH',  'geb. 5.5.80'),
+  ('DE_KVNR',        'KVNR: A123456780'),
+  ('DE_ID_CARD',     'Ausweis-Nr.: T22000129')
+) s(pii_type, txt) ORDER BY pii_type;
+----
+[API_KEY]
+[CREDIT_CARD]
+[CRYPTO_ADDRESS]
+geb. [DATE_OF_BIRTH]
+Ausweis-Nr.: [DE_ID_CARD]
+KVNR: [DE_KVNR]
+Steuer-ID [DE_TAX_ID]
+[EMAIL]
+[IBAN]
+[IP_ADDRESS]
+[MAC_ADDRESS]
+[PHONE]
+NINO [UK_NINO]
+[URL]
+Passport [US_PASSPORT]
+[US_SSN]
+
+# ============================================================================
+# A TEMP table that shadows a regular table is scanned directly (never silently skipped)
+# ============================================================================
+
+statement ok
+CREATE TABLE or_contacts AS SELECT * FROM (VALUES
+  (1, 'jane@corp.com', 'ssn 123-45-6789'),
+  (2, NULL,            'nothing here'),
+  (3, 'max@web.de',    NULL)
+) t(id, email, note);
+
+statement ok
+CREATE TEMP TABLE or_contacts AS SELECT 9 AS id, 'temp@corp.com' AS email, 'temp note' AS note;
+
+query TTI
+SELECT column_name, pii_type, match_count FROM pii_scan_table('or_contacts') WHERE pii_type IS NOT NULL;
+----
+email	EMAIL	1
+
+query TT
+SELECT column_name, sample_values[1] FROM pii_scan_table('or_contacts', 'email');
+----
+email	temp@corp.com
+
+query ITT
+SELECT row_id, column_name, matched_text FROM pii_audit_table('or_contacts');
+----
+1	email	temp@corp.com
+
+query ITT
+SELECT row_id, column_name, matched_text FROM pii_audit_table('or_contacts', columns := 'email');
+----
+1	email	temp@corp.com
+
+statement ok
+DROP TABLE temp.or_contacts;
+
+query TTI
+SELECT column_name, pii_type, match_count FROM pii_scan_table('or_contacts') WHERE pii_type IS NOT NULL ORDER BY column_name;
+----
+email	EMAIL	2
+note	US_SSN	1
+
+query ITT
+SELECT row_id, column_name, matched_text FROM pii_audit_table('or_contacts') ORDER BY column_name, row_id;
+----
+1	email	jane@corp.com
+3	email	max@web.de
+1	note	123-45-6789
+
+# A missing table is a bind error without a column filter too
+statement error
+SELECT * FROM pii_audit_table('or_no_such_table');
+----
+pii_audit_table: table 'or_no_such_table' does not exist
+
+# ============================================================================
+# A prepared statement sees uncommitted changes and shadowing TEMP tables
+# ============================================================================
+
+statement ok
+PREPARE or_scan AS SELECT sum(match_count) FROM pii_scan_table('or_contacts', 'email');
+
+statement ok
+PREPARE or_audit AS SELECT count(*) FROM pii_audit_table('or_contacts');
+
+query I
+EXECUTE or_scan;
+----
+2
+
+query I
+EXECUTE or_audit;
+----
+3
+
+statement ok
+BEGIN;
+
+statement ok
+INSERT INTO or_contacts VALUES (4, 'late@corp.com', NULL);
+
+query I
+EXECUTE or_scan;
+----
+3
+
+query I
+EXECUTE or_audit;
+----
+4
+
+statement ok
+ROLLBACK;
+
+statement ok
+CREATE TEMP TABLE or_contacts AS SELECT 9 AS id, 'temp@corp.com' AS email, 'temp note' AS note;
+
+query I
+EXECUTE or_scan;
+----
+1
+
+query I
+EXECUTE or_audit;
+----
+1
+
+statement ok
+DROP TABLE temp.or_contacts;
+
+query I
+EXECUTE or_audit;
+----
+3
+
+statement ok
+DEALLOCATE or_scan;
+
+statement ok
+DEALLOCATE or_audit;
+
+# Storing findings inside a transaction still works: the only uncommitted
+# change is the work of the statement itself
+statement ok
+CREATE TABLE or_findings (row_id BIGINT, column_name VARCHAR, pii_type VARCHAR);
+
+statement ok
+BEGIN;
+
+statement ok
+INSERT INTO or_findings SELECT row_id, column_name, pii_type FROM pii_audit_table('or_contacts');
+
+statement ok
+COMMIT;
+
+query I
+SELECT count(*) FROM or_findings;
+----
+3
+
+statement ok
+BEGIN;
+
+statement ok
+CREATE TABLE or_summary AS SELECT column_name, pii_type, match_count FROM pii_scan_table('or_contacts');
+
+statement ok
+COMMIT;
+
+query I
+SELECT sum(match_count) FROM or_summary WHERE pii_type IS NOT NULL;
+----
+3
+
+# ============================================================================
+# A column that cannot be read fails closed (never skipped as if clean)
+# ============================================================================
+
+statement ok
+CREATE VIEW or_bad_cast AS
+SELECT (CASE WHEN i = 0 THEN '1' ELSE 'bad' END)::INT::VARCHAR AS amount FROM range(3) t(i);
+
+statement error
+SELECT * FROM pii_audit_table('or_bad_cast');
+----
+Could not convert string 'bad' to INT32
+
+statement error
+SELECT * FROM pii_audit_table('or_bad_cast', 'amount');
+----
+Could not convert string 'bad' to INT32
+
+# Single-pass bind_replace also fails closed on pii_scan_table instead of returning partial rows
+statement error
+SELECT * FROM pii_scan_table('or_bad_cast');
+----
+Could not convert string 'bad' to INT32
+
+# ============================================================================
+# include_values
+# ============================================================================
+
+# Default and true: the values in clear
+query TT
+SELECT column_name, sample_values = ['jane@corp.com', 'max@web.de'] FROM pii_scan_table('or_contacts', 'email');
+----
+email	true
+
+query TT
+SELECT column_name, sample_values = ['jane@corp.com', 'max@web.de']
+FROM pii_scan_table('or_contacts', columns := 'email', include_values := true);
+----
+email	true
+
+query TT
+SELECT original_value, matched_text FROM pii_audit_table('or_contacts', 'note', include_values := true);
+----
+ssn 123-45-6789	123-45-6789
+
+# false: type labels instead, in both overloads
+query TT
+SELECT column_name, sample_values = ['[EMAIL]', '[EMAIL]']
+FROM pii_scan_table('or_contacts', include_values := false) WHERE pii_type = 'EMAIL';
+----
+email	true
+
+query TT
+SELECT column_name, sample_values = ['[EMAIL]', '[EMAIL]']
+FROM pii_scan_table('or_contacts', 'email', include_values := false);
+----
+email	true
+
+query ITTTT
+SELECT row_id, column_name, original_value, masked_value, matched_text
+FROM pii_audit_table('or_contacts', include_values := false) ORDER BY column_name, row_id;
+----
+1	email	[EMAIL]	[EMAIL]	[EMAIL]
+3	email	[EMAIL]	[EMAIL]	[EMAIL]
+1	note	ssn [US_SSN]	ssn [US_SSN]	[US_SSN]
+
+query TT
+SELECT original_value, matched_text FROM pii_audit_table('or_contacts', 'note', include_values := false);
+----
+ssn [US_SSN]	[US_SSN]
+
+# The labels do not depend on the default mask strategy. 'none' is no valid
+# default (it would turn masking off silently), so 'partial' stands in here.
+statement error
+SET anofox_pii_default_mask_strategy = 'none';
+----
+anofox_pii_default_mask_strategy cannot be 'none'
+
+statement ok
+SET anofox_pii_default_mask_strategy = 'partial';
+
+query TTT
+SELECT original_value, matched_text, masked_value
+FROM pii_audit_table('or_contacts', 'note', include_values := false);
+----
+ssn [US_SSN]	[US_SSN]	ssn ***-**-6789
+
+query T
+SELECT sample_values = ['[US_SSN]'] FROM pii_scan_table('or_contacts', 'note', include_values := false);
+----
+true
+
+statement ok
+RESET anofox_pii_default_mask_strategy;
+
+statement error
+SELECT * FROM pii_scan_table('or_contacts', include_values := NULL);
+----
+pii_scan_table: include_values must not be NULL
+
+statement error
+SELECT * FROM pii_audit_table('or_contacts', 'email', include_values := NULL);
+----
+pii_audit_table: include_values must not be NULL
+
+# ============================================================================
+# The scalars read a chunk at a time, with the results of single rows
+# ============================================================================
+
+# More rows than one vector: values with one, two and no match, and NULLs
+statement ok
+CREATE TABLE or_notes AS
+SELECT i AS id,
+       CASE i % 5 WHEN 0 THEN 'mail user' || i || '@corp.com'
+                  WHEN 1 THEN NULL
+                  WHEN 2 THEN 'quarterly report ' || i || ' is ready'
+                  WHEN 3 THEN 'ssn 123-45-6789, card 4111111111111111'
+                  ELSE 'user' || i || '@corp.com or ssn 123-45-6789' END AS txt,
+       CASE i % 5 WHEN 0 THEN 'mail [EMAIL]'
+                  WHEN 1 THEN NULL
+                  WHEN 2 THEN 'quarterly report ' || i || ' is ready'
+                  WHEN 3 THEN 'ssn [US_SSN], card [CREDIT_CARD]'
+                  ELSE '[EMAIL] or ssn [US_SSN]' END AS masked,
+       CASE i % 5 WHEN 0 THEN 'mail [EMAIL]'
+                  WHEN 1 THEN NULL
+                  WHEN 2 THEN 'quarterly report ' || i || ' is ready'
+                  WHEN 3 THEN 'ssn 123-45-6789, card 4111111111111111'
+                  ELSE '[EMAIL] or ssn 123-45-6789' END AS masked_email,
+       CASE i % 5 WHEN 0 THEN 1 WHEN 1 THEN NULL WHEN 2 THEN 0 ELSE 2 END AS matches
+FROM range(5000) t(i);
+
+query IIIIIIII
+SELECT count(*) FILTER (WHERE pii_mask(txt) IS DISTINCT FROM masked),
+       count(*) FILTER (WHERE pii_mask(txt, 'redact') IS DISTINCT FROM masked),
+       count(*) FILTER (WHERE pii_mask(txt, 'redact', ['EMAIL']) IS DISTINCT FROM masked_email),
+       count(*) FILTER (WHERE pii_mask_column(txt, 'EMAIL', 'redact') IS DISTINCT FROM masked_email),
+       count(*) FILTER (WHERE pii_redact_column(txt) IS DISTINCT FROM masked),
+       count(*) FILTER (WHERE pii_redact_column(txt, 'redact') IS DISTINCT FROM masked),
+       count(*) FILTER (WHERE pii_contains(txt) IS DISTINCT FROM (matches > 0)),
+       count(*) FILTER (WHERE pii_count(txt) IS DISTINCT FROM matches)
+FROM or_notes;
+----
+0	0	0	0	0	0	0	0
+
+# The audit reads chunks too; row_id counts the NULL rows
+query III
+SELECT count(*), min(row_id), max(row_id) FROM pii_audit_table('or_notes', 'txt');
+----
+5000	1	5000
+
+query I
+SELECT count(*)
+FROM pii_audit_table('or_notes', 'txt', id_column := 'id') a
+JOIN or_notes n ON n.id = a.id
+WHERE a.row_id <> n.id + 1 OR a.original_value <> n.txt OR a.masked_value <> n.masked;
+----
+0
+
+# Strategy and types differ per row; a NULL argument makes its own row NULL
+query IT
+SELECT id, pii_mask(txt, strategy, types) FROM (VALUES
+  (1, 'jane@corp.com ssn 123-45-6789', 'redact',   ['EMAIL']),
+  (2, 'jane@corp.com ssn 123-45-6789', 'asterisk', ['US_SSN']),
+  (3, 'jane@corp.com ssn 123-45-6789', 'none',     ['EMAIL']),
+  (4, 'jane@corp.com ssn 123-45-6789', 'redact',   ['US_SSN', 'EMAIL']),
+  (5, NULL,                            'redact',   ['EMAIL']),
+  (6, 'jane@corp.com ssn 123-45-6789', NULL,       ['EMAIL']),
+  (7, 'jane@corp.com ssn 123-45-6789', 'redact',   NULL),
+  (8, 'jane@corp.com ssn 123-45-6789', 'asterisk', ['EMAIL'])
+) t(id, txt, strategy, types) ORDER BY id;
+----
+1	[EMAIL] ssn 123-45-6789
+2	jane@corp.com ssn ***********
+3	jane@corp.com ssn 123-45-6789
+4	[EMAIL] ssn [US_SSN]
+5	NULL
+6	NULL
+7	NULL
+8	************* ssn 123-45-6789
+
+query IT
+SELECT id, pii_mask_column(txt, pii_type, 'redact') FROM (VALUES
+  (1, 'jane@corp.com ssn 123-45-6789', 'EMAIL'),
+  (2, 'jane@corp.com ssn 123-45-6789', 'US_SSN'),
+  (3, 'jane@corp.com ssn 123-45-6789', NULL),
+  (4, 'plain prose without a match',   'EMAIL')
+) t(id, txt, pii_type) ORDER BY id;
+----
+1	[EMAIL] ssn 123-45-6789
+2	jane@corp.com ssn [US_SSN]
+3	NULL
+4	plain prose without a match
+
+# Chunks of NULLs only
+query IIIII
+SELECT count(pii_mask(v)), count(pii_mask(v, 'redact')), count(pii_contains(v)), count(pii_count(v)),
+       count(pii_redact_column(v))
+FROM (SELECT NULL::VARCHAR AS v FROM range(3000));
+----
+0	0	0	0	0
+
+# Constants, over several rows and as NULL
+query TTIT
+SELECT pii_mask('mail jane@corp.com'), pii_contains('mail jane@corp.com'), pii_count('a@b.de, c@d.de'),
+       pii_contains('plain prose') FROM range(3);
+----
+mail [EMAIL]	true	2	false
+mail [EMAIL]	true	2	false
+mail [EMAIL]	true	2	false
+
+query TTIT
+SELECT pii_mask(NULL), pii_contains(NULL), pii_count(NULL), pii_mask_column('a@b.de', NULL, 'redact');
+----
+NULL	NULL	NULL	NULL
+
+# Empty text
+query TTI
+SELECT pii_mask('') = '', pii_contains(''), pii_count('');
+----
+true	false	0
+
+# An invalid argument in a later row is an error; the strategy is checked first
+statement error
+SELECT pii_mask(txt, CASE WHEN id = 4000 THEN 'bogus' ELSE 'redact' END) FROM or_notes;
+----
+Invalid mask strategy: bogus
+
+statement error
+SELECT pii_mask(txt, 'redact', [CASE WHEN id = 4000 THEN 'NOPE' ELSE 'EMAIL' END]) FROM or_notes;
+----
+Unknown PII type: NOPE
+
+statement error
+SELECT pii_mask('a@b.de', 'bogus', ['NOPE']);
+----
+Invalid mask strategy: bogus
+
+statement error
+SELECT pii_mask_column(txt, CASE WHEN id = 4000 THEN 'NOPE' ELSE 'EMAIL' END, 'redact') FROM or_notes;
+----
+Unknown PII type: NOPE
+
+# anofox_ner_required concerns the NER types only: pattern types need no model
+statement ok
+SET anofox_ner_required = true;
+
+query TI
+SELECT bool_or(pii_contains(txt)), sum(pii_count(txt)) FROM or_notes;
+----
+true	5000
+
+statement ok
+RESET anofox_ner_required;
+
+# ============================================================================
+# Cleanup
+# ============================================================================
+
+statement ok
+DROP VIEW or_bad_cast;
+
+statement ok
+DROP TABLE or_summary;
+
+statement ok
+DROP TABLE or_findings;
+
+statement ok
+DROP TABLE or_notes;
+
+statement ok
+DROP TABLE or_contacts;
+
+statement ok
+RESET anofox_pii_enabled_types;
+
+statement ok
+RESET anofox_tab_trace_level;

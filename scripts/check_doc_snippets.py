@@ -8,6 +8,7 @@ Usage:
     python3 scripts/check_doc_snippets.py [FILE ...]
     python3 scripts/check_doc_snippets.py --changed-since REF
     python3 scripts/check_doc_snippets.py --out PATH [FILE ...]
+    python3 scripts/check_doc_snippets.py --duckdb PATH --extension PATH [FILE ...]
     python3 scripts/check_doc_snippets.py --self-test
 
 Default scan (no FILE args, no --changed-since): README.md, every docs/**/*.md (except
@@ -26,6 +27,18 @@ cached) is kept; with ANOFOX_TEXT_AVAILABLE=1 auto-download stays off. A block r
 earlier setup blocks (CREATE TABLE/VIEW/MACRO, INSERT) of the same file that it
 references (transitively).
 
+--duckdb / --extension (or ANOFOX_DUCKDB_BIN / ANOFOX_EXT_PATH) name another shell and
+another extension file, e.g. a stock DuckDB CLI and a released artifact.
+
+A block can state its output in comment lines, checked when the block succeeds:
+  -- expect: VALUE               the whole output is VALUE. With several such lines, the
+                                 output has exactly these non-empty lines, in this order;
+                                 without a VALUE, it is empty
+  -- expect-contains: TEXT       the output contains TEXT (any number of these lines)
+  -- expect-not-contains: TEXT   the output does not contain TEXT
+Only what the block itself prints counts (not its fixtures or setup blocks), as the shell
+writes it with `-list -noheader`: one line per row, values separated by `|`.
+
 Status per block:
   PASS / FAIL
   EXPECTED-ERROR  the next fence is a ```text block whose first line is an error
@@ -43,7 +56,11 @@ Status per block:
   SKIP-ENV        a block that needs libpostal data (any postal_* call, or keyed
                   `postal` in requires.txt; run with POSTAL_AVAILABLE=1) or the NER
                   model (keyed `ner`; run with ANOFOX_NER_AVAILABLE=1)
-  SKIP-VERSION    first line `-- DuckDB 2.0+` and the shell is older than 2.0
+  SKIP-VERSION    the shell is older than 2.0 and the block starts with `-- DuckDB 2.0+`,
+                  uses the TABULAR grammar (or its settings and catalog functions) or an
+                  ANN retrieval backend, or reads a table that only such a block creates.
+                  The other CREATE/INSERT statements of a skipped block still set up later
+                  blocks
 
 Function names: every `anofox_*` token in a backtick code span, and every token used
 in call syntax (`name(`) whose first `_`-segment is the first segment of an
@@ -85,9 +102,17 @@ REQUIRES_FILE = os.path.join(SUPPORT_DIR, "requires.txt")
 ALLOWED_NAMES_FILE = os.path.join(SUPPORT_DIR, "allowed_names.txt")
 
 BUILD = os.environ.get("ANOFOX_BUILD", "release")
-DUCKDB_BIN = os.path.join(REPO_ROOT, "build", BUILD, "duckdb")
-EXTENSION_FILE = os.path.join(
-    REPO_ROOT, "build", BUILD, "extension", "anofox_tabular", "anofox_tabular.duckdb_extension"
+
+
+def binary_path(override, *default):
+    """The absolute path of an override (blocks run in a temporary directory), or the
+    file of the local build."""
+    return os.path.abspath(override) if override else os.path.join(REPO_ROOT, "build", BUILD, *default)
+
+
+DUCKDB_BIN = binary_path(os.environ.get("ANOFOX_DUCKDB_BIN"), "duckdb")
+EXTENSION_FILE = binary_path(
+    os.environ.get("ANOFOX_EXT_PATH"), "extension", "anofox_tabular", "anofox_tabular.duckdb_extension"
 )
 DEFAULT_OUT = os.path.join(REPO_ROOT, "build", "doc-snippets.tsv")
 
@@ -118,6 +143,22 @@ EMAIL_NETWORK_RE = re.compile(r"\bemail_[a-z_]+\s*\(.*?'{1,2}(?:dns|smtp)'{1,2}"
 POSTAL_NAME_RE = re.compile(r"^(?:anofox_tab_)?postal_")
 POSTAL_SETTING_RE = re.compile(r"\banofox_tab_postal_[a-z0-9_]+\b(?!\s*\()", re.IGNORECASE)
 V2_ONLY_RE = re.compile(r"\A\s*--\s*DuckDB 2\.0\+")
+# SQL that only DuckDB 2.0 has, matched without comments and string literals: the grammar
+# settings, their catalog functions and the TABULAR statements and expressions
+V2_DIALECT_RE = re.compile(
+    r"\b(?:SET|RESET)\s+(?:(?:SESSION|LOCAL|GLOBAL)\s+)?(?:current_dialect|active_grammar_extensions)\b"
+    r"|\bduckdb_(?:dialects|grammar_extensions)\s*\("
+    r"|\bSHOW\s+TABULAR\b"
+    r"|\bTABULAR\s+(?:CHECK|MASK|SCAN|AUDIT|EXTRACT|MAP|MATCH|DEDUPE|PROFILE|ANOMALIES|DIFF|VALIDATE|PARSE)\b",
+    re.IGNORECASE,
+)
+# the ANN backends of text_dedupe_clusters() are extensions for DuckDB 2.0
+V2_RETRIEVAL_RE = re.compile(r"\bretrieval\s*:=\s*'(?:duckir|vss)'", re.IGNORECASE)
+SQL_COMMENT_OR_STRING_RE = re.compile(r"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'", re.DOTALL)
+DIRECTIVE_RE = re.compile(r"^[ \t]*--[ \t]*expect((?:-[a-z-]+)?):[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+DIRECTIVES = {"": "expect", "-contains": "expect-contains", "-not-contains": "expect-not-contains"}
+# printed before a block with directives, so that only its own output is compared
+OUTPUT_MARKER = "=== check_doc_snippets: block output ==="
 # A block's own LOAD of the extension by name: the extension is already loaded from
 # its file, and by name DuckDB would look in the (empty, temporary) extension dir.
 LOAD_SELF_RE = re.compile(r"^\s*LOAD\s+'?anofox_tabular'?\s*;\s*$", re.IGNORECASE | re.MULTILINE)
@@ -197,8 +238,9 @@ def iter_fences(text):
 
 def extract_sql_blocks(text):
     """Return list of (block_text, start_line_idx, attributes, expected_error) for ```sql
-    fenced blocks. expected_error is the first line of the next fence when that fence is a
-    ```text block showing an error (`Binder Error: ...`), else None."""
+    fenced blocks. expected_error is the error line (or tuple of error lines when multiple
+    lines match) from the next fence when that fence is a ```text block starting with an error
+    (`Binder Error: ...`), else None."""
     fences = list(iter_fences(text or ""))
     blocks = []
     for idx, (lang, attrs, body, start, _) in enumerate(fences):
@@ -206,9 +248,10 @@ def extract_sql_blocks(text):
             continue
         expected_error = None
         if idx + 1 < len(fences) and fences[idx + 1][0] == "text":
-            first = next((ln.strip() for ln in fences[idx + 1][2].splitlines() if ln.strip()), "")
-            if ERROR_OUTPUT_RE.match(first):
-                expected_error = first
+            non_empty = [ln.strip() for ln in fences[idx + 1][2].splitlines() if ln.strip()]
+            if non_empty and ERROR_OUTPUT_RE.match(non_empty[0]):
+                errs = [ln for ln in non_empty if ERROR_OUTPUT_RE.match(ln)]
+                expected_error = errs[0] if len(errs) == 1 else tuple(errs)
         blocks.append((body, start, attrs, expected_error))
     return blocks
 
@@ -218,7 +261,10 @@ def normalize_ws(text):
 
 
 def error_matches(expected, actual):
-    """The documented error line and the raised one agree; either may be cut short."""
+    """The documented error line (or any line in a tuple of alternatives) and the raised one
+    agree; either may be cut short."""
+    if isinstance(expected, (tuple, list)):
+        return any(error_matches(item, actual) for item in expected)
     e, a = normalize_ws(expected), normalize_ws(actual)
     return bool(e) and bool(a) and (a.startswith(e) or e.startswith(a))
 
@@ -278,6 +324,96 @@ def load_allowed_names(path):
 
 def strip_sql_comments(text):
     return "\n".join(line.split("--", 1)[0] for line in text.splitlines())
+
+
+def strip_comments_and_strings(text, keep_strings=False):
+    """Comments become a space and string literals '' (unless kept). Unlike
+    strip_sql_comments(), a `--` inside a string literal is not a comment."""
+    def replace(match):
+        if match.group(0).startswith("'"):
+            return match.group(0) if keep_strings else "''"
+        return " "
+    return SQL_COMMENT_OR_STRING_RE.sub(replace, text)
+
+
+def uses_v2_syntax(sql):
+    return bool(V2_DIALECT_RE.search(strip_comments_and_strings(sql))
+                or V2_RETRIEVAL_RE.search(strip_comments_and_strings(sql, keep_strings=True)))
+
+
+def mentions_any(sql, names):
+    """Comments do not count, string literals do: functions take table names as strings."""
+    code = strip_comments_and_strings(sql, keep_strings=True)
+    return any(re.search(r"\b" + re.escape(name) + r"\b", code) for name in names)
+
+
+def split_v2_setup(block_text, v2_names):
+    """(setup SQL that also runs before DuckDB 2.0, names that exist only on 2.0) of a block
+    skipped for its version. v2_names are the 2.0-only names of the earlier blocks. A block
+    skipped only for its `-- DuckDB 2.0+` line may need 2.0 anywhere: nothing is portable."""
+    v2_names = set(v2_names)
+    if not uses_v2_syntax(block_text) and not mentions_any(block_text, v2_names):
+        return "", v2_names | setup_created_names(block_text)
+    portable = []
+    for statement in STATEMENT_END_RE.split(block_text):
+        if not SETUP_RE.search(strip_comments_and_strings(statement)):
+            continue
+        if uses_v2_syntax(statement) or mentions_any(statement, v2_names - self_created_names(statement)):
+            v2_names |= setup_created_names(statement)
+        else:
+            portable.append(statement.strip() + ";")
+            v2_names -= self_created_names(statement)
+    return "\n".join(portable), v2_names
+
+
+def parse_directives(block_text):
+    """[(directive, value)] of the `-- expect...:` lines; an unknown one keeps its name."""
+    return [(DIRECTIVES.get(m.group(1), "unknown expect" + m.group(1)), m.group(2))
+            for m in DIRECTIVE_RE.finditer(block_text)]
+
+
+def one_line(text, limit=200):
+    """For the TSV and the terminal: no line breaks or tabs, cut at `limit`."""
+    flat = text.replace("\t", "\\t").replace("\n", "\\n")
+    return flat if len(flat) <= limit else flat[:limit] + "..."
+
+
+def directive_mismatch(directives, stdout):
+    """What is wrong with the output of a successful block, or None."""
+    output = "\n".join(line.strip() for line in stdout.splitlines() if line.strip())
+    problems = []
+    for directive, value in directives:
+        if directive.startswith("unknown "):
+            problems.append(f"{directive}: is not a directive (expect, expect-contains, expect-not-contains)")
+        elif directive != "expect" and not value:
+            problems.append(f"{directive}: needs a text")
+        elif directive == "expect-contains" and value not in output:
+            problems.append(f"expected stdout to contain '{one_line(value)}', got '{one_line(output)}'")
+        elif directive == "expect-not-contains" and value in output:
+            problems.append(f"expected stdout not to contain '{one_line(value)}', got '{one_line(output)}'")
+    exact = [value for directive, value in directives if directive == "expect"]
+    if exact:
+        expected = "\n".join(value for value in exact if value)
+        if output != expected:
+            problems.append(f"expected stdout '{one_line(expected)}', got '{one_line(output)}'")
+    return "; ".join(problems) or None
+
+
+def evaluate_result(rc, stdout, stderr, listed_error=False, shown_error=None, directives=()):
+    """(status, detail) of an executed block. An error the docs announce takes precedence:
+    the directives describe the output of a block that succeeds."""
+    if rc == 0:
+        if listed_error or shown_error:
+            return "FAIL", "expected an error but the block passed"
+        mismatch = directive_mismatch(directives, stdout.rpartition(OUTPUT_MARKER)[2])
+        return ("FAIL", mismatch) if mismatch else ("PASS", "")
+    actual = first_error_line(stderr, stdout)
+    if shown_error is not None:
+        if error_matches(shown_error, actual):
+            return "EXPECTED-ERROR", ""
+        shown_label = " | ".join(shown_error)[:90] if isinstance(shown_error, (tuple, list)) else shown_error[:90]
+        return "FAIL", f"the docs show '{shown_label}' but the block raised '{actual}'"
+    return ("EXPECTED-ERROR", "") if listed_error else ("FAIL", actual)
 
 
 TRANSACTION_RE = re.compile(r"^(?:BEGIN|START\s+TRANSACTION)\b", re.IGNORECASE)
@@ -361,9 +497,10 @@ def run_block_safe(sql_text, timeout=120):
     try:
         env = dict(os.environ)
         env["DATAZOO_DISABLE_TELEMETRY"] = "1"
+        extension_literal = EXTENSION_FILE.replace("'", "''")
         prelude = (
             "SET autoinstall_known_extensions = false;\n"
-            f"LOAD '{EXTENSION_FILE}';\n"
+            f"LOAD '{extension_literal}';\n"
             "SET anofox_tab_trace_level = 'warn';\n"
         )
         if env_enabled("ANOFOX_NER_AVAILABLE"):
@@ -444,7 +581,7 @@ def classify_skip(key, block_text, requires, synopsis_keys, duckdb_major, attrs=
         return "NO-RUN", "```sql no-run block, not executed"
     if NETWORK_RE.search(block_text):
         return "SKIP-NETWORK", "INSTALL or URL in the block, never executed"
-    if V2_ONLY_RE.search(block_text) and duckdb_major < 2:
+    if duckdb_major < 2 and (V2_ONLY_RE.search(block_text) or uses_v2_syntax(block_text)):
         return "SKIP-VERSION", "DuckDB 2.0+ block, the shell is older"
     if key in synopsis_keys:
         return "SYNOPSIS", "signature or placeholder, not executed"
@@ -505,6 +642,21 @@ def self_test():
     assert status_of("k", "SELECT 1;", {}, set(), 2, {"no-run"}) == "NO-RUN"
     assert error_matches("Binder Error: boom", "Binder Error:  boom at line 1")
     assert not error_matches("Binder Error: boom", "Catalog Error: boom")
+    multi_err_md = (
+        "```sql\nSELECT 1/0;\n```\n\n```text\n"
+        "Invalid Input Error: bad cast\n"
+        "Binder Error: no match\n```\n"
+    )
+    multi_err_blocks = extract_sql_blocks(multi_err_md)
+    multi_expected = ("Invalid Input Error: bad cast", "Binder Error: no match")
+    assert multi_err_blocks[0][3] == multi_expected, multi_err_blocks
+    assert error_matches(multi_expected, "Invalid Input Error: bad cast here")
+    assert error_matches(multi_expected, "Binder Error: no match here")
+    assert not error_matches(multi_expected, "Catalog Error: unrelated")
+    assert evaluate_result(1, "", "Invalid Input Error: bad cast", shown_error=multi_expected) == ("EXPECTED-ERROR", "")
+    assert evaluate_result(1, "", "Binder Error: no match", shown_error=multi_expected) == ("EXPECTED-ERROR", "")
+    assert evaluate_result(1, "", "Catalog Error: unrelated", shown_error=multi_expected)[0] == "FAIL"
+    assert evaluate_result(0, "", "", shown_error=multi_expected) == ("FAIL", "expected an error but the block passed")
     assert setup_created_names("CREATE TABLE a AS SELECT 1;\nCREATE VIEW b AS SELECT 2;") == {"a", "b"}
     assert setup_part_of_error_block("CREATE TABLE a (x INT);\nINSERT INTO a VALUES (1);\n\nSELECT boom(x) FROM a;") \
         == "CREATE TABLE a (x INT);\nINSERT INTO a VALUES (1);"
@@ -516,11 +668,106 @@ def self_test():
     assert status_of("k", "FROM compliance('c', 'email_is_valid(email, ''smtp'')');", {}, set(), 2) == "SKIP-NETWORK"
     assert status_of("k", "SELECT email_validate('a@b.de', 'regex');", {}, set(), 2) is None
     assert LOAD_SELF_RE.sub("", "LOAD anofox_tabular;\nSELECT 1;") == "\nSELECT 1;"
+    self_test_directives()
+    self_test_versions(status_of)
     print("check_doc_snippets: self-test passed")
     return 0
 
 
+def self_test_directives():
+    assert parse_directives("SELECT 1;\n-- expected day: Monday\n-- we expect: nothing") == []
+    assert parse_directives("-- expect: 1|a \n  --expect-contains: x: y\n-- expect-not-contains: z\nSELECT 1;") == [
+        ("expect", "1|a"), ("expect-contains", "x: y"), ("expect-not-contains", "z")]
+    assert parse_directives("-- expect:\nSELECT 1;") == [("expect", "")]
+
+    def result(stdout, sql, rc=0, stderr="", **kwargs):
+        return evaluate_result(rc, stdout, stderr, directives=parse_directives(sql), **kwargs)
+
+    passed = ("PASS", "")
+    assert result("anything\n", "SELECT 1;") == passed
+    assert result("  42\n\n", "-- expect: 42") == passed
+    assert result("42\n", "-- expect: 4") == ("FAIL", "expected stdout '4', got '42'")
+    # several exact lines are the lines of the output, in order
+    assert result("1|a\n2|b\n", "-- expect: 1|a\n-- expect: 2|b") == passed
+    assert result("2|b\n1|a\n", "-- expect: 1|a\n-- expect: 2|b") == (
+        "FAIL", "expected stdout '1|a\\n2|b', got '2|b\\n1|a'")
+    assert result("1|a\n2|b\n3|c\n", "-- expect: 1|a\n-- expect: 2|b")[0] == "FAIL"
+    assert result("\n", "-- expect:") == passed
+    assert result("1\n", "-- expect:")[0] == "FAIL"
+    # contains: every line is checked and every mismatch reported
+    assert result("alpha beta\n", "-- expect-contains: alpha\n-- expect-contains: beta") == passed
+    status, detail = result("alpha\n", "-- expect-contains: beta\n-- expect-contains: alpha\n-- expect-contains: gamma")
+    assert status == "FAIL" and "expected stdout to contain 'beta', got 'alpha'" in detail, detail
+    assert "to contain 'gamma'" in detail and "to contain 'alpha'" not in detail, detail
+    assert result("alpha\n", "-- expect-contains: alpha\n-- expect: beta") == (
+        "FAIL", "expected stdout 'beta', got 'alpha'")
+    assert result("alpha\n", "-- expect-not-contains: beta") == passed
+    assert result("alpha\n", "-- expect-not-contains: alp") == (
+        "FAIL", "expected stdout not to contain 'alp', got 'alpha'")
+    # a mistyped directive must not pass unnoticed
+    assert "is not a directive" in result("a\n", "-- expect-contain: a")[1]
+    assert result("a\n", "-- expect-contains:") == ("FAIL", "expect-contains: needs a text")
+    # only the output after the marker is the block's own
+    assert result(f"setup\n{OUTPUT_MARKER}\n7\n", "-- expect: 7") == passed
+    assert result(f"setup\n{OUTPUT_MARKER}\n7\n", "-- expect-contains: setup")[0] == "FAIL"
+    # an announced error takes precedence over the directives
+    boom = "Binder Error: boom"
+    assert result("", "-- expect: 1", rc=1, stderr=boom) == ("FAIL", boom)
+    assert result("", "-- expect: 1", rc=1, stderr=boom, shown_error=boom) == ("EXPECTED-ERROR", "")
+    assert result("", "-- expect: 1", rc=1, stderr=boom, listed_error=True) == ("EXPECTED-ERROR", "")
+    assert result("", "", rc=1, stderr="Catalog Error: x", shown_error=boom)[0] == "FAIL"
+    for announced in ({"shown_error": boom}, {"listed_error": True}):
+        assert result("1\n", "-- expect: 1", **announced) == ("FAIL", "expected an error but the block passed")
+    assert one_line("a\nb\tc") == "a\\nb\\tc"
+    assert one_line("x" * 300) == "x" * 200 + "..."
+
+
+def self_test_versions(status_of):
+    dialect_blocks = (
+        "SET active_grammar_extensions = ['tabular'];",
+        "set current_dialect = 'tabular';",
+        "RESET current_dialect;",
+        "SHOW TABULAR STATUS;",
+        "SELECT * FROM (TABULAR CHECK ON t (n: ROWS > 0));",
+        "SELECT TABULAR\n  VALIDATE EMAIL 'a@b.de';",
+        "SELECT name FROM duckdb_grammar_extensions();",
+        "FROM text_dedupe_clusters('t', 'id', ['a', 'b'], retrieval := 'vss');",
+    )
+    standard_blocks = (
+        "SELECT email_is_valid('a@b.de');",
+        "SELECT 1; -- on 2.0: TABULAR CHECK ON t (...)",
+        "/* SET current_dialect = 'tabular' */ SELECT 1;",
+        "SELECT 'use TABULAR MASK -- it''s 2.0 only';",
+        "SELECT tabular FROM checks;",
+        "FROM text_dedupe_clusters('t', 'id', ['a', 'b'], retrieval := 'exact');",
+    )
+    for sql in dialect_blocks:
+        assert status_of("k", sql, {}, set(), 1) == "SKIP-VERSION", sql
+        assert status_of("k", sql, {}, set(), 2) is None, sql
+    for sql in standard_blocks:
+        assert status_of("k", sql, {}, set(), 1) is None, sql
+        assert status_of("k", sql, {}, set(), 2) is None, sql
+
+    # the portable statements of a skipped block still set up later blocks
+    block = ("SET current_dialect = 'tabular';\n"
+             "CREATE TABLE base (x INT);\nINSERT INTO base VALUES (1);\n"
+             "CREATE TABLE masked AS FROM (TABULAR MASK ON base (x));\n"
+             "CREATE TABLE derived AS FROM masked;\n")
+    portable, v2_names = split_v2_setup(block, set())
+    assert portable == "CREATE TABLE base (x INT);\nINSERT INTO base VALUES (1);", portable
+    assert v2_names == {"masked", "derived"}, v2_names
+    assert mentions_any("FROM volume('derived', 1);", v2_names)
+    assert not mentions_any("SELECT 1; -- derived", v2_names)
+    assert split_v2_setup("-- DuckDB 2.0+\nCREATE TABLE only_v2 AS SELECT 1;", set()) == ("", {"only_v2"})
+    assert split_v2_setup("CREATE TABLE z AS FROM masked;\nCREATE TABLE y (a INT);", {"masked"}) == (
+        "CREATE TABLE y (a INT);", {"masked", "z"})
+
+    assert binary_path("some/duckdb") == os.path.join(os.getcwd(), "some", "duckdb")
+    assert binary_path(None, "duckdb") == binary_path("", "duckdb") == os.path.join(REPO_ROOT, "build", BUILD, "duckdb")
+
+
 def main():
+    global DUCKDB_BIN, EXTENSION_FILE
     args = sys.argv[1:]
     if args == ["--self-test"]:
         return self_test()
@@ -528,13 +775,17 @@ def main():
     i = 0
     while i < len(args):
         a = args[i]
-        if a in ("--changed-since", "--out"):
+        if a in ("--changed-since", "--out", "--duckdb", "--extension"):
             i += 1
             if i >= len(args):
                 print(f"ERROR: {a} requires an argument", file=sys.stderr)
                 return 1
             if a == "--changed-since":
                 changed_since = args[i]
+            elif a == "--duckdb":
+                DUCKDB_BIN = binary_path(args[i])
+            elif a == "--extension":
+                EXTENSION_FILE = binary_path(args[i])
             else:
                 out_path = args[i]
         else:
@@ -543,7 +794,8 @@ def main():
 
     for path, what in ((DUCKDB_BIN, "duckdb shell"), (EXTENSION_FILE, "extension")):
         if not os.path.exists(path):
-            print(f"ERROR: {what} not found at {path} -- build it first (GEN=ninja make release)", file=sys.stderr)
+            print(f"ERROR: {what} not found at {path} -- build it first (GEN=ninja make release) or set "
+                  "ANOFOX_DUCKDB_BIN and ANOFOX_EXT_PATH", file=sys.stderr)
             return 2
 
     is_full_scan = not files_arg and not changed_since
@@ -567,6 +819,9 @@ def main():
     rc, out, _ = run_block_safe("SELECT version();\n")
     m = re.search(r"v(\d+)\.", out or "")
     duckdb_major = int(m.group(1)) if rc == 0 and m else 0
+    if "active_grammar_extensions" in registered_names:
+        # a 2.0 build without a version tag reports v0.0.1
+        duckdb_major = max(duckdb_major, 2)
 
     rows = []  # [status, file, line, first SQL line, detail]; status filled in by run_job
     jobs = []
@@ -592,6 +847,7 @@ def main():
             rows.append(["FAIL", rel_path, str(line_no), "", f"unknown function name {name}"])
 
         setup_accum = []
+        v2_names = set()  # created only by blocks that are skipped before DuckDB 2.0
         for block_text, start_line, attrs, shown_error in extract_sql_blocks(text):
             first_line = first_non_comment_line(block_text)
             key = f"{rel_path}\t{first_line}"
@@ -602,6 +858,8 @@ def main():
                 # e.g. SET anofox_tab_postal_auto_download: the setting exists only in builds
                 # with the postal module (not Windows, not ANOFOX_TABULAR_NO_LIBPOSTAL=1)
                 skip = ("SKIP-ENV", "postal setting, this build has no postal module")
+            if not skip and mentions_any(block_text, v2_names - self_created_names(block_text)):
+                skip = ("SKIP-VERSION", "reads a table that only a DuckDB 2.0+ block creates")
             row = [None, rel_path, str(start_line + 1), first_line[:100], ""]
             rows.append(row)
             if skip:
@@ -610,36 +868,31 @@ def main():
                 full_sql = fixtures
                 for setup_sql in select_required_setup(block_text, setup_accum, fixture_names):
                     full_sql += "\n" + setup_sql
+                directives = parse_directives(block_text)
+                if directives:
+                    full_sql += f"\n.headers off\n.print {OUTPUT_MARKER}"
                 full_sql += "\n" + block_text
-                jobs.append((row, full_sql, key in expected_errors, shown_error))
+                jobs.append((row, full_sql, key in expected_errors, shown_error, directives))
             # a block that is meant to fail sets up later blocks with the statements
             # before the failing (last) one
             setup_text = block_text
             if key in expected_errors or shown_error is not None:
                 setup_text = setup_part_of_error_block(block_text)
-            if SETUP_RE.search(setup_text) and not is_placeholder and not skip:
+            skipped_for_version = bool(skip) and skip[0] == "SKIP-VERSION"
+            if skipped_for_version:
+                setup_text, v2_names = split_v2_setup(setup_text, v2_names)
+                v2_names -= fixture_names
+            if SETUP_RE.search(setup_text) and not is_placeholder and (not skip or skipped_for_version):
                 names = setup_created_names(setup_text)
                 if names:
                     setup_accum.append((names, setup_text))
+                    if not skip:
+                        v2_names -= self_created_names(setup_text)
 
     def run_job(job):
-        row, full_sql, listed_error, shown_error = job
+        row, full_sql, listed_error, shown_error, directives = job
         rc, stdout, stderr = run_block_safe(full_sql)
-        actual = first_error_line(stderr, stdout)
-        if rc == 0:
-            if listed_error or shown_error:
-                row[0], row[4] = "FAIL", "expected an error but the block passed"
-            else:
-                row[0] = "PASS"
-        elif shown_error is not None:
-            if error_matches(shown_error, actual):
-                row[0] = "EXPECTED-ERROR"
-            else:
-                row[0], row[4] = "FAIL", f"the docs show '{shown_error[:90]}' but the block raised '{actual}'"
-        elif listed_error:
-            row[0] = "EXPECTED-ERROR"
-        else:
-            row[0], row[4] = "FAIL", actual
+        row[0], row[4] = evaluate_result(rc, stdout, stderr, listed_error, shown_error, directives)
 
     workers = max(1, min(int(os.environ.get("CHECK_DOCS_JOBS", os.cpu_count() or 1)), 16))
     with ThreadPoolExecutor(max_workers=workers) as pool:

@@ -82,8 +82,9 @@ ORDER BY check_name;
 ```
 
 > **DuckDB 1.5.6?** The `'tabular'` PEG syntax above requires DuckDB 2.0+ and is **off by default**
-> until you run `SET current_dialect = 'tabular';`. On DuckDB 1.5.6 — or in parameterized apps —
-> use the identical portable `anofox_tab_*` functions and short aliases (`email_is_valid`,
+> until you run `SET active_grammar_extensions = ['tabular'];` (composable with other DuckDB 2.0
+> grammar extensions) or `SET current_dialect = 'tabular';`. On DuckDB 1.5.6 — or in parameterized
+> apps — use the identical portable `anofox_tab_*` functions and short aliases (`email_is_valid`,
 > `pii_mask`, `run_checks_spec`, `text_dedupe_clusters`). See
 > [§5, DuckDB 1.5.6 Portable Surface](#5-duckdb-156-portable-surface).
 
@@ -378,13 +379,13 @@ ORDER BY id;
 |---|---|---|
 | **Quality suites &amp; events** | `TABULAR CHECK [EVENTS] ON ...` | `run_checks`, `run_checks_spec`, `null_rate`, `volume`, `rel_count_change_events`, … |
 | **Row-level gating** | `TABULAR CHECK ... ON VIOLATION TAG\|DROP\|QUARANTINE` | `WHERE` / `CASE` with `COALESCE(..., FALSE)` |
-| **PII &amp; NER** | `TABULAR MASK`, `TABULAR SCAN PII`, `TABULAR AUDIT PII` | `pii_mask` (2- &amp; 3-arg), `pii_mask_value`, `pii_scan_table`, `pii_audit_table` |
+| **PII &amp; NER** | `TABULAR MASK`, `TABULAR SCAN PII`, `TABULAR AUDIT PII` | `pii_mask` (2- &amp; 3-arg), `pii_mask_value`, `pii_scan_table`, `pii_scan_query`, `pii_audit_table`, `pii_audit_query` |
 | **Span extraction** | `TABULAR EXTRACT` | `text_extract` |
 | **Catalogue mapping** | `TABULAR MAP ... TO CATALOGUE` | `text_map_to_catalogue` |
 | **Record matching** | `TABULAR MATCH [TYPES\|SCORE]` | `text_match_records`, `text_match_types`, `text_match_score` |
 | **Deduplication** | `TABULAR DEDUPE` | `text_dedupe_clusters` |
 | **Profiling** | `TABULAR PROFILE [SUMMARY\|CORRELATIONS\|SEMANTIC TYPES]` | `profile_table`, `profile_summary`, `profile_correlations`, `profile_semantic_types` |
-| **Anomaly detection** | `TABULAR ANOMALIES ... USING ...` | `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree` |
+| **Anomaly detection** | `TABULAR ANOMALIES ... USING ...` | `isolation_forest`, `isolation_forest_mv`, `dbscan`, `dbscan_mv`, `outlier_tree` (plus `*_query` subquery variants) |
 | **Table &amp; schema diff** | `TABULAR DIFF [TABLE\|SCHEMA]` | `diff_joindiff`, `diff_hashdiff`, `diff_schema` |
 | **Master data** | `TABULAR VALIDATE`, `TABULAR PARSE` | `email_is_valid`, `phonenumber_format`, `vat_is_valid`, `postal_parse_address`, `pii_is_valid_iban`, … |
 | **Status** | `SHOW TABULAR MODELS`, `SHOW TABULAR STATUS` | `text_model_status`, `anofox_ner_status`, `anofox_contract_version` |
@@ -499,10 +500,10 @@ diffing, statistical profiling, and pattern-based PII process data locally witho
 values. Network access occurs for:
 
 - **Local model downloads** — first-use SHA-256-verified Hugging Face fetches of NER/text models (supports local `file://` mirrors via `anofox_tab_text_model_base_url`; for air-gapped runs, provision once with `enable_external_access = true` or pre-populate caches, then run with `anofox_tab_text_auto_download = false` and `enable_external_access = false`).
-- **libpostal data** — disable auto-download with `anofox_tab_postal_auto_download = false`.
-- **Explicit `dns`/`smtp` email modes** — cleartext `RCPT TO` on port 25 (default `'regex'` is offline).
-- **Hosted `anofox-decide` models** — gated by `allow_remote := true` in `profile_semantic_types`, `text_match_*`, and `text_dedupe_clusters`, whereas `semantic_check`, `run_checks`, and `run_checks_spec` follow `anofox-decide`'s configured model without `allow_remote`.
-- **Usage telemetry** — pseudonymous load/event telemetry to PostHog EU (no table data or SQL; set `DATAZOO_DISABLE_TELEMETRY=1` before `LOAD` to suppress the load event, or `SET anofox_telemetry_enabled = false` for later events).
+- **libpostal data** — honors `enable_external_access`; disable auto-download with `anofox_tab_postal_auto_download = false`.
+- **Explicit `dns`/`smtp` email modes** — honors `enable_external_access` and blocks non-public/private IP targets by default (`anofox_tab_email_allow_private_ips = false`); cleartext `RCPT TO` on port 25 (default `'regex'` is offline).
+- **Hosted `anofox-decide` models** — gated by `allow_remote := true` across `profile_semantic_types`, `text_match_*`, `text_dedupe_clusters`, `semantic_check`, `run_checks`, and `run_checks_spec` (local/stub models only by default).
+- **Usage telemetry** — pseudonymous load/event telemetry to PostHog EU (no table data or SQL; honors `enable_external_access = false`, `DATAZOO_DISABLE_TELEMETRY=1` before `LOAD`, or `SET anofox_telemetry_enabled = false` for later events).
 
 See [Network and privacy](docs/reference/network-and-privacy.md),
 [Configuration](docs/reference/configuration.md), and [TELEMETRY.md](TELEMETRY.md) for full
@@ -531,7 +532,7 @@ to MPL 2.0 five years after first publication. Bundled licenses:
 [libpostal](https://github.com/openvenues/libpostal),
 [anofox-ggml-adapter](https://github.com/DataZooDE/anofox-ggml-adapter) / ggml and Hugging Face
 models (IBM Granite, Multilingual E5, GLiNER2, Davlan NER-HRL),
-[c-ares](https://github.com/c-ares/c-ares), [spdlog](https://github.com/gabime/spdlog),
+[c-ares](https://github.com/c-ares/c-ares),
 [curl](https://curl.se/), [OpenSSL](https://www.openssl.org/),
 [isotree](https://github.com/david-cortes/isotree), and Google's
 [libphonenumber](https://github.com/google/libphonenumber).

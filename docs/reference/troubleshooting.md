@@ -31,61 +31,46 @@ silicon) and `windows_amd64`. Intel Macs (`osx_amd64`) are no longer supported s
 Other DuckDB versions or platforms cannot load it. Check your
 version with `SELECT version();`.
 
-## `[anofox] [info]` lines in the output
+## Tracing output (`[anofox]` lines on stderr)
 
-Tracing is on at level `info` by default and writes to stderr. To show only warnings and errors:
+Tracing defaults to `warn`, so normal queries stay quiet and only warnings and errors are
+printed to stderr. To inspect detailed diagnostics, raise the level to `info` or `debug`; to
+silence even warnings, turn tracing off:
 
 ```sql
-SET anofox_tab_trace_level = 'warn';
+SET anofox_tab_trace_level = 'info';
+SET anofox_tab_trace_enabled = false;
 ```
 
-Or turn it off with `SET anofox_tab_trace_enabled = false;`. See
-[Configuration: tracing](configuration.md#tracing).
+Set `ANOFOX_TRACE_LEVEL=off` (or `info`/`debug`) in the environment before starting DuckDB to
+control tracing during `LOAD`. See [Configuration: tracing](configuration.md#tracing).
 
-## "TEMP tables are not supported" for a TEMP table
+## TEMP tables, CTEs, and open transactions
 
-Several table functions read the data through a second connection, which cannot see the TEMP
-tables of your session. They reject a TEMP table when the query is bound:
+All profiling, anomaly detection, PII, data quality, diffing, and text table functions run
+inside the caller's own session and transaction: `TEMP` tables and uncommitted rows inside
+`BEGIN ... COMMIT` work directly:
 
 ```sql
 CREATE TEMP TABLE scratch AS SELECT range * 1.0 AS v FROM range(50);
-SELECT status FROM isolation_forest('scratch', 'v');
+SELECT total_count FROM isolation_forest('scratch', 'v', seed := 42);
 ```
 
 ```text
-Binder Error: TEMP tables are not supported by isolation_forest; use a regular table (CREATE TABLE ... AS SELECT * FROM scratch)
-
-LINE 1: SELECT status FROM isolation_forest('scratch', 'v');
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+┌─────────────┐
+│ total_count │
+│    int64    │
+├─────────────┤
+│          50 │
+└─────────────┘
 ```
 
-Use a regular table (`CREATE TABLE`) instead. The functions that need one are listed in
+To pass an ad-hoc subquery or CTE directly to anomaly detection or PII scanning without
+materializing a table, use the `*_query` table functions (`isolation_forest_query`,
+`dbscan_query`, `outlier_tree_query`, `pii_scan_query`, `pii_audit_query`). Only a checks
+*view* passed to `run_checks` still reads outside the open transaction; pass a checks table
+(`TEMP` or regular) or `run_checks_spec(...)` inside an uncommitted transaction instead. See
 [API conventions](../api/00-conventions.md#table-and-column-arguments).
-
-## "reads the last committed data, but this transaction has uncommitted changes"
-
-The same functions see only committed data through their second connection. Inside a
-transaction that has inserted, updated or deleted rows, or created a table, they would miss
-those changes, so they refuse:
-
-```sql
-CREATE TABLE orders AS SELECT i AS order_id, 20.0 + (i % 7) AS amount FROM range(200) t(i);
-BEGIN;
-INSERT INTO orders VALUES (200, 9999.0);
-SELECT status FROM isolation_forest('orders', 'amount');
-ROLLBACK;
-```
-
-```text
-Binder Error: isolation_forest reads the last committed data, but this transaction has uncommitted changes; call it after COMMIT, or outside a transaction
-
-LINE 1: SELECT status FROM isolation_forest('orders', 'amount');
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-```
-
-On DuckDB 2.0 any error aborts the open transaction, this one too: `ROLLBACK`, run the load
-again and call the function after `COMMIT`. A transaction that has only read data, or has
-written only TEMP tables, runs these functions on the committed data.
 
 ## Stopping a long call
 

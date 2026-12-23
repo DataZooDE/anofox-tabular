@@ -21,7 +21,6 @@ find_package(PkgConfig)
 
 # Lightweight deps via vcpkg
 include(CMakeFindDependencyMacro)
-find_package(spdlog CONFIG REQUIRED)
 find_package(c-ares CONFIG REQUIRED)
 find_package(CURL CONFIG REQUIRED)
 
@@ -40,8 +39,20 @@ set(SENTENCEPIECE_FOUND FALSE)
 # The install script (scripts/install-deps-ci.sh) builds from source with -fPIC
 # and installs to /usr/local for both Alpine (musl) and Ubuntu (glibc).
 #
-# In multi-container CI workflows, configure_ci may run in one container and
-# CMake in another, so we fallback to running the install script from CMake.
+# In multi-container CI workflows, configure_ci runs in one container and CMake
+# in another whose /usr/local is empty again. configure_ci therefore keeps the
+# library in build/.ci-deps/libpostal (shared workspace), which is searched
+# below; running the install script from CMake is the last resort.
+#
+# Linux CI builds must contain the postal module: there a missing libpostal is
+# a fatal error, not a warning, so it cannot drop out of a release unnoticed.
+# ANOFOX_REQUIRE_LIBPOSTAL=1 asks for the same outside CI.
+set(ANOFOX_LIBPOSTAL_CI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/build/.ci-deps/libpostal")
+if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
+    set(ANOFOX_LIBPOSTAL_LINUX TRUE)
+else()
+    set(ANOFOX_LIBPOSTAL_LINUX FALSE)
+endif()
 
 # ANOFOX_TABULAR_NO_LIBPOSTAL=1 builds without the postal module and skips the
 # search, including the from-source fallback below (a libpostal build downloads
@@ -54,6 +65,13 @@ elseif(EXISTS "/usr/local/lib/libpostal.a" AND EXISTS "/usr/local/include/libpos
     message(STATUS "Found libpostal in /usr/local (static library with -fPIC)")
     set(LIBPOSTAL_LDFLAGS "/usr/local/lib/libpostal.a")
     set(LIBPOSTAL_INCLUDE_DIRS "/usr/local/include")
+    set(LIBPOSTAL_FOUND TRUE)
+# Linux CI: the copy configure_ci kept in the shared workspace
+elseif(ANOFOX_LIBPOSTAL_LINUX AND EXISTS "${ANOFOX_LIBPOSTAL_CI_DIR}/lib/libpostal.a"
+       AND EXISTS "${ANOFOX_LIBPOSTAL_CI_DIR}/include/libpostal/libpostal.h")
+    message(STATUS "Found libpostal in ${ANOFOX_LIBPOSTAL_CI_DIR} (kept by configure_ci)")
+    set(LIBPOSTAL_LDFLAGS "${ANOFOX_LIBPOSTAL_CI_DIR}/lib/libpostal.a")
+    set(LIBPOSTAL_INCLUDE_DIRS "${ANOFOX_LIBPOSTAL_CI_DIR}/include")
     set(LIBPOSTAL_FOUND TRUE)
 # Fallback: Check Alpine system package location (if install script changes)
 elseif(EXISTS "/usr/lib/libpostal.a" AND EXISTS "/usr/include/libpostal/libpostal.h")
@@ -94,26 +112,43 @@ else()
                 set(LIBPOSTAL_LDFLAGS "/usr/lib/libpostal.a")
                 set(LIBPOSTAL_INCLUDE_DIRS "/usr/include")
                 set(LIBPOSTAL_FOUND TRUE)
-            else()
-                # Windows or unsupported platform - libpostal is optional
-                message(WARNING "Install script succeeded but libpostal still not found - postal module will be disabled")
-                set(LIBPOSTAL_FOUND FALSE)
             endif()
         else()
-            # Windows or unsupported platform - libpostal is optional
-            message(WARNING "libpostal not found and install script failed/skipped - postal module will be disabled")
+            message(STATUS "libpostal install script failed (exit code: ${INSTALL_RESULT})\n"
+                           "--- stdout ---\n${INSTALL_OUTPUT}\n--- stderr ---\n${INSTALL_ERROR}")
+        endif()
+
+        if(NOT LIBPOSTAL_FOUND)
             set(LIBPOSTAL_FOUND FALSE)
+            # LINUX_CI_IN_DOCKER=0 marks the CI host outside the build container,
+            # where the install script deliberately installs nothing.
+            if(ANOFOX_LIBPOSTAL_LINUX AND NOT "$ENV{LINUX_CI_IN_DOCKER}" STREQUAL "0"
+               AND ("$ENV{CI}" STREQUAL "true" OR "$ENV{GITHUB_ACTIONS}" STREQUAL "true"
+                    OR "$ENV{LINUX_CI_IN_DOCKER}" STREQUAL "1"
+                    OR "$ENV{ANOFOX_REQUIRE_LIBPOSTAL}" STREQUAL "1"))
+                message(FATAL_ERROR "libpostal is required on Linux CI builds, but it was not found and "
+                                    "scripts/install-deps-ci.sh did not provide it (exit code: ${INSTALL_RESULT}). "
+                                    "Without it the extension would ship without the postal module. "
+                                    "Set ANOFOX_TABULAR_NO_LIBPOSTAL=1 to build without the postal module on purpose.")
+            else()
+                # macOS, Windows, WASM and local Linux builds: libpostal is optional
+                message(WARNING "libpostal not found (install script exit code: ${INSTALL_RESULT}) - postal module will be disabled")
+            endif()
         endif()
     endif()
 endif()
 
-# Set HAVE_LIBPOSTAL define for conditional compilation
+# Set HAVE_LIBPOSTAL define for conditional compilation. The marker tells the
+# Makefile test targets whether this build has the postal module (POSTAL_AVAILABLE).
+set(ANOFOX_POSTAL_MARKER "${CMAKE_BINARY_DIR}/anofox_postal_enabled.marker")
 if(LIBPOSTAL_FOUND)
     message(STATUS "libpostal support: ENABLED")
     add_compile_definitions(HAVE_LIBPOSTAL=1)
+    file(WRITE "${ANOFOX_POSTAL_MARKER}" "${LIBPOSTAL_LDFLAGS}\n")
 else()
     message(STATUS "libpostal support: DISABLED (postal module functions will not be available)")
     add_compile_definitions(HAVE_LIBPOSTAL=0)
+    file(REMOVE "${ANOFOX_POSTAL_MARKER}")
 endif()
 
 # --- Telemetry ---
@@ -257,7 +292,6 @@ target_include_directories(${LOADABLE_EXTENSION_NAME} PRIVATE ${CMAKE_CURRENT_SO
 # Link dependencies
 target_link_libraries(${EXTENSION_NAME}
     c-ares::cares
-    spdlog::spdlog_header_only
     CURL::libcurl
     ${LIBPOSTAL_LDFLAGS}
     OpenSSL::SSL
@@ -281,20 +315,9 @@ endif()
 target_include_directories(${EXTENSION_NAME} PRIVATE
     ${LIBPOSTAL_INCLUDE_DIRS}
 )
-# spdlog configuration is handled by the header-only target
-# No need to manually define SPDLOG_* flags; spdlog_header_only sets them correctly
-get_target_property(SPDLOG_INTERFACE_INCLUDES spdlog::spdlog_header_only INTERFACE_INCLUDE_DIRECTORIES)
-if(SPDLOG_INTERFACE_INCLUDES)
-    list(GET SPDLOG_INTERFACE_INCLUDES 0 SPDLOG_PRIMARY_INCLUDE)
-    if(SPDLOG_PRIMARY_INCLUDE)
-        target_include_directories(${EXTENSION_NAME} BEFORE PRIVATE "${SPDLOG_PRIMARY_INCLUDE}/spdlog/fmt/bundled")
-        target_include_directories(${LOADABLE_EXTENSION_NAME} BEFORE PRIVATE "${SPDLOG_PRIMARY_INCLUDE}/spdlog/fmt/bundled")
-        target_include_directories(anofox_trace_obj PRIVATE "${SPDLOG_PRIMARY_INCLUDE}" "${SPDLOG_PRIMARY_INCLUDE}/spdlog/fmt/bundled" ${CMAKE_CURRENT_SOURCE_DIR}/src/include)
-    endif()
-endif()
+
 target_link_libraries(${LOADABLE_EXTENSION_NAME}
     c-ares::cares
-    spdlog::spdlog_header_only
     CURL::libcurl
     ${LIBPOSTAL_LDFLAGS}
     OpenSSL::SSL
@@ -376,6 +399,12 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
         test/cpp/test_ner_fp32_parity.cpp
         test/cpp/test_ner_batch_coalescing.cpp
         test/cpp/test_tabular_peg_dialect.cpp
+        test/cpp/test_ner_lru_cache.cpp
+        test/cpp/test_ner_input_bounding.cpp
+        test/cpp/test_anofox_raii.cpp
+        test/cpp/test_text_match_rules.cpp
+        test/cpp/test_text_type_detection.cpp
+        test/cpp/test_telemetry_sink.cpp
     )
     target_compile_definitions(anofox_tabular_unittest_tests PRIVATE ANOFOX_TEXT_EXTRACT_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/test/data/text_extract")
     target_compile_features(anofox_tabular_unittest_tests PRIVATE cxx_std_17)
@@ -386,6 +415,7 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
     target_include_directories(anofox_tabular_unittest_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/vendor/anofox-ggml-adapter/include)
     target_include_directories(anofox_tabular_unittest_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/posthog-telemetry/include
         ${CMAKE_SOURCE_DIR}/third_party/catch
         ${CMAKE_SOURCE_DIR}/third_party/yyjson/include
     )
@@ -408,44 +438,9 @@ if(NOT CLANG_TIDY AND NOT EMSCRIPTEN AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.
     cmake_language(DEFER DIRECTORY ${CMAKE_SOURCE_DIR} CALL anofox_tabular_register_cpp_tests)
 endif()
 
-# --- C++ unit tests (standalone Catch2 binary) ---
-
-# Standalone Catch2 unit test binary for extension-internal data structures
-# (e.g. the NER LRU cache). Uses the Catch2 header bundled with DuckDB.
-# Run: ./build/<config>/extension/anofox_tabular/anofox_tabular_cpp_tests
-#
-# Not built on Windows/MSVC: these tests pull in DuckDB types through the
-# anofox headers (e.g. LogicalType/Value via the NER LRU cache), and MSVC
-# eagerly emits "default constructor closures" that reference DuckDB's
-# out-of-line symbols, so the standalone executable fails to link (LNK2019).
-# GCC/clang never reference those symbols here, so it links on Linux/macOS.
-# This binary is a local-developer convenience and is build-only in CI (it is
-# not executed by `make test`, which runs the unittest binary), so skipping it
-# on Windows loses no CI coverage; the tests' logic is platform-independent and
-# verified on the Linux and macOS matrix builds.
-set(DUCKDB_CATCH_DIR "${CMAKE_CURRENT_SOURCE_DIR}/duckdb/third_party/catch")
-if(NOT EXISTS "${DUCKDB_CATCH_DIR}/catch.hpp")
-    # Built from within the DuckDB build tree (extension template): the top-level
-    # CMake project is DuckDB itself
-    set(DUCKDB_CATCH_DIR "${CMAKE_SOURCE_DIR}/third_party/catch")
-endif()
-if(NOT WIN32 AND EXISTS "${DUCKDB_CATCH_DIR}/catch.hpp")
-    add_executable(anofox_tabular_cpp_tests
-        test/cpp/test_ner_lru_cache.cpp
-        test/cpp/test_ner_input_bounding.cpp
-        test/cpp/test_anofox_raii.cpp
-    )
-    target_include_directories(anofox_tabular_cpp_tests PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/include
-        ${DUCKDB_CATCH_DIR}
-    )
-    find_package(Threads REQUIRED)
-    target_link_libraries(anofox_tabular_cpp_tests PRIVATE Threads::Threads)
-elseif(WIN32)
-    message(STATUS "Skipping standalone anofox_tabular_cpp_tests on Windows (MSVC link limitation)")
-else()
-    message(STATUS "Catch2 header not found - skipping anofox_tabular_cpp_tests")
-endif()
+# The former standalone binary anofox_tabular_cpp_tests (NER LRU cache, NER input
+# bounding, RAII handles) is part of anofox_tabular_unittest_tests above, so those
+# tests run with `unittest "test/*"` on Linux, macOS and Windows.
 
 # --- Installation ---
 

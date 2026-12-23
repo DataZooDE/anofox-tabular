@@ -73,9 +73,10 @@ struct NERCallerSettings {
     size_t cacheSize = NERModelManager::DEFAULT_CACHE_SIZE;
     uint64_t selectionRevision = 0;
 };
-NERCallerSettings CallerSettings() {
+// One immutable snapshot per statement, shared by all of its chunks and threads
+std::shared_ptr<const NERCallerSettings> CallerSettings() {
     auto context = TextInterruptScope::Context();
-    return StatementSettings<NERCallerSettings>(context, "anofox.text.ner.settings", [context] {
+    return StatementSettingsShared<NERCallerSettings>(context, "anofox.text.ner.settings", [context] {
         NERCallerSettings settings;
         if (!context) return settings;
         settings.selectionRevision = context->registered_state->GetOrCreate<NERSelectionEvents>("anofox.text.ner.selection")->revision.load();
@@ -350,7 +351,7 @@ NERModelManager& NERModelManager::Instance() {
     auto context = TextInterruptScope::Context();
     if (!context) { static NERModelManager native; return native; }
     return *StatementSettings<NERModelManager *>(context, "anofox.text.ner.manager", [context] {
-        const auto selected = CallerSettings().model;
+        const auto selected = CallerSettings()->model;
         const auto *metadata = GetModelMetadata(selected);
         if (!metadata) throw InternalException("text: missing NER registry entry: " + selected);
         auto state = context->registered_state->GetOrCreate<NERCallerModels>("anofox.text.ner.models");
@@ -394,10 +395,10 @@ NERStatusSnapshot NERModelManager::GetStatusSnapshot() const {
         snapshot.message = status_message_;
         snapshot.model_path = model_path_;
         snapshot.model_name = current_model_name_;
-        snapshot.device = TextInterruptScope::Context() ? CallerSettings().device : device_name_;
+        snapshot.device = TextInterruptScope::Context() ? CallerSettings()->device : device_name_;
         // Preserve the retry status without mutating a manager from SET callbacks.
         if (snapshot.status == NERStatus::FAILED && (snapshot.device != device_name_ ||
-            (TextInterruptScope::Context() && CallerSettings().selectionRevision != selection_revision_))) {
+            (TextInterruptScope::Context() && CallerSettings()->selectionRevision != selection_revision_))) {
             snapshot.status = NERStatus::NOT_LOADED;
             snapshot.message = "Selection set; the next detection retries model loading";
         }
@@ -412,7 +413,7 @@ NERStatusSnapshot NERModelManager::GetStatusSnapshot() const {
     // load it either: report NOT_DOWNLOADED right away instead of after the
     // first (silently NER-less) query. The stored status is left alone so
     // placing the files on disk still lets the next detection load them.
-    if (snapshot.status == NERStatus::NOT_LOADED && !(TextInterruptScope::Context() ? CallerSettings().autoDownload : auto_download_.load())) {
+    if (snapshot.status == NERStatus::NOT_LOADED && !(TextInterruptScope::Context() ? CallerSettings()->autoDownload : auto_download_.load())) {
         const auto *metadata = GetModelMetadata(current_model_name_);
         if (metadata) {
             const auto model_dir = TextModelDir(*metadata);
@@ -507,7 +508,7 @@ void NERModelManager::LoadModel() {
         std::lock_guard<std::mutex> lock(state_mutex_);
         current_model_name_ = model_name;
         device_name_ = device;
-        selection_revision_ = CallerSettings().selectionRevision;
+        selection_revision_ = CallerSettings()->selectionRevision;
         model_path_ = (model_dir / metadata->files[0].name).string();
     }
     try {
@@ -517,7 +518,7 @@ void NERModelManager::LoadModel() {
         const auto refusal = ::anofox::ggml_adapter::UnsupportedCpuReason();
         if (!refusal.empty()) throw std::runtime_error(refusal);
         if (model_dir.empty()) throw std::runtime_error("Cannot determine NER model directory (HOME/USERPROFILE not set)");
-        if (!TextModelAssetsOnDisk(*metadata, model_dir) && !(TextInterruptScope::Context() ? CallerSettings().autoDownload : auto_download_.load())) {
+        if (!TextModelAssetsOnDisk(*metadata, model_dir) && !(TextInterruptScope::Context() ? CallerSettings()->autoDownload : auto_download_.load())) {
             SetStatusMessage(NotDownloadedMessage(*metadata, model_dir));
             status_.store(NERStatus::NOT_DOWNLOADED);
             return;
@@ -534,7 +535,7 @@ void NERModelManager::LoadModel() {
             status_.store(NERStatus::LOADED);
             return;
         }
-        const bool allowDownload = TextInterruptScope::Context() ? CallerSettings().autoDownload : auto_download_.load();
+        const bool allowDownload = TextInterruptScope::Context() ? CallerSettings()->autoDownload : auto_download_.load();
         if (!allowDownload) {
             for (const auto &file : metadata->files) {
                 const auto error = VerifyArtifact((model_dir / file.name).string(), file);
@@ -585,7 +586,7 @@ void NERModelManager::LoadModel() {
 
 bool NERModelManager::DownloadModel(const ModelMetadata &metadata, const std::string &directory) {
     std::string base;
-    if (TextInterruptScope::Context()) base = CallerSettings().base;
+    if (TextInterruptScope::Context()) base = CallerSettings()->base;
     else { std::lock_guard<std::mutex> lock(state_mutex_); base = model_base_url_; }
     const auto error = DownloadTextModel(metadata, directory, base, [this](const std::string &file) {
         status_.store(NERStatus::DOWNLOADING);
@@ -645,13 +646,15 @@ void NERModelManager::RecordBatchSize(size_t batch) {
     }
 }
 
-std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &text) {
+std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &text, bool required) {
 #if HAVE_NER_GGML
     // Check cache first. Get/Put are fully synchronized internally and Put is
     // a safe no-op when the capacity is 0, so no unsynchronized
     // Capacity() pre-check is needed (issue #50)
-    if (ResultCache()) {
-        auto cached = ResultCache()->Get(text);
+    // Looked up once: every lookup reads the statement settings under a lock
+    auto *cache = ResultCache();
+    if (cache) {
+        auto cached = cache->Get(text);
         if (cached) {
             AnofoxTrace(AnofoxLogLevel::Debug, "ner: Cache hit");
             return *cached;
@@ -661,18 +664,25 @@ std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &te
     // Before the (slow) inference, outside the try below, which turns errors into "no entities"
     NERInterruptScope::Check();
 
-    try {
-        // tokenizer_ and model_ are immutable once status_ is
-        // LOADED (checked by the callers), so reading them here is safe
-        if (!tokenizer_ || !tokenizer_->IsLoaded()) {
-            AnofoxTrace(AnofoxLogLevel::Error, "ner: Tokenizer not loaded");
-            return {};
+    // tokenizer_ and model_ are immutable once status_ is
+    // LOADED (checked by the callers), so reading them here is safe
+    if (!tokenizer_ || !tokenizer_->IsLoaded()) {
+        AnofoxTrace(AnofoxLogLevel::Error, "ner: Tokenizer not loaded");
+        if (required) {
+            throw InvalidInputException("anofox_ner_required is true but NER inference failed: tokenizer not loaded");
         }
+        return {};
+    }
 
+    try {
         // Tokenize input; ids and offsets are returned by value so no
         // tokenizer state is shared between concurrent calls (issue #50)
         TokenizedInput tokenized = tokenizer_->Encode(text);
         if (tokenized.ids.size() < 2) {
+            // Every encoded text has at least the two special tokens
+            if (required) {
+                throw std::runtime_error("the tokenizer returned no tokens");
+            }
             return {};
         }
 
@@ -709,8 +719,8 @@ std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &te
         }
 
         // Store in cache (no-op when the cache is disabled)
-        if (ResultCache()) {
-            ResultCache()->Put(text, entities);
+        if (cache) {
+            cache->Put(text, entities);
         }
 
         return entities;
@@ -719,9 +729,15 @@ std::vector<NEREntity> NERModelManager::RunSingleInference(const std::string &te
         throw;
     } catch (const std::exception &e) {
         AnofoxTrace(AnofoxLogLevel::Error, "ner: Inference error: " + std::string(e.what()));
+        if (required) {
+            throw InvalidInputException("anofox_ner_required is true but NER inference failed: %s", e.what());
+        }
         return {};
     }
 #else
+    if (required) {
+        throw InvalidInputException("anofox_ner_required is true but NER support is not available in this build");
+    }
     return {};
 #endif
 }
@@ -734,18 +750,18 @@ std::vector<NEREntity> NERModelManager::InferSequence(TokenizedInput tokenized, 
     return PostProcess(logits, tokenized.ids.size(), text, tokenized.offsets);
 }
 
-std::vector<NEREntity> NERModelManager::ExtractEntities(const std::string &text) {
-#if HAVE_NER_GGML
+std::vector<NEREntity> NERModelManager::ExtractEntities(const std::string &text, bool required) {
     if (const auto result = NERResultScope::Lookup(text)) return *result;
     // A value without any word (hex digests, ids, numbers) holds nothing the
     // model could tag; skipping it saves a full inference per value
-    if (!IsAvailable() || !HasNaturalLanguageWord(text)) {
+    if (!HasNaturalLanguageWord(text)) {
         return {};
     }
-    return RunSingleInference(text);
-#else
-    return {};
-#endif
+    if (!IsAvailable()) {
+        if (!required) return {};
+        RequireAvailable();
+    }
+    return RunSingleInference(text, required);
 }
 
 std::vector<NEREntity> NERModelManager::PostProcess(
@@ -878,25 +894,25 @@ std::vector<NEREntity> NERModelManager::PostProcess(
 LRUCache<std::string, std::vector<NEREntity>> *NERModelManager::ResultCache() const {
     auto context = TextInterruptScope::Context();
     if (!context) return result_cache_.get();
-    const auto capacity = CallerSettings().cacheSize;
+    const auto capacity = CallerSettings()->cacheSize;
     if (result_cache_->Capacity() != capacity) result_cache_->SetCapacity(capacity);
     return result_cache_.get();
 }
 
 bool NERModelManager::IsRequired() const {
-    return TextInterruptScope::Context() ? CallerSettings().required : required_.load();
+    return TextInterruptScope::Context() ? CallerSettings()->required : required_.load();
 }
 
 size_t NERModelManager::GetCacheSize() const {
-    if (ResultCache()) {
-        return ResultCache()->Size();
+    if (auto *cache = ResultCache()) {
+        return cache->Size();
     }
     return 0;
 }
 
 size_t NERModelManager::GetCacheCapacity() const {
-    if (ResultCache()) {
-        return ResultCache()->Capacity();
+    if (auto *cache = ResultCache()) {
+        return cache->Capacity();
     }
     return 0;
 }
@@ -910,8 +926,8 @@ void NERModelManager::SetCacheCapacity(size_t capacity) {
 }
 
 void NERModelManager::ClearCache() {
-    if (ResultCache()) {
-        ResultCache()->Clear();
+    if (auto *cache = ResultCache()) {
+        cache->Clear();
         AnofoxTrace(AnofoxLogLevel::Debug, "ner: Cache cleared");
     }
 }
@@ -1043,6 +1059,14 @@ void NERModelManager::RequireModel() {
                                 "anofox_pii_enabled_types to types that need no NER model.");
 }
 
+void NERModelManager::RequireAvailable() {
+    RequireModel();
+    if (!IsAvailable()) {
+        throw InvalidInputException("anofox_ner_required is true but the NER model is not available (status %s)",
+                                    NERStatusName(GetStatus()));
+    }
+}
+
 void NERModelManager::SetAutoDownload(bool enabled) {
     auto_download_.store(enabled);
     if (enabled) {
@@ -1055,7 +1079,7 @@ void NERModelManager::SetAutoDownload(bool enabled) {
 }
 
 std::string NERModelManager::GetDevice() const {
-    if (TextInterruptScope::Context()) return CallerSettings().device;
+    if (TextInterruptScope::Context()) return CallerSettings()->device;
     std::lock_guard<std::mutex> lock(state_mutex_);
     return device_name_;
 }
@@ -1070,14 +1094,29 @@ void NERModelManager::SetModelBaseUrl(const std::string &base) {
 // ============================================================================
 
 std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
-    const std::vector<std::string> &texts
+    const std::vector<std::string> &texts,
+    bool required
 ) {
     std::vector<std::vector<NEREntity>> all_results(texts.size());
-
-#if HAVE_NER_GGML
-    if (!IsAvailable() || texts.empty()) {
+    if (texts.empty()) {
         return all_results;
     }
+    if (!IsAvailable()) {
+        if (!required) return all_results;
+        RequireAvailable();
+    }
+
+#if HAVE_NER_GGML
+    if (!tokenizer_ || !tokenizer_->IsLoaded()) {
+        AnofoxTrace(AnofoxLogLevel::Error, "ner: Tokenizer not loaded");
+        if (required) {
+            throw InvalidInputException("anofox_ner_required is true but NER inference failed: tokenizer not loaded");
+        }
+        return all_results;
+    }
+
+    // Looked up once per batch: every lookup reads the statement settings under a lock
+    auto *cache = ResultCache();
 
     // Keep only bounded window queues, not all tokenized documents. The keys
     // reference the caller-owned input strings, which remain stable for this call.
@@ -1137,8 +1176,8 @@ std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
         auto inserted = unique.emplace(texts[i], i);
         owners[i] = inserted.first->second;
         if (!inserted.second || !HasNaturalLanguageWord(texts[i])) continue;
-        if (ResultCache()) {
-            auto hit = ResultCache()->Get(texts[i]);
+        if (cache) {
+            auto hit = cache->Get(texts[i]);
             if (hit) {
                 all_results[i] = std::move(*hit);
                 cached[i] = true;
@@ -1146,7 +1185,10 @@ std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
             }
         }
         const auto full = tokenizer_->Encode(texts[i]);
-        if (full.ids.size() < 2) continue;
+        if (full.ids.size() < 2) {
+            failed[i] = required;  // the scalar path below reports the error
+            continue;
+        }
         const auto windows = PlanNERWindows(full.ids.size() - 2, NER_WINDOW_TOKENS - 2, NER_WINDOW_OVERLAP);
         windowed[i] = windows.size() > 1;
         for (const auto &window : windows) {
@@ -1164,10 +1206,10 @@ std::vector<std::vector<NEREntity>> NERModelManager::ExtractEntitiesBatch(
     for (size_t i = 0; i < texts.size(); ++i) {
         if (owners[i] != i || cached[i]) continue;
         if (failed[i]) {
-            all_results[i] = RunSingleInference(texts[i]);
+            all_results[i] = RunSingleInference(texts[i], required);
         } else {
             if (windowed[i]) all_results[i] = CombineWindowEntities(std::move(all_results[i]), texts[i]);
-            if (ResultCache()) ResultCache()->Put(texts[i], all_results[i]);
+            if (cache) cache->Put(texts[i], all_results[i]);
         }
     }
     for (size_t i = 0; i < texts.size(); ++i) {

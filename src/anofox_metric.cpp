@@ -13,13 +13,21 @@
 #include "duckdb/common/exception.hpp"
 #include "duckdb/common/string_util.hpp"
 #include "duckdb/common/types/vector.hpp"
-#include "duckdb/main/connection.hpp"
+#include "duckdb/common/vector_operations/vector_operations.hpp"
+#include "duckdb/catalog/catalog.hpp"
+#include "duckdb/catalog/catalog_entry.hpp"
+#include "duckdb/execution/execution_context.hpp"
 #include "duckdb/main/client_context.hpp"
+#include "duckdb/parallel/task_scheduler.hpp"
 #include "duckdb_compat.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <iomanip>
 #include <limits>
+#include <locale>
+#include <mutex>
+#include <sstream>
 #include "anofox_tabular_banner.hpp"
 
 namespace duckdb {
@@ -548,57 +556,322 @@ static unique_ptr<TableRef> MetricFreshnessBindReplace(ClientContext &context, T
 }
 
 //===--------------------------------------------------------------------===//
+// Shared parts of the anomaly functions (see anofox_metric.hpp)
+//===--------------------------------------------------------------------===//
+
+namespace anomaly {
+
+const Value *FindOption(const TableFunctionBindInput &input, idx_t position, const string &name) {
+	const Value *value = position < input.inputs.size()
+	                         ? &input.inputs[position]
+	                         : duckdb_compat::FindNamedParameter(input.named_parameters, name);
+	return value && !value->IsNull() ? value : nullptr;
+}
+
+vector<string> ParseColumnNamesArgument(const TableFunctionBindInput &input, idx_t index, const string &function_name,
+                                        const string &argument_name) {
+	// Rejects a missing or NULL argument
+	const string text = RequireNonNullArgument(input, index, function_name, argument_name);
+	auto &value = input.inputs[index];
+	vector<string> names;
+	if (value.type().id() == LogicalTypeId::LIST) {
+		for (auto &entry : ListValue::GetChildren(value)) {
+			if (entry.IsNull()) {
+				throw BinderException("%s: %s must not contain NULL", function_name, argument_name);
+			}
+			if (entry.type().id() != LogicalTypeId::VARCHAR) {
+				throw BinderException("%s: %s must be a list of column names (VARCHAR), got %s", function_name,
+				                      argument_name, value.type().ToString());
+			}
+			names.push_back(entry.ToString());
+		}
+	} else if (value.type().id() == LogicalTypeId::VARCHAR) {
+		names = ParseCommaSeparatedColumns(text);
+	} else {
+		throw BinderException("%s: %s must be a VARCHAR or VARCHAR[] list of column names, got %s", function_name,
+		                      argument_name, value.type().ToString());
+	}
+	if (names.empty()) {
+		throw BinderException("%s: %s must contain at least one column", function_name, argument_name);
+	}
+	return names;
+}
+
+InputSchema InputSchema::FromQuery(const TableFunctionBindInput &input) {
+	InputSchema schema;
+	for (idx_t i = 0; i < input.input_table_types.size(); i++) {
+		schema.names.push_back(duckdb_compat::Str(input.input_table_names[i]));
+		schema.types.push_back(input.input_table_types[i]);
+	}
+	return schema;
+}
+
+InputSchema InputSchema::FromTable(ClientContext &context, const string &function_name, const string &table_name) {
+	InputSchema schema;
+	for (auto &column : RequireRelationColumns(context, function_name, table_name, {}, /*all_when_empty=*/true)) {
+		schema.names.push_back(column.name);
+		schema.types.push_back(column.type);
+	}
+	return schema;
+}
+
+bool IsCategoricalType(const LogicalType &type) {
+	return type.id() == LogicalTypeId::VARCHAR || type.id() == LogicalTypeId::ENUM;
+}
+
+vector<idx_t> ResolveFeatureColumns(const string &function_name, const string &table_name, const InputSchema &schema,
+                                    const vector<string> &requested, bool allow_categorical) {
+	auto columns = MatchColumnNames(function_name, table_name, schema.names, requested);
+	std::vector<string> names;
+	for (auto column : columns) {
+		auto &type = schema.types[column];
+		const bool numeric = type.IsNumeric() || type.id() == LogicalTypeId::BOOLEAN;
+		if (!numeric && !(allow_categorical && IsCategoricalType(type))) {
+			throw BinderException("%s: column '%s' must be %s, got %s", function_name, schema.names[column],
+			                      allow_categorical ? "numeric or categorical (VARCHAR)" : "numeric", type.ToString());
+		}
+		names.push_back(schema.names[column]);
+	}
+	RejectDuplicateColumns(function_name, names);
+	return columns;
+}
+
+FeatureReader::FeatureReader(ClientContext &context, const vector<idx_t> &columns,
+                             const std::vector<bool> &is_categorical)
+    : columns_(columns), formats_(columns.size()) {
+	vector<LogicalType> types;
+	for (idx_t i = 0; i < columns.size(); i++) {
+		types.push_back(LogicalType(is_categorical[i] ? LogicalTypeId::VARCHAR : LogicalTypeId::DOUBLE));
+	}
+	cast_chunk_.Initialize(context, types);
+}
+
+void FeatureReader::Load(DataChunk &input) {
+	const idx_t count = input.size();
+	std::vector<Vector *> sources;
+	cast_chunk_.Reset();
+	for (idx_t i = 0; i < columns_.size(); i++) {
+		auto &source = input.data[columns_[i]];
+		auto &target = cast_chunk_.data[i];
+		if (source.GetType().id() == target.GetType().id()) {
+			sources.push_back(&source);
+			continue;
+		}
+		VectorOperations::DefaultCast(source, target, count);
+		sources.push_back(&target);
+	}
+	duckdb_compat::SetChildCardinality(cast_chunk_, count);
+	for (idx_t i = 0; i < columns_.size(); i++) {
+		sources[i]->ToUnifiedFormat(count, formats_[i]);
+	}
+}
+
+void RejectRowsAfterFit(const string &function_name, bool fitted, const DataChunk &input) {
+	if (fitted && input.size() > 0) {
+		throw InvalidInputException(
+		    "%s: the input query delivers its rows in several parts (UNION ALL, RIGHT or FULL JOIN); add an ORDER BY to "
+		    "it, or store its result in a table first",
+		    function_name);
+	}
+}
+
+size_t ModelThreads(ClientContext &context) {
+	return static_cast<size_t>(MaxValue<int64_t>(1, TaskScheduler::GetScheduler(context).NumberOfThreads()));
+}
+
+string VarcharSQL(const string &value) {
+	return "'" + EscapeSqlStringLiteral(value) + "'";
+}
+
+string VarcharListSQL(const vector<string> &values) {
+	string sql;
+	for (auto &value : values) {
+		sql += (sql.empty() ? "" : ", ") + VarcharSQL(value);
+	}
+	return "[" + sql + "]";
+}
+
+string BigintSQL(int64_t value) {
+	// Not <value>::BIGINT, which negates after the cast and so fails for the smallest BIGINT
+	return "CAST(" + std::to_string(value) + " AS BIGINT)";
+}
+
+string DoubleSQL(double value) {
+	// The exponent makes the literal a DOUBLE; without one it would be a DECIMAL first, which
+	// can round differently
+	std::ostringstream sql;
+	sql.imbue(std::locale::classic());
+	sql << std::scientific << std::setprecision(17) << value;
+	return "CAST(" + sql.str() + " AS DOUBLE)";
+}
+
+// Whether `table_name` is a table of a DuckDB database, whose scan is a single pipeline
+static bool IsBaseTable(ClientContext &context, const string &table_name) {
+	try {
+		auto entry = LookupRelationEntry(context, table_name);
+		return entry && entry->type == CatalogType::TABLE_ENTRY && entry->ParentCatalog().IsDuckCatalog();
+	} catch (const std::exception &) {
+		return false;
+	}
+}
+
+unique_ptr<TableRef> CallQueryFunction(ClientContext &context, const string &function_name, const string &table_name,
+                                       const vector<string> &input_columns, const string &columns_sql,
+                                       const vector<std::pair<string, string>> &options) {
+	string select_list;
+	vector<string> selected;
+	for (auto &column : input_columns) {
+		const bool repeated = std::any_of(selected.begin(), selected.end(),
+		                                  [&](const string &name) { return StringUtil::CIEquals(name, column); });
+		if (!repeated) {
+			selected.push_back(column);
+			select_list += (select_list.empty() ? "" : ", ") + QuoteSqlIdentifier(column);
+		}
+	}
+
+	string source = "SELECT " + select_list + " FROM " + BuildQueryTableRef(table_name);
+	if (!IsBaseTable(context, table_name)) {
+		// A view can contain a UNION ALL or an outer join, which the in-out function cannot read
+		// directly (RejectRowsAfterFit). The ORDER BY collects all rows first, in scan order.
+		string row_alias = "__anofox_row";
+		while (std::any_of(selected.begin(), selected.end(),
+		                   [&](const string &name) { return StringUtil::CIEquals(name, row_alias); })) {
+			row_alias += "_";
+		}
+		source = "SELECT " + select_list + " FROM (SELECT " + select_list + ", row_number() OVER () AS " + row_alias +
+		         " FROM " + BuildQueryTableRef(table_name) + ") ORDER BY " + row_alias;
+	}
+	string sql = "SELECT * FROM anofox_tab_" + function_name + "_query((" + source + "), " + columns_sql;
+	for (auto &option : options) {
+		sql += ", " + option.first + " := " + option.second;
+	}
+	sql += ")";
+	AnofoxTrace(AnofoxLogLevel::Debug, function_name + ": " + sql);
+	return ParseSubquery(sql, context, function_name + ": failed to parse the generated query");
+}
+
+static vector<string> ParameterNames(const vector<Parameter> &parameters) {
+	vector<string> names;
+	for (auto &parameter : parameters) {
+		names.push_back(parameter.name);
+	}
+	return names;
+}
+
+void RegisterTableNameFunction(ExtensionLoader &loader, const string &name, const vector<Parameter> &parameters,
+                               idx_t min_arity, const vector<Parameter> &named_only,
+                               table_function_bind_replace_t bind_replace, FunctionDescription description) {
+	const string full_name = "anofox_tab_" + name;
+	TableFunctionSet set(duckdb_compat::FunctionName(full_name));
+	for (idx_t arity = min_arity; arity <= parameters.size(); ++arity) {
+		vector<LogicalType> positional;
+		for (idx_t i = 0; i < arity; i++) {
+			positional.push_back(parameters[i].type);
+		}
+		TableFunction function(duckdb_compat::FunctionName(full_name), std::move(positional), nullptr, nullptr);
+		function.bind_replace = bind_replace;
+		// A name must not be both positional and named: DuckDB 2.0 rejects such a signature
+		for (idx_t i = arity; i < parameters.size(); i++) {
+			duckdb_compat::AddNamedParameter(function, parameters[i].name, parameters[i].type);
+		}
+		for (auto &parameter : named_only) {
+			duckdb_compat::AddNamedParameter(function, parameter.name, parameter.type);
+		}
+		AddIdColumnParameter(function);
+		set.AddFunction(std::move(function));
+	}
+	description.parameter_names = ParameterNames(parameters);
+	RegisterTableFunctionSetWithAlias(loader, std::move(set), name, {std::move(description)});
+}
+
+void RegisterQueryFunction(ExtensionLoader &loader, const string &name, const Parameter &columns,
+                           const vector<Parameter> &named, table_function_bind_t bind,
+                           table_function_init_global_t init, table_in_out_function_t collect,
+                           table_in_out_function_final_t finalize, FunctionDescription description) {
+	vector<LogicalType> positional = {LogicalType(LogicalTypeId::TABLE), columns.type};
+	TableFunction function(duckdb_compat::FunctionName("anofox_tab_" + name + "_query"), std::move(positional), nullptr,
+	                       bind, init);
+	function.in_out_function = collect;
+	function.in_out_function_final = finalize;
+	// row_id is the position of a row in the input: read it in order, on one thread (the global
+	// states keep the default MaxThreads() of 1)
+	function.order_preservation_type = OrderPreservationType::FIXED_ORDER;
+	for (auto &parameter : named) {
+		duckdb_compat::AddNamedParameter(function, parameter.name, parameter.type);
+	}
+	AddIdColumnParameter(function);
+	description.parameter_names = {"input_table", columns.name};
+	RegisterTableFunctionWithAlias(loader, std::move(function), name + "_query", {std::move(description)});
+}
+
+} // namespace anomaly
+
+using anomaly::FindOption;
+using anomaly::InputSchema;
+using anomaly::OptionOr;
+
+//===--------------------------------------------------------------------===//
 // Isolation Forest Table Function - Actual C++ Execution
 //===--------------------------------------------------------------------===//
 
-// Bind data for isolation forest table function (immutable after bind)
-struct IsolationForestBindData : public TableFunctionData {
-	string table_name;
-	vector<string> column_names;
-	size_t n_trees;
-	size_t sample_size;
-	double contamination;
+// The parameters of an isolation forest call, validated
+struct IsolationForestParameters {
+	size_t n_trees = 100;
+	size_t sample_size = 256;
+	double contamination = 0.1;
 	string output_mode;  // "summary" or "scores"
-	uint64_t seed;
-	bool has_seed;
-	bool is_multivariate;
-	size_t ndim;                              // Extended IF: hyperplane dimensions (1=axis-aligned)
-	anofox::CoefType coef_type;              // Extended IF: coefficient distribution
-	anofox::ScoringMetric scoring_metric;    // Scoring method: depth, density, adj_depth
-	string weight_column;                     // Optional weight column name (empty = uniform)
-	bool has_weight_column;
-	size_t ntry;                              // SCiForest: number of split candidates to evaluate (1=random IF)
-	double prob_pick_avg_gain;                // SCiForest: probability of selecting best-gain split (0=random, 1=always best)
-	IdColumn id_column;                       // Optional pass-through identifier ('scores' mode)
+	uint64_t seed = 0;
+	bool has_seed = false;
+	size_t ndim = 1;                                      // Extended IF: hyperplane dimensions (1=axis-aligned)
+	CoefType coef_type = CoefType::Uniform;               // Extended IF: coefficient distribution
+	ScoringMetric scoring_metric = ScoringMetric::Depth;  // Scoring method: depth, density, adj_depth
+	string weight_column;                                 // Optional weight column name (empty = uniform)
+	size_t ntry = 1;                                      // SCiForest: split candidates to evaluate (1=random IF)
+	double prob_pick_avg_gain = 0.0;                      // SCiForest: probability of the best-gain split (0=random)
 
-	IsolationForestBindData(string tbl, vector<string> cols, size_t trees, size_t sample,
-	                        double contam, string mode, uint64_t s, bool has_s, bool force_multivariate = false,
-	                        size_t dim = 1, anofox::CoefType coef = anofox::CoefType::Uniform,
-	                        anofox::ScoringMetric metric = anofox::ScoringMetric::Depth,
-	                        string weight_col = "", bool has_weight = false,
-	                        size_t ntry_val = 1, double prob_gain = 0.0)
-	    : table_name(std::move(tbl)), column_names(std::move(cols)),
-	      n_trees(trees), sample_size(sample), contamination(contam),
-	      output_mode(std::move(mode)), seed(s), has_seed(has_s),
-	      is_multivariate(force_multivariate || column_names.size() > 1),
-	      ndim(dim), coef_type(coef), scoring_metric(metric),
-	      weight_column(std::move(weight_col)), has_weight_column(has_weight),
-	      ntry(ntry_val), prob_pick_avg_gain(prob_gain) {}
+	bool HasWeightColumn() const {
+		return !weight_column.empty();
+	}
 };
 
-// Global state for isolation forest execution - stores mutable execution state
+// Bind data for isolation_forest_query and isolation_forest_mv_query (immutable after bind)
+struct IsolationForestBindData : public TableFunctionData {
+	string function_name;
+	bool is_multivariate = false;
+	IsolationForestParameters parameters;
+	vector<string> column_names;
+	vector<idx_t> read_columns;         // Input columns to read: the features, then the weight column (if any)
+	std::vector<bool> is_categorical;   // Per read column
+	bool use_mixed_path = false;        // FitMixed/ScoreBatchMixed instead of the numeric matrix
+	IdColumn id_column;                 // Optional pass-through identifier ('scores' mode)
+	idx_t id_col_idx = DConstants::INVALID_INDEX;
+};
+
+// Global state for isolation forest execution: the collected input, then the scores
 struct IsolationForestGlobalState : public GlobalTableFunctionState {
-	bool executed = false;
+	std::mutex lock;       // Pipelines of one input (UNION ALL) can overlap
+	bool computed = false;
 	idx_t current_row = 0;
 
-	// Model outputs computed during execution (stored here because bind_data
-	// is const). The scores from the fitted model are kept once and emitted
-	// incrementally; row ids and anomaly flags are derived during emission
-	// instead of buffering a duplicate per-row result vector.
+	// Collected input. Rows with a +-Inf feature are counted in non_finite_rows only.
+	unique_ptr<anomaly::FeatureReader> reader;
+	SelectionVector scored_rows;
+	int64_t source_row = 0;
+	size_t n_finite = 0;
+	double finite_sum = 0.0;             // univariate only
+	std::vector<double> flat_data;       // numeric path: row-major matrix of the finite rows
+	std::vector<ColumnInfo> column_info; // mixed path
+	std::vector<ColumnData> column_data; // mixed path
+	std::vector<double> sample_weights;  // mixed path, with a weight column
+	std::vector<bool> non_finite_rows;   // per scored row: +-Inf in a numeric feature
+
+	// Per scored row, in scan order; filled in 'scores' mode only
+	std::vector<double> first_column_values; // univariate only ("value" output column)
+	std::vector<int64_t> source_row_ids;     // 1-based scan position ("row_id")
+	unique_ptr<IdColumnBuffer> ids;          // id_column values (nullptr without id_column)
+
+	// Model outputs
 	std::vector<double> scores;
-	std::vector<double> first_column_values;  // univariate numeric path only ("value" output column)
-	std::vector<Value> id_values;              // id_column value per scored row (empty without id_column)
-	std::vector<int64_t> source_row_ids;       // 1-based scan position of each scored row ("row_id")
 	std::vector<bool> anomaly_flags;           // is_anomaly per scored row
 	double threshold = 0.0;
 	int64_t total_count = 0;
@@ -659,64 +932,44 @@ static void FinishIsolationForestScores(IsolationForestGlobalState &state, const
 }
 
 // Initialize global state
-static unique_ptr<GlobalTableFunctionState> IsolationForestInit(ClientContext &, TableFunctionInitInput &) {
-	return make_uniq<IsolationForestGlobalState>();
-}
-
-// Resolve the feature columns of an anomaly function at bind time: case-insensitive names
-// (the table's spelling is used from here on), unknown names are an error, and every column
-// must be numeric (BOOLEAN is cast to 0/1). With `allow_categorical` VARCHAR/ENUM columns are
-// accepted as categorical features (isolation_forest_mv). Without this check a VARCHAR column
-// was silently scored as a category (isolation_forest) or failed with a cast error (dbscan).
-static vector<string> ResolveFeatureColumns(ClientContext &context, const string &function_name,
-                                            const string &table_name, const vector<string> &requested,
-                                            bool allow_categorical) {
-	vector<string> names;
-	for (auto &column : ResolveColumns(context, function_name, table_name, requested)) {
-		auto type_id = column.type.id();
-		bool numeric = column.type.IsNumeric() || type_id == LogicalTypeId::BOOLEAN;
-		bool categorical = type_id == LogicalTypeId::VARCHAR || type_id == LogicalTypeId::ENUM;
-		if (!numeric && !(allow_categorical && categorical)) {
-			if (allow_categorical) {
-				throw BinderException("%s: column '%s' must be numeric or categorical (VARCHAR), got %s",
-				                      function_name, column.name, column.type.ToString());
-			}
-			throw BinderException("%s: column '%s' must be numeric, got %s", function_name, column.name,
-			                      column.type.ToString());
+static unique_ptr<GlobalTableFunctionState> IsolationForestInit(ClientContext &context, TableFunctionInitInput &input) {
+	auto &bind_data = input.bind_data->Cast<IsolationForestBindData>();
+	auto state = make_uniq<IsolationForestGlobalState>();
+	state->reader = make_uniq<anomaly::FeatureReader>(context, bind_data.read_columns, bind_data.is_categorical);
+	state->scored_rows.Initialize(STANDARD_VECTOR_SIZE);
+	if (bind_data.use_mixed_path) {
+		for (idx_t i = 0; i < bind_data.column_names.size(); ++i) {
+			const auto type = bind_data.is_categorical[i] ? FeatureType::CATEGORICAL : FeatureType::NUMERIC;
+			ColumnInfo info;
+			info.type = type;
+			info.name = bind_data.column_names[i];
+			state->column_info.push_back(std::move(info));
+			state->column_data.emplace_back(type);
 		}
-		names.push_back(std::move(column.name));
 	}
-	RejectDuplicateColumns(function_name, names);
-	return names;
+	if (bind_data.id_column.Enabled()) {
+		state->ids = make_uniq<IdColumnBuffer>(context, bind_data.id_column.type);
+	}
+	return state;
 }
 
-// Shared optional-parameter handling and validation for both isolation forest bind functions.
-// Integer parameters are read as signed int64_t and range-checked BEFORE casting to size_t,
-// so negative values are rejected instead of wrapping; doubles must be finite.
-// An optional positional parameter that is absent or NULL takes its default,
-// like the seed does; GetValue on a NULL Value would raise an INTERNAL error.
-template <class T>
-static T OptionalInput(const TableFunctionBindInput &input, idx_t index, T default_value) {
-	if (input.inputs.size() <= index || input.inputs[index].IsNull()) {
-		return default_value;
-	}
-	return input.inputs[index].GetValue<T>();
-}
+// Parameters of both isolation forest functions, positional (from index 2 on) or named, with
+// their defaults for an absent or NULL value. Integers are read as signed int64_t and
+// range-checked BEFORE casting to size_t, so negative values are rejected instead of
+// wrapping; doubles must be finite.
+static IsolationForestParameters ParseIsolationForestParameters(const TableFunctionBindInput &input,
+                                                                const string &function_name, bool is_multivariate,
+                                                                size_t n_columns) {
+	IsolationForestParameters result;
+	int64_t n_trees_val = OptionOr<int64_t>(input, 2, "n_trees", 100);
+	int64_t sample_size_val = OptionOr<int64_t>(input, 3, "sample_size", 256);
+	const double contamination = OptionOr<double>(input, 4, "contamination", 0.1);
+	const string output_mode = OptionOr<string>(input, 5, "output_mode", "summary");
 
-static void ParseIsolationForestCommonParameters(TableFunctionBindInput &input, const string &function_name,
-                                                 size_t &n_trees, size_t &sample_size, double &contamination,
-                                                 string &output_mode, uint64_t &seed, bool &has_seed) {
-	int64_t n_trees_val = OptionalInput<int64_t>(input, 2, 100);
-	int64_t sample_size_val = OptionalInput<int64_t>(input, 3, 256);
-	contamination = OptionalInput<double>(input, 4, 0.1);
-	output_mode = LowerOption(OptionalInput<string>(input, 5, "summary"));
-
-	// Seed parameter (optional, index 6); any signed value is an acceptable seed
-	seed = 0;
-	has_seed = false;
-	if (input.inputs.size() > 6 && !input.inputs[6].IsNull()) {
-		seed = static_cast<uint64_t>(input.inputs[6].GetValue<int64_t>());
-		has_seed = true;
+	// Any signed value is an acceptable seed
+	if (auto seed = FindOption(input, 6, "seed")) {
+		result.seed = static_cast<uint64_t>(seed->GetValue<int64_t>());
+		result.has_seed = true;
 	}
 
 	if (n_trees_val < 1 || n_trees_val > 500) {
@@ -728,520 +981,380 @@ static void ParseIsolationForestCommonParameters(TableFunctionBindInput &input, 
 	if (!std::isfinite(contamination) || contamination < 0.0 || contamination > 0.5) {
 		throw BinderException(function_name + ": contamination must be between 0.0 and 0.5 (finite)");
 	}
-	if (output_mode != "summary" && output_mode != "scores") {
-		throw BinderException(function_name + ": output_mode must be 'summary' or 'scores'");
+
+	result.output_mode = NormalizeAnomalyOutputMode(output_mode, "scores", function_name);
+	result.n_trees = static_cast<size_t>(n_trees_val);
+	result.sample_size = static_cast<size_t>(sample_size_val);
+	result.contamination = contamination;
+	if (!is_multivariate) {
+		return result;
 	}
 
-	n_trees = static_cast<size_t>(n_trees_val);
-	sample_size = static_cast<size_t>(sample_size_val);
-}
-
-// Bind function for univariate isolation forest
-static unique_ptr<FunctionData> IsolationForestBind(ClientContext &context, TableFunctionBindInput &input,
-                                                    vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
-	PostHogTelemetry::Instance().RecordFunctionCall("isolation_forest");
-	if (input.inputs.size() < 2) {
-		throw BinderException("isolation_forest requires at least 2 arguments: table_name, column_name");
-	}
-
-	string table_name = RequireNonNullArgument(input, 0, "isolation_forest", "table_name");
-	string column_name = RequireNonNullArgument(input, 1, "isolation_forest", "column_name");
-	vector<string> column_names = {column_name};
-
-	size_t n_trees;
-	size_t sample_size;
-	double contamination;
-	string output_mode;
-	uint64_t seed;
-	bool has_seed;
-	ParseIsolationForestCommonParameters(input, "isolation_forest", n_trees, sample_size, contamination, output_mode,
-	                                     seed, has_seed);
-
-	// Define output schema based on mode
-	if (output_mode == "scores") {
-		names.emplace_back("row_id");
-		return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-		names.emplace_back("value");
-		return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-		names.emplace_back("anomaly_score");
-		return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-		names.emplace_back("is_anomaly");
-		return_types.emplace_back(LogicalType(LogicalTypeId::BOOLEAN));
-	} else {
-		// Summary mode
-		names.emplace_back("status");
-		return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-		names.emplace_back("outlier_count");
-		return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-		names.emplace_back("total_count");
-		return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-		names.emplace_back("avg_value");
-		return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-		names.emplace_back("contamination");
-		return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-		names.emplace_back("n_trees");
-		return_types.emplace_back(LogicalType(LogicalTypeId::INTEGER));
-		names.emplace_back("message");
-		return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-	}
-
-	column_names = ResolveFeatureColumns(context, "isolation_forest", table_name, column_names, false);
-	auto id_column = BindIdColumn(context, input, "isolation_forest", table_name, output_mode == "scores", "scores");
-	InsertIdColumn(id_column, "isolation_forest", return_types, names);
-
-	auto bind_data = make_uniq<IsolationForestBindData>(table_name, column_names, n_trees, sample_size,
-	                                                    contamination, output_mode, seed, has_seed);
-	bind_data->id_column = std::move(id_column);
-	return std::move(bind_data);
-}
-
-// Bind function for multivariate isolation forest
-static unique_ptr<FunctionData> IsolationForestMultivariateBind(ClientContext &context, TableFunctionBindInput &input,
-                                                                 vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
-	PostHogTelemetry::Instance().RecordFunctionCall("isolation_forest_mv");
-	if (input.inputs.size() < 2) {
-		throw BinderException("isolation_forest_mv requires at least 2 arguments: table_name, column_names");
-	}
-
-	string table_name = RequireNonNullArgument(input, 0, "isolation_forest_mv", "table_name");
-
-	// Parse comma-separated column names
-	auto column_names = ParseCommaSeparatedColumns(RequireNonNullArgument(input, 1, "isolation_forest_mv", "column_names"));
-	if (column_names.empty()) {
-		throw BinderException("isolation_forest_mv: column_names must contain at least one column");
-	}
-
-	size_t n_trees;
-	size_t sample_size;
-	double contamination;
-	string output_mode;
-	uint64_t seed;
-	bool has_seed;
-	ParseIsolationForestCommonParameters(input, "isolation_forest_mv", n_trees, sample_size, contamination,
-	                                     output_mode, seed, has_seed);
-
-	// Extended IF: ndim parameter (optional, index 7)
-	size_t ndim = 1;  // Default: axis-aligned
-	if (input.inputs.size() > 7 && !input.inputs[7].IsNull()) {
-		int64_t ndim_val = input.inputs[7].GetValue<int64_t>();
+	if (auto ndim = FindOption(input, 7, "ndim")) {
+		int64_t ndim_val = ndim->GetValue<int64_t>();
 		if (ndim_val < 1) {
-			throw BinderException("isolation_forest_mv: ndim must be >= 1");
+			throw BinderException(function_name + ": ndim must be >= 1");
 		}
 		// A hyperplane cannot combine more columns than there are (duplicates are rejected
-		// when the columns are resolved below)
-		if (static_cast<uint64_t>(ndim_val) > column_names.size()) {
-			throw BinderException("isolation_forest_mv: ndim (%s) must not exceed the number of columns (%s)",
-			                      std::to_string(ndim_val), std::to_string(column_names.size()));
+		// when the columns are resolved)
+		if (static_cast<uint64_t>(ndim_val) > n_columns) {
+			throw BinderException("%s: ndim (%s) must not exceed the number of columns (%s)", function_name,
+			                      std::to_string(ndim_val), std::to_string(n_columns));
 		}
-		ndim = static_cast<size_t>(ndim_val);
+		result.ndim = static_cast<size_t>(ndim_val);
 	}
 
-	// Extended IF: coef_type parameter (optional, index 8)
-	anofox::CoefType coef_type = anofox::CoefType::Uniform;  // Default: uniform
-	if (input.inputs.size() > 8 && !input.inputs[8].IsNull()) {
-		string coef_type_str = input.inputs[8].ToString();
-		// Convert to lowercase for comparison
-		std::transform(coef_type_str.begin(), coef_type_str.end(), coef_type_str.begin(), ::tolower);
-		if (coef_type_str == "normal") {
-			coef_type = anofox::CoefType::Normal;
-		} else if (coef_type_str != "uniform") {
-			throw BinderException("isolation_forest_mv: coef_type must be 'uniform' or 'normal'");
-		}
+	const string coef_type = LowerOption(OptionOr<string>(input, 8, "coef_type", "uniform"));
+	if (coef_type == "normal") {
+		result.coef_type = CoefType::Normal;
+	} else if (coef_type != "uniform") {
+		throw BinderException(function_name + ": coef_type must be 'uniform' or 'normal'");
 	}
 
-	// scoring_metric parameter (optional, index 9)
-	anofox::ScoringMetric scoring_metric = anofox::ScoringMetric::Depth;  // Default: depth
-	if (input.inputs.size() > 9 && !input.inputs[9].IsNull()) {
-		string metric_str = input.inputs[9].ToString();
-		std::transform(metric_str.begin(), metric_str.end(), metric_str.begin(), ::tolower);
-		if (metric_str == "density") {
-			scoring_metric = anofox::ScoringMetric::Density;
-		} else if (metric_str == "adj_depth") {
-			scoring_metric = anofox::ScoringMetric::AdjDepth;
-		} else if (metric_str != "depth") {
-			throw BinderException("isolation_forest_mv: scoring_metric must be 'depth', 'density', or 'adj_depth'");
-		}
+	const string scoring_metric = LowerOption(OptionOr<string>(input, 9, "scoring_metric", "depth"));
+	if (scoring_metric == "density") {
+		result.scoring_metric = ScoringMetric::Density;
+	} else if (scoring_metric == "adj_depth") {
+		result.scoring_metric = ScoringMetric::AdjDepth;
+	} else if (scoring_metric != "depth") {
+		throw BinderException(function_name + ": scoring_metric must be 'depth', 'density', or 'adj_depth'");
 	}
 
-	// weight_column parameter (optional, index 10)
-	string weight_column;
-	bool has_weight_column = false;
-	if (input.inputs.size() > 10 && !input.inputs[10].IsNull()) {
-		weight_column = input.inputs[10].ToString();
-		has_weight_column = !weight_column.empty();
-	}
+	// An empty name means no weights
+	result.weight_column = OptionOr<string>(input, 10, "weight_column", "");
 
-	// SCiForest: ntry parameter (optional, index 11)
-	size_t ntry = 1;  // Default: single random split (standard IF)
-	if (input.inputs.size() > 11 && !input.inputs[11].IsNull()) {
-		int64_t ntry_val = input.inputs[11].GetValue<int64_t>();
-		if (ntry_val < 1) {
-			throw BinderException("isolation_forest_mv: ntry must be >= 1");
-		}
-		ntry = static_cast<size_t>(ntry_val);
+	const int64_t ntry_val = OptionOr<int64_t>(input, 11, "ntry", 1);
+	if (ntry_val < 1) {
+		throw BinderException(function_name + ": ntry must be >= 1");
 	}
+	result.ntry = static_cast<size_t>(ntry_val);
 
-	// SCiForest: prob_pick_avg_gain parameter (optional, index 12)
-	double prob_pick_avg_gain = 0.0;  // Default: always random (standard IF)
-	if (input.inputs.size() > 12 && !input.inputs[12].IsNull()) {
-		prob_pick_avg_gain = input.inputs[12].GetValue<double>();
-		if (!std::isfinite(prob_pick_avg_gain) || prob_pick_avg_gain < 0.0 || prob_pick_avg_gain > 1.0) {
-			throw BinderException("isolation_forest_mv: prob_pick_avg_gain must be between 0.0 and 1.0 (finite)");
-		}
+	const double prob_pick_avg_gain = OptionOr<double>(input, 12, "prob_pick_avg_gain", 0.0);
+	if (!std::isfinite(prob_pick_avg_gain) || prob_pick_avg_gain < 0.0 || prob_pick_avg_gain > 1.0) {
+		throw BinderException(function_name + ": prob_pick_avg_gain must be between 0.0 and 1.0 (finite)");
 	}
-
-	// Define output schema based on mode
-	if (output_mode == "scores") {
-		names.emplace_back("row_id");
-		return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-		names.emplace_back("anomaly_score");
-		return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-		names.emplace_back("is_anomaly");
-		return_types.emplace_back(LogicalType(LogicalTypeId::BOOLEAN));
-	} else {
-		// Summary mode
-		names.emplace_back("status");
-		return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-		names.emplace_back("outlier_count");
-		return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-		names.emplace_back("total_count");
-		return_types.emplace_back(LogicalType(LogicalTypeId::BIGINT));
-		names.emplace_back("n_columns");
-		return_types.emplace_back(LogicalType(LogicalTypeId::INTEGER));
-		names.emplace_back("contamination");
-		return_types.emplace_back(LogicalType(LogicalTypeId::DOUBLE));
-		names.emplace_back("n_trees");
-		return_types.emplace_back(LogicalType(LogicalTypeId::INTEGER));
-		names.emplace_back("message");
-		return_types.emplace_back(LogicalType(LogicalTypeId::VARCHAR));
-	}
-
-	column_names = ResolveFeatureColumns(context, "isolation_forest_mv", table_name, column_names, true);
-	if (has_weight_column) {
-		weight_column = ResolveFeatureColumns(context, "isolation_forest_mv", table_name, {weight_column}, false)[0];
-	}
-	auto id_column =
-	    BindIdColumn(context, input, "isolation_forest_mv", table_name, output_mode == "scores", "scores");
-	InsertIdColumn(id_column, "isolation_forest_mv", return_types, names);
-
-	// Force multivariate mode for this function (3-column output schema)
-	auto bind_data = make_uniq<IsolationForestBindData>(table_name, column_names, n_trees, sample_size,
-	                                                    contamination, output_mode, seed, has_seed, true, ndim,
-	                                                    coef_type, scoring_metric, weight_column, has_weight_column,
-	                                                    ntry, prob_pick_avg_gain);
-	bind_data->id_column = std::move(id_column);
-	return std::move(bind_data);
+	result.prob_pick_avg_gain = prob_pick_avg_gain;
+	return result;
 }
 
-// Execute isolation forest algorithm
-static void IsolationForestExecute(ClientContext &context, TableFunctionInput &data_p, DataChunk &output) {
+// Output schema of both isolation forest functions, without the id column
+static void DefineIsolationForestSchema(const string &output_mode, bool is_multivariate,
+                                        vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
+	const auto add = [&](const char *name, LogicalTypeId type) {
+		names.emplace_back(name);
+		return_types.emplace_back(LogicalType(type));
+	};
+	if (output_mode == "scores") {
+		add("row_id", LogicalTypeId::BIGINT);
+		if (!is_multivariate) {
+			add("value", LogicalTypeId::DOUBLE);
+		}
+		add("anomaly_score", LogicalTypeId::DOUBLE);
+		add("is_anomaly", LogicalTypeId::BOOLEAN);
+		return;
+	}
+	add("status", LogicalTypeId::VARCHAR);
+	add("outlier_count", LogicalTypeId::BIGINT);
+	add("total_count", LogicalTypeId::BIGINT);
+	if (is_multivariate) {
+		add("n_columns", LogicalTypeId::INTEGER);
+	} else {
+		add("avg_value", LogicalTypeId::DOUBLE);
+	}
+	add("contamination", LogicalTypeId::DOUBLE);
+	add("n_trees", LogicalTypeId::INTEGER);
+	add("message", LogicalTypeId::VARCHAR);
+}
+
+// The columns argument of a univariate (one name, taken as it is) or multivariate function
+static vector<string> RequestedFeatureColumns(const TableFunctionBindInput &input, const string &function_name,
+                                              bool is_multivariate) {
+	if (is_multivariate) {
+		return anomaly::ParseColumnNamesArgument(input, 1, function_name, "column_names");
+	}
+	return {RequireNonNullArgument(input, 1, function_name, "column_name")};
+}
+
+// isolation_forest and isolation_forest_mv: validate the call against the table, then run the
+// *_query function on it
+static unique_ptr<TableRef> ReplaceIsolationForest(ClientContext &context, TableFunctionBindInput &input,
+                                                   const string &function_name, bool is_multivariate) {
+	const string table_name = RequireNonNullArgument(input, 0, function_name, "table_name");
+	const auto requested = RequestedFeatureColumns(input, function_name, is_multivariate);
+	const auto parameters = ParseIsolationForestParameters(input, function_name, is_multivariate, requested.size());
+
+	const auto schema = InputSchema::FromTable(context, function_name, table_name);
+	vector<string> features;
+	for (auto column :
+	     anomaly::ResolveFeatureColumns(function_name, table_name, schema, requested, is_multivariate)) {
+		features.push_back(schema.names[column]);
+	}
+	vector<string> input_columns = features;
+	vector<std::pair<string, string>> options = {
+	    {"n_trees", anomaly::BigintSQL(static_cast<int64_t>(parameters.n_trees))},
+	    {"sample_size", anomaly::BigintSQL(static_cast<int64_t>(parameters.sample_size))},
+	    {"contamination", anomaly::DoubleSQL(parameters.contamination)},
+	    {"output_mode", anomaly::VarcharSQL(parameters.output_mode)}};
+	if (parameters.has_seed) {
+		options.emplace_back("seed", anomaly::BigintSQL(static_cast<int64_t>(parameters.seed)));
+	}
+	if (is_multivariate) {
+		const char *metric = parameters.scoring_metric == ScoringMetric::Density    ? "density"
+		                     : parameters.scoring_metric == ScoringMetric::AdjDepth ? "adj_depth"
+		                                                                            : "depth";
+		options.emplace_back("ndim", anomaly::BigintSQL(static_cast<int64_t>(parameters.ndim)));
+		options.emplace_back("coef_type",
+		                     anomaly::VarcharSQL(parameters.coef_type == CoefType::Normal ? "normal" : "uniform"));
+		options.emplace_back("scoring_metric", anomaly::VarcharSQL(metric));
+		options.emplace_back("ntry", anomaly::BigintSQL(static_cast<int64_t>(parameters.ntry)));
+		options.emplace_back("prob_pick_avg_gain", anomaly::DoubleSQL(parameters.prob_pick_avg_gain));
+	}
+	if (parameters.HasWeightColumn()) {
+		const auto weight = anomaly::ResolveFeatureColumns(function_name, table_name, schema,
+		                                                   {parameters.weight_column}, false)[0];
+		input_columns.push_back(schema.names[weight]);
+		options.emplace_back("weight_column", anomaly::VarcharSQL(schema.names[weight]));
+	}
+
+	const auto id_column =
+	    BindIdColumn(context, input, function_name, table_name, parameters.output_mode == "scores", "scores");
+	if (id_column.Enabled()) {
+		// Reports a name that collides with an output column under this function's name
+		vector<LogicalType> return_types;
+		duckdb_compat::BindNames names;
+		DefineIsolationForestSchema(parameters.output_mode, is_multivariate, return_types, names);
+		InsertIdColumn(id_column, function_name, return_types, names);
+		input_columns.push_back(id_column.name);
+		options.emplace_back("id_column", anomaly::VarcharSQL(id_column.name));
+	}
+	return anomaly::CallQueryFunction(context, function_name, table_name, input_columns,
+	                                  is_multivariate ? anomaly::VarcharListSQL(features)
+	                                                  : anomaly::VarcharSQL(features[0]),
+	                                  options);
+}
+
+static unique_ptr<TableRef> IsolationForestBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
+	return ReplaceIsolationForest(context, input, "isolation_forest", false);
+}
+
+static unique_ptr<TableRef> IsolationForestMultivariateBindReplace(ClientContext &context,
+                                                                   TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
+	return ReplaceIsolationForest(context, input, "isolation_forest_mv", true);
+}
+
+static unique_ptr<FunctionData> BindIsolationForestQuery(TableFunctionBindInput &input, const string &function_name,
+                                                         bool is_multivariate, vector<LogicalType> &return_types,
+                                                         duckdb_compat::BindNames &names) {
+	auto bind_data = make_uniq<IsolationForestBindData>();
+	bind_data->function_name = function_name;
+	bind_data->is_multivariate = is_multivariate;
+	const auto requested = RequestedFeatureColumns(input, function_name, is_multivariate);
+	bind_data->parameters = ParseIsolationForestParameters(input, function_name, is_multivariate, requested.size());
+	auto &parameters = bind_data->parameters;
+
+	const auto schema = InputSchema::FromQuery(input);
+	bind_data->read_columns =
+	    anomaly::ResolveFeatureColumns(function_name, "input_table", schema, requested, is_multivariate);
+	bool has_categorical = false;
+	for (auto column : bind_data->read_columns) {
+		const bool categorical = anomaly::IsCategoricalType(schema.types[column]);
+		bind_data->column_names.push_back(schema.names[column]);
+		bind_data->is_categorical.push_back(categorical);
+		has_categorical = has_categorical || categorical;
+	}
+	if (parameters.HasWeightColumn()) {
+		bind_data->read_columns.push_back(anomaly::ResolveFeatureColumns(function_name, "input_table", schema,
+		                                                                 {parameters.weight_column}, false)[0]);
+		bind_data->is_categorical.push_back(false);
+	}
+	// FitMixed/ScoreBatchMixed are required for categorical columns and all advanced
+	// parameters: weights, Extended IF (ndim), scoring metrics and SCiForest (ntry, gain)
+	bind_data->use_mixed_path = has_categorical || parameters.HasWeightColumn() || parameters.ndim > 1 ||
+	                            parameters.scoring_metric != ScoringMetric::Depth || parameters.ntry > 1 ||
+	                            parameters.prob_pick_avg_gain > 0.0;
+
+	DefineIsolationForestSchema(parameters.output_mode, is_multivariate, return_types, names);
+	bind_data->id_column =
+	    BindIdColumnFromSchema(input, function_name, schema.names, schema.types, parameters.output_mode == "scores",
+	                           "scores", bind_data->id_col_idx);
+	InsertIdColumn(bind_data->id_column, function_name, return_types, names);
+	return bind_data;
+}
+
+// The table-name functions call these too, so each call is recorded once
+static unique_ptr<FunctionData> IsolationForestQueryBind(ClientContext &, TableFunctionBindInput &input,
+                                                         vector<LogicalType> &return_types,
+                                                         duckdb_compat::BindNames &names) {
+	PostHogTelemetry::Instance().RecordFunctionCall("isolation_forest");
+	return BindIsolationForestQuery(input, "isolation_forest_query", false, return_types, names);
+}
+
+static unique_ptr<FunctionData> IsolationForestMultivariateQueryBind(ClientContext &, TableFunctionBindInput &input,
+                                                                     vector<LogicalType> &return_types,
+                                                                     duckdb_compat::BindNames &names) {
+	PostHogTelemetry::Instance().RecordFunctionCall("isolation_forest_mv");
+	return BindIsolationForestQuery(input, "isolation_forest_mv_query", true, return_types, names);
+}
+
+// Collect one input chunk. Every row is counted, so row_id is the 1-based position in the
+// input (the table row number), also after rows skipped because a value is NULL or NaN.
+static OperatorResultType IsolationForestCollect(ExecutionContext &exec, TableFunctionInput &data_p, DataChunk &input,
+                                                 DataChunk &output) {
 	auto &bind_data = data_p.bind_data->Cast<IsolationForestBindData>();
 	auto &state = data_p.global_state->Cast<IsolationForestGlobalState>();
+	ThrowIfInterrupted(exec.client);
+	std::lock_guard<std::mutex> guard(state.lock);
+	anomaly::RejectRowsAfterFit(bind_data.function_name, state.computed, input);
 
-	// Execute algorithm only once
-	if (!state.executed) {
-		state.executed = true;
+	const idx_t n_features = bind_data.column_names.size();
+	const bool has_weights = bind_data.parameters.HasWeightColumn();
+	const bool keep_rows = bind_data.parameters.output_mode == "scores";
+	auto &reader = *state.reader;
+	reader.Load(input);
+	idx_t n_scored = 0;
+	for (idx_t row = 0; row < input.size(); ++row) {
+		state.source_row++;
+		if (reader.HasNull(row)) {
+			continue;
+		}
 
-		auto con = OpenSiblingConnection(context);
-
-		// Step 1: Detect column types from the source table
-		std::vector<bool> is_categorical(bind_data.column_names.size(), false);
-		bool has_categorical = false;
-
-		{
-			// Build query to get column types (select one row with raw types)
-			string type_query = "SELECT ";
-			for (size_t i = 0; i < bind_data.column_names.size(); ++i) {
-				if (i > 0) type_query += ", ";
-				type_query += QuoteSqlIdentifier(bind_data.column_names[i]);
+		// Checked before rows with a NaN or +-Inf feature are left out of the fit, so an
+		// invalid weight is an error in any scored or skipped row
+		double weight = 0.0;
+		if (has_weights) {
+			weight = reader.Number(n_features, row);
+			if (weight < 0.0) {
+				throw InvalidInputException("sample_weights cannot contain negative values");
 			}
-			type_query += " FROM " + BuildQueryTableRef(bind_data.table_name) + " LIMIT 0";
-
-			auto type_result = con.Query(type_query);
-			if (type_result->HasError()) {
-				throw InvalidInputException("Failed to query source table: %s", type_result->GetError());
-			}
-
-			// Check column types from result schema
-			for (size_t i = 0; i < bind_data.column_names.size(); ++i) {
-				auto col_type = duckdb_compat::ResultTypes(*type_result)[i].id();
-				// VARCHAR, ENUM, and similar string types are categorical
-				if (col_type == LogicalTypeId::VARCHAR ||
-				    col_type == LogicalTypeId::ENUM) {
-					is_categorical[i] = true;
-					has_categorical = true;
-				}
+			if (!std::isfinite(weight)) {
+				throw InvalidInputException("sample_weights must contain finite non-negative values");
 			}
 		}
 
-		// Step 2: Build data query - keep VARCHAR as-is, cast numeric to DOUBLE
-		// Include weight column in the same query to guarantee row alignment
-		string column_list;
-		for (size_t i = 0; i < bind_data.column_names.size(); ++i) {
-			if (i > 0) column_list += ", ";
-			if (is_categorical[i]) {
-				column_list += "CAST(" + QuoteSqlIdentifier(bind_data.column_names[i]) + " AS VARCHAR)";
+		auto kind = IsolationRowKind::FINITE;
+		for (idx_t col = 0; col < n_features && kind != IsolationRowKind::SKIPPED_NAN; ++col) {
+			if (bind_data.is_categorical[col]) {
+				continue;
+			}
+			const double value = reader.Number(col, row);
+			if (std::isnan(value)) {
+				kind = IsolationRowKind::SKIPPED_NAN;
+			} else if (std::isinf(value)) {
+				kind = IsolationRowKind::NON_FINITE_ANOMALY;
+			}
+		}
+		if (kind == IsolationRowKind::SKIPPED_NAN) {
+			continue;
+		}
+
+		state.scored_rows.set_index(n_scored++, row);
+		if (keep_rows) {
+			state.source_row_ids.push_back(state.source_row);
+			if (!bind_data.is_multivariate) {
+				state.first_column_values.push_back(reader.Number(0, row));
+			}
+		}
+		state.non_finite_rows.push_back(kind == IsolationRowKind::NON_FINITE_ANOMALY);
+		// +-Inf rows are anomalies by definition and stay out of the trees
+		if (kind == IsolationRowKind::NON_FINITE_ANOMALY) {
+			continue;
+		}
+
+		state.n_finite++;
+		if (!bind_data.is_multivariate) {
+			state.finite_sum += reader.Number(0, row);
+		}
+		for (idx_t col = 0; col < n_features; ++col) {
+			if (!bind_data.use_mixed_path) {
+				state.flat_data.push_back(reader.Number(col, row));
+			} else if (bind_data.is_categorical[col]) {
+				state.column_data[col].category_indices.push_back(
+				    state.column_info[col].AddCategory(reader.Text(col, row)));
 			} else {
-				column_list += "CAST(" + QuoteSqlIdentifier(bind_data.column_names[i]) + " AS DOUBLE)";
+				state.column_data[col].numeric_values.push_back(reader.Number(col, row));
 			}
 		}
-		// Append weight column to query if provided (will be last column in result)
-		idx_t weight_col_idx = bind_data.column_names.size();  // Index of weight column in result
-		if (bind_data.has_weight_column) {
-			column_list += ", CAST(" + QuoteSqlIdentifier(bind_data.weight_column) + " AS DOUBLE)";
+		if (has_weights) {
+			state.sample_weights.push_back(weight);
 		}
-		// Feature (+ weight) columns: the ones that must be non-NULL for a row
-		// to be scored. The id column (if any) is read last in the same query,
-		// so each id stays with its own row; it is never a filter (NULL ids
-		// are passed through).
-		const idx_t n_checked_cols = bind_data.column_names.size() + (bind_data.has_weight_column ? 1 : 0);
-		const idx_t id_col_idx = n_checked_cols;
-		column_list += bind_data.id_column.SelectSuffix();
+	}
+	if (state.ids) {
+		// The id is never a filter: NULL ids are passed through
+		state.ids->Append(input.data[bind_data.id_col_idx], state.scored_rows, n_scored);
+	}
 
-		// No WHERE clause: every row of the scan is read and counted, so row_id
-		// is the 1-based position in the scan order (the table row number),
-		// also after rows that are skipped below because a value is NULL.
-		string query = "SELECT " + column_list + " FROM " + BuildQueryTableRef(bind_data.table_name);
-		int64_t source_row = 0;
+	duckdb_compat::SetChildCardinality(output, 0);
+	return OperatorResultType::NEED_MORE_INPUT;
+}
 
-		// Stream the input instead of materializing the full result; model
-		// fitting requires the complete dataset, so the feature columns built
-		// below are the only full copy that is kept.
-		auto result = StreamQuery(con, query);
-		if (result->HasError()) {
-			throw InvalidInputException("Failed to query source table: %s", result->GetError());
-		}
+// Fit the forest on the collected rows and score them
+static void ComputeIsolationForest(ClientContext &context, const IsolationForestBindData &bind_data,
+                                   IsolationForestGlobalState &state) {
+	const bool univariate = !bind_data.is_multivariate;
+	if (state.n_finite == 0) {
+		FinishIsolationForestScores(state, nullptr, {}, state.non_finite_rows, 0.0, univariate);
+		return;
+	}
 
-		// Determine seed
-		uint64_t actual_seed = bind_data.has_seed ? bind_data.seed :
-			static_cast<uint64_t>(std::chrono::high_resolution_clock::now().time_since_epoch().count());
+	auto &parameters = bind_data.parameters;
+	const uint64_t seed =
+	    parameters.has_seed
+	        ? parameters.seed
+	        : static_cast<uint64_t>(std::chrono::high_resolution_clock::now().time_since_epoch().count());
+	IsolationForest forest(parameters.n_trees, parameters.sample_size, parameters.contamination, seed, parameters.ndim,
+	                       parameters.coef_type, parameters.scoring_metric, parameters.ntry,
+	                       parameters.prob_pick_avg_gain);
+	forest.SetInterruptCheck([&context]() { ThrowIfInterrupted(context); });
+	forest.SetMaxThreads(anomaly::ModelThreads(context));
 
-		// Use mixed-type path if:
-		// - has categorical columns, OR
-		// - has weight column, OR
-		// - uses Extended IF (ndim > 1), OR
-		// - uses non-default scoring metric, OR
-		// - uses SCiForest (ntry > 1 or prob_pick_avg_gain > 0)
-		// Note: FitMixed/ScoreBatchMixed are required for all advanced parameters
-		bool use_mixed_path = has_categorical ||
-		                      bind_data.has_weight_column ||
-		                      bind_data.ndim > 1 ||
-		                      bind_data.scoring_metric != anofox::ScoringMetric::Depth ||
-		                      bind_data.ntry > 1 ||
-		                      bind_data.prob_pick_avg_gain > 0.0;
-		if (use_mixed_path) {
-			// Mixed-type path: use ColumnData and FitMixed
-			std::vector<ColumnInfo> column_info(bind_data.column_names.size());
-			std::vector<ColumnData> data(bind_data.column_names.size());
+	std::vector<double> finite_scores;
+	if (bind_data.use_mixed_path) {
+		forest.FitMixed(state.column_data, state.column_info, state.sample_weights);
+		finite_scores = forest.ScoreBatchMixed(state.column_data);
+	} else {
+		const size_t n_features = bind_data.column_names.size();
+		forest.FitFlat(state.flat_data, state.n_finite, n_features);
+		finite_scores = forest.ScoreBatchFlat(state.flat_data, state.n_finite, n_features);
+	}
+	FinishIsolationForestScores(state, &forest, finite_scores, state.non_finite_rows, state.finite_sum, univariate);
+	// The input is not needed to emit the result
+	std::vector<double>().swap(state.flat_data);
+	std::vector<ColumnData>().swap(state.column_data);
+	std::vector<double>().swap(state.sample_weights);
+}
 
-			// Initialize column info and data
-			for (size_t i = 0; i < bind_data.column_names.size(); ++i) {
-				if (is_categorical[i]) {
-					column_info[i].type = FeatureType::CATEGORICAL;
-					data[i].type = FeatureType::CATEGORICAL;
-				} else {
-					column_info[i].type = FeatureType::NUMERIC;
-					data[i].type = FeatureType::NUMERIC;
-				}
-				column_info[i].name = bind_data.column_names[i];
-			}
-
-			double sum_first_col = 0.0;
-			std::vector<double> sample_weights;  // Collected during data fetch if weight column provided
-			std::vector<bool> non_finite_rows;   // per scored row: +-Inf in a numeric feature
-
-			// Read data and build category mappings, reading chunks through
-			// UnifiedVectorFormat typed accessors. The weight column (if
-			// present) is the last column in the result.
-			std::vector<UnifiedVectorFormat> formats;
-			while (true) {
-				ThrowIfInterrupted(context);
-				auto chunk = result->Fetch();
-				if (!chunk || chunk->size() == 0) break;
-
-				const idx_t chunk_cols = chunk->ColumnCount();
-				formats.resize(chunk_cols);
-				for (idx_t col = 0; col < chunk_cols; ++col) {
-					chunk->data[col].ToUnifiedFormat(chunk->size(), formats[col]);
-				}
-
-				for (idx_t row = 0; row < chunk->size(); ++row) {
-					source_row++;
-					bool valid_row = true;
-					for (idx_t col = 0; col < n_checked_cols; ++col) {
-						if (!formats[col].validity.RowIsValid(formats[col].sel->get_index(row))) {
-							valid_row = false;
-							break;
-						}
-					}
-					if (!valid_row) continue;
-
-					auto kind = IsolationRowKind::FINITE;
-					for (idx_t col = 0; col < bind_data.column_names.size() && kind != IsolationRowKind::SKIPPED_NAN;
-					     ++col) {
-						if (is_categorical[col]) {
-							continue;
-						}
-						double v = UnifiedVectorFormat::GetData<double>(formats[col])[formats[col].sel->get_index(row)];
-						if (std::isnan(v)) {
-							kind = IsolationRowKind::SKIPPED_NAN;
-						} else if (std::isinf(v)) {
-							kind = IsolationRowKind::NON_FINITE_ANOMALY;
-						}
-					}
-					if (kind == IsolationRowKind::SKIPPED_NAN) continue;
-
-					state.source_row_ids.push_back(source_row);
-					if (bind_data.id_column.Enabled()) {
-						state.id_values.push_back(chunk->data[id_col_idx].GetValue(row));
-					}
-					non_finite_rows.push_back(kind == IsolationRowKind::NON_FINITE_ANOMALY);
-					// +-Inf rows are anomalies by definition and stay out of the trees
-					if (kind == IsolationRowKind::NON_FINITE_ANOMALY) continue;
-
-					// Process feature columns (not including weight column)
-					for (idx_t col = 0; col < bind_data.column_names.size(); ++col) {
-						auto idx = formats[col].sel->get_index(row);
-						if (is_categorical[col]) {
-							string cat_val = UnifiedVectorFormat::GetData<string_t>(formats[col])[idx].GetString();
-							int cat_idx = column_info[col].AddCategory(cat_val);
-							data[col].category_indices.push_back(cat_idx);
-						} else {
-							double num_val = UnifiedVectorFormat::GetData<double>(formats[col])[idx];
-							data[col].numeric_values.push_back(num_val);
-							if (col == 0 && !bind_data.is_multivariate) {
-								sum_first_col += num_val;
-							}
-						}
-					}
-
-					// Extract weight value if weight column is present (last column in result)
-					if (bind_data.has_weight_column) {
-						auto idx = formats[weight_col_idx].sel->get_index(row);
-						sample_weights.push_back(UnifiedVectorFormat::GetData<double>(formats[weight_col_idx])[idx]);
-					}
-				}
-			}
-			if (result->HasError()) {
-				throw InvalidInputException("Failed to query source table: %s", result->GetError());
-			}
-
-			size_t n_rows = data.empty() ? 0 : data[0].size();
-
-			if (n_rows == 0) {
-				FinishIsolationForestScores(state, nullptr, {}, non_finite_rows, 0.0, !bind_data.is_multivariate);
-			} else {
-				// Create and fit isolation forest with mixed-type data (Extended IF with ndim/coef_type, scoring_metric, SCiForest with ntry/prob_pick_avg_gain)
-				IsolationForest forest(bind_data.n_trees, bind_data.sample_size, bind_data.contamination,
-				                       actual_seed, bind_data.ndim, bind_data.coef_type, bind_data.scoring_metric,
-				                       bind_data.ntry, bind_data.prob_pick_avg_gain);
-				forest.SetInterruptCheck([&context]() { ThrowIfInterrupted(context); });
-
-				// sample_weights was already collected during data fetch (guarantees correct row alignment)
-				forest.FitMixed(data, column_info, sample_weights);
-
-				// Score all points directly into the state; row ids and
-				// anomaly flags are derived during emission
-				auto finite_scores = forest.ScoreBatchMixed(data);
-				FinishIsolationForestScores(state, &forest, finite_scores, non_finite_rows, sum_first_col,
-				                            !bind_data.is_multivariate);
-			}
-		} else {
-			// Numeric-only path: use original vector<vector<double>> format
-			std::vector<std::vector<double>> data;
-			double sum_first_col = 0.0;
-			std::vector<bool> non_finite_rows;  // per scored row: +-Inf in a feature
-
-			std::vector<UnifiedVectorFormat> formats;
-			while (true) {
-				ThrowIfInterrupted(context);
-				auto chunk = result->Fetch();
-				if (!chunk || chunk->size() == 0) break;
-
-				const idx_t chunk_cols = chunk->ColumnCount();
-				formats.resize(chunk_cols);
-				for (idx_t col = 0; col < chunk_cols; ++col) {
-					chunk->data[col].ToUnifiedFormat(chunk->size(), formats[col]);
-				}
-
-				for (idx_t row = 0; row < chunk->size(); ++row) {
-					source_row++;
-					bool valid_row = true;
-					for (idx_t col = 0; col < n_checked_cols; ++col) {
-						if (!formats[col].validity.RowIsValid(formats[col].sel->get_index(row))) {
-							valid_row = false;
-							break;
-						}
-					}
-					if (!valid_row) continue;
-
-					// The numeric path has no weight column: every checked column is a feature
-					std::vector<double> point(n_checked_cols);
-					auto kind = IsolationRowKind::FINITE;
-					for (idx_t col = 0; col < n_checked_cols; ++col) {
-						point[col] = UnifiedVectorFormat::GetData<double>(formats[col])[formats[col].sel->get_index(row)];
-						if (std::isnan(point[col])) {
-							kind = IsolationRowKind::SKIPPED_NAN;
-							break;
-						}
-						if (std::isinf(point[col])) {
-							kind = IsolationRowKind::NON_FINITE_ANOMALY;
-						}
-					}
-					// NaN is skipped like NULL (the row keeps its row_id slot)
-					if (kind == IsolationRowKind::SKIPPED_NAN) continue;
-
-					state.source_row_ids.push_back(source_row);
-					if (bind_data.id_column.Enabled()) {
-						state.id_values.push_back(chunk->data[id_col_idx].GetValue(row));
-					}
-					if (!bind_data.is_multivariate) {
-						// Retain the raw input values for the "value" output column
-						state.first_column_values.push_back(point[0]);
-					}
-					non_finite_rows.push_back(kind == IsolationRowKind::NON_FINITE_ANOMALY);
-					// +-Inf rows are anomalies by definition and stay out of the trees
-					if (kind == IsolationRowKind::NON_FINITE_ANOMALY) continue;
-					if (!bind_data.is_multivariate) {
-						sum_first_col += point[0];
-					}
-					data.push_back(std::move(point));
-				}
-			}
-			if (result->HasError()) {
-				throw InvalidInputException("Failed to query source table: %s", result->GetError());
-			}
-
-			if (data.empty()) {
-				FinishIsolationForestScores(state, nullptr, {}, non_finite_rows, 0.0, !bind_data.is_multivariate);
-			} else {
-				// Create and fit isolation forest (ndim/coef_type/scoring_metric/ntry/prob_pick_avg_gain passed but only used for multivariate)
-				IsolationForest forest(bind_data.n_trees, bind_data.sample_size, bind_data.contamination,
-				                       actual_seed, bind_data.ndim, bind_data.coef_type, bind_data.scoring_metric,
-				                       bind_data.ntry, bind_data.prob_pick_avg_gain);
-				forest.SetInterruptCheck([&context]() { ThrowIfInterrupted(context); });
-				forest.Fit(data);
-
-				// Score all points directly into the state; row ids and
-				// anomaly flags are derived during emission
-				auto finite_scores = forest.ScoreBatch(data);
-				FinishIsolationForestScores(state, &forest, finite_scores, non_finite_rows, sum_first_col,
-				                            !bind_data.is_multivariate);
-			}
-		}
+static OperatorFinalizeResultType IsolationForestFinalize(ExecutionContext &exec, TableFunctionInput &data_p,
+                                                          DataChunk &output) {
+	auto &bind_data = data_p.bind_data->Cast<IsolationForestBindData>();
+	auto &state = data_p.global_state->Cast<IsolationForestGlobalState>();
+	auto &parameters = bind_data.parameters;
+	std::lock_guard<std::mutex> guard(state.lock);
+	if (!state.computed) {
+		state.computed = true;
+		ComputeIsolationForest(exec.client, bind_data, state);
 	}
 
 	// Output results, streamed chunk-wise from the scores held in the state
-	if (bind_data.output_mode == "scores") {
+	if (parameters.output_mode == "scores") {
 		// Scores mode - return individual rows
-		idx_t count = MinValue<idx_t>(state.scores.size() - state.current_row, STANDARD_VECTOR_SIZE);
+		const idx_t remaining = state.scores.size() - state.current_row;
+		if (remaining == 0) {
+			duckdb_compat::SetChildCardinality(output, 0);
+			return OperatorFinalizeResultType::FINISHED;
+		}
+		// The ids are in scan order like the scores; their chunks set the size of the output
+		const idx_t count = state.ids ? state.ids->NextChunk() : MinValue<idx_t>(remaining, STANDARD_VECTOR_SIZE);
+		if (count == 0 || count > remaining) {
+			throw InternalException("%s: the id column does not match the scored rows", bind_data.function_name);
+		}
 		duckdb_compat::SetChildCardinality(output, count);
 
 		auto row_ids = duckdb_compat::FlatData<int64_t>(output.data[0]);
 		idx_t col = 1;
-		Vector *id_vec = nullptr;
-		if (bind_data.id_column.Enabled()) {
-			id_vec = &output.data[col++];
+		if (state.ids) {
+			state.ids->CopyChunk(output.data[col++]);
 		}
 		double *values = nullptr;
 		if (!bind_data.is_multivariate) {
@@ -1253,83 +1366,84 @@ static void IsolationForestExecute(ClientContext &context, TableFunctionInput &d
 		for (idx_t i = 0; i < count; ++i) {
 			idx_t r = state.current_row + i;
 			row_ids[i] = state.source_row_ids[r];
-			if (id_vec) {
-				// Scores are in scan order, like the ids captured with them
-				id_vec->SetValue(i, state.id_values[r]);
-			}
 			if (values) {
-				// Mixed-type univariate input has no numeric first column; it reports 0.0
-				values[i] = r < state.first_column_values.size() ? state.first_column_values[r] : 0.0;
+				values[i] = state.first_column_values[r];
 			}
 			anomaly_scores[i] = state.scores[r];
 			is_anomaly[i] = state.anomaly_flags[r];
 		}
 		state.current_row += count;
-	} else {
-		// Summary mode - return single row
-		if (state.current_row == 0) {
-			string status = state.outlier_count > 0 ? "fail" : "pass";
-			string message = state.outlier_count == 0 ?
-				"No anomalies detected" :
-				std::to_string(state.outlier_count) + " anomalies detected";
-
-			if (bind_data.is_multivariate) {
-				output.SetValue(0, 0, Value(status));
-				output.SetValue(1, 0, Value::BIGINT(state.outlier_count));
-				output.SetValue(2, 0, Value::BIGINT(state.total_count));
-				output.SetValue(3, 0, Value::INTEGER(static_cast<int32_t>(bind_data.column_names.size())));
-				output.SetValue(4, 0, Value::DOUBLE(bind_data.contamination));
-				output.SetValue(5, 0, Value::INTEGER(static_cast<int32_t>(bind_data.n_trees)));
-				output.SetValue(6, 0, Value(message));
-			} else {
-				output.SetValue(0, 0, Value(status));
-				output.SetValue(1, 0, Value::BIGINT(state.outlier_count));
-				output.SetValue(2, 0, Value::BIGINT(state.total_count));
-				output.SetValue(3, 0, state.avg_is_null ? Value(LogicalType::DOUBLE) : Value::DOUBLE(state.avg_value));
-				output.SetValue(4, 0, Value::DOUBLE(bind_data.contamination));
-				output.SetValue(5, 0, Value::INTEGER(static_cast<int32_t>(bind_data.n_trees)));
-				output.SetValue(6, 0, Value(message));
-			}
-			duckdb_compat::SetChildCardinality(output, 1);
-			state.current_row = 1;
-		} else {
-			duckdb_compat::SetChildCardinality(output, 0);
-		}
+		return state.current_row < state.scores.size() ? OperatorFinalizeResultType::HAVE_MORE_OUTPUT
+		                                               : OperatorFinalizeResultType::FINISHED;
 	}
+
+	// Summary mode - return single row, also for an empty input
+	if (state.current_row > 0) {
+		duckdb_compat::SetChildCardinality(output, 0);
+		return OperatorFinalizeResultType::FINISHED;
+	}
+	state.current_row = 1;
+	string status = state.outlier_count > 0 ? "fail" : "pass";
+	string message = state.outlier_count == 0 ? "No anomalies detected"
+	                                          : std::to_string(state.outlier_count) + " anomalies detected";
+	output.data[0].SetValue(0, Value(status));
+	output.data[1].SetValue(0, Value::BIGINT(state.outlier_count));
+	output.data[2].SetValue(0, Value::BIGINT(state.total_count));
+	if (bind_data.is_multivariate) {
+		output.data[3].SetValue(0, Value::INTEGER(static_cast<int32_t>(bind_data.column_names.size())));
+	} else {
+		output.data[3].SetValue(0, state.avg_is_null ? Value(LogicalType(LogicalTypeId::DOUBLE))
+		                                             : Value::DOUBLE(state.avg_value));
+	}
+	output.data[4].SetValue(0, Value::DOUBLE(parameters.contamination));
+	output.data[5].SetValue(0, Value::INTEGER(static_cast<int32_t>(parameters.n_trees)));
+	output.data[6].SetValue(0, Value(message));
+	duckdb_compat::SetChildCardinality(output, 1);
+	return OperatorFinalizeResultType::FINISHED;
 }
 
 //===--------------------------------------------------------------------===//
 // DBSCAN Table Function - Actual C++ Execution
 //===--------------------------------------------------------------------===//
 
-// Bind data for DBSCAN table function (immutable after bind)
-struct DBSCANBindData : public TableFunctionData {
-	string table_name;
-	vector<string> column_names;
-	double eps;
-	int64_t min_pts;
+// The parameters of a DBSCAN call, validated
+struct DBSCANParameters {
+	double eps = 0.5;
+	int64_t min_pts = 5;
 	string output_mode; // "summary" or "clusters"
-	bool is_multivariate;
-	IdColumn id_column; // Optional pass-through identifier ('clusters' mode)
-
-	DBSCANBindData(string tbl, vector<string> cols, double eps_val, int64_t min_pts_val, string mode,
-	               bool force_multivariate)
-	    : table_name(std::move(tbl)), column_names(std::move(cols)), eps(eps_val), min_pts(min_pts_val),
-	      output_mode(std::move(mode)), is_multivariate(force_multivariate || column_names.size() > 1) {
-	}
+	DistanceMetric metric = DistanceMetric::EUCLIDEAN;
 };
 
-// Global state for DBSCAN execution - stores mutable execution state
+// Bind data for dbscan_query and dbscan_mv_query (immutable after bind)
+struct DBSCANBindData : public TableFunctionData {
+	string function_name;
+	bool is_multivariate = false;
+	DBSCANParameters parameters;
+	vector<idx_t> feature_columns; // Input columns to cluster
+	IdColumn id_column;            // Optional pass-through identifier ('clusters' mode)
+	idx_t id_col_idx = DConstants::INVALID_INDEX;
+};
+
+// Global state for DBSCAN execution: the collected input, then the clustering
 struct DBSCANGlobalState : public GlobalTableFunctionState {
-	bool executed = false;
+	std::mutex lock;       // Pipelines of one input (UNION ALL) can overlap
+	bool computed = false;
 	idx_t current_row = 0;
 
-	// Results computed during execution (stored here because bind_data is const)
+	// Collected input
+	unique_ptr<anomaly::FeatureReader> reader;
+	SelectionVector kept_rows;
+	int64_t source_row = 0;
+	std::vector<double> flat_data; // row-major: one value per feature and point
+
+	// Per point, in scan order; filled in 'clusters' mode only
+	std::vector<int64_t> source_row_ids;     // 1-based scan position ("row_id")
+	unique_ptr<IdColumnBuffer> ids;          // id_column values (nullptr without id_column)
+	std::vector<double> first_column_values; // univariate only ("value" output column)
+
+	// Clustering
 	std::vector<DBSCANPoint> points;
 	std::vector<double> anomaly_scores;
-	std::vector<double> first_column_values; // univariate only
-	std::vector<Value> id_values;            // id_column value per point (empty without id_column)
-	std::vector<int64_t> source_row_ids;     // 1-based scan position of each point ("row_id")
 	int64_t total_count = 0;
 	int64_t cluster_count = 0;
 	int64_t noise_count = 0;
@@ -1337,26 +1451,53 @@ struct DBSCANGlobalState : public GlobalTableFunctionState {
 };
 
 // Initialize global state
-static unique_ptr<GlobalTableFunctionState> DBSCANInit(ClientContext &, TableFunctionInitInput &) {
-	return make_uniq<DBSCANGlobalState>();
+static unique_ptr<GlobalTableFunctionState> DBSCANInit(ClientContext &context, TableFunctionInitInput &input) {
+	auto &bind_data = input.bind_data->Cast<DBSCANBindData>();
+	auto state = make_uniq<DBSCANGlobalState>();
+	state->reader = make_uniq<anomaly::FeatureReader>(context, bind_data.feature_columns,
+	                                                  std::vector<bool>(bind_data.feature_columns.size(), false));
+	state->kept_rows.Initialize(STANDARD_VECTOR_SIZE);
+	if (bind_data.id_column.Enabled()) {
+		state->ids = make_uniq<IdColumnBuffer>(context, bind_data.id_column.type);
+	}
+	return state;
 }
 
-// Shared optional-parameter handling and validation for both DBSCAN bind functions
-static void ParseDBSCANParameters(TableFunctionBindInput &input, const string &function_name, double &eps,
-                                  int64_t &min_pts, string &output_mode) {
-	eps = OptionalInput<double>(input, 2, 0.5);
-	min_pts = OptionalInput<int64_t>(input, 3, 5);
-	output_mode = LowerOption(OptionalInput<string>(input, 4, "summary"));
+static const char *DistanceMetricToString(DistanceMetric metric) {
+	switch (metric) {
+	case DistanceMetric::MANHATTAN:
+		return "manhattan";
+	case DistanceMetric::CHEBYSHEV:
+		return "chebyshev";
+	default:
+		return "euclidean";
+	}
+}
 
-	if (!std::isfinite(eps) || eps <= 0.0) {
+// Parameters of both DBSCAN functions, positional (from index 2 on) or named, with their
+// defaults for an absent or NULL value; metric is always named
+static DBSCANParameters ParseDBSCANParameters(const TableFunctionBindInput &input, const string &function_name) {
+	DBSCANParameters result;
+	result.eps = OptionOr<double>(input, 2, "eps", 0.5);
+	result.min_pts = OptionOr<int64_t>(input, 3, "min_pts", 5);
+	const string output_mode = OptionOr<string>(input, 4, "output_mode", "summary");
+	const string metric = LowerOption(OptionOr<string>(input, anomaly::NAMED_ONLY, "metric", "euclidean"));
+
+	if (!std::isfinite(result.eps) || result.eps <= 0.0) {
 		throw BinderException(function_name + ": eps must be a finite number > 0.0");
 	}
-	if (min_pts < 1) {
+	if (result.min_pts < 1) {
 		throw BinderException(function_name + ": min_pts must be >= 1");
 	}
-	if (output_mode != "summary" && output_mode != "clusters") {
-		throw BinderException(function_name + ": output_mode must be 'summary' or 'clusters'");
+	result.output_mode = NormalizeAnomalyOutputMode(output_mode, "clusters", function_name);
+	if (metric == "manhattan") {
+		result.metric = DistanceMetric::MANHATTAN;
+	} else if (metric == "chebyshev") {
+		result.metric = DistanceMetric::CHEBYSHEV;
+	} else if (metric != "euclidean") {
+		throw BinderException("%s: metric must be 'euclidean', 'manhattan', or 'chebyshev'", function_name);
 	}
+	return result;
 }
 
 // Shared output schema for both DBSCAN functions
@@ -1407,59 +1548,85 @@ static void DefineDBSCANSchema(const string &output_mode, bool include_value, bo
 	}
 }
 
-// Bind function for univariate DBSCAN
-static unique_ptr<FunctionData> DBSCANBind(ClientContext &context, TableFunctionBindInput &input,
-                                           vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
-	PostHogTelemetry::Instance().RecordFunctionCall("metric_dbscan");
-	if (input.inputs.size() < 2) {
-		throw BinderException("dbscan requires at least 2 arguments: table_name, column_name");
+// dbscan and dbscan_mv: validate the call against the table, then run the *_query function on it
+static unique_ptr<TableRef> ReplaceDBSCAN(ClientContext &context, TableFunctionBindInput &input,
+                                          const string &function_name, bool is_multivariate) {
+	const string table_name = RequireNonNullArgument(input, 0, function_name, "table_name");
+	const auto requested = RequestedFeatureColumns(input, function_name, is_multivariate);
+	const auto parameters = ParseDBSCANParameters(input, function_name);
+
+	const auto schema = InputSchema::FromTable(context, function_name, table_name);
+	vector<string> features;
+	for (auto column : anomaly::ResolveFeatureColumns(function_name, table_name, schema, requested, false)) {
+		features.push_back(schema.names[column]);
 	}
+	vector<string> input_columns = features;
+	vector<std::pair<string, string>> options = {
+	    {"eps", anomaly::DoubleSQL(parameters.eps)},
+	    {"min_pts", anomaly::BigintSQL(parameters.min_pts)},
+	    {"metric", anomaly::VarcharSQL(DistanceMetricToString(parameters.metric))},
+	    {"output_mode", anomaly::VarcharSQL(parameters.output_mode)}};
 
-	string table_name = RequireNonNullArgument(input, 0, "dbscan", "table_name");
-	vector<string> column_names = {RequireNonNullArgument(input, 1, "dbscan", "column_name")};
-
-	double eps;
-	int64_t min_pts;
-	string output_mode;
-	ParseDBSCANParameters(input, "dbscan", eps, min_pts, output_mode);
-
-	DefineDBSCANSchema(output_mode, /*include_value=*/true, /*include_n_columns=*/false, return_types, names);
-	column_names = ResolveFeatureColumns(context, "dbscan", table_name, column_names, false);
-	auto id_column = BindIdColumn(context, input, "dbscan", table_name, output_mode == "clusters", "clusters");
-	InsertIdColumn(id_column, "dbscan", return_types, names);
-
-	auto bind_data = make_uniq<DBSCANBindData>(table_name, std::move(column_names), eps, min_pts, output_mode, false);
-	bind_data->id_column = std::move(id_column);
-	return std::move(bind_data);
+	const auto id_column =
+	    BindIdColumn(context, input, function_name, table_name, parameters.output_mode == "clusters", "clusters");
+	if (id_column.Enabled()) {
+		// Reports a name that collides with an output column under this function's name
+		vector<LogicalType> return_types;
+		duckdb_compat::BindNames names;
+		DefineDBSCANSchema(parameters.output_mode, !is_multivariate, is_multivariate, return_types, names);
+		InsertIdColumn(id_column, function_name, return_types, names);
+		input_columns.push_back(id_column.name);
+		options.emplace_back("id_column", anomaly::VarcharSQL(id_column.name));
+	}
+	return anomaly::CallQueryFunction(context, function_name, table_name, input_columns,
+	                                  is_multivariate ? anomaly::VarcharListSQL(features)
+	                                                  : anomaly::VarcharSQL(features[0]),
+	                                  options);
 }
 
-// Bind function for multivariate DBSCAN
-static unique_ptr<FunctionData> DBSCANMultivariateBind(ClientContext &context, TableFunctionBindInput &input,
-                                                       vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
+static unique_ptr<TableRef> DBSCANBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
+	return ReplaceDBSCAN(context, input, "dbscan", false);
+}
+
+static unique_ptr<TableRef> DBSCANMultivariateBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+	MarkStatementAlwaysRebind(input);
+	return ReplaceDBSCAN(context, input, "dbscan_mv", true);
+}
+
+static unique_ptr<FunctionData> BindDBSCANQuery(TableFunctionBindInput &input, const string &function_name,
+                                                bool is_multivariate, vector<LogicalType> &return_types,
+                                                duckdb_compat::BindNames &names) {
+	auto bind_data = make_uniq<DBSCANBindData>();
+	bind_data->function_name = function_name;
+	bind_data->is_multivariate = is_multivariate;
+	const auto requested = RequestedFeatureColumns(input, function_name, is_multivariate);
+	bind_data->parameters = ParseDBSCANParameters(input, function_name);
+
+	const auto schema = InputSchema::FromQuery(input);
+	bind_data->feature_columns =
+	    anomaly::ResolveFeatureColumns(function_name, "input_table", schema, requested, false);
+
+	const string &output_mode = bind_data->parameters.output_mode;
+	DefineDBSCANSchema(output_mode, !is_multivariate, is_multivariate, return_types, names);
+	bind_data->id_column = BindIdColumnFromSchema(input, function_name, schema.names, schema.types,
+	                                              output_mode == "clusters", "clusters", bind_data->id_col_idx);
+	InsertIdColumn(bind_data->id_column, function_name, return_types, names);
+	return bind_data;
+}
+
+// The table-name functions call these too, so each call is recorded once
+static unique_ptr<FunctionData> DBSCANQueryBind(ClientContext &, TableFunctionBindInput &input,
+                                                vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
+	PostHogTelemetry::Instance().RecordFunctionCall("metric_dbscan");
+	return BindDBSCANQuery(input, "dbscan_query", false, return_types, names);
+}
+
+static unique_ptr<FunctionData> DBSCANMultivariateQueryBind(ClientContext &, TableFunctionBindInput &input,
+                                                            vector<LogicalType> &return_types,
+                                                            duckdb_compat::BindNames &names) {
 	PostHogTelemetry::Instance().RecordFunctionCall("metric_dbscan_mv");
-	if (input.inputs.size() < 2) {
-		throw BinderException("dbscan_mv requires at least 2 arguments: table_name, column_names");
-	}
-
-	string table_name = RequireNonNullArgument(input, 0, "dbscan_mv", "table_name");
-	auto column_names = ParseCommaSeparatedColumns(RequireNonNullArgument(input, 1, "dbscan_mv", "column_names"));
-	if (column_names.empty()) {
-		throw BinderException("dbscan_mv: column_names must contain at least one column");
-	}
-
-	double eps;
-	int64_t min_pts;
-	string output_mode;
-	ParseDBSCANParameters(input, "dbscan_mv", eps, min_pts, output_mode);
-
-	DefineDBSCANSchema(output_mode, /*include_value=*/false, /*include_n_columns=*/true, return_types, names);
-	column_names = ResolveFeatureColumns(context, "dbscan_mv", table_name, column_names, false);
-	auto id_column = BindIdColumn(context, input, "dbscan_mv", table_name, output_mode == "clusters", "clusters");
-	InsertIdColumn(id_column, "dbscan_mv", return_types, names);
-
-	auto bind_data = make_uniq<DBSCANBindData>(table_name, std::move(column_names), eps, min_pts, output_mode, true);
-	bind_data->id_column = std::move(id_column);
-	return std::move(bind_data);
+	return BindDBSCANQuery(input, "dbscan_mv_query", true, return_types, names);
 }
 
 static const char *DBSCANPointTypeToString(PointType type) {
@@ -1475,121 +1642,105 @@ static const char *DBSCANPointTypeToString(PointType type) {
 	}
 }
 
-// Execute DBSCAN clustering
-static void DBSCANExecute(ClientContext &context, TableFunctionInput &data_p, DataChunk &output) {
+// Collect one input chunk. Every row is counted, so row_id is the 1-based position in the
+// input (the table row number), also after rows skipped because a value is NULL.
+static OperatorResultType DBSCANCollect(ExecutionContext &exec, TableFunctionInput &data_p, DataChunk &input,
+                                        DataChunk &output) {
 	auto &bind_data = data_p.bind_data->Cast<DBSCANBindData>();
 	auto &state = data_p.global_state->Cast<DBSCANGlobalState>();
+	ThrowIfInterrupted(exec.client);
+	std::lock_guard<std::mutex> guard(state.lock);
+	anomaly::RejectRowsAfterFit(bind_data.function_name, state.computed, input);
 
-	// Execute algorithm only once
-	if (!state.executed) {
-		state.executed = true;
-
-		auto con = OpenSiblingConnection(context);
-
-		// Materialize the selected columns as DOUBLE, skipping rows with NULLs
-		// (same query path as the isolation forest table function)
-		string column_list;
-		for (size_t i = 0; i < bind_data.column_names.size(); ++i) {
-			if (i > 0) {
-				column_list += ", ";
-			}
-			column_list += "CAST(" + QuoteSqlIdentifier(bind_data.column_names[i]) + " AS DOUBLE)";
+	const idx_t n_features = bind_data.feature_columns.size();
+	const bool keep_rows = bind_data.parameters.output_mode == "clusters";
+	auto &reader = *state.reader;
+	reader.Load(input);
+	idx_t n_kept = 0;
+	for (idx_t row = 0; row < input.size(); ++row) {
+		state.source_row++;
+		if (reader.HasNull(row)) {
+			continue;
 		}
-		// The id column (if any) is read last in the same query, so each id
-		// stays with its own point; it is never a filter (NULL ids pass through)
-		const idx_t n_features = bind_data.column_names.size();
-		column_list += bind_data.id_column.SelectSuffix();
-		// No WHERE clause: every row of the scan is counted, so row_id is the
-		// 1-based position in the scan order (the table row number), also
-		// after rows that are skipped below because a value is NULL.
-		string query = "SELECT " + column_list + " FROM " + BuildQueryTableRef(bind_data.table_name);
-		int64_t source_row = 0;
-
-		// Stream the input instead of materializing the full result; the
-		// clustering algorithm requires the complete dataset, so the feature
-		// matrix built below is the only full copy that is kept.
-		auto result = StreamQuery(con, query);
-		if (result->HasError()) {
-			throw InvalidInputException("Failed to query source table: %s", result->GetError());
+		state.kept_rows.set_index(n_kept++, row);
+		if (keep_rows) {
+			state.source_row_ids.push_back(state.source_row);
 		}
-
-		std::vector<std::vector<double>> data;
-		std::vector<UnifiedVectorFormat> formats;
-		while (true) {
-			ThrowIfInterrupted(context);
-			auto chunk = result->Fetch();
-			if (!chunk || chunk->size() == 0) {
-				break;
-			}
-
-			const idx_t chunk_cols = chunk->ColumnCount();
-			formats.resize(chunk_cols);
-			for (idx_t col = 0; col < chunk_cols; ++col) {
-				chunk->data[col].ToUnifiedFormat(chunk->size(), formats[col]);
-			}
-
-			for (idx_t row = 0; row < chunk->size(); ++row) {
-				source_row++;
-				bool valid_row = true;
-				for (idx_t col = 0; col < n_features; ++col) {
-					if (!formats[col].validity.RowIsValid(formats[col].sel->get_index(row))) {
-						valid_row = false;
-						break;
-					}
-				}
-				if (!valid_row) {
-					continue;
-				}
-
-				state.source_row_ids.push_back(source_row);
-				if (bind_data.id_column.Enabled()) {
-					state.id_values.push_back(chunk->data[n_features].GetValue(row));
-				}
-				std::vector<double> point(n_features);
-				for (idx_t col = 0; col < n_features; ++col) {
-					point[col] = UnifiedVectorFormat::GetData<double>(formats[col])[formats[col].sel->get_index(row)];
-				}
-				if (!bind_data.is_multivariate) {
-					state.first_column_values.push_back(point[0]);
-				}
-				data.push_back(std::move(point));
-			}
+		for (idx_t col = 0; col < n_features; ++col) {
+			state.flat_data.push_back(reader.Number(col, row));
 		}
-		if (result->HasError()) {
-			throw InvalidInputException("Failed to query source table: %s", result->GetError());
-		}
+	}
+	state.total_count += static_cast<int64_t>(n_kept);
+	if (state.ids) {
+		// The id is never a filter: NULL ids are passed through
+		state.ids->Append(input.data[bind_data.id_col_idx], state.kept_rows, n_kept);
+	}
 
-		state.total_count = static_cast<int64_t>(data.size());
+	duckdb_compat::SetChildCardinality(output, 0);
+	return OperatorResultType::NEED_MORE_INPUT;
+}
 
-		if (!data.empty()) {
-			DBSCAN dbscan(bind_data.eps, static_cast<size_t>(bind_data.min_pts));
-			dbscan.SetInterruptCheck([&context]() { ThrowIfInterrupted(context); });
-			dbscan.Fit(data);
+// Cluster the collected points
+static void ComputeDBSCAN(ClientContext &context, const DBSCANBindData &bind_data, DBSCANGlobalState &state) {
+	auto &parameters = bind_data.parameters;
+	const bool keep_rows = parameters.output_mode == "clusters";
+	if (state.total_count > 0) {
+		DBSCAN dbscan(parameters.eps, static_cast<size_t>(parameters.min_pts), parameters.metric);
+		dbscan.SetInterruptCheck([&context]() { ThrowIfInterrupted(context); });
+		dbscan.SetMaxThreads(anomaly::ModelThreads(context));
+		dbscan.FitFlat(state.flat_data, static_cast<size_t>(state.total_count), bind_data.feature_columns.size());
 
+		state.cluster_count = static_cast<int64_t>(dbscan.GetClusterCount());
+		state.noise_count = static_cast<int64_t>(dbscan.GetNoiseCount());
+		state.largest_cluster_size = static_cast<int64_t>(dbscan.GetLargestClusterSize());
+		if (keep_rows) {
 			state.points = dbscan.GetResults();
 			state.anomaly_scores = dbscan.ComputeAnomalyScores();
-			state.cluster_count = static_cast<int64_t>(dbscan.GetClusterCount());
-			state.noise_count = static_cast<int64_t>(dbscan.GetNoiseCount());
-			state.largest_cluster_size = static_cast<int64_t>(dbscan.GetLargestClusterSize());
 		}
+	}
+	if (keep_rows && !bind_data.is_multivariate) {
+		// One feature: the matrix is the "value" output column
+		state.first_column_values = std::move(state.flat_data);
+	}
+	// The input is not needed to emit the result
+	std::vector<double>().swap(state.flat_data);
 
-		AnofoxTrace(AnofoxLogLevel::Debug, "metric: dbscan table='" + bind_data.table_name +
-		                                       "' rows=" + std::to_string(state.total_count) +
-		                                       " clusters=" + std::to_string(state.cluster_count) +
-		                                       " noise=" + std::to_string(state.noise_count));
+	AnofoxTrace(AnofoxLogLevel::Debug, "metric: " + bind_data.function_name +
+	                                       " rows=" + std::to_string(state.total_count) +
+	                                       " clusters=" + std::to_string(state.cluster_count) +
+	                                       " noise=" + std::to_string(state.noise_count));
+}
+
+static OperatorFinalizeResultType DBSCANFinalize(ExecutionContext &exec, TableFunctionInput &data_p,
+                                                 DataChunk &output) {
+	auto &bind_data = data_p.bind_data->Cast<DBSCANBindData>();
+	auto &state = data_p.global_state->Cast<DBSCANGlobalState>();
+	auto &parameters = bind_data.parameters;
+	std::lock_guard<std::mutex> guard(state.lock);
+	if (!state.computed) {
+		state.computed = true;
+		ComputeDBSCAN(exec.client, bind_data, state);
 	}
 
 	// Output results, streamed chunk-wise from the clustering results
-	if (bind_data.output_mode == "clusters") {
+	if (parameters.output_mode == "clusters") {
 		// Clusters mode - return one row per input point
-		idx_t count = MinValue<idx_t>(state.points.size() - state.current_row, STANDARD_VECTOR_SIZE);
+		const idx_t remaining = state.points.size() - state.current_row;
+		if (remaining == 0) {
+			duckdb_compat::SetChildCardinality(output, 0);
+			return OperatorFinalizeResultType::FINISHED;
+		}
+		// The ids are in scan order like the points; their chunks set the size of the output
+		const idx_t count = state.ids ? state.ids->NextChunk() : MinValue<idx_t>(remaining, STANDARD_VECTOR_SIZE);
+		if (count == 0 || count > remaining) {
+			throw InternalException("%s: the id column does not match the clustered rows", bind_data.function_name);
+		}
 		duckdb_compat::SetChildCardinality(output, count);
 
 		idx_t col = 0;
 		auto row_ids = duckdb_compat::FlatData<int64_t>(output.data[col++]);
-		Vector *id_vec = nullptr;
-		if (bind_data.id_column.Enabled()) {
-			id_vec = &output.data[col++];
+		if (state.ids) {
+			state.ids->CopyChunk(output.data[col++]);
 		}
 		double *values = nullptr;
 		if (!bind_data.is_multivariate) {
@@ -1606,10 +1757,6 @@ static void DBSCANExecute(ClientContext &context, TableFunctionInput &data_p, Da
 			idx_t r = state.current_row + i;
 			auto &pt = state.points[r];
 			row_ids[i] = state.source_row_ids[r];
-			if (id_vec) {
-				// Points are in scan order, like the ids captured with them
-				id_vec->SetValue(i, state.id_values[r]);
-			}
 			if (values) {
 				values[i] = state.first_column_values[r];
 			}
@@ -1620,54 +1767,153 @@ static void DBSCANExecute(ClientContext &context, TableFunctionInput &data_p, Da
 			is_anomaly[i] = pt.cluster_id == -1;
 		}
 		state.current_row += count;
-	} else {
-		// Summary mode - return single row
-		if (state.current_row == 0) {
-			string status = state.noise_count > 0 ? "fail" : "pass";
-			string message = state.noise_count == 0
-			                     ? "No noise points detected"
-			                     : std::to_string(state.noise_count) + " noise point(s) detected";
-			double noise_rate = state.total_count > 0
-			                        ? static_cast<double>(state.noise_count) / static_cast<double>(state.total_count)
-			                        : 0.0;
-
-			idx_t col = 0;
-			output.SetValue(col++, 0, Value(status));
-			output.SetValue(col++, 0, Value::BIGINT(state.cluster_count));
-			output.SetValue(col++, 0, Value::BIGINT(state.noise_count));
-			output.SetValue(col++, 0, Value::BIGINT(state.total_count));
-			output.SetValue(col++, 0, Value::DOUBLE(noise_rate));
-			output.SetValue(col++, 0, Value::BIGINT(state.largest_cluster_size));
-			output.SetValue(col++, 0, Value::DOUBLE(bind_data.eps));
-			output.SetValue(col++, 0, Value::BIGINT(bind_data.min_pts));
-			if (bind_data.is_multivariate) {
-				output.SetValue(col++, 0, Value::INTEGER(static_cast<int32_t>(bind_data.column_names.size())));
-			}
-			output.SetValue(col++, 0, Value(message));
-			duckdb_compat::SetChildCardinality(output, 1);
-			state.current_row = 1;
-		} else {
-			duckdb_compat::SetChildCardinality(output, 0);
-		}
+		return state.current_row < state.points.size() ? OperatorFinalizeResultType::HAVE_MORE_OUTPUT
+		                                               : OperatorFinalizeResultType::FINISHED;
 	}
+
+	// Summary mode - return single row, also for an empty input
+	if (state.current_row > 0) {
+		duckdb_compat::SetChildCardinality(output, 0);
+		return OperatorFinalizeResultType::FINISHED;
+	}
+	state.current_row = 1;
+	string status = state.noise_count > 0 ? "fail" : "pass";
+	string message = state.noise_count == 0 ? "No noise points detected"
+	                                        : std::to_string(state.noise_count) + " noise point(s) detected";
+	double noise_rate = state.total_count > 0
+	                        ? static_cast<double>(state.noise_count) / static_cast<double>(state.total_count)
+	                        : 0.0;
+
+	idx_t col = 0;
+	output.data[col++].SetValue(0, Value(status));
+	output.data[col++].SetValue(0, Value::BIGINT(state.cluster_count));
+	output.data[col++].SetValue(0, Value::BIGINT(state.noise_count));
+	output.data[col++].SetValue(0, Value::BIGINT(state.total_count));
+	output.data[col++].SetValue(0, Value::DOUBLE(noise_rate));
+	output.data[col++].SetValue(0, Value::BIGINT(state.largest_cluster_size));
+	output.data[col++].SetValue(0, Value::DOUBLE(parameters.eps));
+	output.data[col++].SetValue(0, Value::BIGINT(parameters.min_pts));
+	if (bind_data.is_multivariate) {
+		output.data[col++].SetValue(0, Value::INTEGER(static_cast<int32_t>(bind_data.feature_columns.size())));
+	}
+	output.data[col++].SetValue(0, Value(message));
+	duckdb_compat::SetChildCardinality(output, 1);
+	return OperatorFinalizeResultType::FINISHED;
 }
 
 //===--------------------------------------------------------------------===//
 // Registration
 //===--------------------------------------------------------------------===//
 
-// Helper: register every prefix arity of full_args (from min_arity up) in a function set,
-// so that all trailing parameters with bind-time defaults are optional.
-// Every overload takes the optional `id_column` named parameter (#108).
-static void AddPrefixArities(TableFunctionSet &set, const string &name, const vector<LogicalType> &full_args,
-                             idx_t min_arity, table_function_t function, table_function_bind_t bind,
-                             table_function_init_global_t init_global) {
-	for (idx_t arity = min_arity; arity <= full_args.size(); ++arity) {
-		vector<LogicalType> args(full_args.begin(), full_args.begin() + arity);
-		TableFunction fn(duckdb_compat::FunctionName(name), std::move(args), function, bind, init_global);
-		AddIdColumnParameter(fn);
-		set.AddFunction(std::move(fn));
-	}
+static FunctionDescription AnomalyDescription(const string &text, const string &example) {
+	FunctionDescription description;
+	description.description = text;
+	description.examples = {example};
+	description.categories = {"metric", "anomaly-detection"};
+	return description;
+}
+
+// isolation_forest, isolation_forest_mv, dbscan and dbscan_mv, each with its *_query function.
+// All parameters after the columns are optional; defaults are applied at bind time.
+static void RegisterAnomalyFunctions(ExtensionLoader &loader) {
+	using anomaly::Parameter;
+	const LogicalType varchar(LogicalTypeId::VARCHAR);
+	const LogicalType bigint(LogicalTypeId::BIGINT);
+	const LogicalType dbl(LogicalTypeId::DOUBLE);
+	const Parameter table_name {"table_name", varchar};
+	const Parameter column_name {"column_name", varchar};
+	// A comma-separated VARCHAR or a LIST(VARCHAR)
+	const Parameter column_names {"column_names", LogicalType(LogicalTypeId::ANY)};
+
+	const auto table_parameters = [&](const Parameter &columns, const vector<Parameter> &options) {
+		vector<Parameter> parameters = {table_name, columns};
+		parameters.insert(parameters.end(), options.begin(), options.end());
+		return parameters;
+	};
+
+	// anofox_tab_isolation_forest(table_name, column_name, n_trees=100, sample_size=256, contamination=0.1,
+	//                             output_mode='summary', seed=NULL)
+	const vector<Parameter> forest_options = {{"n_trees", bigint},
+	                                          {"sample_size", bigint},
+	                                          {"contamination", dbl},
+	                                          {"output_mode", varchar},
+	                                          {"seed", bigint}};
+	anomaly::RegisterTableNameFunction(
+	    loader, "isolation_forest", table_parameters(column_name, forest_options), 2, {},
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestBindReplace),
+	    AnomalyDescription("Detects univariate outliers in a numeric column using the Isolation Forest algorithm. "
+	                       "Returns scores and outlier labels.",
+	                       "SELECT * FROM isolation_forest('sales', 'amount', 100, 256, 0.05, 'scores');"));
+	anomaly::RegisterQueryFunction(
+	    loader, "isolation_forest", column_name, forest_options,
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestQueryBind),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestInit),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestCollect),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestFinalize),
+	    AnomalyDescription("Detects univariate outliers in a numeric column of a query result using the Isolation "
+	                       "Forest algorithm.",
+	                       "SELECT * FROM isolation_forest_query((SELECT * FROM sales), 'amount', output_mode := "
+	                       "'scores');"));
+
+	// anofox_tab_isolation_forest_mv(table_name, column_names, <as above>, ndim=1, coef_type='uniform',
+	//                                scoring_metric='depth', weight_column=NULL, ntry=1, prob_pick_avg_gain=0.0)
+	vector<Parameter> forest_mv_options = forest_options;
+	forest_mv_options.push_back({"ndim", bigint});
+	forest_mv_options.push_back({"coef_type", varchar});
+	forest_mv_options.push_back({"scoring_metric", varchar});
+	forest_mv_options.push_back({"weight_column", varchar});
+	forest_mv_options.push_back({"ntry", bigint});
+	forest_mv_options.push_back({"prob_pick_avg_gain", dbl});
+	anomaly::RegisterTableNameFunction(
+	    loader, "isolation_forest_mv", table_parameters(column_names, forest_mv_options), 2, {},
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestMultivariateBindReplace),
+	    AnomalyDescription("Detects multivariate outliers across multiple columns (comma-separated or a list) using the "
+	                       "Isolation Forest algorithm.",
+	                       "SELECT * FROM isolation_forest_mv('sales', 'amount,qty', 100, 256, 0.05, 'scores');"));
+	anomaly::RegisterQueryFunction(
+	    loader, "isolation_forest_mv", column_names, forest_mv_options,
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestMultivariateQueryBind),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestInit),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestCollect),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestFinalize),
+	    AnomalyDescription("Detects multivariate outliers across multiple columns of a query result using the "
+	                       "Isolation Forest algorithm.",
+	                       "SELECT * FROM isolation_forest_mv_query((SELECT * FROM sales), ['amount', 'qty'], "
+	                       "output_mode := 'scores');"));
+
+	// anofox_tab_dbscan(table_name, column_name, eps=0.5, min_pts=5, output_mode='summary', metric := 'euclidean')
+	const vector<Parameter> dbscan_options = {{"eps", dbl}, {"min_pts", bigint}, {"output_mode", varchar}};
+	const Parameter metric {"metric", varchar};
+	vector<Parameter> dbscan_query_options = dbscan_options;
+	dbscan_query_options.push_back(metric);
+	anomaly::RegisterTableNameFunction(
+	    loader, "dbscan", table_parameters(column_name, dbscan_options), 2, {metric},
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANBindReplace),
+	    AnomalyDescription("Clusters rows by a numeric column using DBSCAN. Returns cluster labels and noise flags.",
+	                       "SELECT * FROM dbscan('orders', 'amount', 0.5, 5, 'clusters');"));
+	anomaly::RegisterQueryFunction(
+	    loader, "dbscan", column_name, dbscan_query_options, DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANQueryBind),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANInit), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANCollect),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANFinalize),
+	    AnomalyDescription("Clusters the rows of a query result by a numeric column using DBSCAN.",
+	                       "SELECT * FROM dbscan_query((SELECT * FROM orders), 'amount', eps := 0.5, output_mode := "
+	                       "'clusters');"));
+
+	// anofox_tab_dbscan_mv(table_name, column_names, <as above>)
+	anomaly::RegisterTableNameFunction(
+	    loader, "dbscan_mv", table_parameters(column_names, dbscan_options), 2, {metric},
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANMultivariateBindReplace),
+	    AnomalyDescription("Clusters rows by multiple numeric columns (comma-separated or a list) using DBSCAN. Returns "
+	                       "cluster labels and noise flags.",
+	                       "SELECT * FROM dbscan_mv('orders', 'amount,qty', 0.5, 5, 'clusters');"));
+	anomaly::RegisterQueryFunction(
+	    loader, "dbscan_mv", column_names, dbscan_query_options,
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANMultivariateQueryBind),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANInit), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANCollect),
+	    DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANFinalize),
+	    AnomalyDescription("Clusters the rows of a query result by multiple numeric columns using DBSCAN.",
+	                       "SELECT * FROM dbscan_mv_query((SELECT * FROM orders), ['amount', 'qty'], eps := 0.5, "
+	                       "output_mode := 'clusters');"));
 }
 
 void RegisterMetricFunctions(ExtensionLoader &loader) {
@@ -1795,85 +2041,7 @@ void RegisterMetricFunctions(ExtensionLoader &loader) {
 		RegisterTableFunctionSetWithAlias(loader, std::move(freshness_set), "freshness", {std::move(desc)});
 	}
 
-	// anofox_tab_isolation_forest(table_name, column_name, n_trees=100, sample_size=256, contamination=0.1,
-	//                             output_mode='summary', seed=NULL) (alias: isolation_forest)
-	// All parameters after column_name are optional; defaults are applied at bind time.
-	// Uses actual C++ isolation forest algorithm.
-	const vector<LogicalType> iso_forest_args = {
-	    LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::BIGINT),
-	    LogicalType(LogicalTypeId::BIGINT),  LogicalType(LogicalTypeId::DOUBLE),  LogicalType(LogicalTypeId::VARCHAR),
-	    LogicalType(LogicalTypeId::BIGINT)};
-	TableFunctionSet iso_forest_set("anofox_tab_isolation_forest");
-	AddPrefixArities(iso_forest_set, "anofox_tab_isolation_forest", iso_forest_args, 2, DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestExecute),
-	                 IsolationForestBind, IsolationForestInit);
-	{
-		FunctionDescription desc;
-		desc.description =
-		    "Detects univariate outliers in a numeric column using the Isolation Forest algorithm. Returns scores and outlier labels.";
-		desc.parameter_names = {"table_name", "column_name", "n_trees", "sample_size", "contamination", "output_mode", "seed"};
-		desc.examples = {"SELECT * FROM isolation_forest('sales', 'amount', 100, 256, 0.05, 'scores');"};
-		desc.categories = {"metric", "anomaly-detection"};
-		RegisterTableFunctionSetWithAlias(loader, iso_forest_set, "isolation_forest", {std::move(desc)});
-	}
-
-	// anofox_tab_isolation_forest_mv(table_name, column_names (comma-separated), n_trees=100, sample_size=256,
-	//                                contamination=0.1, output_mode='summary', seed=NULL, ndim=1,
-	//                                coef_type='uniform', scoring_metric='depth', weight_column=NULL, ntry=1,
-	//                                prob_pick_avg_gain=0.0) (alias: isolation_forest_mv)
-	// All parameters after column_names are optional; defaults are applied at bind time.
-	const vector<LogicalType> iso_forest_mv_args = {
-	    LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::BIGINT),
-	    LogicalType(LogicalTypeId::BIGINT),  LogicalType(LogicalTypeId::DOUBLE),  LogicalType(LogicalTypeId::VARCHAR),
-	    LogicalType(LogicalTypeId::BIGINT),  LogicalType(LogicalTypeId::BIGINT),  LogicalType(LogicalTypeId::VARCHAR),
-	    LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::BIGINT),
-	    LogicalType(LogicalTypeId::DOUBLE)};
-	TableFunctionSet iso_forest_mv_set("anofox_tab_isolation_forest_mv");
-	AddPrefixArities(iso_forest_mv_set, "anofox_tab_isolation_forest_mv", iso_forest_mv_args, 2,
-	                 DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, IsolationForestMultivariateBind), IsolationForestInit);
-	{
-		FunctionDescription desc;
-		desc.description =
-		    "Detects multivariate outliers across multiple numeric columns (comma-separated) using the Isolation Forest algorithm.";
-		desc.parameter_names = {"table_name",  "column_names",   "n_trees",       "sample_size", "contamination",
-		                        "output_mode", "seed",           "ndim",          "coef_type",   "scoring_metric",
-		                        "weight_column", "ntry",         "prob_pick_avg_gain"};
-		desc.examples = {"SELECT * FROM isolation_forest_mv('sales', 'amount,qty', 100, 256, 0.05, 'scores');"};
-		desc.categories = {"metric", "anomaly-detection"};
-		RegisterTableFunctionSetWithAlias(loader, iso_forest_mv_set, "isolation_forest_mv", {std::move(desc)});
-	}
-
-	// anofox_tab_dbscan(table_name, column_name, eps=0.5, min_pts=5, output_mode='summary') (alias: dbscan)
-	// All parameters after column_name are optional; defaults are applied at bind time.
-	// Uses actual C++ DBSCAN algorithm.
-	const vector<LogicalType> dbscan_args = {LogicalType(LogicalTypeId::VARCHAR), LogicalType(LogicalTypeId::VARCHAR),
-	                                         LogicalType(LogicalTypeId::DOUBLE), LogicalType(LogicalTypeId::BIGINT),
-	                                         LogicalType(LogicalTypeId::VARCHAR)};
-	TableFunctionSet dbscan_set("anofox_tab_dbscan");
-	AddPrefixArities(dbscan_set, "anofox_tab_dbscan", dbscan_args, 2, DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANBind), DBSCANInit);
-	{
-		FunctionDescription desc;
-		desc.description = "Clusters rows by a numeric column using DBSCAN. Returns cluster labels and noise flags.";
-		desc.parameter_names = {"table_name", "column_name", "eps", "min_pts", "output_mode"};
-		desc.examples = {"SELECT * FROM dbscan('orders', 'amount', 0.5, 5, 'clusters');"};
-		desc.categories = {"metric", "anomaly-detection"};
-		RegisterTableFunctionSetWithAlias(loader, dbscan_set, "dbscan", {std::move(desc)});
-	}
-
-	// anofox_tab_dbscan_mv(table_name, column_names (comma-separated), eps=0.5, min_pts=5, output_mode='summary')
-	// (alias: dbscan_mv)
-	// All parameters after column_names are optional; defaults are applied at bind time.
-	TableFunctionSet dbscan_mv_set("anofox_tab_dbscan_mv");
-	AddPrefixArities(dbscan_mv_set, "anofox_tab_dbscan_mv", dbscan_args, 2, DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANExecute), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, DBSCANMultivariateBind),
-	                 DBSCANInit);
-	{
-		FunctionDescription desc;
-		desc.description =
-		    "Clusters rows by multiple numeric columns (comma-separated) using DBSCAN. Returns cluster labels and noise flags.";
-		desc.parameter_names = {"table_name", "column_names", "eps", "min_pts", "output_mode"};
-		desc.examples = {"SELECT * FROM dbscan_mv('orders', 'amount,qty', 0.5, 5, 'clusters');"};
-		desc.categories = {"metric", "anomaly-detection"};
-		RegisterTableFunctionSetWithAlias(loader, dbscan_mv_set, "dbscan_mv", {std::move(desc)});
-	}
+	RegisterAnomalyFunctions(loader);
 }
 
 } // namespace anofox

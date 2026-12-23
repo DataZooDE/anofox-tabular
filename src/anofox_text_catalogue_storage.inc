@@ -6,15 +6,21 @@ struct CatalogueStore {
 	explicit CatalogueStore(ClientContext &context, vector<LogicalType> types) : rows(context, std::move(types)) {
 	}
 	ColumnDataCollection rows;
-	std::mutex mutex;
+	InterruptibleMutex mutex;
 };
+// Updated concurrently by the holders of the workspace slots. Block peaks are per slot.
 struct CatalogueMetrics {
 	catalogue::WorkspaceUsage workspace;
-	size_t budget_bytes = 0, block_count = 0, request_batches = 0, block_loads = 0, request_decodes = 0;
-	size_t peak_block_bytes = 0, peak_reserved_bytes = 0, peak_staging_bytes = 0;
-	size_t source_fetches = 0, source_chunk_inits = 0, temp_bytes_peak = 0;
-	bool spill = false;
+	std::atomic<size_t> budget_bytes {0}, block_count {0}, request_batches {0}, block_loads {0}, request_decodes {0};
+	std::atomic<size_t> peak_block_bytes {0}, peak_reserved_bytes {0}, peak_staging_bytes {0};
+	std::atomic<size_t> source_fetches {0}, source_chunk_inits {0}, temp_bytes_peak {0};
+	std::atomic<bool> spill {false};
 };
+void AtomicUpdateMax(std::atomic<size_t> &target, size_t val) {
+	auto current = target.load();
+	while (current < val && !target.compare_exchange_weak(current, val)) {
+	}
+}
 struct CatalogueRegistry : ClientContextState {
 	std::shared_ptr<CatalogueMetrics> metrics;
 	bool metrics_pending = false;
@@ -116,8 +122,11 @@ struct Catalogue {
 	size_t budget = 0, dimension = 0, block_rows = 0, workspace_budget = 0, block_budget = 0, workers = 1;
 	size_t resident_bytes = 0;
 	bool spill = false;
-	// One execution-wide reservation. Callers wait while its owner uses the pool.
-	mutable std::mutex workspace_mutex;
+	// Every slot reserves workspace_budget, plus block_budget while blocks are spilled.
+	// Callers wait while all slots are taken; their owners share the work pool.
+	size_t workspace_slots = 1;
+	mutable std::unique_ptr<InterruptibleSemaphore> workspace_semaphore = std::make_unique<InterruptibleSemaphore>(1);
+	mutable std::mutex query_cache_mutex; // guards the two members below
 	mutable std::map<std::string, text_embed::Vector> query_cache;
 	mutable size_t query_cache_bytes = 0;
 	std::shared_ptr<CatalogueMetrics> metrics;
@@ -129,8 +138,25 @@ struct Catalogue {
 	std::shared_ptr<ColumnDataCollection> vectors;
 	std::vector<std::shared_ptr<const catalogue::Block>> blocks;
 };
+// One workspace slot. The holder count changes strictly inside permit ownership,
+// including exceptional exits.
+class WorkspaceSlotGuard {
+	InterruptibleSemaphore::Permit permit;
+	catalogue::WorkspaceUsage &usage;
+
+public:
+	explicit WorkspaceSlotGuard(const Catalogue &cat)
+	    : permit(cat.workspace_semaphore->Acquire()), usage(cat.metrics->workspace) {
+		AtomicUpdateMax(usage.peak_holders, usage.active_holders.fetch_add(1) + 1);
+	}
+	~WorkspaceSlotGuard() {
+		--usage.active_holders;
+	}
+	WorkspaceSlotGuard(const WorkspaceSlotGuard &) = delete;
+	WorkspaceSlotGuard &operator=(const WorkspaceSlotGuard &) = delete;
+};
 struct CatalogueState : GlobalTableFunctionState {
-	std::mutex mutex;
+	InterruptibleMutex mutex;
 	std::shared_ptr<const Catalogue> catalogue;
 	idx_t MaxThreads() const override {
 		return MAX_THREADS;
@@ -151,19 +177,22 @@ void BudgetError() {
 	                            "anofox_tab_text_catalogue_memory; increase the setting");
 }
 void ObserveMemory(const Catalogue &cat, size_t loaded = 0) {
-	// Workspace and block-construction allowances are disjoint, independent of W
-	// and held by a single caller. Buffer-managed input/output storage is separate.
-	const auto reserved = cat.resident_bytes + cat.workspace_budget + cat.block_budget;
+	// Workspace and block-construction allowances are disjoint and independent of W.
+	// Every slot has its own workspace. Resident blocks are constructed once, before the
+	// catalogue is shared; spilled blocks are loaded by each slot. Buffer-managed
+	// input/output storage is separate.
+	const auto reserved = cat.resident_bytes + cat.workspace_slots * cat.workspace_budget +
+	                      (cat.spill ? cat.workspace_slots * cat.block_budget : cat.block_budget);
 	if (reserved > cat.budget)
 		BudgetError();
-	cat.metrics->peak_reserved_bytes = std::max(cat.metrics->peak_reserved_bytes, reserved);
-	cat.metrics->peak_block_bytes = std::max(cat.metrics->peak_block_bytes, cat.resident_bytes + loaded);
+	AtomicUpdateMax(cat.metrics->peak_reserved_bytes, reserved);
+	AtomicUpdateMax(cat.metrics->peak_block_bytes, cat.resident_bytes + loaded);
 }
 void ObserveSpill(ClientContext &context, const Catalogue &cat) {
 	size_t bytes = 0;
 	for (auto &file : BufferManager::GetBufferManager(context).GetTemporaryFiles())
 		bytes += file.size;
-	cat.metrics->temp_bytes_peak = std::max(cat.metrics->temp_bytes_peak, bytes);
+	AtomicUpdateMax(cat.metrics->temp_bytes_peak, bytes);
 }
 // Borrow the vector string before any owning copy; preserve the embedder's UTF-8
 // boundary rule. Numerical normalization uses this same bounded input prefix.
@@ -203,13 +232,36 @@ size_t TextWorkspace(std::string_view text, size_t dimension, size_t workers, bo
 	}
 	return base + 1024 * runs + 8 * longest;
 }
-size_t TileAllowance(const Catalogue &cat) {
+size_t BlockRows(size_t block_budget, size_t dimension) {
+	return std::min<size_t>(STANDARD_VECTOR_SIZE, block_budget / (dimension * sizeof(float) + 256));
+}
+// The part of a slot's workspace that no request row can use: its share of the query
+// cache and the overlap tiles of the workers.
+size_t WorkspaceOverhead(const Catalogue &cat, size_t slots, size_t block_rows) {
 	const auto scratch =
-	    catalogue::Block::QUERY_TILE_ROWS * (cat.block_rows * sizeof(uint32_t) + sizeof(std::vector<uint32_t>));
-	const auto overhead = cat.budget / 32 + (8192 + scratch) * cat.workers;
+	    catalogue::Block::QUERY_TILE_ROWS * (block_rows * sizeof(uint32_t) + sizeof(std::vector<uint32_t>));
+	return cat.budget / 32 / slots + (8192 + scratch) * cat.workers;
+}
+size_t TileAllowance(const Catalogue &cat) {
+	const auto overhead = WorkspaceOverhead(cat, cat.workspace_slots, cat.block_rows);
 	if (cat.workspace_budget <= overhead)
 		BudgetError();
 	return cat.workspace_budget - overhead;
+}
+// More threads than one slot's workers can use are split into up to four slots, as
+// long as every slot still fits a block and a text of the maximum length.
+size_t ChooseWorkspaceSlots(const Catalogue &cat, size_t threads) {
+	const auto longest_text = 1024 + 3 * cat.dimension * sizeof(float) + cat.workers * sizeof(catalogue::TopTwo) +
+	                          4 * text_embed::MAX_INPUT_BYTES;
+	const auto smallest_block = 16384 + 2 * (cat.dimension * sizeof(float) + 256);
+	for (size_t slots = std::min<size_t>(4, threads / cat.workers); slots > 1; --slots) {
+		// Resident blocks have the larger scratch tiles, so they decide the overhead.
+		const auto overhead = WorkspaceOverhead(cat, slots, BlockRows(cat.budget / 4, cat.dimension));
+		if (cat.budget / 2 / slots > overhead + std::max<size_t>(65536, longest_text) &&
+		    cat.budget / 4 / slots >= smallest_block)
+			return slots;
+	}
+	return 1;
 }
 size_t TextTileEnd(const Catalogue &cat, DataChunk &input, idx_t column, size_t begin, bool numbers) {
 	size_t used = 0, end = begin;
@@ -222,7 +274,7 @@ size_t TextTileEnd(const Catalogue &cat, DataChunk &input, idx_t column, size_t 
 	}
 	if (end == begin)
 		BudgetError();
-	cat.metrics->peak_staging_bytes = std::max(cat.metrics->peak_staging_bytes, used);
+	AtomicUpdateMax(cat.metrics->peak_staging_bytes, used);
 	return end;
 }
 void ReportTiming(CatalogueLocal &state) {
@@ -242,12 +294,38 @@ unique_ptr<LocalTableFunctionState> InitLocal(ExecutionContext &, TableFunctionI
 Value EmbeddingValue(const text_embed::Vector &embedding) {
 	return Value::BLOB(reinterpret_cast<const_data_ptr_t>(embedding.data()), embedding.size() * sizeof(float));
 }
-text_numbers::TokenSet ReadTokens(const Value &list) {
-	text_numbers::TokenSet tokens;
-	for (auto &value : ListValue::GetChildren(list))
-		tokens.insert(value.GetValue<string>());
-	return tokens;
-}
+// A LIST(VARCHAR) token column, borrowed from its chunk without materializing Values.
+struct TokenLists {
+	UnifiedVectorFormat lists, children;
+	const list_entry_t *entries;
+	const string_t *strings;
+	TokenLists(DataChunk &chunk, idx_t column) {
+		duckdb_compat::ToUnifiedFormat(chunk.data[column], chunk.size(), lists);
+		auto &child = ListVector::GetEntry(chunk.data[column]);
+		duckdb_compat::ToUnifiedFormat(child, ListVector::GetListSize(chunk.data[column]), children);
+		entries = UnifiedVectorFormat::GetData<list_entry_t>(lists);
+		strings = UnifiedVectorFormat::GetData<string_t>(children);
+	}
+	//! Calls visit(const string_t &) per token until it returns false. A NULL list has no tokens.
+	template <class VISITOR>
+	void Visit(size_t row, VISITOR visit) const {
+		const auto index = lists.sel->get_index(row);
+		if (!lists.validity.RowIsValid(index))
+			return;
+		const auto &entry = entries[index];
+		for (idx_t i = entry.offset; i < entry.offset + entry.length; ++i)
+			if (!visit(strings[children.sel->get_index(i)]))
+				return;
+	}
+	text_numbers::TokenSet Read(size_t row) const {
+		text_numbers::TokenSet tokens;
+		Visit(row, [&](const string_t &token) {
+			tokens.insert(token.GetString());
+			return true;
+		});
+		return tokens;
+	}
+};
 Value TokenValue(const text_numbers::TokenSet &tokens) {
 	vector<Value> values;
 	for (auto &token : tokens)
@@ -256,75 +334,157 @@ Value TokenValue(const text_numbers::TokenSet &tokens) {
 }
 // Inspect buffer-managed token strings without copying them into heap sets.
 // This conservative bound includes transient sets, CSR construction and vector slack.
-size_t FittingBlockRows(DataChunk &chunk, size_t begin, size_t count, size_t dimension, size_t budget) {
-	UnifiedVectorFormat lists, children;
-	chunk.data[4].ToUnifiedFormat(chunk.size(), lists);
-	auto &child = ListVector::GetEntry(chunk.data[4]);
-	child.ToUnifiedFormat(ListVector::GetListSize(chunk.data[4]), children);
-	auto entries = UnifiedVectorFormat::GetData<list_entry_t>(lists);
-	auto strings = UnifiedVectorFormat::GetData<string_t>(children);
+size_t BlockBytes(size_t dimension, size_t count) {
+	return 8192 + 2 * dimension * sizeof(float) + count * (dimension * sizeof(float) + 128);
+}
+size_t BlockTokenBytes(size_t length) {
+	return 320 + 4 * length;
+}
+//! Returns 0 if even a single row exceeds the budget.
+size_t TryFittingBlockRows(DataChunk &chunk, size_t begin, size_t count, size_t dimension, size_t budget) {
+	const TokenLists tokens(chunk, 4);
 	for (;;) {
-		size_t bytes = 8192 + 2 * dimension * sizeof(float) + count * (dimension * sizeof(float) + 128);
-		for (size_t r = begin; r < begin + count && bytes <= budget; ++r) {
-			auto entry = entries[lists.sel->get_index(r)];
-			for (size_t i = entry.offset; i < entry.offset + entry.length && bytes <= budget; ++i)
-				bytes += 320 + 4 * strings[children.sel->get_index(i)].GetSize();
-		}
+		size_t bytes = BlockBytes(dimension, count);
+		for (size_t r = begin; r < begin + count && bytes <= budget; ++r)
+			tokens.Visit(r, [&](const string_t &token) {
+				bytes += BlockTokenBytes(token.GetSize());
+				return bytes <= budget;
+			});
 		if (bytes <= budget)
 			return count;
 		if (count == 1)
-			throw InvalidInputException(
-			    "text_map_to_catalogue: a partition cannot fit anofox_tab_text_catalogue_memory; increase the setting");
+			return 0;
 		count = (count + 1) / 2;
 	}
+}
+void PartitionError() {
+	throw InvalidInputException(
+	    "text_map_to_catalogue: a partition cannot fit anofox_tab_text_catalogue_memory; increase the setting");
+}
+size_t FittingBlockRows(DataChunk &chunk, size_t begin, size_t count, size_t dimension, size_t budget) {
+	const auto fitting = TryFittingBlockRows(chunk, begin, count, dimension, budget);
+	if (!fitting)
+		PartitionError();
+	return fitting;
 }
 // Block loading is independent of the inference batch shape and the scan's threads.
 std::shared_ptr<const catalogue::Block> LoadBlock(DataChunk &chunk, size_t begin, size_t count, size_t dimension,
                                                   size_t budget) {
 	auto block = std::make_shared<catalogue::Block>(dimension, count);
+	UnifiedVectorFormat embeddings, keys, rows, orders;
+	duckdb_compat::ToUnifiedFormat(chunk.data[0], chunk.size(), embeddings);
+	duckdb_compat::ToUnifiedFormat(chunk.data[1], chunk.size(), keys);
+	duckdb_compat::ToUnifiedFormat(chunk.data[2], chunk.size(), rows);
+	duckdb_compat::ToUnifiedFormat(chunk.data[3], chunk.size(), orders);
+	const auto embedding_data = UnifiedVectorFormat::GetData<string_t>(embeddings);
+	const auto key_data = UnifiedVectorFormat::GetData<int32_t>(keys);
+	const auto row_data = UnifiedVectorFormat::GetData<uint64_t>(rows);
+	const auto order_data = UnifiedVectorFormat::GetData<uint64_t>(orders);
+	const TokenLists tokens(chunk, 4);
 	std::vector<text_numbers::TokenSet> sets;
+	sets.reserve(count);
 	size_t transient_bytes = 0;
 	for (size_t r = begin; r < begin + count; ++r) {
-		auto embedding = StringValue::Get(chunk.GetValue(0, r));
-		if (embedding.size() != dimension * sizeof(float))
+		const auto &embedding = embedding_data[embeddings.sel->get_index(r)];
+		if (embedding.GetSize() != dimension * sizeof(float))
 			throw InternalException("invalid catalogue embedding size");
-		std::memcpy(block->vectors.get() + (r - begin) * dimension, embedding.data(), embedding.size());
-		block->keys.push_back(chunk.GetValue(1, r).GetValue<int32_t>());
-		block->rows.push_back(chunk.GetValue(2, r).GetValue<uint64_t>());
-		block->orders.push_back(chunk.GetValue(3, r).GetValue<uint64_t>());
-		sets.push_back(ReadTokens(chunk.GetValue(4, r)));
+		std::memcpy(block->vectors.get() + (r - begin) * dimension, embedding.GetData(), embedding.GetSize());
+		block->keys.push_back(key_data[keys.sel->get_index(r)]);
+		block->rows.push_back(row_data[rows.sel->get_index(r)]);
+		block->orders.push_back(order_data[orders.sel->get_index(r)]);
+		sets.push_back(tokens.Read(r));
 		for (auto &token : sets.back())
 			transient_bytes += token.size() + 128;
 	}
 	block->count = count;
 	block->Finish(sets);
 	if (block->Bytes() + transient_bytes > budget)
-		throw InvalidInputException(
-		    "text_map_to_catalogue: a partition cannot fit anofox_tab_text_catalogue_memory; increase the setting");
+		PartitionError();
 	return block;
 }
+// Decodes the spilled blocks in order. Used by one thread at a time.
+class SpilledBlockReader {
+	const Catalogue &cat;
+	ColumnDataScanState scan;
+	DataChunk chunk;
+	size_t begin = 0;
+
+public:
+	explicit SpilledBlockReader(const Catalogue &cat) : cat(cat) {
+		cat.vectors->InitializeScan(scan);
+		cat.vectors->InitializeScanChunk(chunk);
+	}
+	//! Returns nullptr after the last block, and also, with oversized set, if the next row
+	//! alone exceeds the budget; that row is then still to be read.
+	std::shared_ptr<const catalogue::Block> Next(size_t budget, size_t max_rows, bool &oversized) {
+		TextInterruptScope::Check();
+		oversized = false;
+		while (begin == chunk.size()) {
+			begin = 0;
+			if (!cat.vectors->Scan(scan, chunk))
+				return nullptr;
+		}
+		const auto count = TryFittingBlockRows(chunk, begin, std::min(max_rows, size_t(chunk.size()) - begin),
+		                                       cat.dimension, budget);
+		if (!count) {
+			oversized = true;
+			return nullptr;
+		}
+		auto block = LoadBlock(chunk, begin, count, cat.dimension, budget);
+		begin += count;
+		return block;
+	}
+};
+// Visits every block on the calling thread. While a spilled block is visited, the next
+// one is decoded in the background: both share the block budget. The block boundaries
+// depend on the budget alone, never on timing.
 template <class VISITOR>
-void VisitBlocks(const Catalogue &cat, VISITOR visitor) {
+void VisitBlocks(ClientContext &context, const Catalogue &cat, VISITOR visitor) {
 	if (!cat.spill) {
 		for (auto &block : cat.blocks)
 			visitor(*block);
 		return;
 	}
-	ColumnDataScanState scan;
-	cat.vectors->InitializeScan(scan);
-	DataChunk chunk;
-	cat.vectors->InitializeScanChunk(chunk);
-	while (cat.vectors->Scan(scan, chunk)) {
-		for (size_t begin = 0; begin < chunk.size();) {
-			TextInterruptScope::Check();
-			auto count = FittingBlockRows(chunk, begin, std::min(cat.block_rows, size_t(chunk.size()) - begin),
-			                              cat.dimension, cat.block_budget);
-			auto block = LoadBlock(chunk, begin, count, cat.dimension, cat.block_budget);
-			begin += count;
-			++cat.metrics->block_loads;
-			ObserveMemory(cat, block->Bytes());
-			visitor(*block);
+	const bool can_prefetch =
+	    cat.block_budget >= 2 * (16384 + 4 * cat.dimension * sizeof(float)) && cat.block_rows >= 2;
+	const auto load_budget = can_prefetch ? cat.block_budget / 2 : cat.block_budget;
+	const auto load_rows = std::min(cat.block_rows, std::max<size_t>(1, BlockRows(load_budget, cat.dimension)));
+	SpilledBlockReader reader(cat);
+	std::shared_ptr<const catalogue::Block> current, next;
+	bool oversized = false;
+	// Declared last: on every exit its destructor first finishes a running prefetch,
+	// which uses the variables above.
+	catalogue::WorkPool prefetch_pool(can_prefetch ? 1 : 0);
+	current = reader.Next(load_budget, load_rows, oversized);
+	for (;;) {
+		bool shares_budget = can_prefetch;
+		if (oversized) {
+			// This row needs the whole budget, so nothing is decoded beside it.
+			current = reader.Next(cat.block_budget, 1, oversized);
+			if (oversized)
+				PartitionError();
+			shares_budget = false;
 		}
+		if (!current)
+			return;
+		++cat.metrics->block_loads;
+		const auto current_bytes = current->Bytes();
+		ObserveMemory(cat, current_bytes);
+		if (shares_budget) {
+			auto prefetch = prefetch_pool.Submit([&] {
+				TextInterruptScope scope(&context);
+				next = reader.Next(load_budget, load_rows, oversized);
+			});
+			visitor(*current);
+			prefetch.get();
+			if (next)
+				ObserveMemory(cat, current_bytes + next->Bytes());
+		} else {
+			visitor(*current);
+			current.reset();
+			next = reader.Next(load_budget, load_rows, oversized);
+		}
+		current = std::move(next);
 	}
 }
 void Phase(const char *name, std::chrono::steady_clock::time_point start) {
@@ -336,19 +496,23 @@ void Phase(const char *name, std::chrono::steady_clock::time_point start) {
 	AnofoxTrace(AnofoxLogLevel::Info, std::string("catalogue_phase ") + name + " " + std::to_string(ns(start)) + " " +
 	                                      std::to_string(ns(std::chrono::steady_clock::now())));
 }
+// cache_mutex guards cache and cache_bytes. It is never held while embedding.
 std::vector<text_embed::Vector> EmbedTexts(const Catalogue &cat, ClientContext &context,
                                            const std::vector<std::string> &texts, text_embed::Kind kind,
-                                           std::map<std::string, text_embed::Vector> &cache, size_t &cache_bytes,
-                                           size_t cache_budget, size_t &calls) {
+                                           std::mutex &cache_mutex, std::map<std::string, text_embed::Vector> &cache,
+                                           size_t &cache_bytes, size_t cache_budget, size_t &calls) {
 	std::vector<text_embed::Vector> result(texts.size());
 	std::map<std::string_view, size_t> missing;
 	std::vector<size_t> unique;
-	for (size_t i = 0; i < texts.size(); ++i) {
-		auto found = cache.find(texts[i]);
-		if (found != cache.end())
-			result[i] = found->second;
-		else if (missing.emplace(texts[i], unique.size()).second)
-			unique.push_back(i);
+	{
+		std::lock_guard<std::mutex> guard(cache_mutex);
+		for (size_t i = 0; i < texts.size(); ++i) {
+			auto found = cache.find(texts[i]);
+			if (found != cache.end())
+				result[i] = found->second;
+			else if (missing.emplace(texts[i], unique.size()).second)
+				unique.push_back(i);
+		}
 	}
 	auto vectors = catalogue::ParallelMap(
 	    unique.size(), cat.workers,
@@ -369,14 +533,30 @@ std::vector<text_embed::Vector> EmbedTexts(const Catalogue &cat, ClientContext &
 	for (size_t i = 0; i < texts.size(); ++i)
 		if (result[i].empty())
 			result[i] = vectors[missing.at(texts[i])];
+	std::lock_guard<std::mutex> guard(cache_mutex);
 	for (size_t i = 0; i < unique.size(); ++i) {
 		auto bytes = texts[unique[i]].size() + vectors[i].size() * sizeof(float) + 128;
-		if (cache_bytes + bytes <= cache_budget) {
-			cache.emplace(texts[unique[i]], std::move(vectors[i]));
+		// Another slot may have added the same text meanwhile.
+		if (cache_bytes + bytes <= cache_budget && cache.emplace(texts[unique[i]], std::move(vectors[i])).second)
 			cache_bytes += bytes;
-		}
 	}
 	return result;
+}
+// Spilled blocks are loaded by every slot, so the slots share the block quarter. Falls
+// back to a single slot if the largest catalogue row would not fit a slot's share.
+void SplitSpillBudget(Catalogue &cat, size_t largest_row_bytes) {
+	if (!cat.spill || cat.workspace_slots == 1)
+		return;
+	const auto slot_budget = cat.block_budget / cat.workspace_slots;
+	const auto smallest_block = 16384 + 2 * (cat.dimension * sizeof(float) + 256);
+	if (slot_budget >= std::max(smallest_block, largest_row_bytes)) {
+		cat.block_budget = slot_budget;
+		cat.block_rows = BlockRows(slot_budget, cat.dimension);
+	} else {
+		cat.workspace_slots = 1;
+		cat.workspace_budget = cat.budget / 2;
+		cat.workspace_semaphore = std::make_unique<InterruptibleSemaphore>(1);
+	}
 }
 std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const CatalogueBind &bind, Value handle) {
 	auto cat = std::make_shared<Catalogue>();
@@ -387,11 +567,13 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 	cat->dimension =
 	    cat->test_embedder ? CatalogueTestEmbedder::DIMENSION : text_embed::GetModelSpec(bind.model).dimension;
 	duckdb_compat::TryGetContextSetting(context, "threads", threads);
-	cat->workers = std::min<int64_t>(8, std::max<int64_t>(1, threads.GetValue<int64_t>()));
-	cat->workspace_budget = cat->budget / 2;
+	const auto duckdb_threads = static_cast<size_t>((std::max)(int64_t(1), threads.GetValue<int64_t>()));
+	cat->workers = std::min<size_t>(static_cast<size_t>(TextMaxWorkers(&context)), duckdb_threads);
+	cat->workspace_slots = ChooseWorkspaceSlots(*cat, duckdb_threads);
+	cat->workspace_semaphore = std::make_unique<InterruptibleSemaphore>(cat->workspace_slots);
+	cat->workspace_budget = cat->budget / 2 / cat->workspace_slots;
 	cat->block_budget = cat->budget / 4;
-	cat->block_rows =
-	    std::min<size_t>(STANDARD_VECTOR_SIZE, cat->block_budget / (cat->dimension * sizeof(float) + 256));
+	cat->block_rows = BlockRows(cat->block_budget, cat->dimension);
 	cat->metrics = std::make_shared<CatalogueMetrics>();
 	cat->metrics->budget_bytes = cat->budget;
 	auto registry = Registry(context);
@@ -418,7 +600,8 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 	auto load_start = std::chrono::steady_clock::now();
 	if (!cat->test_embedder)
 		cat->embedder = text_embed::LoadEmbedder(context, bind.model);
-	cat->work_pool = std::make_shared<catalogue::WorkPool>(cat->workers);
+	cat->work_pool =
+	    std::make_shared<catalogue::WorkPool>(std::min(duckdb_threads, cat->workers * cat->workspace_slots));
 	Phase("model_load", load_start);
 	vector<LogicalType> types = {LogicalTypeId::BLOB, LogicalTypeId::INTEGER, LogicalTypeId::UBIGINT,
 	                             LogicalTypeId::UBIGINT, LogicalType::LIST(LogicalTypeId::VARCHAR)};
@@ -426,7 +609,8 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 	size_t written = 0, embedding_calls = 0;
 	double embedding_seconds = 0;
 	std::map<std::string, text_embed::Vector> cache;
-	size_t cache_bytes = 0;
+	std::mutex cache_mutex; // required by EmbedTexts; nothing else uses this cache
+	size_t cache_bytes = 0, largest_row_bytes = 0;
 	for (auto &chunk : cat->source->rows.Chunks()) {
 		cat->source_offsets.push_back(written);
 		for (size_t begin = 0; begin < chunk.size();) {
@@ -436,8 +620,8 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 			for (size_t row = begin; row < end; ++row)
 				texts.emplace_back(BoundedText(chunk, 1, row));
 			auto started = std::chrono::steady_clock::now();
-			auto embeddings = EmbedTexts(*cat, context, texts, text_embed::Kind::Passage, cache, cache_bytes,
-			                             cat->budget / 32, embedding_calls);
+			auto embeddings = EmbedTexts(*cat, context, texts, text_embed::Kind::Passage, cache_mutex, cache,
+			                             cache_bytes, cat->budget / 32, embedding_calls);
 			embedding_seconds += Elapsed(started);
 			Phase("catalogue_embedding", started);
 			DataChunk output;
@@ -447,6 +631,10 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 				TextInterruptScope::Check();
 				const auto r = row - begin;
 				auto tokens = bind.numbers ? text_numbers::Tokens(texts[r]) : text_numbers::TokenSet {};
+				auto row_bytes = BlockBytes(cat->dimension, 1);
+				for (const auto &token : tokens)
+					row_bytes += BlockTokenBytes(token.size());
+				largest_row_bytes = std::max(largest_row_bytes, row_bytes);
 				output.SetValue(0, r, EmbeddingValue(embeddings[r]));
 				output.SetValue(1, r, chunk.GetValue(2, row));
 				output.SetValue(2, r, Value::UBIGINT(written++));
@@ -480,10 +668,13 @@ std::shared_ptr<const Catalogue> BuildCatalogue(ClientContext &context, const Ca
 		cat->vectors.reset();
 		cat->metrics->block_count = cat->blocks.size();
 	}
+	SplitSpillBudget(*cat, largest_row_bytes);
 	cat->metrics->spill = cat->spill;
 	AnofoxTrace(AnofoxLogLevel::Info, "text_map_to_catalogue: " + std::to_string(written) +
 	                                      " descriptions; budget=" + std::to_string(cat->budget) +
 	                                      "; path=" + (cat->spill ? "spill" : "resident") +
+	                                      "; workers=" + std::to_string(cat->workers) +
+	                                      "; workspace_slots=" + std::to_string(cat->workspace_slots) +
 	                                      "; catalogue_embedding_seconds=" + std::to_string(embedding_seconds) +
 	                                      "; catalogue_embedding_calls=" + std::to_string(embedding_calls));
 	return cat;

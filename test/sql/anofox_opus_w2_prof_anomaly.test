@@ -1,0 +1,713 @@
+# name: test/sql/anofox_opus_w2_prof_anomaly.test
+# description: Wave 2+ profiling, anomaly detection, ID column, and trace fixes:
+#              UX-07 (TEMP tables, uncommitted transactions, views, *_query TABLE functions),
+#              UX-13 ('rows' output_mode alias, named parameters, VARCHAR[] column lists,
+#              2-arg outlier_tree, dbscan distance metric),
+#              UX-16 (default trace level 'warn'),
+#              UX-18 (profile_semantic_types decide_model alias and unused-option rejection),
+#              PERF-02/17/19/30/31/32, P2-12, P3-11, CORR-15, CORR-16.
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+# ===--------------------------------------------------------------------===
+# UX-16: default trace level is 'warn'
+# ===--------------------------------------------------------------------===
+
+query T
+SELECT current_setting('anofox_tab_trace_level');
+----
+warn
+
+statement ok
+SET anofox_tab_trace_enabled = false;
+
+# ===--------------------------------------------------------------------===
+# UX-07 / PERF-32 / P2-12 / P3-11: Profiling on TEMP tables, uncommitted
+# transactions, prepared statements, EXPLAIN, quoted identifiers, <2 numeric
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TEMP TABLE prof_tmp (
+    id INTEGER,
+    x DOUBLE,
+    y DOUBLE,
+    tag VARCHAR
+);
+
+statement ok
+INSERT INTO prof_tmp VALUES
+    (1, 10.0, 20.0, 'a'),
+    (2, 20.0, 40.0, NULL),
+    (3, 30.0, 60.0, 'b'),
+    (1, 10.0, 20.0, 'a');
+
+query IIIIII
+SELECT row_count, column_count, numeric_columns, string_columns, total_nulls, duplicate_row_count
+FROM profile_summary('prof_tmp');
+----
+4	4	3	1	1	1
+
+query TIII
+SELECT column_name, row_count, null_count, distinct_count
+FROM profile_table('prof_tmp')
+ORDER BY column_name;
+----
+id	4	0	3
+tag	4	1	2
+x	4	0	3
+y	4	0	3
+
+query TTRRI
+SELECT column_a, column_b, ROUND(pearson, 6), ROUND(spearman, 6), n
+FROM profile_correlations('prof_tmp')
+ORDER BY column_a, column_b;
+----
+id	x	1.0	1.0	4
+id	y	1.0	1.0	4
+x	y	1.0	1.0	4
+
+# Uncommitted writes are visible inside the caller's transaction and vanish on ROLLBACK
+statement ok
+CREATE TABLE prof_base (id INTEGER, v DOUBLE);
+
+statement ok
+INSERT INTO prof_base VALUES (1, 10.0), (2, 20.0);
+
+statement ok
+BEGIN TRANSACTION;
+
+statement ok
+INSERT INTO prof_base VALUES (3, NULL), (4, 40.0);
+
+query II
+SELECT row_count, total_nulls FROM profile_summary('prof_base');
+----
+4	1
+
+query II
+SELECT row_count, null_count FROM profile_table('prof_base') WHERE column_name = 'v';
+----
+4	1
+
+query RRI
+SELECT ROUND(pearson, 6), ROUND(spearman, 6), n FROM profile_correlations('prof_base');
+----
+1.0	1.0	3
+
+statement ok
+ROLLBACK;
+
+query II
+SELECT row_count, total_nulls FROM profile_summary('prof_base');
+----
+2	0
+
+# EXPLAIN performs zero execution-time scans and succeeds cleanly
+statement ok
+EXPLAIN SELECT * FROM profile_summary('prof_base');
+
+# Prepared statement rebinds against a shadowing TEMP table
+statement ok
+PREPARE prof_prep AS SELECT row_count FROM profile_summary('prof_base');
+
+query I
+EXECUTE prof_prep;
+----
+2
+
+statement ok
+CREATE TEMP TABLE prof_base AS SELECT 1 AS id, 1.0 AS v UNION ALL SELECT 2, 2.0 UNION ALL SELECT 3, 3.0;
+
+query I
+EXECUTE prof_prep;
+----
+3
+
+statement ok
+DROP TABLE temp.main.prof_base;
+
+statement ok
+DEALLOCATE prof_prep;
+
+# Quoted table and column names containing embedded quotes and commas
+statement ok
+CREATE TEMP TABLE "q ""tbl""" (
+    "a ""b""" DOUBLE,
+    "c,d" DOUBLE
+);
+
+statement ok
+INSERT INTO "q ""tbl""" VALUES (1.0, 2.0), (2.0, 4.0), (3.0, 6.0);
+
+query II
+SELECT row_count, column_count FROM profile_summary('"q ""tbl"""');
+----
+3	2
+
+query I
+SELECT COUNT(*) FROM profile_table('"q ""tbl"""');
+----
+2
+
+query TTRRI
+SELECT column_a, column_b, ROUND(pearson, 6), ROUND(spearman, 6), n
+FROM profile_correlations('"q ""tbl"""');
+----
+a "b"	c,d	1.0	1.0	3
+
+# Fewer than 2 numeric columns returns a typed 0-row result
+statement ok
+CREATE TEMP TABLE prof_one_num (x DOUBLE, label VARCHAR);
+
+statement ok
+INSERT INTO prof_one_num VALUES (1.0, 'a'), (2.0, 'b');
+
+query I
+SELECT COUNT(*) FROM profile_correlations('prof_one_num');
+----
+0
+
+query TTTTT
+SELECT typeof(column_a), typeof(column_b), typeof(pearson), typeof(spearman), typeof(n)
+FROM (SELECT * FROM profile_correlations('prof_one_num') UNION ALL SELECT 'a', 'b', 0.0, 0.0, 0)
+LIMIT 1;
+----
+VARCHAR	VARCHAR	DOUBLE	DOUBLE	BIGINT
+
+# ===--------------------------------------------------------------------===
+# UX-18: profile_semantic_types decide_model alias and unused-option checks
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TEMP TABLE sem_t (
+    email VARCHAR,
+    note VARCHAR
+);
+
+statement ok
+INSERT INTO sem_t VALUES
+    ('alice@example.com', 'hello'),
+    ('bob@example.com', 'world');
+
+# use_decide := false works when no decide-only option is passed
+query TT
+SELECT column_name, semantic_type
+FROM profile_semantic_types('sem_t', use_decide := false)
+ORDER BY column_name;
+----
+email	email
+note	NULL
+
+# Unused decide options are rejected when use_decide := false
+statement error
+SELECT * FROM profile_semantic_types('sem_t', use_decide := false, model := 'local-stub');
+----
+unused decide options
+
+statement error
+SELECT * FROM profile_semantic_types('sem_t', use_decide := false, decide_model := 'local-stub');
+----
+unused decide options
+
+statement error
+SELECT * FROM profile_semantic_types('sem_t', use_decide := false, allow_remote := true);
+----
+unused decide options
+
+statement error
+SELECT * FROM profile_semantic_types('sem_t', use_decide := false, allow_remote := false);
+----
+unused decide options
+
+# Conflicting model and decide_model values are rejected
+statement error
+SELECT * FROM profile_semantic_types('sem_t', model := 'model-a', decide_model := 'model-b');
+----
+cannot specify both 'model' and 'decide_model'
+
+# Identical model and decide_model values pass the conflict check (numeric table needs no decide)
+statement ok
+CREATE TEMP TABLE sem_num (n INTEGER);
+
+statement ok
+INSERT INTO sem_num VALUES (1), (2), (3);
+
+query TTT
+SELECT column_name, semantic_type, method
+FROM profile_semantic_types('sem_num', model := 'same-model', decide_model := 'same-model');
+----
+n	NULL	none
+
+# On a VARCHAR column, identical model and decide_model pass conflict validation and reach decide check
+statement error
+SELECT * FROM profile_semantic_types('sem_t', columns := ['email'], model := 'same-model', decide_model := 'same-model');
+----
+profile_semantic_types needs the anofox_decide extension
+
+# ===--------------------------------------------------------------------===
+# UX-07 & UX-13: Anomaly functions on TEMP tables, named parameters,
+# VARCHAR[] column lists, output_mode := 'rows', 2-arg outlier_tree
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TEMP TABLE anom_tmp (
+    pk VARCHAR,
+    x DOUBLE,
+    y DOUBLE,
+    cat VARCHAR
+);
+
+statement ok
+INSERT INTO anom_tmp VALUES
+    ('r1', 10.0, 10.0, 'A'),
+    ('r2', 10.1, 10.1, 'A'),
+    ('r3', 10.2, 10.2, 'A'),
+    ('r4', 500.0, 500.0, 'A'),
+    ('r5', 400.0, 400.0, 'B'),
+    ('r6', 400.1, 400.1, 'B'),
+    ('r7', 400.2, 400.2, 'B');
+
+# isolation_forest: TEMP table + named parameters + output_mode := 'rows' + id_column
+query IT
+SELECT row_id, pk
+FROM isolation_forest('anom_tmp', 'x', n_trees := 50, sample_size := 16, contamination := 0.1, output_mode := 'rows', seed := 42, id_column := 'pk')
+WHERE is_anomaly;
+----
+4	r4
+
+# isolation_forest_mv: TEMP table + VARCHAR[] list + named parameters + 'rows' + id_column
+query IT
+SELECT row_id, pk
+FROM isolation_forest_mv('anom_tmp', ['x', 'y'], n_trees := 50, sample_size := 16, contamination := 0.1, output_mode := 'rows', seed := 42, id_column := 'pk')
+WHERE is_anomaly;
+----
+4	r4
+
+# dbscan: TEMP table + named parameters + 'rows' + id_column
+query ITIT
+SELECT row_id, pk, cluster_id, point_type
+FROM dbscan('anom_tmp', 'x', eps := 0.5, min_pts := 2, output_mode := 'rows', id_column := 'pk')
+WHERE is_anomaly;
+----
+4	r4	-1	NOISE
+
+# dbscan_mv: TEMP table + VARCHAR[] list + named parameters + 'rows' + id_column
+query ITIT
+SELECT row_id, pk, cluster_id, point_type
+FROM dbscan_mv('anom_tmp', ['x', 'y'], eps := 0.5, min_pts := 2, output_mode := 'rows', id_column := 'pk')
+WHERE is_anomaly;
+----
+4	r4	-1	NOISE
+
+# outlier_tree: 2-arg call defaults to 'summary' (both VARCHAR and VARCHAR[])
+query TIII
+SELECT status, total_rows, outlier_count, columns_analyzed
+FROM outlier_tree('anom_tmp', 'cat,x');
+----
+pass	7	0	2
+
+query TIII
+SELECT status, total_rows, outlier_count, columns_analyzed
+FROM outlier_tree('anom_tmp', ['cat', 'x']);
+----
+pass	7	0	2
+
+# outlier_tree: TEMP table + VARCHAR[] + named parameters + 'rows' + id_column
+query ITTT
+SELECT row_id, pk, column_name, outlier_value
+FROM outlier_tree('anom_tmp', ['cat', 'x'], output_mode := 'rows', max_depth := 4, max_perc_outliers := 0.5, min_size_numeric := 3, min_size_categ := 2, z_norm := 2.67, z_outlier := 8.0, id_column := 'pk');
+----
+4	r4	x	500
+
+# id_column in summary mode reports 'rows' alongside canonical row-level mode
+statement error
+SELECT * FROM isolation_forest('anom_tmp', 'x', output_mode := 'summary', id_column := 'pk');
+----
+id_column requires output_mode 'scores' (or 'rows')
+
+statement error
+SELECT * FROM dbscan('anom_tmp', 'x', output_mode := 'summary', id_column := 'pk');
+----
+id_column requires output_mode 'clusters' (or 'rows')
+
+statement error
+SELECT * FROM outlier_tree('anom_tmp', ['cat', 'x'], output_mode := 'summary', id_column := 'pk');
+----
+id_column requires output_mode 'outliers' (or 'rows')
+
+# Invalid non-VARCHAR/non-LIST column_names argument is rejected cleanly
+statement error
+SELECT * FROM dbscan_mv('anom_tmp', 123);
+----
+must be a VARCHAR or VARCHAR[]
+
+# ===--------------------------------------------------------------------===
+# UX-07: Anomaly functions see uncommitted transactions and UNION ALL views
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TABLE anom_base (pk VARCHAR, x DOUBLE, y DOUBLE, cat VARCHAR);
+
+statement ok
+INSERT INTO anom_base VALUES
+    ('r1', 10.0, 10.0, 'A'),
+    ('r2', 10.1, 10.1, 'A'),
+    ('r3', 10.2, 10.2, 'A');
+
+statement ok
+BEGIN TRANSACTION;
+
+statement ok
+INSERT INTO anom_base VALUES ('r4', 500.0, 500.0, 'A');
+
+query I
+SELECT total_count FROM isolation_forest('anom_base', 'x', seed := 42);
+----
+4
+
+query I
+SELECT total_count FROM isolation_forest_mv('anom_base', ['x', 'y'], seed := 42);
+----
+4
+
+query III
+SELECT cluster_count, noise_count, total_count FROM dbscan('anom_base', 'x', eps := 0.5, min_pts := 2);
+----
+1	1	4
+
+query III
+SELECT cluster_count, noise_count, total_count FROM dbscan_mv('anom_base', ['x', 'y'], eps := 0.5, min_pts := 2);
+----
+1	1	4
+
+query II
+SELECT total_rows, outlier_count
+FROM outlier_tree('anom_base', ['cat', 'x'], max_perc_outliers := 0.5, min_size_numeric := 3, min_size_categ := 2);
+----
+4	1
+
+statement ok
+ROLLBACK;
+
+query I
+SELECT total_count FROM dbscan('anom_base', 'x', eps := 0.5, min_pts := 2);
+----
+3
+
+# UNION ALL view works across all 5 table-name anomaly functions
+statement ok
+CREATE TEMP VIEW anom_union_v AS
+SELECT pk, x, y, cat FROM anom_tmp WHERE rowid < 4
+UNION ALL
+SELECT pk, x, y, cat FROM anom_tmp WHERE rowid >= 4;
+
+query I
+SELECT total_count FROM isolation_forest('anom_union_v', 'x', seed := 42);
+----
+7
+
+query I
+SELECT total_count FROM isolation_forest_mv('anom_union_v', ['x', 'y'], seed := 42);
+----
+7
+
+query III
+SELECT cluster_count, noise_count, total_count FROM dbscan('anom_union_v', 'x', eps := 0.5, min_pts := 2);
+----
+2	1	7
+
+query III
+SELECT cluster_count, noise_count, total_count FROM dbscan_mv('anom_union_v', ['x', 'y'], eps := 0.5, min_pts := 2);
+----
+2	1	7
+
+query II
+SELECT total_rows, outlier_count
+FROM outlier_tree('anom_union_v', ['cat', 'x'], max_perc_outliers := 0.5, min_size_numeric := 3, min_size_categ := 2);
+----
+7	1
+
+# ===--------------------------------------------------------------------===
+# Public *_query TABLE-parameter functions on CTEs, subqueries, empty tables
+# ===--------------------------------------------------------------------===
+
+query IT
+WITH filtered AS (
+    SELECT pk, x, y, cat FROM anom_tmp WHERE cat = 'A'
+)
+SELECT row_id, pk
+FROM isolation_forest_query((SELECT * FROM filtered), 'x', n_trees := 50, contamination := 0.2, output_mode := 'rows', seed := 42, id_column := 'pk')
+WHERE is_anomaly;
+----
+4	r4
+
+query IT
+SELECT row_id, pk
+FROM anofox_tab_isolation_forest_mv_query((SELECT pk, x, y FROM anom_tmp), ['x', 'y'], n_trees := 50, contamination := 0.1, output_mode := 'rows', seed := 42, id_column := 'pk')
+WHERE is_anomaly;
+----
+4	r4
+
+query ITIT
+SELECT row_id, pk, cluster_id, point_type
+FROM dbscan_query((SELECT pk, x FROM anom_tmp), 'x', eps := 0.5, min_pts := 2, output_mode := 'rows', id_column := 'pk')
+WHERE is_anomaly;
+----
+4	r4	-1	NOISE
+
+query ITIT
+SELECT row_id, pk, cluster_id, point_type
+FROM anofox_tab_dbscan_mv_query((SELECT pk, x, y FROM anom_tmp), ['x', 'y'], eps := 0.5, min_pts := 2, output_mode := 'rows', id_column := 'pk')
+WHERE is_anomaly;
+----
+4	r4	-1	NOISE
+
+query ITTT
+SELECT row_id, pk, column_name, outlier_value
+FROM outlier_tree_query((SELECT pk, cat, x FROM anom_tmp), ['cat', 'x'], output_mode := 'rows', max_perc_outliers := 0.5, min_size_numeric := 3, min_size_categ := 2, id_column := 'pk');
+----
+4	r4	x	500
+
+# Empty inputs on *_query functions emit 1 summary row and 0 rows in row-level mode
+statement ok
+CREATE TEMP TABLE anom_empty (pk VARCHAR, x DOUBLE, y DOUBLE, cat VARCHAR);
+
+query TI
+SELECT status, total_count FROM isolation_forest_query((SELECT * FROM anom_empty), 'x');
+----
+pass	0
+
+query I
+SELECT COUNT(*) FROM isolation_forest_query((SELECT * FROM anom_empty), 'x', output_mode := 'rows', id_column := 'pk');
+----
+0
+
+query TI
+SELECT status, total_count FROM dbscan_mv_query((SELECT * FROM anom_empty), ['x', 'y']);
+----
+pass	0
+
+query I
+SELECT COUNT(*) FROM dbscan_mv_query((SELECT * FROM anom_empty), ['x', 'y'], output_mode := 'rows', id_column := 'pk');
+----
+0
+
+query TI
+SELECT status, total_rows FROM outlier_tree_query((SELECT * FROM anom_empty), ['cat', 'x']);
+----
+pass	0
+
+query I
+SELECT COUNT(*) FROM outlier_tree_query((SELECT * FROM anom_empty), ['cat', 'x'], output_mode := 'rows', id_column := 'pk');
+----
+0
+
+# ===--------------------------------------------------------------------===
+# UX-13: DBSCAN distance metric ('euclidean', 'manhattan', 'chebyshev')
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TEMP TABLE db_metric_pts (id INTEGER, x DOUBLE, y DOUBLE);
+
+statement ok
+INSERT INTO db_metric_pts VALUES (1, 0.0, 0.0), (2, 0.6, 0.6), (3, 1.2, 1.2);
+
+# Adjacent distances: Chebyshev = 0.6, Euclidean = 0.8485, Manhattan = 1.2
+query II
+SELECT cluster_count, noise_count FROM dbscan_mv('db_metric_pts', ['x', 'y'], eps := 0.7, min_pts := 2, metric := 'chebyshev');
+----
+1	0
+
+query II
+SELECT cluster_count, noise_count FROM dbscan_mv('db_metric_pts', ['x', 'y'], eps := 0.7, min_pts := 2, metric := 'euclidean');
+----
+0	3
+
+query II
+SELECT cluster_count, noise_count FROM dbscan_mv('db_metric_pts', ['x', 'y'], eps := 1.0, min_pts := 2, metric := 'euclidean');
+----
+1	0
+
+query II
+SELECT cluster_count, noise_count FROM dbscan_mv('db_metric_pts', ['x', 'y'], eps := 1.0, min_pts := 2, metric := 'manhattan');
+----
+0	3
+
+query II
+SELECT cluster_count, noise_count FROM dbscan_mv('db_metric_pts', ['x', 'y'], eps := 1.25, min_pts := 2, metric := 'manhattan');
+----
+1	0
+
+statement error
+SELECT * FROM dbscan_mv('db_metric_pts', ['x', 'y'], eps := 0.5, min_pts := 2, metric := 'cosine');
+----
+metric must be 'euclidean', 'manhattan', or 'chebyshev'
+
+# ===--------------------------------------------------------------------===
+# PERF-02 tail: 6D KD-tree + parallel DBSCAN (D > 4, N >= 1024)
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TEMP TABLE db_6d AS
+SELECT
+    CASE WHEN i < 600 THEN (i % 3) * 0.1
+         WHEN i < 1195 THEN 10.0 + (i % 3) * 0.1
+         ELSE 100.0 + (i - 1195) * 5.0 END::DOUBLE AS d0,
+    CASE WHEN i < 600 THEN 0.0 WHEN i < 1195 THEN 10.0 ELSE 100.0 + (i - 1195) * 5.0 END::DOUBLE AS d1,
+    CASE WHEN i < 600 THEN 0.0 WHEN i < 1195 THEN 10.0 ELSE 100.0 + (i - 1195) * 5.0 END::DOUBLE AS d2,
+    CASE WHEN i < 600 THEN 0.0 WHEN i < 1195 THEN 10.0 ELSE 100.0 + (i - 1195) * 5.0 END::DOUBLE AS d3,
+    CASE WHEN i < 600 THEN 0.0 WHEN i < 1195 THEN 10.0 ELSE 100.0 + (i - 1195) * 5.0 END::DOUBLE AS d4,
+    CASE WHEN i < 600 THEN 0.0 WHEN i < 1195 THEN 10.0 ELSE 100.0 + (i - 1195) * 5.0 END::DOUBLE AS d5
+FROM range(1200) t(i);
+
+query TIIIII
+SELECT status, cluster_count, noise_count, total_count, largest_cluster_size, n_columns
+FROM dbscan_mv('db_6d', ['d0', 'd1', 'd2', 'd3', 'd4', 'd5'], eps := 0.5, min_pts := 5);
+----
+fail	2	5	1200	600	6
+
+query ITI
+SELECT cluster_id, point_type, COUNT(*)
+FROM dbscan_mv('db_6d', ['d0', 'd1', 'd2', 'd3', 'd4', 'd5'], eps := 0.5, min_pts := 5, output_mode := 'rows')
+GROUP BY cluster_id, point_type
+ORDER BY cluster_id, point_type;
+----
+-1	NOISE	5
+0	CORE	600
+1	CORE	595
+
+# Identical results under Manhattan and Chebyshev metrics on the KD-tree path
+query II
+SELECT cluster_count, noise_count
+FROM dbscan_mv('db_6d', ['d0', 'd1', 'd2', 'd3', 'd4', 'd5'], eps := 0.5, min_pts := 5, metric := 'manhattan');
+----
+2	5
+
+query II
+SELECT cluster_count, noise_count
+FROM dbscan_mv('db_6d', ['d0', 'd1', 'd2', 'd3', 'd4', 'd5'], eps := 0.5, min_pts := 5, metric := 'chebyshev');
+----
+2	5
+
+# Deterministic across repeated parallel runs
+query I
+SELECT COUNT(*) FROM (
+    (SELECT * FROM dbscan_mv('db_6d', ['d0', 'd1', 'd2', 'd3', 'd4', 'd5'], eps := 0.5, min_pts := 5, output_mode := 'rows'))
+    EXCEPT ALL
+    (SELECT * FROM dbscan_mv('db_6d', ['d0', 'd1', 'd2', 'd3', 'd4', 'd5'], eps := 0.5, min_pts := 5, output_mode := 'rows'))
+);
+----
+0
+
+# ===--------------------------------------------------------------------===
+# PERF-17 tail: Parallel multi-column OutlierTree + root split cache (N >= 256)
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TEMP TABLE ot_par AS
+SELECT
+    i AS pk,
+    CASE WHEN i % 2 = 0 THEN 'A' ELSE 'B' END AS grp,
+    CASE WHEN i = 150 THEN 100000.0
+         WHEN i % 2 = 0 THEN 100.0 + (i % 5)
+         ELSE 500.0 + (i % 5) END::DOUBLE AS x,
+    CASE WHEN i = 251 THEN -5000.0
+         ELSE 10.0 + (i % 3) END::DOUBLE AS y,
+    (50.0 + (i % 4))::DOUBLE AS z
+FROM range(1, 301) t(i);
+
+query II
+SELECT
+    COUNT(*) FILTER (WHERE row_id = 150 AND column_name = 'x'),
+    COUNT(*) FILTER (WHERE row_id = 251 AND column_name = 'y')
+FROM outlier_tree('ot_par', ['grp', 'x', 'y', 'z'], output_mode := 'rows', id_column := 'pk');
+----
+1	1
+
+# Deterministic across repeated parallel runs
+query I
+SELECT COUNT(*) FROM (
+    (SELECT * FROM outlier_tree('ot_par', ['grp', 'x', 'y', 'z'], output_mode := 'rows', id_column := 'pk'))
+    EXCEPT ALL
+    (SELECT * FROM outlier_tree('ot_par', ['grp', 'x', 'y', 'z'], output_mode := 'rows', id_column := 'pk'))
+);
+----
+0
+
+# ===--------------------------------------------------------------------===
+# PERF-19 tail + PERF-30 + CORR-15 + CORR-16: Parallel IF scoring (N >= 8192)
+# and Floyd O(S) sampling + deterministic categorical splits
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TEMP TABLE if_par AS
+SELECT
+    i AS pk,
+    CASE WHEN i = 5000 THEN 100000.0 ELSE 10.0 + (i % 17) * 0.1 END::DOUBLE AS x,
+    CASE WHEN i = 5000 THEN -100000.0 ELSE 20.0 + (i % 13) * 0.1 END::DOUBLE AS y
+FROM range(1, 9001) t(i);
+
+query IT
+SELECT COUNT(*), BOOL_OR(row_id = 5000 AND pk = 5000 AND is_anomaly)
+FROM isolation_forest_mv('if_par', ['x', 'y'], n_trees := 100, sample_size := 1024, contamination := 0.01, output_mode := 'rows', seed := 42, id_column := 'pk');
+----
+9000	true
+
+# Bit-identical across repeated parallel scoring runs with same seed
+query I
+SELECT COUNT(*) FROM (
+    (SELECT * FROM isolation_forest_mv('if_par', ['x', 'y'], n_trees := 100, sample_size := 1024, contamination := 0.01, output_mode := 'rows', seed := 42, id_column := 'pk'))
+    EXCEPT ALL
+    (SELECT * FROM isolation_forest_mv('if_par', ['x', 'y'], n_trees := 100, sample_size := 1024, contamination := 0.01, output_mode := 'rows', seed := 42, id_column := 'pk'))
+);
+----
+0
+
+# Mixed numeric + categorical seeded determinism (CORR-16)
+statement ok
+CREATE TEMP TABLE if_cat AS
+SELECT
+    i AS pk,
+    CASE WHEN i = 50 THEN 5000.0 ELSE 10.0 + (i % 7) END::DOUBLE AS x,
+    CASE WHEN i = 50 THEN 'rare' ELSE 'c' || (i % 5) END AS cat
+FROM range(1, 101) t(i);
+
+query I
+SELECT COUNT(*) FROM (
+    (SELECT * FROM isolation_forest_mv('if_cat', ['x', 'cat'], n_trees := 50, sample_size := 64, contamination := 0.05, output_mode := 'rows', seed := 123))
+    EXCEPT ALL
+    (SELECT * FROM isolation_forest_mv('if_cat', ['x', 'cat'], n_trees := 50, sample_size := 64, contamination := 0.05, output_mode := 'rows', seed := 123))
+);
+----
+0
+
+# ===--------------------------------------------------------------------===
+# Function catalog contract (#196): all 5 *_query functions and aliases
+# registered cleanly with real parameter names (zero colN)
+# ===--------------------------------------------------------------------===
+
+query I
+SELECT COUNT(DISTINCT function_name)
+FROM duckdb_functions()
+WHERE function_name IN (
+    'anofox_tab_isolation_forest_query', 'isolation_forest_query',
+    'anofox_tab_isolation_forest_mv_query', 'isolation_forest_mv_query',
+    'anofox_tab_dbscan_query', 'dbscan_query',
+    'anofox_tab_dbscan_mv_query', 'dbscan_mv_query',
+    'anofox_tab_outlier_tree_query', 'outlier_tree_query'
+);
+----
+10
+
+query I
+SELECT COUNT(*)
+FROM duckdb_functions()
+WHERE (function_name LIKE 'anofox\_%' ESCAPE '\' OR alias_of LIKE 'anofox\_%' ESCAPE '\')
+  AND (function_type <> 'table' OR NOT starts_with(version(), 'v1.'))
+  AND len(list_filter(parameters, lambda p: regexp_matches(p, '^col[0-9]+$'))) > 0;
+----
+0

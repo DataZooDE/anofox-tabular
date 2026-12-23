@@ -1,6 +1,6 @@
 {
   "name": "anofox-tabular",
-  "description": "SQL-native data quality skills for the anofox_tabular DuckDB extension — check suites and anomaly detection, PII detection and masking, local text models (embeddings, catalogue mapping, matching), email/phone/VAT/postal/money validation, table diffing, and profiling.",
+  "description": "SQL-native data quality skills for the anofox_tabular DuckDB extension — check suites and anomaly detection, PII detection and masking, local text models (embeddings, catalogue mapping, matching), email/phone/VAT/postal/money validation, table diffing, and profiling. Covers the SQL functions (DuckDB 1.5.6 and 2.0) and the DuckDB 2.0 TABULAR SQL dialect (SET active_grammar_extensions = ['tabular']).",
   "version": "2026.12.21",
   "author": {
     "name": "DataZoo GmbH",

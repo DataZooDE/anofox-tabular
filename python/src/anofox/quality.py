@@ -2,9 +2,9 @@
 Data quality metric wrappers.
 
 The check functions take a *table_name*: the name of a DuckDB table or view,
-or a pandas/polars DataFrame, which is copied into a temporary table for the
-call (on a file-backed connection, into that database file) and dropped
-afterwards::
+or a pandas/polars DataFrame, which is staged in a session-scoped ``TEMP`` table
+(``CREATE TEMP TABLE``) for the call and dropped afterwards; it is never
+persisted to a file-backed database::
 
     result = quality.volume(conn, df, min_rows=10)
 
@@ -19,10 +19,11 @@ import datetime
 import functools
 import inspect
 import json
+from collections.abc import Mapping
 from decimal import Decimal
-from typing import Any, Callable, Optional, TypeVar, Union
+from typing import Any, Callable, Optional, Sequence, TypeVar, Union
 
-from ._sql import bind_value, execute, quote_table_name, run
+from ._sql import bind_value, execute, finish, quote_table_name, run
 from ._table import TableLike, accepts_dataframes, column_label, column_list, without_temp_names
 
 
@@ -678,6 +679,73 @@ cursor, {"expression": expression, "min_rate": min_rate})
 
 
 @_dataframe_check("table_name")
+def semantic_check(
+    conn: Any,
+    table_name: TableLike,
+    column_name: str,
+    question: str,
+    min_rate: float = 1.0,
+    threshold: float = 0.5,
+    model: Optional[str] = None,
+    allow_remote: bool = False,
+) -> dict:
+    """
+    Check the share of non-NULL values for which a model answers *question* with yes.
+
+    Needs the ``anofox_decide`` extension loaded on the connection.
+
+    Parameters
+    ----------
+    conn:
+        An :class:`~anofox.AnofoxConnection`.
+    table_name:
+        Name of the DuckDB table or view, or a pandas/polars DataFrame.
+    column_name:
+        Text column to inspect.
+    question:
+        Statement or question judged per value, e.g. ``"A refund is requested."``.
+    min_rate:
+        Minimum acceptable share of compliant values (default 1.0).
+    threshold:
+        Probability from which a value counts as compliant (default 0.5).
+    model:
+        Name of the decide model; ``None`` uses the default local model.
+    allow_remote:
+        Allow a hosted model, which sends the values to its provider
+        (default ``False``: local models only).
+
+    Returns
+    -------
+    dict
+        ``{"status": "pass"|"fail", "compliance_rate": float, "compliant_count": int,
+        "total_count": int, ...}``. As in SQL, the result's ``threshold`` is
+        *min_rate*; the *threshold* argument is echoed as ``probability_threshold``.
+    """
+    params = [table_name, column_name, question, min_rate, threshold, bool(allow_remote)]
+    model_sql = ""
+    if model is not None:
+        model_sql = ", model := ?"
+        params.append(model)
+    cursor = execute(
+        conn,
+        "SELECT * FROM anofox_tab_semantic_check(?, ?, ?, min_rate := ?::DOUBLE, "
+        f"threshold := ?::DOUBLE, allow_remote := ?::BOOLEAN{model_sql})",
+        params,
+    )
+    return _parse_table_result(
+        cursor,
+        {
+            "column": column_name,
+            "question": question,
+            "min_rate": min_rate,
+            "probability_threshold": threshold,
+            "model": model,
+            "allow_remote": allow_remote,
+        },
+    )
+
+
+@_dataframe_check("table_name")
 def rel_count_change(
     conn: Any,
     table_name: TableLike,
@@ -689,6 +757,7 @@ def rel_count_change(
     reference_date: Optional[str] = None,
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
+    fill_missing_days: bool = False,
 ) -> Union[dict, list[dict]]:
     """
     Check the daily (distinct) count on a reference date against a rolling baseline.
@@ -713,6 +782,9 @@ def rel_count_change(
     start_date / end_date:
         ISO date strings of an inclusive daily range, given together instead of
         ``reference_date``; the check is evaluated for every day of the range.
+    fill_missing_days:
+        ``True`` counts the calendar days without rows as 0 in the baseline;
+        ``False`` (default) averages only the days with rows.
 
     Returns
     -------
@@ -723,11 +795,7 @@ def rel_count_change(
     """
     params = [table_name, date_column, count_column, window_days,
               lower_threshold, upper_threshold, reference_date]
-    sql = (
-        "SELECT * FROM anofox_tab_rel_count_change("
-        "?, ?, ?::VARCHAR, ?::BIGINT, ?::DOUBLE, ?::DOUBLE, ?::DATE"
-        f"{_date_range_sql(start_date, end_date, params)})"
-    )
+    sql = _rel_count_sql("anofox_tab_rel_count_change", start_date, end_date, fill_missing_days, params)
     if start_date is not None or end_date is not None:
         return _fetch_dicts(conn, sql, params)
     cursor = execute(conn, sql, params)
@@ -738,8 +806,43 @@ def rel_count_change(
             "count_column": count_column,
             "window_days": window_days,
             "reference_date": reference_date,
+            "fill_missing_days": fill_missing_days,
         },
     )
+
+
+@_dataframe_check("table_name")
+def rel_count_change_events(
+    conn: Any,
+    table_name: TableLike,
+    date_column: str,
+    count_column: Optional[str] = None,
+    window_days: int = 7,
+    lower_threshold: Optional[float] = -0.5,
+    upper_threshold: Optional[float] = 0.5,
+    reference_date: Optional[str] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    fill_missing_days: bool = False,
+) -> list[dict]:
+    """
+    The dates on which :func:`rel_count_change` does not pass.
+
+    The parameters are those of :func:`rel_count_change`.
+
+    Returns
+    -------
+    list of dict
+        One event per failing or warning date, ordered by date: ``ds``,
+        ``kind``, ``label`` (the check's message), ``severity`` (``"alarm"``
+        or ``"warning"``), ``value``, ``threshold`` (the bound crossed) and
+        ``series``. Empty when every date passes.
+    """
+    params = [table_name, date_column, count_column, window_days,
+              lower_threshold, upper_threshold, reference_date]
+    sql = _rel_count_sql(
+        "anofox_tab_rel_count_change_events", start_date, end_date, fill_missing_days, params)
+    return _fetch_dicts(conn, sql, params)
 
 
 @_dataframe_check("table_name")
@@ -813,6 +916,41 @@ def metric_anomaly_iqr(
 
 
 @_dataframe_check("table_name")
+def metric_anomaly_iqr_events(
+    conn: Any,
+    table_name: TableLike,
+    date_column: str,
+    metric_column: Optional[str] = None,
+    window_days: int = 30,
+    k: float = 1.5,
+    mode: str = "both",
+    reference_date: Optional[str] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+) -> list[dict]:
+    """
+    The dates on which :func:`metric_anomaly_iqr` does not pass.
+
+    The parameters are those of :func:`metric_anomaly_iqr`.
+
+    Returns
+    -------
+    list of dict
+        One event per failing or warning date, with the keys described for
+        :func:`rel_count_change_events`. Empty when every date passes.
+    """
+    if mode.lower() not in ("both", "upper", "lower"):
+        raise ValueError("mode must be 'both', 'upper' or 'lower'")
+    params = [table_name, date_column, metric_column, window_days, k, mode.lower(), reference_date]
+    sql = (
+        "SELECT * FROM anofox_tab_metric_anomaly_iqr_events("
+        "?, ?, ?::VARCHAR, ?::BIGINT, ?::DOUBLE, ?, ?::DATE"
+        f"{_date_range_sql(start_date, end_date, params)})"
+    )
+    return _fetch_dicts(conn, sql, params)
+
+
+@_dataframe_check("table_name")
 def rolling_values_in_set(
     conn: Any,
     table_name: TableLike,
@@ -881,6 +1019,40 @@ def rolling_values_in_set(
     )
 
 
+@_dataframe_check("table_name")
+def rolling_values_in_set_events(
+    conn: Any,
+    table_name: TableLike,
+    column_name: str,
+    allowed_values: list[str],
+    date_column: str,
+    window_days: int = 7,
+    min_rate: float = 1.0,
+    reference_date: Optional[str] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+) -> list[dict]:
+    """
+    The dates on which :func:`rolling_values_in_set` does not pass.
+
+    The parameters are those of :func:`rolling_values_in_set`.
+
+    Returns
+    -------
+    list of dict
+        One event per failing or warning date, with the keys described for
+        :func:`rel_count_change_events`. Empty when every date passes.
+    """
+    params = [table_name, column_name, [str(v) for v in allowed_values], date_column,
+              window_days, min_rate, reference_date]
+    sql = (
+        "SELECT * FROM anofox_tab_rolling_values_in_set_events("
+        "?, ?, ?::VARCHAR[], ?, ?::BIGINT, ?::DOUBLE, ?::DATE"
+        f"{_date_range_sql(start_date, end_date, params)})"
+    )
+    return _fetch_dicts(conn, sql, params)
+
+
 def define_checks(conn: Any, checks: list[dict], checks_table: str = "dq_checks") -> str:
     """
     Create (or replace) a checks table for :func:`run_checks` from a list of dicts.
@@ -894,8 +1066,8 @@ def define_checks(conn: Any, checks: list[dict], checks_table: str = "dq_checks"
 
     .. note::
         The checks table is read in the connection's current transaction at bind time, so
-        uncommitted changes to it are used; it may be a TEMP table. DataFrame *targets* must
-        be registered as real tables (see :func:`anofox._utils.register_df_as_table`).
+        uncommitted changes to it are used; it may be a TEMP table. A check names its target
+        table, so copy a DataFrame into a table first (a TEMP table will do).
 
     *checks_table* may be qualified (``"dq.checks"``, ``"db.dq.checks"``): the table is
     created in that schema, which must exist. Returns the checks table name.
@@ -976,38 +1148,92 @@ def run_checks(
         ``check_type``, ``table_name``, ``column_name``, ``identifier``, ``value``,
         ``lower_threshold``, ``upper_threshold``, ``status``, ``message``).
     """
-    if result_table is not None:
-        result_sql = quote_table_name(result_table)
-        run(
-            conn,
-            f"CREATE TABLE IF NOT EXISTS {result_sql} AS "
-            "SELECT * FROM anofox_tab_run_checks(?) LIMIT 0",
-            [checks_table],
-        )
-        run(
-            conn,
-            f"INSERT INTO {result_sql} SELECT * FROM anofox_tab_run_checks(?)", [checks_table]
-        )
-        cursor = execute(
-            conn,
-            f"SELECT * FROM {result_sql} "
-            f"WHERE run_ts = (SELECT MAX(run_ts) FROM {result_sql}) "
-            "ORDER BY check_name NULLS LAST, identifier NULLS LAST"
-        )
-    else:
-        cursor = execute(
-            conn,
-            "SELECT * FROM anofox_tab_run_checks(?) "
-            "ORDER BY check_name NULLS LAST, identifier NULLS LAST",
-            [checks_table],
-        )
-    columns = [d[0] for d in cursor.description]
-    return [dict(zip(columns, row)) for row in cursor.fetchall()]
+    return _run_suite(conn, "anofox_tab_run_checks(?)", checks_table, result_table)
+
+
+def run_checks_spec(
+    conn: Any,
+    spec: Union[str, Sequence[dict]],
+    result_table: Optional[str] = None,
+) -> list[dict]:
+    """
+    Run the checks of an inline specification, without a checks table.
+
+    Parameters
+    ----------
+    conn:
+        An :class:`~anofox.AnofoxConnection`.
+    spec:
+        The checks as a list of dicts with the keys of :func:`define_checks`
+        (values are converted to JSON the same way), or as a JSON array string.
+        Any other type raises :class:`TypeError`.
+    result_table:
+        When given, results are also appended to this table, as for :func:`run_checks`.
+
+    Returns
+    -------
+    list[dict]
+        One dict per check result, as for :func:`run_checks`.
+    """
+    return _run_suite(conn, "anofox_tab_run_checks_spec(?)", _spec_json(spec), result_table)
 
 
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
+
+def _spec_json(spec: Any) -> str:
+    """The JSON array of a :func:`run_checks_spec` specification."""
+    if isinstance(spec, str):
+        return spec
+    if (
+        isinstance(spec, Sequence)
+        and not isinstance(spec, (bytes, bytearray))
+        and all(isinstance(check, Mapping) for check in spec)
+    ):
+        return json.dumps(list(spec), default=_json_param)
+    raise TypeError(f"spec must be a JSON string or a list of dicts, got {type(spec).__qualname__}")
+
+
+def _run_suite(conn: Any, call_sql: str, argument: str, result_table: Optional[str]) -> list[dict]:
+    """Run the suite function *call_sql* on *argument*, keeping the rows in *result_table* if given."""
+    order_sql = "ORDER BY check_name NULLS LAST, identifier NULLS LAST"
+    if result_table is not None:
+        result_sql = quote_table_name(result_table)
+        run(
+            conn,
+            f"CREATE TABLE IF NOT EXISTS {result_sql} AS SELECT * FROM {call_sql} LIMIT 0",
+            [argument],
+        )
+        run(conn, f"INSERT INTO {result_sql} SELECT * FROM {call_sql}", [argument])
+        cursor = execute(
+            conn,
+            f"SELECT * FROM {result_sql} "
+            f"WHERE run_ts = (SELECT MAX(run_ts) FROM {result_sql}) {order_sql}"
+        )
+    else:
+        cursor = execute(conn, f"SELECT * FROM {call_sql} {order_sql}", [argument])
+    columns = [d[0] for d in cursor.description]
+    rows = cursor.fetchall()
+    finish(conn)
+    return [dict(zip(columns, row)) for row in rows]
+
+
+def _rel_count_sql(
+    function: str,
+    start_date: Optional[str],
+    end_date: Optional[str],
+    fill_missing_days: bool,
+    params: list,
+) -> str:
+    """The query of *function*, rel_count_change or its events companion (dates appended to *params*)."""
+    return (
+        f"SELECT * FROM {function}("
+        "?, ?, ?::VARCHAR, ?::BIGINT, ?::DOUBLE, ?::DOUBLE, ?::DATE"
+        f"{_date_range_sql(start_date, end_date, params)}"
+        f"{', fill_missing_days := true' if fill_missing_days else ''})"
+    )
+
 
 def _date_range_sql(start_date: Optional[str], end_date: Optional[str], params: list) -> str:
     """Named start_date/end_date arguments of the time-aware checks ('' when absent).

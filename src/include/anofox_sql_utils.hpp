@@ -22,6 +22,9 @@ string BuildQueryTableRef(const string &table_name);
 // " (a table whose name contains a dot or a double quote is passed as a quoted identifier: "a.b")"
 // for such an unquoted table name, else empty: appended to a "does not exist" error
 string QuotedTableNameHint(const string &table_name);
+// QuotedTableNameHint plus the reason a CTE or subquery name is not found: the suffix of a "does
+// not exist" error for a name the catalog does not know
+string MissingRelationHint(const string &table_name);
 
 // The statements of `sql`, parsed with the context's parser settings on every
 // DuckDB line: 2.0 builds a Parser from the ClientContext (GetParserOptions is
@@ -35,6 +38,11 @@ unique_ptr<QueryResult> StreamQuery(Connection &con, const string &sql);
 // Parse a generated SQL query into a SubqueryRef for bind_replace table functions.
 // Rejects anything that is not exactly one SELECT statement.
 unique_ptr<SubqueryRef> ParseSubquery(const string &query, ClientContext &context, const string &err_msg);
+
+// Require prepared statements calling a schema-inspecting bind_replace table function to re-run
+// bind_replace on every EXECUTE, so shadowing TEMP tables (including on DuckDB 1.5.x),
+// search_path changes, and schema changes are always picked up.
+void MarkStatementAlwaysRebind(TableFunctionBindInput &input);
 
 // Reject NaN/Inf double parameters at bind time with a clear error.
 // NULL values are left alone (callers substitute their documented defaults).
@@ -71,8 +79,12 @@ string RoundedNumberSQL(const string &double_expr);
 // Lowercase an option string such as output_mode ('SCORES' -> 'scores').
 string LowerOption(const string &value);
 
-// Parse a comma-separated column list, trimming whitespace and surrounding quotes.
+// Parse a comma-separated column list, trimming whitespace and surrounding quotes. An entry in
+// double quotes is an SQL identifier: it may contain commas, and "" inside it is one quote
+// ('"last, first", id' lists two columns).
 vector<string> ParseCommaSeparatedColumns(const string &columns_str);
+// `column_name` as an entry of such a list: quoted when it contains a comma or a double quote.
+string ColumnListEntry(const string &column_name);
 
 // A column of a table as resolved by ResolveColumns: the table's own spelling and its type.
 struct ResolvedColumn {

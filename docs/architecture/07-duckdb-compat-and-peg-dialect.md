@@ -106,23 +106,11 @@ Build-system details (`docs/dev/updating-duckdb.md`) reinforce the single-source
 
 Standard SQL table functions are portable and unambiguous, but complex cleansing pipelines quickly turn into deeply nested strings and boilerplate: hand-authoring JSON arrays for `run_checks_spec`, repeating `SELECT * REPLACE (pii_mask(...))`, or writing triple-nested `list_extract(list_transform(list_reverse_sort(list_filter(...))))` expressions to pull the top-confidence span per label from `text_extract`.
 
-DuckDB 2.0 introduces a **Packrat PEG** parser extensible via `DialectExtension` (`SET current_dialect = 'tabular'`). Rather than inventing a second execution engine, the `'tabular'` dialect is a **pure AST-lowering front end**: every statement and inline expression lowers directly into standard DuckDB `SelectStatement` and `FunctionExpression` AST nodes targeting the existing canonical `anofox_tab_*` functions.
+DuckDB 2.0 introduces a **Packrat PEG** parser extensible via both composable `GrammarExtension` (`SET active_grammar_extensions = ['tabular']`) and legacy `DialectExtension` (`SET current_dialect = 'tabular'`). Rather than inventing a second execution engine, the `'tabular'` grammar is a **pure AST-lowering front end**: every statement and inline expression lowers directly into standard DuckDB `SelectStatement` and `FunctionExpression` AST nodes targeting the existing canonical `anofox_tab_*` functions.
 
 ### Single-source grammar builder (`BuildTabularGrammarChanges`)
 
-`TabularDialectExtension` is a 10-line wrapper:
-
-```cpp
-class TabularDialectExtension final : public DialectExtension {
-public:
-    TabularDialectExtension() : DialectExtension("tabular") {}
-    void ApplyGrammarChanges(GrammarChangesInput &input) override {
-        BuildTabularGrammarChanges(input.parsed_grammar);
-    }
-};
-```
-
-Exporting `BuildTabularGrammarChanges(ParsedGrammar &g)` in `src/include/anofox_peg_dialect.hpp` keeps all grammar rules and transforms in **one single source of truth**, ready to plug straight into a composable `GrammarExtension("tabular")` (`SET active_grammar_extensions = [...]`) alongside `DialectExtension` without duplicating a single production rule.
+Both `TabularGrammarExtension` and `TabularDialectExtension` delegate to the same grammar builder (`AppendTabularGrammar` / `BuildTabularGrammarChanges(ParsedGrammar &g)`), registered via `__has_include` + SFINAE so both DuckDB 2.0.1 and 1.5.6 build cleanly from one source tree without duplicating a single production rule. Every injected rule is prefixed with `Tabular*` (including `TabularShowModels` and `TabularShowStatus`) to avoid rule-name collisions when composed with other extensions (`SET active_grammar_extensions = ['tabular', 'scenario']`).
 
 ### Why zero reserved keywords + mandatory `TABULAR` prefix eliminates collisions
 
@@ -157,8 +145,8 @@ DuckDB 2.0's PEG transformer represents parsed subtrees as nested `ChoiceParseRe
 
 | Dialect construct | Grammar hook | Lowered standard DuckDB AST | Bind/parse-time guards |
 |---|---|---|---|
-| `TABULAR CHECK ON t [WITH (...)] (...)` | `SelectAtom` | `SELECT * FROM anofox_tab_run_checks_spec('<yyjson array>')` | Rejects row-only `NOT_NULL(col)` (suggests `ON VIOLATION` or `NULL_RATE(col) <= 0`); auto-deduplicates omitted check names (`_2`, `_3`); skips `filter_expr`/`identifier_column` on `schema_check` |
-| `TABULAR CHECK ON t\|(subq) (...) ON VIOLATION DROP\|TAG\|QUARANTINE` | `SelectAtom` | Fail-closed `COALESCE(CAST((pred) AS BOOLEAN), FALSE)` per rule; `DROP` → `WHERE all_pass`; `TAG` → `*, all_pass AS _check_passed, list_filter(..., lambda x: x IS NOT NULL) AS _failed_checks`; `QUARANTINE` → wrapper `WHERE len(_failed_checks) > 0` | Rejects all 13 dataset-only check types (`IsDatasetOnlyCheckType`: `volume`, `null_rate`, …, `rolling_values_in_set`) with `ParserException` |
+| `TABULAR CHECK ON t [WITH (...)] (...)` | `SelectAtom` | `SELECT * FROM anofox_tab_run_checks_spec('<yyjson array>')` | Rejects row-only `NOT_NULL(col)` and unbounded row-level rules (`amount > 0`, `EXPECT`, `VALUES IN`, `REGEX`) unless `WARN` is set; emits `lower_exclusive`/`upper_exclusive` for strict `>`/`<`; auto-deduplicates omitted check names (`_2`, `_3`); skips `filter_expr`/`identifier_column` on `schema_check` |
+| `TABULAR CHECK ON t\|(subq) (...) ON VIOLATION DROP\|TAG\|QUARANTINE` | `SelectAtom` | Fail-closed `COALESCE(CAST((pred) AS BOOLEAN), FALSE)` per rule; `DROP` → `WHERE all_pass`; `TAG` → `*, all_pass AS _check_passed, list_filter(..., lambda x: x IS NOT NULL) AS _failed_checks`; `QUARANTINE` → `SELECT *, <failed_list> AS _failed_checks FROM <src> WHERE NOT <all_pass>` | Rejects all 13 dataset-only check types (`IsDatasetOnlyCheckType`), `WARN`, and suite bounds with `ParserException` |
 | `TABULAR CHECK EVENTS ON t (<rule>)` | `SelectAtom` | `anofox_tab_rel_count_change_events`, `anofox_tab_metric_anomaly_iqr_events`, or `anofox_tab_rolling_values_in_set_events` | Requires exactly 1 time-aware rule |
 | `TABULAR MASK ON t\|(subq) (...)` | `SelectAtom` | `SELECT * REPLACE (anofox_tab_pii_mask[_value](...) AS col, ...)` | Supports 2-arg `pii_mask`, 3-arg type-filtered `pii_mask`, and `pii_mask_value` (`AS <TYPE>`) |
 | `TABULAR SCAN\|AUDIT PII ON t [(cols)] [BY id]` | `SelectAtom` | `anofox_tab_pii_scan_table` / `anofox_tab_pii_audit_table` | Maps `BY id` to `id_column := '<id>'` |
@@ -167,8 +155,8 @@ DuckDB 2.0's PEG transformer represents parsed subtrees as nested `ChoiceParseRe
 | `TABULAR MATCH [TYPES] ON t [BY id] (l = r [AS k], ...)` | `SelectAtom` | `anofox_tab_text_match_records` / `anofox_tab_text_match_types` | Builds `kinds := MAP {...}` only for pairs carrying `AS <kind>` |
 | `TABULAR DEDUPE ON t BY id (col [AS k], ...) [BLOCK BY (...)] [WITH (...)]` | `SelectAtom` | `anofox_tab_text_dedupe_clusters` | Rejects combining inline `AS <kind>` with `WITH (kinds = ...)` or `BLOCK BY (...)` with `WITH (block_by = ...)` |
 | `TABULAR PROFILE [SUMMARY\|CORRELATIONS\|SEMANTIC TYPES] ON t` | `SelectAtom` | `anofox_tab_profile_table` / `_summary` / `_correlations` / `_semantic_types` | Maps `WITH (sample_size, exact)` positionally for `profile_table` (filling defaults `NULL`, `1000000`) |
-| `TABULAR ANOMALIES ON t (cols) USING <algo> [BY id]` | `SelectAtom` | Auto-routes 1 vs. $>1$ columns: `isolation_forest[_mv]`, `dbscan[_mv]`, or `outlier_tree` | Fills positional defaults when `WITH (...)` is present; appends `id_column` when `BY` is present |
-| `TABULAR DIFF [TABLE\|SCHEMA] s (AGAINST\|TO\|VS) t ...` | `SelectAtom` | `anofox_tab_diff_joindiff`, `anofox_tab_diff_hashdiff` (`USING HASH`), or `anofox_tab_diff_schema` | Single key lowers as `VARCHAR`, multiple keys as `VARCHAR[]` |
+| `TABULAR ANOMALIES ON t (cols) USING <algo> [BY id]` | `SelectAtom` | Auto-routes 1 vs. $>1$ columns: `isolation_forest[_mv]`, `dbscan[_mv]`, or `outlier_tree` | Rejects unknown `WITH` keys; defaults `output_mode` to `'scores'`/`'clusters'`/`'outliers'` when `BY` is present and `output_mode` is omitted; appends `id_column` when `BY` is present |
+| `TABULAR DIFF [TABLE\|SCHEMA] s (AGAINST\|TO\|VS) t ...` | `SelectAtom` | `anofox_tab_diff_joindiff`, `anofox_tab_diff_hashdiff` (`USING HASH`), or `anofox_tab_diff_schema` | Rejects unknown `WITH` keys and `COMPARE (...)` with `USING HASH`; single key lowers as `VARCHAR`, multiple keys as `VARCHAR[]` |
 | `SHOW TABULAR MODELS\|STATUS` | `DescribeStatement` | `anofox_tab_text_model_status()` or `UNION ALL` health query across contract/NER/phone/PII/text/(optional) postal | Returns `unique_ptr<QueryNode>` |
 | Inline `TABULAR VALIDATE\|PARSE\|MASK\|EXTRACT\|MATCH SCORE` | `SingleExpression` | Direct `FunctionExpression` targeting `anofox_tab_*` scalars (`email_is_valid`, `phonenumber_is_valid`/`_parse`/`_format`, `vat_is_valid[_syntax]`/`_exists`/`_split`, `pii_is_valid_*`, `postal_parse_address`, `pii_mask[_value]`, `text_extract`, `text_match_score`) | Composes inside `SELECT`, `WHERE`, `CASE`, CTEs, and `TABULAR CHECK ... ON VIOLATION` rules. VAT validation in `src/anofox_vat.cpp` is strictly offline (zero network calls): `TABULAR VALIDATE VAT <expr> VIA prefix` lowers to `anofox_tab_vat_exists` (known country prefix + ≥1 digit only — weaker than `syntax`/`checksum`); `VIA vies` is rejected with a `ParserException` |
 
@@ -188,13 +176,13 @@ This single-construction design enforces two properties:
 
 | Extension | Dialect / Grammar | Disjoint syntax surface | Responsibility |
 |---|---|---|---|
-| **`anofox-tabular`** | `DialectExtension("tabular")` | `TABULAR CHECK/MASK/SCAN/AUDIT/EXTRACT/MAP ... TO CATALOGUE/MATCH/DEDUPE/PROFILE/ANOMALIES/DIFF`, `SHOW TABULAR MODELS\|STATUS`, inline `TABULAR ...` | Data quality, PII, local text cleansing, deduplication, profiling, anomalies, table/schema diffing |
+| **`anofox-tabular`** | `GrammarExtension("tabular")` + `DialectExtension("tabular")` | `TABULAR CHECK/MASK/SCAN/AUDIT/EXTRACT/MAP ... TO CATALOGUE/MATCH/DEDUPE/PROFILE/ANOMALIES/DIFF`, `SHOW TABULAR MODELS\|STATUS`, inline `TABULAR ...` | Data quality, PII, local text cleansing, deduplication, profiling, anomalies, table/schema diffing |
 | **`anofox-decide`** | `DialectExtension("decide")` | `DECIDE`, `DECIDE CHECK`, `DECIDE MAP FROM ... INTO`, `DECIDE JOIN`, `DECIDE PLOT` | Natural-language SQL, semantic policy checks, schema/column ETL mapping, semantic joins |
 | **`anofox-scenario`** | `GrammarExtension("scenario")` + `DialectExtension("scenario")` | `CREATE/MERGE/DIFF SCENARIO ... (AGAINST\|TO\|VS)`, `SHOW SCENARIOS`, `AT (SCENARIO => ...)`, `WHAT IF` | Branchable table scenarios, delta/merge-back, algebraic ephemeral what-if |
 
-Two design choices make future cross-extension composition straightforward:
+Two design choices enable clean cross-extension composition:
 - **Explicit verb disambiguation:** `TABULAR MAP <col> FROM <src> TO CATALOGUE <cat> (<id>, <desc>)` (row value→catalogue mapping) is grammatically disjoint from `DECIDE MAP FROM <src> INTO <target>` (schema/column ETL mapping); `TABULAR DIFF` shares `AGAINST`/`TO`/`VS` ergonomics with `anofox-scenario` while remaining prefixed and disjoint from `DIFF SCENARIO`.
-- **Single-slot constraint & forward path:** Because DuckDB 2.0's `SET current_dialect = '...'` holds only one active `DialectExtension` at a time, isolating all rules in `BuildTabularGrammarChanges(ParsedGrammar &)` keeps `anofox-tabular` one small wrapper away from dual `GrammarExtension("tabular")` registration (`SET active_grammar_extensions = ['tabular', 'scenario']`) when multi-extension composition is enabled.
+- **Composable registration:** Registering both `GrammarExtension("tabular")` (`SET active_grammar_extensions = ['tabular', 'scenario']`) and legacy `DialectExtension("tabular")` (`SET current_dialect = 'tabular'`) from one grammar builder lets users combine `anofox-tabular` with sibling DuckDB 2.0 extensions without sacrificing backwards compatibility.
 
 ---
 

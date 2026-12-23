@@ -5,7 +5,7 @@
 -- Prerequisites: run compute.sql first so data/defect_exposure.csv exists.
 -- Run from examples/14_erp_cutover_readiness/ with the latest anofox-decide shell:
 --   DATAZOO_DISABLE_TELEMETRY=1 DATAZOO_NO_BANNER=1 \
---     /home/jr/Projects/datazoo/anofox-decide/build/release/duckdb -unsigned -bail -c ".read decide_plot.sql"
+--     "$DECIDE_DUCKDB" -unsigned -bail -c ".read decide_plot.sql"
 
 SET current_dialect = 'decide';
 SET anofox_decide_model = 'laya-multilingual';

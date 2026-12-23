@@ -87,19 +87,19 @@ TEST_CASE("test/cpp/text_extract_decode_and_merge", "[text-extract]") {
 	CHECK(Merge({{"a", 0, 2, .8f}, {"a", 0, 1, .8f}})[0].end == 1);
 }
 
+#include "test_fixture_env.hpp"
 #include "yyjson.hpp"
 #include <cstdlib>
 #include <fstream>
 #include <filesystem>
 using namespace duckdb_yyjson;
 TEST_CASE("test/cpp/text_extract_golden_prepost", "[text-extract][text-extract-goldens]") {
-	const auto assets = std::getenv("ANOFOX_TEXT_EXTRACT_FIXTURES");
+	const auto assets = anofox_test::RequireFixtureEnv("ANOFOX_TEXT_EXTRACT_FIXTURES", "GLiNER2 tokenizer goldens");
 	if (!assets) {
-		WARN("SKIP GLiNER2 tokenizer goldens: set ANOFOX_TEXT_EXTRACT_FIXTURES to the staged model directory");
 		return;
 	}
 	duckdb::anofox::UnigramTokenizer tokenizer;
-	REQUIRE(tokenizer.Load(std::string(assets) + "/tokenizer.json"));
+	REQUIRE(tokenizer.Load(*assets + "/tokenizer.json"));
 	const auto path = std::filesystem::path(ANOFOX_TEXT_EXTRACT_TEST_DATA) / "gliner2.json";
 	std::ifstream f(path);
 	REQUIRE(f.good());
@@ -168,13 +168,12 @@ TEST_CASE("test/cpp/text_extract_golden_prepost", "[text-extract][text-extract-g
 
 #include "text_extract_runner.hpp"
 TEST_CASE("test/cpp/text_extract_ggml_parity", "[text-extract][text-extract-parity]") {
-	const auto assets = std::getenv("ANOFOX_TEXT_EXTRACT_FIXTURES");
+	const auto assets = anofox_test::RequireFixtureEnv("ANOFOX_TEXT_EXTRACT_FIXTURES", "GLiNER2 ggml parity");
 	if (!assets) {
-		WARN("SKIP GLiNER2 ggml parity: set ANOFOX_TEXT_EXTRACT_FIXTURES to the staged model directory");
 		return;
 	}
 	auto result =
-	    extract_test::Run(assets, std::string(ANOFOX_TEXT_EXTRACT_TEST_DATA) + "/gliner2.json", "f32", "", true);
+	    extract_test::Run(*assets, std::string(ANOFOX_TEXT_EXTRACT_TEST_DATA) + "/gliner2.json", "f32", "", true);
 	CHECK(result.notes == 8);
 	CHECK(result.probability_error <= 1e-4);
 	CHECK(result.identical == result.windows);
@@ -294,13 +293,12 @@ TEST_CASE("test/cpp/text_extract_synthetic_period_in_url", "[text-extract]") {
 }
 
 TEST_CASE("test/cpp/text_extract_dynamic_parity", "[text-extract][text-extract-parity]") {
-	const auto assets = std::getenv("ANOFOX_TEXT_EXTRACT_FIXTURES");
+	const auto assets = anofox_test::RequireFixtureEnv("ANOFOX_TEXT_EXTRACT_FIXTURES", "GLiNER2 dynamic-label parity");
 	if (!assets) {
-		WARN("SKIP GLiNER2 dynamic-label parity: set ANOFOX_TEXT_EXTRACT_FIXTURES");
 		return;
 	}
 	auto result =
-	    extract_test::Run(assets, std::string(ANOFOX_TEXT_EXTRACT_TEST_DATA) + "/dynamic.json", "f32", "", true);
+	    extract_test::Run(*assets, std::string(ANOFOX_TEXT_EXTRACT_TEST_DATA) + "/dynamic.json", "f32", "", true);
 	CHECK(result.notes == 3);
 	CHECK(result.identical == result.windows);
 	CHECK(result.probability_error <= 1e-4);

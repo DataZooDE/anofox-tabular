@@ -7,6 +7,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <utility>
 
 namespace duckdb {
 namespace anofox {
@@ -25,13 +26,26 @@ namespace anofox {
 template <class SNAPSHOT>
 class StatementSettingsState : public ClientContextState {
 public:
+    /**
+     * The snapshot itself, without a copy. It is immutable and stays valid
+     * for as long as the caller holds the pointer, also after the statement
+     * ended.
+     */
     template <class TAKE>
-    SNAPSHOT Get(TAKE &&take) {
+    std::shared_ptr<const SNAPSHOT> GetShared(TAKE &&take) {
         std::lock_guard<std::mutex> guard(mutex_);
         if (!snapshot_) {
-            snapshot_ = std::make_unique<SNAPSHOT>(take());
+            snapshot_ = std::make_shared<const SNAPSHOT>(take());
         }
-        return *snapshot_;
+        return snapshot_;
+    }
+
+    /**
+     * A copy of the snapshot
+     */
+    template <class TAKE>
+    SNAPSHOT Get(TAKE &&take) {
+        return *GetShared(std::forward<TAKE>(take));
     }
 
     void QueryBegin(ClientContext &) override {
@@ -49,7 +63,7 @@ private:
     }
 
     std::mutex mutex_;
-    std::unique_ptr<SNAPSHOT> snapshot_;
+    std::shared_ptr<const SNAPSHOT> snapshot_;
 };
 
 /**
@@ -64,6 +78,21 @@ SNAPSHOT StatementSettings(optional_ptr<ClientContext> context, const std::strin
         return take();
     }
     return context->registered_state->GetOrCreate<StatementSettingsState<SNAPSHOT>>(key)->Get(
+        std::forward<TAKE>(take));
+}
+
+/**
+ * StatementSettings() without the copy: all chunks of the statement share one
+ * immutable snapshot. For snapshots that hold strings or vectors and are read
+ * per chunk or per value.
+ */
+template <class SNAPSHOT, class TAKE>
+std::shared_ptr<const SNAPSHOT> StatementSettingsShared(optional_ptr<ClientContext> context, const std::string &key,
+                                                        TAKE &&take) {
+    if (!context) {
+        return std::make_shared<const SNAPSHOT>(take());
+    }
+    return context->registered_state->GetOrCreate<StatementSettingsState<SNAPSHOT>>(key)->GetShared(
         std::forward<TAKE>(take));
 }
 

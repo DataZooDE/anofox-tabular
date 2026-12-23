@@ -1,0 +1,488 @@
+# name: test/sql/anofox_opus_w2_peg_dq_diff.test
+# description: data quality checks, check suites, contract tags and row diffs: hints for tables that
+#              cannot be seen, category/severity labels, NaN/Inf in IQR baselines, stable samples
+#              and ties, column names with commas and quotes, typed sets, two-phase diff_hashdiff
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_enabled = false
+
+# ===--------------------------------------------------------------------===
+# A missing table: the error says that CTEs and subqueries are not visible
+# ===--------------------------------------------------------------------===
+
+statement error
+WITH recent AS (SELECT 1 AS id) SELECT * FROM volume('recent', 1, 10)
+----
+CTEs and subqueries are not visible to VARCHAR table-name functions
+
+foreach diff_function diff_joindiff diff_hashdiff
+
+statement error
+WITH recent AS (SELECT 1 AS id) SELECT * FROM ${diff_function}('recent', 'recent', 'id')
+----
+CTEs and subqueries are not visible to VARCHAR table-name functions
+
+endloop
+
+statement error
+WITH recent AS (SELECT 1 AS id) SELECT * FROM diff_schema('recent', 'recent')
+----
+CTEs and subqueries are not visible to VARCHAR table-name functions
+
+# ===--------------------------------------------------------------------===
+# Contract tags: 21 producers, each under its primary name and its alias
+# ===--------------------------------------------------------------------===
+
+query TI
+SELECT map_extract_value(tags, 'anofox.output') AS output, COUNT(DISTINCT function_name)
+FROM duckdb_functions()
+WHERE map_extract_value(tags, 'anofox.output') IS NOT NULL
+GROUP BY output ORDER BY output
+----
+check	4
+clusters	2
+diff	6
+events	6
+findings	4
+mapping	2
+matrix	2
+profile	6
+scores	10
+
+query I
+SELECT COUNT(DISTINCT function_name) FROM duckdb_functions()
+WHERE map_extract_value(tags, 'anofox.output') IS NOT NULL
+----
+42
+
+query I
+SELECT COUNT(*) FROM duckdb_functions()
+WHERE map_extract_value(tags, 'anofox.output') IS NOT NULL
+  AND (description IS NULL OR description = ''
+       OR map_extract_value(tags, 'anofox.contract') IS DISTINCT FROM anofox_contract_version())
+----
+0
+
+# ===--------------------------------------------------------------------===
+# category and severity
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TABLE w2_orders (order_id INTEGER, status VARCHAR)
+
+statement ok
+INSERT INTO w2_orders VALUES (1, 'open'), (2, 'paid'), (3, NULL)
+
+statement ok
+CREATE TABLE w2_checks (check_name VARCHAR, check_type VARCHAR, table_name VARCHAR, column_name VARCHAR,
+                        params VARCHAR, lower_threshold DOUBLE, upper_threshold DOUBLE,
+                        category VARCHAR, severity VARCHAR)
+
+statement ok
+INSERT INTO w2_checks VALUES
+  ('a_rows', 'volume', 'w2_orders', NULL, NULL, 1, NULL, 'completeness', 'critical'),
+  ('b_nulls', 'null_rate', 'w2_orders', 'status', NULL, NULL, 0.5, 'customer''s own', NULL),
+  ('c_missing', 'volume', 'w2_no_such_table', NULL, NULL, 1, NULL, 'completeness', 'low')
+
+query I
+SELECT COUNT(*) FROM (DESCRIBE SELECT * FROM run_checks('w2_checks'))
+----
+11
+
+query I
+SELECT COUNT(*) FROM (DESCRIBE SELECT * FROM run_checks('w2_checks', include_metadata := false))
+----
+11
+
+query I
+SELECT COUNT(*) FROM (DESCRIBE SELECT * FROM run_checks('w2_checks', include_metadata := true))
+----
+13
+
+# An error row carries the labels too
+query TTTT
+SELECT check_name, status, category, severity
+FROM run_checks('w2_checks', include_metadata := true) ORDER BY check_name
+----
+a_rows	pass	completeness	critical
+b_nulls	pass	customer's own	NULL
+c_missing	error	completeness	low
+
+# A checks table without the two columns
+statement ok
+CREATE TABLE w2_checks_plain AS SELECT * EXCLUDE (category, severity) FROM w2_checks WHERE check_name = 'a_rows'
+
+query TTTT
+SELECT check_name, status, category, severity FROM run_checks('w2_checks_plain', include_metadata := true)
+----
+a_rows	pass	NULL	NULL
+
+query I
+SELECT COUNT(*) FROM (DESCRIBE SELECT * FROM run_checks_spec(
+  '[{"check_name": "rows", "check_type": "volume", "table_name": "w2_orders", "category": "completeness"}]'))
+----
+11
+
+query I
+SELECT COUNT(*) FROM (DESCRIBE SELECT * FROM run_checks_spec(
+  '[{"check_name": "rows", "check_type": "volume", "table_name": "w2_orders"}]', include_metadata := true))
+----
+13
+
+query TTTT
+SELECT check_name, status, category, severity FROM run_checks_spec('[
+  {"check_name": "a", "check_type": "volume", "table_name": "w2_orders", "category": "completeness", "severity": "high"},
+  {"check_name": "b", "check_type": "volume", "table_name": "w2_orders"}
+]', include_metadata := true) ORDER BY check_name
+----
+a	pass	completeness	high
+b	pass	NULL	NULL
+
+statement error
+SELECT * FROM run_checks_spec(
+  '[{"check_name": "a", "check_type": "volume", "table_name": "w2_orders", "severity": 1}]')
+----
+run_checks_spec: field 'severity' must be a string or null
+
+# ===--------------------------------------------------------------------===
+# metric_anomaly_iqr: NaN and Inf are no measurements
+# ===--------------------------------------------------------------------===
+
+# 2026-01-04 holds NaN only, 2026-01-07 Inf only, 2026-01-10 a value and a NaN; the finite
+# baseline runs from 10 to 12 and 2026-01-12 is a real outlier
+statement ok
+CREATE TABLE w2_meter (day DATE, kwh DOUBLE)
+
+statement ok
+INSERT INTO w2_meter VALUES
+  (DATE '2026-01-01', 11), (DATE '2026-01-02', 12), (DATE '2026-01-03', 10), (DATE '2026-01-04', 'nan'::DOUBLE),
+  (DATE '2026-01-05', 12), (DATE '2026-01-06', 10), (DATE '2026-01-07', 'inf'::DOUBLE), (DATE '2026-01-08', 12),
+  (DATE '2026-01-09', 10), (DATE '2026-01-10', 11), (DATE '2026-01-10', 'nan'::DOUBLE), (DATE '2026-01-11', 11),
+  (DATE '2026-01-12', 100)
+
+query TRRR
+SELECT status, metric_value, lower_bound, upper_bound
+FROM metric_anomaly_iqr('w2_meter', 'day', 'kwh', 30, 1.5, 'both', DATE '2026-01-11')
+----
+pass	11.0	7.0	15.0
+
+query TRRR
+SELECT status, metric_value, lower_bound, upper_bound
+FROM metric_anomaly_iqr('w2_meter', 'day', 'kwh', 30, 1.5, 'both', DATE '2026-01-12')
+----
+fail	100.0	7.0	15.0
+
+# No false alarm for the NaN, Inf and ordinary days: only the outlier is an event
+query TRR
+SELECT CAST(CAST(ds AS DATE) AS VARCHAR), value, threshold
+FROM metric_anomaly_iqr_events('w2_meter', 'day', 'kwh', 30, 1.5, 'both',
+                               start_date := DATE '2026-01-04', end_date := DATE '2026-01-12')
+----
+2026-01-12	100.0	15.0
+
+query TTRRR
+SELECT check_name, status, value, lower_threshold, upper_threshold FROM run_checks_spec('[
+  {"check_name": "a_normal", "check_type": "metric_anomaly_iqr", "table_name": "w2_meter", "column_name": "kwh",
+   "params": {"date_column": "day", "reference_date": "2026-01-11"}},
+  {"check_name": "b_outlier", "check_type": "metric_anomaly_iqr", "table_name": "w2_meter", "column_name": "kwh",
+   "params": {"date_column": "day", "reference_date": "2026-01-12"}}
+]') ORDER BY check_name
+----
+a_normal	pass	11.0	7.0	15.0
+b_outlier	fail	100.0	7.0	15.0
+
+# A baseline without any finite value has no bounds: a trivial pass, not NaN bounds
+statement ok
+CREATE TABLE w2_meter_nan AS
+SELECT DATE '2026-01-01' + CAST(i AS INTEGER) AS day, CASE WHEN i < 5 THEN 'nan'::DOUBLE ELSE 11.0 END AS kwh
+FROM range(6) r(i)
+
+query TRRR
+SELECT status, metric_value, lower_bound, upper_bound FROM metric_anomaly_iqr('w2_meter_nan', 'day', 'kwh')
+----
+pass	11.0	NULL	NULL
+
+query I
+SELECT COUNT(*) FROM metric_anomaly_iqr_events('w2_meter_nan', 'day', 'kwh')
+----
+0
+
+query TRRR
+SELECT status, value, lower_threshold, upper_threshold FROM run_checks_spec(
+  '[{"check_name": "nan", "check_type": "metric_anomaly_iqr", "table_name": "w2_meter_nan", "column_name": "kwh",
+     "params": {"date_column": "day"}}]')
+----
+pass	11.0	NULL	NULL
+
+# ===--------------------------------------------------------------------===
+# Stable samples and ties
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TABLE w2_codes AS SELECT unnest(['z9', 'k4', 'ok', 'b2', 'y8', 'a1', 'm5', 'c3', 'b2']) AS code
+
+query T
+SELECT CAST(sample_violations AS VARCHAR) FROM values_in_set('w2_codes', 'code', ['ok'])
+----
+[a1, b2, c3, k4, m5]
+
+# 'a' and 'b' occur twice, 'c' and 'd' once: the smallest value wins the tie
+statement ok
+CREATE TABLE w2_ties AS SELECT unnest(['d', 'b', 'a', 'b', 'c', 'a']) AS code
+
+query IT
+SELECT occurrence, extreme_value FROM occurrence('w2_ties', 'code', 'max', NULL, 10)
+----
+2	a
+
+query IT
+SELECT occurrence, extreme_value FROM occurrence('w2_ties', 'code', 'min', 1, NULL)
+----
+1	c
+
+# ===--------------------------------------------------------------------===
+# Column names with a comma or a quote in JSON arrays
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TABLE w2_lines ("a,b" INTEGER, "x""y" INTEGER)
+
+statement ok
+INSERT INTO w2_lines VALUES (1, 1), (1, 1), (2, 3), (1, 2)
+
+statement ok
+CREATE TABLE w2_catalogue AS SELECT DISTINCT * FROM w2_lines WHERE "x""y" <> 2
+
+# (1, 1) is repeated; three of the four lines have a catalogue entry
+query TTR
+SELECT check_name, status, value FROM run_checks_spec('[
+  {"check_name": "dupes", "check_type": "duplicate_count", "table_name": "w2_lines", "column_name": ["a,b", "x\"y"],
+   "upper_threshold": 1},
+  {"check_name": "match", "check_type": "match_rate", "table_name": "w2_lines", "lower_threshold": 0.75,
+   "params": {"right_table": "w2_catalogue", "left_keys": ["a,b", "x\"y"], "right_keys": ["a,b", "x\"y"]}}
+]') ORDER BY check_name
+----
+dupes	pass	1.0
+match	pass	0.75
+
+statement ok
+CREATE TABLE w2_key_checks (check_name VARCHAR, check_type VARCHAR, table_name VARCHAR, column_name VARCHAR,
+                            params VARCHAR, lower_threshold DOUBLE, upper_threshold DOUBLE)
+
+statement ok
+INSERT INTO w2_key_checks VALUES
+  ('dupes', 'duplicate_count', 'w2_lines', '["a,b", "x\"y"]', NULL, NULL, 1),
+  ('match', 'match_rate', 'w2_lines', NULL,
+   '{"right_table": "w2_catalogue", "left_keys": ["a,b", "x\"y"], "right_keys": ["a,b", "x\"y"]}', 0.75, NULL)
+
+query TTR
+SELECT check_name, status, value FROM run_checks('w2_key_checks') ORDER BY check_name
+----
+dupes	pass	1.0
+match	pass	0.75
+
+# Only duplicate_count takes an array
+statement error
+SELECT * FROM run_checks_spec(
+  '[{"check_name": "a", "check_type": "null_rate", "table_name": "w2_lines", "column_name": ["a,b"]}]')
+----
+run_checks_spec: field 'column_name' must be a string or null
+
+# ===--------------------------------------------------------------------===
+# values_in_set with typed expressions
+# ===--------------------------------------------------------------------===
+
+statement ok
+CREATE TABLE w2_rates (rate DOUBLE, qty INTEGER, code VARCHAR)
+
+statement ok
+INSERT INTO w2_rates VALUES (1.0, 2, '1'), (2.0, 2, 'x'), (3.0, 5, NULL), (1.0, 2, NULL), (NULL, NULL, NULL)
+
+# The set [1, 2] holds the DOUBLE 1.0 (as text '1.0' is not '1'), and 1 + 1 is 2. Text that is no
+# number is not in a set of numbers; it does not abort the suite.
+query TTR
+SELECT check_name, status, value FROM run_checks_spec('[
+  {"check_name": "a_typed", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "rate",
+   "allowed_expressions": ["1", "2"], "lower_threshold": 0.75},
+  {"check_name": "b_text", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "rate",
+   "params": {"allowed_values": ["1", "2"]}, "lower_threshold": 0.75},
+  {"check_name": "c_sum", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "qty",
+   "allowed_expressions": ["1 + 1"], "lower_threshold": 0.75},
+  {"check_name": "d_varchar", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "code",
+   "allowed_expressions": ["1"], "lower_threshold": 0.5}
+]') ORDER BY check_name
+----
+a_typed	pass	0.75
+b_text	fail	0.0
+c_sum	pass	0.75
+d_varchar	pass	0.5
+
+# The offending values are listed
+query T
+SELECT message LIKE '%samples: ''5''%' FROM run_checks_spec(
+  '[{"check_name": "sum", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "qty",
+     "allowed_expressions": ["1 + 1"], "lower_threshold": 1}]')
+----
+true
+
+# Each element is one expression: nothing can close the list or start a statement
+query TT
+SELECT check_name, status FROM run_checks_spec('[
+  {"check_name": "a_paren", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "qty",
+   "allowed_expressions": ["1) OR (1 = 1"]},
+  {"check_name": "b_statement", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "qty",
+   "allowed_expressions": ["1); DROP TABLE w2_rates; --"]},
+  {"check_name": "c_list", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "qty",
+   "allowed_expressions": ["1, 2"]},
+  {"check_name": "d_both", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "qty",
+   "allowed_expressions": ["1"], "params": {"allowed_values": ["1"]}},
+  {"check_name": "e_type", "check_type": "null_rate", "table_name": "w2_rates", "column_name": "qty",
+   "allowed_expressions": ["1"]}
+]') ORDER BY check_name
+----
+a_paren	error
+b_statement	error
+c_list	error
+d_both	error
+e_type	error
+
+query I
+SELECT COUNT(*) FROM w2_rates
+----
+5
+
+statement error
+SELECT * FROM run_checks_spec(
+  '[{"check_name": "a", "check_type": "values_in_set", "table_name": "w2_rates", "column_name": "qty",
+     "allowed_expressions": [1, 2]}]')
+----
+run_checks_spec: field 'allowed_expressions' must be an array of SQL expression strings
+
+# ===--------------------------------------------------------------------===
+# diff_hashdiff: keys and row hashes first, then the full rows of the differing keys
+# ===--------------------------------------------------------------------===
+
+# qty INTEGER -> BIGINT, price DECIMAL -> DOUBLE; ratio is -0.0 against 0.0 in order 1
+statement ok
+CREATE TABLE w2_src (id INTEGER, qty INTEGER, price DECIMAL(10, 2), ratio DOUBLE, note VARCHAR)
+
+statement ok
+CREATE TABLE w2_tgt (id INTEGER, qty BIGINT, price DOUBLE, ratio DOUBLE, note VARCHAR)
+
+statement ok
+INSERT INTO w2_src VALUES
+  (1, 1, 19.99, '-0.0'::DOUBLE, 'same'), (2, 2, 5.00, 0.5, 'old'), (3, 3, 7.50, 0.123451, 'same'),
+  (4, 4, 1.00, 1, 'gone'), (NULL, 9, 9.99, NULL, 'null key'), (6, 6, 6.00, 'nan'::DOUBLE, NULL)
+
+statement ok
+INSERT INTO w2_tgt VALUES
+  (1, 1, 19.99, 0.0, 'same'), (2, 20, 5.00, 0.5, 'new'), (3, 3, 7.50, 0.123449, 'same'),
+  (5, 5, 1.00, 1, 'new row'), (NULL, 9, 9.99, NULL, 'null key'), (6, 6, 6.00, 'nan'::DOUBLE, NULL)
+
+query TIT
+SELECT diff_type, id, changed_columns FROM diff_hashdiff('w2_src', 'w2_tgt', 'id') ORDER BY id
+----
+changed	2	[qty, note]
+changed	3	[ratio]
+removed	4	NULL
+added	5	NULL
+
+# The same rows as diff_joindiff, in both directions
+query I
+SELECT COUNT(*) FROM (
+  (SELECT * FROM diff_hashdiff('w2_src', 'w2_tgt', 'id') EXCEPT ALL SELECT * FROM diff_joindiff('w2_src', 'w2_tgt', 'id'))
+  UNION ALL
+  (SELECT * FROM diff_joindiff('w2_src', 'w2_tgt', 'id') EXCEPT ALL SELECT * FROM diff_hashdiff('w2_src', 'w2_tgt', 'id'))
+)
+----
+0
+
+query TIT
+SELECT diff_type, id, changed_columns
+FROM diff_hashdiff('w2_src', 'w2_tgt', 'id', compare_columns := ['note', 'price']) ORDER BY id
+----
+changed	2	[note]
+removed	4	NULL
+added	5	NULL
+
+query TIT
+SELECT diff_type, id, changed_columns FROM diff_hashdiff('w2_src', 'w2_tgt', 'id', float_precision := 3) ORDER BY id
+----
+changed	2	[qty, note]
+removed	4	NULL
+added	5	NULL
+
+query TIT
+SELECT diff_type, id, changed_columns
+FROM diff_hashdiff('w2_src', 'w2_tgt', 'id', compare_columns := ['ratio'], float_precision := 3) ORDER BY id
+----
+removed	4	NULL
+added	5	NULL
+
+statement error
+SELECT * FROM diff_hashdiff('w2_src', 'w2_tgt', 'id', compare_columns := ['no_such_column'])
+----
+diff_hashdiff: Compare column 'no_such_column' not found
+
+# A NULL key on one side only
+statement ok
+CREATE TABLE w2_tgt_no_null AS SELECT * FROM w2_tgt WHERE id IS NOT NULL
+
+query TIT
+SELECT diff_type, id, changed_columns FROM diff_hashdiff('w2_src', 'w2_tgt_no_null', 'id') WHERE id IS NULL
+----
+removed	NULL	NULL
+
+# Key columns only: nothing to compare
+statement ok
+CREATE TABLE w2_pairs_a AS SELECT * FROM (VALUES (1, 'x'), (2, 'x'), (3, 'y')) t(k1, k2)
+
+statement ok
+CREATE TABLE w2_pairs_b AS SELECT * FROM (VALUES (1, 'x'), (2, 'y'), (3, 'y')) t(k1, k2)
+
+query TITT
+SELECT diff_type, k1, k2, changed_columns FROM diff_hashdiff('w2_pairs_a', 'w2_pairs_b', ['k1', 'k2']) ORDER BY k1, k2
+----
+removed	2	x	NULL
+added	2	y	NULL
+
+# Repeated keys: on either side, and with nothing on the other side
+statement ok
+CREATE TABLE w2_repeated AS SELECT * FROM (VALUES (1, 'a'), (1, 'b'), (2, 'c')) t(id, v)
+
+statement ok
+CREATE TABLE w2_unique AS SELECT * FROM (VALUES (1, 'a'), (2, 'c')) t(id, v)
+
+statement ok
+CREATE TABLE w2_empty AS SELECT * FROM w2_unique WHERE false
+
+foreach other w2_unique w2_empty
+
+statement error
+SELECT * FROM diff_hashdiff('w2_repeated', '${other}', 'id')
+----
+diff_hashdiff: primary key is not unique in source table 'w2_repeated' (id = 1 appears 2 times)
+
+statement error
+SELECT * FROM diff_hashdiff('${other}', 'w2_repeated', 'id')
+----
+diff_hashdiff: primary key is not unique in target table 'w2_repeated' (id = 1 appears 2 times)
+
+endloop
+
+# The plan: one materialized key guard, and the differing keys found before the full rows are read
+query II
+EXPLAIN SELECT * FROM diff_hashdiff('w2_src', 'w2_tgt', 'id')
+----
+physical_plan	<REGEX>:.*__anofox_key_guard.*
+
+query II
+EXPLAIN SELECT * FROM diff_hashdiff('w2_src', 'w2_tgt', 'id')
+----
+physical_plan	<REGEX>:.*__anofox_diff_keys.*

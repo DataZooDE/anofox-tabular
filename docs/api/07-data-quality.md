@@ -784,7 +784,8 @@ Canonical name: `anofox_tab_semantic_check`. Table function. Requires the separa
 
 ```text
 semantic_check(table_name VARCHAR, column_name VARCHAR, question VARCHAR
-               [, min_rate := DOUBLE = 1.0, threshold := DOUBLE = 0.5, model := VARCHAR = NULL])
+               [, min_rate := DOUBLE = 1.0, threshold := DOUBLE = 0.5,
+                  model := VARCHAR = NULL, allow_remote := BOOLEAN = false])
   -> TABLE(status VARCHAR, compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT,
            threshold DOUBLE, message VARCHAR)
 ```
@@ -796,11 +797,14 @@ semantic_check(table_name VARCHAR, column_name VARCHAR, question VARCHAR
 | `min_rate` | Minimum share of compliant non-NULL inputs, 0..1; omitted or NULL means 1.0 |
 | `threshold` | Minimum `decide_probability` for one input to count as compliant, inclusive, 0..1; omitted or NULL means 0.5 |
 | `model` | Model registered in decide; omitted or NULL uses decide's session default |
+| `allow_remote` | Whether a hosted/remote `anofox-decide` model may receive column values (`false` by default, rejecting hosted models at bind and execution time unless explicitly set to `true`) |
 
-The three options are named arguments. Each non-NULL value is cast to `VARCHAR` and scored
+The four options are named arguments. Each non-NULL value is cast to `VARCHAR` and scored
 with `decide_probability(value, question [, model := model])`. NULL input is never sent to
 decide and is excluded from both counts; use `null_rate` to check missingness. A NULL answer
-(model refusal) counts as non-compliant. Model/runtime errors propagate.
+(model refusal) counts as non-compliant. Hosted models are blocked by default (`allow_remote := false`)
+at bind time and again via `decide_models()` at execution time; pass `allow_remote := true` to
+opt in to hosted inference. Model/runtime errors propagate.
 
 The output has the same columns and order as `compliance`: `compliance_rate` is
 `compliant_count / total_count`, and the output `threshold` is **min_rate**, not the per-input
@@ -843,7 +847,8 @@ Hosted decide models send the non-NULL values and question to their provider. Ta
 telemetry switch does not turn off those requests. See [Network and privacy](../reference/network-and-privacy.md).
 
 In `run_checks`, use `column_name` (or `params.column`) and required `params.question`, with
-optional `params.threshold` and `params.model`. If both column spellings are set, they must
+optional `params.threshold`, `params.model`, and `params.allow_remote` (default `false`,
+blocking hosted models unless explicitly set to `true`). If both column spellings are set, they must
 name the same column. Set `lower_threshold` to the desired minimum rate; `upper_threshold`
 also works. Without either bound this is a monitor row, as for suite `compliance`.
 Empty/all-NULL input has `value = NULL` and passes trivially; `fail_on_empty` retains the
@@ -1201,11 +1206,16 @@ by `identifier` (compared as text, the `NULL` partition last), the same on every
 `run_checks` works in UTC; see [Time zone](#time-zone).
 
 ```text
-run_checks(checks_table VARCHAR)
+run_checks(checks_table VARCHAR [, include_metadata := BOOLEAN])
   -> TABLE(run_ts TIMESTAMP, check_name VARCHAR, check_type VARCHAR, table_name VARCHAR,
            column_name VARCHAR, identifier VARCHAR, value DOUBLE, lower_threshold DOUBLE,
-           upper_threshold DOUBLE, status VARCHAR, message VARCHAR)
+           upper_threshold DOUBLE, status VARCHAR, message VARCHAR
+           [, category VARCHAR, severity VARCHAR])
 ```
+
+Pass `include_metadata := true` (default `false`, preserving the 11-column contract schema) to
+append optional `category` and `severity` columns populated from the checks table (or `NULL`
+when omitted).
 
 ### The checks table
 
@@ -1241,6 +1251,8 @@ ignored. A checks table without a required column is an error that names it, for
 | `monitor_only` | `BOOLEAN` | no | `true` records `'warn'` instead of `'fail'` |
 | `identifier_column` | `VARCHAR` | no | One result row per distinct value of this column; the rows where it is NULL form one more partition, reported with a NULL `identifier` |
 | `filter_expr` | `VARCHAR` | no | SQL boolean pre-filter on the checked table |
+| `category` | `VARCHAR` | no | Optional check category (emitted when `include_metadata := true`) |
+| `severity` | `VARCHAR` | no | Optional check severity label (emitted when `include_metadata := true`) |
 
 ### Check types
 
@@ -1260,7 +1272,7 @@ The `value` column holds the measure of each type:
 | `agg` | the aggregate (`min`, `max`, `sum` of an integer or `DECIMAL` column and `median` of a `DECIMAL` column are compared exactly, as in [`agg_check`](#agg_check); a `sum` or `avg` whose exact sum leaves its range is an `error` row) | `agg` (required): `avg`, `min`, `max`, `sum`, `median`, `stddev`; case and surrounding spaces do not matter (`"SUM "` is `sum`) | yes |
 | `duplicate_count` | duplicates | none (the key is `column_name`: a comma-separated list or a JSON array) | yes |
 | `compliance` | compliance rate | `expression` (required) | yes |
-| `semantic_check` | compliance rate over non-NULL inputs | `question` (required), `column` (alternative to `column_name`), `threshold` (0.5), `model` (decide default); needs anofox_decide | yes |
+| `semantic_check` | compliance rate over non-NULL inputs | `question` (required), `column` (alternative to `column_name`), `threshold` (0.5), `model` (decide default), `allow_remote` (`false`); needs anofox_decide | yes |
 | `freshness` | age in seconds (the thresholds are seconds too); `column_name` must be a date, timestamp or text column | `reference_time` (default: the current UTC time, no ICU needed) | yes |
 | `occurrence` | frequency of the extreme value | `mode`: `max` (default) or `min`; case and surrounding spaces do not matter | no |
 | `match_rate` | match rate over the rows with a non-NULL key | `right_table`, `right_keys` (required), `left_keys` (default `column_name`); the keys as a comma-separated string or a JSON array (`["customer_id", "region"]`) | no |
@@ -1602,17 +1614,23 @@ uniform 11-column result schema as [`run_checks`](#run_checks). This is the lowe
 DuckDB 2.0's `TABULAR CHECK ON <table> (...)` dialect statement.
 
 ```text
-run_checks_spec(spec_json VARCHAR)
+run_checks_spec(spec_json VARCHAR [, include_metadata := BOOLEAN])
   -> TABLE(run_ts TIMESTAMP, check_name VARCHAR, check_type VARCHAR, table_name VARCHAR,
            column_name VARCHAR, identifier VARCHAR, value DOUBLE, lower_threshold DOUBLE,
-           upper_threshold DOUBLE, status VARCHAR, message VARCHAR)
+           upper_threshold DOUBLE, status VARCHAR, message VARCHAR
+           [, category VARCHAR, severity VARCHAR])
 ```
 
 Each element of the JSON array is an object with the same keys as the columns of a `run_checks`
 table (`check_name`, `check_type`, `table_name` required; `column_name`, `params`,
-`lower_threshold`, `upper_threshold`, `monitor_only`, `identifier_column`, `filter_expr` optional).
-`params` may be either a JSON object or a JSON-encoded string. Empty arrays, non-array JSON, and
-duplicate `check_name` values raise a binder error.
+`lower_threshold`, `upper_threshold`, `lower_exclusive`, `upper_exclusive`, `monitor_only`,
+`identifier_column`, `filter_expr`, `category`, `severity` optional). Optional boolean fields `lower_exclusive` and
+`upper_exclusive` default to `false` (inclusive `>=` / `<=`); set them to `true` for strict
+bounds (`>` / `<`, such as `VOLUME > 0` failing on 0 rows). Pass `include_metadata := true` to
+emit the `category` and `severity` columns (in DuckDB 2.0 `TABULAR CHECK`, metadata columns are
+enabled automatically when any rule specifies `category` or `severity`). `params` may be either a JSON object
+or a JSON-encoded string. Empty arrays, non-array JSON, and duplicate `check_name` values raise a
+binder error.
 
 ```sql
 SELECT check_name, check_type, value, status

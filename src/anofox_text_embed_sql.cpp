@@ -12,6 +12,9 @@
 #include <tuple>
 #include <array>
 #include <algorithm>
+#include <limits>
+#include <string_view>
+#include <unordered_map>
 #include "anofox_trace.hpp"
 
 namespace duckdb {
@@ -195,20 +198,36 @@ std::shared_ptr<Embedder> Load(ClientContext &context, const EmbedBind &data) {
 		Value automatic, base;
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_auto_download", automatic);
 		duckdb_compat::TryGetContextSetting(context, "anofox_tab_text_model_base_url", base);
-		if (BooleanValue::Get(automatic)) {
-			// DownloadTextModel verifies each existing artifact once and checks mirror availability
+		const bool auto_download = BooleanValue::Get(automatic);
+		const auto *weights = FindTextWeightsArtifact(*meta);
+		const auto not_provisioned = [&]() {
+			return InvalidInputException("text_embed: " + TextModelProvisioningHint(*meta, false, StringValue::Get(base)));
+		};
+		if (auto_download) {
+			// DownloadTextModel verifies each existing artifact and checks mirror availability
 			// before requiring external access for any missing/corrupt artifact.
-			auto error = DownloadTextModel(*meta, directory, StringValue::Get(base));
+			auto error = DownloadTextModel(&context, *meta, directory, StringValue::Get(base));
 			if (!error.empty())
 				throw InvalidInputException("text_embed: " + error);
 		} else {
+			if (!TextModelAssetsOnDisk(*meta, directory))
+				throw not_provisioned();
 			for (const auto &file : meta->files) {
 				TextInterruptScope::Check();
-				if (!VerifyArtifact((directory / file.name).string(), file).empty())
-					throw InvalidInputException("text_embed: " + TextModelProvisioningHint(*meta, false, StringValue::Get(base)));
+				// The embedder verifies the weights in the mapping it reads them from.
+				if (&file != weights && !VerifyArtifact((directory / file.name).string(), file).empty())
+					throw not_provisioned();
 			}
 		}
-		auto model = std::make_shared<Embedder>(directory.string(), data.model);
+		std::shared_ptr<Embedder> model;
+		try {
+			model = std::make_shared<Embedder>(directory.string(), data.model, "f32", weights);
+		} catch (const TextArtifactError &error) {
+			AnofoxTrace(AnofoxLogLevel::Warn, std::string("text_embed: ") + error.what());
+			if (auto_download)
+				throw;
+			throw not_provisioned();
+		}
 		AnofoxTrace(AnofoxLogLevel::Info,
 		            "text_embed: process cache loaded " + meta->name + "@" + meta->revision + "/" + meta->format);
 		return model;
@@ -222,30 +241,50 @@ void Execute(DataChunk &args, ExpressionState &state, duckdb::Vector &result) {
 		UnifiedVectorFormat input;
 		args.data[0].ToUnifiedFormat(args.size(), input);
 		const auto strings = UnifiedVectorFormat::GetData<string_t>(input);
+		// Only distinct texts of the chunk are copied and embedded. The views point into
+		// the input vector, whose string_t entries also hold the inlined strings.
+		constexpr auto NO_TEXT = std::numeric_limits<size_t>::max();
+		std::unordered_map<std::string_view, size_t> distinct;
+		std::vector<size_t> distinct_ids(args.size(), NO_TEXT);
 		std::vector<std::optional<std::string>> texts;
-		texts.reserve(args.size());
-		bool any = false;
 		for (idx_t row = 0; row < args.size(); ++row) {
 			const auto index = input.sel->get_index(row);
 			if (!input.validity.RowIsValid(index))
-				texts.emplace_back(std::nullopt);
-			else {
-				texts.emplace_back(strings[index].GetString());
-				any = true;
-			}
+				continue;
+			const auto &string = strings[index];
+			const auto entry = distinct.emplace(std::string_view(string.GetData(), string.GetSize()), texts.size());
+			if (entry.second)
+				texts.emplace_back(string.GetString());
+			distinct_ids[row] = entry.first->second;
 		}
-		std::vector<std::optional<Vector>> embeddings(texts.size());
-		if (any)
-			embeddings = Load(context, data)->Embed(texts, data.kind, true, data.truncate);
+		std::vector<std::optional<Vector>> embeddings;
+		if (!texts.empty()) {
+			// Truncation flags change the outcome of truncate=false, so ask for them only here.
+			std::vector<bool> truncated;
+			embeddings = Load(context, data)->Embed(texts, data.kind, true, data.truncate, true,
+			                                        data.truncate ? &truncated : nullptr);
+			size_t truncated_texts = 0, truncated_rows = 0;
+			for (const bool flag : truncated)
+				truncated_texts += flag;
+			if (truncated_texts)
+				for (const auto id : distinct_ids)
+					truncated_rows += id != NO_TEXT && truncated[id];
+			// The embedder counts distinct texts only; report the affected rows as well.
+			if (truncated_rows != truncated_texts)
+				AnofoxTrace(AnofoxLogLevel::Info, "text_embed: with duplicate texts, truncation affects " +
+				                                      std::to_string(truncated_rows) + " row(s) in chunk");
+		}
 		result.SetVectorType(VectorType::FLAT_VECTOR);
 		auto &child = ArrayVector::GetEntry(result);
 		child.SetVectorType(VectorType::FLAT_VECTOR);
 		auto output = duckdb_compat::FlatData<float>(child);
 		const auto dimension = GetModelSpec(data.model).dimension;
 		for (idx_t row = 0; row < args.size(); ++row) {
-			FlatVector::SetNull(result, row, !embeddings[row]);
-			if (embeddings[row])
-				std::copy(embeddings[row]->begin(), embeddings[row]->end(), output + row * dimension);
+			const auto id = distinct_ids[row];
+			const auto *embedding = id == NO_TEXT || !embeddings[id] ? nullptr : &*embeddings[id];
+			FlatVector::SetNull(result, row, !embedding);
+			if (embedding)
+				std::copy(embedding->begin(), embedding->end(), output + row * dimension);
 		}
 	} catch (const duckdb::Exception &) {
 		throw;
@@ -265,6 +304,7 @@ std::shared_ptr<Embedder> LoadEmbedder(ClientContext &context, const std::string
 	return Load(context, data);
 }
 void RegisterEmbedOptions(ExtensionLoader &loader) {
+	RegisterTextRuntimeOptions(loader);
 	auto &config = DBConfig::GetConfig(loader.GetDatabaseInstance());
 	config.AddExtensionOption("anofox_tab_text_embed_model", "Embedding model: granite-embedding-278m-multilingual (768), multilingual-e5-small (384)",
 	                          LogicalTypeId::VARCHAR, Value("granite-embedding-278m-multilingual"), SetEmbedModel);

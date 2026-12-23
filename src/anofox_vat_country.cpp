@@ -1,10 +1,120 @@
 #include "anofox_vat.hpp"
 #include "anofox_text_fold.hpp"
+
 #include <algorithm>
-#include <cctype>
-#include <regex>
+#include <cstddef>
+#include <string_view>
+#include <utility>
 
 namespace duckdb {
+
+namespace {
+
+// ----------------------------------------------------------------------------
+// Syntax predicates
+//
+// One predicate per VAT number layout, for the national part without the country
+// prefix. Each accepts exactly the strings that the regular expression in its
+// comment matches as a whole. The character classes are ASCII only and do not
+// depend on the locale.
+// ----------------------------------------------------------------------------
+constexpr bool IsDigit(char c) {
+  return c >= '0' && c <= '9';
+}
+
+constexpr bool IsUpper(char c) {
+  return c >= 'A' && c <= 'Z';
+}
+
+constexpr bool AllDigits(std::string_view s) {
+  for (const char c : s) {
+    if (!IsDigit(c)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// [0-9]{MIN,MAX}
+template <size_t MIN, size_t MAX>
+constexpr bool IsDigitRun(std::string_view s) {
+  return s.size() >= MIN && s.size() <= MAX && AllDigits(s);
+}
+
+// U[0-9]{8}
+constexpr bool IsSyntaxAT(std::string_view s) {
+  return s.size() == 9 && s[0] == 'U' && AllDigits(s.substr(1));
+}
+
+// [0-1][0-9]{9}
+constexpr bool IsSyntaxBE(std::string_view s) {
+  return IsDigitRun<10, 10>(s) && s[0] <= '1';
+}
+
+// (?!12)[0-69][0-9]{7}[A-Z]
+constexpr bool IsSyntaxCY(std::string_view s) {
+  return s.size() == 9 && AllDigits(s.substr(0, 8)) && IsUpper(s[8]) && s[0] != '7' && s[0] != '8' &&
+         !(s[0] == '1' && s[1] == '2');
+}
+
+// 10[0-9]{7}
+constexpr bool IsSyntaxEE(std::string_view s) {
+  return IsDigitRun<9, 9>(s) && s[0] == '1' && s[1] == '0';
+}
+
+// ([A-Z][0-9]{8}|[0-9]{8}[A-Z]|[A-Z][0-9]{7}[A-Z]): a letter at one end or both
+constexpr bool IsSyntaxES(std::string_view s) {
+  return s.size() == 9 && AllDigits(s.substr(1, 7)) && (IsUpper(s[0]) || IsDigit(s[0])) &&
+         (IsUpper(s[8]) || IsDigit(s[8])) && (IsUpper(s[0]) || IsUpper(s[8]));
+}
+
+// [A-HJ-NP-Z0-9]: the letters I and O are not used
+constexpr bool IsFrenchKeyChar(char c) {
+  return IsDigit(c) || (IsUpper(c) && c != 'I' && c != 'O');
+}
+
+// [A-HJ-NP-Z0-9]{2}[0-9]{9}
+constexpr bool IsSyntaxFR(std::string_view s) {
+  return s.size() == 11 && IsFrenchKeyChar(s[0]) && IsFrenchKeyChar(s[1]) && AllDigits(s.substr(2));
+}
+
+// ([0-9]{9}|[0-9]{12}|(HA|GD)[0-9]{3}), for GB and XI
+constexpr bool IsSyntaxGB(std::string_view s) {
+  if (s.size() == 5) {
+    return ((s[0] == 'H' && s[1] == 'A') || (s[0] == 'G' && s[1] == 'D')) && AllDigits(s.substr(2));
+  }
+  return IsDigitRun<9, 9>(s) || IsDigitRun<12, 12>(s);
+}
+
+// ([0-9][A-Z][0-9]{5}|[0-9]{7}[A-Z]?)[A-Z]
+constexpr bool IsSyntaxIE(std::string_view s) {
+  if (s.size() == 8) {
+    return IsDigit(s[0]) && (IsDigit(s[1]) || IsUpper(s[1])) && AllDigits(s.substr(2, 5)) && IsUpper(s[7]);
+  }
+  return s.size() == 9 && AllDigits(s.substr(0, 7)) && IsUpper(s[7]) && IsUpper(s[8]);
+}
+
+// ([0-9]{7}1[0-9]|[0-9]{10}1[0-9]): the second-to-last digit is a 1
+constexpr bool IsSyntaxLT(std::string_view s) {
+  return (IsDigitRun<9, 9>(s) || IsDigitRun<12, 12>(s)) && s[s.size() - 2] == '1';
+}
+
+// [0-9]{9}B[0-9]{2}
+constexpr bool IsSyntaxNL(std::string_view s) {
+  return s.size() == 12 && AllDigits(s.substr(0, 9)) && s[9] == 'B' && AllDigits(s.substr(10));
+}
+
+// [1-9][0-9]{1,9}
+constexpr bool IsSyntaxRO(std::string_view s) {
+  return IsDigitRun<2, 10>(s) && s[0] != '0';
+}
+
+// [0-9]{10}01
+constexpr bool IsSyntaxSE(std::string_view s) {
+  return IsDigitRun<12, 12>(s) && s[10] == '0' && s[11] == '1';
+}
+
+}  // namespace
 
 VATRegistry& VATRegistry::Instance() {
   static VATRegistry instance;
@@ -18,58 +128,46 @@ VATRegistry::VATRegistry() {
   // each other, otherwise vat_format('GB...', 'iso') would yield 'XI...'.
   vat_to_iso_["EL"] = "GR";
   iso_to_vat_["GR"] = "EL";
-  // Precompile anchored syntax patterns once; IsValidSyntax runs per row.
-  for (auto& entry : countries_) {
-    entry.second.compiled_pattern =
-        std::regex("^" + entry.second.pattern + "$",
-                   std::regex::ECMAScript | std::regex::optimize);
-  }
 }
 
 void VATRegistry::InitializeCountries() {
   // 27 EU member states plus the United Kingdom under two prefixes:
   // GB (Great Britain) and XI (Northern Ireland, own prefix since 2021).
-  // Format: country_code, country_name, pattern (without country prefix), is_eu_member,
-  // has_checksum
+  // Format: country_code, country_name, syntax predicate (for the national part
+  // without country prefix), is_eu_member, has_checksum
   //
   // has_checksum is only set for countries whose check-digit algorithm is
   // implemented (and verified with known examples) in anofox_vat_checksum.cpp.
   // All other countries are validated by syntax only.
-  countries_["AT"] = {"AT", "Austria", "U[0-9]{8}", true, true};
-  countries_["BE"] = {"BE", "Belgium", "[0-1][0-9]{9}", true, true};
-  countries_["BG"] = {"BG", "Bulgaria", "[0-9]{9,10}", true, false};
-  countries_["CY"] = {"CY", "Cyprus", "(?!12)[0-69][0-9]{7}[A-Z]", true, false};
-  countries_["CZ"] = {"CZ", "Czech Republic", "[0-9]{8,10}", true, false};
-  countries_["DE"] = {"DE", "Germany", "[0-9]{9}", true, true};
-  countries_["DK"] = {"DK", "Denmark", "[0-9]{8}", true, true};
-  countries_["EE"] = {"EE", "Estonia", "10[0-9]{7}", true, false};
-  countries_["ES"] = {"ES", "Spain",
-                      "([A-Z][0-9]{8}|[0-9]{8}[A-Z]|[A-Z][0-9]{7}[A-Z])",
-                      true, true};
-  countries_["FI"] = {"FI", "Finland", "[0-9]{8}", true, true};
-  countries_["FR"] = {"FR", "France", "[A-HJ-NP-Z0-9]{2}[0-9]{9}", true, true};
-  countries_["GB"] = {"GB", "United Kingdom",
-                      "([0-9]{9}|[0-9]{12}|(HA|GD)[0-9]{3})", false, false};
-  countries_["XI"] = {"XI", "United Kingdom",
-                      "([0-9]{9}|[0-9]{12}|(HA|GD)[0-9]{3})", false, false};
-  countries_["GR"] = {"GR", "Greece", "[0-9]{9}", true, true};
-  countries_["HR"] = {"HR", "Croatia", "[0-9]{11}", true, false};
-  countries_["HU"] = {"HU", "Hungary", "[0-9]{8}", true, false};
-  countries_["IE"] = {"IE", "Ireland", "([0-9][A-Z][0-9]{5}|[0-9]{7}[A-Z]?)[A-Z]",
-                      true, true};
-  countries_["IT"] = {"IT", "Italy", "[0-9]{11}", true, true};
-  countries_["LT"] = {"LT", "Lithuania", "([0-9]{7}1[0-9]|[0-9]{10}1[0-9])",
-                      true, false};
-  countries_["LU"] = {"LU", "Luxembourg", "[0-9]{8}", true, true};
-  countries_["LV"] = {"LV", "Latvia", "[0-9]{11}", true, false};
-  countries_["MT"] = {"MT", "Malta", "[0-9]{8}", true, false};
-  countries_["NL"] = {"NL", "Netherlands", "[0-9]{9}B[0-9]{2}", true, true};
-  countries_["PL"] = {"PL", "Poland", "[0-9]{10}", true, true};
-  countries_["PT"] = {"PT", "Portugal", "[0-9]{9}", true, true};
-  countries_["RO"] = {"RO", "Romania", "[1-9][0-9]{1,9}", true, false};
-  countries_["SE"] = {"SE", "Sweden", "[0-9]{10}01", true, true};
-  countries_["SI"] = {"SI", "Slovenia", "[0-9]{8}", true, true};
-  countries_["SK"] = {"SK", "Slovakia", "[0-9]{10}", true, false};
+  countries_["AT"] = {"AT", "Austria", IsSyntaxAT, true, true};
+  countries_["BE"] = {"BE", "Belgium", IsSyntaxBE, true, true};
+  countries_["BG"] = {"BG", "Bulgaria", IsDigitRun<9, 10>, true, false};
+  countries_["CY"] = {"CY", "Cyprus", IsSyntaxCY, true, false};
+  countries_["CZ"] = {"CZ", "Czech Republic", IsDigitRun<8, 10>, true, false};
+  countries_["DE"] = {"DE", "Germany", IsDigitRun<9, 9>, true, true};
+  countries_["DK"] = {"DK", "Denmark", IsDigitRun<8, 8>, true, true};
+  countries_["EE"] = {"EE", "Estonia", IsSyntaxEE, true, false};
+  countries_["ES"] = {"ES", "Spain", IsSyntaxES, true, true};
+  countries_["FI"] = {"FI", "Finland", IsDigitRun<8, 8>, true, true};
+  countries_["FR"] = {"FR", "France", IsSyntaxFR, true, true};
+  countries_["GB"] = {"GB", "United Kingdom", IsSyntaxGB, false, false};
+  countries_["XI"] = {"XI", "United Kingdom", IsSyntaxGB, false, false};
+  countries_["GR"] = {"GR", "Greece", IsDigitRun<9, 9>, true, true};
+  countries_["HR"] = {"HR", "Croatia", IsDigitRun<11, 11>, true, false};
+  countries_["HU"] = {"HU", "Hungary", IsDigitRun<8, 8>, true, false};
+  countries_["IE"] = {"IE", "Ireland", IsSyntaxIE, true, true};
+  countries_["IT"] = {"IT", "Italy", IsDigitRun<11, 11>, true, true};
+  countries_["LT"] = {"LT", "Lithuania", IsSyntaxLT, true, false};
+  countries_["LU"] = {"LU", "Luxembourg", IsDigitRun<8, 8>, true, true};
+  countries_["LV"] = {"LV", "Latvia", IsDigitRun<11, 11>, true, false};
+  countries_["MT"] = {"MT", "Malta", IsDigitRun<8, 8>, true, false};
+  countries_["NL"] = {"NL", "Netherlands", IsSyntaxNL, true, true};
+  countries_["PL"] = {"PL", "Poland", IsDigitRun<10, 10>, true, true};
+  countries_["PT"] = {"PT", "Portugal", IsDigitRun<9, 9>, true, true};
+  countries_["RO"] = {"RO", "Romania", IsSyntaxRO, true, false};
+  countries_["SE"] = {"SE", "Sweden", IsSyntaxSE, true, true};
+  countries_["SI"] = {"SI", "Slovenia", IsDigitRun<8, 8>, true, true};
+  countries_["SK"] = {"SK", "Slovakia", IsDigitRun<10, 10>, true, false};
 }
 
 bool VATRegistry::IsValidCountry(std::string_view code) const {
@@ -98,20 +196,30 @@ bool VATRegistry::IsValidSyntax(const std::string& country,
   if (it == countries_.end()) {
     return false;
   }
-  return std::regex_match(digits, it->second.compiled_pattern);
+  return it->second.is_valid_syntax(digits);
 }
 
 std::string VATRegistry::NormalizeVAT(std::string_view input) const {
-  // Full-width letters and digits (East Asian input methods) become ASCII first,
-  // otherwise the loop below would delete them as non-ASCII bytes
-  const std::string folded = anofox::FoldFullWidthForms(input);
   std::string result;
-  result.reserve(folded.size());
+  result.reserve(input.size());
   // Convert to uppercase and remove spaces, punctuation
-  for (unsigned char c : folded) {
-    if (std::isalnum(c)) {
-      result += static_cast<char>(std::toupper(c));
+  auto append_normalized = [&result](std::string_view text) {
+    for (const char c : text) {
+      if (IsDigit(c) || IsUpper(c)) {
+        result += c;
+      } else if (c >= 'a' && c <= 'z') {
+        result += static_cast<char>(c - 'a' + 'A');
+      }
     }
+  };
+  const bool is_ascii =
+      std::all_of(input.begin(), input.end(), [](char c) { return static_cast<unsigned char>(c) < 0x80; });
+  if (is_ascii) {
+    append_normalized(input);
+  } else {
+    // Full-width letters and digits (East Asian input methods) become ASCII first,
+    // otherwise they would be deleted as non-ASCII bytes
+    append_normalized(anofox::FoldFullWidthForms(input));
   }
   return result;
 }
@@ -125,21 +233,19 @@ std::optional<std::pair<std::string, std::string>> VATRegistry::SplitVAT(
   if (input.length() < 2) {
     return std::nullopt;
   }
+  return SplitNormalizedVAT(NormalizeVAT(input));
+}
 
-  std::string normalized = NormalizeVAT(input);
+std::optional<std::pair<std::string, std::string>> VATRegistry::SplitNormalizedVAT(
+    std::string_view normalized) const {
   if (normalized.length() < 2) {
     return std::nullopt;
   }
-
-  std::string country_code = normalized.substr(0, 2);
-  std::string iso_country = ConvertVATToISO(country_code);
-
-  if (!IsValidCountry(iso_country)) {
+  auto iso_country = ConvertVATToISO(std::string(normalized.substr(0, 2)));
+  if (countries_.find(iso_country) == countries_.end()) {
     return std::nullopt;
   }
-
-  std::string digits = normalized.substr(2);
-  return std::make_pair(iso_country, digits);
+  return std::make_pair(std::move(iso_country), std::string(normalized.substr(2)));
 }
 
 std::string VATRegistry::ConvertVATToISO(

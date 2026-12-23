@@ -1,0 +1,299 @@
+# name: test/sql/anofox_opus_review_net_master.test
+# description: Network safety of the email module: non-public mail hosts are refused,
+#              SMTP settings cannot carry further commands, and
+#              enable_external_access = false stops the dns and smtp modes. Plus smoke
+#              checks of the VAT, phone and money functions. Never uses the network:
+#              every address is an IP literal or refused before a lookup.
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+# ----------------------------------------------------------------------
+# anofox_tab_email_allow_private_ips: off by default
+# ----------------------------------------------------------------------
+query T
+SELECT current_setting('anofox_tab_email_allow_private_ips');
+----
+false
+
+query T
+SELECT value FROM email_config() WHERE key = 'allow_private_ips';
+----
+false
+
+statement ok
+SET anofox_tab_email_allow_private_ips = true;
+
+query TT
+SELECT current_setting('anofox_tab_email_allow_private_ips'),
+       (SELECT value FROM email_config() WHERE key = 'allow_private_ips');
+----
+true	true
+
+statement error
+SET anofox_tab_email_allow_private_ips = NULL;
+----
+anofox_tab_email_allow_private_ips cannot be NULL
+
+statement ok
+RESET anofox_tab_email_allow_private_ips;
+
+query TT
+SELECT current_setting('anofox_tab_email_allow_private_ips'),
+       (SELECT value FROM email_config() WHERE key = 'allow_private_ips');
+----
+false	false
+
+# ----------------------------------------------------------------------
+# HELO domain and MAIL FROM: nothing that could end or extend a command line
+# ----------------------------------------------------------------------
+statement error
+SET anofox_tab_email_smtp_helo_domain = 'mail.example.com' || chr(13) || chr(10) || 'RSET';
+----
+anofox_tab_email_smtp_helo_domain must not contain control characters
+
+statement error
+SET anofox_tab_email_smtp_helo_domain = 'mail.example.com' || chr(13) || 'RSET';
+----
+anofox_tab_email_smtp_helo_domain must not contain control characters
+
+statement error
+SET anofox_tab_email_smtp_helo_domain = 'mail.example.com' || chr(10) || 'RSET';
+----
+anofox_tab_email_smtp_helo_domain must not contain control characters
+
+# A trailing line break is refused, not trimmed
+statement error
+SET anofox_tab_email_smtp_helo_domain = 'mail.example.com' || chr(10);
+----
+anofox_tab_email_smtp_helo_domain must not contain control characters
+
+statement error
+SET anofox_tab_email_smtp_helo_domain = 'mail example.com';
+----
+anofox_tab_email_smtp_helo_domain must not contain control characters, whitespace, '<' or '>'
+
+statement error
+SET anofox_tab_email_smtp_helo_domain = '<mail.example.com';
+----
+anofox_tab_email_smtp_helo_domain must not contain control characters, whitespace, '<' or '>'
+
+statement error
+SET anofox_tab_email_smtp_helo_domain = repeat('a', 256);
+----
+anofox_tab_email_smtp_helo_domain must not be longer than 255 characters
+
+statement error
+SET anofox_tab_email_smtp_mail_from = 'check@example.com>' || chr(13) || chr(10) || 'RCPT TO:<victim@example.com';
+----
+anofox_tab_email_smtp_mail_from must not contain control characters
+
+statement error
+SET anofox_tab_email_smtp_mail_from = 'check@example.com' || chr(10) || 'DATA';
+----
+anofox_tab_email_smtp_mail_from must not contain control characters
+
+statement error
+SET anofox_tab_email_smtp_mail_from = 'check@example.com>';
+----
+anofox_tab_email_smtp_mail_from must not contain control characters, whitespace, '<' or '>'
+
+statement error
+SET anofox_tab_email_smtp_mail_from = 'check me@example.com';
+----
+anofox_tab_email_smtp_mail_from must not contain control characters, whitespace, '<' or '>'
+
+statement error
+SET anofox_tab_email_smtp_mail_from = repeat('a', 250) || '@x.de';
+----
+anofox_tab_email_smtp_mail_from must not be longer than 254 characters
+
+# Ordinary values are accepted; surrounding spaces are trimmed
+statement ok
+SET anofox_tab_email_smtp_helo_domain = ' mail.example.com ';
+
+statement ok
+SET anofox_tab_email_smtp_mail_from = 'check@example.com';
+
+query TT
+SELECT current_setting('anofox_tab_email_smtp_helo_domain'), current_setting('anofox_tab_email_smtp_mail_from');
+----
+mail.example.com	check@example.com
+
+statement ok
+RESET anofox_tab_email_smtp_helo_domain;
+
+statement ok
+RESET anofox_tab_email_smtp_mail_from;
+
+# ----------------------------------------------------------------------
+# Loopback, cloud metadata and private addresses are never dialled. The default
+# pattern rejects IP addresses, so this takes a custom one.
+# ----------------------------------------------------------------------
+statement ok
+SET anofox_tab_email_regex_pattern = '^[^@]+@[^@]+$';
+
+statement ok
+CREATE TABLE internal_targets AS SELECT * FROM (VALUES
+    (1, 'user@127.0.0.1'),
+    (2, 'user@169.254.169.254'),
+    (3, 'user@10.0.0.1'),
+    (4, 'user@192.168.1.10'),
+    (5, 'user@::1'),
+    (6, 'user@::ffff:127.0.0.1')
+) t(id, email);
+
+# valid is NULL: the address was not checked, which is no verdict about it
+query ITTTII
+SELECT id, (r).valid, (r).stage, (r).reason, len((r).mx_hosts), len((r).smtp_debug.transcript)
+FROM (SELECT id, email_validate(email, 'smtp') AS r FROM internal_targets) ORDER BY id;
+----
+1	NULL	dns	dns_private_address_blocked	0	0
+2	NULL	dns	dns_private_address_blocked	0	0
+3	NULL	dns	dns_private_address_blocked	0	0
+4	NULL	dns	dns_private_address_blocked	0	0
+5	NULL	dns	dns_private_address_blocked	0	0
+6	NULL	dns	dns_private_address_blocked	0	0
+
+query I
+SELECT count(*) FROM internal_targets WHERE email_is_valid(email, 'dns') IS NOT TRUE;
+----
+6
+
+# The option lets the dns mode report such a host (no connection is opened)
+statement ok
+SET anofox_tab_email_allow_private_ips = true;
+
+query TTT
+SELECT (r).valid, (r).stage, (r).mx_hosts FROM (SELECT email_validate('user@10.0.0.1', 'dns') AS r);
+----
+true	dns	[10.0.0.1]
+
+statement ok
+RESET anofox_tab_email_allow_private_ips;
+
+query T
+SELECT (email_validate('user@10.0.0.1', 'dns')).reason;
+----
+dns_private_address_blocked
+
+# An address that could carry further SMTP commands is refused before any lookup
+query TTTI
+SELECT (r).valid, (r).stage, (r).reason, len((r).smtp_debug.transcript)
+FROM (SELECT email_validate('a>' || chr(13) || chr(10) || 'DATA@example.com', 'smtp') AS r);
+----
+NULL	smtp	smtp_invalid_command	0
+
+statement ok
+RESET anofox_tab_email_regex_pattern;
+
+# ----------------------------------------------------------------------
+# VAT, phone and money
+# ----------------------------------------------------------------------
+query TTTT
+SELECT vat_is_valid('DE111111125'), vat_is_valid('ES54362315K'), vat_is_valid('ESX2482300W'), vat_is_valid('ESA13585625');
+----
+true	true	true	true
+
+query T
+SELECT phonenumber_is_valid('+49301234567', NULL);
+----
+true
+
+query T
+SELECT money_add(money(10.00, 'EUR'), money(2.50, 'EUR'));
+----
+{'amount': 12.500, 'currency': EUR}
+
+# ----------------------------------------------------------------------
+# enable_external_access = false. Last, because it cannot be turned on again.
+# ----------------------------------------------------------------------
+statement ok
+CREATE TABLE contacts AS SELECT * FROM (VALUES
+    (1, 'anna.schmidt@example.com', 'regex'),
+    (2, 'not-an-email', 'regex'),
+    (3, 'j.dupont@example.com', 'dns')
+) t(id, email, check_mode);
+
+statement ok
+SET enable_external_access = false;
+
+# The regex mode needs no network and keeps working
+query TTT
+SELECT email_is_valid('user@example.com'), email_is_valid('user@example.com', 'regex'),
+       (email_validate('user@example.com', 'regex')).valid;
+----
+true	true	true
+
+statement error
+SELECT email_validate('user@example.com', 'dns');
+----
+email_validate mode 'dns': enable_external_access is false
+
+statement error
+SELECT email_validate('user@example.com', 'smtp');
+----
+email_validate mode 'smtp': enable_external_access is false
+
+statement error
+SELECT email_validate('user@example.com', 'full');
+----
+email_validate mode 'smtp': enable_external_access is false
+
+statement error
+SELECT email_is_valid('user@example.com', 'dns');
+----
+email_is_valid mode 'dns': enable_external_access is false
+
+statement error
+SELECT anofox_tab_email_is_valid('user@example.com', 'smtp');
+----
+email_is_valid mode 'smtp': enable_external_access is false
+
+# The mode can come from a column: only a network mode is refused
+query IT
+SELECT id, email_is_valid(email, check_mode) FROM contacts WHERE id < 3 ORDER BY id;
+----
+1	true
+2	false
+
+statement error
+SELECT id, email_is_valid(email, check_mode) FROM contacts;
+----
+enable_external_access is false
+
+# ... or from the default mode
+statement ok
+SET anofox_tab_email_default_validation = 'dns';
+
+statement error
+SELECT email_is_valid('user@example.com');
+----
+enable_external_access is false
+
+# The email settings are process-wide: restore the defaults
+statement ok
+RESET anofox_tab_email_default_validation;
+
+statement ok
+RESET anofox_tab_email_regex_pattern;
+
+statement ok
+RESET anofox_tab_email_allow_private_ips;
+
+statement ok
+RESET anofox_tab_email_smtp_helo_domain;
+
+statement ok
+RESET anofox_tab_email_smtp_mail_from;
+
+query T
+SELECT email_is_valid('user@example.com');
+----
+true

@@ -237,8 +237,10 @@ def pii_scan_table(
     conn:
         An :class:`~anofox.AnofoxConnection`.
     table_name:
-        Name of the DuckDB table or view, or a pandas/polars DataFrame (copied
-        into a temporary table for the call).
+        Name of the DuckDB table or view, or a pandas/polars DataFrame. A
+        DataFrame is staged in a session-scoped ``TEMP`` table (``CREATE TEMP
+        TABLE``) for the duration of the call and never written to a
+        file-backed database.
     columns:
         Specific columns to scan, as a list or a comma-separated string. When
         *None* all text columns are scanned (extension default behaviour).
@@ -275,8 +277,10 @@ def pii_audit_table(
     conn:
         An :class:`~anofox.AnofoxConnection`.
     table_name:
-        Name of the DuckDB table or view, or a pandas/polars DataFrame (copied
-        into a temporary table for the call).
+        Name of the DuckDB table or view, or a pandas/polars DataFrame. A
+        DataFrame is staged in a session-scoped ``TEMP`` table (``CREATE TEMP
+        TABLE``) for the duration of the call and never written to a
+        file-backed database.
     columns:
         Specific columns to audit, as a list or a comma-separated string.
     id_column:

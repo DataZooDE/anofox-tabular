@@ -1,11 +1,8 @@
 # name: test/sql/anofox_second_connection_transaction.test
-# description: The anomaly, profiling and PII table scans read their input through a second
-#              connection, which sees only committed data. A nightly load that runs them inside
-#              its open transaction would silently analyse yesterday's data (the new outlier is
-#              never scored) or fail with a confusing Catalog Error for a table created in the
-#              transaction. They refuse with one clear error while the transaction has
-#              uncommitted changes; autocommit, a transaction that only reads, and one that only
-#              writes TEMP tables keep working; after COMMIT the new rows are analysed.
+# description: Anomaly detection, profiling, and PII table functions run directly in the
+#              caller's transaction (no sibling connection), so they see uncommitted inserts,
+#              tables created inside a transaction, and TEMP tables, while ROLLBACK reverts
+#              those changes cleanly.
 # group: [anofox_tabular]
 
 require anofox_tabular
@@ -76,63 +73,69 @@ SELECT row_count FROM volume('cold_store_readings', 1, NULL)
 ----
 101
 
-# ... the second-connection functions would not, so they refuse
+# ... all anomaly, profiling, and PII functions also run in the caller's transaction
+# and see the uncommitted row immediately
 
-statement error
-SELECT * FROM isolation_forest('cold_store_readings', 'temperature_c', 100, 256, 0.02, 'summary', 42)
+query IIT
+SELECT total_count, outlier_count, status
+FROM isolation_forest('cold_store_readings', 'temperature_c', 100, 256, 0.01, 'summary', 42)
 ----
-isolation_forest reads the last committed data, but this transaction has uncommitted changes; call it after COMMIT, or outside a transaction
+101	1	fail
 
-statement error
-SELECT * FROM anofox_tab_isolation_forest_mv('cold_store_readings', 'temperature_c, humidity_pct', 100, 256, 0.02, 'scores', 42)
+query I
+SELECT count(*) FROM anofox_tab_isolation_forest_mv('cold_store_readings', 'temperature_c, humidity_pct', 100, 256, 0.02, 'scores', 42)
 ----
-isolation_forest_mv reads the last committed data, but this transaction has uncommitted changes
+101
 
-statement error
-SELECT * FROM dbscan('cold_store_readings', 'temperature_c', 0.5, 5, 'clusters')
+query I
+SELECT count(*) FROM dbscan('cold_store_readings', 'temperature_c', 0.5, 5, 'clusters')
 ----
-dbscan reads the last committed data, but this transaction has uncommitted changes
+101
 
-statement error
-SELECT * FROM dbscan_mv('cold_store_readings', 'temperature_c, humidity_pct', 1.0, 5, 'clusters')
+query I
+SELECT count(*) FROM dbscan_mv('cold_store_readings', 'temperature_c, humidity_pct', 1.0, 5, 'clusters')
 ----
-dbscan_mv reads the last committed data, but this transaction has uncommitted changes
+101
 
-statement error
-SELECT * FROM outlier_tree('cold_store_readings', 'zone, temperature_c', 'outliers')
+query I
+SELECT count(*) >= 1 FROM outlier_tree('cold_store_readings', 'zone, temperature_c', 'outliers')
 ----
-outlier_tree reads the last committed data, but this transaction has uncommitted changes
+true
 
-statement error
-SELECT * FROM profile_table('cold_store_readings')
+query TI
+SELECT column_name, row_count FROM profile_table('cold_store_readings', ['temperature_c'])
 ----
-profile_table reads the last committed data, but this transaction has uncommitted changes
+temperature_c	101
 
-statement error
-SELECT * FROM anofox_tab_profile_summary('cold_store_readings')
+query I
+SELECT row_count FROM anofox_tab_profile_summary('cold_store_readings')
 ----
-profile_summary reads the last committed data, but this transaction has uncommitted changes
+101
 
-statement error
-SELECT * FROM profile_correlations('cold_store_readings')
+query I
+SELECT max(n) FROM profile_correlations('cold_store_readings')
 ----
-profile_correlations reads the last committed data, but this transaction has uncommitted changes
+101
 
-# Any write counts, also to a table the function does not read
-statement error
-SELECT * FROM pii_scan_table('customer_contacts')
+# Uncommitted writes to another table do not block PII scans either
+query TTI
+SELECT column_name, pii_type, match_count FROM pii_scan_table('customer_contacts', 'email')
 ----
-pii_scan_table reads the last committed data, but this transaction has uncommitted changes
+email	EMAIL	2
 
-statement error
-SELECT * FROM pii_audit_table('customer_contacts', 'email')
+query I
+SELECT count(*) FROM pii_audit_table('customer_contacts', 'email')
 ----
-pii_audit_table reads the last committed data, but this transaction has uncommitted changes
+2
 
-# DuckDB 2.0 aborts the transaction on any error (v1.5 keeps it after a bind error): the job
-# rolls back and runs the load again, with the scans after COMMIT
+# After ROLLBACK the uncommitted row is gone again
 statement ok
 ROLLBACK
+
+query I
+SELECT total_count FROM isolation_forest('cold_store_readings', 'temperature_c', 100, 256, 0.01, 'summary', 42)
+----
+100
 
 statement ok
 BEGIN
@@ -159,8 +162,7 @@ WHERE is_anomaly
 100
 
 # ===--------------------------------------------------------------------===
-# A staging table created inside the transaction: the clear error instead of
-# a Catalog Error from the second connection
+# A staging table created inside the transaction is visible right away
 # ===--------------------------------------------------------------------===
 
 statement ok
@@ -169,15 +171,15 @@ BEGIN
 statement ok
 CREATE TABLE contacts_staging AS SELECT * FROM customer_contacts
 
-statement error
-SELECT * FROM pii_scan_table('contacts_staging')
+query TTI
+SELECT column_name, pii_type, match_count FROM pii_scan_table('contacts_staging', 'email')
 ----
-pii_scan_table reads the last committed data, but this transaction has uncommitted changes; call it after COMMIT, or outside a transaction
+email	EMAIL	2
 
-statement error
-SELECT * FROM profile_table('contacts_staging')
+query I
+SELECT row_count FROM profile_table('contacts_staging', ['customer_id'])
 ----
-profile_table reads the last committed data, but this transaction has uncommitted changes
+3
 
 statement ok
 ROLLBACK

@@ -12,6 +12,14 @@
 # The claude-plugin job checks the Claude Code plugin without a build
 # (scripts/check_plugin.py: manifests, skill frontmatter, versions) and runs the
 # snippet checker's self-test; the snippets themselves run in Next20Tests.yml.
+#
+# The python-unit job runs the Python tests that need no extension binary, and
+# checks that ANOFOX_REQUIRE_EXT=1 turns a missing binary into a failure: a
+# silent skip there would let the extension-backed jobs pass without testing.
+#
+# The cpp-test-names job checks that every C++ test linked into unittest has a
+# name starting with `test/` (scripts/check_cpp_test_names.py): the suites run
+# `unittest "test/*"`, which silently leaves out any other name.
 name: Static audits
 
 on:
@@ -58,3 +66,54 @@ jobs:
 
       - name: Snippet checker self-test
         run: python3 scripts/check_doc_snippets.py --self-test
+
+  cpp-test-names:
+    name: C++ test names match the unittest filter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Name checker self-test
+        run: python3 scripts/check_cpp_test_names.py --self-test
+
+      - name: Every C++ test name starts with test/
+        run: python3 scripts/check_cpp_test_names.py
+
+  python-unit:
+    name: Python package tests without the extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+
+      - name: Tests that need no extension
+        run: |
+          cd python
+          uv sync --extra dev
+          uv run pytest tests/test_loader.py tests/test_utils.py tests/test_packaging.py tests/test_init_exports.py -v
+
+      - name: ANOFOX_REQUIRE_EXT=1 fails without the extension
+        env:
+          ANOFOX_REQUIRE_EXT: '1'
+          ANOFOX_EXT_PATH: /nonexistent/anofox.duckdb_extension
+        run: |
+          cd python
+          rc=0
+          uv run pytest tests/test_money.py -q > "$RUNNER_TEMP/require_ext.log" 2>&1 || rc=$?
+          tail -n 5 "$RUNNER_TEMP/require_ext.log"
+          # 1 = tests failed; any other code means pytest did not get that far
+          if [ "$rc" -ne 1 ] || ! grep -q "ANOFOX_REQUIRE_EXT is set" "$RUNNER_TEMP/require_ext.log"; then
+            echo "::error::a missing extension did not fail the tests (pytest exit code $rc)"
+            exit 1
+          fi

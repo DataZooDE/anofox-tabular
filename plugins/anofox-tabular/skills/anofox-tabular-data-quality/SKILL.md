@@ -6,7 +6,7 @@ description: >
   `duplicate_count`, `occurrence`, `match_rate`, `compliance`, `semantic_check`, `freshness`, `zscore`, `iqr`),
   the time-aware checks (`rel_count_change`, `metric_anomaly_iqr`, `rolling_values_in_set`) with
   their `_events` companions, the table-driven suite runner `run_checks`, the inline JSON suite
-  runner `run_checks_spec`, and the integration
+  runner `run_checks_spec`, the DuckDB 2.0 `TABULAR CHECK` SQL dialect, and the integration
   contract (`anofox_contract_version`, output tags). Use when asserting row counts, NULL rates,
   value sets, keys, foreign keys, freshness or daily volumes in SQL, building a checks table,
   storing check history, or failing a nightly pipeline on bad data.
@@ -48,7 +48,7 @@ that executes many checks from a checks table. Load with `LOAD anofox_tabular;` 
 - **Positional arguments only**, except: `reference_date :=` (or positional), `start_date :=` /
   `end_date :=` (named only, both or neither, not with a non-NULL `reference_date`), and
   `fill_missing_days :=` (named only, `rel_count_change`), and `semantic_check` options
-  `min_rate :=`, `threshold :=`, `model :=` (named only). Any other `name :=` is
+  `min_rate :=`, `threshold :=`, `model :=`, `allow_remote :=` (named only). Any other `name :=` is
   `Invalid named parameter`. Passing `reference_date` both ways is an error.
 - **Time-aware checks evaluate the latest date in the data by default** — a day that never
   arrived is never checked. Anchor a nightly check with `reference_date` (or
@@ -81,10 +81,10 @@ that executes many checks from a checks table. Load with `LOAD anofox_tabular;` 
   row counts as non-compliant (TRY semantics); in the direct function it raises.
 - **`semantic_check` needs `anofox_decide` installed and loaded** in the same connection.
   NULL input never reaches decide and is excluded from the rate. A NULL model answer counts
-  as non-compliant. Empty/all-NULL input passes trivially. Hosted decide models send the
-  non-NULL column values and question to their provider; local models do not. `stub` always
-  returns 0.5, with no inference network or model download. Omitted/NULL `model` uses decide's
-  default, which may be hosted. Runtime/model errors propagate.
+  as non-compliant. Empty/all-NULL input passes trivially. Hosted decide models are blocked by
+  default (`allow_remote := false`) at bind and execution time; pass `allow_remote := true`
+  (or `params.allow_remote = true` in suites) to send non-NULL values to a hosted model. `stub`
+  always returns 0.5, with no inference network or model download. Runtime/model errors propagate.
 
 ## Sample data (used by every example below)
 
@@ -123,7 +123,7 @@ All return `status VARCHAR` first and `message VARCHAR` last. Bounds marked † 
 | `duplicate_count` | `column_names VARCHAR \| VARCHAR[] [, max_duplicates BIGINT = 0]` | `duplicate_count BIGINT, total_count BIGINT, threshold BIGINT` |
 | `occurrence` | `column_name, mode VARCHAR, lower_threshold BIGINT†, upper_threshold BIGINT†` | `mode VARCHAR, occurrence BIGINT, extreme_value VARCHAR, distinct_values BIGINT, lower_threshold BIGINT, upper_threshold BIGINT` |
 | `compliance` | `expression VARCHAR [, min_rate DOUBLE = 1.0]` | `compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT, threshold DOUBLE` |
-| `semantic_check` | `column_name VARCHAR, question VARCHAR [, min_rate := DOUBLE = 1.0, threshold := DOUBLE = 0.5, model := VARCHAR = NULL]` | `compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT, threshold DOUBLE` |
+| `semantic_check` | `column_name VARCHAR, question VARCHAR [, min_rate := DOUBLE = 1.0, threshold := DOUBLE = 0.5, model := VARCHAR = NULL, allow_remote := BOOLEAN = false]` | `compliance_rate DOUBLE, compliant_count BIGINT, total_count BIGINT, threshold DOUBLE` |
 | `freshness` | `timestamp_column, max_age INTERVAL [, reference_time TIMESTAMP\|TIMESTAMPTZ = now (UTC)]` | `metric_value TIMESTAMP, threshold TIMESTAMP, age_seconds BIGINT` |
 | `zscore` | `column_name, threshold DOUBLE` (> 0, e.g. 3.0) | `mean DOUBLE, stddev DOUBLE, outlier_count BIGINT, total_count BIGINT, outlier_rate DOUBLE, threshold DOUBLE` |
 | `iqr` | `column_name, iqr_multiplier DOUBLE` (e.g. 1.5) | `q1, q3, iqr, lower_bound, upper_bound DOUBLE, outlier_count BIGINT, total_count BIGINT, multiplier DOUBLE` |
@@ -306,15 +306,17 @@ ORDER BY ds, kind;
 ## `run_checks` — table-driven suite
 
 ```text
-run_checks(checks_table VARCHAR)
+run_checks(checks_table VARCHAR [, include_metadata := BOOLEAN])
   -> TABLE(run_ts TIMESTAMP, check_name VARCHAR, check_type VARCHAR, table_name VARCHAR, column_name VARCHAR,
            identifier VARCHAR, value DOUBLE, lower_threshold DOUBLE, upper_threshold DOUBLE,
-           status VARCHAR, message VARCHAR)
+           status VARCHAR, message VARCHAR [, category VARCHAR, severity VARCHAR])
 ```
 
 One row per check (per partition with `identifier_column`), ordered by `check_name`, then
 `identifier` (NULL last). All rows of one call share `run_ts` (UTC). `checks_table` may be a
 table (TEMP ok), a regular view, a qualified name, or a file (`'checks.csv'`, Parquet, JSON).
+Pass `include_metadata := true` (default `false`) to append optional `category` and `severity`
+columns (`run_checks_spec` takes the same `include_metadata` flag).
 
 For `semantic_check`, use `lower_threshold` as the minimum rate (no default suite bound),
 not `params.min_rate`. `params.threshold` is the per-input probability cutoff. Both column
@@ -337,6 +339,8 @@ Required: `check_name`, `check_type`, `table_name`. Optional (missing = `NULL`,
 | `monitor_only` | `BOOLEAN` | `true` records `warn` instead of `fail` |
 | `identifier_column` | `VARCHAR` | one row per distinct value (NULLs form one partition) |
 | `filter_expr` | `VARCHAR` | SQL pre-filter; date tokens `${today}`, `${yesterday}`, `${today-N}`, `${yesterday-N}` (UTC) |
+| `category` | `VARCHAR` | optional check category (emitted when `include_metadata := true`) |
+| `severity` | `VARCHAR` | optional check severity (emitted when `include_metadata := true`) |
 
 ### Suite types (16) and their `value`
 
@@ -350,7 +354,7 @@ Required: `check_name`, `check_type`, `table_name`. Optional (missing = `NULL`,
 | `agg` | the aggregate | `agg` (req.): avg/min/max/sum/median/stddev | yes |
 | `duplicate_count` | duplicates | — (key in `column_name`) | yes |
 | `compliance` | compliance rate | `expression` (req.) | yes |
-| `semantic_check` | compliance rate over non-NULL inputs | `question` (req.), `column` (alternative to `column_name`), `threshold` (0.5), `model` (decide default) | yes |
+| `semantic_check` | compliance rate over non-NULL inputs | `question` (req.), `column` (alternative to `column_name`), `threshold` (0.5), `model` (decide default), `allow_remote` (`false`) | yes |
 | `freshness` | age in **seconds** | `reference_time` (default now UTC; accepts tokens) | yes |
 | `occurrence` | extreme frequency | `mode`: `max` (default) / `min` | no |
 | `match_rate` | match rate | `right_table`, `right_keys` (req.), `left_keys` (default `column_name`) | no |
@@ -441,7 +445,8 @@ run_checks_spec(spec_json VARCHAR) -> TABLE(same 11 columns as run_checks)
 ```
 
 Canonical name: `anofox_tab_run_checks_spec`. Runs a JSON array of check objects (same fields as
-the `run_checks` checks table, with `params` as a JSON object or JSON string) without creating a
+the `run_checks` checks table, plus optional `lower_exclusive` / `upper_exclusive` booleans for
+strict `>` / `<` bounds, with `params` as a JSON object or JSON string) without creating a
 checks table first:
 
 ```sql
@@ -457,6 +462,92 @@ Malformed/non-array/empty JSON (`[]`), non-object elements, or wrong JSON field 
 emit `error` rows just like `run_checks`. `run_checks_spec` emits the same 11-column schema as
 `run_checks` and carries the same `anofox.output = 'check'` / `anofox.contract = '1'` tags in
 `duckdb_functions().tags`.
+
+## PEG SQL dialect (`TABULAR CHECK`, DuckDB 2.0+)
+
+Declarative form of the same checks; it lowers to `run_checks_spec` and the `_events` functions.
+On DuckDB 1.5.6 use the functions. Activate it once per session:
+
+- `SET active_grammar_extensions = ['tabular'];` — preferred: a list, combines with other grammar
+  extensions (`['tabular', 'scenario']`).
+- `SET current_dialect = 'tabular';` — legacy: holds one dialect only and overrides
+  `active_grammar_extensions`.
+
+```text
+TABULAR CHECK [SQL] ON <table> [WITH (filter := '<sql>', by := '<col>', fail_on_empty := true)] (
+    [<label>:] <rule> [<bound>] [(<rule options>)] [WARN], ...
+)                                                                    -- suite: run_checks columns
+TABULAR CHECK [SQL] ON <table> | (<subquery>) (
+    [<label>:] <row rule>, ...
+) ON VIOLATION TAG | DROP | QUARANTINE                               -- routes rows
+TABULAR CHECK EVENTS [SQL] ON <table> (<one time-aware rule>)        -- _events columns
+```
+
+| Rules | Bound in suite mode |
+|---|---|
+| `VOLUME`, `NULL_RATE(c)`, `DISTINCT_COUNT(c)`, `DUPLICATE_COUNT(c, ...)`, `AGG(sum(c))`, `FRESHNESS(c)` (seconds), `OCCURRENCE(c)`, `MATCH_RATE(k) IN t(rk)`, `SEMANTIC(c, '<question>')` | give one, else the rule only monitors and always passes |
+| `UNIQUE(c, ...)`, `SCHEMA HAS (c, ...)` | built in |
+| row rules `VALUES(c) IN (...)`, `REGEX(c) MATCHES '...'`, `EXPECT(<expr>)` | **required** (or `WARN`) |
+| `REL_COUNT_CHANGE(d)`, `METRIC_ANOMALY_IQR(d, m)`, `ROLLING_VALUES(d, c)` | see "Time-aware checks" |
+
+Bounds: `>=`, `<=`, `>`, `<`, `=`, `BETWEEN a AND b`. A label is an identifier or a double-quoted
+name and becomes `check_name`; always give one instead of relabeling results with `CASE`.
+
+```sql
+-- DuckDB 2.0+
+SET active_grammar_extensions = ['tabular'];
+
+SELECT check_name, round(value, 4) AS value, status
+FROM (
+    TABULAR CHECK ON orders (
+        has_rows:              volume > 0,
+        "Order id is unique":  unique(order_id),
+        "Status is known":     values(status) IN ('completed', 'pending', 'failed') >= 1.0,
+        "Amount is positive":  EXPECT(amount > 0) >= 1.0,
+        "Email is present":    null_rate(email) <= 0.05 WARN
+    )
+)
+ORDER BY check_name;
+-- Amount is positive 1.0 pass | Email is present 0.0993 warn | Order id is unique 0.0 pass
+-- Status is known 0.9966 fail | has_rows 292.0 pass
+
+-- row routing: TAG adds _check_passed and _failed_checks, DROP keeps passing rows,
+-- QUARANTINE returns failing rows with _failed_checks
+SELECT order_id, _failed_checks
+FROM (
+    TABULAR CHECK ON (SELECT order_id, status, email FROM orders) (
+        known_status: values(status) IN ('completed', 'pending', 'failed'),
+        has_email:    not_null(email)
+    ) ON VIOLATION QUARANTINE
+)
+ORDER BY order_id
+LIMIT 3;
+
+-- one row per failing day
+SELECT ds, severity, value
+FROM (
+    TABULAR CHECK EVENTS ON orders (
+        rel_count_change(order_date) (start_date := '2026-01-20', end_date := '2026-01-30')
+    )
+);
+
+-- audit mode: SQL returns the lowered query in one `sql` column and runs nothing
+TABULAR CHECK SQL ON orders (has_rows: volume > 0);
+```
+
+Pitfalls:
+
+- **An unbounded row rule is a parser error in suite mode.** Write `EXPECT(amount > 0) >= 1.0`, not
+  a bare `amount > 0`; or append `WARN`, or use `ON VIOLATION`. `not_null(c)` works only with
+  `ON VIOLATION`; in a suite write `null_rate(c) <= 0`.
+- **`<` and `>` are strict:** `volume > 0` fails on an empty table, `null_rate(c) < 0.05` fails at
+  exactly 0.05. `TABULAR CHECK EVENTS` takes inclusive bounds only.
+- **`ON VIOLATION` tests single rows:** bounds and `WARN` cannot be combined with it, and dataset
+  rules (`volume`, `null_rate`, ...) are rejected. A predicate that is `NULL` counts as violated.
+- **`SEMANTIC(...)` needs `anofox_decide`**, and a hosted model needs the rule option
+  `allow_remote := true`: `SEMANTIC(note, 'Is this polite?') >= 0.9 (allow_remote := true)`.
+- **Rule options come after the bound** and before `WARN`. Unknown options are parser errors.
+- Wrap a statement in parentheses to query it: `SELECT ... FROM (TABULAR CHECK ON ...)`.
 
 ## Result history and pipeline gate
 
@@ -547,5 +638,5 @@ In production replace the fixed dates with tokens so the table needs no daily `U
   for a gate wrap it in `CASE WHEN count(*) > 0 THEN error(...) END`.
 - **Qualified/quoted names**: `'sales.orders'` (schema or attached DB); a table named with a dot is `'"orders.archive"'`.
 - **Inline JSON suites (`run_checks_spec`)**: see `### run_checks_spec` above for stateless CI checks without creating a checks table.
-- **DuckDB 2.0+ dialect (`SET current_dialect = 'tabular';`)**: suite form `TABULAR CHECK [SQL] ON <table> [WITH (...)] (<rules>)` lowers to `run_checks_spec` (`WITH (...)` applies to suites only); events form `TABULAR CHECK EVENTS [SQL] ON <table> (<rule>)` lowers to `*_events`; row-level form `TABULAR CHECK [SQL] ON (<table> | (<subquery>)) (<rules>) ON VIOLATION TAG | DROP | QUARANTINE` filters rows with fail-closed `COALESCE` on `NULL` predicates. See `docs/guides/tabular-sql-dialect.md`.
+- **DuckDB 2.0+ dialect**: see `## PEG SQL dialect` above; the full grammar is in `docs/guides/tabular-sql-dialect.md`.
 - **Internals**: See `docs/architecture/04-data-quality-and-contract.md` (check execution, suites, fail-closed filtering, integration contract) and `docs/architecture/07-duckdb-compat-and-peg-dialect.md` (`TABULAR CHECK` lowering).

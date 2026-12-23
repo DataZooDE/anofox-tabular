@@ -32,6 +32,7 @@ ORDER BY name;
 │                   name                   │ input_type │
 │                 varchar                  │  varchar   │
 ├──────────────────────────────────────────┼────────────┤
+│ anofox_tab_email_allow_private_ips       │ BOOLEAN    │
 │ anofox_tab_email_default_validation      │ VARCHAR    │
 │ anofox_tab_email_dns_timeout_ms          │ BIGINT     │
 │ anofox_tab_email_dns_tries               │ INTEGER    │
@@ -50,16 +51,18 @@ ORDER BY name;
 │ anofox_tab_text_embed_model              │ VARCHAR    │
 │ anofox_tab_text_extract_model            │ VARCHAR    │
 │ anofox_tab_text_match_model              │ VARCHAR    │
+│ anofox_tab_text_max_workers              │ INTEGER    │
 │ anofox_tab_text_model_base_url           │ VARCHAR    │
 │ anofox_tab_text_ner_model                │ VARCHAR    │
 │ anofox_tab_trace_enabled                 │ BOOLEAN    │
 │ anofox_tab_trace_level                   │ VARCHAR    │
 └──────────────────────────────────────────┴────────────┘
-  22 rows                                     2 columns
+  24 rows                                     2 columns
 ```
 
 `semantic_check` adds no global settings. Its named options are `min_rate` (1.0),
-`threshold` (0.5) and `model` (NULL, decide's session default); NULL rate options select their
+`threshold` (0.5), `model` (NULL, decide's session default), and `allow_remote` (`false`,
+blocking hosted `anofox-decide` models unless opted in); NULL rate options select their
 defaults. Model setup and inference settings belong to the separately loaded anofox-decide
 extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 [network and privacy](network-and-privacy.md).
@@ -77,17 +80,20 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_tab_email_smtp_read_timeout_ms` | `BIGINT` | `5000` | [Email](#email) |
 | `anofox_tab_email_smtp_helo_domain` | `VARCHAR` | `duckdb.local` | [Email](#email) |
 | `anofox_tab_email_smtp_mail_from` | `VARCHAR` | `validator@duckdb.local` | [Email](#email) |
+| `anofox_tab_email_allow_private_ips` | `BOOLEAN` | `false` | [Email](#email) |
 | `anofox_tab_phonenumber_default_region` | `VARCHAR` | `US` | [Phone](#phone) |
 | `anofox_tab_postal_data_path` | `VARCHAR` | `~/.duckdb/extensions/libpostal` | [Postal](#postal) |
 | `anofox_tab_postal_auto_download` | `BOOLEAN` | `true` | [Postal](#postal) |
 | `anofox_tab_trace_enabled` | `BOOLEAN` | `true` | [Tracing](#tracing) |
-| `anofox_tab_trace_level` | `VARCHAR` | `info` | [Tracing](#tracing) |
+| `anofox_tab_trace_level` | `VARCHAR` | `warn` | [Tracing](#tracing) |
 | `anofox_pii_enabled_types` | `VARCHAR` | empty (all types except `POSTAL_CODE`) | [PII](#pii) |
 | `anofox_pii_min_confidence` | `DOUBLE` | `0.5` | [PII](#pii) |
 | `anofox_pii_default_mask_strategy` | `VARCHAR` | `redact` | [PII](#pii) |
+| `anofox_pii_hash_key` | `VARCHAR` | empty (unkeyed SHA-256; redacted as `<redacted>` when set) | [PII](#pii) |
 | `anofox_pii_deep_validation` | `BOOLEAN` | `false` | [PII](#pii) |
 | `anofox_pii_require_checksum` | `BOOLEAN` | `true` | [PII](#pii) |
 | `anofox_tab_text_catalogue_memory` | `VARCHAR` | `25%` of DuckDB `memory_limit` | [Text models](#text-models) |
+| `anofox_tab_text_max_workers` | `INTEGER` | `8` (valid `1..64`) | [Text models](#text-models) |
 | `anofox_tab_text_embed_model` | `VARCHAR` | `granite-embedding-278m-multilingual` | [Text models](#text-models) |
 | `anofox_tab_text_match_model` | `VARCHAR` | `NULL` (model selection pending) | [Text models](#text-models) |
 | `anofox_tab_text_extract_model` | `VARCHAR` | `gliner2-multi-v1` | [Text models](#text-models) |
@@ -101,7 +107,7 @@ extension. See [semantic checks](../api/07-data-quality.md#semantic_check) and
 | `anofox_ner_device` | `VARCHAR` | `AUTO` | [NER](#ner) |
 | `anofox_ner_cache_size` | `BIGINT` | `10000` (deprecated alias) | [Text models](#text-models) |
 | `anofox_ner_required` | `BOOLEAN` | `false` | [NER](#ner) |
-| `anofox_telemetry_enabled` | `BOOLEAN` | `true` (`false` when `DATAZOO_DISABLE_TELEMETRY` is lowercase `1`, `true`, or `yes`) | [Telemetry](#telemetry) |
+| `anofox_telemetry_enabled` | `BOOLEAN` | `true` (`false` when `DATAZOO_DISABLE_TELEMETRY` is `1`, `true`, `yes`, or `on`, case-insensitive, or when `enable_external_access = false`) | [Telemetry](#telemetry) |
 | `anofox_telemetry_key` | `VARCHAR` | the project's PostHog key | [Telemetry](#telemetry) |
 | `datazoo_banner` | `BOOLEAN` | `true` | [Banner](#banner) |
 
@@ -121,8 +127,9 @@ Used by [`email_is_valid` and `email_validate`](../api/01-email.md).
 | `anofox_tab_email_smtp_port` | Port of the MX host for the `smtp` stage (1 to 65535) |
 | `anofox_tab_email_smtp_connect_timeout_ms` | TCP connect timeout of the `smtp` stage, in milliseconds (1 to 5000) |
 | `anofox_tab_email_smtp_read_timeout_ms` | Read and write timeout of the `smtp` stage, in milliseconds (1 to 5000) |
-| `anofox_tab_email_smtp_helo_domain` | Domain sent with `EHLO` |
-| `anofox_tab_email_smtp_mail_from` | Address sent with `MAIL FROM` |
+| `anofox_tab_email_smtp_helo_domain` | Domain sent with `EHLO` (must contain no control characters or whitespace) |
+| `anofox_tab_email_smtp_mail_from` | Address sent with `MAIL FROM` (must contain no control characters, whitespace, `<`, or `>`) |
+| `anofox_tab_email_allow_private_ips` | `false` (default): block loopback, RFC 1918 private, CGNAT, link-local/metadata, ULA, and other non-public IPv4/IPv6 addresses as mail hosts in `dns` and `smtp` modes (SSRF protection). Set to `true` only to test against internal mail servers. `NULL` is rejected |
 
 `email_config()` lists the current email values:
 
@@ -158,18 +165,23 @@ SELECT key, value FROM email_config() WHERE key LIKE 'dns%';
 
 ## Tracing
 
-The extension logs through spdlog to stderr. Lines start with `[anofox] [<level>]`.
+The extension writes trace messages directly to stderr, without a logging library. A mutex guards
+each write of one complete line, so lines of parallel threads do not mix. Lines start with
+`[anofox] [<level>]`.
 
 | Setting | Effect |
 |---------|--------|
 | `anofox_tab_trace_enabled` | `false` turns all tracing output off |
 | `anofox_tab_trace_level` | Lowest level that is printed: `trace`, `debug`, `info`, `warn`, `error`, `critical` or `off` |
 
-Tracing is on at level `info` by default, so the CLI prints a few `[anofox] [info]` lines when the
-extension loads and when some functions run. To keep only warnings and errors:
+Tracing defaults to `warn`: only warnings and errors are printed. Set the environment variable
+`ANOFOX_TRACE_LEVEL` before starting DuckDB (same values as `anofox_tab_trace_level`,
+case-insensitive, e.g. `ANOFOX_TRACE_LEVEL=info` or `ANOFOX_TRACE_LEVEL=off`) to control the
+initial level before `LOAD` runs; an unknown value keeps the default. In a session, show more
+detail with:
 
 ```sql
-SET anofox_tab_trace_level = 'warn';
+SET anofox_tab_trace_level = 'info';
 SELECT current_setting('anofox_tab_trace_level') AS level;
 ```
 
@@ -178,7 +190,7 @@ SELECT current_setting('anofox_tab_trace_level') AS level;
 │  level  │
 │ varchar │
 ├─────────┤
-│ warn    │
+│ info    │
 └─────────┘
 ```
 
@@ -191,6 +203,7 @@ Used by the [PII functions](../api/06-pii.md).
 | `anofox_pii_enabled_types` | Comma-separated list of PII types to detect, e.g. `'EMAIL,US_SSN'`. Empty means all types except `POSTAL_CODE`, which is detected only when listed. `DEFAULT` stands for the default set, so `'DEFAULT,POSTAL_CODE'` adds postal codes. All PII functions honor it, including `pii_mask`, `pii_scan_table` and `pii_audit_table`; an explicit type argument (`pii_mask_column`) overrides it. |
 | `anofox_pii_min_confidence` | Matches below this confidence (0.0 to 1.0) are dropped, whatever their type. Pattern matches have confidence 1.0, checksum failures (`anofox_pii_require_checksum = false`) 0.6, dictionary name matches 0.5, and NER matches the model score (at least 0.7). |
 | `anofox_pii_default_mask_strategy` | Strategy of `pii_redact_column(value)` without a strategy argument and of the `masked_value` column of `pii_audit_table`: `redact`, `hash`, `partial` or `asterisk` (case-insensitive, stored by its lower-case name). `none` is rejected, because a default that turns masking off would expose raw PII; pass `'none'` as an explicit argument instead. `pii_mask(text)` always redacts. |
+| `anofox_pii_hash_key` | Optional secret key for keyed HMAC-SHA-256 under the `hash` strategy. Default `""` keeps backward-compatible unkeyed SHA-256 pseudonyms. When non-empty, `pii_config()`, `current_setting('anofox_pii_hash_key')` and `duckdb_settings()` display `<redacted>` instead of the key, and trace logs never print it. `NULL` is rejected. |
 | `anofox_pii_deep_validation` | `true` validates detected phone numbers with the phone module and drops a match only when the module can judge the number and finds its length impossible. A number with `+CC`, or with the international prefix of `anofox_tab_phonenumber_default_region` (`00` for `DE`, `011` for `US`), is judged for that country; a national number is judged for `anofox_tab_phonenumber_default_region` when it is written in that region's format. A national number in another country's format (`0171 1234567` or `0049 171 1234567` with the default region `US`) cannot be judged and is kept, so deep validation never unmasks a number because the default region differs. |
 | `anofox_pii_require_checksum` | `true` (default) reports an IBAN or credit card number only when its checksum (MOD-97, Luhn) holds. `false` also reports values of the right shape whose checksum fails, at confidence `0.6`, so mistyped numbers are masked too; an IBAN must still have its country's length. `pii_is_valid_iban` and `pii_is_valid_credit_card` stay strict. A `anofox_pii_min_confidence` above 0.6 drops these matches again. |
 
@@ -324,8 +337,8 @@ overrides the base for every task and accepts `https://` or a `file://` mirror d
 Files retain their registered size and SHA-256 requirements under an override.
 
 `anofox_tab_text_ner_model` defaults to `bert-multi`. Embedding defaults to `granite-embedding-278m-multilingual` (FLOAT[768], CLS, no prefixes; kind is validated but has no effect). `multilingual-e5-small` remains available (FLOAT[384], mean pooling, query/passage prefixes). Extraction defaults to `gliner2-multi-v1` (EN/DE zero-shot span extraction, `q8_0` weights, Duden D2 unit-period attachment). Match selection remains NULL. `anofox_tab_text_cache_size`
-is the per-connection LRU capacity for NER and `text_extract`, default 10000; zero disables caching.
-Embedding output caching is not implemented; embedding resources are shared process-wide by model, revision and format.
+is the bounded LRU capacity (default `10000`, `0` disables caching) for NER results, `text_extract`, cross-chunk `text_embed` caching, and the dedupe query cache.
+`anofox_tab_text_max_workers` (`INTEGER`, default `8`, valid range `1..64`) caps native worker concurrency across the shared text executor pool, catalogue scoring, and deduplication stages.
 Model resources are shared by model ID and artifact revision, while two connections
 can select different models, mirrors, download policies and cache capacities.
 
@@ -379,8 +392,9 @@ also disables its query cache. A positive setting enables its byte-bounded cache
 (4 KiB per configured entry, capped at 128 MiB and one-sixteenth of the memory limit).
 Eviction recomputes deterministic singleton vectors and preserves clustering semantics.
 Frozen defaults are `block_k = 20`, `threshold = 0.93`, and `retrieval = 'auto'`
-(Exact AVX2 up to `2,048` rows per block and on DuckDB `< 2.0`; local-only
-`duckir` -> `vss` -> Exact AVX2 above `2,048` rows on DuckDB `2.0+`).
+(Exact AVX2 up to `2,048` rows per block; above `2,048` rows, local-only `duckir` -> `vss`
+on DuckDB `2.0+`, falling back to the built-in deterministic IVF-Flat ANN prefilter with exact
+rescoring rather than quadratic all-pairs scoring).
 See [typed deduplication](../api/12-text.md#typed-record-deduplication).
 
 ## NER
@@ -417,24 +431,38 @@ at most 32). It is observational, not a setting; cache hits do not increase it.
 `labels` default as described in [Profiling](../api/10-profiling.md#profile_semantic_types).
 The phone validator reads `anofox_tab_phonenumber_default_region` (unlike
 `profile_table`, which uses `US`). The email validator explicitly uses regex mode.
-The decide model id is resolved at bind time from `model`, else decide's
-`anofox_decide_model` setting. Hosted providers are rejected at bind and checked again
+The decide model id is resolved at bind time from `model` (or its alias `decide_model`), else decide's
+`anofox_decide_model` setting. Passing `model`/`decide_model`/`allow_remote` with `use_decide := false` raises a `BinderException`. Hosted providers are rejected at bind and checked again
 before inference unless `allow_remote := true` is explicit. This does not pin the
 registry entry; see the [runtime guard limitation](../api/10-profiling.md#profile_semantic_types).
 
 ## Telemetry
 
-Pseudonymous usage telemetry is sent to PostHog EU (`https://eu.i.posthog.com`) and does not
-check `enable_external_access`.
+Pseudonymous usage telemetry is sent to PostHog EU (`https://eu.i.posthog.com`) and honors
+`enable_external_access`: when a database opens with `enable_external_access = false`, telemetry
+defaults to disabled and no load event is sent.
 
 | Setting | Effect |
 |---------|--------|
-| `anofox_telemetry_enabled` | `false` stops all later telemetry events. Its default is `true`, or `false` when the environment variable `DATAZOO_DISABLE_TELEMETRY` is set to exact lowercase `1`, `true`, or `yes` (other values such as `TRUE` or `on` silently leave telemetry enabled). |
+| `anofox_telemetry_enabled` | `false` stops all later telemetry events of the process. The default is `true`, or `false` after any of the opt-outs below, so `current_setting('anofox_telemetry_enabled')` shows the effective state. `NULL` is rejected. |
 | `anofox_telemetry_key` | PostHog project key the events are sent with |
 
+**An opt-out applies to the whole process and is sticky.** All databases of a process share one
+telemetry client. Once one of them opts out, telemetry also stays off for every database that
+loads the extension later in that process. Each of these is an opt-out:
+
+- `SET anofox_telemetry_enabled = false`, or the same value in the configuration the database is
+  opened with
+- opening the database with `enable_external_access = false`
+- the environment variable `DATAZOO_DISABLE_TELEMETRY` set to `1`, `true`, `yes` or `on`
+  (case-insensitive, surrounding whitespace ignored)
+
+Only `SET anofox_telemetry_enabled = true` clears a sticky opt-out. While
+`DATAZOO_DISABLE_TELEMETRY` is set, the extension still sends no load event for a new database.
+
 A `SET` runs after the extension has loaded, so it cannot stop the one `extension_loaded` event.
-Set `DATAZOO_DISABLE_TELEMETRY=1` (exact lowercase `1`, `true`, or `yes`) in the environment
-before `LOAD` to stop that one too. See
+Set `DATAZOO_DISABLE_TELEMETRY=1` (or `true`/`yes`/`on`, case-insensitive) in the environment or
+open DuckDB with `enable_external_access = false` before `LOAD` to stop that one too. See
 [Network and privacy](network-and-privacy.md#telemetry) and [TELEMETRY.md](../../TELEMETRY.md).
 
 ## Banner

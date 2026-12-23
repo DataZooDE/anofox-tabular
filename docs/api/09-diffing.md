@@ -499,15 +499,17 @@ The row `(NULL, 'x9')` exists on both sides with the same `qty`, so it does not 
 
 Canonical name: `anofox_tab_diff_hashdiff`. Table function.
 
-Computes the same row-level diff as `diff_joindiff` with its defaults: all shared non-key columns
-are compared and unchanged rows are left out. A hash and bisection algorithm is planned but not
-implemented.
+Computes the same row-level diff as `diff_joindiff` (leaving out unchanged rows), joining first
+on `(primary_keys, normalized_row_hash)` and fetching payload columns only for added, removed, or
+hash-differing keys. Supports `compare_columns` to restrict comparison to a subset of columns.
+A bisection algorithm is planned but not yet implemented.
 
 ```text
 diff_hashdiff(
     source_table VARCHAR,
     target_table VARCHAR,
     primary_key  VARCHAR | VARCHAR[]
+    [, compare_columns := VARCHAR[] ]
     [, float_precision := INTEGER ]
 ) -> TABLE(diff_type VARCHAR, <primary key columns>, <other target columns>, changed_columns VARCHAR[])
 ```
@@ -517,6 +519,7 @@ diff_hashdiff(
 | `source_table` | `VARCHAR` | required | The old table or view |
 | `target_table` | `VARCHAR` | required | The new table or view |
 | `primary_key` | `VARCHAR` or `VARCHAR[]` | required | One key column, or a list. By name: `primary_key :=` or `primary_keys :=` |
+| `compare_columns` | `VARCHAR[]` (by name only) | all shared non-key columns | Columns to hash and compare; other columns still appear in the output from the target side |
 | `float_precision` | `INTEGER` (by name only) | no rounding | Round `FLOAT` and `DOUBLE` compare columns to this many decimal digits before comparing. `DECIMAL` and integer columns are compared as they are. `NULL` keeps the default; a negative value is an error |
 
 The output columns are the same as for [`diff_joindiff`](#diff_joindiff). The primary key must be
@@ -604,14 +607,14 @@ SELECT * FROM diff_hashdiff('customers_v1', 'customers_v2', 'id', bisection_thre
 ```
 
 ```text
-Binder Error: diff_hashdiff: the bisection_threshold/bisection_factor parameters are not implemented yet; remove them (diff_hashdiff currently computes the same full diff as diff_joindiff)
+Binder Error: diff_hashdiff: the bisection_threshold/bisection_factor parameters are not implemented yet; remove them (diff_hashdiff compares one hash per row and returns the same differences as diff_joindiff)
 -> Unexpected? Please report it: https://github.com/DataZooDE/anofox-tabular/issues
 
 LINE 1: SELECT * FROM diff_hashdiff('customers_v1', 'customers_v2', 'id', bisecti...
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ```
 
-`compare_columns`, `include_all` and `float_tolerance` do not exist on `diff_hashdiff`, and
+`include_all` and `float_tolerance` do not exist on `diff_hashdiff`, and
 `float_precision` does not exist on `diff_joindiff`:
 
 ```sql

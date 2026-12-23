@@ -30,6 +30,27 @@ The test runner changes its working directory to the checkout it was built from.
 DATAZOO_DISABLE_TELEMETRY=1 /path/to/build/release/test/unittest --test-dir "$PWD" test/sql/docs_coverage.test
 ```
 
+## C++ tests
+
+All Catch2 tests in [`test/cpp/`](../../test/cpp) belong to the CMake target
+`anofox_tabular_unittest_tests`, which is linked into the same `unittest` binary, so `make test`
+and the CI suites (`unittest "test/*"`) run them on Linux, macOS and Windows. This includes the
+NER LRU cache, NER input bounding and RAII handle tests, which used to be a separate program. To
+run only the C++ tests (`unittest "test/cpp/*"`):
+
+```bash
+make test_cpp                          # release build
+make test_cpp CPP_TEST_CONFIG=debug    # debug build
+```
+
+Start every test name with `test/`: the `test/*` filter silently leaves out any other name.
+`python3 scripts/check_cpp_test_names.py` checks this without a build, also in the Static audits
+workflow.
+
+`make test` also fails when the extension did not load into `unittest` (every SQL test would be
+skipped), when fewer than 200 test cases ran, or when a build with libpostal skipped its postal
+tests.
+
 ## Tests that need extra data
 
 | Tests | Guard | How to run |
@@ -42,9 +63,54 @@ DATAZOO_DISABLE_TELEMETRY=1 /path/to/build/release/test/unittest --test-dir "$PW
 | Text E2E workflows: `test/sql/text_e2e_*.test` | `require-env TEXT_MODELS_AVAILABLE` | `make test_text_e2e`. Runs catalogue mapping, category imputation and semantic profiling with local Granite and local `anofox_decide` (`laya-multilingual`). |
 | Postal: `anofox_postal_null.test` | `require-env POSTAL_AVAILABLE` | `make test` sets `POSTAL_AVAILABLE=1` when libpostal is installed |
 | Postal data path: `anofox_postal_data_path.test` | `require-env POSTAL_AVAILABLE` and `require-env ANOFOX_TEST_POSTAL_FRESH_PROCESS` | libpostal is initialised once per process and its data path cannot change afterwards, so `make test` runs this file in a process of its own with `ANOFOX_TEST_POSTAL_FRESH_PROCESS=1`; it is skipped in a whole-suite run |
+| ANN retrieval: `anofox_text_dedupe_retrieval_ann.test` | `require-env ANOFOX_TEXT_RETRIEVAL_EXTENSIONS_READY` | Checks `retrieval := 'duckir'`, `'vss'` and `'auto'` on a block of more than 2,048 rows. Needs DuckDB 2.0, the `duckir` and `vss` extensions installed, and the cached embedding models: `ANOFOX_TEXT_RETRIEVAL_EXTENSIONS_READY=1 ./build/release/test/unittest --keep-home test/sql/anofox_text_dedupe_retrieval_ann.test` |
+| Text extraction: `anofox_text_extract_models.test` | `require-env ANOFOX_TEXT_EXTRACT_MODELS_READY` | Real inference of `text_extract`. Needs the cached `gliner2-multi-v1` model (`text_download_model('gliner2-multi-v1')`; the test itself downloads nothing): `ANOFOX_TEXT_EXTRACT_MODELS_READY=1 ./build/release/test/unittest --keep-home test/sql/anofox_text_extract_models.test` |
 
-`test/sql/anofox_postal.test.disabled` and `anofox_postal.test_disabled` are not run, because
-they need the ~500 MB libpostal data.
+`--keep-home` lets the DuckDB 2.0 runner see the models and extensions installed in your home
+directory; the v1.5.6 runner has no such flag and always does.
+
+### Fixtures of the C++ model tests
+
+The C++ parity and golden tests read staged model files from the directories in
+`ANOFOX_TEST_NER_MODEL_DIR`, `ANOFOX_TEXT_EMBED_FIXTURES`, `ANOFOX_TEXT_EXTRACT_FIXTURES` and
+similar variables. Without them a test prints a warning and returns, which Catch counts as
+passed. Set `ANOFOX_REQUIRE_FIXTURES=1` (also `true`, `yes` or `on`) in a job that stages the
+fixtures: a missing fixture then fails the test. The shared helper is
+[`test/cpp/test_fixture_env.hpp`](../../test/cpp/test_fixture_env.hpp).
+
+### Weekly Linux job
+
+The job `weekly-full-linux-v2` in `.github/workflows/TextModelTests.yml` covers what the pull
+request jobs leave out. It runs once a week and on `workflow_dispatch`, on Linux with DuckDB
+v2.0.1. It builds the extension with libpostal, provisions the Granite, E5 and GLiNER2 models, the
+postal data and the `duckir` and `vss` extensions, sets the variables above, and runs:
+
+- `anofox_text_dedupe_retrieval_ann.test` and `anofox_text_extract_models.test`;
+- the four text matching tests that need postal data: `anofox_text_match_address_v2.test`,
+  `anofox_text_match_models.test`, `anofox_text_match_parity_regression.test` and
+  `anofox_text_match_phase_x.test`;
+- `bench/text/dedupe/check_invariance.py --one`;
+- the performance gates below, with `--require-peg`.
+
+A skipped test fails the job. The last two write reports, which the job uploads as an artifact.
+
+## Performance gates
+
+`bench/ci_perf_gates.py` checks a release build on Linux or macOS, offline and without a model:
+
+| Gate | Checks |
+|------|--------|
+| `dedupe-scaling` | `text_dedupe_clusters` on 2N rows with `retrieval := 'exact'` takes at most 3.2 times as long as on N rows (linear work doubles the time, quadratic work quadruples it) |
+| `peg-overhead` | A batch of `EXPLAIN` statements of standard SQL with `active_grammar_extensions = ['tabular']` takes at most 3 times as long as with the default grammar (DuckDB 2.0; skipped on v1.5.6 unless `--require-peg` is set) |
+| `peak-rss` | Peak memory of `text_dedupe_clusters` and `text_match_records` on wide tables is at most 768 MiB with `memory_limit = '256MB'` |
+
+```bash
+python3 bench/ci_perf_gates.py               # after GEN=ninja make release
+python3 bench/ci_perf_gates.py --self-test   # tests the script itself, needs no build
+```
+
+The two time gates compare times measured in the same process, so the speed of the runner does not
+matter. `--help` lists the options that change the limits; `--out FILE` writes all measurements.
 
 ## Unigram tokenizer parity
 
@@ -180,10 +246,11 @@ The cases live in `plugins/anofox-tabular/evals/`, one directory per case:
   expected skill was invoked.
 - `graders/sql-*.md`: `regex` graders on `answer.sql` for the functions the task needs.
 
-Six cases cover one skill each; the five `boundary-*` cases check requests that sit between two
-skills (a daily volume drop is data quality, unusual rows per customer is anomaly detection,
-email validation is master data, email masking is PII, a schema drift gate is data quality or
-diff). No grader calls a judge model.
+Most cases cover one skill each. `data-quality-tabular-dialect` asks for a suite gate in the DuckDB
+2.0 TABULAR dialect, so its SQL check needs a 2.0 build. The five `boundary-*` cases check requests
+that sit between two skills (a daily volume drop is data quality, unusual rows per customer is
+anomaly detection, email validation is master data, email masking is PII, a schema drift gate is
+data quality or diff). No grader calls a judge model.
 
 `claude plugin eval` has no custom-code graders, so the script adds the SQL check. It runs the
 suite with one run per case and no no-plugin baseline (`--ablation none`), keeps the run
@@ -246,7 +313,7 @@ Build with `CMAKE_BUILD_PARALLEL_LEVEL=8 GEN=ninja make release` and run
 synthetic Unigram tokenizer always run. Set `ANOFOX_TEXT_EMBED_FIXTURES` to the
 local E5 artifact directory for fp32/q8-vocabulary ggml parity, actual token IDs,
 bucket/singleton cosine parity and exact row-order/thread-count independence.
-Without it, model cases issue a WARN skip. Missing/corrupt configured files fail.
+Without it, model cases issue a WARN skip, or fail with `ANOFOX_REQUIRE_FIXTURES=1`. Missing/corrupt configured files fail.
 
 The 18 committed HF fp32 goldens in `test/data/text_embed/e5.json` are below 1 MB.
 They cover query/passage prefixes, empty strings, Unicode and truncation at 512.
@@ -366,4 +433,5 @@ bench/text/dedupe/check_invariance.py --one` (or `--one-plus-ample` to include
 ample-cache and `truncate=false` cache-hit assertions) as well. The existing
 `check_dev_parity.py` and `check_company_w_records.py` spent-data parity scripts
 are mandatory local release gates with their documented fixtures. Record their
-outputs with the release evidence. No additional CI job is required.
+outputs with the release evidence. The two parity scripts have no CI job;
+`check_invariance.py --one` also runs in the [weekly Linux job](#weekly-linux-job).

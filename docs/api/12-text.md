@@ -107,8 +107,11 @@ synchronized deprecated aliases; concurrent GLOBAL alias writes are serialized t
 statement completion.
 
 The executor budget is fixed when the shared model first loads, using that caller's
-`threads` capped by physical cores. Later callers reuse that budget; changing `threads`
-does not rebuild the pool. Independent model revisions have independent pools.
+`threads` capped by physical cores and `anofox_tab_text_max_workers` (`INTEGER`, default `8`,
+valid `1..64`). Later callers reuse that budget; changing `threads` does not rebuild the pool.
+`text_embed` pipelines multiple batches asynchronously across pool slots and keeps a bounded
+cross-chunk LRU cache sized by `anofox_tab_text_cache_size` (`0` disables caching). Independent
+model revisions have independent pools.
 The batch API accepts optional segment IDs with the same flattened shape as token IDs;
 IDs are copied before queueing and retained through coalescing. NER supplies zero
 segment IDs; paired-text adapters can supply nonzero second-sequence IDs.
@@ -502,8 +505,10 @@ SELECT text_match_score('alice@example.com', 'alice@EXAMPLE.COM',
 
 `text_match_records(table_name, pair_id_column, left_columns VARCHAR[],
 right_columns VARCHAR[], use_decide := false, allow_remote := false,
-truncate := true, region := NULL, decide_model := NULL, sample_size := 200,
-kinds := MAP {...})` compares aligned column lists in an existing relation.
+truncate := true, region := NULL, decide_model := NULL, model := NULL,
+sample_size := 200, kinds := MAP {...})` compares aligned column lists in an existing relation.
+`model` is accepted as an alias for `decide_model` (supplying both with different values, or
+supplying either when `use_decide := false`, raises a `BinderException`).
 The pair ID must be unique and non-NULL, and is **renamed to `record_pair_id`** in the
 output. All optional parameters are named-only (note that `duckdb_functions()` displays
 `**options` arguments flatly). Kinds maps left column names to kinds; omit it to infer
@@ -667,14 +672,16 @@ still inspect the original text. Other kinds and record weights are unchanged.
 `text_dedupe_clusters(table_name VARCHAR, id_column VARCHAR, columns VARCHAR[],
  kinds MAP(VARCHAR,VARCHAR) := MAP {}, region VARCHAR := NULL,
  truncate BOOLEAN := true, sample_size BIGINT := 200, use_decide BOOLEAN := false,
- decide_model VARCHAR := NULL, allow_remote BOOLEAN := false,
+ decide_model VARCHAR := NULL, model VARCHAR := NULL, allow_remote BOOLEAN := false,
  block_by VARCHAR[] := [], block_k BIGINT := 20, max_strict_group BIGINT := 1000,
  threshold DOUBLE := 0.93, retrieval VARCHAR := 'auto', output VARCHAR := 'clusters')`
 
 Canonical name: `anofox_tab_text_dedupe_clusters`. The first three arguments are
-positional; options are named constants. The defaults are `block_k = 20`,
-`threshold = 0.93` (omitting `threshold` or passing `NULL` selects `0.93`), and
-`retrieval = 'auto'`. See `bench/text/gates.json` for resource and quality targets.
+positional; options are named constants (`model` is an alias for `decide_model`; passing
+conflicting values or passing either with `use_decide := false` raises a `BinderException`).
+The defaults are `block_k = 20`, `threshold = 0.93` (omitting `threshold` or passing `NULL`
+selects `0.93`), and `retrieval = 'auto'`. See `bench/text/gates.json` for resource and
+quality targets.
 
 Record scoring includes three practical safeguards:
 - `material_text` recognizes comma/colon/hyphen-delimited specs (`DN, 80`, `PN, 63`,
@@ -700,16 +707,18 @@ same-column valid normalized email, VAT, IBAN or identifier equality.
 Candidate retrieval is controlled by `retrieval VARCHAR := 'auto'` (`'auto'`, `'exact'`,
 `'duckir'`, or `'vss'`):
 
-- **Exact AVX2 (`'exact'`, or `'auto'` for blocks `<= 2,048` rows or DuckDB `< 2.0`):**
-  scans flat contiguous tiles with `CatalogueDotScore` and is bit-exact across
-  thread counts (`1`–`8`).
-- **Tiered ANN (`'auto'` for blocks `> 2,048` rows on DuckDB `2.0+`):** tries
+- **Exact AVX2 (`'exact'`, or `'auto'` for blocks `<= 2,048` rows):**
+  scans flat contiguous tiles with SIMD prefiltering + exact `CatalogueDotScore` and is
+  bit-exact across worker counts (capped by `anofox_tab_text_max_workers`, default `8`).
+- **Tiered ANN (`'auto'` for blocks `> 2,048` rows):** on DuckDB `2.0+`, tries
   locally installed `duckir` (`DUCKIR_VSS` cosine index) first, then locally installed
-  `vss` (`HNSW` cosine index), and falls back to Exact AVX2 if neither ANN extension
-  is installed locally or on non-interruption failure. Extension availability is
-  probed via `duckdb_extensions()` before `LOAD`, so `'auto'` never triggers a
-  network `INSTALL` and never mutates global settings. Query cancellation propagates
-  immediately and never falls back across backends.
+  `vss` (`HNSW` cosine index); if neither ANN extension is installed locally (or on DuckDB
+  `< 2.0`), uses a deterministic pure-C++ built-in IVF-Flat ANN prefilter with exact
+  `CatalogueDotScore` rescoring (falling back cleanly to Exact AVX2 on zero-variance or
+  low-memory blocks, with a `warn` trace recommending `block_by` / `duckir` / `vss`).
+  Extension availability is probed via `duckdb_extensions()` before `LOAD`, so `'auto'`
+  never triggers a network `INSTALL` and never mutates global settings. Query cancellation
+  propagates immediately and never falls back across backends.
 - **Explicit `'duckir'` / `'vss'`:** requires DuckDB `2.0+` (else a binder error)
   and locally installed extensions (else an invalid-input error).
 - **Zero-variance fallback:** when every non-empty retrieval vector in a block is

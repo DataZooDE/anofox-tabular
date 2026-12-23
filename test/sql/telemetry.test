@@ -7,17 +7,69 @@ require anofox_tabular
 statement ok
 LOAD anofox_tabular
 
-# Test that telemetry options exist and can be set
+# The default depends on DATAZOO_DISABLE_TELEMETRY and on opt-outs of earlier tests in the
+# same process, so only explicit values are checked here. What is sent over the network is
+# covered by test/cpp/test_telemetry_sink.cpp.
 statement ok
 SET anofox_telemetry_enabled = false
 
+query T
+SELECT current_setting('anofox_telemetry_enabled')
+----
+false
+
 statement ok
 SET anofox_telemetry_enabled = true
+
+query T
+SELECT current_setting('anofox_telemetry_enabled')
+----
+true
+
+# NULL is rejected and leaves the setting unchanged
+statement error
+SET anofox_telemetry_enabled = NULL
+----
+anofox_telemetry_enabled cannot be NULL
+
+query T
+SELECT current_setting('anofox_telemetry_enabled')
+----
+true
+
+# Off for the rest of this test and for the tests that follow in this process
+statement ok
+SET anofox_telemetry_enabled = false
+
+query T
+SELECT current_setting('anofox_telemetry_enabled')
+----
+false
 
 # Test that telemetry key can be updated
 statement ok
 SET anofox_telemetry_key = 'test_key_12345'
 
+query T
+SELECT current_setting('anofox_telemetry_key')
+----
+test_key_12345
+
+statement error
+SET anofox_telemetry_key = NULL
+----
+anofox_telemetry_key cannot be NULL
+
+query T
+SELECT current_setting('anofox_telemetry_key')
+----
+test_key_12345
+
 # Reset to default
 statement ok
-SET anofox_telemetry_key = 'phc_t3wwRLtpyEmLHYaZCSszG0MqVr74J6wnCrj9D41zk2t'
+RESET anofox_telemetry_key
+
+query T
+SELECT current_setting('anofox_telemetry_key')
+----
+phc_t3wwRLtpyEmLHYaZCSszG0MqVr74J6wnCrj9D41zk2t

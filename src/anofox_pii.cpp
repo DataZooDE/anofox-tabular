@@ -11,24 +11,28 @@
 #include "anofox_statement_settings.hpp"
 #include "telemetry.hpp"
 
-#include "duckdb/catalog/catalog.hpp"
-#include "duckdb/catalog/catalog_entry/table_catalog_entry.hpp"
-#include "duckdb/common/error_data.hpp"
 #include "duckdb/common/string_util.hpp"
 #include "duckdb/common/types/value.hpp"
 #include "duckdb/common/types/vector.hpp"
+#include "duckdb/common/vector_operations/vector_operations.hpp"
+#include "duckdb/execution/execution_context.hpp"
 #include "duckdb/function/scalar_function.hpp"
 #include "duckdb/function/table_function.hpp"
 #include "duckdb/main/client_context.hpp"
 #include "duckdb/main/config.hpp"
-#include "duckdb/main/connection.hpp"
-#include "duckdb/parser/qualified_name.hpp"
+#include "duckdb/parallel/task_scheduler.hpp"
+#include "duckdb/parser/tableref/subqueryref.hpp"
 #include "anofox_duckdb_vectors.hpp"
 #include "duckdb_compat.hpp"
 
 #include <algorithm>
 #include <array>
+#include <atomic>
+#include <exception>
 #include <map>
+#include <mutex>
+#include <optional>
+#include <system_error>
 #include <unordered_set>
 #include <sstream>
 #include <iomanip>
@@ -36,8 +40,13 @@
 #include <iterator>
 #include <cstring>
 #include <cmath>
+#include <limits>
 #include <string_view>
+#include <thread>
+#include <openssl/evp.h>
+#include <openssl/hmac.h>
 #include <openssl/sha.h>
+#include "re2/re2.h"
 #include "anofox_tabular_banner.hpp"
 
 namespace duckdb {
@@ -71,6 +80,19 @@ bool NERUnavailable() {
 #else
     return true;
 #endif
+}
+
+// The status as reported by anofox_ner_status()
+std::string NERStatusLabel(NERStatus status) {
+    switch (status) {
+        case NERStatus::NOT_LOADED: return "NOT_LOADED";
+        case NERStatus::DOWNLOADING: return "DOWNLOADING";
+        case NERStatus::LOADED: return "LOADED";
+        case NERStatus::FAILED: return "FAILED";
+        case NERStatus::NOT_AVAILABLE: return "NOT_AVAILABLE";
+        case NERStatus::NOT_DOWNLOADED: return "NOT_DOWNLOADED";
+        default: return "UNKNOWN";
+    }
 }
 
 // Values a pii_scan_table run may push through the NER model before it logs a
@@ -374,10 +396,16 @@ std::string PhoneToE164(const std::string &text) {
             !parts.national_number.empty()) {
             return "+" + std::to_string(parts.country_code) + parts.national_number;
         }
-        AnofoxTrace(AnofoxLogLevel::Trace, "pii: phone hash falls back to the digits, not a valid number: " + text +
-                                               " (" + parts.reason + ")");
-    } catch (const std::exception &e) {
-        AnofoxTrace(AnofoxLogLevel::Debug, "pii: phone hash falls back to the digits: " + std::string(e.what()));
+        AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+            return "pii: phone hash falls back to the digits, not a valid number (len=" + std::to_string(text.size()) +
+                   ", reason=" + parts.reason + ")";
+        });
+    } catch (const std::exception &) {
+        // The error text may quote the number, so it is not logged
+        AnofoxTraceLazy(AnofoxLogLevel::Debug, [&] {
+            return "pii: phone hash falls back to the digits, the phone module raised an error (len=" +
+                   std::to_string(text.size()) + ")";
+        });
     }
     return std::string();
 }
@@ -757,6 +785,7 @@ PIIConfigSnapshot PIIConfig::Snapshot() const {
     snapshot.require_checksum = require_checksum_;
     snapshot.ner_required = NERModelManager::Instance().IsRequired();
     snapshot.phone_default_region = phonenumber::PhoneNumberManager::Instance().GetDefaultRegion();
+    snapshot.hash_key = hash_key_;
     return snapshot;
 }
 
@@ -764,11 +793,12 @@ namespace {
 
 // The PII configuration of the statement running in `context` (see
 // StatementSettings): a SET from another connection while the statement runs
-// takes effect with the next statement, never between two of its chunks.
-PIIConfigSnapshot StatementPIIConfig(optional_ptr<ClientContext> context) {
+// takes effect with the next statement, never between two of its chunks. The
+// chunks share one snapshot instead of copying it (enabled types, hash key).
+std::shared_ptr<const PIIConfigSnapshot> StatementPIIConfig(optional_ptr<ClientContext> context) {
     NERInterruptScope scope(context.get());
-    return StatementSettings<PIIConfigSnapshot>(context, "anofox_pii_statement_config",
-                                                [] { return PIIConfig::Get().Snapshot(); });
+    return StatementSettingsShared<PIIConfigSnapshot>(context, "anofox_pii_statement_config",
+                                                      [] { return PIIConfig::Get().Snapshot(); });
 }
 
 // The configuration the recognizers of this thread read options through while
@@ -794,6 +824,12 @@ private:
 
 bool DeepValidationEnabled() {
     return active_config ? active_config->deep_validation : PIIConfig::Get().IsDeepValidationEnabled();
+}
+
+// anofox_ner_required: a NER model that cannot run is an error, never a silent
+// dictionary fallback
+bool NERRequiredEnabled() {
+    return active_config ? active_config->ner_required : PIIConfig::Get().Snapshot().ner_required;
 }
 
 // The statement's snapshot of anofox_tab_phonenumber_default_region; empty
@@ -892,6 +928,20 @@ void PIIConfig::SetRequireChecksum(bool enabled) {
     require_checksum_ = enabled;
 }
 
+void PIIConfig::SetHashKey(const std::string &key) {
+    // HMAC() takes the key length as an int
+    if (key.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
+        throw InvalidInputException("anofox_pii_hash_key is too long");
+    }
+    std::lock_guard<std::mutex> guard(mutex_);
+    hash_key_ = key;
+}
+
+std::string PIIConfig::GetHashKey() const {
+    std::lock_guard<std::mutex> guard(mutex_);
+    return hash_key_;
+}
+
 // ============================================================================
 // PII Match Return Types (for idiomatic DuckDB API)
 // ============================================================================
@@ -947,13 +997,45 @@ std::string PIIMatch::ToJSON() const {
 // RegexRecognizer Base Implementation
 // ============================================================================
 
-RegexRecognizer::RegexRecognizer(PIIType type, const std::string &name, const std::string &pattern)
-    : type_(type), name_(name) {
-    try {
-        pattern_ = std::regex(pattern, std::regex_constants::ECMAScript | std::regex_constants::icase);
-    } catch (const std::regex_error &e) {
-        throw InvalidInputException("Invalid regex pattern for %s: %s", name, e.what());
+std::unique_ptr<duckdb_re2::RE2> CompilePIIPattern(const std::string &name, const std::string &pattern,
+                                                   bool case_sensitive, bool latin1_bytes) {
+    duckdb_re2::RE2::Options options;
+    options.set_case_sensitive(case_sensitive);
+    options.set_log_errors(false);
+    if (latin1_bytes) {
+        options.set_encoding(duckdb_re2::RE2::Options::EncodingLatin1);
     }
+    auto compiled = std::make_unique<duckdb_re2::RE2>(duckdb_re2::StringPiece(pattern.data(), pattern.size()), options);
+    if (!compiled->ok()) {
+        throw InvalidInputException("Invalid regex pattern for %s: %s", name, compiled->error());
+    }
+    return compiled;
+}
+
+bool FindNextPIIMatch(const duckdb_re2::RE2 &pattern, std::string_view text, size_t &offset,
+                      std::string_view *groups, size_t group_count) {
+    std::array<duckdb_re2::StringPiece, 4> pieces;
+    D_ASSERT(group_count >= 1 && group_count <= pieces.size());
+    if (offset > text.size()) {
+        return false;
+    }
+    // The whole text with a start offset, not a slice: \b looks at the byte before the offset
+    if (!pattern.Match(duckdb_re2::StringPiece(text.data(), text.size()), offset, text.size(),
+                       duckdb_re2::RE2::UNANCHORED, pieces.data(), static_cast<int>(group_count))) {
+        offset = text.size() + 1;
+        return false;
+    }
+    for (size_t i = 0; i < group_count; i++) {
+        groups[i] = std::string_view(pieces[i].data(), pieces[i].size());
+    }
+    const auto start = static_cast<size_t>(groups[0].data() - text.data());
+    offset = start + std::max<size_t>(groups[0].size(), 1);
+    return true;
+}
+
+RegexRecognizer::RegexRecognizer(PIIType type, const std::string &name, const std::string &pattern,
+                                 bool case_sensitive, bool latin1_bytes)
+    : type_(type), name_(name), pattern_(CompilePIIPattern(name, pattern, case_sensitive, latin1_bytes)) {
 }
 
 RegexRecognizer::~RegexRecognizer() {}
@@ -972,16 +1054,13 @@ bool RegexRecognizer::Validate(const std::string &text) const {
 
 std::vector<PIIMatch> RegexRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
-    std::sregex_iterator iter(text.begin(), text.end(), pattern_);
-    std::sregex_iterator end;
-
-    while (iter != end) {
-        std::smatch match = *iter;
-        // Patterns that anchor on whitespace (ECMAScript has no lookbehind)
-        // consume it; no PII value starts or ends with whitespace, so it is
-        // not part of the match and must survive masking.
-        auto start = static_cast<size_t>(match.position());
-        auto stop = start + static_cast<size_t>(match.length());
+    std::string_view match;
+    for (size_t offset = 0; FindNextPIIMatch(*pattern_, text, offset, &match);) {
+        // Patterns that anchor on whitespace (RE2 has no lookbehind) consume
+        // it; no PII value starts or ends with whitespace, so it is not part
+        // of the match and must survive masking.
+        auto start = static_cast<size_t>(match.data() - text.data());
+        auto stop = start + match.size();
         while (start < stop && std::isspace(static_cast<unsigned char>(text[start]))) {
             start++;
         }
@@ -1001,7 +1080,6 @@ std::vector<PIIMatch> RegexRecognizer::FindMatches(const std::string &text) cons
             );
             matches.push_back(pii_match);
         }
-        ++iter;
     }
     return matches;
 }
@@ -1119,8 +1197,9 @@ std::vector<PIIMatch> CreditCardRecognizer::ScanCardChains(const std::string &te
             continue;
         }
         if (groups.size() > CARD_MAX_CHAIN_GROUPS) {
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: digit chain too long for a card number at byte " +
-                                                   std::to_string(chain_begin));
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: digit chain too long for a card number (offset=" + std::to_string(chain_begin) + ")";
+            });
             continue;
         }
 
@@ -1155,7 +1234,10 @@ std::vector<PIIMatch> CreditCardRecognizer::ScanCardChains(const std::string &te
                 // checksum_failures (anofox_pii_require_checksum = false) looks
                 // for the same branded chains whose Luhn checksum fails
                 if (!HasCardBrandPrefix(digits) || LuhnCheck(digits) == checksum_failures) {
-                    AnofoxTrace(AnofoxLogLevel::Trace, "pii: card candidate failed Luhn or brand check: " + digits);
+                    AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                        return "pii: card candidate failed Luhn or brand check (offset=" +
+                               std::to_string(groups[first].first) + ", len=" + std::to_string(digits.size()) + ")";
+                    });
                     continue;
                 }
                 const size_t start = groups[first].first;
@@ -1278,8 +1360,9 @@ USSSNRecognizer::USSSNRecognizer()
         PIIType::US_SSN,
         "US SSN",
         // Matches XXX-XX-XXXX or XXX XX XXXX. Bare 9-digit numbers are left
-        // out: contract, order and claim numbers look the same.
-        R"(\b(?!000|666|9\d{2})([0-8]\d{2}|7([0-6]\d|7[012]))([\- ])(?!00)\d{2}\3(?!0000)\d{4}\b)"
+        // out: contract, order and claim numbers look the same. Validate
+        // rejects the numbers that are never issued (area 000, 666, 9xx, ...).
+        R"(\b\d{3}-\d{2}-\d{4}\b|\b\d{3} \d{2} \d{4}\b)"
     ) {}
 
 USSSNRecognizer::~USSSNRecognizer() {}
@@ -1346,27 +1429,31 @@ IBANRecognizer::IBANRecognizer()
         // 2 letters + 2 check digits, then groups of four alphanumerics and a
         // shorter last group. The groups are either all compact or all
         // separated by the same single space or dash (DE89 3704 0044 ...,
-        // DE89-3704-0044-..., DE89370400440532013000).
-        R"(\b[A-Z]{2}[0-9]{2}([ \-]?)[A-Z0-9]{4}(?:\1[A-Z0-9]{4}){1,6}(?:\1[A-Z0-9]{1,3})?\b)"
+        // DE89-3704-0044-..., DE89370400440532013000): one alternative each,
+        // because RE2 has no backreferences.
+        R"(\b[A-Z]{2}[0-9]{2}[A-Z0-9]{8,31}\b)"
+        R"(|\b[A-Z]{2}[0-9]{2}(?: [A-Z0-9]{4}){2,7}(?: [A-Z0-9]{1,3})?\b)"
+        R"(|\b[A-Z]{2}[0-9]{2}(?:-[A-Z0-9]{4}){2,7}(?:-[A-Z0-9]{1,3})?\b)"
     ) {}
 
 IBANRecognizer::~IBANRecognizer() {}
 
 std::vector<PIIMatch> IBANRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
-    std::sregex_iterator end;
-    for (std::sregex_iterator iter(text.begin(), text.end(), pattern_); iter != end; ++iter) {
-        const auto &match = *iter;
-        auto start = static_cast<size_t>(match.position());
-        std::string candidate = match.str();
-        const std::string separator = match[1].str();
+    std::string_view match;
+    for (size_t offset = 0; FindNextPIIMatch(*pattern_, text, offset, &match);) {
+        const auto start = static_cast<size_t>(match.data() - text.data());
+        std::string candidate(match);
+        // The separator between the groups, '\0' for a compact IBAN
+        const char separator =
+            candidate.size() > 4 && (candidate[4] == ' ' || candidate[4] == '-') ? candidate[4] : '\0';
 
         // A grouped IBAN can be followed by a word that looks like one more
         // group ("AT61 1904 3002 3457 3201 und"). When the checksum fails,
         // drop trailing groups until it holds or too little is left.
         bool valid = Validate(candidate);
-        while (!valid && !separator.empty()) {
-            auto cut = candidate.rfind(separator[0]);
+        while (!valid && separator != '\0') {
+            auto cut = candidate.rfind(separator);
             if (cut == std::string::npos || cut < 4) {
                 break;
             }
@@ -1376,7 +1463,10 @@ std::vector<PIIMatch> IBANRecognizer::FindMatches(const std::string &text) const
         if (valid) {
             matches.emplace_back(type_, candidate, start, start + candidate.size(), 1.0);
         } else {
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: IBAN candidate failed validation: " + match.str());
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: IBAN candidate failed validation (offset=" + std::to_string(start) +
+                       ", len=" + std::to_string(match.size()) + ")";
+            });
         }
     }
 
@@ -1431,10 +1521,16 @@ std::vector<PIIMatch> IBANRecognizer::FindMatches(const std::string &text) const
         }
         const std::string candidate = text.substr(i, pos - i);
         if (!Validate(candidate)) {
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: irregularly grouped IBAN candidate failed validation: " + candidate);
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: irregularly grouped IBAN candidate failed validation (offset=" + std::to_string(i) +
+                       ", len=" + std::to_string(candidate.size()) + ")";
+            });
             continue;
         }
-        AnofoxTrace(AnofoxLogLevel::Trace, "pii: IBAN with irregular grouping: " + candidate);
+        AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+            return "pii: IBAN with irregular grouping (offset=" + std::to_string(i) +
+                   ", len=" + std::to_string(candidate.size()) + ")";
+        });
         matches.emplace_back(type_, candidate, i, pos, 1.0);
         i = pos - 1;
     }
@@ -1467,8 +1563,10 @@ bool IBANRecognizer::IsValidIban(const std::string &iban) {
     }
     const size_t expected = RegisteredLength(country);
     if (expected == 0 || expected != length) {
-        AnofoxTrace(AnofoxLogLevel::Trace, "pii: IBAN candidate passes MOD-97 but has no registered country/length: " +
-                                               country + "/" + std::to_string(length));
+        AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+            return "pii: IBAN candidate passes MOD-97 but has no registered country/length (len=" +
+                   std::to_string(length) + ")";
+        });
         return false;
     }
     return true;
@@ -1562,6 +1660,11 @@ bool DETaxIDRecognizer::ChecksumValidate(const std::string &digits) {
         return false;
     }
 
+    // Issued numbers never start with 0
+    if (clean[0] == '0') {
+        return false;
+    }
+
     // German Tax ID checksum validation
     // One digit must appear exactly 2 or 3 times, others exactly once
     std::vector<int> counts(10, 0);
@@ -1572,6 +1675,10 @@ bool DETaxIDRecognizer::ChecksumValidate(const std::string &digits) {
     int duplicates = 0;
     int triplicates = 0;
     for (int count : counts) {
+        // No digit appears more than three times (1122222222x has one duplicate too)
+        if (count > 3) {
+            return false;
+        }
         if (count == 2) duplicates++;
         if (count == 3) triplicates++;
     }
@@ -1739,7 +1846,10 @@ std::vector<PIIMatch> IPAddressRecognizer::FindMatches(const std::string &text) 
         }
         std::string candidate = text.substr(begin, end - begin);
         if (!IsValidIPv6(candidate)) {
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: IPv6 candidate rejected: " + candidate);
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: IPv6 candidate rejected (offset=" + std::to_string(begin) +
+                       ", len=" + std::to_string(candidate.size()) + ")";
+            });
             continue;
         }
         // Zone index of a link-local address: fe80::1%eth0
@@ -1794,9 +1904,7 @@ URLRecognizer::URLRecognizer()
     : RegexRecognizer(
         PIIType::URL,
         "URL",
-        // Only the scheme: FindMatches extends the match over the rest of the URL in a loop.
-        // A regex repetition over the URL body ([^...]+) recursed once per character in
-        // libstdc++ before GCC 15 and overflowed the stack on very long URLs.
+        // Only the scheme: FindMatches extends the match over the rest of the URL in a loop
         R"(\b(?:https?|ftps?)://)"
     ) {}
 
@@ -1812,13 +1920,10 @@ std::vector<PIIMatch> URLRecognizer::FindMatches(const std::string &text) const 
     auto is_word = [](unsigned char c) { return std::isalnum(c) || c == '_'; };
 
     std::vector<PIIMatch> matches;
-    std::smatch scheme;
-    auto search_from = text.cbegin();
-    while (std::regex_search(search_from, text.cend(), scheme, pattern_,
-                             search_from == text.cbegin() ? std::regex_constants::match_default
-                                                          : std::regex_constants::match_prev_avail)) {
-        const size_t start = static_cast<size_t>(scheme[0].first - text.cbegin());
-        const size_t body = start + static_cast<size_t>(scheme.length(0));
+    std::string_view scheme;
+    for (size_t offset = 0; FindNextPIIMatch(*pattern_, text, offset, &scheme);) {
+        const auto start = static_cast<size_t>(scheme.data() - text.data());
+        const size_t body = start + scheme.size();
         size_t stop = body;
         while (stop < text.size() && !ends_url(static_cast<unsigned char>(text[stop]))) {
             stop++;
@@ -1833,7 +1938,7 @@ std::vector<PIIMatch> URLRecognizer::FindMatches(const std::string &text) const 
             }
         }
         // Continue after the URL (a scheme inside its query belongs to it), or after the scheme
-        search_from = text.cbegin() + static_cast<std::ptrdiff_t>((std::max)(stop, body));
+        offset = (std::max)(stop, body);
     }
     return matches;
 }
@@ -1896,9 +2001,11 @@ std::string URLRecognizer::GetPartialMask(const std::string &text) const {
 namespace {
 
 // Email pattern with non-ASCII letters (jörg, müller, weiß, пётр).
-// std::regex matches bytes, so such a letter is a UTF-8 sequence: a lead byte
-// C3-DF, E1 or E3-EF and one or two continuation bytes. C2 and E2 are left out
-// so NBSP, quotes and dashes (« » „ “ –) around an address stay outside it.
+// The pattern matches bytes (RE2 in Latin-1 mode), so such a letter is a UTF-8
+// sequence: a lead byte C3-DF, E1 or E3-EF and one or two continuation bytes.
+// C2 and E2 are left out so NBSP, quotes and dashes (« » „ “ –) around an
+// address stay outside it. The pattern lists both cases and is case-sensitive:
+// Latin-1 case folding would add other lead bytes (F0-FE) to the class.
 // The local part and each domain label start with a letter or digit, labels
 // also end with one. The local part has at most 64 characters and a label at
 // most 63 (RFC 5321); the bounds keep every match attempt short.
@@ -1940,14 +2047,14 @@ EmailRecognizer::EmailRecognizer()
     : RegexRecognizer(
         PIIType::EMAIL,
         "Email",
-        BuildEmailPattern()
+        BuildEmailPattern(),
+        true,  // case_sensitive
+        true   // latin1_bytes
     ) {}
 
 std::vector<PIIMatch> EmailRecognizer::FindMatches(const std::string &text) const {
     // Every address contains an '@', so the pattern only runs where there is
-    // one. Searching the whole text instead let std::regex try each byte as a
-    // start and rescan the run of word characters after it: quadratic in the
-    // length of long tokens such as base64 attachments.
+    // one and never scans long tokens such as base64 attachments.
     // The local part is the run of local-part bytes before the '@', starting
     // at its first letter or digit (the start the leftmost match would pick).
     // Runs of different '@' do not overlap, so the backward scans are linear
@@ -1966,16 +2073,18 @@ std::vector<PIIMatch> EmailRecognizer::FindMatches(const std::string &text) cons
             consumed = at + 1;
             continue;
         }
-        const auto window_end = text.begin() + static_cast<std::ptrdiff_t>(std::min(text.size(), at + 1 + EMAIL_DOMAIN_MAX_BYTES));
-        std::smatch match;
-        if (!std::regex_search(text.begin() + static_cast<std::ptrdiff_t>(start), window_end, match, pattern_,
-                               std::regex_constants::match_continuous)) {
+        const size_t window_end = std::min(text.size(), at + 1 + EMAIL_DOMAIN_MAX_BYTES);
+        const duckdb_re2::StringPiece window(text.data() + start, window_end - start);
+        duckdb_re2::StringPiece match;
+        if (!pattern_->Match(window, 0, window.size(), duckdb_re2::RE2::ANCHOR_START, &match, 1)) {
             // E.g. a local part over 64 characters or no domain after the '@'
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: no email address around '@' at byte " + std::to_string(at));
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: no email address around '@' (offset=" + std::to_string(at) + ")";
+            });
             consumed = at + 1;
             continue;
         }
-        const size_t stop = start + static_cast<size_t>(match.length());
+        const size_t stop = start + match.size();
         matches.emplace_back(type_, text.substr(start, stop - start), start, stop, 1.0);
         consumed = stop;
         at = stop - 1;
@@ -2080,44 +2189,78 @@ MACAddressRecognizer::MACAddressRecognizer()
         PIIType::MAC_ADDRESS,
         "MAC Address",
         // Matches: XX:XX:XX:XX:XX:XX, XX-XX-XX-XX-XX-XX, XXXX.XXXX.XXXX, XXXXXXXXXXXX.
-        // The bare 12-character form is a whole token with at least one
-        // letter A-F and one digit, so plain 12-digit numbers (e.g. the
-        // digits of +491711234567) are not MACs; a Dutch VAT number body
-        // (9 digits, B, 2 digits as in NL 004495445B01) is excluded as well.
-        // The dotted form is exactly three groups with at least one letter
-        // A-F: digit-only groups are card, account or reference numbers
-        // (4111.1111.1111.1111), not MACs.
-        R"(\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b|)"
-        R"(\b(?=[0-9.]{0,13}[A-Fa-f])(?:[0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}\b(?!\.[0-9A-Fa-f])|)"
-        // The lookaheads are bounded to the 12 characters of the token: an unbounded
-        // [0-9A-F]* ran over a whole long hex or digit run and, in libstdc++ before GCC 15,
-        // recursed once per character until the stack overflowed.
-        R"(\b(?!\d{9}B\d{2}\b)(?=[0-9A-F]{0,11}[A-F])(?=[A-F]{0,11}\d)[0-9A-F]{12}\b)"
+        // FindMatches drops the dotted and bare candidates that are other
+        // numbers (IsOtherIdentifier).
+        R"(\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b)"
+        R"(|\b(?:[0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4}\b)"
+        R"(|\b[0-9A-Fa-f]{12}\b)"
     ) {}
 
 MACAddressRecognizer::~MACAddressRecognizer() {
     (void)type_;
 }
 
+namespace {
+
+// Whether a candidate in the dotted (XXXX.XXXX.XXXX) or bare (XXXXXXXXXXXX)
+// form is another identifier; `reason` names it for the trace.
+bool IsOtherIdentifier(const std::string &text, const PIIMatch &match, const char *&reason) {
+    const auto &value = match.matched_text;
+    const bool dotted = value.size() == 14 && value[4] == '.';
+    const bool bare = value.size() == 12;
+    if (!dotted && !bare) {
+        return false;
+    }
+    // Digit-only groups are card, account or reference numbers
+    // (4111.1111.1111.1111), a bare run of digits a phone or order number
+    // (the digits of +491711234567)
+    if (std::none_of(value.begin(), value.end(), [](char c) { return std::isalpha(static_cast<unsigned char>(c)); })) {
+        reason = "no hex letter";
+        return true;
+    }
+    if (dotted) {
+        // "aabb.ccdd.eeff.0011" has four groups, no MAC has
+        const bool group_before = match.start_pos >= 2 && text[match.start_pos - 1] == '.' &&
+                                  IsHexDigitChar(text[match.start_pos - 2]);
+        const bool group_after = match.end_pos + 1 < text.size() && text[match.end_pos] == '.' &&
+                                 IsHexDigitChar(text[match.end_pos + 1]);
+        reason = "more than three dotted groups";
+        return group_before || group_after;
+    }
+    auto digits_at = [&value](size_t begin, size_t end) {
+        return std::all_of(value.begin() + static_cast<std::ptrdiff_t>(begin),
+                           value.begin() + static_cast<std::ptrdiff_t>(end),
+                           [](char c) { return std::isdigit(static_cast<unsigned char>(c)); });
+    };
+    if (std::none_of(value.begin(), value.end(), [](char c) { return std::isdigit(static_cast<unsigned char>(c)); })) {
+        reason = "no digit";
+        return true;
+    }
+    // The body of a Dutch VAT number: 9 digits, B, 2 digits (NL 004495445B01)
+    if (digits_at(0, 9) && (value[9] == 'B' || value[9] == 'b') && digits_at(10, 12)) {
+        reason = "Dutch VAT number";
+        return true;
+    }
+    // The last group of a UUID ("9531985d-5d9d-49f8-9818-e811892f902b")
+    reason = "last group of a UUID";
+    return match.start_pos >= 24 && IsUuidAt(text, match.start_pos - 24);
+}
+
+} // namespace
+
 std::vector<PIIMatch> MACAddressRecognizer::FindMatches(const std::string &text) const {
-    // The pattern cannot look behind: drop a dotted match that continues
-    // earlier groups ("aabb.ccdd.eeff.0011" has four groups, no MAC has)
-    // The bare 12-character form can also be the last group of a UUID
-    // ("9531985d-5d9d-49f8-9818-e811892f902b"), which is no MAC either.
     auto matches = RegexRecognizer::FindMatches(text);
     matches.erase(std::remove_if(matches.begin(), matches.end(),
                                  [&text](const PIIMatch &match) {
-                                     const bool continues_dotted =
-                                         match.matched_text.size() == 14 && match.matched_text[4] == '.' &&
-                                         match.start_pos >= 2 && text[match.start_pos - 1] == '.' &&
-                                         std::isxdigit(static_cast<unsigned char>(text[match.start_pos - 2]));
-                                     const bool uuid_group = match.matched_text.size() == 12 && match.start_pos >= 24 &&
-                                                             IsUuidAt(text, match.start_pos - 24);
-                                     if (uuid_group) {
-                                         AnofoxTrace(AnofoxLogLevel::Trace,
-                                                     "pii: MAC candidate is the last group of a UUID: " + match.matched_text);
+                                     const char *reason = "";
+                                     if (!IsOtherIdentifier(text, match, reason)) {
+                                         return false;
                                      }
-                                     return continues_dotted || uuid_group;
+                                     AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                                         return "pii: MAC candidate rejected (offset=" +
+                                                std::to_string(match.start_pos) + ", reason=" + reason + ")";
+                                     });
+                                     return true;
                                  }),
                   matches.end());
     return matches;
@@ -2251,7 +2394,7 @@ PhoneRecognizer::PhoneRecognizer()
         "Phone Number",
         // Group 1: a number that starts at the beginning of the text or after
         // any character that is no letter, digit or '+' (whitespace, quotes,
-        // '=', ',', '>', '|', '/', ...; ECMAScript has no lookbehind, so that
+        // '=', ',', '>', '|', '/', ...; RE2 has no lookaround, so that
         // character is consumed and FindMatches reports group 1 only). This
         // covers JSON values, CSV fields, HTML cells and "tel=+49...":
         // - international: +CC or 00CC followed by a separator or "(", then
@@ -2263,7 +2406,9 @@ PhoneRecognizer::PhoneRecognizer()
         //   matched; "(089) 123 456 78", "0171 1234567", "089/12345678",
         //   "089 / 12345678", "089-123456-78"
         // The number must end at the end of text or at a character that is no
-        // letter, digit or '+' ("</td>", '"', '&', ...).
+        // letter, digit or '+' ("</td>", '"', '&', ...). The pattern consumes
+        // that character too; FindMatches goes on right behind the number, so
+        // it can also be the character before the next one.
         // Group 2: a US/NANP number without "+", at the same boundaries:
         // dashes only with an optional country code 1 ("212-555-0123",
         // "1-212-555-0123") or a parenthesised area code after the country
@@ -2275,11 +2420,12 @@ PhoneRecognizer::PhoneRecognizer()
         // amounts and version strings stay unmatched; Validate() checks the
         // digit count.
         R"((?:^|[^A-Za-z0-9+]))"
-        R"((?:((?:\+\d{1,3}|00[1-9]\d{0,2}(?=[ \-./(]))(?:[ \-./]?\(\d{1,4}\)|[ \-./]?\d{1,5}){1,6})"
+        R"((?:(\+\d{1,3}(?:[ \-./]?\(\d{1,4}\)|[ \-./]?\d{1,5}){1,6})"
+        R"(|00[1-9]\d{0,2}(?:[ \-./]?\(\d{1,4}\)|[ \-./]\d{1,5})(?:[ \-./]?\(\d{1,4}\)|[ \-./]?\d{1,5}){0,5})"
         R"(|00[1-9]\d{6,13})"
         R"(|(?:\(0[1-9]\d{1,4}\) ?|0[1-9]\d{1,4}(?: ?/ ?|[ \-]))\d{2,8}(?:[ \-/]\d{1,8}){0,3}))"
         R"(|(1[ \-]?\([2-9]\d{2}\)[ \-.]?[2-9]\d{2}[ \-.]?\d{4}|(?:1-)?[2-9]\d{2}-[2-9]\d{2}-\d{4})))"
-        R"((?=$|[^A-Za-z0-9+]))"
+        R"((?:$|[^A-Za-z0-9+]))"
         R"(|(\(\d{3}\)[\s\-\.]?\d{3}[\s\-\.]?\d{4}))"
     ) {}
 
@@ -2287,19 +2433,128 @@ PhoneRecognizer::~PhoneRecognizer() {
     (void)type_;
 }
 
+namespace {
+
+bool IsAsciiDigitChar(char c) {
+    return c >= '0' && c <= '9';
+}
+
+bool IsAsciiAlnumChar(char c) {
+    return IsAsciiDigitChar(c) || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
+
+// Whether the lower-case ASCII `word` stands at text[pos], ignoring ASCII case
+bool HasWordAt(const std::string &text, size_t pos, std::string_view word) {
+    if (pos > text.size() || text.size() - pos < word.size()) {
+        return false;
+    }
+    for (size_t i = 0; i < word.size(); ++i) {
+        const char c = text[pos + i];
+        if ((c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c) != word[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+size_t SkipWhitespace(const std::string &text, size_t pos) {
+    while (pos < text.size() && std::isspace(static_cast<unsigned char>(text[pos]))) {
+        ++pos;
+    }
+    return pos;
+}
+
+// Byte length of the phone keyword at text[pos], 0 when none stands there. The
+// longest keyword wins: what follows a shorter one ("tel" in "telefon") is
+// never a label or a number.
+size_t PhoneKeywordLength(const std::string &text, size_t pos) {
+    static constexpr std::array<std::string_view, 16> KEYWORDS = {
+        {"telefonnummer", "mobiltelefon", "mobilnummer", "handynummer", "telefon", "telefax", "tel.-nr", "tel.nr",
+         "mobile", "mobil", "handy", "phone", "cell", "tel", "fon", "fax"}};
+    for (const auto keyword : KEYWORDS) {
+        if (HasWordAt(text, pos, keyword)) {
+            return keyword.size();
+        }
+    }
+    return 0;
+}
+
+// The position after an optional label of a phone keyword: ".", "-Nr", "Nr.",
+// " no.", " number"; `pos` when there is none
+size_t SkipPhoneLabel(const std::string &text, size_t pos) {
+    if (HasWordAt(text, pos, ".")) {
+        return pos + 1;
+    }
+    const auto skip_dot = [&text](size_t end) { return HasWordAt(text, end, ".") ? end + 1 : end; };
+    const size_t nr = HasWordAt(text, pos, "-") ? pos + 1 : pos;
+    if (HasWordAt(text, nr, "nr")) {
+        return skip_dot(nr + 2);
+    }
+    const size_t word = SkipWhitespace(text, pos);
+    if (word > pos && HasWordAt(text, word, "number")) {
+        return word + 6;
+    }
+    if (word > pos && HasWordAt(text, word, "no")) {
+        return skip_dot(word + 2);
+    }
+    return pos;
+}
+
+// The [start, end) spans of compact national numbers (0, then 1-9, 7 to 15
+// digits in all) right after a phone keyword that starts a word. Ignoring case,
+// and with any whitespace for "_", this is the pattern
+//   (^|[^A-Za-z0-9])KEYWORD([.]|-?nr[.]?|_+no[.]?|_+number)?_*:?_*(0[1-9][0-9]{5,13})(?![0-9A-Za-z])
+// in one pass over the text, also for "Tel" before a long run of spaces.
+std::vector<std::pair<size_t, size_t>> FindKeywordPhoneNumbers(const std::string &text) {
+    constexpr size_t MIN_DIGITS = 7;
+    constexpr size_t MAX_DIGITS = 15;
+    std::vector<std::pair<size_t, size_t>> numbers;
+    size_t pos = 0;
+    while (pos < text.size()) {
+        const bool word_start = pos == 0 || !IsAsciiAlnumChar(text[pos - 1]);
+        const size_t keyword = word_start ? PhoneKeywordLength(text, pos) : 0;
+        if (keyword == 0) {
+            ++pos;
+            continue;
+        }
+        size_t start = SkipWhitespace(text, SkipPhoneLabel(text, pos + keyword));
+        if (HasWordAt(text, start, ":")) {
+            start = SkipWhitespace(text, start + 1);
+        }
+        size_t end = start;
+        while (end < text.size() && end - start <= MAX_DIGITS && IsAsciiDigitChar(text[end])) {
+            ++end;
+        }
+        const size_t digits = end - start;
+        const bool is_number = digits >= MIN_DIGITS && digits <= MAX_DIGITS && text[start] == '0' &&
+                               text[start + 1] != '0' && (end == text.size() || !IsAsciiAlnumChar(text[end]));
+        if (is_number) {
+            numbers.emplace_back(start, end);
+        }
+        // Go on behind the label and the whitespace: no keyword starts inside
+        // them, and a long run of spaces is not read again
+        pos = is_number ? end : start;
+    }
+    return numbers;
+}
+
+} // namespace
+
 std::vector<PIIMatch> PhoneRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
-    std::sregex_iterator end;
-    for (std::sregex_iterator iter(text.begin(), text.end(), pattern_); iter != end; ++iter) {
-        const auto &match = *iter;
-        const size_t group = match[1].matched ? 1 : (match[2].matched ? 2 : (match[3].matched ? 3 : 0));
-        if (group == 0) {
+    std::array<std::string_view, 4> groups;
+    for (size_t offset = 0; FindNextPIIMatch(*pattern_, text, offset, groups.data(), groups.size());) {
+        const size_t group = groups[1].data() ? 1 : (groups[2].data() ? 2 : 3);
+        if (groups[group].empty()) {
             continue;
         }
         // Groups 1 and 2 stand at a token boundary; group 3 (555) 123-4567 anywhere
         const bool bounded = group == 1 || group == 2;
-        auto start = static_cast<size_t>(match.position(group));
-        std::string number = match[group].str();
+        const auto start = static_cast<size_t>(groups[group].data() - text.data());
+        const std::string number(groups[group]);
+        // Go on right behind the number: the boundary character after it can
+        // also be the one before the next number ("+49 30 1234567,+49 ...")
+        offset = start + number.size();
 
         // A number without "+" right after a digit and a separator (space,
         // '/', '.') continues a longer digit sequence, e.g. the
@@ -2311,7 +2566,10 @@ std::vector<PIIMatch> PhoneRecognizer::FindMatches(const std::string &text) cons
             const bool continues = (before == '-' && std::isalnum(previous)) ||
                                    ((std::isspace(before) || before == '/' || before == '.') && std::isdigit(previous));
             if (continues) {
-                AnofoxTrace(AnofoxLogLevel::Trace, "pii: phone candidate continues a digit sequence: " + number);
+                AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                    return "pii: phone candidate continues a digit sequence (offset=" + std::to_string(start) +
+                           ", len=" + std::to_string(number.size()) + ")";
+                });
                 continue;
             }
         }
@@ -2320,7 +2578,10 @@ std::vector<PIIMatch> PhoneRecognizer::FindMatches(const std::string &text) cons
         const size_t stop = start + number.size();
         if (bounded && stop + 1 < text.size() && text[stop] == '-' &&
             std::isalnum(static_cast<unsigned char>(text[stop + 1]))) {
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: phone candidate continues into a longer token: " + number);
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: phone candidate continues into a longer token (offset=" + std::to_string(start) +
+                       ", len=" + std::to_string(number.size()) + ")";
+            });
             continue;
         }
         // A NANP number without "+" is validated as the +1 number it is, so
@@ -2334,7 +2595,10 @@ std::vector<PIIMatch> PhoneRecognizer::FindMatches(const std::string &text) cons
                 }
             }
             validated = "+1 " + digits.substr(digits.size() - 10);
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: NANP phone candidate " + number + " validated as " + validated);
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: NANP phone candidate validated as a +1 number (offset=" + std::to_string(start) +
+                       ", len=" + std::to_string(number.size()) + ")";
+            });
         }
         if (Validate(validated)) {
             matches.emplace_back(type_, number, start, start + number.size(), 1.0);
@@ -2346,17 +2610,13 @@ std::vector<PIIMatch> PhoneRecognizer::FindMatches(const std::string &text) cons
     // "Tel 0170...", "Tel.: 0170...", "Telefon: 0221...", "Mobil", "Handy",
     // "phone". The keyword is a whole word ("Hotel", "Telefonat" do not count)
     // and only ':', '.', a "-Nr." / "no." label and spaces may stand between.
-    static const std::regex keyword_number(
-        R"((?:^|[^A-Za-z0-9])(?:tel|telefon|telefonnummer|tel\.-?nr|mobil|mobilnummer|mobiltelefon|handy|handynummer|)"
-        R"(phone|mobile|cell|fon|fax|telefax)(?:\.|-?nr\.?|\s+no\.?|\s+number)?\s*:?\s*(0[1-9][0-9]{5,13})(?![0-9A-Za-z]))",
-        std::regex_constants::ECMAScript | std::regex_constants::icase);
     // The main pattern's matches are disjoint and in text order: the first one
     // ending after a keyword number's start is the only one it can overlap
     const size_t main_count = matches.size();
-    for (std::sregex_iterator iter(text.begin(), text.end(), keyword_number); iter != end; ++iter) {
-        const auto start = static_cast<size_t>(iter->position(1));
-        const std::string number = (*iter)[1].str();
-        const size_t stop = start + number.size();
+    for (const auto &span : FindKeywordPhoneNumbers(text)) {
+        const size_t start = span.first;
+        const size_t stop = span.second;
+        const std::string number = text.substr(start, stop - start);
         // Skip numbers the main pattern found already (it never matches a compact one, but a
         // number inside a longer match must not be reported twice)
         const auto main_end = matches.begin() + static_cast<std::ptrdiff_t>(main_count);
@@ -2366,7 +2626,10 @@ std::vector<PIIMatch> PhoneRecognizer::FindMatches(const std::string &text) cons
         if (known || !Validate(number)) {
             continue;
         }
-        AnofoxTrace(AnofoxLogLevel::Trace, "pii: compact phone number after a phone keyword: " + number);
+        AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+            return "pii: compact phone number after a phone keyword (offset=" + std::to_string(start) +
+                   ", len=" + std::to_string(number.size()) + ")";
+        });
         matches.emplace_back(type_, number, start, stop, 1.0);
     }
     std::sort(matches.begin(), matches.end(),
@@ -2398,12 +2661,18 @@ bool PhoneRecognizer::Validate(const std::string &text) const {
         try {
             const auto parts = phonenumber::PhoneNumberManager::Instance().Parse("+" + text.substr(2), "");
             if (!parts.valid) {
-                AnofoxTrace(AnofoxLogLevel::Trace, "pii: compact 00 number is no valid phone number: " + text +
-                                                       " (" + parts.reason + ")");
+                AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                    return "pii: compact 00 number is no valid phone number (len=" + std::to_string(text.size()) +
+                           ", reason=" + parts.reason + ")";
+                });
                 return false;
             }
-        } catch (const std::exception &e) {
-            AnofoxTrace(AnofoxLogLevel::Debug, "pii: compact 00 number not judged, dropped: " + std::string(e.what()));
+        } catch (const std::exception &) {
+            // The error text may quote the number, so it is not logged (here and below)
+            AnofoxTraceLazy(AnofoxLogLevel::Debug, [&] {
+                return "pii: compact 00 number not judged, dropped: the phone module raised an error (len=" +
+                       std::to_string(text.size()) + ")";
+            });
             return false;
         }
     }
@@ -2414,8 +2683,11 @@ bool PhoneRecognizer::Validate(const std::string &text) const {
     }
     try {
         return PassesDeepValidation(text);
-    } catch (const std::exception &e) {
-        AnofoxTrace(AnofoxLogLevel::Debug, "pii: phone deep validation failed, keeping the match: " + std::string(e.what()));
+    } catch (const std::exception &) {
+        AnofoxTraceLazy(AnofoxLogLevel::Debug, [&] {
+            return "pii: phone deep validation raised an error, keeping the match (len=" +
+                   std::to_string(text.size()) + ")";
+        });
         return true;
     }
 }
@@ -2438,7 +2710,10 @@ bool PhoneRecognizer::PassesDeepValidation(const std::string &text) {
     }
     if (parts.reason != phonenumber::PhoneNumberInvalidReason::INVALID_LENGTH) {
         // Unknown country code or unsupported region: no judgement possible
-        AnofoxTrace(AnofoxLogLevel::Trace, "pii: phone deep validation cannot judge " + text + " (" + parts.reason + ")");
+        AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+            return "pii: phone deep validation cannot judge the number (len=" + std::to_string(text.size()) +
+                   ", reason=" + parts.reason + ")";
+        });
         return true;
     }
     std::string digits;
@@ -2455,12 +2730,17 @@ bool PhoneRecognizer::PassesDeepValidation(const std::string &text) {
         const bool region_trunk = metadata && !metadata->national_prefix.empty() &&
                                   digits.compare(0, metadata->national_prefix.size(), metadata->national_prefix) == 0;
         if (!region_idd && !region_trunk && !digits.empty() && digits[0] == '0') {
-            AnofoxTrace(AnofoxLogLevel::Trace,
-                        "pii: phone deep validation keeps " + text + ": not in the national format of " + region);
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+                return "pii: phone deep validation keeps the number (len=" + std::to_string(text.size()) +
+                       "): not in the national format of " + region;
+            });
             return true;
         }
     }
-    AnofoxTrace(AnofoxLogLevel::Trace, "pii: phone deep validation rejects " + text + " (" + parts.reason + ")");
+    AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+        return "pii: phone deep validation rejects the number (len=" + std::to_string(text.size()) +
+               ", reason=" + parts.reason + ")";
+    });
     return false;
 }
 
@@ -2552,7 +2832,9 @@ bool APIKeyRecognizer::Validate(const std::string &text) const {
 
     // UUIDs and md5/sha1/sha256 digests are hex identifiers, not secrets
     if (IsUuidOrHexDigest(text)) {
-        AnofoxTrace(AnofoxLogLevel::Trace, "pii: API key candidate is a UUID or hex digest: " + text);
+        AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+            return "pii: API key candidate is a UUID or hex digest (len=" + std::to_string(text.size()) + ")";
+        });
         return false;
     }
 
@@ -2640,16 +2922,16 @@ bool CryptoAddressRecognizer::ValidateBitcoinAddress(const std::string &address)
 
         // Double SHA-256 hash
         unsigned char hash1[SHA256_DIGEST_LENGTH];
-        SHA256(payload.data(), payload.size(), hash1);
-
         unsigned char hash2[SHA256_DIGEST_LENGTH];
-        SHA256(hash1, SHA256_DIGEST_LENGTH, hash2);
+        if (!SHA256(payload.data(), payload.size(), hash1) || !SHA256(hash1, SHA256_DIGEST_LENGTH, hash2)) {
+            throw InvalidInputException("pii: SHA-256 computation failed");
+        }
 
         // Compare first 4 bytes of hash2 with checksum
         return std::equal(expected_checksum.begin(), expected_checksum.end(), hash2);
 
-    } catch (...) {
-        return false;
+    } catch (const std::invalid_argument &) {
+        return false;  // a character outside the Base58 alphabet
     }
 }
 
@@ -2737,6 +3019,69 @@ std::string CryptoAddressRecognizer::GetPartialMask(const std::string &text) con
 // ============================================================================
 
 namespace {
+
+// Warns, once per process, that detection runs without the NER model
+// (anofox_ner_required is false): the results are then less complete than the
+// type list suggests
+void WarnNERSkippedOnce() {
+    static std::atomic<bool> warned {false};
+    // A muted trace must not use up the warning
+    if (!AnofoxTraceConfig::Get().ShouldLog(AnofoxLogLevel::Warn) || warned.exchange(true, std::memory_order_relaxed)) {
+        return;
+    }
+    const auto snapshot = NERModelManager::Instance().GetStatusSnapshot();
+    const std::string &model =
+        snapshot.selected_model_name.empty() ? snapshot.model_name : snapshot.selected_model_name;
+    AnofoxTrace(AnofoxLogLevel::Warn,
+                "pii: the NER model '" + model + "' cannot run (status " + NERStatusLabel(snapshot.status) +
+                    "): NAME falls back to the name dictionary, ORGANIZATION, LOCATION and MISC are skipped. "
+                    "SET anofox_ner_required = true to get an error instead; text_download_model('" +
+                    model + "') downloads the model. This warning is logged once per process");
+}
+
+// The entities the NER model finds in text, loading the model on first use.
+// Without a usable model, or when the inference fails: an error if
+// anofox_ner_required is set, else no entities and a warning (`failure_message`
+// and the reason).
+std::vector<NEREntity> ExtractNEREntities(const std::string &text, const char *failure_message) {
+    const bool required = NERRequiredEnabled();
+    auto &ner = NERModelManager::Instance();
+    if (!ner.IsAvailable()) {
+        ner.EnsureInitialized();
+    }
+    if (!ner.IsAvailable()) {
+        if (!required) {
+            WarnNERSkippedOnce();
+            return {};
+        }
+        ner.RequireAvailable();
+    }
+    try {
+        return ner.ExtractEntities(text, required);
+    } catch (const InterruptException &) {
+        throw;
+    } catch (const InvalidInputException &e) {
+        if (required) {
+            throw;  // names anofox_ner_required already
+        }
+        AnofoxTrace(AnofoxLogLevel::Warn, std::string(failure_message) + ": " + e.what());
+    } catch (const std::exception &e) {
+        if (required) {
+            throw InvalidInputException("anofox_ner_required is true but NER inference failed: %s", e.what());
+        }
+        AnofoxTrace(AnofoxLogLevel::Warn, std::string(failure_message) + ": " + e.what());
+    }
+    return {};
+}
+
+// Type, position and confidence of a model entity, never its text
+void TraceNEREntity(PIIType type, const NEREntity &entity) {
+    AnofoxTraceLazy(AnofoxLogLevel::Debug, [&] {
+        return "pii: detected " + PIITypeToString(type) + " (offset=" + std::to_string(entity.start_pos) +
+               ", len=" + std::to_string(entity.text.size()) +
+               ", confidence=" + std::to_string(entity.confidence) + ")";
+    });
+}
 
 // Helper: split string into words
 std::vector<std::string> SplitIntoWords(const std::string &str) {
@@ -2892,46 +3237,16 @@ std::string NameRecognizer::GetName() const {
 
 std::vector<PIIMatch> NameRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
-
-#if HAVE_NER_GGML
-    // Try NER-based detection first if ggml is available
-    auto &ner = NERModelManager::Instance();
-    if (!ner.IsAvailable()) {
-        // Lazy initialize the NER model
-        ner.EnsureInitialized();
-    }
-
-    if (ner.IsAvailable()) {
-        try {
-            auto entities = ner.ExtractEntities(text);
-            for (const auto &entity : entities) {
-                // Only include PER (person) entities above the intrinsic
-                // NER noise floor. The user-configured threshold
-                // (anofox_pii_min_confidence) is applied centrally in
-                // PIIEngine::Detect() on top of this floor.
-                if (entity.label == "PER" && entity.confidence >= NER_MIN_ENTITY_CONFIDENCE) {
-                    matches.emplace_back(
-                        PIIType::NAME,
-                        entity.text,
-                        entity.start_pos,
-                        entity.end_pos,
-                        entity.confidence
-                    );
-                }
-            }
-            // If NER found matches, return them
-            if (!matches.empty()) {
-                return matches;
-            }
-        } catch (const std::exception &e) {
-            AnofoxTrace(AnofoxLogLevel::Warn,
-                "pii: NER extraction failed, falling back to dictionary: " + std::string(e.what()));
+    for (const auto &entity : ExtractNEREntities(text, "pii: NER extraction failed, falling back to dictionary")) {
+        // Only include PER (person) entities above the intrinsic NER noise
+        // floor. The user-configured threshold (anofox_pii_min_confidence) is
+        // applied centrally in PIIEngine::Detect() on top of this floor.
+        if (entity.label == "PER" && entity.confidence >= NER_MIN_ENTITY_CONFIDENCE) {
+            matches.emplace_back(PIIType::NAME, entity.text, entity.start_pos, entity.end_pos, entity.confidence);
         }
     }
-#endif
-
-    // Fallback to dictionary-based detection
-    return ExtractWithDictionary(text);
+    // Without a person from the model: fall back to dictionary-based detection
+    return matches.empty() ? ExtractWithDictionary(text) : matches;
 }
 
 std::vector<PIIMatch> NameRecognizer::ExtractWithDictionary(const std::string &text) {
@@ -3028,40 +3343,16 @@ std::string OrganizationRecognizer::GetName() const {
 
 std::vector<PIIMatch> OrganizationRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
-
-#if HAVE_NER_GGML
-    auto &ner = NERModelManager::Instance();
-    if (!ner.IsAvailable()) {
-        ner.EnsureInitialized();
-    }
-
-    if (ner.IsAvailable()) {
-        try {
-            auto entities = ner.ExtractEntities(text);
-            for (const auto &entity : entities) {
-                // Only include ORG entities above the intrinsic NER noise
-                // floor; the user-configured threshold is applied centrally
-                // in PIIEngine::Detect() on top of this floor.
-                if (entity.label == "ORG" && entity.confidence >= NER_MIN_ENTITY_CONFIDENCE) {
-                    matches.emplace_back(
-                        PIIType::ORGANIZATION,
-                        entity.text,
-                        entity.start_pos,
-                        entity.end_pos,
-                        entity.confidence
-                    );
-                    AnofoxTrace(AnofoxLogLevel::Debug,
-                        "pii: Detected ORGANIZATION '" + entity.text +
-                        "' (confidence=" + std::to_string(entity.confidence) + ")");
-                }
-            }
-        } catch (const std::exception &e) {
-            AnofoxTrace(AnofoxLogLevel::Warn,
-                "pii: NER extraction failed for organizations: " + std::string(e.what()));
+    for (const auto &entity : ExtractNEREntities(text, "pii: NER extraction failed for organizations")) {
+        // Only include ORG entities above the intrinsic NER noise floor; the
+        // user-configured threshold is applied centrally in
+        // PIIEngine::Detect() on top of this floor.
+        if (entity.label == "ORG" && entity.confidence >= NER_MIN_ENTITY_CONFIDENCE) {
+            matches.emplace_back(PIIType::ORGANIZATION, entity.text, entity.start_pos, entity.end_pos,
+                                 entity.confidence);
+            TraceNEREntity(PIIType::ORGANIZATION, entity);
         }
     }
-#endif
-
     return matches;
 }
 
@@ -3101,40 +3392,16 @@ std::string LocationRecognizer::GetName() const {
 
 std::vector<PIIMatch> LocationRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
-
-#if HAVE_NER_GGML
-    auto &ner = NERModelManager::Instance();
-    if (!ner.IsAvailable()) {
-        ner.EnsureInitialized();
-    }
-
-    if (ner.IsAvailable()) {
-        try {
-            auto entities = ner.ExtractEntities(text);
-            for (const auto &entity : entities) {
-                // Only include LOC entities above the intrinsic NER noise
-                // floor; the user-configured threshold is applied centrally
-                // in PIIEngine::Detect() on top of this floor.
-                if (entity.label == "LOC" && entity.confidence >= NER_MIN_ENTITY_CONFIDENCE) {
-                    matches.emplace_back(
-                        PIIType::LOCATION,
-                        entity.text,
-                        entity.start_pos,
-                        entity.end_pos,
-                        entity.confidence
-                    );
-                    AnofoxTrace(AnofoxLogLevel::Debug,
-                        "pii: Detected LOCATION '" + entity.text +
-                        "' (confidence=" + std::to_string(entity.confidence) + ")");
-                }
-            }
-        } catch (const std::exception &e) {
-            AnofoxTrace(AnofoxLogLevel::Warn,
-                "pii: NER extraction failed for locations: " + std::string(e.what()));
+    for (const auto &entity : ExtractNEREntities(text, "pii: NER extraction failed for locations")) {
+        // Only include LOC entities above the intrinsic NER noise floor; the
+        // user-configured threshold is applied centrally in
+        // PIIEngine::Detect() on top of this floor.
+        if (entity.label == "LOC" && entity.confidence >= NER_MIN_ENTITY_CONFIDENCE) {
+            matches.emplace_back(PIIType::LOCATION, entity.text, entity.start_pos, entity.end_pos,
+                                 entity.confidence);
+            TraceNEREntity(PIIType::LOCATION, entity);
         }
     }
-#endif
-
     return matches;
 }
 
@@ -3179,40 +3446,15 @@ std::string MiscRecognizer::GetName() const {
 
 std::vector<PIIMatch> MiscRecognizer::FindMatches(const std::string &text) const {
     std::vector<PIIMatch> matches;
-
-#if HAVE_NER_GGML
-    auto &ner = NERModelManager::Instance();
-    if (!ner.IsAvailable()) {
-        ner.EnsureInitialized();
-    }
-
-    if (ner.IsAvailable()) {
-        try {
-            auto entities = ner.ExtractEntities(text);
-            for (const auto &entity : entities) {
-                // Only include MISC entities above the intrinsic NER noise
-                // floor; the user-configured threshold is applied centrally
-                // in PIIEngine::Detect() on top of this floor.
-                if (entity.label == "MISC" && entity.confidence >= NER_MIN_ENTITY_CONFIDENCE) {
-                    matches.emplace_back(
-                        PIIType::MISC,
-                        entity.text,
-                        entity.start_pos,
-                        entity.end_pos,
-                        entity.confidence
-                    );
-                    AnofoxTrace(AnofoxLogLevel::Debug,
-                        "pii: Detected MISC entity '" + entity.text +
-                        "' (confidence=" + std::to_string(entity.confidence) + ")");
-                }
-            }
-        } catch (const std::exception &e) {
-            AnofoxTrace(AnofoxLogLevel::Warn,
-                "pii: NER extraction failed for misc entities: " + std::string(e.what()));
+    for (const auto &entity : ExtractNEREntities(text, "pii: NER extraction failed for misc entities")) {
+        // Only include MISC entities above the intrinsic NER noise floor; the
+        // user-configured threshold is applied centrally in
+        // PIIEngine::Detect() on top of this floor.
+        if (entity.label == "MISC" && entity.confidence >= NER_MIN_ENTITY_CONFIDENCE) {
+            matches.emplace_back(PIIType::MISC, entity.text, entity.start_pos, entity.end_pos, entity.confidence);
+            TraceNEREntity(PIIType::MISC, entity);
         }
     }
-#endif
-
     return matches;
 }
 
@@ -3232,6 +3474,36 @@ std::string MiscRecognizer::GetPartialMask(const std::string &text) const {
     }
 
     return masked;
+}
+
+// ============================================================================
+// TextScanHints Implementation
+// ============================================================================
+
+TextScanHints TextScanHints::Analyze(std::string_view text) {
+    TextScanHints hints;
+    hints.len = text.size();
+    for (const char c : text) {
+        if (c >= '0' && c <= '9') {
+            hints.digit_count++;
+            continue;
+        }
+        if (c >= 'A' && c <= 'Z') {
+            hints.has_upper = true;
+            continue;
+        }
+        switch (c) {
+            case '@': hints.has_at = true; break;
+            case ':': hints.has_colon = true; break;
+            case '.': hints.has_dot = true; break;
+            case '/': hints.has_slash = true; break;
+            case '-': hints.has_hyphen = true; break;
+            case '_': hints.has_underscore = true; break;
+            default: break;
+        }
+    }
+    hints.has_digit = hints.digit_count > 0;
+    return hints;
 }
 
 // ============================================================================
@@ -3312,20 +3584,18 @@ bool PIIEngine::ValidateType(const std::string &text, PIIType type) const {
     // a single line break in a wrapped IBAN or card number
     const std::string folded = FoldSeparators(type, text);
 
-    // First check if text matches the pattern
-    auto matches = recognizer->FindMatches(folded);
-
-    // Look for an exact match (the entire text should match)
-    for (const auto &match : matches) {
-        if (match.matched_text == folded) {
-            // Then validate checksum/format
-            return recognizer->Validate(folded);
-        }
+    // A checksum or format check that judges a bare value on its own; the
+    // pattern search would only repeat it
+    if (recognizer->HasStandaloneValidator()) {
+        return recognizer->Validate(folded);
     }
 
-    // Also try validating directly - some validators work on the raw input
-    // This handles cases where the text IS the value (not wrapped in context)
-    return recognizer->Validate(folded);
+    // The other types have no such check (Validate() accepts any text): the
+    // pattern must match the entire text
+    const auto matches = recognizer->FindMatches(folded);
+    return std::any_of(matches.begin(), matches.end(),
+                       [&folded](const PIIMatch &match) { return match.matched_text == folded; }) &&
+           recognizer->Validate(folded);
 }
 
 std::vector<PIIMatch> PIIEngine::Detect(
@@ -3403,8 +3673,10 @@ void AddWrappedMatches(const PIIRecognizer &recognizer, const SpaceFoldedText &w
         if (overlaps) {
             continue;
         }
-        AnofoxTrace(AnofoxLogLevel::Trace, "pii: " + PIITypeToString(match.type) + " wrapped over two lines at byte " +
-                                               std::to_string(match.start_pos));
+        AnofoxTraceLazy(AnofoxLogLevel::Trace, [&] {
+            return "pii: " + PIITypeToString(match.type) + " wrapped over two lines (offset=" +
+                   std::to_string(match.start_pos) + ")";
+        });
         matches.push_back(std::move(match));
     }
 }
@@ -3421,6 +3693,9 @@ std::vector<PIIMatch> PIIEngine::DetectPatterns(const std::string &text, const s
     if (text.find_first_of("\r\n") != std::string::npos) {
         wrapped.emplace(text, true);
     }
+    // Folding a line break changes none of the counted characters and never
+    // makes the text longer, so the hints hold for `wrapped` too
+    const auto hints = TextScanHints::Analyze(folded.Text());
     bool wants_ner = false;
     std::vector<PIIMatch> all_matches;
     for (const auto &recognizer : recognizers_) {
@@ -3430,6 +3705,9 @@ std::vector<PIIMatch> PIIEngine::DetectPatterns(const std::string &text, const s
         }
         if (IsNERType(type)) {
             wants_ner = true;
+            continue;
+        }
+        if (!recognizer->CanMatch(hints)) {
             continue;
         }
         auto matches = RecognizerMatches(*recognizer, folded.Text(), config);
@@ -3446,13 +3724,17 @@ std::vector<PIIMatch> PIIEngine::DetectPatterns(const std::string &text, const s
     // "+49 30 12345678") gives the NER model nothing to find: skip inference
     run_ner = wants_ner && HasLetterOutside(text, resolved);
     if (wants_ner && !run_ner) {
-        AnofoxTrace(AnofoxLogLevel::Trace, "pii: NER skipped, the pattern matches cover every letter of the value");
+        AnofoxTraceLazy(AnofoxLogLevel::Trace, [] {
+            return std::string("pii: NER skipped, the pattern matches cover every letter of the value");
+        });
     }
     return resolved;
 }
 
 std::vector<PIIMatch> PIIEngine::AddNERMatches(const std::string &text, const std::vector<PIIType> &effective_types,
                                                const PIIConfigSnapshot &config, std::vector<PIIMatch> matches) const {
+    // The NER recognizers read anofox_ner_required from `config`
+    const ActiveConfigScope active_scope(config);
     // NER recognizers see the original text: the tokenizer splits on Unicode spaces itself
     for (const auto &recognizer : recognizers_) {
         const auto type = recognizer->GetType();
@@ -3509,7 +3791,9 @@ std::vector<PIIMatch> PIIEngine::ResolveOverlaps(std::vector<PIIMatch> matches) 
         };
         const auto first_url = std::remove_if(matches.begin(), matches.end(), url_contains_email);
         if (first_url != matches.end()) {
-            AnofoxTrace(AnofoxLogLevel::Trace, "pii: a URL with an email address inside yields to the EMAIL match");
+            AnofoxTraceLazy(AnofoxLogLevel::Trace, [] {
+                return std::string("pii: a URL with an email address inside yields to the EMAIL match");
+            });
             matches.erase(first_url, matches.end());
         }
     }
@@ -3575,13 +3859,75 @@ std::vector<std::vector<PIIMatch>> PIIEngine::DetectBatch(
     return DetectBatch(texts, types, PIIConfig::Get().Snapshot());
 }
 
+namespace {
+
+// Texts per thread that make a thread for the pattern search worth its start
+constexpr size_t PATTERN_TEXTS_PER_THREAD = 128;
+
+// Calls fn(i) for every i in [0, count) on up to max_threads threads (the
+// calling one included). Each call works on its own text and result slot, so
+// the outcome does not depend on the number of threads. An error or an
+// interrupt stops all threads and is rethrown here.
+template <class FN>
+void ForEachText(size_t count, size_t max_threads, FN &&fn) {
+    const size_t threads = std::min(max_threads, count / PATTERN_TEXTS_PER_THREAD);
+    if (threads <= 1) {
+        for (size_t i = 0; i < count; ++i) {
+            fn(i);
+        }
+        return;
+    }
+    constexpr size_t BLOCK = 32;
+    auto *context = NERInterruptScope::Context();
+    std::atomic<size_t> next {0};
+    std::mutex error_mutex;
+    std::exception_ptr error;
+    auto work = [&] {
+        // The interrupt scope is thread-local
+        NERInterruptScope scope(context);
+        try {
+            for (size_t begin = next.fetch_add(BLOCK); begin < count; begin = next.fetch_add(BLOCK)) {
+                for (size_t i = begin; i < std::min(begin + BLOCK, count); ++i) {
+                    fn(i);
+                }
+            }
+        } catch (...) {
+            next.store(count);
+            std::lock_guard<std::mutex> guard(error_mutex);
+            if (!error) {
+                error = std::current_exception();
+            }
+        }
+    };
+    std::vector<std::thread> helpers;
+    helpers.reserve(threads - 1);
+    try {
+        while (helpers.size() + 1 < threads) {
+            helpers.emplace_back(work);
+        }
+    } catch (const std::system_error &) {
+        // No more threads available: the ones there are do the work
+        AnofoxTrace(AnofoxLogLevel::Debug,
+                    "pii: pattern search runs on " + std::to_string(helpers.size() + 1) + " thread(s)");
+    }
+    work();
+    for (auto &helper : helpers) {
+        helper.join();
+    }
+    if (error) {
+        std::rethrow_exception(error);
+    }
+}
+
+} // namespace
+
 std::vector<std::vector<PIIMatch>> PIIEngine::DetectBatch(
     const std::vector<std::string> &texts,
     const std::vector<PIIType> &types,
-    const PIIConfigSnapshot &config
+    const PIIConfigSnapshot &config,
+    size_t max_threads
 ) const {
-    std::vector<std::vector<PIIMatch>> all_results;
-    all_results.reserve(texts.size());
+    std::vector<std::vector<PIIMatch>> all_results(texts.size());
 
     if (texts.empty()) {
         return all_results;
@@ -3593,40 +3939,133 @@ std::vector<std::vector<PIIMatch>> PIIEngine::DetectBatch(
     }
 
     // Pattern matches first: they tell which texts still need the NER model
-    std::vector<bool> run_ner(texts.size(), false);
-    std::vector<std::string> ner_texts;
-    for (size_t i = 0; i < texts.size(); ++i) {
-        bool needs_ner = false;
-        all_results.push_back(DetectPatterns(texts[i], effective_types, config, needs_ner));
-        run_ner[i] = needs_ner;
-        if (needs_ner) {
-            ner_texts.push_back(texts[i]);
-        }
-    }
-
-    auto &ner = NERModelManager::Instance();
-    if (!ner_texts.empty() && !ner.IsAvailable()) ner.EnsureInitialized();
-    const bool batch_ready = !ner_texts.empty() && ner.IsAvailable();
-    const auto batch_entities = batch_ready ? ner.ExtractEntitiesBatch(ner_texts)
-                                           : std::vector<std::vector<NEREntity>>{};
-    size_t ner_index = 0;
-    for (size_t i = 0; i < texts.size(); ++i) {
+    std::vector<char> needs_ner(texts.size(), 0);  // not vector<bool>: written by several threads
+    ForEachText(texts.size(), max_threads, [&](size_t i) {
         NERInterruptScope::Check();
-        if (run_ner[i]) {
-            if (batch_ready) {
-                // The recognizers keep their existing filtering, widening and
-                // dictionary fallback. Scope is thread-local and independent of
-                // LRU capacity/evictions; no second model call is needed.
-                NERResultScope result_scope(texts[i], batch_entities[ner_index++]);
-                all_results[i] = AddNERMatches(texts[i], effective_types, config, std::move(all_results[i]));
-            } else {
-                all_results[i] = AddNERMatches(texts[i], effective_types, config, std::move(all_results[i]));
-            }
+        bool run_ner = false;
+        all_results[i] = DetectPatterns(texts[i], effective_types, config, run_ner);
+        needs_ner[i] = run_ner ? 1 : 0;
+    });
+    std::vector<size_t> ner_rows;
+    for (size_t i = 0; i < texts.size(); ++i) {
+        if (needs_ner[i]) {
+            ner_rows.push_back(i);
         }
     }
-
+    AddNERMatchesBatch(texts, ner_rows, effective_types, config, all_results);
     return all_results;
 }
+
+void PIIEngine::AddNERMatchesBatch(const std::vector<std::string> &texts, const std::vector<size_t> &rows,
+                                   const std::vector<PIIType> &effective_types, const PIIConfigSnapshot &config,
+                                   std::vector<std::vector<PIIMatch>> &matches) const {
+    if (rows.empty()) {
+        return;
+    }
+    auto &ner = NERModelManager::Instance();
+    if (!ner.IsAvailable()) {
+        ner.EnsureInitialized();
+    }
+    // Without a model the recognizers fall back to the dictionary, or throw
+    // when anofox_ner_required is set (ExtractNEREntities)
+    const bool batch_ready = ner.IsAvailable();
+    std::vector<std::vector<NEREntity>> entities;
+    if (batch_ready) {
+        std::vector<std::string> ner_texts;
+        ner_texts.reserve(rows.size());
+        for (const auto row : rows) {
+            ner_texts.push_back(texts[row]);
+        }
+        entities = ner.ExtractEntitiesBatch(ner_texts, config.ner_required);
+    }
+    for (size_t i = 0; i < rows.size(); ++i) {
+        NERInterruptScope::Check();
+        const auto row = rows[i];
+        if (batch_ready) {
+            // The recognizers keep their existing filtering, widening and
+            // dictionary fallback. Scope is thread-local and independent of
+            // LRU capacity/evictions; no second model call is needed.
+            NERResultScope result_scope(texts[row], entities[i]);
+            matches[row] = AddNERMatches(texts[row], effective_types, config, std::move(matches[row]));
+        } else {
+            matches[row] = AddNERMatches(texts[row], effective_types, config, std::move(matches[row]));
+        }
+    }
+}
+
+std::vector<bool> PIIEngine::ContainsBatch(
+    const std::vector<std::string> &texts,
+    const std::vector<PIIType> &types,
+    const PIIConfigSnapshot &config
+) const {
+    std::vector<bool> contains(texts.size(), false);
+    if (texts.empty()) {
+        return contains;
+    }
+
+    const std::vector<PIIType> &effective_types = !types.empty() ? types : config.enabled_types;
+    if (config.ner_required && WantsNERTypes(effective_types)) {
+        NERModelManager::Instance().RequireModel();
+    }
+
+    // One pattern match settles a text: only texts without any go on to the
+    // NER model, so their match lists start empty
+    std::vector<size_t> ner_rows;
+    for (size_t i = 0; i < texts.size(); ++i) {
+        NERInterruptScope::Check();
+        bool needs_ner = false;
+        const bool found = !DetectPatterns(texts[i], effective_types, config, needs_ner).empty();
+        contains[i] = found;
+        if (!found && needs_ner) {
+            ner_rows.push_back(i);
+        }
+    }
+    if (ner_rows.size() == 1) {
+        const auto row = ner_rows.front();
+        contains[row] = !AddNERMatches(texts[row], effective_types, config, {}).empty();
+        return contains;
+    }
+    std::vector<std::vector<PIIMatch>> ner_matches(texts.size());
+    AddNERMatchesBatch(texts, ner_rows, effective_types, config, ner_matches);
+    for (const auto row : ner_rows) {
+        contains[row] = !ner_matches[row].empty();
+    }
+    return contains;
+}
+
+namespace {
+
+// The first 16 hex characters (64 bits) of the SHA-256 of text, or of its
+// HMAC-SHA-256 when a key is set (anofox_pii_hash_key)
+std::string HashHex(const std::string &text, const std::string &key) {
+    constexpr unsigned int HASH_BYTES = 8;
+    const auto *data = reinterpret_cast<const unsigned char *>(text.data());
+    unsigned char hash[EVP_MAX_MD_SIZE];
+    if (key.empty()) {
+        if (!SHA256(data, text.size(), hash)) {
+            throw InvalidInputException("pii: SHA-256 computation failed");
+        }
+    } else {
+        if (key.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
+            throw InvalidInputException("anofox_pii_hash_key is too long");
+        }
+        unsigned int hash_len = 0;
+        if (!HMAC(EVP_sha256(), key.data(), static_cast<int>(key.size()), data, text.size(), hash, &hash_len) ||
+            hash_len < HASH_BYTES) {
+            throw InvalidInputException("pii: HMAC-SHA-256 computation failed");
+        }
+    }
+    static const char *HEX_DIGITS = "0123456789abcdef";
+    std::string hex;
+    hex.reserve(2 * HASH_BYTES);
+    for (unsigned int i = 0; i < HASH_BYTES; ++i) {
+        hex += HEX_DIGITS[hash[i] >> 4];
+        hex += HEX_DIGITS[hash[i] & 0x0F];
+    }
+    return hex;
+}
+
+} // namespace
 
 std::string PIIEngine::ApplyMask(const PIIMatch &match, MaskStrategy strategy) const {
     switch (strategy) {
@@ -3634,20 +4073,16 @@ std::string PIIEngine::ApplyMask(const PIIMatch &match, MaskStrategy strategy) c
             return "[" + PIITypeToString(match.type) + "]";
 
         case MaskStrategy::HASH: {
-            // Pseudonym: the first 16 hex characters (64 bits) of the unsalted
-            // SHA-256 of the normalised value, so equal values join across
-            // formats. Not anonymisation: small value spaces (phone numbers,
-            // card numbers) can be brute-forced back to the value.
+            // Pseudonym: a hash of the normalised value, so equal values join
+            // across formats. Without anofox_pii_hash_key it is an unsalted
+            // SHA-256 and no anonymisation: small value spaces (phone numbers,
+            // card numbers) can be brute-forced back to the value. With a key
+            // that needs the key.
             // Unicode space separators count as spaces: "DE89<NBSP>3704 ..."
             // hashes like "DE89 3704 ...", and so does "DE89 3704\n0044 ..."
             const std::string normalized = NormalizeForHash(match.type, FoldSeparators(match.type, match.matched_text));
-            unsigned char hash[SHA256_DIGEST_LENGTH];
-            SHA256(reinterpret_cast<const unsigned char*>(normalized.data()), normalized.size(), hash);
-            std::ostringstream oss;
-            for (int i = 0; i < 8; ++i) {
-                oss << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(hash[i]);
-            }
-            return oss.str();
+            return active_config ? HashHex(normalized, active_config->hash_key)
+                                 : HashHex(normalized, PIIConfig::Get().GetHashKey());
         }
 
         case MaskStrategy::PARTIAL: {
@@ -3665,8 +4100,10 @@ std::string PIIEngine::ApplyMask(const PIIMatch &match, MaskStrategy strategy) c
             std::string masked = recognizer->GetPartialMask(FoldSeparators(match.type, match.matched_text));
             if (!IsValidUtf8(masked) ||
                 CountLettersAndDigits(masked) > CountLettersAndDigits(match.matched_text) / 2) {
-                AnofoxTrace(AnofoxLogLevel::Debug, "pii: partial mask of a " + PIITypeToString(match.type) +
-                                                       " value reveals too much, masking it completely");
+                AnofoxTraceLazy(AnofoxLogLevel::Debug, [&] {
+                    return "pii: partial mask of a " + PIITypeToString(match.type) +
+                           " value reveals too much, masking it completely";
+                });
                 return Utf8Stars(match.matched_text);
             }
             return masked;
@@ -3703,16 +4140,23 @@ std::string PIIEngine::Mask(
     const std::vector<PIIType> &types,
     const PIIConfigSnapshot &config
 ) const {
-    // The HASH strategy reads the phone default region of `config`
-    const ActiveConfigScope active_scope(config);
-    // Detect() returns non-overlapping matches sorted by position, so each
-    // region of the input is replaced exactly once.
-    auto matches = Detect(text, types, config);
+    return MaskFromMatches(text, Detect(text, types, config), strategy, config);
+}
 
+std::string PIIEngine::MaskFromMatches(
+    const std::string &text,
+    const std::vector<PIIMatch> &matches,
+    MaskStrategy strategy,
+    const PIIConfigSnapshot &config
+) const {
     if (matches.empty()) {
         return text;
     }
+    // The HASH strategy reads the hash key and the phone default region of `config`
+    const ActiveConfigScope active_scope(config);
 
+    // The matches do not overlap and are sorted by position, so each region
+    // of the input is replaced exactly once.
     // Build the result front to back: the text between matches, then each
     // match's mask. Linear in the length of the value also for values with
     // many matches (replacing in place moves the tail once per match).
@@ -3741,12 +4185,177 @@ static ClientContext *InterruptContext(ExpressionState &state) {
     return state.HasContext() ? &state.GetContext() : nullptr;
 }
 
+// The matches of each text. One text stays on the scalar path; without any text
+// (an all-NULL chunk) the NER model is not initialized.
+std::vector<std::vector<PIIMatch>> DetectTexts(const std::vector<std::string> &texts, const std::vector<PIIType> &types,
+                                               const PIIConfigSnapshot &config, size_t max_threads = 1) {
+    const auto &engine = PIIEngine::Instance();
+    std::vector<std::vector<PIIMatch>> matches;
+    if (texts.size() == 1) {
+        matches.push_back(engine.Detect(texts[0], types, config));
+    } else if (!texts.empty()) {
+        matches = engine.DetectBatch(texts, types, config, max_threads);
+    }
+    return matches;
+}
+
+// The arguments of a scalar function call, read per row. A chunk of constants
+// counts as one row, whose result becomes a constant vector.
+class PIIArguments {
+public:
+    explicit PIIArguments(DataChunk &args)
+        : all_constant_(args.AllConstant()),
+          count_(all_constant_ ? MinValue<idx_t>(args.size(), 1) : args.size()),
+          formats_(args.ColumnCount()) {
+        for (idx_t col = 0; col < args.ColumnCount(); ++col) {
+            args.data[col].ToUnifiedFormat(args.size(), formats_[col]);
+        }
+    }
+
+    bool AllConstant() const {
+        return all_constant_;
+    }
+
+    idx_t Count() const {
+        return count_;
+    }
+
+    //! Whether any argument of the row is NULL, which makes its result NULL
+    bool HasNull(idx_t row) const {
+        return std::any_of(formats_.begin(), formats_.end(), [row](const UnifiedVectorFormat &format) {
+            return !format.validity.RowIsValid(format.sel->get_index(row));
+        });
+    }
+
+    template <class T>
+    const T &Get(idx_t col, idx_t row) const {
+        const auto &format = formats_[col];
+        return UnifiedVectorFormat::GetData<T>(format)[format.sel->get_index(row)];
+    }
+
+    std::string GetString(idx_t col, idx_t row) const {
+        return Get<string_t>(col, row).GetString();
+    }
+
+private:
+    bool all_constant_;
+    idx_t count_;
+    std::vector<UnifiedVectorFormat> formats_;
+};
+
+// How to mask one row: the strategy and the type filter (empty = the enabled types)
+struct PIIMaskRequest {
+    MaskStrategy strategy;
+    std::vector<PIIType> types;
+};
+
+// Shared implementation of the masking scalars that detect first: masks
+// argument 0 of every row as parse_row(row, config) asks. Rows with the same
+// type filter are detected as one batch; the strategy may differ per row.
+template <class PARSE_ROW>
+void ExecutePIIMask(const PIIArguments &arguments, ExpressionState &state, Vector &result, PARSE_ROW &&parse_row) {
+    NERInterruptScope interrupt_scope(InterruptContext(state));
+    const auto &engine = PIIEngine::Instance();
+    // One configuration for the whole statement; all reads go through it
+    const auto statement_config = StatementPIIConfig(StatementContext(state));
+    const auto &config = *statement_config;
+
+    result.SetVectorType(VectorType::FLAT_VECTOR);
+    auto masked = duckdb_compat::FlatData<string_t>(result);
+
+    struct Batch {
+        std::vector<std::string> texts;
+        std::vector<std::pair<idx_t, MaskStrategy>> rows;  // result row and strategy of each text
+    };
+    std::map<std::vector<PIIType>, Batch> batches;
+    for (idx_t row = 0; row < arguments.Count(); ++row) {
+        if (arguments.HasNull(row)) {
+            FlatVector::SetNull(result, row, true);
+            continue;
+        }
+        FlatVector::SetNull(result, row, false);
+        const PIIMaskRequest request = parse_row(row, config);
+        auto &batch = batches[request.types];
+        batch.texts.push_back(arguments.GetString(0, row));
+        batch.rows.emplace_back(row, request.strategy);
+    }
+
+    for (const auto &entry : batches) {
+        const auto &batch = entry.second;
+        const auto matches = DetectTexts(batch.texts, entry.first, config);
+        for (size_t i = 0; i < batch.texts.size(); ++i) {
+            masked[batch.rows[i].first] = StringVector::AddString(
+                result, engine.MaskFromMatches(batch.texts[i], matches[i], batch.rows[i].second, config));
+        }
+    }
+
+    if (arguments.AllConstant()) {
+        result.SetVectorType(VectorType::CONSTANT_VECTOR);
+    }
+}
+
+// Shared implementation of the scalars that reduce the matches of a text to one
+// value: compute(texts, config) returns one T per non-NULL text of the chunk
+template <class T, class COMPUTE>
+void ExecutePIISummary(const PIIArguments &arguments, ExpressionState &state, Vector &result, COMPUTE &&compute) {
+    NERInterruptScope interrupt_scope(InterruptContext(state));
+    const auto statement_config = StatementPIIConfig(StatementContext(state));
+    const auto &config = *statement_config;
+
+    result.SetVectorType(VectorType::FLAT_VECTOR);
+    auto values = duckdb_compat::FlatData<T>(result);
+
+    std::vector<std::string> texts;
+    std::vector<idx_t> rows;  // result row of each text
+    texts.reserve(arguments.Count());
+    rows.reserve(arguments.Count());
+    for (idx_t row = 0; row < arguments.Count(); ++row) {
+        if (arguments.HasNull(row)) {
+            FlatVector::SetNull(result, row, true);
+            continue;
+        }
+        FlatVector::SetNull(result, row, false);
+        texts.push_back(arguments.GetString(0, row));
+        rows.push_back(row);
+    }
+
+    const auto computed = compute(texts, config);
+    for (size_t i = 0; i < rows.size(); ++i) {
+        values[rows[i]] = computed[i];
+    }
+
+    if (arguments.AllConstant()) {
+        result.SetVectorType(VectorType::CONSTANT_VECTOR);
+    }
+}
+
+// Writes matches into rows offset, offset + 1, ... of a match STRUCT vector
+// (GetPIIMatchStructType) that has room for them. Fetches the child data on
+// every call: growing the list around it may reallocate the vectors.
+void WritePIIMatches(Vector &match_structs, idx_t offset, const std::vector<PIIMatch> &matches) {
+    auto &struct_children = StructVector::GetEntries(match_structs);
+    auto &type_vec = anofox::VectorRef(struct_children[0]);  // VARCHAR: type
+    auto &text_vec = anofox::VectorRef(struct_children[1]);  // VARCHAR: text
+    auto type_data = duckdb_compat::FlatData<string_t>(type_vec);
+    auto text_data = duckdb_compat::FlatData<string_t>(text_vec);
+    auto start_data = duckdb_compat::FlatData<int64_t>(anofox::VectorRef(struct_children[2]));
+    auto end_data = duckdb_compat::FlatData<int64_t>(anofox::VectorRef(struct_children[3]));
+    auto confidence_data = duckdb_compat::FlatData<double>(anofox::VectorRef(struct_children[4]));
+    for (idx_t i = 0; i < matches.size(); i++) {
+        const auto &match = matches[i];
+        type_data[offset + i] = StringVector::AddString(type_vec, PIITypeToString(match.type));
+        text_data[offset + i] = StringVector::AddString(text_vec, match.matched_text);
+        start_data[offset + i] = static_cast<int64_t>(match.start_pos);
+        end_data[offset + i] = static_cast<int64_t>(match.end_pos);
+        confidence_data[offset + i] = match.confidence;
+    }
+}
+
 // Shared implementation for all detect-style scalars: runs Detect() with the
 // given type filter and writes the matches directly into the LIST(STRUCT)
 // result vector. The input is normalized once per chunk and match rows are
 // written into the list child vectors without per-row Value materialization.
 void ExecutePIIDetectToList(DataChunk &args, ExpressionState &state, Vector &result, const std::vector<PIIType> &filter) {
-    auto &engine = PIIEngine::Instance();
     // One configuration for the whole statement; all reads go through it
     const auto config = StatementPIIConfig(StatementContext(state));
     result.SetVectorType(VectorType::FLAT_VECTOR);
@@ -3754,14 +4363,6 @@ void ExecutePIIDetectToList(DataChunk &args, ExpressionState &state, Vector &res
     // Get list entries data and child struct vector
     auto list_entries = duckdb_compat::FlatData<list_entry_t>(result);
     auto &child_struct = ListVector::GetEntry(result);
-    auto &struct_children = StructVector::GetEntries(child_struct);
-
-    // References to individual struct fields
-    auto &type_vec = anofox::VectorRef(struct_children[0]);       // VARCHAR: type
-    auto &text_vec = anofox::VectorRef(struct_children[1]);       // VARCHAR: text
-    auto &start_pos_vec = anofox::VectorRef(struct_children[2]);  // BIGINT: start_pos
-    auto &end_pos_vec = anofox::VectorRef(struct_children[3]);    // BIGINT: end_pos
-    auto &confidence_vec = anofox::VectorRef(struct_children[4]); // DOUBLE: confidence
 
     // Reset list size
     ListVector::SetListSize(result, 0);
@@ -3776,11 +4377,7 @@ void ExecutePIIDetectToList(DataChunk &args, ExpressionState &state, Vector &res
         const auto input_idx = input_data.sel->get_index(row);
         if (input_data.validity.RowIsValid(input_idx)) texts.push_back(input_values[input_idx].GetString());
     }
-    // Keep a genuine one-row query on the scalar path. All-NULL chunks do not
-    // initialize NER, preserving the scalar NULL contract.
-    std::vector<std::vector<PIIMatch>> batch_matches;
-    if (texts.size() == 1) batch_matches.push_back(engine.Detect(texts[0], filter, config));
-    else if (!texts.empty()) batch_matches = engine.DetectBatch(texts, filter, config);
+    const auto batch_matches = DetectTexts(texts, filter, *config);
     size_t valid_row = 0;
 
     for (idx_t row = 0; row < args.size(); row++) {
@@ -3798,24 +4395,7 @@ void ExecutePIIDetectToList(DataChunk &args, ExpressionState &state, Vector &res
         list_entries[row].offset = offset;
         list_entries[row].length = matches.size();
         ListVector::Reserve(result, offset + matches.size());
-
-        // Re-fetch the child data pointers after Reserve: growing the list may
-        // reallocate the child vectors.
-        auto type_data = duckdb_compat::FlatData<string_t>(type_vec);
-        auto text_data = duckdb_compat::FlatData<string_t>(text_vec);
-        auto start_data = duckdb_compat::FlatData<int64_t>(start_pos_vec);
-        auto end_data = duckdb_compat::FlatData<int64_t>(end_pos_vec);
-        auto confidence_data = duckdb_compat::FlatData<double>(confidence_vec);
-
-        for (idx_t i = 0; i < matches.size(); i++) {
-            auto &match = matches[i];
-            auto child_idx = offset + i;
-            type_data[child_idx] = StringVector::AddString(type_vec, PIITypeToString(match.type));
-            text_data[child_idx] = StringVector::AddString(text_vec, match.matched_text);
-            start_data[child_idx] = static_cast<int64_t>(match.start_pos);
-            end_data[child_idx] = static_cast<int64_t>(match.end_pos);
-            confidence_data[child_idx] = match.confidence;
-        }
+        WritePIIMatches(child_struct, offset, matches);
         ListVector::SetListSize(result, offset + matches.size());
     }
 
@@ -3844,20 +4424,10 @@ struct PIIDetectFunction {
 // anofox_tab_pii_mask(text, strategy) -> masked text (alias: pii_mask)
 struct PIIMaskFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
-        NERInterruptScope interrupt_scope(InterruptContext(state));
-        auto &engine = PIIEngine::Instance();
-        const auto config = StatementPIIConfig(StatementContext(state));
-
-        BinaryExecutor::Execute<string_t, string_t, string_t>(
-            args.data[0], args.data[1], result, args.size(),
-            [&](string_t input, string_t strategy_str) {
-                std::string text = input.GetString();
-                MaskStrategy strategy = ParseMaskStrategy(strategy_str.GetString());
-
-                std::string masked = engine.Mask(text, strategy, {}, config);
-                return StringVector::AddString(result, masked);
-            }
-        );
+        const PIIArguments arguments(args);
+        ExecutePIIMask(arguments, state, result, [&](idx_t row, const PIIConfigSnapshot &) {
+            return PIIMaskRequest {ParseMaskStrategy(arguments.GetString(1, row)), {}};
+        });
     }
 
     static ScalarFunction GetFunction() {
@@ -3907,45 +4477,17 @@ struct PIIMaskWithTypesFunction {
     }
 
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
-        NERInterruptScope interrupt_scope(InterruptContext(state));
-        auto &engine = PIIEngine::Instance();
-        const auto config = StatementPIIConfig(StatementContext(state));
-
-        const idx_t count = args.size();
-        UnifiedVectorFormat text_fmt, strat_fmt, types_fmt, child_fmt;
-        args.data[0].ToUnifiedFormat(count, text_fmt);
-        args.data[1].ToUnifiedFormat(count, strat_fmt);
-        args.data[2].ToUnifiedFormat(count, types_fmt);
+        const PIIArguments arguments(args);
+        UnifiedVectorFormat child_fmt;
         auto &elem_vec = ListVector::GetEntry(args.data[2]);
         elem_vec.ToUnifiedFormat(ListVector::GetListSize(args.data[2]), child_fmt);
-
-        const auto text_data = UnifiedVectorFormat::GetData<string_t>(text_fmt);
-        const auto strat_data = UnifiedVectorFormat::GetData<string_t>(strat_fmt);
-        const auto list_entries = UnifiedVectorFormat::GetData<list_entry_t>(types_fmt);
         const auto child_data = UnifiedVectorFormat::GetData<string_t>(child_fmt);
 
-        result.SetVectorType(VectorType::FLAT_VECTOR);
-        auto out_data = duckdb_compat::FlatData<string_t>(result);
-
-        for (idx_t i = 0; i < count; i++) {
-            const auto t_idx = text_fmt.sel->get_index(i);
-            const auto s_idx = strat_fmt.sel->get_index(i);
-            const auto l_idx = types_fmt.sel->get_index(i);
-            if (!text_fmt.validity.RowIsValid(t_idx) || !strat_fmt.validity.RowIsValid(s_idx) ||
-                !types_fmt.validity.RowIsValid(l_idx)) {
-                FlatVector::SetNull(result, i, true);
-                continue;
-            }
-            std::string text = text_data[t_idx].GetString();
-            MaskStrategy strategy = ParseMaskStrategy(strat_data[s_idx].GetString());
-            auto parsed_types = ParseTypesList(list_entries[l_idx], child_fmt, child_data);
-            std::string masked = engine.Mask(text, strategy, parsed_types, config);
-            out_data[i] = StringVector::AddString(result, masked);
-        }
-
-        if (args.AllConstant()) {
-            result.SetVectorType(VectorType::CONSTANT_VECTOR);
-        }
+        ExecutePIIMask(arguments, state, result, [&](idx_t row, const PIIConfigSnapshot &) {
+            // An invalid strategy is reported before an invalid type
+            const auto strategy = ParseMaskStrategy(arguments.GetString(1, row));
+            return PIIMaskRequest {strategy, ParseTypesList(arguments.Get<list_entry_t>(2, row), child_fmt, child_data)};
+        });
     }
 
     static ScalarFunction GetFunction() {
@@ -3959,18 +4501,9 @@ struct PIIMaskWithTypesFunction {
 // anofox_tab_pii_mask with default strategy (redact)
 struct PIIMaskDefaultFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
-        NERInterruptScope interrupt_scope(InterruptContext(state));
-        auto &engine = PIIEngine::Instance();
-        const auto config = StatementPIIConfig(StatementContext(state));
-
-        UnaryExecutor::Execute<string_t, string_t>(
-            args.data[0], result, args.size(),
-            [&](string_t input) {
-                std::string text = input.GetString();
-                std::string masked = engine.Mask(text, MaskStrategy::REDACT, {}, config);
-                return StringVector::AddString(result, masked);
-            }
-        );
+        ExecutePIIMask(PIIArguments(args), state, result, [](idx_t, const PIIConfigSnapshot &) {
+            return PIIMaskRequest {MaskStrategy::REDACT, {}};
+        });
     }
 
     static ScalarFunction GetFunction() {
@@ -3982,18 +4515,10 @@ struct PIIMaskDefaultFunction {
 // anofox_tab_pii_contains(text) -> boolean (true if any PII found) (alias: pii_contains)
 struct PIIContainsFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
-        NERInterruptScope interrupt_scope(InterruptContext(state));
-        auto &engine = PIIEngine::Instance();
-        const auto config = StatementPIIConfig(StatementContext(state));
-
-        UnaryExecutor::Execute<string_t, bool>(
-            args.data[0], result, args.size(),
-            [&](string_t input) {
-                std::string text = input.GetString();
-                auto matches = engine.Detect(text, {}, config);
-                return !matches.empty();
-            }
-        );
+        ExecutePIISummary<bool>(PIIArguments(args), state, result,
+                                [](const std::vector<std::string> &texts, const PIIConfigSnapshot &config) {
+                                    return PIIEngine::Instance().ContainsBatch(texts, {}, config);
+                                });
     }
 
     static ScalarFunction GetFunction() {
@@ -4005,18 +4530,15 @@ struct PIIContainsFunction {
 // anofox_tab_pii_count(text) -> integer (count of PII matches) (alias: pii_count)
 struct PIICountFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
-        NERInterruptScope interrupt_scope(InterruptContext(state));
-        auto &engine = PIIEngine::Instance();
-        const auto config = StatementPIIConfig(StatementContext(state));
-
-        UnaryExecutor::Execute<string_t, int64_t>(
-            args.data[0], result, args.size(),
-            [&](string_t input) {
-                std::string text = input.GetString();
-                auto matches = engine.Detect(text, {}, config);
-                return static_cast<int64_t>(matches.size());
-            }
-        );
+        ExecutePIISummary<int64_t>(PIIArguments(args), state, result,
+                                   [](const std::vector<std::string> &texts, const PIIConfigSnapshot &config) {
+                                       std::vector<int64_t> counts;
+                                       counts.reserve(texts.size());
+                                       for (const auto &matches : DetectTexts(texts, {}, config)) {
+                                           counts.push_back(static_cast<int64_t>(matches.size()));
+                                       }
+                                       return counts;
+                                   });
     }
 
     static ScalarFunction GetFunction() {
@@ -4036,7 +4558,7 @@ struct PIIIsValidFunction {
         auto &engine = PIIEngine::Instance();
         // anofox_pii_deep_validation (phone numbers) as of the statement start
         const auto config = StatementPIIConfig(StatementContext(state));
-        const ActiveConfigScope active_scope(config);
+        const ActiveConfigScope active_scope(*config);
 
         UnaryExecutor::Execute<string_t, bool>(
             args.data[0], result, args.size(),
@@ -4124,21 +4646,6 @@ struct PIIIsValidCryptoFunction {
 // Type-Specific Detection Functions
 // ============================================================================
 
-// Helper to create match values as LIST(STRUCT(...))
-Value CreatePIIMatchListValue(const std::vector<PIIMatch> &matches) {
-    std::vector<Value> match_values;
-    for (const auto &match : matches) {
-        child_list_t<Value> struct_values;
-        struct_values.emplace_back("type", Value(PIITypeToString(match.type)));
-        struct_values.emplace_back("text", Value(match.matched_text));
-        struct_values.emplace_back("start_pos", Value::BIGINT(static_cast<int64_t>(match.start_pos)));
-        struct_values.emplace_back("end_pos", Value::BIGINT(static_cast<int64_t>(match.end_pos)));
-        struct_values.emplace_back("confidence", Value::DOUBLE(match.confidence));
-        match_values.push_back(Value::STRUCT(std::move(struct_values)));
-    }
-    return Value::LIST(GetPIIMatchStructType(), std::move(match_values));
-}
-
 // pii_detect_emails(text) -> LIST(STRUCT(...))
 struct PIIDetectEmailsFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
@@ -4217,53 +4724,88 @@ struct PIIDetectIBANsFunction {
 // ============================================================================
 
 // pii_detect_batch(texts VARCHAR[]) -> LIST(LIST(STRUCT(...)))
-// Returns an array of results, one for each input text
+// Returns an array of results, one for each input text; a NULL list gives NULL,
+// a NULL text in a list a NULL result list
 struct PIIDetectBatchFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
         NERInterruptScope interrupt_scope(InterruptContext(state));
-        auto &engine = PIIEngine::Instance();
         const auto config = StatementPIIConfig(StatementContext(state));
 
-        // Process each row (which contains an array)
-        for (idx_t i = 0; i < args.size(); i++) {
-            auto val = args.data[0].GetValue(i);
+        // A chunk of constants counts as one row, whose result becomes a constant vector
+        const bool all_constant = args.AllConstant();
+        const idx_t row_count = all_constant ? MinValue<idx_t>(args.size(), 1) : args.size();
 
-            if (val.IsNull()) {
-                result.SetValue(i, Value(LogicalType::SQLNULL));
+        UnifiedVectorFormat list_format;
+        args.data[0].ToUnifiedFormat(args.size(), list_format);
+        const auto lists = UnifiedVectorFormat::GetData<list_entry_t>(list_format);
+        UnifiedVectorFormat text_format;
+        ListVector::GetEntry(args.data[0]).ToUnifiedFormat(ListVector::GetListSize(args.data[0]), text_format);
+        const auto text_values = UnifiedVectorFormat::GetData<string_t>(text_format);
+
+        // The non-NULL texts of all lists of the chunk, detected as one batch
+        std::vector<std::string> texts;
+        idx_t element_count = 0;
+        for (idx_t row = 0; row < row_count; row++) {
+            const auto list_idx = list_format.sel->get_index(row);
+            if (!list_format.validity.RowIsValid(list_idx)) {
                 continue;
             }
-
-            // val is a LIST of VARCHARs
-            auto &list_val = ListValue::GetChildren(val);
-
-            // Collect texts for batch processing
-            std::vector<std::string> texts;
-            texts.reserve(list_val.size());
-            for (auto &item : list_val) {
-                if (item.IsNull()) {
-                    texts.push_back("");
-                } else {
-                    texts.push_back(item.GetValue<std::string>());
+            const auto &list = lists[list_idx];
+            element_count += list.length;
+            for (idx_t i = 0; i < list.length; i++) {
+                const auto text_idx = text_format.sel->get_index(list.offset + i);
+                if (text_format.validity.RowIsValid(text_idx)) {
+                    texts.push_back(text_values[text_idx].GetString());
                 }
             }
+        }
+        const auto text_matches = DetectTexts(texts, {}, *config);
+        idx_t match_count = 0;
+        for (const auto &matches : text_matches) {
+            match_count += matches.size();
+        }
 
-            // Run batch detection (pre-warms NER cache)
-            auto batch_results = engine.DetectBatch(texts, {}, config);
+        // Write the lists at both levels; Reserve before fetching any data pointer
+        result.SetVectorType(VectorType::FLAT_VECTOR);
+        ListVector::Reserve(result, element_count);
+        auto &inner_lists = ListVector::GetEntry(result);
+        ListVector::Reserve(inner_lists, match_count);
+        auto &match_structs = ListVector::GetEntry(inner_lists);
+        auto outer_entries = duckdb_compat::FlatData<list_entry_t>(result);
+        auto inner_entries = duckdb_compat::FlatData<list_entry_t>(inner_lists);
 
-            // Convert to LIST(LIST(STRUCT(...)))
-            std::vector<Value> outer_list;
-            outer_list.reserve(batch_results.size());
-
-            for (size_t j = 0; j < batch_results.size(); j++) {
-                if (list_val[j].IsNull()) {
-                    // Preserve NULL for NULL inputs
-                    outer_list.push_back(Value(LogicalType::SQLNULL));
-                } else {
-                    outer_list.push_back(CreatePIIMatchListValue(batch_results[j]));
-                }
+        size_t next_text = 0;
+        idx_t next_element = 0;
+        idx_t next_match = 0;
+        for (idx_t row = 0; row < row_count; row++) {
+            const auto list_idx = list_format.sel->get_index(row);
+            if (!list_format.validity.RowIsValid(list_idx)) {
+                FlatVector::SetNull(result, row, true);
+                continue;
             }
+            FlatVector::SetNull(result, row, false);
+            const auto &list = lists[list_idx];
+            outer_entries[row].offset = next_element;
+            outer_entries[row].length = list.length;
+            for (idx_t i = 0; i < list.length; i++, next_element++) {
+                inner_entries[next_element].offset = next_match;
+                inner_entries[next_element].length = 0;
+                const bool valid = text_format.validity.RowIsValid(text_format.sel->get_index(list.offset + i));
+                FlatVector::SetNull(inner_lists, next_element, !valid);
+                if (!valid) {
+                    continue;
+                }
+                const auto &matches = text_matches[next_text++];
+                inner_entries[next_element].length = matches.size();
+                WritePIIMatches(match_structs, next_match, matches);
+                next_match += matches.size();
+            }
+        }
+        ListVector::SetListSize(inner_lists, match_count);
+        ListVector::SetListSize(result, element_count);
 
-            result.SetValue(i, Value::LIST(GetPIIMatchListType(), std::move(outer_list)));
+        if (all_constant) {
+            result.SetVectorType(VectorType::CONSTANT_VECTOR);
         }
     }
 
@@ -4287,24 +4829,17 @@ struct PIIDetectBatchFunction {
 // Useful for UPDATE statements where you know the column contains a specific PII type
 struct PIIMaskColumnFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
-        NERInterruptScope interrupt_scope(InterruptContext(state));
-        auto &engine = PIIEngine::Instance();
-        const auto config = StatementPIIConfig(StatementContext(state));
-
         // The type and strategy are read per row; a NULL argument yields NULL for that row.
-        // Mask() returns the original text when nothing of the requested type is
-        // found, so a single call per row suffices (no separate Detect pass).
-        TernaryExecutor::Execute<string_t, string_t, string_t, string_t>(
-            args.data[0], args.data[1], args.data[2], result, args.size(),
-            [&](string_t input, string_t type_str, string_t strategy_str) {
-                auto pii_type = StringToPIIType(type_str.GetString());
-                if (pii_type == PIIType::UNKNOWN) {
-                    throw InvalidInputException("Unknown PII type: %s", type_str.GetString());
-                }
-                auto strategy = ParseMaskStrategy(strategy_str.GetString());
-                return StringVector::AddString(result, engine.Mask(input.GetString(), strategy, {pii_type}, config));
+        // A value without a match of the requested type stays as it is.
+        const PIIArguments arguments(args);
+        ExecutePIIMask(arguments, state, result, [&](idx_t row, const PIIConfigSnapshot &) {
+            const auto type_name = arguments.GetString(1, row);
+            const auto pii_type = StringToPIIType(type_name);
+            if (pii_type == PIIType::UNKNOWN) {
+                throw InvalidInputException("Unknown PII type: %s", type_name);
             }
-        );
+            return PIIMaskRequest {ParseMaskStrategy(arguments.GetString(2, row)), {pii_type}};
+        });
     }
 
     static ScalarFunction GetFunction() {
@@ -4321,9 +4856,9 @@ struct PIIMaskColumnFunction {
 struct PIIMaskValueFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
         auto &engine = PIIEngine::Instance();
-        // The phone default region of the HASH strategy, as of the statement start
+        // The key and the phone default region of the HASH strategy, as of the statement start
         const auto config = StatementPIIConfig(StatementContext(state));
-        const ActiveConfigScope active_scope(config);
+        const ActiveConfigScope active_scope(*config);
 
         TernaryExecutor::Execute<string_t, string_t, string_t, string_t>(
             args.data[0], args.data[1], args.data[2], result, args.size(),
@@ -4349,18 +4884,11 @@ struct PIIMaskValueFunction {
 // Shorthand for masking without specifying type - masks all PII types
 struct PIIRedactColumnFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
-        NERInterruptScope interrupt_scope(InterruptContext(state));
-        auto &engine = PIIEngine::Instance();
-        const auto config = StatementPIIConfig(StatementContext(state));
-
         // The strategy is read per row; a NULL argument yields NULL for that row.
-        BinaryExecutor::Execute<string_t, string_t, string_t>(
-            args.data[0], args.data[1], result, args.size(),
-            [&](string_t input, string_t strategy_str) {
-                auto strategy = ParseMaskStrategy(strategy_str.GetString());
-                return StringVector::AddString(result, engine.Mask(input.GetString(), strategy, {}, config));
-            }
-        );
+        const PIIArguments arguments(args);
+        ExecutePIIMask(arguments, state, result, [&](idx_t row, const PIIConfigSnapshot &) {
+            return PIIMaskRequest {ParseMaskStrategy(arguments.GetString(1, row)), {}};
+        });
     }
 
     static ScalarFunction GetFunction() {
@@ -4373,17 +4901,9 @@ struct PIIRedactColumnFunction {
 // pii_redact_column(value) -> VARCHAR (overload with default strategy)
 struct PIIRedactColumnDefaultFunction {
     static void Execute(DataChunk &args, ExpressionState &state, Vector &result) {
-        NERInterruptScope interrupt_scope(InterruptContext(state));
-        auto &engine = PIIEngine::Instance();
-        const auto config = StatementPIIConfig(StatementContext(state));
-        auto strategy = config.default_mask_strategy;
-
-        UnaryExecutor::Execute<string_t, string_t>(
-            args.data[0], result, args.size(),
-            [&](string_t input) {
-                return StringVector::AddString(result, engine.Mask(input.GetString(), strategy, {}, config));
-            }
-        );
+        ExecutePIIMask(PIIArguments(args), state, result, [](idx_t, const PIIConfigSnapshot &config) {
+            return PIIMaskRequest {config.default_mask_strategy, {}};
+        });
     }
 
     static ScalarFunction GetFunction() {
@@ -4517,7 +5037,7 @@ void PIIStatusFunction(ClientContext &context, TableFunctionInput &input, DataCh
         output.SetValue(1, i, Value(name));
 
         // Column 2: enabled under anofox_pii_enabled_types (opt-in types are off by default)
-        output.SetValue(2, i, Value::BOOLEAN(config.IsTypeEnabled(type)));
+        output.SetValue(2, i, Value::BOOLEAN(config->IsTypeEnabled(type)));
 
         // Column 3: pattern_info
         auto info_it = pattern_info.find(type);
@@ -4569,6 +5089,10 @@ unique_ptr<FunctionData> NERStatusBind(ClientContext &, TableFunctionBindInput &
     names.emplace_back("max_batch_size");
     return_types.emplace_back(LogicalTypeId::UBIGINT);
 
+    // Same value as onnx_available, whose name dates from the former ONNX backend
+    names.emplace_back("ner_available");
+    return_types.emplace_back(LogicalTypeId::BOOLEAN);
+
     return nullptr;
 }
 
@@ -4594,19 +5118,10 @@ void NERStatusFunction(ClientContext &context, TableFunctionInput &input, DataCh
 
     // onnx_available (keep column name for backward compatibility)
     output.data[0].SetValue(0, Value::BOOLEAN(true));
+    output.data[7].SetValue(0, Value::BOOLEAN(true));
 
     // model_status
-    std::string status_str;
-    switch (snapshot.status) {
-        case NERStatus::NOT_LOADED: status_str = "NOT_LOADED"; break;
-        case NERStatus::DOWNLOADING: status_str = "DOWNLOADING"; break;
-        case NERStatus::LOADED: status_str = "LOADED"; break;
-        case NERStatus::FAILED: status_str = "FAILED"; break;
-        case NERStatus::NOT_AVAILABLE: status_str = "NOT_AVAILABLE"; break;
-        case NERStatus::NOT_DOWNLOADED: status_str = "NOT_DOWNLOADED"; break;
-        default: status_str = "UNKNOWN"; break;
-    }
-    output.data[1].SetValue(0, Value(status_str));
+    output.data[1].SetValue(0, Value(NERStatusLabel(snapshot.status)));
 
     // model_path
     output.data[2].SetValue(0, Value(snapshot.model_path));
@@ -4621,6 +5136,7 @@ void NERStatusFunction(ClientContext &context, TableFunctionInput &input, DataCh
     output.data[5].SetValue(0, Value("ggml"));
     output.data[6].SetValue(0, Value::UBIGINT(0));
     output.data[0].SetValue(0, Value::BOOLEAN(false));
+    output.data[7].SetValue(0, Value::BOOLEAN(false));
     output.data[1].SetValue(0, Value("NOT_AVAILABLE"));
     output.data[2].SetValue(0, Value("N/A"));
     output.data[3].SetValue(0, Value::DOUBLE(0.0));
@@ -4635,49 +5151,21 @@ TableFunction CreateNERStatusFunction() {
 }
 
 // ============================================================================
-// pii_audit_table() Table Function - Row-level PII audit
+// Shared by the PII table functions
 // ============================================================================
+//
+// pii_scan_query and pii_audit_query read a subquery argument, chunk by chunk, as part of the
+// caller's own query. pii_scan_table and pii_audit_table resolve a table name and its columns and
+// are replaced by a call of them. So all four see what the caller sees: TEMP tables, the changes
+// of an open transaction, the search path.
 
-struct PIIAuditTableBindData : public TableFunctionData {
-    std::string table_name;
-    std::vector<std::string> column_filter;  // Empty = all columns that hold text
-    IdColumn id_column;                      // Optional pass-through identifier (#108)
-
-    PIIAuditTableBindData(const std::string &table, const std::vector<std::string> &cols)
-        : table_name(table), column_filter(cols) {}
-};
-
-// Resolve the columns to scan of a table or view. Without a filter: every column that holds
-// text (VARCHAR, JSON, and STRUCT/LIST/MAP/UNION values with text inside). With a filter: exactly the named columns, matched case-insensitively and of
-// any type (the scan queries cast them to VARCHAR); an unknown name is an error.
-// Shared by pii_audit_table and pii_scan_table. The relation is bound with a sibling
-// connection (LIMIT 0 reads no rows), the same way the scan itself reads it; a catalog
-// lookup would only find tables, and casting a view entry to a table entry crashed.
-// One column of a table to scan: its name and type, and whether it is scanned
+// One column of the input: its position and type, and whether it is scanned
 struct PIIScanColumn {
     std::string name;
-    std::string type;
+    LogicalType type;
+    idx_t input_idx;
     bool scan;
 };
-
-// The error of a query run on a sibling connection, as "<Type> Error: <message>" without the
-// "LINE 1: SELECT ..." excerpt of the internal query (which is not the user's SQL)
-static std::string QueryErrorText(const ErrorData &error) {
-    std::string message = error.Message();
-    const auto line = message.find("\n\nLINE ");
-    if (line != std::string::npos) {
-        message.erase(line);
-    }
-    return message;
-}
-
-// Whether table_name names a TEMP table or view of the calling connection: the table
-// functions read the table through a sibling connection, which cannot see it
-static bool IsTempRelation(ClientContext &context, const std::string &table_name) {
-    // resolved like every other relation name (LookupRelation: search path, attached databases)
-    auto relation = LookupRelation(context, table_name);
-    return relation.found && relation.is_temp;
-}
 
 // Whether a column of this type holds text: VARCHAR (JSON included) or a nested type (STRUCT,
 // LIST, ARRAY, MAP, UNION, in any combination) with a VARCHAR somewhere inside. Such a column
@@ -4706,70 +5194,97 @@ static bool ContainsText(const LogicalType &type) {
     }
 }
 
-// The columns pii_scan_table reports, in table order. Without a filter: every column, columns
-// that hold text (ContainsText) scanned and the others marked as skipped. With a filter: exactly
-// the named columns, all scanned.
-static std::vector<PIIScanColumn> ResolvePIIScanPlan(ClientContext &context, const std::string &function_name,
-                                                     const std::string &table_name,
-                                                     const std::vector<std::string> &column_filter) {
-    auto con = OpenSiblingConnection(context);
-    auto result = con.Query("SELECT * FROM " + BuildQueryTableRef(table_name) + " LIMIT 0");
-    if (result->HasError()) {
-        if (IsTempRelation(context, table_name)) {
-            throw InvalidInputException("%s: '%s' is a TEMP table, which is not supported: the table is read "
-                                        "through a separate connection that cannot see TEMP tables. Copy it into a "
-                                        "regular table first (CREATE TABLE ... AS SELECT * FROM %s)",
-                                        function_name, table_name, table_name);
-        }
-        // A table the caller cannot read either: "<fn>: table 't' does not exist", like the checks
-        RequireRelationColumns(context, function_name, table_name);
-        throw InvalidInputException("%s: cannot read table '%s': %s", function_name, table_name,
-                                    QueryErrorText(result->GetErrorObject()));
-    }
-    auto result_names = duckdb_compat::ResultNames(*result);
-    auto &result_types = duckdb_compat::ResultTypes(*result);
-    vector<std::string> available_names(result_names.begin(), result_names.end());
+// The names and types of the columns of a table or query
+struct PIISourceColumns {
+    vector<string> names;
+    vector<LogicalType> types;
+};
 
-    std::vector<bool> selected(available_names.size(), false);
+// The columns of the subquery argument
+static PIISourceColumns PIIQueryColumns(const TableFunctionBindInput &input) {
+    PIISourceColumns source;
+    for (const auto &name : input.input_table_names) {
+        source.names.push_back(duckdb_compat::Str(name));
+    }
+    source.types = input.input_table_types;
+    return source;
+}
+
+// The columns of a table or view as the caller sees it; a missing table is a BinderException
+static PIISourceColumns PIITableColumns(ClientContext &context, const std::string &function_name,
+                                        const std::string &table_name) {
+    PIISourceColumns source;
+    for (auto &column : RequireRelationColumns(context, function_name, table_name, {}, true)) {
+        source.names.push_back(std::move(column.name));
+        source.types.push_back(std::move(column.type));
+    }
+    return source;
+}
+
+// The columns a scan reports, in input order. Without a filter: every column, columns that hold
+// text (ContainsText) scanned and the others marked as skipped. With a filter: exactly the named
+// columns (matched case-insensitively, an unknown name is an error), all scanned: a column of any
+// other type is read as its VARCHAR rendering.
+static std::vector<PIIScanColumn> PlanPIIColumns(const std::string &function_name, const std::string &source_name,
+                                                 const PIISourceColumns &source, const vector<string> &column_filter) {
+    std::vector<bool> selected(source.names.size(), false);
     if (column_filter.empty()) {
-        for (idx_t i = 0; i < available_names.size(); i++) {
-            selected[i] = ContainsText(result_types[i]);
+        for (idx_t i = 0; i < source.names.size(); i++) {
+            selected[i] = ContainsText(source.types[i]);
         }
     } else {
-        for (auto idx : MatchColumnNames(function_name, table_name, available_names,
-                                             vector<std::string>(column_filter.begin(), column_filter.end()))) {
+        for (auto idx : MatchColumnNames(function_name, source_name, source.names, column_filter)) {
             selected[idx] = true;
         }
     }
 
     std::vector<PIIScanColumn> plan;
-    for (idx_t i = 0; i < available_names.size(); i++) {
+    for (idx_t i = 0; i < source.names.size(); i++) {
         if (selected[i] || column_filter.empty()) {
-            plan.push_back({available_names[i], result_types[i].ToString(), selected[i]});
+            plan.push_back(PIIScanColumn {source.names[i], source.types[i], i, selected[i]});
         }
     }
     return plan;
 }
 
-// The names of the columns to scan (see ResolvePIIScanPlan)
-static std::vector<std::string> ResolvePIIScanColumns(ClientContext &context, const std::string &function_name,
-                                                      const std::string &table_name,
-                                                      const std::vector<std::string> &column_filter) {
-    std::vector<std::string> columns;
-    for (auto &column : ResolvePIIScanPlan(context, function_name, table_name, column_filter)) {
-        if (column.scan) {
-            columns.push_back(std::move(column.name));
+// The non-NULL values of a column of the chunk as text, appended to texts, and their row numbers,
+// appended to rows
+static void CollectPIITexts(ClientContext &context, DataChunk &input, const PIIScanColumn &column,
+                            std::vector<std::string> &texts, std::vector<idx_t> &rows) {
+    const auto collect = [&](Vector &values) {
+        UnifiedVectorFormat format;
+        values.ToUnifiedFormat(input.size(), format);
+        const auto data = UnifiedVectorFormat::GetData<string_t>(format);
+        for (idx_t row = 0; row < input.size(); row++) {
+            const auto idx = format.sel->get_index(row);
+            if (format.validity.RowIsValid(idx)) {
+                texts.push_back(data[idx].GetString());
+                rows.push_back(row);
+            }
         }
+    };
+    auto &source = input.data[column.input_idx];
+    if (column.type.id() == LogicalTypeId::VARCHAR) {
+        collect(source);
+        return;
     }
-    return columns;
+    Vector rendered(LogicalType {LogicalTypeId::VARCHAR});
+    VectorOperations::Cast(context, source, rendered, input.size());
+    collect(rendered);
 }
 
-// The column filter of pii_audit_table / pii_scan_table: a comma-separated list of
-// column names, given as the second argument or by name (columns := 'a, b'). NULL
-// or an empty list means every column that holds text.
+// 'text' as an SQL string literal
+static std::string PIIStringLiteral(const std::string &text) {
+    return "'" + EscapeSqlStringLiteral(text) + "'";
+}
+
+// The column filter of the PII table functions: a list of column names (['a', 'b']) or a
+// comma-separated string ('a, b'; a name with a comma in double quotes), given by name
+// (columns := ...) or, for pii_scan_table / pii_audit_table, as the second argument. NULL or an
+// empty list means every column that holds text.
 static const char *PII_COLUMNS_PARAMETER = "columns";
 
-static std::vector<std::string> ParsePIIColumnFilter(TableFunctionBindInput &input, const std::string &function_name) {
+static vector<string> ParsePIIColumnFilter(const TableFunctionBindInput &input, const std::string &function_name) {
     const Value *columns = nullptr;
     if (input.inputs.size() > 1) {
         columns = &input.inputs[1];
@@ -4783,23 +5298,75 @@ static std::vector<std::string> ParsePIIColumnFilter(TableFunctionBindInput &inp
         }
         columns = named;
     }
-    std::vector<std::string> column_filter;
+    vector<string> column_filter;
     if (!columns || columns->IsNull()) {
         return column_filter;
     }
-    std::stringstream ss(columns->GetValue<std::string>());
-    std::string col;
-    while (std::getline(ss, col, ',')) {
-        col.erase(0, col.find_first_not_of(" \t"));
-        col.erase(col.find_last_not_of(" \t") + 1);
-        if (!col.empty()) {
-            column_filter.push_back(col);
+    const auto reject_type = [&] {
+        throw BinderException("%s: columns must be a VARCHAR ('a, b') or a VARCHAR[] (['a', 'b']), got %s",
+                              function_name, columns->type().ToString());
+    };
+    if (columns->type().id() == LogicalTypeId::VARCHAR) {
+        column_filter = ParseCommaSeparatedColumns(StringValue::Get(*columns));
+    } else if (columns->type().id() == LogicalTypeId::LIST) {
+        for (const auto &name : ListValue::GetChildren(*columns)) {
+            if (name.IsNull()) {
+                throw BinderException("%s: columns must not contain NULL", function_name);
+            }
+            if (name.type().id() != LogicalTypeId::VARCHAR) {
+                reject_type();
+            }
+            column_filter.push_back(StringValue::Get(name));
         }
+    } else {
+        reject_type();
     }
     AnofoxTrace(AnofoxLogLevel::Debug,
                 function_name + ": column filter of " + std::to_string(column_filter.size()) + " column(s)");
     return column_filter;
 }
+
+// include_values := false keeps the matched text out of the result of the PII table functions:
+// each match reads as its type label ("[EMAIL]"). Default true.
+static const char *PII_INCLUDE_VALUES_PARAMETER = "include_values";
+
+static void AddPIIIncludeValuesParameter(TableFunction &function) {
+    duckdb_compat::AddNamedParameter(function, PII_INCLUDE_VALUES_PARAMETER, LogicalType(LogicalTypeId::BOOLEAN));
+}
+
+static bool ParsePIIIncludeValues(const TableFunctionBindInput &input, const std::string &function_name) {
+    const auto *include_values = duckdb_compat::FindNamedParameter(input.named_parameters, PII_INCLUDE_VALUES_PARAMETER);
+    if (!include_values) {
+        return true;
+    }
+    if (include_values->IsNull()) {
+        throw BinderException("%s: include_values must not be NULL", function_name);
+    }
+    return include_values->GetValue<bool>();
+}
+
+// ============================================================================
+// pii_audit_query() / pii_audit_table() Table Functions - Row-level PII audit
+// ============================================================================
+
+// The strategy of the masked_value column; NULL or omitted: anofox_pii_default_mask_strategy
+static const char *PII_MASK_STRATEGY_PARAMETER = "mask_strategy";
+
+static std::optional<MaskStrategy> ParsePIIMaskStrategy(const TableFunctionBindInput &input) {
+    const auto *strategy = duckdb_compat::FindNamedParameter(input.named_parameters, PII_MASK_STRATEGY_PARAMETER);
+    if (!strategy || strategy->IsNull()) {
+        return std::nullopt;
+    }
+    return ParseMaskStrategy(strategy->ToString());
+}
+
+struct PIIAuditQueryBindData : public TableFunctionData {
+    std::vector<PIIScanColumn> columns;         // The scanned columns only
+    IdColumn id_column;                         // Optional pass-through identifier (#108)
+    idx_t id_input_idx = 0;                     // Its position in the input
+    bool include_values = true;                 // false: no matched text in clear in the output
+    std::optional<MaskStrategy> mask_strategy;  // Unset = anofox_pii_default_mask_strategy
+};
 
 struct PIIAuditTableResult {
     int64_t row_id;
@@ -4817,51 +5384,55 @@ struct PIIAuditTableResult {
                             start_pos(0), end_pos(0), confidence(0.0) {}
 };
 
-// Streaming audit state: the source table is scanned column by column and
-// chunk by chunk; only the matches of the most recent input chunk are
-// buffered, so neither the input nor the full match set is materialized.
-struct PIIAuditTableState : public GlobalTableFunctionState {
-    bool initialized = false;
-    // Columns to audit (resolved from the catalog on first call)
-    std::vector<std::string> columns_to_scan;
-    idx_t column_idx = 0;
-    // Active streaming scan over the current column; the connection must
-    // outlive its streaming query result
-    unique_ptr<Connection> connection;
-    unique_ptr<QueryResult> column_result;
-    int64_t source_row = 0;  // 1-based row position within the current column scan
-    // Configuration snapshot taken once for the whole audit
-    PIIConfigSnapshot config;
-    MaskStrategy mask_strategy = MaskStrategy::REDACT;
-    // Matches detected but not yet emitted (bounded: refilled only when drained)
+// The configuration snapshot of the whole audit, and the rows read so far. A query with several
+// pipelines (UNION ALL) has one local state per pipeline, so the counter is atomic.
+struct PIIAuditQueryState : public GlobalTableFunctionState {
+    std::shared_ptr<const PIIConfigSnapshot> config;
+    std::atomic<int64_t> rows_read {0};
+};
+
+// The matches of the current input chunk that are not emitted yet: neither the input nor the
+// full match set is materialized
+struct PIIAuditQueryLocalState : public LocalTableFunctionState {
+    bool chunk_ingested = false;  // the current input chunk is in `pending`
     std::vector<PIIAuditTableResult> pending;
     idx_t pending_offset = 0;
 };
 
-unique_ptr<GlobalTableFunctionState> PIIAuditTableInit(ClientContext &, TableFunctionInitInput &) {
-    return make_uniq<PIIAuditTableState>();
+static unique_ptr<GlobalTableFunctionState> PIIAuditQueryInit(ClientContext &context, TableFunctionInitInput &) {
+    auto state = make_uniq<PIIAuditQueryState>();
+    state->config = StatementPIIConfig(&context);
+    return state;
 }
 
-unique_ptr<FunctionData> PIIAuditTableBind(ClientContext &context, TableFunctionBindInput &input,
-                                            vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
-    PostHogTelemetry::Instance().RecordFunctionCall("pii_audit_table");
+static unique_ptr<LocalTableFunctionState> PIIAuditQueryInitLocal(ExecutionContext &, TableFunctionInitInput &,
+                                                                  GlobalTableFunctionState *) {
+    return make_uniq<PIIAuditQueryLocalState>();
+}
 
-    // Get table name (required)
-    if (input.inputs.empty()) {
-        throw BinderException("pii_audit_table requires a table name");
+// The id_column := '<col>' parameter as a position in the source columns; invalid when not given.
+// (BindIdColumn resolves it through a sibling connection, which does not see TEMP tables.)
+static optional_idx ResolvePIIIdColumn(const TableFunctionBindInput &input, const std::string &function_name,
+                                       const std::string &source_name, const PIISourceColumns &source) {
+    const auto *param = duckdb_compat::FindNamedParameter(input.named_parameters, ID_COLUMN_PARAMETER);
+    if (!param || param->IsNull()) {
+        return optional_idx();
     }
-    auto table_name = RequireNonNullArgument(input, 0, "pii_audit_table", "table_name");
-    RejectUncommittedChanges(context, "pii_audit_table");
-
-    // Get optional column filter (second argument or columns := ...)
-    auto column_filter = ParsePIIColumnFilter(input, "pii_audit_table");
-    // Resolve the filter now so an unknown column is a bind error; the scan uses the
-    // table's own spelling of each name
-    if (!column_filter.empty()) {
-        column_filter = ResolvePIIScanColumns(context, "pii_audit_table", table_name, column_filter);
+    const auto requested = param->ToString();
+    if (requested.empty()) {
+        throw BinderException("%s: id_column must be a non-empty column name", function_name);
     }
+    for (idx_t i = 0; i < source.names.size(); i++) {
+        if (StringUtil::CIEquals(source.names[i], requested)) {
+            return optional_idx(i);
+        }
+    }
+    throw BinderException("%s: id_column '%s' not found in table '%s'", function_name, requested, source_name);
+}
 
-    // Define output columns matching PIIAuditResult struct
+// The output columns of an audit; an id_column named like one of them is an error
+static void AddPIIAuditColumns(const std::string &function_name, const IdColumn &id_column,
+                               vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
     names.emplace_back("row_id");
     return_types.emplace_back(LogicalTypeId::BIGINT);
 
@@ -4889,135 +5460,115 @@ unique_ptr<FunctionData> PIIAuditTableBind(ClientContext &context, TableFunction
     names.emplace_back("matched_text");
     return_types.emplace_back(LogicalTypeId::VARCHAR);
 
-    // Every output row is row-level, so id_column is valid in any call
-    auto id_column = BindIdColumn(context, input, "pii_audit_table", table_name, true, "");
-    InsertIdColumn(id_column, "pii_audit_table", return_types, names);
-
-    auto bind_data = make_uniq<PIIAuditTableBindData>(table_name, column_filter);
-    bind_data->id_column = std::move(id_column);
-    return std::move(bind_data);
+    InsertIdColumn(id_column, function_name, return_types, names);
 }
 
-void PIIAuditTableFunction(ClientContext &context, TableFunctionInput &input, DataChunk &output) {
-    auto &state = input.global_state->Cast<PIIAuditTableState>();
-    auto &bind_data = input.bind_data->Cast<PIIAuditTableBindData>();
-    auto &engine = PIIEngine::Instance();
-    NERInterruptScope interrupt_scope(&context);
-
-    try {
-        if (!state.initialized) {
-            state.initialized = true;
-            // Resolve the text columns to audit and snapshot the
-            // configuration once for the whole scan; enabled_types and
-            // min_confidence are applied centrally by PIIEngine::Detect
-            state.columns_to_scan = ResolvePIIScanColumns(context, "pii_audit_table", bind_data.table_name, bind_data.column_filter);
-            state.config = StatementPIIConfig(&context);
-            state.mask_strategy = state.config.default_mask_strategy;
+static unique_ptr<FunctionData> PIIAuditQueryBind(ClientContext &, TableFunctionBindInput &input,
+                                                  vector<LogicalType> &return_types,
+                                                  duckdb_compat::BindNames &names) {
+    static const std::string FUNCTION_NAME = "pii_audit_query";
+    const auto source = PIIQueryColumns(input);
+    auto bind_data = make_uniq<PIIAuditQueryBindData>();
+    for (auto &column : PlanPIIColumns(FUNCTION_NAME, "<query>", source, ParsePIIColumnFilter(input, FUNCTION_NAME))) {
+        if (column.scan) {
+            bind_data->columns.push_back(std::move(column));
         }
+    }
+    bind_data->include_values = ParsePIIIncludeValues(input, FUNCTION_NAME);
+    bind_data->mask_strategy = ParsePIIMaskStrategy(input);
+    const auto id_idx = ResolvePIIIdColumn(input, FUNCTION_NAME, "<query>", source);
+    if (id_idx.IsValid()) {
+        bind_data->id_input_idx = id_idx.GetIndex();
+        bind_data->id_column = IdColumn {source.names[id_idx.GetIndex()], source.types[id_idx.GetIndex()]};
+    }
+    AddPIIAuditColumns(FUNCTION_NAME, bind_data->id_column, return_types, names);
+    AnofoxTrace(AnofoxLogLevel::Debug,
+                "pii_audit_query: auditing " + std::to_string(bind_data->columns.size()) + " column(s)");
+    return bind_data;
+}
 
-        // Refill the pending buffer by streaming input chunks until at least
-        // one match is found or all columns are exhausted. The buffer only
-        // ever holds the matches of a single input chunk.
-        while (state.pending_offset >= state.pending.size()) {
-            state.pending.clear();
-            state.pending_offset = 0;
+// Detects the PII of one input chunk, column by column, into local.pending
+static void AuditPIIChunk(ClientContext &context, const PIIAuditQueryBindData &bind_data, PIIAuditQueryState &state,
+                          PIIAuditQueryLocalState &local, DataChunk &input) {
+    const auto &engine = PIIEngine::Instance();
+    const auto &config = *state.config;
+    const auto mask_strategy = bind_data.mask_strategy.value_or(config.default_mask_strategy);
+    // 1-based; NULL rows keep their position in the numbering
+    const auto first_row_id = state.rows_read.fetch_add(static_cast<int64_t>(input.size())) + 1;
 
-            if (!state.column_result) {
-                if (state.column_idx >= state.columns_to_scan.size()) {
-                    break;  // All columns audited
-                }
-                const auto &col_name = state.columns_to_scan[state.column_idx];
-                // The id column (if any) is read in the same query as the
-                // audited column, so each id stays with its own row
-                std::string query = "SELECT CAST(" + QuoteSqlIdentifier(col_name) + " AS VARCHAR)" +
-                                    bind_data.id_column.SelectSuffix() +
-                                    " FROM " + BuildQueryTableRef(bind_data.table_name);
+    // The values of all columns as one batch: those of column i end at column_ends[i]
+    std::vector<std::string> texts;
+    std::vector<idx_t> rows;
+    std::vector<size_t> column_ends;
+    for (const auto &column : bind_data.columns) {
+        CollectPIITexts(context, input, column, texts, rows);
+        column_ends.push_back(texts.size());
+    }
+    // enabled_types and min_confidence of the snapshot are applied by the engine
+    const auto threads = static_cast<size_t>(TaskScheduler::GetScheduler(context).NumberOfThreads());
+    const auto text_matches = DetectTexts(texts, {}, config, threads);
 
-                // Execute as a streaming query on a dedicated connection
-                // (the connection must outlive the streaming result)
-                state.connection = make_uniq<Connection>(OpenSiblingConnection(context));
-                auto result = StreamQuery(*state.connection, query);
-                if (result->HasError()) {
-                    AnofoxTrace(AnofoxLogLevel::Warn, "pii_audit_table: Error querying column " + col_name);
-                    state.connection.reset();
-                    state.column_idx++;
-                    continue;
-                }
-                state.column_result = std::move(result);
-                state.source_row = 0;
-            }
-
-            // One input chunk is audited per iteration; DuckDB does not check for an interrupt
-            // until this callback returns
-            ThrowIfInterrupted(context);
-            auto chunk = state.column_result->Fetch();
-            if (!chunk || chunk->size() == 0) {
-                if (state.column_result->HasError()) {
-                    AnofoxTrace(AnofoxLogLevel::Warn, "pii_audit_table: Error querying column " +
-                                                          state.columns_to_scan[state.column_idx]);
-                }
-                state.column_result.reset();
-                state.connection.reset();
-                state.column_idx++;
-                continue;
-            }
-
-            const auto &col_name = state.columns_to_scan[state.column_idx];
-            UnifiedVectorFormat fmt;
-            chunk->data[0].ToUnifiedFormat(chunk->size(), fmt);
-            auto values = UnifiedVectorFormat::GetData<string_t>(fmt);
-
-            for (idx_t row = 0; row < chunk->size(); row++) {
-                state.source_row++;  // NULL rows keep their position in the numbering
-                auto idx = fmt.sel->get_index(row);
-                if (!fmt.validity.RowIsValid(idx)) {
-                    continue;
-                }
-                std::string text = values[idx].GetString();
-
-                // Detect PII in this value (the snapshot's enabled_types and
-                // min_confidence are applied)
-                auto matches = engine.Detect(text, {}, state.config);
-                if (matches.empty()) {
-                    continue;
-                }
-                // Mask covers the whole value, so it is identical for every
-                // match of this row; compute it once
-                std::string masked = engine.Mask(text, state.mask_strategy, {}, state.config);
-                Value id_value = bind_data.id_column.Enabled() ? chunk->data[1].GetValue(row) : Value();
-
-                for (const auto &match : matches) {
-                    PIIAuditTableResult res;
-                    res.row_id = state.source_row;
-                    res.column_name = col_name;
-                    res.pii_type = match.type;
-                    res.original_value = text;
-                    res.masked_value = masked;
-                    res.matched_text = match.matched_text;
-                    res.start_pos = static_cast<int64_t>(match.start_pos);
-                    res.end_pos = static_cast<int64_t>(match.end_pos);
-                    res.confidence = match.confidence;
-                    res.id_value = id_value;
-
-                    state.pending.push_back(std::move(res));
-                }
-            }
+    size_t column_pos = 0;
+    for (size_t i = 0; i < texts.size(); i++) {
+        while (i >= column_ends[column_pos]) {
+            column_pos++;
         }
-    } catch (const Exception &) {
-        // Already a DuckDB error with a pii_audit_table message; wrapping it
-        // would show its JSON serialisation
-        throw;
-    } catch (const std::exception &e) {
-        throw InvalidInputException("pii_audit_table: Failed to audit table - %s", e.what());
+        const auto &text = texts[i];
+        const auto &matches = text_matches[i];
+        if (matches.empty()) {
+            continue;
+        }
+        // Masking covers the whole value, so it is identical for every match
+        // of this value; compute it once
+        const std::string masked = engine.MaskFromMatches(text, matches, mask_strategy, config);
+        const std::string original =
+            bind_data.include_values ? text : engine.MaskFromMatches(text, matches, MaskStrategy::REDACT, config);
+        const Value id_value =
+            bind_data.id_column.Enabled() ? input.data[bind_data.id_input_idx].GetValue(rows[i]) : Value();
+
+        for (const auto &match : matches) {
+            PIIAuditTableResult res;
+            res.row_id = first_row_id + static_cast<int64_t>(rows[i]);
+            res.column_name = bind_data.columns[column_pos].name;
+            res.pii_type = match.type;
+            res.original_value = original;
+            res.masked_value = masked;
+            res.matched_text = bind_data.include_values
+                                   ? match.matched_text
+                                   : engine.MaskValue(match.matched_text, match.type, MaskStrategy::REDACT);
+            res.start_pos = static_cast<int64_t>(match.start_pos);
+            res.end_pos = static_cast<int64_t>(match.end_pos);
+            res.confidence = match.confidence;
+            res.id_value = id_value;
+            local.pending.push_back(std::move(res));
+        }
+    }
+}
+
+static OperatorResultType PIIAuditQueryFunction(ExecutionContext &execution, TableFunctionInput &data,
+                                                DataChunk &input, DataChunk &output) {
+    auto &bind_data = data.bind_data->Cast<PIIAuditQueryBindData>();
+    auto &state = data.global_state->Cast<PIIAuditQueryState>();
+    auto &local = data.local_state->Cast<PIIAuditQueryLocalState>();
+
+    // The same input chunk comes back until its matches are drained (HAVE_MORE_OUTPUT)
+    if (!local.chunk_ingested) {
+        NERInterruptScope interrupt_scope(&execution.client);
+        ThrowIfInterrupted(execution.client);
+        try {
+            AuditPIIChunk(execution.client, bind_data, state, local, input);
+        } catch (const Exception &) {
+            // Already a DuckDB error; wrapping it would show its JSON serialisation
+            throw;
+        } catch (const std::exception &e) {
+            throw InvalidInputException("pii_audit_query: Failed to audit the input - %s", e.what());
+        }
+        local.chunk_ingested = true;
     }
 
     // Emit up to STANDARD_VECTOR_SIZE pending match rows
-    idx_t remaining = state.pending.size() - state.pending_offset;
-    idx_t count = MinValue<idx_t>(remaining, STANDARD_VECTOR_SIZE);
+    const idx_t count = MinValue<idx_t>(local.pending.size() - local.pending_offset, STANDARD_VECTOR_SIZE);
     duckdb_compat::SetChildCardinality(output, count);
-    if (count == 0) {
-        return;
-    }
 
     // With id_column the id sits at index 1 and shifts the rest by one
     const idx_t id_col = bind_data.id_column.Enabled() ? 1 : 0;
@@ -5038,7 +5589,7 @@ void PIIAuditTableFunction(ClientContext &context, TableFunctionInput &input, Da
     auto matched_texts = duckdb_compat::FlatData<string_t>(matched_text_vec);
 
     for (idx_t i = 0; i < count; i++) {
-        const auto &res = state.pending[state.pending_offset + i];
+        const auto &res = local.pending[local.pending_offset + i];
         row_ids[i] = res.row_id;
         if (id_col) {
             output.data[id_col].SetValue(i, res.id_value);
@@ -5053,45 +5604,146 @@ void PIIAuditTableFunction(ClientContext &context, TableFunctionInput &input, Da
         matched_texts[i] = StringVector::AddString(matched_text_vec, res.matched_text);
     }
 
-    state.pending_offset += count;
+    local.pending_offset += count;
+    if (local.pending_offset < local.pending.size()) {
+        return OperatorResultType::HAVE_MORE_OUTPUT;
+    }
+    local.pending.clear();
+    local.pending_offset = 0;
+    local.chunk_ingested = false;
+    return OperatorResultType::NEED_MORE_INPUT;
 }
 
-TableFunctionSet CreatePIIAuditTableFunctionSet() {
-    TableFunctionSet set("anofox_tab_pii_audit_table");
+static void AddPIIMaskStrategyParameter(TableFunction &function) {
+    duckdb_compat::AddNamedParameter(function, PII_MASK_STRATEGY_PARAMETER, LogicalType(LogicalTypeId::VARCHAR));
+}
 
-    // Version 1: table_name only
-    TableFunction func1("anofox_tab_pii_audit_table",
-                        {LogicalType::VARCHAR},
-                        DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIAuditTableFunction), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIAuditTableBind), PIIAuditTableInit);
-    AddIdColumnParameter(func1);
-    duckdb_compat::AddNamedParameter(func1, PII_COLUMNS_PARAMETER, LogicalType(LogicalTypeId::VARCHAR));
-    set.AddFunction(func1);
+static void AddPIIColumnsParameter(TableFunction &function) {
+    // ANY: a VARCHAR or a VARCHAR[] (ParsePIIColumnFilter)
+    duckdb_compat::AddNamedParameter(function, PII_COLUMNS_PARAMETER, LogicalType(LogicalTypeId::ANY));
+}
 
-    // Version 2: table_name + column filter
-    TableFunction func2("anofox_tab_pii_audit_table",
-                        {LogicalType::VARCHAR, LogicalType::VARCHAR},
-                        DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIAuditTableFunction), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIAuditTableBind), PIIAuditTableInit);
-    AddIdColumnParameter(func2);
-    set.AddFunction(func2);
+static TableFunction CreatePIIAuditQueryFunction() {
+    TableFunction function("anofox_tab_pii_audit_query", {LogicalType(LogicalTypeId::TABLE)}, nullptr,
+                           DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIAuditQueryBind), PIIAuditQueryInit);
+    function.in_out_function = PIIAuditQueryFunction;
+    function.init_local = PIIAuditQueryInitLocal;
+    function.order_preservation_type = OrderPreservationType::INSERTION_ORDER;
+    AddIdColumnParameter(function);
+    AddPIIColumnsParameter(function);
+    AddPIIIncludeValuesParameter(function);
+    AddPIIMaskStrategyParameter(function);
+    return function;
+}
 
+// pii_audit_table(...) -> SELECT * FROM anofox_tab_pii_audit_query((SELECT <columns> FROM <table>), ...)
+static unique_ptr<TableRef> PIIAuditTableBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+    MarkStatementAlwaysRebind(input);
+    static const std::string FUNCTION_NAME = "pii_audit_table";
+    PostHogTelemetry::Instance().RecordFunctionCall(FUNCTION_NAME);
+
+    const auto table_name = RequireNonNullArgument(input, 0, FUNCTION_NAME, "table_name");
+    const auto column_filter = ParsePIIColumnFilter(input, FUNCTION_NAME);
+    const bool include_values = ParsePIIIncludeValues(input, FUNCTION_NAME);
+    const auto mask_strategy = ParsePIIMaskStrategy(input);
+
+    // A missing table, an unknown column or a bad id_column is an error of pii_audit_table, not of
+    // the generated query
+    const auto source = PIITableColumns(context, FUNCTION_NAME, table_name);
+    const auto plan = PlanPIIColumns(FUNCTION_NAME, table_name, source, column_filter);
+    const auto id_idx = ResolvePIIIdColumn(input, FUNCTION_NAME, table_name, source);
+    std::string id_name;
+    if (id_idx.IsValid()) {
+        id_name = source.names[id_idx.GetIndex()];
+        vector<LogicalType> return_types;
+        duckdb_compat::BindNames names;
+        AddPIIAuditColumns(FUNCTION_NAME, IdColumn {id_name, source.types[id_idx.GetIndex()]}, return_types, names);
+    }
+
+    std::vector<std::string> scanned;
+    bool id_scanned = false;
+    for (const auto &column : plan) {
+        if (column.scan) {
+            scanned.push_back(column.name);
+            id_scanned = id_scanned || (id_idx.IsValid() && column.input_idx == id_idx.GetIndex());
+        }
+    }
+    // Without any column to audit the output is empty, but still has its columns
+    const bool nothing_to_scan = scanned.empty();
+    if (nothing_to_scan) {
+        scanned.push_back(id_idx.IsValid() ? id_name : source.names[0]);
+        id_scanned = true;
+    }
+
+    std::string select_list;
+    std::string column_list;
+    for (const auto &name : scanned) {
+        const std::string separator = select_list.empty() ? "" : ", ";
+        select_list += separator + QuoteSqlIdentifier(name);
+        column_list += separator + PIIStringLiteral(name);
+    }
+    if (id_idx.IsValid() && !id_scanned) {
+        select_list += ", " + QuoteSqlIdentifier(id_name);
+    }
+
+    std::string sql = "SELECT * FROM anofox_tab_pii_audit_query((SELECT " + select_list + " FROM " +
+                      BuildQueryTableRef(table_name) + (nothing_to_scan ? " LIMIT 0" : "") + "), columns := [" +
+                      column_list + "], include_values := " + (include_values ? "true" : "false");
+    if (id_idx.IsValid()) {
+        sql += ", id_column := " + PIIStringLiteral(id_name);
+    }
+    if (mask_strategy) {
+        sql += ", mask_strategy := " + PIIStringLiteral(MaskStrategyToString(*mask_strategy));
+    }
+    sql += ")";
+    AnofoxTrace(AnofoxLogLevel::Debug, "pii_audit_table: auditing " +
+                                           std::to_string(nothing_to_scan ? 0 : scanned.size()) + " column(s)");
+    return ParseSubquery(sql, context, FUNCTION_NAME + ": failed to plan table audit");
+}
+
+// The overloads of pii_scan_table / pii_audit_table: (table_name), with the column filter as
+// columns := ..., and (table_name, columns) where ANY accepts a VARCHAR, a VARCHAR[] or NULL
+// without ambiguity between two 2-argument overloads
+template <class ADD_PARAMETERS>
+static TableFunctionSet CreatePIITableFunctionSet(const std::string &name, table_function_bind_replace_t bind_replace,
+                                                  ADD_PARAMETERS &&add_parameters) {
+    TableFunctionSet set {duckdb_compat::FunctionName(name)};
+    const LogicalType varchar(LogicalTypeId::VARCHAR);
+    const vector<vector<LogicalType>> signatures = {{varchar}, {varchar, LogicalType(LogicalTypeId::ANY)}};
+    for (const auto &arguments : signatures) {
+        TableFunction function(duckdb_compat::FunctionName(name), arguments, nullptr, nullptr);
+        function.bind_replace = bind_replace;
+        add_parameters(function, arguments.size() == 1);
+        set.AddFunction(function);
+    }
     return set;
 }
 
+static TableFunctionSet CreatePIIAuditTableFunctionSet() {
+    return CreatePIITableFunctionSet("anofox_tab_pii_audit_table",
+                                     DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIAuditTableBindReplace),
+                                     [](TableFunction &function, bool named_columns) {
+                                         AddIdColumnParameter(function);
+                                         if (named_columns) {
+                                             AddPIIColumnsParameter(function);
+                                         }
+                                         AddPIIIncludeValuesParameter(function);
+                                         AddPIIMaskStrategyParameter(function);
+                                     });
+}
+
 // ============================================================================
-// pii_scan_table() Table Function
+// pii_scan_query() / pii_scan_table() Table Functions - PII summary per column
 // ============================================================================
 
-struct PIIScanTableBindData : public TableFunctionData {
-    std::string table_name;
-    std::vector<std::string> column_filter;  // Empty = all columns that hold text
-
-    PIIScanTableBindData(const std::string &table, const std::vector<std::string> &cols)
-        : table_name(table), column_filter(cols) {}
+struct PIIScanQueryBindData : public TableFunctionData {
+    std::vector<PIIScanColumn> columns;  // Columns to report, scanned or skipped
+    bool include_values = true;          // false: no matched text in clear in the output
 };
 
-// One output row of pii_scan_table: a PII type found in a column (status "scanned"), or a
-// column without any match ("no_match"), skipped for its type ("skipped (DATE)") or not
-// readable ("error (...)"); the last three have pii_type UNKNOWN (output NULL)
+// One output row of a scan: a PII type found in a column (status "scanned"), or a column
+// without any match ("no_match") or skipped for its type ("skipped (DATE)"); the last two
+// have pii_type UNKNOWN (output NULL)
 struct PIIScanTableResult {
     std::string column_name;
     PIIType pii_type;
@@ -5118,26 +5770,64 @@ PIIScanTableResult MakePIIScanStatusRow(const std::string &column_name, int64_t 
     return row;
 }
 
-// Streaming scan state: columns are scanned one at a time with streamed
-// input chunks; only the (small) per-column aggregates of columns that have
-// not been emitted yet are buffered.
-struct PIIScanTableState : public GlobalTableFunctionState {
-    bool initialized = false;
-    // Columns to report (resolved on first call), scanned or skipped
-    std::vector<PIIScanColumn> columns_to_scan;
-    idx_t column_idx = 0;
+// What the scan found in one column so far
+struct PIIColumnSummary {
+    int64_t values_scanned = 0;
+    std::unordered_map<PIIType, PIIScanTableResult> types;
+};
+
+// Scan state: the input is streamed, only the (small) summaries per column are kept.
+//
+// The summary is emitted at the end of the input. DuckDB calls the end once per pipeline, and a
+// query can have several (UNION ALL, RIGHT and FULL joins) without telling which is the last. So
+// one pipeline owns the summary: the first that reads a text, or, when none did, the first that
+// ends. A text from another pipeline is an error, never a value silently left out.
+struct PIIScanQueryState : public GlobalTableFunctionState {
+    std::atomic<idx_t> pipelines {0};
     // Configuration snapshot taken once for the whole scan
-    PIIConfigSnapshot config;
-    // Aggregated results of scanned columns that have not been emitted yet
-    std::vector<PIIScanTableResult> pending;
-    idx_t pending_offset = 0;
+    std::shared_ptr<const PIIConfigSnapshot> config;
     // Whether the configured types include NER types, and the values scanned
     // so far (for the large-scan warning, logged once per scan)
     bool wants_ner = false;
     int64_t total_values = 0;
     bool large_scan_warned = false;
-    // The PII types the configuration applies, sorted by name (see CheckedPIITypes)
-    std::vector<std::string> configured_types;
+    std::vector<PIIColumnSummary> summaries;  // one per column of the bind data
+
+    // Called for the texts of a pipeline (numbered from 1), before they are scanned
+    void Claim(idx_t pipeline) {
+        std::lock_guard<std::mutex> guard(mutex_);
+        if (finished_ || (owner_ != 0 && owner_ != pipeline)) {
+            throw InvalidInputException(
+                "pii_scan_query: DuckDB runs this query in several parts (UNION ALL, RIGHT or FULL JOIN), which "
+                "cannot be summarised together. Materialize it first: "
+                "pii_scan_query((WITH s AS MATERIALIZED (<query>) SELECT * FROM s))");
+        }
+        owner_ = pipeline;
+    }
+
+    // Called at the end of a pipeline: whether it emits the summary
+    bool Finish(idx_t pipeline) {
+        std::lock_guard<std::mutex> guard(mutex_);
+        if (finished_ || (owner_ != 0 && owner_ != pipeline)) {
+            return false;
+        }
+        finished_ = true;
+        return true;
+    }
+
+private:
+    std::mutex mutex_;
+    idx_t owner_ = 0;  // 0 = none yet
+    bool finished_ = false;
+};
+
+struct PIIScanQueryLocalState : public LocalTableFunctionState {
+    explicit PIIScanQueryLocalState(idx_t pipeline_p) : pipeline(pipeline_p) {}
+
+    const idx_t pipeline;
+    bool ended = false;
+    std::vector<PIIScanTableResult> pending;  // output rows not emitted yet
+    idx_t pending_offset = 0;
 };
 
 // The PII types a scan applies under the configuration, sorted by name: the enabled
@@ -5172,28 +5862,27 @@ static std::string ActiveNERModelName() {
 #endif
 }
 
-unique_ptr<GlobalTableFunctionState> PIIScanTableInit(ClientContext &, TableFunctionInitInput &) {
-    return make_uniq<PIIScanTableState>();
+static unique_ptr<GlobalTableFunctionState> PIIScanQueryInit(ClientContext &context, TableFunctionInitInput &input) {
+    auto state = make_uniq<PIIScanQueryState>();
+    state->config = StatementPIIConfig(&context);
+    state->wants_ner = WantsNERTypes(state->config->enabled_types);
+    state->summaries.resize(input.bind_data->Cast<PIIScanQueryBindData>().columns.size());
+    return state;
 }
 
-unique_ptr<FunctionData> PIIScanTableBind(ClientContext &context, TableFunctionBindInput &input,
-                                           vector<LogicalType> &return_types, duckdb_compat::BindNames &names) {
-    PostHogTelemetry::Instance().RecordFunctionCall("pii_scan_table");
+static unique_ptr<LocalTableFunctionState> PIIScanQueryInitLocal(ExecutionContext &, TableFunctionInitInput &,
+                                                                 GlobalTableFunctionState *global_state) {
+    return make_uniq<PIIScanQueryLocalState>(++global_state->Cast<PIIScanQueryState>().pipelines);
+}
 
-    // Get table name (required)
-    if (input.inputs.empty()) {
-        throw BinderException("pii_scan_table requires a table name");
-    }
-    auto table_name = RequireNonNullArgument(input, 0, "pii_scan_table", "table_name");
-    RejectUncommittedChanges(context, "pii_scan_table");
-
-    // Get optional column filter (second argument or columns := ...)
-    auto column_filter = ParsePIIColumnFilter(input, "pii_scan_table");
-    // Resolve the filter now so an unknown column is a bind error; the scan uses the
-    // table's own spelling of each name
-    if (!column_filter.empty()) {
-        column_filter = ResolvePIIScanColumns(context, "pii_scan_table", table_name, column_filter);
-    }
+static unique_ptr<FunctionData> PIIScanQueryBind(ClientContext &, TableFunctionBindInput &input,
+                                                 vector<LogicalType> &return_types,
+                                                 duckdb_compat::BindNames &names) {
+    static const std::string FUNCTION_NAME = "pii_scan_query";
+    auto bind_data = make_uniq<PIIScanQueryBindData>();
+    bind_data->columns = PlanPIIColumns(FUNCTION_NAME, "<query>", PIIQueryColumns(input),
+                                        ParsePIIColumnFilter(input, FUNCTION_NAME));
+    bind_data->include_values = ParsePIIIncludeValues(input, FUNCTION_NAME);
 
     // Define output columns
     names.emplace_back("column_name");
@@ -5225,229 +5914,261 @@ unique_ptr<FunctionData> PIIScanTableBind(ClientContext &context, TableFunctionB
     names.emplace_back("ner_model");
     return_types.emplace_back(LogicalTypeId::VARCHAR);
 
-    return make_uniq<PIIScanTableBindData>(table_name, column_filter);
+    AnofoxTrace(AnofoxLogLevel::Debug,
+                "pii_scan_query: reporting " + std::to_string(bind_data->columns.size()) + " column(s)");
+    return bind_data;
 }
 
-void PIIScanTableFunction(ClientContext &context, TableFunctionInput &input, DataChunk &output) {
-    auto &state = input.global_state->Cast<PIIScanTableState>();
-    auto &bind_data = input.bind_data->Cast<PIIScanTableBindData>();
-    auto &engine = PIIEngine::Instance();
-    NERInterruptScope interrupt_scope(&context);
+// Adds the matches of one input chunk to the summaries
+static void ScanPIIChunk(ClientContext &context, const PIIScanQueryBindData &bind_data, PIIScanQueryState &state,
+                         idx_t pipeline, DataChunk &input) {
+    // The values of all columns as one batch: those of column i end at column_ends[i]
+    std::vector<std::string> texts;
+    std::vector<idx_t> rows;
+    std::vector<size_t> column_ends;
+    for (const auto &column : bind_data.columns) {
+        if (column.scan) {
+            CollectPIITexts(context, input, column, texts, rows);
+        }
+        column_ends.push_back(texts.size());
+    }
+    if (texts.empty()) {
+        return;
+    }
+    state.Claim(pipeline);
 
+    const auto threads = static_cast<size_t>(TaskScheduler::GetScheduler(context).NumberOfThreads());
+    const auto text_matches = DetectTexts(texts, {}, *state.config, threads);
+    state.total_values += static_cast<int64_t>(texts.size());
+    if (state.wants_ner && !state.large_scan_warned && state.total_values > NER_LARGE_SCAN_VALUES &&
+        !NERUnavailable()) {
+        state.large_scan_warned = true;
+        AnofoxTrace(AnofoxLogLevel::Warn,
+                    "pii_scan_query: the input has more than " + std::to_string(NER_LARGE_SCAN_VALUES) +
+                        " values to scan with the NER model (NAME, ORGANIZATION, LOCATION, MISC), "
+                        "which takes tens of milliseconds per distinct text value. To scan faster, "
+                        "restrict anofox_pii_enabled_types to the pattern-based types you need");
+    }
+
+    // In column and row order, so the samples are the first matches of each column
+    const auto &engine = PIIEngine::Instance();
+    size_t text_idx = 0;
+    for (size_t column_idx = 0; column_idx < bind_data.columns.size(); column_idx++) {
+        auto &summary = state.summaries[column_idx];
+        summary.values_scanned += static_cast<int64_t>(column_ends[column_idx] - text_idx);
+        for (; text_idx < column_ends[column_idx]; text_idx++) {
+            for (const auto &match : text_matches[text_idx]) {
+                auto &res = summary.types[match.type];
+                res.match_count++;
+                // Keep up to 5 samples
+                if (res.sample_values.size() < 5) {
+                    res.sample_values.push_back(
+                        bind_data.include_values
+                            ? match.matched_text
+                            : engine.MaskValue(match.matched_text, match.type, MaskStrategy::REDACT));
+                }
+                res.confidence_sum += match.confidence;
+            }
+        }
+    }
+}
+
+static OperatorResultType PIIScanQueryFunction(ExecutionContext &execution, TableFunctionInput &data,
+                                               DataChunk &input, DataChunk &output) {
+    auto &bind_data = data.bind_data->Cast<PIIScanQueryBindData>();
+    auto &state = data.global_state->Cast<PIIScanQueryState>();
+    auto &local = data.local_state->Cast<PIIScanQueryLocalState>();
+    NERInterruptScope interrupt_scope(&execution.client);
+    ThrowIfInterrupted(execution.client);
+
+    // The summary comes at the end of the input (PIIScanQueryFinish)
+    duckdb_compat::SetChildCardinality(output, 0);
     try {
-        if (!state.initialized) {
-            state.initialized = true;
-            // Resolve the text columns to scan and snapshot the
-            // configuration once for the whole scan
-            state.columns_to_scan = ResolvePIIScanPlan(context, "pii_scan_table", bind_data.table_name, bind_data.column_filter);
-            state.config = StatementPIIConfig(&context);
-            state.wants_ner = WantsNERTypes(state.config.enabled_types);
-        }
-
-        // Scan one source column at a time until at least one aggregate row
-        // is available; input chunks are streamed and never fully
-        // materialized. Per-type aggregation requires consuming a full
-        // column before its summary rows can be emitted.
-        while (state.pending_offset >= state.pending.size() && state.column_idx < state.columns_to_scan.size()) {
-            state.pending.clear();
-            state.pending_offset = 0;
-
-            const auto &column = state.columns_to_scan[state.column_idx];
-            const auto &col_name = column.name;
-            state.column_idx++;
-
-            // A column that is not scanned is still reported, so the result
-            // accounts for every column of the table
-            if (!column.scan) {
-                state.pending.push_back(MakePIIScanStatusRow(col_name, 0, "skipped (" + column.type + ")"));
-                continue;
-            }
-
-            // Build query to get the non-NULL column values
-            std::string query = "SELECT CAST(" + QuoteSqlIdentifier(col_name) + " AS VARCHAR) FROM " +
-                                BuildQueryTableRef(bind_data.table_name) + " WHERE " +
-                                QuoteSqlIdentifier(col_name) + " IS NOT NULL";
-
-            // Execute as a streaming query using a new connection
-            auto con = OpenSiblingConnection(context);
-            auto result = StreamQuery(con, query);
-            if (result->HasError()) {
-                AnofoxTrace(AnofoxLogLevel::Warn, "pii_scan_table: Error querying column " + col_name);
-                state.pending.push_back(MakePIIScanStatusRow(col_name, 0, "error (" + QueryErrorText(result->GetErrorObject()) + ")"));
-                continue;
-            }
-
-            // Aggregate PII detections by type
-            std::unordered_map<PIIType, PIIScanTableResult> col_results;
-            std::vector<std::string> batch_texts;
-            int64_t values_scanned = 0;
-
-            while (true) {
-                // A whole column is scanned in this callback, so DuckDB never checks for an
-                // interrupt in between: check per input chunk (and per NER inference)
-                ThrowIfInterrupted(context);
-                auto chunk = result->Fetch();
-                if (!chunk || chunk->size() == 0) break;
-
-                UnifiedVectorFormat fmt;
-                chunk->data[0].ToUnifiedFormat(chunk->size(), fmt);
-                auto values = UnifiedVectorFormat::GetData<string_t>(fmt);
-
-                // Collect all texts from this chunk for batch processing
-                // (NULLs are filtered in the query; keep a placeholder for safety)
-                batch_texts.clear();
-                batch_texts.reserve(chunk->size());
-                for (idx_t row = 0; row < chunk->size(); row++) {
-                    auto idx = fmt.sel->get_index(row);
-                    batch_texts.emplace_back(fmt.validity.RowIsValid(idx) ? values[idx].GetString()
-                                                                          : std::string());
-                }
-
-                // Run batch detection (pre-warms NER cache)
-                auto batch_matches = engine.DetectBatch(batch_texts, {}, state.config);
-                values_scanned += static_cast<int64_t>(batch_texts.size());
-                state.total_values += static_cast<int64_t>(batch_texts.size());
-                if (state.wants_ner && !state.large_scan_warned && state.total_values > NER_LARGE_SCAN_VALUES &&
-                    !NERUnavailable()) {
-                    state.large_scan_warned = true;
-                    AnofoxTrace(AnofoxLogLevel::Warn,
-                                "pii_scan_table: '" + bind_data.table_name + "' has more than " +
-                                    std::to_string(NER_LARGE_SCAN_VALUES) +
-                                    " values to scan with the NER model (NAME, ORGANIZATION, LOCATION, MISC), "
-                                    "which takes tens of milliseconds per distinct text value. To scan faster, "
-                                    "restrict anofox_pii_enabled_types to the pattern-based types you need");
-                }
-
-                // Process results
-                for (size_t i = 0; i < batch_matches.size(); i++) {
-                    for (const auto &match : batch_matches[i]) {
-                        auto &res = col_results[match.type];
-                        res.column_name = col_name;
-                        res.pii_type = match.type;
-                        res.match_count++;
-                        // Keep up to 5 samples
-                        if (res.sample_values.size() < 5) {
-                            res.sample_values.push_back(match.matched_text);
-                        }
-                        res.confidence_sum += match.confidence;
-                    }
-                }
-            }
-            if (result->HasError()) {
-                AnofoxTrace(AnofoxLogLevel::Warn, "pii_scan_table: Error querying column " + col_name);
-                state.pending.push_back(MakePIIScanStatusRow(col_name, values_scanned, "error (" + QueryErrorText(result->GetErrorObject()) + ")"));
-                continue;
-            }
-            // NER types were requested but the model could not run: say so in
-            // the status, so a clean result is not mistaken for "no names"
-            const bool ner_unavailable = NERUnavailable();
-            const std::string ner_note = state.wants_ner && ner_unavailable ? " (NER unavailable)" : "";
-            // The types and the model are judged after the column is scanned: the
-            // first NER call loads (or fails to load) the model
-            const auto checked_types = CheckedPIITypes(state.config, ner_unavailable);
-            const std::string ner_model = state.wants_ner ? ActiveNERModelName() : std::string();
-            AnofoxTrace(AnofoxLogLevel::Debug, "pii_scan_table: column " + col_name + " checked " +
-                                                   std::to_string(checked_types.size()) + " type(s), NER model '" +
-                                                   ner_model + "'");
-            if (col_results.empty()) {
-                auto row = MakePIIScanStatusRow(col_name, values_scanned, "no_match" + ner_note);
-                row.checked_types = checked_types;
-                row.ner_model = ner_model;
-                state.pending.push_back(std::move(row));
-                continue;
-            }
-
-            // Stage this column's aggregates for emission, ordered by
-            // pii_type so the output order does not depend on hash order.
-            // confidence is the mean of the match confidences (1.0 for
-            // regex matches, the model score for NER matches)
-            const size_t first_pending = state.pending.size();
-            for (auto &[type, res] : col_results) {
-                res.confidence = res.confidence_sum / static_cast<double>(res.match_count);
-                res.values_scanned = values_scanned;
-                res.status += ner_note;
-                res.checked_types = checked_types;
-                res.ner_model = ner_model;
-                state.pending.push_back(std::move(res));
-            }
-            std::sort(state.pending.begin() + static_cast<std::ptrdiff_t>(first_pending), state.pending.end(),
-                      [](const PIIScanTableResult &a, const PIIScanTableResult &b) {
-                          return PIITypeToString(a.pii_type) < PIITypeToString(b.pii_type);
-                      });
-        }
+        ScanPIIChunk(execution.client, bind_data, state, local.pipeline, input);
     } catch (const Exception &) {
-        // Already a DuckDB error with a pii_scan_table message; wrapping it
-        // would show its JSON serialisation
+        // Already a DuckDB error; wrapping it would show its JSON serialisation
         throw;
     } catch (const std::exception &e) {
-        throw InvalidInputException("pii_scan_table: Failed to scan table - %s", e.what());
+        throw InvalidInputException("pii_scan_query: Failed to scan the input - %s", e.what());
     }
-
-    // Emit pending aggregate rows (at most a handful per column)
-    idx_t remaining = state.pending.size() - state.pending_offset;
-    idx_t count = MinValue<idx_t>(remaining, STANDARD_VECTOR_SIZE);
-    duckdb_compat::SetChildCardinality(output, count);
-
-    for (idx_t i = 0; i < count; i++) {
-        const auto &res = state.pending[state.pending_offset + i];
-
-        // Column 0: column_name
-        output.SetValue(0, i, Value(res.column_name));
-
-        // Rows without a match (no_match, skipped, error) have no type,
-        // samples or confidence
-        const bool has_match = res.pii_type != PIIType::UNKNOWN;
-
-        // Column 1: pii_type
-        output.SetValue(1, i, has_match ? Value(PIITypeToString(res.pii_type)) : Value(LogicalType::VARCHAR));
-
-        // Column 2: match_count
-        output.SetValue(2, i, Value::BIGINT(res.match_count));
-
-        // Column 3: sample_values (LIST)
-        std::vector<Value> sample_list;
-        for (const auto &sample : res.sample_values) {
-            sample_list.push_back(Value(sample));
-        }
-        output.SetValue(3, i, Value::LIST(LogicalTypeId::VARCHAR, std::move(sample_list)));
-
-        // Column 4: confidence
-        output.SetValue(4, i, has_match ? Value::DOUBLE(res.confidence) : Value(LogicalType::DOUBLE));
-
-        // Column 5: values_scanned, column 6: status
-        output.SetValue(5, i, Value::BIGINT(res.values_scanned));
-        output.SetValue(6, i, Value(res.status));
-
-        // Column 7: checked_types (empty for skipped and unreadable columns),
-        // column 8: ner_model (NULL when the model did not run on the column)
-        std::vector<Value> checked;
-        for (const auto &type : res.checked_types) {
-            checked.push_back(Value(type));
-        }
-        output.SetValue(7, i, Value::LIST(LogicalTypeId::VARCHAR, std::move(checked)));
-        output.SetValue(8, i, res.ner_model.empty() ? Value(LogicalType::VARCHAR) : Value(res.ner_model));
-    }
-
-    state.pending_offset += count;
+    return OperatorResultType::NEED_MORE_INPUT;
 }
 
-TableFunctionSet CreatePIIScanTableFunctionSet() {
-    TableFunctionSet set("anofox_tab_pii_scan_table");
+// The output rows of the scan, in column order
+static std::vector<PIIScanTableResult> MakePIIScanRows(const PIIScanQueryBindData &bind_data,
+                                                       PIIScanQueryState &state) {
+    // NER types were requested but the model could not run: say so in the status, so a clean
+    // result is not mistaken for "no names". Judged after the scan: the first NER call loads
+    // (or fails to load) the model
+    const bool ner_unavailable = NERUnavailable();
+    const std::string ner_note = state.wants_ner && ner_unavailable ? " (NER unavailable)" : "";
+    const auto checked_types = CheckedPIITypes(*state.config, ner_unavailable);
+    const std::string ner_model = state.wants_ner ? ActiveNERModelName() : std::string();
+    AnofoxTrace(AnofoxLogLevel::Debug, "pii_scan_query: checked " + std::to_string(checked_types.size()) +
+                                           " type(s) on " + std::to_string(state.total_values) +
+                                           " value(s), NER model '" + ner_model + "'");
 
-    // Version 1: table_name only
-    TableFunction func1("anofox_tab_pii_scan_table",
-                        {LogicalType::VARCHAR},
-                        DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIScanTableFunction), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIScanTableBind), PIIScanTableInit);
-    duckdb_compat::AddNamedParameter(func1, PII_COLUMNS_PARAMETER, LogicalType(LogicalTypeId::VARCHAR));
-    set.AddFunction(func1);
+    std::vector<PIIScanTableResult> rows;
+    for (size_t column_idx = 0; column_idx < bind_data.columns.size(); column_idx++) {
+        const auto &column = bind_data.columns[column_idx];
+        auto &summary = state.summaries[column_idx];
+        // A column that is not scanned is still reported, so the result
+        // accounts for every column of the input
+        if (!column.scan) {
+            rows.push_back(MakePIIScanStatusRow(column.name, 0, "skipped (" + column.type.ToString() + ")"));
+            continue;
+        }
+        if (summary.types.empty()) {
+            auto row = MakePIIScanStatusRow(column.name, summary.values_scanned, "no_match" + ner_note);
+            row.checked_types = checked_types;
+            row.ner_model = ner_model;
+            rows.push_back(std::move(row));
+            continue;
+        }
 
-    // Version 2: table_name + column filter
-    TableFunction func2("anofox_tab_pii_scan_table",
-                        {LogicalType::VARCHAR, LogicalType::VARCHAR},
-                        DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIScanTableFunction), DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIScanTableBind), PIIScanTableInit);
-    set.AddFunction(func2);
+        // Ordered by pii_type so the output order does not depend on hash
+        // order. confidence is the mean of the match confidences (1.0 for
+        // regex matches, the model score for NER matches)
+        const auto first_row = static_cast<std::ptrdiff_t>(rows.size());
+        for (auto &[type, res] : summary.types) {
+            res.column_name = column.name;
+            res.pii_type = type;
+            res.confidence = res.confidence_sum / static_cast<double>(res.match_count);
+            res.values_scanned = summary.values_scanned;
+            res.status += ner_note;
+            res.checked_types = checked_types;
+            res.ner_model = ner_model;
+            rows.push_back(std::move(res));
+        }
+        std::sort(rows.begin() + first_row, rows.end(), [](const PIIScanTableResult &a, const PIIScanTableResult &b) {
+            return PIITypeToString(a.pii_type) < PIITypeToString(b.pii_type);
+        });
+    }
+    return rows;
+}
 
-    return set;
+static OperatorFinalizeResultType PIIScanQueryFinish(ExecutionContext &execution, TableFunctionInput &data,
+                                                     DataChunk &output) {
+    auto &bind_data = data.bind_data->Cast<PIIScanQueryBindData>();
+    auto &state = data.global_state->Cast<PIIScanQueryState>();
+    auto &local = data.local_state->Cast<PIIScanQueryLocalState>();
+    if (!local.ended) {
+        local.ended = true;
+        if (state.Finish(local.pipeline)) {
+            NERInterruptScope interrupt_scope(&execution.client);
+            local.pending = MakePIIScanRows(bind_data, state);
+        }
+    }
+
+    const idx_t count = MinValue<idx_t>(local.pending.size() - local.pending_offset, STANDARD_VECTOR_SIZE);
+    duckdb_compat::SetChildCardinality(output, count);
+
+    const auto text_list = [](const std::vector<std::string> &texts) {
+        vector<Value> values;
+        for (const auto &text : texts) {
+            values.emplace_back(text);
+        }
+        return Value::LIST(LogicalTypeId::VARCHAR, std::move(values));
+    };
+    const Value null_text {LogicalType(LogicalTypeId::VARCHAR)};
+    for (idx_t i = 0; i < count; i++) {
+        const auto &res = local.pending[local.pending_offset + i];
+        // Rows without a match (no_match, skipped) have no type, samples or confidence
+        const bool has_match = res.pii_type != PIIType::UNKNOWN;
+        output.data[0].SetValue(i, Value(res.column_name));
+        output.data[1].SetValue(i, has_match ? Value(PIITypeToString(res.pii_type)) : null_text);
+        output.data[2].SetValue(i, Value::BIGINT(res.match_count));
+        output.data[3].SetValue(i, text_list(res.sample_values));
+        output.data[4].SetValue(i, has_match ? Value::DOUBLE(res.confidence)
+                                             : Value(LogicalType(LogicalTypeId::DOUBLE)));
+        output.data[5].SetValue(i, Value::BIGINT(res.values_scanned));
+        output.data[6].SetValue(i, Value(res.status));
+        // checked_types is empty for skipped columns, ner_model NULL when the
+        // model did not run on the column
+        output.data[7].SetValue(i, text_list(res.checked_types));
+        output.data[8].SetValue(i, res.ner_model.empty() ? null_text : Value(res.ner_model));
+    }
+    local.pending_offset += count;
+    return local.pending_offset < local.pending.size() ? OperatorFinalizeResultType::HAVE_MORE_OUTPUT
+                                                       : OperatorFinalizeResultType::FINISHED;
+}
+
+static TableFunction CreatePIIScanQueryFunction() {
+    TableFunction function("anofox_tab_pii_scan_query", {LogicalType(LogicalTypeId::TABLE)}, nullptr,
+                           DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIScanQueryBind), PIIScanQueryInit);
+    function.in_out_function = PIIScanQueryFunction;
+    function.in_out_function_final = PIIScanQueryFinish;
+    function.init_local = PIIScanQueryInitLocal;
+    function.order_preservation_type = OrderPreservationType::INSERTION_ORDER;
+    AddPIIColumnsParameter(function);
+    AddPIIIncludeValuesParameter(function);
+    return function;
+}
+
+// pii_scan_table(...) -> SELECT * FROM anofox_tab_pii_scan_query((<rows of the table>), ...)
+//
+// A base table is read directly. Any other source (a view, a file) is materialized first, because
+// it may
+// - run in several pipelines (UNION ALL, RIGHT and FULL joins), see PIIScanQueryState;
+// - be known to be empty (WHERE false): DuckDB then drops the call itself and with it the row
+//   per column. A row of NULLs, which adds no value to the scan, prevents that.
+// Without a column to scan only that row is read.
+static unique_ptr<TableRef> PIIScanTableBindReplace(ClientContext &context, TableFunctionBindInput &input) {
+    MarkStatementAlwaysRebind(input);
+    static const std::string FUNCTION_NAME = "pii_scan_table";
+    PostHogTelemetry::Instance().RecordFunctionCall(FUNCTION_NAME);
+
+    const auto table_name = RequireNonNullArgument(input, 0, FUNCTION_NAME, "table_name");
+    const auto column_filter = ParsePIIColumnFilter(input, FUNCTION_NAME);
+    const bool include_values = ParsePIIIncludeValues(input, FUNCTION_NAME);
+
+    // A missing table or an unknown column is an error of pii_scan_table, not of the generated query
+    const auto source = PIITableColumns(context, FUNCTION_NAME, table_name);
+    const auto plan = PlanPIIColumns(FUNCTION_NAME, table_name, source, column_filter);
+    const bool any_scanned =
+        std::any_of(plan.begin(), plan.end(), [](const PIIScanColumn &column) { return column.scan; });
+
+    // Without a filter all columns are passed on: the skipped ones are reported as well
+    std::string select_list = "*";
+    std::string arguments;
+    if (!column_filter.empty()) {
+        select_list.clear();
+        std::string column_list;
+        for (const auto &column : plan) {
+            const std::string separator = select_list.empty() ? "" : ", ";
+            select_list += separator + QuoteSqlIdentifier(column.name);
+            column_list += separator + PIIStringLiteral(column.name);
+        }
+        arguments = ", columns := [" + column_list + "]";
+    }
+    arguments += std::string(", include_values := ") + (include_values ? "true" : "false");
+
+    const std::string table_rows = "SELECT " + select_list + " FROM " + BuildQueryTableRef(table_name);
+    const auto relation = LookupRelation(context, table_name);
+    const bool read_directly = any_scanned && relation.found && !relation.is_view;
+    std::string rows = table_rows;
+    if (!read_directly) {
+        const std::string null_row = "SELECT __anofox_none.* FROM (SELECT 1) AS __anofox_one LEFT JOIN (" +
+                                     table_rows + " LIMIT 0) AS __anofox_none ON TRUE";
+        rows = "WITH __anofox_pii_source AS MATERIALIZED (" +
+               (any_scanned ? table_rows + " UNION ALL " + null_row : null_row) +
+               ") SELECT * FROM __anofox_pii_source";
+    }
+    AnofoxTrace(AnofoxLogLevel::Debug, "pii_scan_table: reporting " + std::to_string(plan.size()) + " column(s)" +
+                                           (read_directly ? "" : ", source materialized"));
+    return ParseSubquery("SELECT * FROM anofox_tab_pii_scan_query((" + rows + ")" + arguments + ")", context,
+                         FUNCTION_NAME + ": failed to plan table scan");
+}
+
+static TableFunctionSet CreatePIIScanTableFunctionSet() {
+    return CreatePIITableFunctionSet("anofox_tab_pii_scan_table",
+                                     DATAZOO_GUARD(ANOFOX_TABULAR_BANNER, PIIScanTableBindReplace),
+                                     [](TableFunction &function, bool named_columns) {
+                                         if (named_columns) {
+                                             AddPIIColumnsParameter(function);
+                                         }
+                                         AddPIIIncludeValuesParameter(function);
+                                     });
 }
 
 } // anonymous namespace
@@ -5560,6 +6281,12 @@ unique_ptr<FunctionData> PIIRedactColumnBind(ClientContext &) {
 // PII Configuration Option Setters
 // ============================================================================
 
+// Shown instead of a configured anofox_pii_hash_key
+static constexpr const char *REDACTED_HASH_KEY = "<redacted>";
+static constexpr const char *HASH_KEY_DESCRIPTION =
+    "Secret key of the 'hash' masking strategy: with a key it is an HMAC-SHA-256 instead of an unkeyed SHA-256 "
+    "(empty = no key). The key is never shown";
+
 void SetPIIMinConfidenceOption(ClientContext &, SetScope, Value &parameter) {
     if (parameter.IsNull()) {
         throw InvalidInputException("anofox_pii_min_confidence cannot be NULL");
@@ -5604,6 +6331,19 @@ void SetPIIRequireChecksumOption(ClientContext &, SetScope, Value &parameter) {
         throw InvalidInputException("anofox_pii_require_checksum cannot be NULL");
     }
     PIIConfig::Get().SetRequireChecksum(BooleanValue::Get(parameter));
+}
+
+void SetPIIHashKeyOption(ClientContext &, SetScope, Value &parameter) {
+    if (parameter.IsNull()) {
+        throw InvalidInputException("anofox_pii_hash_key cannot be NULL (RESET anofox_pii_hash_key clears the key)");
+    }
+    const auto key = parameter.ToString();
+    PIIConfig::Get().SetHashKey(key);
+    // DuckDB keeps `parameter` as the value current_setting() and
+    // duckdb_settings() show: never the key itself
+    parameter = Value(key.empty() ? "" : REDACTED_HASH_KEY);
+    AnofoxTrace(AnofoxLogLevel::Debug, key.empty() ? "pii: hash key cleared, the hash strategy uses plain SHA-256"
+                                                   : "pii: hash key set, the hash strategy uses HMAC-SHA-256");
 }
 
 void SetPIIDeepValidationOption(ClientContext &, SetScope, Value &parameter) {
@@ -5655,7 +6395,8 @@ void PIIConfigFunction(ClientContext &context, TableFunctionInput &input, DataCh
     // Single consistent snapshot of the configuration. Each value is shown as
     // current_setting() and duckdb_settings() show it: the strategy in lower
     // case, the confidence as a DOUBLE prints, the default type set empty
-    const auto config = StatementPIIConfig(&context);
+    const auto statement_config = StatementPIIConfig(&context);
+    const auto &config = *statement_config;
     const auto enabled_types_str = EnabledTypesToString(config.enabled_types);
 
     std::vector<ConfigOption> options = {
@@ -5673,7 +6414,10 @@ void PIIConfigFunction(ClientContext &context, TableFunctionInput &input, DataCh
          "Validate detected phone numbers with the built-in phone module and drop those whose length is " "impossible for their country"},
         {"anofox_pii_require_checksum",
          config.require_checksum ? "true" : "false",
-         "Drop IBAN and credit card matches that fail their checksum (false: report them at confidence 0.6)"}
+         "Drop IBAN and credit card matches that fail their checksum (false: report them at confidence 0.6)"},
+        {"anofox_pii_hash_key",
+         config.hash_key.empty() ? "" : REDACTED_HASH_KEY,
+         HASH_KEY_DESCRIPTION}
     };
 
     if (state.current_row >= options.size()) {
@@ -5739,7 +6483,13 @@ void RegisterPIIOptions(ExtensionLoader &loader) {
                               Value::BOOLEAN(true),
                               SetPIIRequireChecksumOption);
 
-    AnofoxTrace(AnofoxLogLevel::Info, "PII configuration options registered");
+    config.AddExtensionOption("anofox_pii_hash_key",
+                              HASH_KEY_DESCRIPTION,
+                              LogicalTypeId::VARCHAR,
+                              Value(""),
+                              SetPIIHashKeyOption);
+
+    AnofoxTrace(AnofoxLogLevel::Debug, "PII configuration options registered");
 }
 
 void RegisterPIIFunctions(ExtensionLoader &loader) {
@@ -6017,6 +6767,24 @@ void RegisterPIIFunctions(ExtensionLoader &loader) {
         auto pii_audit_set = CreatePIIAuditTableFunctionSet();
         RegisterTableFunctionSetWithAlias(loader, pii_audit_set, "pii_audit_table", {std::move(desc)});
     }
+    // anofox_tab_pii_scan_query (alias: pii_scan_query)
+    {
+        FunctionDescription desc;
+        desc.description = "Scans all string columns of a query result and returns a summary of detected PII types per column.";
+        desc.parameter_names = {"query"};
+        desc.examples = {"SELECT * FROM pii_scan_query((SELECT * FROM customers WHERE country = 'DE'));"};
+        desc.categories = {"pii", "audit"};
+        RegisterTableFunctionWithAlias(loader, CreatePIIScanQueryFunction(), "pii_scan_query", {std::move(desc)});
+    }
+    // anofox_tab_pii_audit_query (alias: pii_audit_query)
+    {
+        FunctionDescription desc;
+        desc.description = "Returns a row-level audit of PII detected in all string columns of a query result.";
+        desc.parameter_names = {"query"};
+        desc.examples = {"SELECT * FROM pii_audit_query((SELECT * FROM customers WHERE country = 'DE'));"};
+        desc.categories = {"pii", "audit"};
+        RegisterTableFunctionWithAlias(loader, CreatePIIAuditQueryFunction(), "pii_audit_query", {std::move(desc)});
+    }
     // anofox_ner_status - NER model status (no alias, direct name)
     {
         FunctionDescription desc;
@@ -6038,7 +6806,7 @@ void RegisterPIIFunctions(ExtensionLoader &loader) {
         RegisterTableFunctionWithAlias(loader, pii_config_func, "pii_config", {std::move(desc)});
     }
 
-    AnofoxTrace(AnofoxLogLevel::Info, "PII detection functions registered");
+    AnofoxTrace(AnofoxLogLevel::Debug, "PII detection functions registered");
 }
 
 } // namespace anofox

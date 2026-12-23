@@ -1,0 +1,556 @@
+# name: test/sql/anofox_opus_w2_net_master.test
+# description: Chunk-wise processing of the email, money, phone and VAT functions:
+#              repeated domains across the validation modes, exact money arithmetic and
+#              range checks above 2^53 thousandths, bulk invalid phone numbers, and the
+#              syntax rules of all 29 VAT prefixes with the Spanish K/L/M numbers.
+#              Never uses the network: the email domains are reserved (RFC 2606), so the
+#              DNS stage rejects them before any lookup.
+# group: [anofox_tabular]
+
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular;
+
+statement ok
+SET anofox_tab_trace_level = 'warn';
+
+# ----------------------------------------------------------------------
+# Email: repeated domains in one chunk, all modes
+# ----------------------------------------------------------------------
+
+# The email settings are process-wide; other test files may leave a pattern behind
+statement ok
+RESET anofox_tab_email_regex_pattern;
+
+statement ok
+RESET anofox_tab_email_default_validation;
+
+statement ok
+SET anofox_tab_email_dns_timeout_ms = 500;
+
+statement ok
+SET anofox_tab_email_smtp_connect_timeout_ms = 100;
+
+statement ok
+SET anofox_tab_email_smtp_read_timeout_ms = 100;
+
+# More than one vector of rows. Kinds 0, 1 and 7 repeat a domain with changing local
+# parts, 2 and 3 repeat one address; 4 is malformed, 5 NULL and 6 blank. Every kind
+# meets every mode 100 times.
+statement ok
+CREATE TABLE addresses AS
+SELECT i AS id,
+       i % 8 AS kind,
+       CASE i % 8
+           WHEN 0 THEN 'user' || i || '@mail-a.invalid'
+           WHEN 1 THEN 'user' || i || '@MAIL-A.invalid'
+           WHEN 2 THEN 'info@shop.test'
+           WHEN 3 THEN 'info@shop.example'
+           WHEN 4 THEN 'not-an-email'
+           WHEN 5 THEN NULL
+           WHEN 6 THEN ''
+           ELSE '  user' || i || '@mail-b.invalid  '
+       END AS email,
+       CASE i % 5
+           WHEN 0 THEN 'regex'
+           WHEN 1 THEN 'dns'
+           WHEN 2 THEN 'smtp'
+           WHEN 3 THEN NULL
+           ELSE ' FULL '
+       END AS check_mode
+FROM range(4000) t(i);
+
+query ITTTI
+SELECT kind, (r).valid, (r).stage, (r).reason, count(*)
+FROM (SELECT kind, email_validate(email, 'regex') AS r FROM addresses)
+GROUP BY ALL ORDER BY kind;
+----
+0	true	regex	NULL	500
+1	true	regex	NULL	500
+2	true	regex	NULL	500
+3	true	regex	NULL	500
+4	false	regex	invalid_format	500
+5	NULL	NULL	NULL	500
+6	false	regex	empty	500
+7	true	regex	NULL	500
+
+query ITTTI
+SELECT kind, (r).valid, (r).stage, (r).reason, count(*)
+FROM (SELECT kind, email_validate(email, 'dns') AS r FROM addresses)
+GROUP BY ALL ORDER BY kind;
+----
+0	false	dns	dns_reserved_domain	500
+1	false	dns	dns_reserved_domain	500
+2	false	dns	dns_reserved_domain	500
+3	false	dns	dns_reserved_domain	500
+4	false	regex	invalid_format	500
+5	NULL	NULL	NULL	500
+6	false	regex	empty	500
+7	false	dns	dns_reserved_domain	500
+
+# The smtp mode stops at the DNS stage: no host, no session
+query ITTTIII
+SELECT kind, (r).valid, (r).stage, (r).reason,
+       max(len((r).mx_hosts)), max(len((r).smtp_debug.transcript)), count(*)
+FROM (SELECT kind, email_validate(email, 'smtp') AS r FROM addresses WHERE kind <> 5)
+GROUP BY ALL ORDER BY kind;
+----
+0	false	dns	dns_reserved_domain	0	0	500
+1	false	dns	dns_reserved_domain	0	0	500
+2	false	dns	dns_reserved_domain	0	0	500
+3	false	dns	dns_reserved_domain	0	0	500
+4	false	regex	invalid_format	0	0	500
+6	false	regex	empty	0	0	500
+7	false	dns	dns_reserved_domain	0	0	500
+
+# The mode can change from row to row; a NULL mode is the default mode (regex)
+query TTTI
+SELECT (r).valid AS is_valid, (r).stage AS stage, (r).reason AS reason, count(*)
+FROM (SELECT email_validate(email, check_mode) AS r FROM addresses)
+GROUP BY ALL ORDER BY stage NULLS LAST, reason NULLS LAST;
+----
+false	dns	dns_reserved_domain	1500
+false	regex	empty	500
+false	regex	invalid_format	500
+true	regex	NULL	1000
+NULL	NULL	NULL	500
+
+# Each row keeps its own outcome: the varying mode gives what the constant mode gives
+query I
+SELECT count(*) FROM addresses
+WHERE email_validate(email, check_mode) IS DISTINCT FROM
+      CASE coalesce(check_mode, 'regex') WHEN 'regex' THEN email_validate(email, 'regex')
+                                         WHEN 'dns' THEN email_validate(email, 'dns')
+                                         ELSE email_validate(email, 'smtp') END;
+----
+0
+
+# email_validate and email_is_valid agree on every row in every mode
+query TI
+SELECT m.mode, count(*) FILTER (WHERE email_is_valid(email, m.mode) IS DISTINCT FROM (email_validate(email, m.mode)).valid)
+FROM addresses, (VALUES ('regex'), ('dns'), ('smtp')) m(mode)
+GROUP BY m.mode ORDER BY m.mode;
+----
+dns	0
+regex	0
+smtp	0
+
+query I
+SELECT count(*) FROM addresses
+WHERE email_is_valid(email, check_mode) IS DISTINCT FROM (email_validate(email, check_mode)).valid;
+----
+0
+
+# An unknown mode in the column is an error, not an invalid address
+statement error
+SELECT count(email_is_valid(email, CASE WHEN id = 7 THEN 'mx' ELSE 'regex' END)) FROM addresses;
+----
+Unknown email validation mode: mx
+
+# The default mode applies to the one-argument functions
+statement ok
+SET anofox_tab_email_default_validation = 'dns';
+
+query TT
+SELECT (email_validate('info@shop.test')).stage, email_is_valid('info@shop.test');
+----
+dns	false
+
+# Restore the process-wide defaults
+statement ok
+RESET anofox_tab_email_default_validation;
+
+statement ok
+SET anofox_tab_email_dns_timeout_ms = 1000;
+
+statement ok
+SET anofox_tab_email_smtp_connect_timeout_ms = 5000;
+
+statement ok
+SET anofox_tab_email_smtp_read_timeout_ms = 5000;
+
+query T
+SELECT email_is_valid('info@shop.test');
+----
+true
+
+# ----------------------------------------------------------------------
+# Money: money_multiply is exact over the whole DECIMAL(18,3) range
+# ----------------------------------------------------------------------
+statement ok
+CREATE TABLE balances AS SELECT * FROM (VALUES
+    (1,    9007199254740.993::DECIMAL(18,3)),
+    (2,  999999999999999.999::DECIMAL(18,3)),
+    (3, -999999999999999.999::DECIMAL(18,3)),
+    (4,                1.005::DECIMAL(18,3)),
+    (5,               -1.005::DECIMAL(18,3)),
+    (6,                 NULL::DECIMAL(18,3))
+) t(id, amount);
+
+# 9007199254740.993 is 2^53 + 1 thousandths, which no DOUBLE holds. Halves round away
+# from zero.
+query ITTT
+SELECT id,
+       money_amount(money_multiply(money(amount, 'EUR'), 1.0)),
+       money_amount(money_multiply(money(amount, 'EUR'), -1.0)),
+       money_amount(money_multiply(money(amount, 'EUR'), 0.5))
+FROM balances ORDER BY id;
+----
+1	9007199254740.993	-9007199254740.993	4503599627370.497
+2	999999999999999.999	-999999999999999.999	500000000000000.000
+3	-999999999999999.999	999999999999999.999	-500000000000000.000
+4	1.005	-1.005	0.503
+5	-1.005	1.005	-0.503
+6	NULL	NULL	NULL
+
+query TT
+SELECT money_amount(money_multiply(money(1.005, 'EUR'), 0.5)), money_amount(money_multiply(money(-1.005, 'EUR'), 0.5));
+----
+0.503	-0.503
+
+# The largest result that fits, and the zero factor
+query TT
+SELECT money_amount(money_multiply(money(499999999999999.999, 'EUR'), 2.0)),
+       money_amount(money_multiply(money(999999999999999.999, 'EUR'), 0.0));
+----
+999999999999999.998	0.000
+
+# Results above the range are errors, also when only the last bit of the factor exceeds 1
+statement error
+SELECT money_multiply(money(999999999999999.999, 'EUR'), '1.0000000000000002'::DOUBLE);
+----
+Money multiplication result is out of range for DECIMAL(18,3)
+
+statement error
+SELECT money_multiply(money(500000000000000.000, 'EUR'), 2.0);
+----
+Money multiplication result is out of range for DECIMAL(18,3)
+
+# ----------------------------------------------------------------------
+# Money: money_in_range compares the exact amount
+# ----------------------------------------------------------------------
+
+# The three amounts are neighbours; as DOUBLE they are the same number
+query TTT
+SELECT amount,
+       money_in_range(money(amount, 'EUR'), 900719925474099.0::DOUBLE, NULL) AS at_least,
+       money_in_range(money(amount, 'EUR'), NULL, 900719925474099.0::DOUBLE) AS at_most
+FROM (VALUES (900719925474098.999), (900719925474099.000), (900719925474099.001)) t(amount)
+ORDER BY amount;
+----
+900719925474098.999	false	true
+900719925474099.000	true	true
+900719925474099.001	true	false
+
+# A bound written with up to three decimals means exactly that amount
+query TTTT
+SELECT price,
+       money_in_range(money(price, 'EUR'), price::DOUBLE, price::DOUBLE) AS on_bound,
+       money_in_range(money(price - 0.001, 'EUR'), price::DOUBLE, NULL) AS below_min,
+       money_in_range(money(price + 0.001, 'EUR'), NULL, price::DOUBLE) AS above_max
+FROM (VALUES (0.10), (19.90), (19.99)) t(price)
+ORDER BY price;
+----
+0.10	true	false	false
+19.90	true	false	false
+19.99	true	false	false
+
+# A bound between two amounts: 0.1001 is above 0.100, 0.0999 is below it
+query TTTTT
+SELECT amount,
+       money_in_range(money(amount, 'EUR'), 0.1001, NULL),
+       money_in_range(money(amount, 'EUR'), NULL, 0.1001),
+       money_in_range(money(amount, 'EUR'), 0.0999, NULL),
+       money_in_range(money(amount, 'EUR'), NULL, 0.0999)
+FROM (VALUES (0.099), (0.100), (0.101)) t(amount)
+ORDER BY amount;
+----
+0.099	false	true	false	true
+0.100	false	true	true	false
+0.101	true	false	true	false
+
+# Bounds outside the DECIMAL(18,3) range, against the largest and the smallest amount
+query ITTTT
+SELECT id,
+       money_in_range(money(999999999999999.999, 'EUR'), bound, NULL) AS largest_at_least,
+       money_in_range(money(999999999999999.999, 'EUR'), NULL, bound) AS largest_at_most,
+       money_in_range(money(-999999999999999.999, 'EUR'), bound, NULL) AS smallest_at_least,
+       money_in_range(money(-999999999999999.999, 'EUR'), NULL, bound) AS smallest_at_most
+FROM (VALUES (1, '-inf'::DOUBLE), (2, 'inf'::DOUBLE), (3, 1e20), (4, -1e20), (5, 1e15), (6, -1e15)) t(id, bound)
+ORDER BY id;
+----
+1	true	false	true	false
+2	false	true	false	true
+3	false	true	false	true
+4	true	false	true	false
+5	false	true	false	true
+6	true	false	true	false
+
+# A NULL money value is NULL before its bounds are looked at; other rows still raise
+query TT
+SELECT money_in_range(money(amount, 'EUR'), 'nan'::DOUBLE, 'nan'::DOUBLE),
+       money_in_range(money(NULL, 'EUR'), 'nan'::DOUBLE, 'nan'::DOUBLE)
+FROM balances WHERE id = 6;
+----
+NULL	NULL
+
+statement error
+SELECT money_in_range(money(amount, 'EUR'), 'nan'::DOUBLE, NULL) FROM balances WHERE id = 1;
+----
+money_in_range: min must not be NaN (NULL means no lower bound)
+
+# ----------------------------------------------------------------------
+# Money: constant and varying currency codes
+# ----------------------------------------------------------------------
+statement ok
+CREATE TABLE payments AS
+SELECT i AS id, ['EUR', ' eur ', 'usd', 'Usd', 'jpy', NULL][i % 6 + 1] AS code
+FROM range(3000) t(i);
+
+query TI
+SELECT money_currency(money(id, code)) AS currency, count(*)
+FROM payments GROUP BY ALL ORDER BY currency NULLS LAST;
+----
+EUR	1000
+JPY	500
+USD	1000
+NULL	500
+
+query TI
+SELECT money_currency(money_from_cents(id, code)) AS currency, count(*)
+FROM payments GROUP BY ALL ORDER BY currency NULLS LAST;
+----
+EUR	1000
+JPY	500
+USD	1000
+NULL	500
+
+# The subunit belongs to the currency of the row: 1 JPY has no cents
+query II
+SELECT count(*) FILTER (WHERE money_amount(money(id::DECIMAL(18,3), code)) <> id),
+       count(*) FILTER (WHERE money_amount(money_from_cents(id, code)) * 1000
+                              <> id * CASE WHEN code = 'jpy' THEN 1000 ELSE 10 END)
+FROM payments;
+----
+0	0
+
+query TII
+SELECT money_currency(money(id, ' chf ')) AS currency, count(*),
+       count(*) FILTER (WHERE money_amount(money_from_cents(id, 'chf')) * 100 = id)
+FROM payments GROUP BY ALL;
+----
+CHF	3000	3000
+
+# An unknown code is an error, but not next to a NULL amount
+query TT
+SELECT money(NULL, 'BOGUS'), money_from_cents(NULL, 'BOGUS');
+----
+NULL	NULL
+
+query I
+SELECT count(money(CASE WHEN code IS NULL THEN NULL ELSE id END, coalesce(code, 'BOGUS'))) FROM payments;
+----
+2500
+
+statement error
+SELECT money(5, 'BOGUS');
+----
+Invalid currency code: BOGUS
+
+statement error
+SELECT count(money(id, coalesce(code, 'BOGUS'))) FROM payments;
+----
+Invalid currency code: BOGUS
+
+statement error
+SELECT count(money_from_cents(id, coalesce(code, 'BOGUS'))) FROM payments;
+----
+Invalid currency code: BOGUS
+
+# ----------------------------------------------------------------------
+# Phone: columns of mostly invalid numbers
+# ----------------------------------------------------------------------
+statement ok
+CREATE TABLE phones AS
+SELECT i AS id,
+       ['030 12345678', 'not a number', '+999123456789', NULL, '+33 1 23 45 67 89'][i % 5 + 1] AS number,
+       ['E164', 'international', ' National ', 'rfc3966', NULL][(i // 5) % 5 + 1] AS format
+FROM range(5000) t(i);
+
+query TTI
+SELECT phonenumber_format(number, 'DE', 'E164') AS e164, phonenumber_region(number, 'DE') AS region, count(*)
+FROM phones GROUP BY ALL ORDER BY e164 NULLS LAST;
+----
++33123456789	FR	1000
++493012345678	DE	1000
+NULL	NULL	3000
+
+query TTI
+SELECT upper(trim(format)) AS format_name, phonenumber_format(number, 'DE', format) AS formatted, count(*)
+FROM phones WHERE number = '030 12345678'
+GROUP BY ALL ORDER BY format_name NULLS LAST;
+----
+E164	+493012345678	200
+INTERNATIONAL	+49 30 12345678	200
+NATIONAL	030 12345678	200
+RFC3966	tel:+49-30-12345678	200
+NULL	NULL	200
+
+# Invalid numbers and NULLs give NULL in every format
+query I
+SELECT count(phonenumber_format(number, 'DE', format)) FROM phones WHERE id % 5 IN (1, 2, 3);
+----
+0
+
+# An unknown format is an error for every number, valid or not, but not for NULL
+statement error
+SELECT phonenumber_format(number, 'DE', 'BOGUS') FROM phones WHERE id % 5 = 0;
+----
+Unknown phone number format 'BOGUS'
+
+statement error
+SELECT phonenumber_format(number, 'DE', 'BOGUS') FROM phones WHERE id % 5 = 1;
+----
+Unknown phone number format 'BOGUS'
+
+statement error
+SELECT phonenumber_format(number, 'DE', CASE WHEN id = 4990 THEN 'BOGUS' ELSE 'E164' END) FROM phones;
+----
+Unknown phone number format 'BOGUS'
+
+query I
+SELECT count(phonenumber_format(number, 'DE', 'BOGUS')) FROM phones WHERE number IS NULL;
+----
+0
+
+# ----------------------------------------------------------------------
+# VAT: the syntax rules of all 29 prefixes at their boundaries
+# ----------------------------------------------------------------------
+statement ok
+CREATE TABLE vat_cases AS SELECT * FROM (VALUES
+    ('ATU12345678', true), ('AT12345678', false), ('AT123456789', false), ('ATU1234567', false), ('ATU123456789', false),
+    ('BE0123456789', true), ('BE1123456789', true), ('BE2123456789', false), ('BE012345678', false),
+    ('BG123456789', true), ('BG1234567890', true), ('BG12345678', false), ('BG12345678901', false),
+    ('CY00000000A', true), ('CY90000000A', true), ('CY13000000A', true), ('CY12000000A', false),
+    ('CY70000000A', false), ('CY80000000A', false), ('CY900000001', false),
+    ('CZ12345678', true), ('CZ123456789', true), ('CZ1234567890', true), ('CZ1234567', false), ('CZ12345678901', false),
+    ('DE123456789', true), ('DE12345678', false), ('DE1234567890', false), ('DE12345678A', false),
+    ('DK12345678', true), ('DK1234567', false), ('DK123456789', false),
+    ('EE100000000', true), ('EE110000000', false), ('EE200000000', false), ('EE10000000', false),
+    ('ES12345678Z', true), ('ESA12345678', true), ('ESA1234567B', true), ('ES123456789', false), ('ESA1234567', false),
+    ('FI12345678', true), ('FI1234567', false), ('FI123456789', false),
+    ('FR12345678901', true), ('FRAB123456789', true), ('FRZ1123456789', true), ('FRIA123456789', false),
+    ('FRAI123456789', false), ('FROA123456789', false), ('FRAO123456789', false), ('FR1234567890', false),
+    ('GB123456789', true), ('GB123456789012', true), ('GBHA123', true), ('GBGD123', true),
+    ('GBHB123', false), ('GBHA12', false), ('GB1234567890', false),
+    ('XI123456789', true), ('XI123456789012', true), ('XIHA123', true), ('XIGD123', true),
+    ('XIHB123', false), ('XIGD12', false), ('XI1234567890', false),
+    ('EL123456789', true), ('GR123456789', true), ('EL12345678', false), ('GR1234567890', false),
+    ('HR12345678901', true), ('HR1234567890', false), ('HR123456789012', false),
+    ('HU12345678', true), ('HU1234567', false), ('HU123456789', false),
+    ('IE1234567A', true), ('IE1A23456A', true), ('IE1234567AB', true),
+    ('IE12345678', false), ('IE1234567', false), ('IE1A23456AB', false),
+    ('IT12345678901', true), ('IT1234567890', false), ('IT123456789012', false),
+    ('LT123456719', true), ('LT123456729', false), ('LT123456789012', true), ('LT123456789022', false),
+    ('LT1234567810', false),
+    ('LU12345678', true), ('LU1234567', false), ('LU123456789', false),
+    ('LV12345678901', true), ('LV1234567890', false), ('LV123456789012', false),
+    ('MT12345678', true), ('MT1234567', false), ('MT123456789', false),
+    ('NL123456789B01', true), ('NL123456789A01', false), ('NL12345678B01', false), ('NL123456789B1', false),
+    ('PL1234567890', true), ('PL123456789', false), ('PL12345678901', false),
+    ('PT123456789', true), ('PT12345678', false), ('PT1234567890', false),
+    ('RO12', true), ('RO1234567890', true), ('RO1', false), ('RO02', false), ('RO12345678901', false),
+    ('SE123456789001', true), ('SE123456789002', false), ('SE12345678901', false),
+    ('SI12345678', true), ('SI1234567', false), ('SI123456789', false),
+    ('SK1234567890', true), ('SK123456789', false), ('SK12345678901', false)
+) t(vat, is_valid);
+
+query I
+SELECT count(DISTINCT (vat_split(vat)).country) FROM vat_cases;
+----
+29
+
+# The lists name the numbers judged differently from the table; NULL is none
+query T
+SELECT list(vat ORDER BY vat) FROM vat_cases WHERE vat_is_valid_syntax(vat) <> is_valid;
+----
+NULL
+
+query T
+SELECT list(vat ORDER BY vat) FROM vat_cases WHERE vat_is_valid_syntax(lower(vat)) <> is_valid;
+----
+NULL
+
+# Full-width letters and digits (East Asian input methods)
+query T
+SELECT list(vat ORDER BY vat) FROM vat_cases
+WHERE vat_is_valid_syntax(translate(vat, '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                                         '０１２３４５６７８９ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ')) <> is_valid;
+----
+NULL
+
+# vat_validate names the syntax as the reason exactly for these numbers
+query T
+SELECT list(vat ORDER BY vat) FROM vat_cases
+WHERE (coalesce((vat_validate(vat)).reason, '') = 'invalid_format') = is_valid;
+----
+NULL
+
+query TTTT
+SELECT vat, (v).valid, (v).country, (v).reason
+FROM (SELECT id, vat, vat_validate(vat) AS v
+      FROM (VALUES (1, 'CY90000000A'), (2, 'cy 9000 0000 a'), (3, 'CY12000000A'), (4, 'EE110000000'),
+                   (5, 'DE123456789'), (6, 'FR40303265045'), (7, 'FRIA303265045'), (8, 'ZZ123456789'),
+                   (9, '123456789'), (10, ''), (11, NULL)) t(id, vat))
+ORDER BY id;
+----
+CY90000000A	true	CY	NULL
+cy 9000 0000 a	true	CY	NULL
+CY12000000A	false	CY	invalid_format
+EE110000000	false	EE	invalid_format
+DE123456789	false	DE	checksum_mismatch
+FR40303265045	true	FR	NULL
+FRIA303265045	false	FR	invalid_format
+ZZ123456789	false	NULL	unsupported_country
+123456789	false	NULL	missing_prefix
+(empty)	false	NULL	empty
+NULL	NULL	NULL	NULL
+
+# ----------------------------------------------------------------------
+# VAT: Spanish check characters
+# ----------------------------------------------------------------------
+
+# K, L and M numbers belong to persons: their control is the DNI letter of the seven
+# digits (1234567 mod 23 = 19, 'L'), not the digit or letter of a company number
+# ('4' or 'D'). An NIE (X, Y, Z) ends in a letter as well.
+query TTT
+SELECT vat, vat_is_valid(vat), (vat_validate(vat)).reason
+FROM (VALUES (1, 'ESK1234567L'), (2, 'ESL1234567L'), (3, 'ESM1234567L'),
+             (4, 'ESM1234567D'), (5, 'ESM12345674'), (6, 'ESK1234567D'), (7, 'ESL12345674'),
+             (8, 'ESX1234567L'), (9, 'ESY1234567X'), (10, 'ESZ1234567R'), (11, 'ESX12345675')) t(id, vat)
+ORDER BY id;
+----
+ESK1234567L	true	NULL
+ESL1234567L	true	NULL
+ESM1234567L	true	NULL
+ESM1234567D	false	checksum_mismatch
+ESM12345674	false	checksum_mismatch
+ESK1234567D	false	checksum_mismatch
+ESL12345674	false	checksum_mismatch
+ESX1234567L	true	NULL
+ESY1234567X	true	NULL
+ESZ1234567R	true	NULL
+ESX12345675	false	checksum_mismatch
+
+# DNI, NIE and company numbers (CIF with a digit or a letter) as before
+query TTTTT
+SELECT vat_is_valid('ES54362315K'), vat_is_valid('ESX2482300W'), vat_is_valid('ESA13585625'),
+       vat_is_valid('ESA1358562E'), vat_is_valid('ESA12345674');
+----
+true	true	true	true	true
+
+query TTT
+SELECT vat_is_valid('ES54362315Z'), vat_is_valid('ESX2482300A'), vat_is_valid('ESA13585624');
+----
+false	false	false

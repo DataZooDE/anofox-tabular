@@ -1,0 +1,236 @@
+# name: test/sql/anofox_opus_w2_text_ml.test
+# description: Text worker limit, model/decide_model aliases, large-block dedupe parity and fail-closed model access
+# group: [anofox_tabular]
+
+# Everything here is offline: no model, no network, no duckir, vss or anofox_decide.
+require anofox_tabular
+
+statement ok
+LOAD anofox_tabular
+
+statement ok
+SET anofox_tab_trace_level = 'error'
+
+# anofox_tab_text_max_workers: 1 to 64, default 8.
+query I
+SELECT current_setting('anofox_tab_text_max_workers')
+----
+8
+
+statement ok
+SET anofox_tab_text_max_workers = 1
+
+query I
+SELECT current_setting('anofox_tab_text_max_workers')
+----
+1
+
+statement ok
+SET anofox_tab_text_max_workers = 16
+
+query I
+SELECT current_setting('anofox_tab_text_max_workers')
+----
+16
+
+statement ok
+SET anofox_tab_text_max_workers = 64
+
+statement error
+SET anofox_tab_text_max_workers = 0
+----
+anofox_tab_text_max_workers must be between 1 and 64
+
+statement error
+SET anofox_tab_text_max_workers = -1
+----
+anofox_tab_text_max_workers must be between 1 and 64
+
+statement error
+SET anofox_tab_text_max_workers = 65
+----
+anofox_tab_text_max_workers must be between 1 and 64
+
+statement error
+SET anofox_tab_text_max_workers = NULL
+----
+anofox_tab_text_max_workers cannot be NULL
+
+# A rejected value changes nothing.
+query I
+SELECT current_setting('anofox_tab_text_max_workers')
+----
+64
+
+statement ok
+RESET anofox_tab_text_max_workers
+
+query I
+SELECT current_setting('anofox_tab_text_max_workers')
+----
+8
+
+# model is an alias for decide_model in all three record functions.
+statement ok
+CREATE TABLE w2_pairs AS SELECT * FROM (VALUES (1, 'A-1', 'A-1'), (2, 'B-2', 'B-3')) t(id, a, b)
+
+foreach option model decide_model
+
+statement error
+SELECT * FROM text_match_records('w2_pairs', 'id', ['a'], ['b'], kinds := MAP {'a': 'identifier'}, ${option} := 'stub')
+----
+allow_remote/decide_model require use_decide := true
+
+statement error
+SELECT * FROM text_match_types('w2_pairs', ['a'], ['b'], kinds := MAP {'a': 'identifier'}, use_decide := false, ${option} := 'stub')
+----
+allow_remote/decide_model require use_decide := true
+
+statement error
+SELECT * FROM text_dedupe_clusters('w2_pairs', 'id', ['a', 'b'], kinds := MAP {'a': 'identifier', 'b': 'identifier'}, ${option} := 'stub')
+----
+allow_remote/decide_model require use_decide := true
+
+endloop
+
+# Different values conflict, whether or not decide is used.
+foreach decide false true
+
+statement error
+SELECT * FROM text_match_records('w2_pairs', 'id', ['a'], ['b'], kinds := MAP {'a': 'identifier'}, use_decide := ${decide}, model := 'a', decide_model := 'b')
+----
+text_match_records: conflicting decide_model and model options
+
+statement error
+SELECT * FROM text_match_types('w2_pairs', ['a'], ['b'], kinds := MAP {'a': 'identifier'}, use_decide := ${decide}, model := 'a', decide_model := 'b')
+----
+text_match_types: conflicting decide_model and model options
+
+statement error
+SELECT * FROM text_dedupe_clusters('w2_pairs', 'id', ['a', 'b'], kinds := MAP {'a': 'identifier', 'b': 'identifier'}, use_decide := ${decide}, model := 'a', decide_model := 'b')
+----
+text_dedupe_clusters: conflicting decide_model and model options
+
+endloop
+
+# Identical values pass the alias check and reach the next validation.
+statement error
+SELECT * FROM text_match_records('w2_pairs', 'id', ['a'], ['b'], kinds := MAP {'a': 'identifier'}, model := 'a', decide_model := 'a')
+----
+allow_remote/decide_model require use_decide := true
+
+statement error
+SELECT * FROM text_match_records('w2_pairs', 'id', ['a'], ['b'], kinds := MAP {'a': 'identifier'}, use_decide := true, model := 'a', decide_model := 'a')
+----
+unused decide options; all mapped kinds are fixed
+
+statement error
+SELECT * FROM text_match_types('w2_pairs', ['a'], ['b'], kinds := MAP {'a': 'identifier'}, use_decide := true, model := 'a', decide_model := 'a')
+----
+unused decide options; all mapped kinds are fixed
+
+statement error
+SELECT * FROM text_dedupe_clusters('w2_pairs', 'id', ['a', 'b'], kinds := MAP {'a': 'identifier', 'b': 'identifier'}, use_decide := true, model := 'a', decide_model := 'a')
+----
+unused decide options; all mapped kinds are fixed
+
+# NULL in either spelling means that no model was chosen.
+query I
+SELECT count(*) FROM text_match_types('w2_pairs', ['a'], ['b'], kinds := MAP {'a': 'identifier'}, model := NULL, decide_model := NULL)
+----
+1
+
+# A block above the ANN threshold of 2048 rows: the worker limit and the retrieval
+# backend must not change the result.
+statement ok
+SET threads = 8
+
+statement ok
+CREATE TABLE w2_large AS
+SELECT i::BIGINT AS id,
+       'g' || (i % 100)::VARCHAR AS k1,
+       CASE WHEN i % 2 = 0 THEN 'eq_' || (i % 100)::VARCHAR ELSE 'neq_' || i::VARCHAR END AS k2
+FROM range(2100) t(i)
+
+foreach retrieval auto exact
+
+foreach workers 1 16
+
+statement ok
+SET anofox_tab_text_max_workers = ${workers}
+
+statement ok
+CREATE TABLE w2_${retrieval}_${workers} AS
+SELECT * FROM text_dedupe_clusters('w2_large', 'id', ['k1', 'k2'],
+    kinds := MAP {'k1': 'identifier', 'k2': 'identifier'}, threshold := .6, retrieval := '${retrieval}')
+
+endloop
+
+endloop
+
+query II
+SELECT count(*), max(cluster_size) > 1 FROM w2_exact_1
+----
+2100	true
+
+foreach other w2_exact_16 w2_auto_1 w2_auto_16
+
+query I
+SELECT count(*) FROM (
+    (SELECT * FROM w2_exact_1 EXCEPT ALL SELECT * FROM ${other})
+    UNION ALL
+    (SELECT * FROM ${other} EXCEPT ALL SELECT * FROM w2_exact_1)
+) diff
+----
+0
+
+endloop
+
+statement ok
+RESET anofox_tab_text_max_workers
+
+# The embedding cache size does not matter where no model runs.
+foreach cache_size 0 10000
+
+statement ok
+SET anofox_tab_text_cache_size = ${cache_size}
+
+query T
+SELECT text_embed(NULL) IS NULL
+----
+true
+
+query TTR
+SELECT r.kind, r.status, r.score FROM (SELECT text_match_score('A-1', 'A-1', kind := 'identifier') AS r)
+----
+identifier	ok	1.0
+
+query TTR
+SELECT r.kind, r.status, r.score FROM (SELECT text_match_score('1', '12', kind := 'number') AS r)
+----
+number	ok	0.0
+
+endloop
+
+# Last, because DuckDB cannot turn external access on again: explicit model downloads
+# fail closed when external access is disabled (regardless of any local cache).
+statement ok
+SET enable_external_access = false;
+
+statement error
+SELECT * FROM text_download_model('granite-embedding-278m-multilingual')
+----
+enable_external_access is false
+
+statement error
+SELECT * FROM text_download_model('multilingual-e5-small')
+----
+enable_external_access is false
+
+statement error
+SELECT * FROM text_download_model('gliner2-multi-v1')
+----
+enable_external_access is false
+
+statement ok
+SET anofox_tab_trace_level = 'warn'

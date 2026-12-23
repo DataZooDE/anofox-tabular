@@ -104,6 +104,12 @@ string BuildQueryTableRef(const string &table_name) {
 	return "query_table('" + EscapeSqlStringLiteral(table_name) + "')";
 }
 
+string MissingRelationHint(const string &table_name) {
+	return QuotedTableNameHint(table_name) +
+	       " (CTEs and subqueries are not visible to VARCHAR table-name functions; materialize as a TEMP table or pass a "
+	       "subquery to a TABLE/PEG verb)";
+}
+
 string QuotedTableNameHint(const string &table_name) {
 	if (table_name.empty() || table_name[0] == '"' ||
 	    (table_name.find('.') == string::npos && table_name.find('"') == string::npos)) {
@@ -167,6 +173,12 @@ unique_ptr<SubqueryRef> ParseSubquery(const string &query, ClientContext &contex
 	}
 	auto select_stmt = unique_ptr_cast<SQLStatement, SelectStatement>(std::move(statements[0]));
 	return make_uniq<SubqueryRef>(std::move(select_stmt));
+}
+
+void MarkStatementAlwaysRebind(TableFunctionBindInput &input) {
+	if (input.binder) {
+		input.binder->SetAlwaysRequireRebind();
+	}
 }
 
 void ValidateFiniteDouble(const Value &value, const string &function_name, const string &parameter_name) {
@@ -243,26 +255,65 @@ string LowerOption(const string &value) {
 	return StringUtil::Lower(value);
 }
 
-vector<string> ParseCommaSeparatedColumns(const string &columns_str) {
-	vector<string> column_names;
-	size_t start = 0;
-	for (size_t i = 0; i <= columns_str.length(); ++i) {
-		if (i == columns_str.length() || columns_str[i] == ',') {
-			string col = columns_str.substr(start, i - start);
-			size_t col_start = col.find_first_not_of(" \t\n\r");
-			size_t col_end = col.find_last_not_of(" \t\n\r");
-			if (col_start != string::npos) {
-				col = col.substr(col_start, col_end - col_start + 1);
-				if (col.length() >= 2 && ((col.front() == '"' && col.back() == '"') ||
-				                          (col.front() == '\'' && col.back() == '\''))) {
-					col = col.substr(1, col.length() - 2);
-				}
-				column_names.push_back(col);
+namespace {
+// Reads the double-quoted identifier that starts at `pos` (its opening quote): "" inside is one
+// quote, a comma inside belongs to the name. On success `pos` moves to the comma (or the end of
+// the input) behind it. False, with `pos` unchanged, when the quote is never closed or other text
+// follows it; the entry is then read as plain text.
+bool ReadQuotedListEntry(const string &input, idx_t &pos, string &name) {
+	name.clear();
+	for (idx_t i = pos + 1; i < input.size(); i++) {
+		if (input[i] != '"') {
+			name += input[i];
+		} else if (i + 1 < input.size() && input[i + 1] == '"') {
+			name += '"';
+			i++;
+		} else {
+			auto next = input.find_first_not_of(" \t\n\r", i + 1);
+			if (next != string::npos && input[next] != ',') {
+				return false;
 			}
-			start = i + 1;
+			pos = next == string::npos ? input.size() : next;
+			return true;
 		}
 	}
+	return false;
+}
+} // namespace
+
+vector<string> ParseCommaSeparatedColumns(const string &columns_str) {
+	vector<string> column_names;
+	idx_t pos = 0;
+	while (pos < columns_str.size()) {
+		pos = columns_str.find_first_not_of(" \t\n\r", pos);
+		if (pos == string::npos) {
+			break;
+		}
+		string col;
+		if (columns_str[pos] == '"' && ReadQuotedListEntry(columns_str, pos, col)) {
+			column_names.push_back(col);
+			pos++;
+			continue;
+		}
+		auto comma = columns_str.find(',', pos);
+		idx_t end = comma == string::npos ? columns_str.size() : comma;
+		col = columns_str.substr(pos, end - pos);
+		pos = end + 1;
+		auto last = col.find_last_not_of(" \t\n\r");
+		if (last == string::npos) {
+			continue; // an empty entry ("a,,b")
+		}
+		col = col.substr(0, last + 1);
+		if (col.size() >= 2 && col.front() == col.back() && (col.front() == '"' || col.front() == '\'')) {
+			col = col.substr(1, col.size() - 2);
+		}
+		column_names.push_back(col);
+	}
 	return column_names;
+}
+
+string ColumnListEntry(const string &column_name) {
+	return column_name.find_first_of(",\"") == string::npos ? column_name : QuoteSqlIdentifier(column_name);
 }
 
 vector<idx_t> MatchColumnNames(const string &function_name, const string &table_name,
@@ -481,7 +532,7 @@ vector<ResolvedColumn> RequireRelationColumns(ClientContext &context, const stri
 		// that exists but no longer binds (e.g. its base table was dropped) is reported as is
 		if (error.Type() == ExceptionType::CATALOG && !LookupRelation(context, table_name).found) {
 			throw BinderException("%s: table '%s' does not exist%s", function_name, table_name,
-			                      QuotedTableNameHint(table_name));
+			                      MissingRelationHint(table_name));
 		}
 		auto newline = cause.find('\n');
 		if (newline != string::npos) {

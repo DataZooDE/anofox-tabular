@@ -51,34 +51,103 @@ reldebug: apply_duckdb_patches
 # Override configure_ci to build libpostal from source with -fPIC
 # System packages (Alpine libpostal-dev) lack -fPIC, which is required
 # for linking into shared libraries (DuckDB extensions)
+#
+# extension-ci-tools runs configure_ci, release and test_release on Linux in three
+# containers that share only the workspace: /usr/local is gone after each one. Keep the
+# library in build/.ci-deps (gitignored), where CMakeLists.txt finds it in the release
+# container instead of compiling libpostal a second time.
+CI_LIBPOSTAL_DIR := $(PROJ_DIR)build/.ci-deps/libpostal
+
 configure_ci: apply_duckdb_patches
 	bash $(PROJ_DIR)/scripts/install-deps-ci.sh
+	@if [ "$${LINUX_CI_IN_DOCKER:-}" = "1" ] && [ -f /usr/local/lib/libpostal.a ] && [ -d /usr/local/include/libpostal ]; then \
+		rm -rf "$(CI_LIBPOSTAL_DIR)" && \
+		mkdir -p "$(CI_LIBPOSTAL_DIR)/lib" "$(CI_LIBPOSTAL_DIR)/include" && \
+		cp /usr/local/lib/libpostal.a "$(CI_LIBPOSTAL_DIR)/lib/" && \
+		cp -R /usr/local/include/libpostal "$(CI_LIBPOSTAL_DIR)/include/" && \
+		echo "Kept libpostal for the release container in $(CI_LIBPOSTAL_DIR)"; \
+	fi
 
-# The postal module is only compiled when libpostal is available (see
-# CMakeLists.txt: static lib in /usr/local or /usr/lib, else pkg-config). On
-# macOS/Windows it is absent, so postal functions and the
-# anofox_tab_postal_data_path setting are not registered. Mirror that same
-# detection here so postal tests run in Linux CI and skip elsewhere, via the
-# POSTAL_AVAILABLE env var the postal sqllogictests guard on.
-POSTAL_AVAILABLE := $(if $(or $(wildcard /usr/local/lib/libpostal.a),$(wildcard /usr/lib/libpostal.a),$(shell pkg-config --exists libpostal 2>/dev/null && echo 1)),1,)
-POSTAL_TEST_ENV := $(if $(POSTAL_AVAILABLE),POSTAL_AVAILABLE=1,)
+# The postal module is only compiled when libpostal is available (see CMakeLists.txt). On
+# macOS/Windows it is absent, so postal functions and the anofox_tab_postal_data_path
+# setting are not registered. The postal sqllogictests guard on the POSTAL_AVAILABLE env
+# var, set here per build configuration ($(1) = release, debug, reldebug):
+#   1. the marker CMake writes into the build directory when it linked libpostal - the only
+#      evidence left in the CI test container, whose /usr/local is empty;
+#   2. for a build directory without the marker, the system locations CMake searches.
+# Evaluated when a recipe runs (`=`, and $(shell) instead of make's cached $(wildcard)),
+# so a build made earlier in the same make invocation counts.
+POSTAL_AVAILABLE_FOR = $(shell \
+	if [ -f "build/$(1)/anofox_postal_enabled.marker" ]; then echo 1; \
+	elif [ -f "build/$(1)/CMakeCache.txt" ] || [ "$${ANOFOX_TABULAR_NO_LIBPOSTAL:-}" = "1" ]; then :; \
+	elif [ -f /usr/local/lib/libpostal.a ] || [ -f /usr/lib/libpostal.a ] || pkg-config --exists libpostal 2>/dev/null; then echo 1; \
+	fi)
+POSTAL_TEST_ENV_FOR = $(if $(call POSTAL_AVAILABLE_FOR,$(1)),POSTAL_AVAILABLE=1,)
+POSTAL_AVAILABLE = $(call POSTAL_AVAILABLE_FOR,release)
+POSTAL_TEST_ENV = $(call POSTAL_TEST_ENV_FOR,release)
+
+# Only the C++ tests; CPP_TEST_CONFIG=debug or reldebug selects another build. The former
+# standalone binary anofox_tabular_cpp_tests was merged into unittest, so the full suites
+# below (unittest "test/*") cover them on every platform, Windows included.
+CPP_TEST_CONFIG ?= release
+.PHONY: test_cpp
+test_cpp:
+	DATAZOO_DISABLE_TELEMETRY=1 ./build/$(CPP_TEST_CONFIG)/test/unittest "test/cpp/*"
 
 # Override test targets to disable telemetry during test runs
 # This prevents local tests and CI/CD from polluting PostHog telemetry data
 # Tests that need a process in which libpostal was not initialised yet run on their own.
 POSTAL_FRESH_TESTS := test/sql/anofox_postal_data_path.test test/sql/anofox_postal_auto_download.test
 
+# unittest exits with 0 when it skips tests, so test_release_internal also reads its output
+# (kept in build/release/unittest.log and unittest_postal_fresh.log) and fails on:
+#   - "require anofox_tabular" among the skip reasons: the extension did not load (e.g. a
+#     version mismatch), so every SQL test was skipped;
+#   - no Catch2 summary, or fewer than MIN_RELEASE_TEST_CASES test cases that ran (a full run
+#     has several hundred): test sources or the "test/*" filter got lost. In "All tests passed
+#     (64 skipped tests, 25421 assertions in 324 test cases)", Catch2 already subtracts skipped
+#     tests (passed - skipped), so 324 is the executed count directly; in the table summary
+#     "test cases: TOTAL | PASSED passed | ...", PASSED is the executed count;
+#   - "require-env POSTAL_AVAILABLE" in a build with libpostal (CMake wrote the marker): the
+#     postal tests were skipped although this build ships the module.
+MIN_RELEASE_TEST_CASES := 200
+
 test_release_internal:
-	DATAZOO_DISABLE_TELEMETRY=1 $(POSTAL_TEST_ENV) ./build/release/test/unittest "test/*"
-	@for t in $(POSTAL_FRESH_TESTS); do \
-		DATAZOO_DISABLE_TELEMETRY=1 $(POSTAL_TEST_ENV) ANOFOX_TEST_POSTAL_FRESH_PROCESS=1 ./build/release/test/unittest "$$t" || exit 1; \
-	done
+	@bash -euo pipefail -c '\
+		log=build/release/unittest.log; \
+		fresh_log=build/release/unittest_postal_fresh.log; \
+		fail() { echo "ERROR: $$*" >&2; exit 1; }; \
+		run_unittest() { \
+			echo "$(call POSTAL_TEST_ENV_FOR,release) ./build/release/test/unittest \"$$1\""; \
+			./build/release/test/unittest "$$1" 2>&1; \
+		}; \
+		check_skips() { \
+			if grep -q "require anofox_tabular" "$$1"; then \
+				fail "$$1: the extension did not load into unittest, its tests were skipped"; \
+			fi; \
+			if [ -f build/release/anofox_postal_enabled.marker ] && grep -q "require-env POSTAL_AVAILABLE" "$$1"; then \
+				fail "$$1: this build has libpostal, but its postal tests were skipped"; \
+			fi; \
+		}; \
+		export DATAZOO_DISABLE_TELEMETRY=1 $(call POSTAL_TEST_ENV_FOR,release); \
+		run_unittest "test/*" | tee "$$log"; \
+		check_skips "$$log"; \
+		executed="$$(tr "\r" "\n" < "$$log" | sed -nE \
+			-e "s/.*All tests passed \(.* in ([0-9]+) test cases?\).*/\1/p" \
+			-e "s/.*test cases: *[0-9]+ *\| *([0-9]+) passed.*/\1/p" | tail -n 1)"; \
+		if [ -z "$$executed" ]; then fail "$$log has no Catch2 summary"; fi; \
+		if [ "$$executed" -lt $(MIN_RELEASE_TEST_CASES) ]; then \
+			fail "unittest executed $$executed test cases, expected at least $(MIN_RELEASE_TEST_CASES)"; \
+		fi; \
+		export ANOFOX_TEST_POSTAL_FRESH_PROCESS=1; \
+		for t in $(POSTAL_FRESH_TESTS); do run_unittest "$$t"; done | tee "$$fresh_log"; \
+		check_skips "$$fresh_log"'
 
 test_debug_internal:
-	DATAZOO_DISABLE_TELEMETRY=1 $(POSTAL_TEST_ENV) ./build/debug/test/unittest "test/*"
+	DATAZOO_DISABLE_TELEMETRY=1 $(call POSTAL_TEST_ENV_FOR,debug) ./build/debug/test/unittest "test/*"
 
 test_reldebug_internal:
-	DATAZOO_DISABLE_TELEMETRY=1 $(POSTAL_TEST_ENV) ./build/reldebug/test/unittest "test/*"
+	DATAZOO_DISABLE_TELEMETRY=1 $(call POSTAL_TEST_ENV_FOR,reldebug) ./build/reldebug/test/unittest "test/*"
 
 # extension-ci-tools v1.5-variegata runs test_release through test_release_internal,
 # v2.0-cyanoptera has its own recipe (run_tests.py over test/*) that skips the targets
@@ -138,7 +207,8 @@ TEXT_POSTAL_MATCH_TESTS := \
 # (docs/dev/testing.md) rather than in cross-CPU CI.
 TEXT_LOCAL_GOLDEN_TESTS := test/sql/anofox_text_match_records_golden.test
 TEXT_ALL_MODEL_TESTS := $(filter-out $(TEXT_LOCAL_GOLDEN_TESTS),$(shell command grep -l 'require-env ANOFOX_TEXT_EMBED_MODELS_READY' test/sql/*.test))
-TEXT_MODEL_TESTS := $(if $(and $(POSTAL_AVAILABLE),$(if $(filter 1,$(ANOFOX_TABULAR_NO_LIBPOSTAL)),,1)),$(TEXT_ALL_MODEL_TESTS),$(filter-out $(TEXT_POSTAL_MATCH_TESTS),$(TEXT_ALL_MODEL_TESTS)))
+# Recursive (=): POSTAL_AVAILABLE is only known once the `release` prerequisite is built.
+TEXT_MODEL_TESTS = $(if $(and $(POSTAL_AVAILABLE),$(if $(filter 1,$(ANOFOX_TABULAR_NO_LIBPOSTAL)),,1)),$(TEXT_ALL_MODEL_TESTS),$(filter-out $(TEXT_POSTAL_MATCH_TESTS),$(TEXT_ALL_MODEL_TESTS)))
 TEXT_E2E_TESTS := $(wildcard test/sql/text_e2e_*.test)
 TEXT_CHECK_MODELS := $(PROJ_DIR)scripts/duckdb-dev.sh -noheader -list -c "SELECT count(*) = 2 FROM text_model_status() WHERE task = 'embed' AND model IN ('granite-embedding-278m-multilingual', 'multilingual-e5-small') AND status = 'ready'" 2>/dev/null | tr -d '\r' | grep -qx true \
         || { echo "embedding models not ready; provision granite-embedding-278m-multilingual and multilingual-e5-small"; exit 1; }

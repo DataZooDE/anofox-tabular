@@ -13,6 +13,23 @@
 
 set -e
 
+# A fixed libpostal commit, so a push to its default branch cannot change what
+# the extension ships.
+LIBPOSTAL_COMMIT="25099c506612b34b23b1bfe286ca6321fcf06f35"
+
+# clone_libpostal <directory>: a fresh checkout of LIBPOSTAL_COMMIT
+clone_libpostal() {
+    local head
+    rm -rf "$1"
+    git clone https://github.com/openvenues/libpostal "$1"
+    git -C "$1" checkout --detach "$LIBPOSTAL_COMMIT"
+    head="$(git -C "$1" rev-parse HEAD)"
+    if [ "$head" != "$LIBPOSTAL_COMMIT" ]; then
+        echo "ERROR: libpostal checkout is at $head, expected $LIBPOSTAL_COMMIT" >&2
+        exit 1
+    fi
+}
+
 echo "=== Installing CI dependencies for anofox_tabular ==="
 
 # Detect operating system
@@ -56,8 +73,7 @@ if command -v apk &> /dev/null; then
     # Build and install libpostal from source with -fPIC
     echo "Building libpostal from source with -fPIC..."
     LIBPOSTAL_DIR="/tmp/libpostal-build"
-    rm -rf "$LIBPOSTAL_DIR"
-    git clone https://github.com/openvenues/libpostal "$LIBPOSTAL_DIR"
+    clone_libpostal "$LIBPOSTAL_DIR"
     cd "$LIBPOSTAL_DIR"
 
     ./bootstrap.sh
@@ -105,8 +121,7 @@ elif command -v apt-get &> /dev/null; then
     # Build and install libpostal from source
     echo "Building libpostal from source..."
     LIBPOSTAL_DIR="/tmp/libpostal-build"
-    rm -rf "$LIBPOSTAL_DIR"
-    git clone https://github.com/openvenues/libpostal "$LIBPOSTAL_DIR"
+    clone_libpostal "$LIBPOSTAL_DIR"
     cd "$LIBPOSTAL_DIR"
 
     ./bootstrap.sh
@@ -148,8 +163,7 @@ elif command -v yum &> /dev/null; then
     # Build and install libpostal from source
     echo "Building libpostal from source..."
     LIBPOSTAL_DIR="/tmp/libpostal-build"
-    rm -rf "$LIBPOSTAL_DIR"
-    git clone https://github.com/openvenues/libpostal "$LIBPOSTAL_DIR"
+    clone_libpostal "$LIBPOSTAL_DIR"
     cd "$LIBPOSTAL_DIR"
 
     ./bootstrap.sh
@@ -198,8 +212,7 @@ elif [ "$OS" = "Darwin" ]; then
     # Build and install libpostal from source
     echo "Building libpostal from source for macOS..."
     LIBPOSTAL_DIR="/tmp/libpostal-build"
-    rm -rf "$LIBPOSTAL_DIR"
-    git clone https://github.com/openvenues/libpostal "$LIBPOSTAL_DIR"
+    clone_libpostal "$LIBPOSTAL_DIR"
     cd "$LIBPOSTAL_DIR"
 
     ./bootstrap.sh

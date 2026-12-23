@@ -4,9 +4,9 @@ description: >
   Row-level and schema diffing of two tables with the anofox_tabular DuckDB extension:
   `diff_joindiff` (added / removed / changed rows on a primary key, compare subset,
   unchanged rows, float tolerance), `diff_hashdiff` (same diff, optional float rounding) and
-  `diff_schema` (added / removed / retyped columns), plus migration sign-off with `volume`,
-  `match_rate` and `profile_summary`. Use when the user wants to compare two versions of a
-  table, validate a data migration or reconcile old and new copies, or list schema drift.
+  `diff_schema` (added / removed / retyped columns), the DuckDB 2.0 `TABULAR DIFF` statements,
+  plus migration sign-off with `volume`, `match_rate` and `profile_summary`. Use when the user
+  wants to compare two versions of a table, validate a data migration or reconcile old and new copies, or list schema drift.
 version: 2026.12.21
 user-invocable: false
 ---
@@ -31,10 +31,9 @@ LOAD anofox_tabular;
   `added` = key only in target, `removed` = key only in source.
 - **Table names are strings** (`'orders_old'`), not identifiers. Tables, views, TEMP tables and
   qualified names (`'billing.invoices'`) all work: the diff functions read in your own
-  transaction, so uncommitted rows and TEMP tables are seen. (`profile_summary`, used in the
-  sign-off workflow, does reject TEMP tables and uncommitted changes.)
+  transaction, so uncommitted rows and TEMP tables are seen.
 - **`compare_columns` is a `VARCHAR[]` list** (`['city', 'score']`), never a comma-separated
-  string; `'city, score'` fails with a cast error. `primary_key` is a `VARCHAR` (one column) or a
+  string; `'city, score'` fails with a cast or binder error. `primary_key` is a `VARCHAR` (one column) or a
   `VARCHAR[]` (compound key). `compare_columns := []` is the same as the default (all shared
   non-key columns).
 - **To pass `include_all` positionally you must also pass `compare_columns`**: use `NULL` for
@@ -147,7 +146,7 @@ FROM diff_joindiff(source_table := 'customers_v1', target_table := 'customers_v2
 ORDER BY id;
 ```
 
-`compare_columns` as a comma-separated string is wrong:
+`compare_columns` as a comma-separated string is wrong (cast error on DuckDB 2.0+, binder error on DuckDB 1.5):
 
 ```sql
 SELECT * FROM diff_joindiff('customers_v1', 'customers_v2', 'id', 'city, score');
@@ -155,6 +154,7 @@ SELECT * FROM diff_joindiff('customers_v1', 'customers_v2', 'id', 'city, score')
 
 ```text
 Invalid Input Error: Failed to cast value: Type VARCHAR with value 'city, score' can't be cast to the destination type VARCHAR[]
+Binder Error: No function matches the given name and argument types 'diff_joindiff(VARCHAR, VARCHAR, VARCHAR, VARCHAR)'. You might need to add explicit type casts.
 ```
 
 Passing both key forms:
@@ -274,6 +274,7 @@ diff_hashdiff(
     source_table VARCHAR,
     target_table VARCHAR,
     primary_key  VARCHAR | VARCHAR[]
+    [, compare_columns := VARCHAR[] ]
     [, float_precision := INTEGER ]
 ) -> TABLE(diff_type VARCHAR, <key columns>, <other target columns>, changed_columns VARCHAR[])
 ```
@@ -281,11 +282,13 @@ diff_hashdiff(
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
 | `source_table`, `target_table`, `primary_key` / `primary_keys` | as `diff_joindiff` | required | Same meaning and named forms |
+| `compare_columns` | `VARCHAR[]`, by name only | all shared non-key columns | Columns to hash and compare |
 | `float_precision` | `INTEGER`, by name only | no rounding | Round `FLOAT`/`DOUBLE` compare columns to N decimals before comparing. `DECIMAL` and integers untouched. Negative is an error |
 | `bisection_threshold`, `bisection_factor` | `BIGINT` | — | Declared (positions 4 and 5, or by name), **not implemented**: always a binder error |
 
-Same output as `diff_joindiff` with its defaults (all shared non-key columns compared, no
-`unchanged` rows). Same unique-key, name-collision and type-change rules.
+Hashes rows and joins on `(keys, hash)` first, fetching payload columns only for differing
+keys (same output as `diff_joindiff` without `unchanged` rows). Same unique-key,
+name-collision and type-change rules.
 
 ```sql
 SELECT * FROM diff_hashdiff('customers_v1', 'customers_v2', 'id') ORDER BY id;
@@ -304,7 +307,7 @@ SELECT * FROM diff_hashdiff('customers_v1', 'customers_v2', 'id', bisection_thre
 ```
 
 ```text
-Binder Error: diff_hashdiff: the bisection_threshold/bisection_factor parameters are not implemented yet; remove them (diff_hashdiff currently computes the same full diff as diff_joindiff)
+Binder Error: diff_hashdiff: the bisection_threshold/bisection_factor parameters are not implemented yet; remove them (diff_hashdiff compares one hash per row and returns the same differences as diff_joindiff)
 ```
 
 ```sql
@@ -411,7 +414,7 @@ GROUP BY col ORDER BY col;
 ```
 
 ```sql
--- 4. whole-table shape of both copies (regular tables only, committed data)
+-- 4. whole-table shape of both copies
 SELECT 'old' AS copy, row_count, column_count, total_nulls, duplicate_row_count
 FROM profile_summary('orders_old')
 UNION ALL
@@ -477,8 +480,50 @@ SELECT * FROM diff_joindiff('c1_norm', 'c2_norm', 'id');
 Canonical names work the same: `anofox_tab_diff_joindiff`, `anofox_tab_diff_hashdiff`,
 `anofox_tab_diff_schema`.
 
-## DuckDB 2.0+ dialect
+## PEG SQL dialect (`TABULAR DIFF`, DuckDB 2.0+)
 
-With `SET current_dialect = 'tabular';` you can write `TABULAR DIFF [TABLE] [SQL] <src> (AGAINST | TO | VS) <tgt> ON (<keys>) [COMPARE (<cols>)] [USING HASH] [WITH (...)]` and `TABULAR DIFF SCHEMA [SQL] <src> (AGAINST | TO | VS) <tgt>`. See `docs/guides/tabular-sql-dialect.md`.
+```text
+TABULAR DIFF [TABLE] [SQL] <source> AGAINST | TO | VS <target> ON (<key>, ...)
+    [COMPARE (<col>, ...)] [USING HASH] [WITH (<option> := <value>, ...)]
+TABULAR DIFF SCHEMA  [SQL] <source> AGAINST | TO | VS <target>
+```
+
+Lowers to `diff_joindiff`, with `USING HASH` to `diff_hashdiff`, and to `diff_schema`.
+`AGAINST`, `TO` and `VS` mean the same; `AND` or `WITH` between the tables does not parse. `SQL` returns the
+lowered query in one `sql` column and runs nothing.
+
+```sql
+-- DuckDB 2.0+
+SET active_grammar_extensions = ['tabular'];
+
+SELECT diff_type, id, changed_columns
+FROM (TABULAR DIFF TABLE customers_v1 AGAINST customers_v2 ON (id) COMPARE (city, score))
+ORDER BY id;
+
+SELECT diff_type, order_id
+FROM (TABULAR DIFF erp_orders AGAINST platform_orders ON (order_id) WITH (float_tolerance := 1e-9))
+ORDER BY order_id;
+
+SELECT column_name, source_type, target_type, drift
+FROM (TABULAR DIFF SCHEMA invoices_v1 AGAINST invoices_v2)
+WHERE drift <> 'same';
+
+TABULAR DIFF SQL customers_v1 AGAINST customers_v2 ON (id) USING HASH;
+```
+
+Pitfalls:
+
+- **Activate first:** `SET active_grammar_extensions = ['tabular'];` (a list, combines with other
+  grammar extensions). The legacy `SET current_dialect = 'tabular';` holds one dialect and
+  overrides the list.
+- **`COMPARE (...)` cannot be combined with `USING HASH`**, which always compares whole rows. This
+  is a parser error, as is `COMPARE` together with `WITH (compare_columns := ...)`.
+- **`WITH` options:** `include_all` and `float_tolerance` without `USING HASH`; `float_precision`
+  with it. Unknown keys are parser errors.
+- **A changed column type is `'retyped'`** in `drift`, never `'type_changed'`. The values are
+  `same`, `added`, `removed`, `retyped`: `WHERE drift = 'type_changed'` silently finds nothing.
+- Old table first, new table second, as in the functions.
+
+See `docs/guides/tabular-sql-dialect.md`.
 
 For `FULL OUTER JOIN` query rewriting, `float_tolerance` semantics, and schema-drift internals, see `docs/architecture/05-anomaly-detection-and-diffing.md`.

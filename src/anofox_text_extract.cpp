@@ -115,6 +115,14 @@ void Finish(Window &w, const UnigramTokenizer &tokenizer) {
 	w.attention_mask.assign(w.input_ids.size(), 1);
 	w.span_indices = SpanIndices(w.words.size());
 }
+// Appends a text to an already tokenized label schema (see Prompt).
+Window PrepareWithPrompt(const UnigramTokenizer &tokenizer, const Window &prompt, const std::string &text) {
+	Window w = prompt;
+	w.text = text;
+	w.words = SplitWords(text);
+	Finish(w, tokenizer);
+	return w;
+}
 bool Position(const Span &a, const Span &b) {
 	return std::tie(a.start, a.end, a.label) < std::tie(b.start, b.end, b.label);
 }
@@ -180,20 +188,17 @@ std::vector<int64_t> SpanIndices(size_t words, size_t width) {
 	return result;
 }
 Window Prepare(const UnigramTokenizer &tokenizer, const std::string &text, const std::vector<std::string> &labels) {
-	auto w = Prompt(tokenizer, labels);
-	w.text = text;
-	w.words = SplitWords(text);
-	Finish(w, tokenizer);
-	return w;
+	return PrepareWithPrompt(tokenizer, Prompt(tokenizer, labels), text);
 }
 std::vector<Window> Windows(const UnigramTokenizer &tokenizer, const std::string &text,
                             const std::vector<std::string> &labels, size_t limit, size_t overlap) {
-	auto prompt = Prompt(tokenizer, labels);
+	// Every window shares one schema: tokenize the labels once per call.
+	const auto prompt = Prompt(tokenizer, labels);
 	if (limit > TOKEN_LIMIT || limit <= prompt.input_ids.size() + 1 || overlap >= limit)
 		Invalid("invalid window budget or overlap");
 	auto words = Split(text, false);
 	if (words.empty())
-		return {Prepare(tokenizer, text, labels)};
+		return {PrepareWithPrompt(tokenizer, prompt, text)};
 	const size_t terminal_cost = Pieces(tokenizer, ".").size();
 	if (limit <= prompt.input_ids.size() + terminal_cost)
 		Invalid("schema leaves no text budget");
@@ -209,7 +214,7 @@ std::vector<Window> Windows(const UnigramTokenizer &tokenizer, const std::string
 		if (end == start)
 			Invalid("word exceeds token budget");
 		size_t a = start ? words[start].start : 0, z = end == words.size() ? text.size() : words[end - 1].end;
-		auto w = Prepare(tokenizer, text.substr(a, z - a), prompt.labels);
+		auto w = PrepareWithPrompt(tokenizer, prompt, text.substr(a, z - a));
 		w.byte_offset = a;
 		if (w.input_ids.size() > limit)
 			Invalid("window exceeds token budget");
@@ -345,10 +350,10 @@ std::string FormatFromRegistryTag(const std::string &tag) {
 std::shared_ptr<Extractor> AcquireExtractor(const TextModelMetadata &metadata,
                                             const std::function<std::shared_ptr<Extractor>()> &loader) {
 	struct Entry {
-		std::mutex mutex;
+		InterruptibleMutex mutex;
 		std::shared_ptr<Extractor> model;
 	};
-	static std::mutex mutex;
+	static InterruptibleMutex mutex;
 	static std::map<std::tuple<std::string, std::string, std::string>, std::shared_ptr<Entry>> entries;
 	std::shared_ptr<Entry> entry;
 	{
@@ -384,7 +389,8 @@ Extractor::Extractor(const std::string &directory, const std::string &model, con
 	resources.quantize_gather_weights = is_q8; // q8 word embeddings
 	resources.cache_entries = 1;               // bounded arena since int_inputs fold into compile signature
 	resources.single_executor = true;          // full thread budget on single-window inference
-	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format_ + ".safetensors", resources);
+	runtime_ = std::make_unique<TextGgmlModel>(model, directory + "/" + format_ + ".safetensors", resources,
+	                                           std::function<void(size_t)>(), TextExpectedWeightsScope::Current());
 }
 std::vector<Span> Extractor::ExtractAll(const std::string &text, const std::vector<std::string> &labels,
                                         float min_threshold) {

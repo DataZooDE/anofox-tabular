@@ -2,8 +2,33 @@
 # are isolated from distribution, which must work without external model mirrors.
 name: Text model tests (shipped platforms)
 on:
+  # Same paths as pull_request below (keep both lists equal); the weekly schedule
+  # runs the full matrix whatever changed.
   push:
     branches: [main]
+    paths:
+      - 'src/anofox_text*'
+      - 'src/include/anofox_text*'
+      - 'src/anofox_profile*'
+      - 'src/include/anofox_profile*'
+      - 'vendor/anofox-ggml-adapter'
+      - 'duckdb'
+      - 'duckdb-compat'
+      - 'extension-ci-tools'
+      - 'test/sql/*text*.test'
+      - 'test/sql/*semantic_types*.test'
+      - 'test/data/text/**'
+      - 'test/data/semantic_types/**'
+      - 'tools/export_text/**'
+      - 'bench/text/**'
+      - 'bench/ci_perf_gates.py'
+      - 'scripts/duckdb-dev.sh'
+      - 'scripts/run_text_sql_test.py'
+      - 'CMakeLists.txt'
+      - 'extension_config.cmake'
+      - 'vcpkg.json'
+      - 'Makefile'
+      - '.github/workflows/TextModelTests.yml'
   pull_request:
     paths:
       - 'src/anofox_text*'
@@ -20,6 +45,7 @@ on:
       - 'test/data/semantic_types/**'
       - 'tools/export_text/**'
       - 'bench/text/**'
+      - 'bench/ci_perf_gates.py'
       - 'scripts/duckdb-dev.sh'
       - 'scripts/run_text_sql_test.py'
       - 'CMakeLists.txt'
@@ -41,7 +67,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # The event name keeps a push to main from cancelling the weekly run.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -68,6 +95,7 @@ jobs:
         run: |
           uv run --no-project python bench/text/gates.py --validate-only --format json
           uv run --no-project --with pytest pytest bench/text/test_gates.py -v
+          uv run --no-project python bench/ci_perf_gates.py --self-test
 
   test:
     name: ${{ matrix.platform.arch }}, DuckDB ${{ matrix.line.version }}, text models
@@ -226,3 +254,174 @@ jobs:
       - name: Run text E2E SQL tests
         if: ${{ inputs.run_e2e == true }}
         run: make SHELL=bash test_text_e2e
+
+  # What the matrix above cannot cover: it builds without libpostal and provisions
+  # neither the ANN extensions nor the extraction model.
+  weekly-full-linux-v2:
+    name: linux_amd64, DuckDB v2.0.1, full postal + ANN + extract + perf gates
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    needs: gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+    env:
+      DUCKDB_REF: 8d78114e90a53823803660bf821f6073ac87da8c
+      CI_TOOLS_REF: v2.0-cyanoptera
+      OVERRIDE_GIT_DESCRIBE: v2.0.1
+      DUCKDB_PLATFORM: linux_amd64
+      VCPKG_TARGET_TRIPLET: x64-linux-release
+      VCPKG_HOST_TRIPLET: x64-linux-release
+      # Overrides the workflow default: this build must contain the postal module.
+      ANOFOX_TABULAR_NO_LIBPOSTAL: '0'
+      ANOFOX_REQUIRE_LIBPOSTAL: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Select DuckDB and extension-ci-tools line
+        run: |
+          git -C duckdb fetch --quiet origin "$DUCKDB_REF"
+          git -C duckdb checkout --quiet "$DUCKDB_REF"
+          git -C extension-ci-tools fetch --quiet origin "$CI_TOOLS_REF"
+          git -C extension-ci-tools checkout --quiet FETCH_HEAD
+          git -C duckdb log --oneline -1
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+
+      - name: Linux build tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build ccache curl autoconf automake libtool pkg-config
+
+      - name: Set up vcpkg and cache paths
+        run: |
+          vcpkg_dir="$RUNNER_TEMP/vcpkg-text"
+          git clone --quiet https://github.com/microsoft/vcpkg.git "$vcpkg_dir"
+          git -C "$vcpkg_dir" checkout --quiet "$VCPKG_COMMIT"
+          "$vcpkg_dir/bootstrap-vcpkg.sh" -disableMetrics
+          mkdir -p "$HOME/.cache/vcpkg-bin"
+          {
+            echo "VCPKG_TOOLCHAIN_PATH=$vcpkg_dir/scripts/buildsystems/vcpkg.cmake"
+            echo "VCPKG_DEFAULT_BINARY_CACHE=$HOME/.cache/vcpkg-bin"
+            echo "CCACHE_DIR=$HOME/.cache/ccache"
+            echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+            echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+            echo "TEXT_MODEL_CACHE=$HOME/.duckdb/extensions/anofox/text"
+            echo "POSTAL_DATA_CACHE=$HOME/.duckdb/extensions/libpostal"
+          } >> "$GITHUB_ENV"
+
+      # Same key as the matrix job on this triplet.
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-text-${{ env.VCPKG_TARGET_TRIPLET }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-text-full-linux_amd64-v2.0.1-${{ github.sha }}
+          restore-keys: |
+            ccache-text-full-linux_amd64-v2.0.1-
+            ccache-text-linux_amd64-v2.0.1-
+
+      # configure_ci keeps the static library here and CMakeLists.txt searches it,
+      # so a cache hit needs nothing in /usr/local.
+      - uses: actions/cache@v4
+        id: libpostal
+        with:
+          path: build/.ci-deps/libpostal
+          key: libpostal-ubuntu-24.04-${{ hashFiles('scripts/install-deps-ci.sh') }}
+
+      - name: Build libpostal
+        if: steps.libpostal.outputs.cache-hit != 'true'
+        env:
+          LINUX_CI_IN_DOCKER: '1'
+        run: |
+          make SHELL=bash configure_ci
+          test -f build/.ci-deps/libpostal/lib/libpostal.a
+
+      # Exact registry key, as in the matrix job, plus the extraction model.
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.TEXT_MODEL_CACHE }}
+          key: text-model-full-v1-${{ runner.os }}-${{ hashFiles('src/anofox_text_embed_registry.inc', 'src/anofox_text_extract_registry.inc', 'tools/export_text/granite/manifest.json', 'tools/export_text/e5/source.json', 'tools/export_text/gliner2/source.json') }}
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.POSTAL_DATA_CACHE }}
+          key: postal-data-v1-${{ hashFiles('src/anofox_postal.cpp') }}
+
+      - name: Build release with Ninja
+        run: |
+          make SHELL=bash release
+          test -f build/release/anofox_postal_enabled.marker
+
+      - name: Provision text models
+        run: |
+          mirror=""
+          if [[ -n "${ANOFOX_TEST_TEXT_MODEL_BASE_URL:-}" ]]; then
+            mirror="SET anofox_tab_text_model_base_url = '${ANOFOX_TEST_TEXT_MODEL_BASE_URL//\'/\'\'}';"
+          fi
+          for model in granite-embedding-278m-multilingual multilingual-e5-small gliner2-multi-v1; do
+            scripts/duckdb-dev.sh -bail -c "$mirror SELECT model, status FROM text_download_model('$model');"
+          done
+          scripts/duckdb-dev.sh -noheader -list -c "SELECT count(*) = 3 FROM text_model_status() WHERE model IN ('granite-embedding-278m-multilingual', 'multilingual-e5-small', 'gliner2-multi-v1') AND status = 'ready'" | grep -qx true
+
+      - name: Provision postal data
+        run: scripts/duckdb-dev.sh -noheader -list -c "SELECT postal_load_data()" | grep -qx true
+
+      - name: Install the ANN retrieval extensions
+        run: scripts/duckdb-dev.sh -bail -c "INSTALL vss; INSTALL duckir FROM community; LOAD vss; LOAD duckir;"
+
+      - name: Declare the provisioned fixtures
+        id: ready
+        run: |
+          {
+            echo "ANOFOX_TEXT_RETRIEVAL_EXTENSIONS_READY=1"
+            echo "ANOFOX_TEXT_EXTRACT_MODELS_READY=1"
+            echo "ANOFOX_TEXT_EMBED_MODELS_READY=1"
+            echo "POSTAL_AVAILABLE=1"
+            echo "ANOFOX_REQUIRE_FIXTURES=1"
+          } >> "$GITHUB_ENV"
+
+      # Each check below runs even if one before it failed. run_text_sql_test.py
+      # fails on a skipped test.
+      - name: ANN retrieval test
+        run: uv run --no-project python scripts/run_text_sql_test.py --build release test/sql/anofox_text_dedupe_retrieval_ann.test
+
+      - name: Extraction model test
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: uv run --no-project python scripts/run_text_sql_test.py --build release test/sql/anofox_text_extract_models.test
+
+      - name: Text matching tests that need postal
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: |
+          failed=0
+          for name in address_v2 models parity_regression phase_x; do
+            uv run --no-project python scripts/run_text_sql_test.py --build release "test/sql/anofox_text_match_$name.test" || failed=1
+          done
+          exit "$failed"
+
+      # One configuration: about 90,000 embeddings on one thread. Its own time limit
+      # leaves room for the performance gates after it.
+      - name: Dedupe output invariance
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        timeout-minutes: 120
+        run: uv run --no-project python bench/text/dedupe/check_invariance.py --one --output build/dedupe-invariance.json
+
+      - name: Performance gates
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        timeout-minutes: 30
+        run: uv run --no-project python bench/ci_perf_gates.py --require-peg --out build/ci-perf-gates.json
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        with:
+          name: weekly-full-linux-v2-reports
+          path: |
+            build/ci-perf-gates.json
+            build/dedupe-invariance.json

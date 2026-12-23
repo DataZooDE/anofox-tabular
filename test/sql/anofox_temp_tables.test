@@ -1,8 +1,6 @@
 # name: test/sql/anofox_temp_tables.test
-# description: Functions that read their table through a separate connection (profiling,
-#              anomaly detection) cannot see a TEMP table of the calling connection. They
-#              now say so instead of reporting that the table does not exist. The SQL-based
-#              checks and diffs read in the caller's connection and keep working on TEMP tables.
+# description: Profiling, anomaly detection, checks, and diffs all read in the caller's
+#              connection and work directly on TEMP tables (both unqualified and qualified).
 # group: [anofox_tabular]
 
 require anofox_tabular
@@ -25,41 +23,41 @@ INSERT INTO staging_invoices VALUES
     ('INV-2026-0104',  310.50,  58.99),
     ('INV-2026-0105',   77.00,  14.63)
 
-statement error
-SELECT * FROM profile_summary('staging_invoices')
+query II
+SELECT row_count, column_count FROM profile_summary('staging_invoices')
 ----
-TEMP tables are not supported by profile_summary; use a regular table
+5	3
 
-statement error
-SELECT * FROM profile_table('staging_invoices')
+query I
+SELECT COUNT(*) FROM profile_table('staging_invoices')
 ----
-TEMP tables are not supported by profile_table; use a regular table
+3
 
-statement error
-SELECT * FROM profile_correlations('staging_invoices')
+query TTI
+SELECT column_a, column_b, n FROM profile_correlations('staging_invoices')
 ----
-TEMP tables are not supported by profile_correlations; use a regular table
+net_amount	vat_amount	5
 
-statement error
-SELECT * FROM isolation_forest('staging_invoices', 'net_amount')
+query I
+SELECT total_count FROM isolation_forest('staging_invoices', 'net_amount', seed := 42)
 ----
-TEMP tables are not supported by isolation_forest; use a regular table
+5
 
-statement error
-SELECT * FROM dbscan('staging_invoices', 'net_amount', 10.0, 2)
+query I
+SELECT total_count FROM dbscan('staging_invoices', 'net_amount', 10.0, 2)
 ----
-TEMP tables are not supported by dbscan; use a regular table
+5
 
-statement error
-SELECT * FROM outlier_tree('staging_invoices', 'net_amount, vat_amount', 'summary')
+query I
+SELECT total_rows FROM outlier_tree('staging_invoices', 'net_amount, vat_amount', 'summary')
 ----
-TEMP tables are not supported by outlier_tree; use a regular table
+5
 
 # the explicitly qualified name is recognised too
-statement error
-SELECT * FROM profile_summary('temp.main.staging_invoices')
+query II
+SELECT row_count, column_count FROM profile_summary('temp.main.staging_invoices')
 ----
-TEMP tables are not supported by profile_summary; use a regular table
+5	3
 
 # the SQL-based checks and diffs work on TEMP tables
 query TI

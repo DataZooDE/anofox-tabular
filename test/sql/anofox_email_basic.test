@@ -171,7 +171,7 @@ SET anofox_tab_email_smtp_connect_timeout_ms=0;
 anofox_tab_email_smtp_connect_timeout_ms must be between 1 and 5000
 
 statement ok
-SET anofox_tab_trace_level='info';
+SET anofox_tab_trace_level='warn';
 
 statement ok
 SET anofox_tab_trace_enabled=false;

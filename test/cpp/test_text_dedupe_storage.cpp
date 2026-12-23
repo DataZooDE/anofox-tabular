@@ -4,7 +4,7 @@
 #include "anofox_text_dedupe_storage.hpp"
 #include "duckdb/storage/buffer_manager.hpp"
 
-TEST_CASE("dedupe ordinal arrays spill and reload without changing values", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe ordinal arrays spill and reload without changing values", "[text-dedupe]") {
     duckdb::DuckDB db(nullptr);
     duckdb::Connection con(db);
     auto temp = duckdb::TestCreatePath("dedupe-spill");
@@ -20,7 +20,7 @@ TEST_CASE("dedupe ordinal arrays spill and reload without changing values", "[te
     CHECK_THROWS(rows.Get(count));
 }
 
-TEST_CASE("dedupe managed components retain minima incident edges and exclusive counters", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe managed components retain minima incident edges and exclusive counters", "[text-dedupe]") {
     duckdb::DuckDB db(nullptr);
     duckdb::Connection con(db);
     auto &manager = duckdb::BufferManager::GetBufferManager(*con.context);
@@ -45,7 +45,7 @@ TEST_CASE("dedupe managed components retain minima incident edges and exclusive 
     CHECK(row.accepted == 1);
 }
 
-TEST_CASE("dedupe managed initialization releases reservations on interruption", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe managed initialization releases reservations on interruption", "[text-dedupe]") {
     duckdb::DuckDB db(nullptr);
     duckdb::Connection con(db);
     auto &manager = duckdb::BufferManager::GetBufferManager(*con.context);
@@ -59,7 +59,7 @@ TEST_CASE("dedupe managed initialization releases reservations on interruption",
 }
 
 #include "anofox_text_dedupe_rows.hpp"
-TEST_CASE("dedupe prepared rows preserve guarded bytes and vector bits across spill", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe prepared rows preserve guarded bytes and vector bits across spill", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -90,7 +90,7 @@ TEST_CASE("dedupe prepared rows preserve guarded bytes and vector bits across sp
     }
 }
 
-TEST_CASE("dedupe maximum-width prepared records use bounded spill chunks", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe maximum-width prepared records use bounded spill chunks", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -120,7 +120,7 @@ TEST_CASE("dedupe maximum-width prepared records use bounded spill chunks", "[te
 }
 
 #include "anofox_text_dedupe_cache.hpp"
-TEST_CASE("dedupe embedding cache accounts bytes and separates execution policies", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe embedding cache accounts bytes and separates execution policies", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -162,7 +162,7 @@ TEST_CASE("dedupe embedding cache accounts bytes and separates execution policie
 }
 
 #include "anofox_text_dedupe_prepare.hpp"
-TEST_CASE("dedupe preparation connects singleton cache and guarded spill storage", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe preparation connects singleton cache and guarded spill storage", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -185,7 +185,7 @@ TEST_CASE("dedupe preparation connects singleton cache and guarded spill storage
 }
 
 #include "anofox_text_dedupe_candidates.hpp"
-TEST_CASE("dedupe blocked retrieval candidates stream canonical ties from prepared storage", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe blocked retrieval candidates stream canonical ties from prepared storage", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -213,7 +213,7 @@ TEST_CASE("dedupe blocked retrieval candidates stream canonical ties from prepar
     CHECK(none.Count()==0);
 }
 
-TEST_CASE("dedupe cache hits preserve injected truncation metadata", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe cache hits preserve injected truncation metadata", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -229,7 +229,7 @@ TEST_CASE("dedupe cache hits preserve injected truncation metadata", "[text-dedu
     }
 }
 
-TEST_CASE("dedupe prepared storage accounts large VARCHAR ID payloads", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe prepared storage accounts large VARCHAR ID payloads", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -245,7 +245,7 @@ TEST_CASE("dedupe prepared storage accounts large VARCHAR ID payloads", "[text-d
     CHECK(rows.Get(0).id==row.id);
 }
 
-TEST_CASE("dedupe retrieval sweeps do not decode prepared field payloads", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe retrieval sweeps do not decode prepared field payloads", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -274,7 +274,7 @@ TEST_CASE("dedupe retrieval sweeps do not decode prepared field payloads", "[tex
 }
 
 #include <condition_variable>
-TEST_CASE("dedupe row tiles fill eight singleton executors across rows", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe row tiles fill eight singleton executors across rows", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -306,7 +306,7 @@ TEST_CASE("dedupe row tiles fill eight singleton executors across rows", "[text-
     }
 }
 
-TEST_CASE("dedupe large VARCHAR IDs spill under a low memory limit", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe large VARCHAR IDs spill under a low memory limit", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -329,7 +329,7 @@ TEST_CASE("dedupe large VARCHAR IDs spill under a low memory limit", "[text-dedu
     CHECK(rows.DecodedParts()==decoded);
 }
 
-TEST_CASE("dedupe scattered peers retain four decoded parts", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe scattered peers retain four decoded parts", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -345,7 +345,7 @@ TEST_CASE("dedupe scattered peers retain four decoded parts", "[text-dedupe]") {
     CHECK(rows.DecodedParts()==4);
 }
 
-TEST_CASE("dedupe concurrent real PreparedRows kNN matches serial under spill", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe concurrent real PreparedRows kNN matches serial under spill", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);
@@ -373,7 +373,7 @@ TEST_CASE("dedupe concurrent real PreparedRows kNN matches serial under spill", 
     CHECK(parallel==serial);
 }
 
-TEST_CASE("dedupe BlockCandidates minimum scratch includes k*sizeof(Pair)", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe BlockCandidates minimum scratch includes k*sizeof(Pair)", "[text-dedupe]") {
     using namespace duckdb;
     using namespace duckdb::anofox::dedupe;
     DuckDB db(nullptr);

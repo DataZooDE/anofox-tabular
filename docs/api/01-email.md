@@ -9,7 +9,9 @@
 
 The default mode `regex` runs locally. The modes `dns` and `smtp` use the network: `dns`
 looks up the MX records of the domain, and `smtp` also connects to the mail host on port 25.
-See [Network and privacy](../reference/network-and-privacy.md).
+Both require `enable_external_access = true` and reject non-public IP addresses (loopback,
+RFC 1918 private, CGNAT, link-local/metadata, ULA) unless `anofox_tab_email_allow_private_ips`
+is set to `true`. See [Network and privacy](../reference/network-and-privacy.md).
 
 ## Functions
 
@@ -270,11 +272,13 @@ reason.
 | `dns` | `dns_server_unreachable` | `NULL` | The DNS server refused the connection |
 | `dns` | `dns_out_of_memory` | `NULL` | The resolver ran out of memory |
 | `dns` | `dns_init_failed` | `NULL` | The resolver library could not be initialized |
-| `dns` | `dns_loop_failure`, `dns_pending_incomplete` | `NULL` | The resolver stopped before all queries finished |
+| `dns` | `dns_loop_failure`, `dns_pending_incomplete` | `NULL` | The resolver stopped before all queries finished (timed-out batch queries report `dns_timeout` or `dns_loop_failure`; `dns_pending_incomplete` is retained for compatibility) |
 | `dns` | `dns_poll_failed_<errno>` | `NULL` | Waiting on the resolver sockets failed |
 | `dns` | `dns_error_<status>` | `NULL` | Any other c-ares status code, such as a server failure (SERVFAIL) |
 | `smtp` | `smtp_no_hosts` | `false` | No mail host to try |
 | `smtp` | `smtp_dns_reserved_domain` | `false` | The mail host is a reserved name such as `localhost` and is not contacted |
+| `smtp` | `smtp_private_address_blocked` | `false` | Every resolved IP address of the mail host is non-public (loopback, private, link-local, metadata, ULA) and `anofox_tab_email_allow_private_ips` is `false` |
+| `smtp` | `smtp_invalid_command` | `false` | The address or SMTP option contains control characters, whitespace, `<`/`>`, or exceeds RFC 5321 command limits |
 | `smtp` | `smtp_dns_domain_not_found`, `smtp_dns_no_records`, `smtp_dns_no_addresses` | `false` | The mail host name does not exist or has no address |
 | `smtp` | `smtp_dns_timeout`, `smtp_dns_incomplete`, `smtp_dns_init_failed`, `smtp_dns_poll_failed_<errno>`, other `smtp_dns_*` | `NULL` | The mail host name could not be resolved in time |
 | `smtp` | `smtp_socket_init_failed` | `NULL` | The socket subsystem is unavailable |
@@ -317,19 +321,22 @@ SELECT (r).valid, (r).reason FROM (SELECT email_validate('lena@some-uncached-dom
 -- valid = NULL, reason = dns_timeout
 ```
 
-### DNS cache
+### DNS cache and batching
 
-DNS results are cached per domain for the life of the process, so a column with many addresses
-of the same domain does one lookup instead of one per row. The domain key is case-insensitive.
-Entries expire after 300 seconds and the cache holds at most 10,000 domains; when it is full,
-expired entries are dropped first, then the entry closest to expiry. Successful lookups and
-definite negative answers (`dns_domain_not_found`, `dns_no_records`, `dns_null_mx`) are cached.
-Timeouts and other transient errors are not, so the next row with that domain tries again. The
-cache is shared by `dns` and `smtp` mode and by all connections; `email_config` reports its
-limits as `dns_cache_ttl_s` and `dns_cache_max_entries`.
+DNS lookups deduplicate unique domains within each DuckDB chunk and resolve them concurrently
+over a single async c-ares channel (`ResolveBatch`), with cross-thread single-flight
+deduplication so identical domains are not queried redundantly. Results are cached per domain
+for the life of the process (case-insensitive key, 300-second TTL, up to 10,000 entries, O(1)
+FIFO eviction dropping expired entries first). Transient errors (`dns_timeout`, `SERVFAIL`,
+etc.) are cached with a short TTL so repeated rows against an unreachable domain do not stall
+the query. In `smtp` mode, candidate recipients targeting the same primary MX host reuse an
+open SMTP session via `RSET` within the chunk, and dead/unreachable MX hosts are cached briefly
+(30 seconds). The cache is shared by `dns` and `smtp` mode and by all connections;
+`email_config` reports its limits as `dns_cache_ttl_s` and `dns_cache_max_entries`.
 
-Per-row outcomes (lookups, results, SMTP steps) are traced at `debug` level. Only environment
-problems, such as a resolver that cannot be initialized, are traced at `warn`.
+Per-row outcomes (lookups, results, SMTP steps) are traced at `debug` level with raw email
+local-parts scrubbed (logging domain and length only). Only environment problems, such as a
+resolver that cannot be initialized, are traced at `warn`.
 
 ---
 
@@ -363,10 +370,11 @@ SELECT * FROM email_config();
 │ smtp_read_timeout_ms    │ 5000                                                                                                                                                                      │
 │ smtp_helo_domain        │ duckdb.local                                                                                                                                                              │
 │ smtp_mail_from          │ validator@duckdb.local                                                                                                                                                    │
+│ allow_private_ips       │ false                                                                                                                                                                     │
 │ trace_enabled           │ true                                                                                                                                                                      │
-│ trace_level             │ info                                                                                                                                                                      │
+│ trace_level             │ warn                                                                                                                                                                      │
 └─────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  13 rows                                                                                                                                                                                   2 columns
+  14 rows                                                                                                                                                                                   2 columns
 ```
 
 The settings themselves are described in [Configuration](../reference/configuration.md#email).

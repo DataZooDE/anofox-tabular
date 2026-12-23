@@ -65,7 +65,9 @@ def semantic_conn(ext_path):
 
 def profile(con, *, columns=None, labels=None, sample_size=100, name="profile_semantic_types", use_decide=True):
     params = [sample_size, use_decide]
-    args = ["sample_size := ?", "use_decide := ?", "model := 'stub'"]
+    args = ["sample_size := ?", "use_decide := ?"]
+    if use_decide:
+        args.append("model := 'stub'")
     if columns is not None:
         args.append("columns := ?")
         params.append(columns)
@@ -336,7 +338,14 @@ def test_phone_veto_excludes_numerator_and_denominator(tabular_conn, excluded):
 @pytest.mark.parametrize('use_decide', [False, True])
 def test_vetoed_columns_reach_decide_or_none(semantic_conn, values, pattern, use_decide):
     semantic_conn.execute('CREATE OR REPLACE TEMP TABLE vetoed AS SELECT unnest(?) AS v', [values])
-    row = semantic_conn.execute("SELECT semantic_type, method, share, sampled_count, evidence FROM profile_semantic_types('vetoed', labels := ['other'], model := 'stub', use_decide := ?)", [use_decide]).fetchone()
+    if use_decide:
+        row = semantic_conn.execute(
+            "SELECT semantic_type, method, share, sampled_count, evidence FROM profile_semantic_types('vetoed', labels := ['other'], model := 'stub', use_decide := true)"
+        ).fetchone()
+    else:
+        row = semantic_conn.execute(
+            "SELECT semantic_type, method, share, sampled_count, evidence FROM profile_semantic_types('vetoed', labels := ['other'], use_decide := false)"
+        ).fetchone()
     assert row[:4] == (('other', 'decide', 1.0, 2) if use_decide else (None, 'none', 0.0, 2))
     assert row[4]['patterns'] == [pattern]
     assert row[4]['validator_shares']['phone'] == 0.0
@@ -416,7 +425,7 @@ def test_review_runtime_model_swap(instrumented, provider):
     con.execute("CREATE TEMP TABLE texts AS SELECT 'alpha' AS v")
     con.execute("PREPARE review_swap AS SELECT * FROM profile_semantic_types('texts', model := 'stub')")
     state['provider'] = provider  # No catalog invalidation, no outbound provider.
-    with pytest.raises(duckdb.Error, match="profile_semantic_types: model 'stub' runs remotely"):
+    with pytest.raises(duckdb.Error, match="profile_semantic_types: decide model is missing or remote"):
         con.execute('EXECUTE review_swap').fetchall()
     assert calls == [], 'The distribution function must not run before the guard'
     assert ('execute', provider) in observations

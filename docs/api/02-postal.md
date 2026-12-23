@@ -35,10 +35,12 @@ FROM duckdb_functions() WHERE function_name = 'anofox_tab_postal_parse_address';
 ```
 
 > **How this page was checked.** The examples that need the data are marked `no-run`. The
-> `postal_parse_address` results in the table below come from the test file
-> `test/sql/anofox_postal_parse_labels.test`, which runs when the environment variable
-> `POSTAL_DATA_PATH` points to a downloaded data directory; the `221B Baker Street` example is
-> taken from `test/sql/anofox_postal.test.disabled`, which the test suite does not run today.
+> `postal_parse_address` results in the table below are verified by
+> `test/sql/anofox_postal_parse_labels.test`, which runs when `POSTAL_DATA_PATH` points to a
+> downloaded data directory. Downloads from the default upstream `v1.1.0` S3 mirror verify
+> pinned SHA-256 digests and extract with a sanitized environment (`--no-same-owner`), and
+> `postal_parse_address` / `postal_expand_address` deduplicate identical addresses per chunk
+> before acquiring the libpostal lock.
 
 ## Functions
 

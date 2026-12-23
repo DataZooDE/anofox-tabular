@@ -16,6 +16,7 @@ def test_process_cache_loads_once_across_expressions_and_statements(name, format
     if not model.exists() or not cli.exists() or not extension.exists():
         pytest.skip('local embedding artifacts and release build required')
     sql = f"""LOAD '{extension}';
+    SET anofox_tab_trace_level='info';
     SET anofox_tab_text_auto_download=false;
     SET anofox_tab_text_embed_model='{name}';
     SET threads=4;
@@ -38,7 +39,7 @@ def test_truncation_is_logged_once_per_chunk(name, format_name):
     extension = ROOT/'build/release/extension/anofox_tabular/anofox_tabular.duckdb_extension'
     if not model.exists() or not cli.exists() or not extension.exists():
         pytest.skip('local embedding artifacts and release build required')
-    sql = f"""LOAD '{extension}'; SET anofox_tab_text_auto_download=false; SET threads=4;
+    sql = f"""LOAD '{extension}'; SET anofox_tab_trace_level='info'; SET anofox_tab_text_auto_download=false; SET threads=4;
     SET anofox_tab_text_embed_model='{name}';
     SELECT text_embed(t) IS NOT NULL
       FROM (VALUES (repeat('ü',32768)),(repeat('📦',16384))) v(t);

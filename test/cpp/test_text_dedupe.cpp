@@ -19,7 +19,7 @@ static std::vector<Pair> Collect(const std::vector<std::vector<float>> &vectors,
     return pairs;
 }
 
-TEST_CASE("dedupe exact kNN typed-ordinal ties and bidirectional union", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe exact kNN typed-ordinal ties and bidirectional union", "[text-dedupe]") {
     // Ordinals already represent ascending typed IDs. Row 2 selects row 0;
     // retaining only mutual neighbours would incorrectly discard (0,2).
     std::vector<std::vector<float>> vectors {{1,0},{1,0},{1,0},{0,1}};
@@ -30,7 +30,7 @@ TEST_CASE("dedupe exact kNN typed-ordinal ties and bidirectional union", "[text-
     CHECK(Collect(vectors,1000).size() == 6);
 }
 
-TEST_CASE("dedupe union minima and best incident accepted edge", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe union minima and best incident accepted edge", "[text-dedupe]") {
     duckdb::DuckDB db(nullptr);
     duckdb::Connection con(db);
     ManagedComponents state(duckdb::BufferManager::GetBufferManager(*con.context),5);
@@ -45,7 +45,7 @@ TEST_CASE("dedupe union minima and best incident accepted edge", "[text-dedupe]"
     CHECK_FALSE(state.Get(1).has_best);
 }
 
-TEST_CASE("dedupe both orientations veto independently of winning diagnostics", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe both orientations veto independently of winning diagnostics", "[text-dedupe]") {
     auto scorer = [](size_t a, size_t b) {
         Orientation result;
         result.status = "ok";
@@ -73,7 +73,7 @@ TEST_CASE("dedupe both orientations veto independently of winning diagnostics", 
     CHECK_FALSE(both.is_edge);
 }
 
-TEST_CASE("dedupe abstention precedence and threshold equality", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe abstention precedence and threshold equality", "[text-dedupe]") {
     auto scorer = [](size_t, size_t) {
         Orientation result;
         result.status = "ok";
@@ -93,7 +93,7 @@ TEST_CASE("dedupe abstention precedence and threshold equality", "[text-dedupe]"
     CHECK_FALSE(pair.is_edge);
 }
 
-TEST_CASE("dedupe exact tiles preserve ties across workspace sizes", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe exact tiles preserve ties across workspace sizes", "[text-dedupe]") {
     std::vector<std::vector<float>> vectors {{1,0},{1,0},{0,1},{0,1},{-1,0},{}};
     const auto expected = Collect(vectors,2);
     for (size_t bytes : {size_t(256),size_t(1024),size_t(256)*1024*1024}) {
@@ -111,7 +111,7 @@ TEST_CASE("dedupe exact tiles preserve ties across workspace sizes", "[text-dedu
 #include <mutex>
 #include <set>
 #include <thread>
-TEST_CASE("dedupe query tiles run on workers with serial candidate identity", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe query tiles run on workers with serial candidate identity", "[text-dedupe]") {
     std::mutex lock;
     std::set<std::thread::id> readers;
     std::vector<Pair> serial,parallel;
@@ -127,7 +127,7 @@ TEST_CASE("dedupe query tiles run on workers with serial candidate identity", "[
     CHECK(readers.size()>1);
 }
 
-TEST_CASE("dedupe scoring a runs execute concurrently and return in input order", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe scoring a runs execute concurrently and return in input order", "[text-dedupe]") {
     std::mutex lock;
     std::set<std::thread::id> workers;
     std::vector<size_t> keys {0,0,1,1,2,2,3,3};
@@ -147,7 +147,7 @@ TEST_CASE("dedupe scoring a runs execute concurrently and return in input order"
     CHECK(workers.size()>1);
 }
 
-TEST_CASE("dedupe scoring splits large single a-run across workers in input order", "[text-dedupe]") {
+TEST_CASE("test/cpp/dedupe scoring splits large single a-run across workers in input order", "[text-dedupe]") {
     std::mutex lock;
     std::set<std::thread::id> workers;
     std::vector<size_t> keys(256,0);

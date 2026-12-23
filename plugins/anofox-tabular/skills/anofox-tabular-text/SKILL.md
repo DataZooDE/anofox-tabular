@@ -36,7 +36,9 @@ identical canonical name with the `anofox_tab_` prefix.
   `extract`) and expects a **flat** `<base>/<model>/<file>` mirror layout (unlike the local
   cache's `<model>/<format>/<file>` directory). Overrides still require registered SHA-256 and sizes.
 - `anofox_tab_text_auto_download` defaults true; `anofox_tab_text_cache_size` defaults
-  10000 (zero disables NER result caching and the dedupe query cache). NER selection defaults to `bert-multi` through
+  10000 (zero disables NER, `text_extract`, cross-chunk `text_embed` LRU caching, and the dedupe query cache);
+  `anofox_tab_text_max_workers` defaults to `8` (`INTEGER`, valid `1..64`) and caps native worker
+  concurrency across the shared text pool, catalogue scoring, and deduplication. NER selection defaults to `bert-multi` through
   `anofox_tab_text_ner_model`. Embedding defaults to `granite-embedding-278m-multilingual`, selected with
   `anofox_tab_text_embed_model`. Extraction defaults to `gliner2-multi-v1`, selected with
   `anofox_tab_text_extract_model`. Match selection remains NULL.
@@ -351,10 +353,12 @@ still inspect the original text. Other kinds and record weights are unchanged.
 
 Use `text_dedupe_clusters(table_name, id_column, columns VARCHAR[],
  kinds := MAP {}, region := NULL, truncate := true, sample_size := 200,
- use_decide := false, decide_model := NULL, allow_remote := false,
+ use_decide := false, decide_model := NULL, model := NULL, allow_remote := false,
  block_by := [], block_k := 20, max_strict_group := 1000,
  threshold := 0.93, retrieval := 'auto', output := 'clusters')` (canonical prefix `anofox_tab_`).
-Frozen defaults are `block_k = 20`, `threshold = 0.93` (omitting or `NULL` selects `0.93`),
+`model` is accepted as an alias for `decide_model` across `text_match_records`, `text_match_types`,
+and `text_dedupe_clusters`; conflicting values or unused decide options when `use_decide := false`
+raise a `BinderException`. Frozen defaults are `block_k = 20`, `threshold = 0.93` (omitting or `NULL` selects `0.93`),
 and `retrieval = 'auto'`. IDs must be unique and non-NULL integer/decimal/date-time/UUID/VARCHAR.
 At least two mapped fields must be non-KIND. Types are inferred across the source,
 not its candidate pairs. TEMP tables and current transaction changes are visible.
@@ -377,11 +381,13 @@ use pinned Granite. The query-local singleton cache reserves lazily: 4 KiB per c
 Deterministic key-order eviction recomputes vectors without changing results.
 
 Tiered retrieval (`retrieval := 'auto'`, `'exact'`, `'duckir'`, `'vss'`):
-- `'exact'`, or `'auto'` on blocks `<= 2,048` rows or DuckDB `< 2.0`: uses Exact AVX2
-  (`CatalogueDotScore`, bit-exact across thread counts).
-- `'auto'` on blocks `> 2,048` rows on DuckDB `2.0+`: probes `duckdb_extensions()` and
-  tries locally installed `duckir` -> locally installed `vss` -> Exact AVX2 (zero network
-  `INSTALL`, no global setting mutation; cancellation propagates without fallback).
+- `'exact'`, or `'auto'` on blocks `<= 2,048` rows: uses Exact AVX2
+  (SIMD prefilter + exact `CatalogueDotScore`, bit-exact across worker counts).
+- `'auto'` on blocks `> 2,048` rows: on DuckDB `2.0+`, probes `duckdb_extensions()` and
+  tries locally installed `duckir` -> locally installed `vss` -> built-in deterministic
+  IVF-Flat ANN prefilter with exact `CatalogueDotScore` rescoring (falling back to Exact
+  AVX2 on zero-variance or low-memory blocks; zero network `INSTALL`, no global setting
+  mutation; cancellation propagates without fallback).
 - Explicit `'duckir'` or `'vss'` requires DuckDB `2.0+` and locally installed extensions.
 - Zero-variance fallback: if all non-empty retrieval vectors in a block are identical,
   `'auto'` skips `duckir` and falls back to `vss` -> Exact AVX2, while explicit

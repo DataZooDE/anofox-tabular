@@ -1,5 +1,7 @@
 #include "anofox_trace.hpp"
 
+#include <cctype>
+#include <cstdlib>
 #include <iostream>
 #include <mutex>
 #include <string>
@@ -8,6 +10,9 @@ namespace duckdb {
 namespace anofox {
 
 namespace {
+
+// Quiet by default: the info lines of a statement would otherwise mix with its result
+constexpr AnofoxLogLevel DEFAULT_LEVEL = AnofoxLogLevel::Warn;
 
 std::string LevelToString(AnofoxLogLevel level) {
 	switch (level) {
@@ -26,13 +31,46 @@ std::string LevelToString(AnofoxLogLevel level) {
 	case AnofoxLogLevel::Off:
 		return "off";
 	default:
-		return "info";
+		return "warn";
 	}
+}
+
+// The level before any SET anofox_tab_trace_level: the environment variable ANOFOX_TRACE_LEVEL
+// (the same names as the setting), which also covers the lines printed during LOAD. An unset,
+// blank or unknown value keeps the default.
+AnofoxLogLevel InitialLevel() {
+	const char *env = std::getenv("ANOFOX_TRACE_LEVEL");
+	if (!env) {
+		return DEFAULT_LEVEL;
+	}
+	std::string value(env);
+	static constexpr const char *WHITESPACE = " \t\n\r\f\v";
+	const auto begin = value.find_first_not_of(WHITESPACE);
+	if (begin == std::string::npos) {
+		return DEFAULT_LEVEL;
+	}
+	value = value.substr(begin, value.find_last_not_of(WHITESPACE) - begin + 1);
+	for (char &c : value) {
+		c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+	}
+	if (value == "warning") {
+		return AnofoxLogLevel::Warn;
+	}
+	if (value == "none") {
+		return AnofoxLogLevel::Off;
+	}
+	for (auto level : {AnofoxLogLevel::Trace, AnofoxLogLevel::Debug, AnofoxLogLevel::Info, AnofoxLogLevel::Warn,
+	                   AnofoxLogLevel::Error, AnofoxLogLevel::Critical, AnofoxLogLevel::Off}) {
+		if (value == LevelToString(level)) {
+			return level;
+		}
+	}
+	return DEFAULT_LEVEL;
 }
 
 } // namespace
 
-AnofoxTraceConfig::AnofoxTraceConfig() : enabled(true), level(static_cast<int>(AnofoxLogLevel::Info)) {
+AnofoxTraceConfig::AnofoxTraceConfig() : enabled(true), level(static_cast<int>(InitialLevel())) {
 }
 
 AnofoxTraceConfig &AnofoxTraceConfig::Get() {

@@ -98,15 +98,19 @@ def test_catalog_function_null_guard_and_single_evaluation(ext_path):
         pytest.skip("Build anofox_tabular or set ANOFOX_EXT_PATH first")
     calls = []
 
-    def probability(text, question):
-        calls.append((text, question))
+    def probability(text, question, model):
+        calls.append((text, question, model))
         assert text is not None, "NULL input must never reach decide"
         return {"yes": 0.9, "no": 0.1, "refusal": None}[text]
 
     with duckdb.connect(config={"allow_unsigned_extensions": "true"}) as con:
         con.execute("LOAD '" + str(ext_path).replace("'", "''") + "'").fetchall()
-        con.create_function("decide_probability", probability, ["VARCHAR", "VARCHAR"], "DOUBLE",
+        con.create_function("decide_probability", probability, ["VARCHAR", "VARCHAR", "VARCHAR"], "DOUBLE",
                             null_handling="special", side_effects=True)
+        con.execute(
+            "CREATE MACRO decide_models() AS TABLE "
+            "SELECT 'stub' AS model, 'stub' AS provider, 'local' AS mode, true AS is_default"
+        ).fetchall()
         con.execute("CREATE TABLE texts AS SELECT unnest(['yes', 'no', 'refusal', NULL]) AS body").fetchall()
         for minimum, status in [(0.3, "pass"), (0.4, "fail")]:
             calls.clear()
@@ -115,7 +119,11 @@ def test_catalog_function_null_guard_and_single_evaluation(ext_path):
                 "'texts', 'body', 'Question', min_rate := ?, model := NULL)", [minimum]
             ).fetchall()
             assert rows == [(status, 1 / 3, 1, 3)]
-            assert sorted(calls) == [("no", "Question"), ("refusal", "Question"), ("yes", "Question")]
+            assert sorted(calls) == [
+                ("no", "Question", "stub"),
+                ("refusal", "Question", "stub"),
+                ("yes", "Question", "stub"),
+            ]
 
 
 def test_suite_params_column_filter_and_identifier(semantic_conn):
