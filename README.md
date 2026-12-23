@@ -119,7 +119,7 @@ SET current_dialect = 'tabular';   -- DuckDB 2.0+ only
 
 Published for **DuckDB v1.5.6 and v2.0.1** on `linux_amd64`, `osx_arm64` (Apple silicon), and
 `windows_amd64` (the postal module is unavailable on Windows; Intel Macs were dropped in
-v2026.10.31). Releases use date versions such as `v2026.12.21`:
+v2026.10.31). Releases use date versions such as `v2026.12.23`:
 
 ```sql no-run
 SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'anofox_tabular';
