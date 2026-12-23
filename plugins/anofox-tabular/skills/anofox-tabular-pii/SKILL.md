@@ -8,13 +8,13 @@ description: >
   DuckDB 2.0 `TABULAR MASK` / `SCAN PII` / `AUDIT PII` statements.
   Use when a user wants to find, audit, hash, redact or partially mask personal data
   (emails, phones, IBANs, cards, SSNs, German IDs, names) in DuckDB columns or tables.
-version: 2026.12.21
+version: 2026.12.23
 user-invocable: false
 ---
 
 # Anofox Tabular — PII Detection and Masking Cheat Sheet
 
-**Extension:** `anofox_tabular` v2026.12.21 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`pii_mask`) = canonical `anofox_tab_pii_mask` (exception: `anofox_ner_status` has no alias)
+**Extension:** `anofox_tabular` v2026.12.23 | **DuckDB:** v2.0.1 / v1.5.6 | **Naming:** short alias (`pii_mask`) = canonical `anofox_tab_pii_mask` (exception: `anofox_ner_status` has no alias)
 
 Find PII in text values and tables, check identifiers by checksum, and mask PII with a redact,
 partial, asterisk or hash strategy. Pattern types run locally; `NAME`, `ORGANIZATION`,
