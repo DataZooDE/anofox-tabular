@@ -311,6 +311,13 @@ public:
 			saved_env = value;
 		}
 		SilenceAndUseDefaults();
+		// The events go to the loopback sink; opt in: the library is silent in CI otherwise
+#ifdef _WIN32
+		_putenv_s("DATAZOO_TELEMETRY_IN_CI", "1");
+#else
+		::setenv("DATAZOO_TELEMETRY_IN_CI", "1", 1);
+#endif
+		PostHogTelemetry::ResetDetectionCacheForTesting();
 		PostHogTelemetry::Instance().SetHost(host);
 		SetDisableEnv(std::nullopt);
 	}

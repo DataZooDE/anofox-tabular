@@ -24,7 +24,7 @@
 #include "anofox_vat.hpp"
 #include "anofox_pii.hpp"
 #include "anofox_ner.hpp"
-#include "telemetry.hpp"
+#include "telemetry_duckdb.hpp"
 
 #include "duckdb/common/string_util.hpp"
 #include "duckdb_compat.hpp"
@@ -145,6 +145,8 @@ void LoadInternal(ExtensionLoader &loader) {
 
 	// Sync the singleton with the effective state so capture call sites are
 	// consistent with the configuration from the very start.
+	// Before any event: none is sent while enable_external_access is false.
+	FollowExternalAccess(loader.GetDatabaseInstance());
 	auto &telemetry = PostHogTelemetry::Instance();
 	telemetry.SetEnabled(telemetry_enabled);
 
